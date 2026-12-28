@@ -853,7 +853,8 @@ target.
 in a terminal or out of one. Run `postgresql-import --dry-run` with the same options
 before `postgresql-import --clean` to see the tables, database, and host it would clear:
 
-- With `--ddl`, `pg_restore --clean --if-exists` drops and recreates them.
+- With `--ddl`, `pg_restore --clean --if-exists` drops and recreates them, and
+  the views that read them, as [`replace`](#syncing-with-the-cluster) does.
 - With `--data` alone, a `TRUNCATE` on exactly the selected tables empties
   them, without `CASCADE`. When a table outside the selection references one,
   the import refuses and lists the `--table` options to add.
@@ -1107,17 +1108,17 @@ reporting rows inserted and updated per table.
 definitions and rows, through `pg_dump` and `pg_restore`, so the target ends
 as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
 tools, and the tables the selection leaves out must not reference the ones it
-drops. Postgres will not drop a table that a view or materialized view reads,
-so `replace` fails for such a table, with the target unchanged; use `merge`
-for it. It also fails for a table the target lacks, since every database has
+drops. Views and materialized views in the target that read the tables are
+dropped with them and put back as they were, in the same transaction, with
+materialized views refreshed. When one no longer fits the source's columns, the
+whole replace rolls back and the error names the column. A replace fails for a table the target lacks, since every database has
 DuckLake; migrate the target first. The restore creates each table's triggers
 after its rows, so `replace` then deletes no row from each table, which fires
 them: that marks the change the [analytical copies](#ingesting-analytical-data)
 refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the source only to list tables when `--table`
 is not given, and, with `--refresh-views`, the target's catalog to name the
-views. It cannot see views or other objects that depend on the replaced
-tables.
+views. It does not say which views the replace would put back.
 
 Some limits to know before a first real run:
 

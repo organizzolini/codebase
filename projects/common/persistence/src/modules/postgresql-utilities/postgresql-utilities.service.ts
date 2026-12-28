@@ -9,6 +9,7 @@ import { ExecutionService } from "@codebase/processes";
 import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlViewsService } from "./modules/postgresql-views/postgresql-views.service";
 import {
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
@@ -34,6 +35,7 @@ import type {
   PostgresDumpOptions,
   PostgresListTablesOptions,
   PostgresQuery,
+  PostgresReadingView,
   PostgresRestoreOptions,
   PostgresTruncateOptions,
   PostgresUriConnection,
@@ -54,6 +56,7 @@ export class PostgresqlUtilitiesService {
     private readonly dumps: PostgresqlDumpService,
     private readonly execution: ExecutionService,
     private readonly tableNames: PostgresqlTablesService,
+    private readonly views: PostgresqlViewsService,
   ) {}
 
   // 🔐 Private Fields
@@ -72,6 +75,56 @@ export class PostgresqlUtilitiesService {
       typeof error.code === "string"
       ? error.code
       : undefined;
+  }
+
+  /**
+   * Restores through a script that drops `views` first and puts them back as
+   * the target had them, all in one transaction: pg_restore runs no SQL but its
+   * dump's. @throws PostgresClientError, PostgresClientToolError.
+   */
+  private async restoreUnderViews(
+    connection: PostgresUriConnection,
+    {
+      directory,
+      flags,
+      views,
+    }: {
+      directory: string;
+      flags: readonly string[];
+      views: readonly PostgresReadingView[];
+    },
+  ): Promise<void> {
+    await this.ensureTool("pg_dump");
+    await this.ensureTool("psql");
+    const drop = path.join(directory, "drop-views.sql");
+    const replace = path.join(directory, "replace-tables.sql");
+    const recreate = path.join(directory, "recreate-views.sql");
+
+    await fs.writeFile(drop, this.views.dropViewsSql(views));
+    await this.run("pg_restore", [`--file=${replace}`, ...flags]);
+    // Not schema-only: a materialized view's rows are its REFRESH.
+    await this.run(
+      "pg_dump",
+      [
+        `--file=${recreate}`,
+        "--no-password",
+        "--strict-names",
+        ...views.map(({ name }) => `--table=${name}`),
+      ],
+      connection,
+    );
+    await this.run(
+      "psql",
+      [
+        "--no-password",
+        "--no-psqlrc",
+        "--quiet",
+        "--set=ON_ERROR_STOP=1",
+        "--single-transaction",
+        ...[drop, replace, recreate].map((file) => `--file=${file}`),
+      ],
+      connection,
+    );
   }
 
   /**
@@ -244,9 +297,9 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * Restores `tables` in one transaction, `--use-list` keeping their indexes,
-   * then runs recreated tables' triggers. @throws PostgresClientError,
-   * PostgresTriggersError.
+   * Restores `tables` in one transaction, `--use-list` keeping their indexes
+   * and `clean` the views that read them, then runs recreated tables' triggers.
+   * @throws PostgresClientError, PostgresTriggersError, PostgresViewsError.
    */
   async restore({
     clean = false,
@@ -260,6 +313,15 @@ export class PostgresqlUtilitiesService {
       path.join(os.tmpdir(), "database-import-"),
     );
     const list = path.join(directory, "restore.list");
+    const drops = clean && content.ddl;
+    const flags = [
+      "--no-owner",
+      "--no-privileges",
+      ...(drops ? ["--clean", "--if-exists"] : []),
+      ...this.dumps.postgresContentFlags(content),
+      `--use-list=${list}`,
+      file,
+    ];
 
     try {
       await fs.writeFile(
@@ -269,22 +331,22 @@ export class PostgresqlUtilitiesService {
           .map((id) => `${String(id)};\n`)
           .join(""),
       );
-      await this.run(
-        "pg_restore",
-        [
-          `--dbname=${connection.database}`,
-          "--no-password",
-          "--single-transaction",
-          "--exit-on-error",
-          "--no-owner",
-          "--no-privileges",
-          ...(clean && content.ddl ? ["--clean", "--if-exists"] : []),
-          ...this.dumps.postgresContentFlags(content),
-          `--use-list=${list}`,
-          file,
-        ],
-        connection,
-      );
+      const views = drops
+        ? await this.views.readingViews({ connection, tables })
+        : [];
+      await (views.length > 0
+        ? this.restoreUnderViews(connection, { directory, flags, views })
+        : this.run(
+            "pg_restore",
+            [
+              `--dbname=${connection.database}`,
+              "--no-password",
+              "--single-transaction",
+              "--exit-on-error",
+              ...flags,
+            ],
+            connection,
+          ));
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }

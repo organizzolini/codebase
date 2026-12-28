@@ -7,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   PostgresClientError,
+  PostgresViewsError,
   PostgresReferencedTablesError,
   PostgresTruncateError,
 } from "../../postgresql-utilities.constants";
@@ -190,7 +191,7 @@ export class PostgresqlImportCommand extends CommandRunner {
   /**
    * Restores the plan's tables. A failure leaves the target unchanged, or, once
    * `truncated`, the tables empty.
-   * @throws PostgresqlImportRestoreError when pg_restore fails.
+   * @throws PostgresqlImportRestoreError when the restore fails.
    */
   private async restore(
     plan: PostgresqlImportPlan,
@@ -200,7 +201,12 @@ export class PostgresqlImportCommand extends CommandRunner {
     try {
       await this.postgresClient.restore({ ...plan, contents });
     } catch (error) {
-      if (!(error instanceof PostgresClientError)) throw error;
+      if (
+        !(error instanceof PostgresClientError) &&
+        !(error instanceof PostgresViewsError)
+      ) {
+        throw error;
+      }
       throw new PostgresqlImportRestoreError(
         truncated
           ? truncatedMessage(error.message, plan.target, plan.tables)

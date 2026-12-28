@@ -21,8 +21,10 @@ import { mockDataSource, mockProcesses } from "../../../testing/mocks";
 import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlViewsService } from "./modules/postgresql-views/postgresql-views.service";
 import {
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
+  POSTGRES_READING_VIEWS_SQL,
   PostgresClientError,
   PostgresClientToolError,
   PostgresListTablesError,
@@ -44,6 +46,7 @@ const PROVIDERS = [
   PostgresqlCredentialsService,
   PostgresqlDumpService,
   PostgresqlTablesService,
+  PostgresqlViewsService,
   ExecutionService,
 ];
 
@@ -443,6 +446,83 @@ describe(PostgresqlUtilitiesService, () => {
           'run in the target: DELETE FROM "fixture"."widgets" WHERE false',
         );
         await expect(restoring).rejects.not.toThrow(CONNECTION.password);
+      },
+    );
+
+    it("puts back the views that read the tables, all in one transaction", async () => {
+      const spawned = mockProcesses({ stdout: "psql (PostgreSQL) 18.4\n" });
+      const query = mockDataSource().mockResolvedValueOnce([
+        { isMaterialized: true, name: "reports.totals" },
+        { isMaterialized: false, name: 'reports."Names"' },
+      ]);
+
+      await service.restore({
+        ...RESTORE,
+        clean: true,
+        content: { data: true, ddl: true },
+      });
+
+      expect(query.mock.calls[0]?.[1]).toStrictEqual([['"fixture"."widgets"']]);
+      expect(
+        spawned.map(({ args, file }) => [
+          file,
+          ...args.map((argument) => argument.replace(/=.*\/(?=[^/]+$)/u, "=")),
+        ]),
+      ).toStrictEqual([
+        ["pg_dump", "--version"],
+        ["psql", "--version"],
+        [
+          "pg_restore",
+          "--file=replace-tables.sql",
+          "--no-owner",
+          "--no-privileges",
+          "--clean",
+          "--if-exists",
+          "--use-list=restore.list",
+          "/tmp/fixture.dump",
+        ],
+        [
+          "pg_dump",
+          "--file=recreate-views.sql",
+          "--no-password",
+          "--strict-names",
+          "--table=reports.totals",
+          '--table=reports."Names"',
+        ],
+        [
+          "psql",
+          "--no-password",
+          "--no-psqlrc",
+          "--quiet",
+          "--set=ON_ERROR_STOP=1",
+          "--single-transaction",
+          "--file=drop-views.sql",
+          "--file=replace-tables.sql",
+          "--file=recreate-views.sql",
+        ],
+      ]);
+      expect(spawned.at(-1)?.environment).toMatchObject({
+        PGDATABASE: CONNECTION.database,
+        PGPASSWORD: CONNECTION.password,
+      });
+    });
+
+    it.each([
+      ["without clean", { clean: false, content: { data: true, ddl: true } }],
+      ["of rows alone", { clean: true, content: { data: true, ddl: false } }],
+    ])(
+      "looks for no views in a restore %s, which drops no table",
+      async (_, options) => {
+        const spawned = mockProcesses();
+        const query = mockDataSource();
+
+        await service.restore({ ...RESTORE, ...options });
+
+        expect(query).not.toHaveBeenCalledWith(
+          POSTGRES_READING_VIEWS_SQL,
+          expect.anything(),
+        );
+        expect(spawned.map(({ file }) => file)).toStrictEqual(["pg_restore"]);
       },
     );
 

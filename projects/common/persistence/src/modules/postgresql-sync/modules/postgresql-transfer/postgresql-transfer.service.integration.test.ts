@@ -23,6 +23,7 @@ import {
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlViewsService } from "../../../postgresql-utilities/modules/postgresql-views/postgresql-views.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
 import {
   postgresDataSourceOptions,
@@ -109,6 +110,7 @@ describe(PostgresqlTransferService, () => {
         PostgresqlRefreshService,
         PostgresqlTablesService,
         PostgresqlUtilitiesService,
+        PostgresqlViewsService,
       ],
     });
     service = built.instance;
@@ -397,6 +399,104 @@ describe(PostgresqlTransferService, () => {
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
+  /**
+   * Views in the cluster over the widgets: one direct, one materialized over
+   * that, both in a schema no sync touches, dropped after the test.
+   */
+  async function createReports(): Promise<void> {
+    await cluster.query("CREATE SCHEMA reports");
+    onTestFinished(async () => {
+      await cluster.query("DROP SCHEMA reports CASCADE");
+    });
+    await cluster.query(
+      `CREATE VIEW reports."Widget names" WITH (security_barrier) AS
+       SELECT id, display_name FROM fixture.widgets`,
+    );
+    await cluster.query(
+      `COMMENT ON VIEW reports."Widget names" IS 'every name'`,
+    );
+    await cluster.query(
+      `GRANT SELECT ON reports."Widget names" TO ${READER_ROLE}`,
+    );
+    await cluster.query(
+      `CREATE MATERIALIZED VIEW reports.name_counts AS
+       SELECT display_name, count(*)::integer AS widgets
+       FROM reports."Widget names" GROUP BY display_name`,
+    );
+    await cluster.query(
+      "CREATE UNIQUE INDEX name_counts_name ON reports.name_counts (display_name)",
+    );
+  }
+
+  /** What a view would lose if a replace did not put it back whole. */
+  const reports = async (): Promise<unknown[]> =>
+    cluster.query(
+      `SELECT relation.relname, relation.relkind, relation.reloptions,
+         relation.relacl::text AS grants, pg_get_viewdef(relation.oid) AS definition,
+         obj_description(relation.oid, 'pg_class') AS comment,
+         (SELECT array_agg(indexrelid::regclass::text) FROM pg_index WHERE indrelid = relation.oid) AS indexes
+       FROM pg_class AS relation
+       WHERE relation.relnamespace = 'reports'::regnamespace AND relation.relkind IN ('v', 'm')
+       ORDER BY relation.relname`,
+    );
+
+  it(
+    "replaces tables that views read, and puts the views back whole over the new rows",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local')",
+        [WIDGET_ONE],
+      );
+      await createReports();
+      const before = await reports();
+
+      expect(before).toHaveLength(2);
+
+      await service.run(plan({ mode: "replace" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "local",
+      });
+      await expect(reports()).resolves.toStrictEqual(before);
+      await expect(
+        cluster.query("SELECT * FROM reports.name_counts"),
+      ).resolves.toStrictEqual([{ display_name: "local", widgets: 1 }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "leaves the tables and their views as they were when a view no longer fits",
+    async () => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster only')",
+        [WIDGET_THREE],
+      );
+      await cluster.query("ALTER TABLE fixture.widgets ADD COLUMN extra text");
+      await createReports();
+      await cluster.query(
+        "CREATE VIEW reports.extras AS SELECT extra FROM fixture.widgets",
+      );
+      const before = await reports();
+
+      await expect(service.run(plan({ mode: "replace" }))).rejects.toThrow(
+        /psql failed.*column "extra" does not exist/su,
+      );
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_THREE]: "cluster only",
+      });
+      await expect(reports()).resolves.toStrictEqual(before);
+
+      await cluster.query("DROP VIEW reports.extras");
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
   it(
     "fails the dry run of a replace when a client tool is missing, and closes the forward",
     async () => {
@@ -565,7 +665,6 @@ describe(PostgresqlTransferService, () => {
     async () => {
       expect.hasAssertions();
 
-      // It reads no table, since a replace cannot drop one a view reads.
       await cluster.query(
         "CREATE MATERIALIZED VIEW fixture.constant AS SELECT 1 AS one WITH NO DATA",
       );

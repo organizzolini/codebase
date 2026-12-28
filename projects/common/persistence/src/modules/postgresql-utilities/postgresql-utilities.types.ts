@@ -19,7 +19,7 @@ export interface PostgresClientOutput {
 }
 
 /** A PostgreSQL client binary this module runs. */
-export type PostgresClientTool = "pg_dump" | "pg_restore";
+export type PostgresClientTool = "pg_dump" | "pg_restore" | "psql";
 
 /** Table parts to move; at least one must be true. */
 export interface PostgresContent {
@@ -82,6 +82,14 @@ export type PostgresQuery = (
   sql: string,
   parameters?: readonly unknown[],
 ) => Promise<unknown[]>;
+
+/** A view that reads a table being replaced. */
+export interface PostgresReadingView {
+  readonly isMaterialized: boolean;
+
+  /** Schema-qualified, and quoted where its name needs it. */
+  readonly name: string;
+}
 
 /**
  * What `PostgresqlUtilitiesService.restore` is given.
