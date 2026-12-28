@@ -183,16 +183,34 @@ function toChosen(
   defaults: Readonly<QueryChosenDefaults>,
 ): QueryState {
   const { selecting, sorting: _sorting, ...chosen } = next;
+  const { grouping: _grouping, ...ungrouped } = chosen;
+  const grouping =
+    defaults.grouping && toChosenGrouping(next, previous, defaults.grouping);
   const sorting = toChosenSorting(next, previous, defaults.sorting);
 
   return {
-    ...chosen,
+    ...(defaults.grouping ? ungrouped : chosen),
     // By value and order: a part added then removed is the default again.
     ...(JSON.stringify(selecting) === JSON.stringify(defaults.selecting)
       ? {}
       : { selecting }),
     ...(sorting && { sorting }),
+    ...(grouping && { grouping }),
   };
+}
+
+/** The grouping the reader chose; no levels says they removed the default, and lasts as long as the view. */
+function toChosenGrouping(
+  { grouping, viewing }: QueryState,
+  previous: QueryState,
+  standard: NonNullable<QueryState["grouping"]>,
+): QueryState["grouping"] {
+  if (JSON.stringify(grouping) === JSON.stringify(standard)) return undefined;
+
+  // Absent would bring the default back, unless another view asks for it.
+  return grouping === undefined && viewing?.view === previous.viewing?.view
+    ? { levels: [] }
+    : grouping;
 }
 
 /** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */

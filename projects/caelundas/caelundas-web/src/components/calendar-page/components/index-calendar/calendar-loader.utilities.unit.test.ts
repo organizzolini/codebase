@@ -25,11 +25,9 @@ import {
 } from "../../../../../testing/event-filters";
 import { useAttributeIndex } from "../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useEventGroupKeys } from "../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
-import {
-  createEventGroupFields,
-  describeLinkError,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { LAYOUT_NAMES } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { useLinkError } from "../layout-error/hooks/use-link-error/use-link-error";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 import { findMissing } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -79,6 +77,10 @@ function layoutCalendarCalls(
 
 const client = createTestQueryClient();
 
+/** What the page says of a refused link. */
+const describeRefusal = (refused: unknown): string | undefined =>
+  renderHook(() => useLinkError(refused)).result.current.fault;
+
 describe(loadCalendar, () => {
   beforeEach(() => {
     client.clear();
@@ -119,7 +121,7 @@ describe(loadCalendar, () => {
         sorting: { levels: [{ field: "unique-names", order: "ASCENDING" }] },
       }).catch((error: unknown) => error);
 
-      expect(describeLinkError(refused)).toBe(
+      expect(describeRefusal(refused)).toBe(
         "sorting: This layout cannot sort by a metric.",
       );
     },
@@ -137,7 +139,7 @@ describe(loadCalendar, () => {
           selecting: { attributes: ["name", name] },
         }).catch((error: unknown) => error);
 
-        expect(describeLinkError(refused)).toBe(
+        expect(describeRefusal(refused)).toBe(
           `selecting: No column, attribute or metric is named "${name}".`,
         );
       }

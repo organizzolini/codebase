@@ -43,6 +43,7 @@ describe(useCalendarQuery, () => {
       onColumnsChange: expect.any(Function),
       onPageChange: expect.any(Function),
       pagination: { page: 1, size: 100 },
+      symbolsFacet: expect.objectContaining({ key: "symbols" }),
       toSearch: expect.any(Function),
       value: expect.objectContaining({ layout: "table" }),
     });

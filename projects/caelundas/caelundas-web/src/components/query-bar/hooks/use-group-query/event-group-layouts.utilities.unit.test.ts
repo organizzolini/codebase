@@ -7,7 +7,6 @@ import {
   isComparable,
   isComparing,
   isOfferedGroup,
-  toOfferedGrouping,
 } from "./event-group-layouts.utilities";
 
 const day = "end-day";
@@ -108,26 +107,6 @@ describe("event group layouts utilities", () => {
     it("finds none in a link without a grouping or a layout", () => {
       expect(findUnofferedPeriod(undefined, "calendar-month")).toBeUndefined();
       expect(findUnofferedPeriod([day], undefined)).toBeUndefined();
-    });
-  });
-
-  describe(toOfferedGrouping, () => {
-    it("drops the periods the layout does not offer", () => {
-      const grouping = { levels: [day, planet, hour] };
-
-      expect(toOfferedGrouping(grouping, "calendar-month")).toStrictEqual({
-        levels: [planet],
-      });
-      expect(toOfferedGrouping(grouping, "timeline")).toStrictEqual({
-        levels: [planet, hour],
-      });
-      expect(toOfferedGrouping(grouping, "charts")).toStrictEqual(grouping);
-    });
-
-    it("is none when no level is left", () => {
-      expect(
-        toOfferedGrouping({ levels: [day] }, "calendar-month"),
-      ).toBeUndefined();
     });
   });
 });

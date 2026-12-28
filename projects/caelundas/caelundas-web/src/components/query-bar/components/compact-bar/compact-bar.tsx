@@ -1,7 +1,7 @@
 import { ArrangementSheet, ValuePanel } from "@codebase/presentation";
 
+import { useLayoutNames } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { readLayoutOption } from "../../hooks/use-layout-parameters/layout-names.utilities";
 import { DISPLAY_MENUS } from "../../query-string.constants";
 import { SkyfieldStrips } from "../skyfield-strips/skyfield-strips";
 
@@ -53,6 +53,7 @@ export function CompactBar(
 
   // 🪝 Hooks
   const { onChange: onLayoutChange } = useLayoutQuery();
+  const { readLayoutOption } = useLayoutNames();
 
   // 🏗 Setup
   const value = { ...query.value, pagination: query.pagination };

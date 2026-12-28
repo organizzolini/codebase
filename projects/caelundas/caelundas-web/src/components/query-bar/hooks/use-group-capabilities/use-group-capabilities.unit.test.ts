@@ -3,7 +3,11 @@ import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DERIVED_FACETS } from "../../../../../testing/calendar/calendar-builders";
-import { dateRule } from "../../../../../testing/event-filters";
+import {
+  dateRule,
+  filterRule,
+  periodRule,
+} from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
@@ -171,5 +175,27 @@ describe(useGroupCapabilities, () => {
     expect(groups.canExpand).toHaveBeenCalledWith([2]);
     expect(groups.collapseAll).toHaveBeenCalledWith([1]);
     expect(groups.expandAll).toHaveBeenCalledWith([2]);
+  });
+
+  it("fits the link's days, the month with none", async () => {
+    const scaleOf = async (rule: object): Promise<unknown> => {
+      const { facets } = await renderCapabilities("timeline", {
+        filtering: { rules: [rule] },
+      });
+
+      return labelsOf(facets).after;
+    };
+
+    await expect(scaleOf(periodRule("this-year"))).resolves.toStrictEqual([
+      "Year",
+      "Month",
+    ]);
+    await expect(scaleOf(periodRule("this-week"))).resolves.toStrictEqual([
+      "Week",
+      "Day",
+    ]);
+    await expect(
+      scaleOf(filterRule("body", "IS", ["body_sun"])),
+    ).resolves.toStrictEqual(["Month", "Day"]);
   });
 });

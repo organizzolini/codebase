@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { toAllDayDisplay } from "../../../../query-string.utilities";
+import { useDisplayLink } from "./hooks/use-display-link/use-display-link";
 
 import type { UseDisplayingResult } from "./use-displaying.types";
 
@@ -12,6 +12,7 @@ import type { UseDisplayingResult } from "./use-displaying.types";
 export function useDisplaying(): UseDisplayingResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { toAllDayDisplay } = useDisplayLink();
 
   // 🏗 Setup
 

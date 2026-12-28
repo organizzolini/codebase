@@ -11,6 +11,10 @@ import type {
 
 /** The catalog's views. */
 export interface UseShownViewResult {
+  findMatchingView: (
+    views: readonly Pick<QueryCatalogOption, "query" | "slug">[],
+    value: Pick<QueryState, "filtering" | "grouping" | "sorting">,
+  ) => string | undefined;
   toLinkedViews: (
     value: QueryState,
     views: readonly QueryCatalogOption[],

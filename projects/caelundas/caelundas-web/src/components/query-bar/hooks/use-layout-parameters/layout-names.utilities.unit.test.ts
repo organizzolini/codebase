@@ -2,19 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { setViewportWidth } from "../../../../../testing/browser/viewport";
 
-import {
-  LAYOUT_LABELS,
-  LAYOUT_NAMES,
-  LAYOUT_PERIODS,
-  TIMELINE_SCALES,
-} from "./layout-names.constants";
-import {
-  isMetricLayout,
-  parseLayoutName,
-  readLayoutOption,
-  readOpeningLayout,
-  toLayoutOptionSlug,
-} from "./layout-names.utilities";
+import { LAYOUT_NAMES } from "./layout-names.constants";
+import { isMetricLayout, readOpeningLayout } from "./layout-names.utilities";
 
 describe("layout-names utilities", () => {
   describe(readOpeningLayout, () => {
@@ -54,47 +43,6 @@ describe("layout-names utilities", () => {
 
     it("is false for no view", () => {
       expect(isMetricLayout(undefined)).toBe(false);
-    });
-  });
-
-  describe(readLayoutOption, () => {
-    it.each(TIMELINE_SCALES)("reads the timeline's %s back", (scale) => {
-      const slug = toLayoutOptionSlug("timeline", scale);
-
-      expect(slug).toBe(`timeline-${scale}`);
-      expect(readLayoutOption(slug)).toStrictEqual({
-        layout: "timeline",
-        scale,
-      });
-    });
-
-    it("reads any other row as its layout, with no scale", () => {
-      expect(toLayoutOptionSlug("calendar-week", "week")).toBe("calendar-week");
-      expect(readLayoutOption("calendar-week")).toStrictEqual({
-        layout: "calendar-week",
-      });
-    });
-  });
-
-  describe(parseLayoutName, () => {
-    it("reads the Charts and the Totals, after the table", () => {
-      expect(parseLayoutName("charts")).toBe("charts");
-      expect(parseLayoutName("totals")).toBe("totals");
-      expect(LAYOUT_NAMES.indexOf("charts")).toBe(
-        LAYOUT_NAMES.indexOf("table") + 1,
-      );
-    });
-
-    it("reads nothing from a name in capitals or from what is no text", () => {
-      expect(parseLayoutName("CHARTS")).toBeUndefined();
-      expect(parseLayoutName(3)).toBeUndefined();
-    });
-
-    it("names them for the toolbar and for an empty notice", () => {
-      expect(LAYOUT_LABELS.charts).toBe("Charts");
-      expect(LAYOUT_LABELS.totals).toBe("Totals");
-      expect(LAYOUT_PERIODS.charts).toBe("in these days");
-      expect(LAYOUT_PERIODS.totals).toBe("in these days");
     });
   });
 });

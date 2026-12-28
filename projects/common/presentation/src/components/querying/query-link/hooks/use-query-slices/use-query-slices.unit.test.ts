@@ -429,6 +429,49 @@ describe("query-link utilities", () => {
     });
   });
 
+  describe("toChosen's grouping", () => {
+    const grouping = { levels: ["kind"] };
+    const defaults = { grouping, selecting: { attributes: ["weight"] } };
+    const value: QueryState = {
+      display: [],
+      layout: "grid",
+      viewing: { view: "v" },
+    };
+
+    it("leaves out the default, and keeps another", () => {
+      const other = { ...value, grouping: { levels: ["color"] } };
+
+      expect(
+        toChosen({ ...value, grouping: { levels: ["kind"] } }, value, defaults),
+      ).not.toHaveProperty("grouping");
+      expect(toChosen(other, value, defaults).grouping).toStrictEqual(
+        other.grouping,
+      );
+    });
+
+    it("keeps its place in the link where there is no default", () => {
+      const next: QueryState = {
+        display: [],
+        grouping,
+        layout: "grid",
+        open: { kind: 1 },
+      };
+
+      expect(
+        Object.keys(toChosen(next, value, { selecting: { attributes: [] } })),
+      ).toStrictEqual(["display", "grouping", "layout", "open", "selecting"]);
+    });
+
+    it("writes the default's removal, unless the view changes", () => {
+      expect(toChosen(value, value, defaults).grouping).toStrictEqual({
+        levels: [],
+      });
+      expect(
+        toChosen({ ...value, viewing: { view: "w" } }, value, defaults),
+      ).not.toHaveProperty("grouping");
+    });
+  });
+
   describe("withRequiredFilters", () => {
     const read = (search: Record<string, unknown>): QueryState =>
       withRequiredFilters(

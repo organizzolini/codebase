@@ -1,5 +1,7 @@
 import { createElement } from "react";
 
+import { VIEW_SLICES } from "../../../../../../query-bar.constants";
+
 import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseMenuKeysResult } from "../../../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys.types";
 import type {
@@ -26,10 +28,23 @@ export function useShownView(): UseShownViewResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toLinkedViews, toShownView, toViewed };
+  return { findMatchingView, toLinkedViews, toShownView, toViewed };
 }
 
 // 🔏 Private Functions
+
+/** The first view the query filters, groups and sorts as, whichever was picked. */
+function findMatchingView(
+  views: readonly Pick<QueryCatalogOption, "query" | "slug">[],
+  value: Pick<QueryState, "filtering" | "grouping" | "sorting">,
+): string | undefined {
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const { query, slug } of views) {
+    if (query !== undefined && isSame(value, query, VIEW_SLICES)) return slug;
+  }
+
+  return undefined;
+}
 
 /** Whether two values hold the same, an absent key as good as undefined. */
 function isSame(
@@ -156,12 +171,7 @@ function toShownView(
 
   // Turning pages is still the same view.
   const { pagination: _pagination, viewing: _viewing, ...sets } = query;
-  const keys = new Set([
-    "filtering",
-    "grouping",
-    "sorting",
-    ...Object.keys(sets),
-  ]);
+  const keys = new Set([...VIEW_SLICES, ...Object.keys(sets)]);
 
   const fields = new Set<string>();
 

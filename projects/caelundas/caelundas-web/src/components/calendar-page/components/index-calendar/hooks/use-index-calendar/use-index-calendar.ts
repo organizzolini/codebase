@@ -1,18 +1,16 @@
 import { useMemo } from "react";
 
-import { useAttributeIndex } from "@codebase/presentation";
+import { expandSorting, useAttributeIndex } from "@codebase/presentation";
 
-import {
-  expandQuery,
-  toLayoutAttributes,
-} from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
+import { toLayoutAttributes } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   readDates,
   readDateView,
-  toFilterEdit,
+  readRules,
 } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../../../query-bar/query-string.constants";
 import {
   defaultGroup,
   readDisplay,
@@ -127,8 +125,11 @@ function expandSort(
   rows: readonly AttributeFieldsFragment[],
   context: Readonly<LayoutContext>,
 ): SortLevelInput[] | undefined {
-  return expandQuery({ sorting }, toLayoutAttributes(rows, context)).sorting
-    ?.levels;
+  return expandSorting(
+    toLayoutAttributes(rows, context),
+    sorting,
+    MAXIMUM_SORTED_ATTRIBUTES,
+  )?.levels;
 }
 
 /** The day the link's date rules open a layout on. */
@@ -153,4 +154,12 @@ function splitSort(
   }
 
   return [...split.values()];
+}
+
+/** A link's rules apart from its days, and the days, for the strips' writer. */
+function toFilterEdit(filter: readonly QueryFilterRule[]): Readonly<{
+  dates: null | readonly [string, string];
+  rules: QueryFilterRule[];
+}> {
+  return { dates: readDates(filter) ?? null, rules: readRules(filter) };
 }
