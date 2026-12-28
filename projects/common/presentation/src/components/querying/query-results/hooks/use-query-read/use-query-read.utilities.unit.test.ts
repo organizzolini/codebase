@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { serveReads } from "../../query-results.fixtures";
-
-import { toLevelOptions, toRowsOptions } from "./use-query-read.utilities";
+import {
+  serveReads,
+  toLevelOptions,
+  toRowsOptions,
+} from "../../query-results.fixtures";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { Item } from "../../query-results.fixtures";
 import type { QueryResultsShared } from "../../query-results.types";
-import type { QueryReadSettings } from "./use-query-read.types";
 
 const VALUE: QueryState = {
   display: [],
@@ -19,8 +20,7 @@ const VALUE: QueryState = {
 function toRead(
   value: QueryState = VALUE,
   noun = "items",
-): Pick<QueryResultsShared<Item>, "readLevel" | "readRows"> &
-  QueryReadSettings {
+): Pick<QueryResultsShared<Item>, "noun" | "readLevel" | "readRows" | "value"> {
   const { readLevel, readRows } = serveReads();
 
   return { noun, readLevel, readRows, value };
