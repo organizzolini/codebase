@@ -1,6 +1,3 @@
-import { useCallback } from "react";
-
-import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
@@ -9,8 +6,8 @@ import type {
   LoadedGroup,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
-  BandGroupsView,
   DayGroupsView,
+  SpanGroupsView,
 } from "../../../../layout-calendar.types";
 import type { PlacedGroupsView } from "../../../calendar-open-groups/calendar-open-groups.types";
 import type { UseGridViewsResult } from "./use-grid-views.types";
@@ -22,37 +19,15 @@ import type { UseGridViewsResult } from "./use-grid-views.types";
  */
 export function useGridViews(): UseGridViewsResult {
   // 🪝 Hooks
-  const { toPlace } = useOpenPlaces();
 
   // 🏗 Setup
-  const toBandView = useCallback(
-    (view: Readonly<BandGroupsView>): PlacedGroupsView => {
-      const { colorOf, colors, expanded, failed, timeZone } = view;
-      const { kind, leftOut, span, spans } = view;
-
-      return {
-        colorOf,
-        colors,
-        countOf: (group) =>
-          countSpan(group, spans, span) -
-          (leftOut === undefined ? 0 : countSpan(group, spans, leftOut)),
-        expanded,
-        failed,
-        holds: (event) =>
-          isThrough(event, span, timeZone) &&
-          (leftOut === undefined || !isThrough(event, leftOut, timeZone)),
-        place: toPlace(kind, span.first),
-      };
-    },
-    [toPlace],
-  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { findSpanIndex, isCounted, toBandView, toCellView };
+  return { isCounted, toCellView, toSpanView };
 }
 
 // 🔏 Private Functions
@@ -153,5 +128,27 @@ function toCellView(
     holds: (event) =>
       isOnDay(event, period, timeZone) && !isThrough(event, leftOut, timeZone),
     place: period,
+  };
+}
+
+/**
+ * What a bar, or an all-day column, draws of the loaded groups: the events through its span, less those another bar draws.
+ */
+function toSpanView(view: Readonly<SpanGroupsView>): PlacedGroupsView {
+  const { colorOf, colors, expanded, failed, place, timeZone } = view;
+  const { leftOut, span, spans } = view;
+
+  return {
+    colorOf,
+    colors,
+    countOf: (group) =>
+      countSpan(group, spans, span) -
+      (leftOut === undefined ? 0 : countSpan(group, spans, leftOut)),
+    expanded,
+    failed,
+    holds: (event) =>
+      isThrough(event, span, timeZone) &&
+      (leftOut === undefined || !isThrough(event, leftOut, timeZone)),
+    place,
   };
 }

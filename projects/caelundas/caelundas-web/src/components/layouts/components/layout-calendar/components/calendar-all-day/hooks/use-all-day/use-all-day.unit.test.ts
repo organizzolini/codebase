@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { useAllDay } from "./use-all-day";
 
-const { formatAllDayLabel, getFittingCount, getNextAllDayMode } = renderHook(
-  () => useAllDay(),
-).result.current;
+const {
+  formatAllDayLabel,
+  formatAllWeekLabel,
+  getFittingCount,
+  getNextAllDayMode,
+} = renderHook(() => useAllDay()).result.current;
 
 describe(useAllDay, () => {
   it("returns its result", () => {
@@ -13,6 +16,7 @@ describe(useAllDay, () => {
 
     expect(result.current).toStrictEqual({
       formatAllDayLabel: expect.anything(),
+      formatAllWeekLabel: expect.anything(),
       getFittingCount: expect.anything(),
       getNextAllDayMode: expect.anything(),
       partitionGroups: expect.anything(),
@@ -64,10 +68,28 @@ describe(useAllDay, () => {
   });
 
   describe("formatAllDayLabel", () => {
-    it("names one day by its date and several by the week's number", () => {
+    it("names one day by its date and several by the first and last", () => {
       expect(formatAllDayLabel(["2026-12-04"])).toBe("Dec 4");
-      expect(formatAllDayLabel(["2026-11-29", "2026-12-05"])).toBe("W49");
+      expect(
+        formatAllDayLabel(["2026-12-13", "2026-12-14", "2026-12-19"]),
+      ).toBe("Dec 13-19");
       expect(formatAllDayLabel([])).toBeUndefined();
+    });
+
+    it("names both months of a week that spans two", () => {
+      expect(formatAllDayLabel(["2026-11-29", "2026-12-05"])).toBe(
+        "Nov 29-Dec 5",
+      );
+      expect(formatAllDayLabel(["2026-12-27", "2027-01-02"])).toBe(
+        "Dec 27-Jan 2",
+      );
+    });
+  });
+
+  describe("formatAllWeekLabel", () => {
+    it("names the week by its number", () => {
+      expect(formatAllWeekLabel(["2026-11-29", "2026-12-05"])).toBe("W49");
+      expect(formatAllWeekLabel([])).toBeUndefined();
     });
   });
 });

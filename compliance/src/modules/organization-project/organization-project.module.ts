@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PullRequestModule } from "../pull-request/pull-request.module";
+import { GithubCliModule } from "../github-cli/github-cli.module";
 
 import { OrganizationProjectCommand } from "./organization-project.command";
 
@@ -8,7 +8,7 @@ import { OrganizationProjectCommand } from "./organization-project.command";
 @Module({
   controllers: [],
   exports: [OrganizationProjectCommand],
-  imports: [PullRequestModule],
+  imports: [GithubCliModule],
   providers: [OrganizationProjectCommand],
 })
 export class OrganizationProjectModule {}

@@ -2,11 +2,11 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { createLightship } from "lightship";
 
+import { CorsService } from "@codebase/interface";
 import { LoggerService } from "@codebase/observability";
 
 import { environmentSchema } from "./meanderaw-api.constants";
 import { MeanderawApiModule } from "./meanderaw-api.module";
-import { CorsService } from "./modules/cors/cors.service";
 
 import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 

@@ -11,6 +11,7 @@
     "!coinagerie-interface",
     "!conformetry-interface",
     "!conformetry-nx",
+    "!interface",
     "!observability",
     "!persistence",
     "!testing"

@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { QuadrupleAspectsBaseService } from "../quadruple-aspects-base/quadruple-aspects-base.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
@@ -19,7 +19,7 @@ export class QuadrupleAspectsComposerService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly compoundPhaseService: CompoundPhaseService,
+    private readonly aspectCalculationSupportService: AspectCalculationSupportService,
     private readonly quadrupleAspectsBaseService: QuadrupleAspectsBaseService,
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
   ) {}
@@ -234,7 +234,7 @@ export class QuadrupleAspectsComposerService {
   }): DetectedCalendarEvent | null {
     const { bodyList, current, minute, opp1, opp2, previous } = args;
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.quadrupleAspectsBaseService.checkGrandCrossPattern({
             bodyList,
@@ -287,7 +287,7 @@ export class QuadrupleAspectsComposerService {
       previous,
     } = args;
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.quadrupleAspectsBaseService.checkKitePattern({
             baseBody,

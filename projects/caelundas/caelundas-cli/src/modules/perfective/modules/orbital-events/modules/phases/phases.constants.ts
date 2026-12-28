@@ -1,5 +1,8 @@
 // 🔐 Private Constants
 
+const VENUSIAN_TAG = "Venusian";
+const MERCURIAN_TAG = "Mercurian";
+
 // 🔑 Public Constants
 
 export const PHASE_EVENT_BASE_TAGS = [
@@ -10,8 +13,6 @@ export const PHASE_EVENT_BASE_TAGS = [
 
 export const PLANETARY_PHASE_TAG = "Planetary Phase";
 
-export const VENUSIAN_TAG = "Venusian";
-export const MERCURIAN_TAG = "Mercurian";
 export const MARTIAN_TAG = "Martian";
 
 /** Largest phase angle where magnitude minimum means greatest brilliancy. */
@@ -25,27 +26,6 @@ export const MORNING_SET_TAG = "Morning Set";
 export const EVENING_RISE_TAG = "Evening Rise";
 export const EVENING_SET_TAG = "Evening Set";
 export const OPPOSITION_TAG = "Solar Opposition";
-
-export const VENUS_EVENING_VISIBILITY_DESCRIPTION =
-  "Venus Evening Star (Evening Visibility)";
-export const VENUS_MORNING_VISIBILITY_DESCRIPTION =
-  "Venus Morning Star (Morning Visibility)";
-export const MERCURY_EVENING_VISIBILITY_DESCRIPTION =
-  "Mercury Evening Star (Evening Visibility)";
-export const MERCURY_MORNING_VISIBILITY_DESCRIPTION =
-  "Mercury Morning Star (Morning Visibility)";
-
-export const VENUS_EVENING_VISIBILITY_SUMMARY = "♀️🌇 Venus Evening Star";
-export const VENUS_MORNING_VISIBILITY_SUMMARY = "♀️🌄 Venus Morning Star";
-export const MERCURY_EVENING_VISIBILITY_SUMMARY = "☿🌇 Mercury Evening Star";
-export const MERCURY_MORNING_VISIBILITY_SUMMARY = "☿🌄 Mercury Morning Star";
-
-export const VENUS_EVENING_VISIBILITY_PAIR_LABEL = "Venus Evening Visibility";
-export const VENUS_MORNING_VISIBILITY_PAIR_LABEL = "Venus Morning Visibility";
-export const MERCURY_EVENING_VISIBILITY_PAIR_LABEL =
-  "Mercury Evening Visibility";
-export const MERCURY_MORNING_VISIBILITY_PAIR_LABEL =
-  "Mercury Morning Visibility";
 
 export const PHASE_EVENT_TIMEZONE = "America/New_York";
 

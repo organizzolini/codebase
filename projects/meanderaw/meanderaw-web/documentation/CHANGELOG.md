@@ -1,3 +1,9 @@
+## 0.0.9 (2026-12-27)
+
+### 💅 Refactors
+
+- **presentation,lexico,enumerrans:** ♻️ move the utilities only hooks call into hooks ([#4252](https://github.com/organizzolini/codebase/pull/4252), [#4251](https://github.com/organizzolini/codebase/issues/4251))
+
 ## 0.0.8 (2026-12-27)
 
 ### 🚀 Features

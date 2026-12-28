@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { GithubCliModule } from "../../../github-cli/github-cli.module";
 import { PullRequestBodyModule } from "../../../pull-request/modules/pull-request-body/pull-request-body.module";
-import { PullRequestGithubModule } from "../../../pull-request/modules/pull-request-github/pull-request-github.module";
 
 import { PullRequestSweepService } from "./pull-request-sweep.service";
 
@@ -9,7 +9,7 @@ import { PullRequestSweepService } from "./pull-request-sweep.service";
 @Module({
   controllers: [],
   exports: [PullRequestSweepService],
-  imports: [PullRequestBodyModule, PullRequestGithubModule],
+  imports: [PullRequestBodyModule, GithubCliModule],
   providers: [PullRequestSweepService],
 })
 export class PullRequestSweepModule {}

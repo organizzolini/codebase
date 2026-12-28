@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
+import { AspectCalculationSupportService } from "../../../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { TripleAspectsComposerService } from "../triple-aspects-composer/triple-aspects-composer.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
@@ -19,7 +19,7 @@ export class TripleAspectsDetectorService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly compoundPhaseService: CompoundPhaseService,
+    private readonly aspectCalculationSupportService: AspectCalculationSupportService,
     private readonly tripleAspectsComposerService: TripleAspectsComposerService,
   ) {}
 
@@ -47,7 +47,6 @@ export class TripleAspectsDetectorService {
     currentAspectBodies: AspectBodies[];
     minute: Moment;
     previousAspectBodies: AspectBodies[];
-    trines: AspectBodies[];
   }): DetectedCalendarEvent | null {
     const {
       body1,
@@ -56,15 +55,10 @@ export class TripleAspectsDetectorService {
       currentAspectBodies,
       minute,
       previousAspectBodies,
-      trines,
     } = args;
 
-    if (!this.isGrandTrine({ body1, body2, body3, edges: trines })) {
-      return null;
-    }
-
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.isGrandTrine({ body1, body2, body3, edges }),
         currentAspectBodies,
@@ -114,7 +108,7 @@ export class TripleAspectsDetectorService {
     }
 
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.isTSquare({ body1, body2, edges, focalBody }),
         currentAspectBodies,
@@ -165,7 +159,7 @@ export class TripleAspectsDetectorService {
     }
 
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.isYod({ apexBody, body1, body2, edges }),
         currentAspectBodies,
@@ -323,7 +317,6 @@ export class TripleAspectsDetectorService {
         currentAspectBodies,
         minute,
         previousAspectBodies,
-        trines,
       });
       if (event) {
         events.push(event);

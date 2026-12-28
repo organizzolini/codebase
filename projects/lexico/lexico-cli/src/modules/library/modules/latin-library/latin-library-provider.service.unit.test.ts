@@ -7,6 +7,7 @@ import { Author, Text } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { emptyLibrary } from "../../../../../testing/library-sources";
 import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryService } from "../../library.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
@@ -576,7 +577,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeWorkText({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       work,
     });
 
@@ -611,11 +612,7 @@ describe(LatinLibraryProviderService, () => {
       .fn<(...parameters: unknown[]) => unknown>()
       .mockReturnValue("# Aeneid\n\narma virumque cano") as never;
 
-    const library: LoadedLibrary = {
-      kept: new Set(),
-      texts: new Map(),
-      unreadable: new Set(),
-    };
+    const library = emptyLibrary();
     const result = await (
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
@@ -678,7 +675,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       textFilter: undefined,
       total: 2,
       work,
@@ -736,7 +733,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       textFilter: undefined,
       total: 2,
       work,
@@ -800,7 +797,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       textFilter: "vergil/georgics",
       total: 2,
       work,
@@ -849,7 +846,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       textFilter: undefined,
       total: 2,
       work,
@@ -906,7 +903,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       textFilter: undefined,
       total: 2,
       work,
@@ -915,7 +912,10 @@ describe(LatinLibraryProviderService, () => {
     expect(logger.error).toHaveBeenCalledWith(
       "📕 Failed fetching work",
       "boom",
-      { textSlug: "vergil/aeneid", title: "Aeneid" },
+      {
+        textSlug: "vergil/aeneid",
+        title: "Aeneid",
+      },
     );
   });
 
@@ -1011,11 +1011,7 @@ describe(LatinLibraryProviderService, () => {
     author.metadata = { nickname: "Vergil", sourceUrl: "vergil.html" };
     author.texts = [];
 
-    const library: LoadedLibrary = {
-      kept: new Set(),
-      texts: new Map(),
-      unreadable: new Set(),
-    };
+    const library = emptyLibrary();
 
     (
       latinLibraryProvider as unknown as {
@@ -1180,7 +1176,7 @@ describe(LatinLibraryProviderService, () => {
     ).expandCategoryAuthors(
       [categoryAuthor],
       "https://www.thelatinlibrary.com/",
-      { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      emptyLibrary(),
     );
 
     expect(authors).toHaveLength(1);
@@ -1220,7 +1216,7 @@ describe(LatinLibraryProviderService, () => {
     ).expandCategoryAuthors(
       [categoryAuthor],
       "https://www.thelatinlibrary.com/",
-      { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      emptyLibrary(),
     );
 
     expect(authors).toStrictEqual([]);
@@ -1291,7 +1287,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeAuthorTexts({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       options: { author: "other" },
     });
 
@@ -1346,7 +1342,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeAuthorTexts({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
       options: { author: "vergil", text: "vergil/aeneid" },
     });
 
@@ -1410,7 +1406,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeAuthorTexts({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
+      library: emptyLibrary(),
     });
 
     expect(processWorkSpy).toHaveBeenCalledTimes(1);
@@ -1463,10 +1459,9 @@ describe(LatinLibraryProviderService, () => {
       "writeAuthorTexts",
     ).mockResolvedValue(undefined);
 
-    const authors = await latinLibraryProvider.ingest(
-      { kept: new Set(), texts: new Map(), unreadable: new Set() },
-      { author: "vergil" },
-    );
+    const authors = await latinLibraryProvider.ingest(emptyLibrary(), {
+      author: "vergil",
+    });
 
     expect(authors).toHaveLength(1);
     expect(authors[0]?.metadata?.["nickname"]).toBeUndefined();
@@ -1526,11 +1521,7 @@ describe(LatinLibraryProviderService, () => {
       )
       .mockResolvedValue(undefined);
 
-    await latinLibraryProvider.ingest({
-      kept: new Set(),
-      texts: new Map(),
-      unreadable: new Set(),
-    });
+    await latinLibraryProvider.ingest(emptyLibrary());
 
     expect(writeAuthorTextsSpy).toHaveBeenCalledTimes(2);
 
@@ -1592,10 +1583,7 @@ describe(LatinLibraryProviderService, () => {
       "writeAuthorTexts",
     ).mockResolvedValue(undefined);
 
-    await latinLibraryProvider.ingest(
-      { kept: new Set(), texts: new Map(), unreadable: new Set() },
-      { author: "vergil" },
-    );
+    await latinLibraryProvider.ingest(emptyLibrary(), { author: "vergil" });
 
     expect(processAuthorPageSpy).toHaveBeenCalledTimes(1);
     expect(processAuthorPageSpy).toHaveBeenCalledWith(
@@ -1616,11 +1604,7 @@ describe(LatinLibraryProviderService, () => {
     const work = new Text();
     work.title = "Aeneid";
     work.metadata = sourceUrl === undefined ? {} : { sourceUrl };
-    const library: LoadedLibrary = {
-      kept: new Set(),
-      texts: new Map(),
-      unreadable: new Set(),
-    };
+    const library = emptyLibrary();
 
     await (
       latinLibraryProvider as unknown as {
@@ -1645,11 +1629,7 @@ describe(LatinLibraryProviderService, () => {
       const author = new Author();
       author.slug = "vergil";
       author.metadata = { nickname: "Vergil" };
-      const library: LoadedLibrary = {
-        kept: new Set(),
-        texts: new Map(),
-        unreadable: new Set(),
-      };
+      const library = emptyLibrary();
       const provider = latinLibraryProvider as unknown as Record<
         typeof step,
         (
@@ -1701,13 +1681,7 @@ describe(LatinLibraryProviderService, () => {
       );
       librarySources.findContent.mockRejectedValueOnce(failure);
 
-      await expect(
-        processWork({
-          kept: new Set(),
-          texts: new Map(),
-          unreadable: new Set(),
-        }),
-      ).rejects.toBe(failure);
+      await expect(processWork(emptyLibrary())).rejects.toBe(failure);
     });
 
     it("skips a work whose page cannot be parsed, keeping its text", async () => {
@@ -1717,11 +1691,7 @@ describe(LatinLibraryProviderService, () => {
         .mockImplementation(() => {
           throw new Error("no paragraphs");
         });
-      const library: LoadedLibrary = {
-        kept: new Set(),
-        texts: new Map(),
-        unreadable: new Set(),
-      };
+      const library = emptyLibrary();
 
       await processWork(library);
 

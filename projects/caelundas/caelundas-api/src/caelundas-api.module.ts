@@ -6,11 +6,11 @@ import { GraphQLModule } from "@nestjs/graphql";
 import compression from "compression";
 
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
+import { CorsModule } from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./caelundas-api.constants";
 import { AttributesModule } from "./modules/attributes/attributes.module";
-import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
 import { CalendarEventsModule } from "./modules/events/modules/calendar-events/calendar-events.module";
 import { GroupingModule } from "./modules/events/modules/grouping/grouping.module";

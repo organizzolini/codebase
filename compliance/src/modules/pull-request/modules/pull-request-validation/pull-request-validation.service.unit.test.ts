@@ -2,8 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import { PullRequestBodyService } from "../pull-request-body/pull-request-body.service";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 import { PullRequestAncestorIssuesService } from "../pull-request-linked-issues/pull-request-ancestor-issues.service";
 import { PullRequestLinkedIssuesService } from "../pull-request-linked-issues/pull-request-linked-issues.service";
 import { PullRequestReleaseSignificanceService } from "../pull-request-release-significance/pull-request-release-significance.service";
@@ -30,7 +30,7 @@ const DEPENDENCIES = {
   mocks: [
     PullRequestAncestorIssuesService,
     PullRequestBodyService,
-    PullRequestGithubService,
+    GithubCliService,
     PullRequestLabelsAssigneesService,
     PullRequestLinkedIssuesService,
     PullRequestReleaseSignificanceService,
@@ -42,7 +42,7 @@ describe(PullRequestValidationService, () => {
   let service: PullRequestValidationService;
   let ancestors: PullRequestAncestorIssuesService;
   let body: PullRequestBodyService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
   let linkedIssues: PullRequestLinkedIssuesService;
   let metadata: PullRequestLabelsAssigneesService;
   let significance: PullRequestReleaseSignificanceService;
@@ -57,7 +57,7 @@ describe(PullRequestValidationService, () => {
     service = built.instance;
     ancestors = built.mock(PullRequestAncestorIssuesService);
     body = built.mock(PullRequestBodyService);
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
     linkedIssues = built.mock(PullRequestLinkedIssuesService);
     metadata = built.mock(PullRequestLabelsAssigneesService);
     significance = built.mock(PullRequestReleaseSignificanceService);

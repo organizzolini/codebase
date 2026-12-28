@@ -97,6 +97,16 @@ describe("open places", () => {
       ]);
     });
 
+    it("reads what is open in the week's own row beside its columns, which a day never draws", () => {
+      const placed = new Set([`a${DAY}${ARIES}`, `w2026-12-13${SATURN}`]);
+
+      expect([...listReadGroups(placed, "week")]).toStrictEqual([
+        ARIES,
+        SATURN,
+      ]);
+      expect([...listReadGroups(placed, "all-day")]).toStrictEqual([ARIES]);
+    });
+
     it("reads the loaded groups a whole all-day column opens, apart from those closed there", () => {
       const filled = new Set([`!a${DAY}${ARIES}`, `a${DAY}/*`]);
 

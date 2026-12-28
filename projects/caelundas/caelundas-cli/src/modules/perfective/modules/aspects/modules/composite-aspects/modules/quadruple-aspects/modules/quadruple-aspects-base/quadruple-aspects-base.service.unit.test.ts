@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { AspectEventFormattingService } from "../../../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 
 import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
 
@@ -20,7 +20,7 @@ describe(QuadrupleAspectsBaseService, () => {
     providers: [
       EphemerisConstantsService,
       AspectGraphService,
-      AspectPhaseEmojiService,
+      AspectEventFormattingService,
     ],
   };
 

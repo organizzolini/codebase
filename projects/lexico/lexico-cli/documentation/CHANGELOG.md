@@ -1,3 +1,13 @@
+## 0.0.10 (2026-12-27)
+
+### 💅 Refactors
+
+- **lexico-cli:** ♻️ share the perseus and csel download and load steps ([#4226](https://github.com/organizzolini/codebase/pull/4226), [#4209](https://github.com/organizzolini/codebase/issues/4209))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.33
+
 ## 0.0.9 (2026-12-27)
 
 ### 🧱 Updated Dependencies

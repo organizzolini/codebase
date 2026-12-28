@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { emptyLibrary } from "../../../../../testing/library-sources";
+
 import { OpenGreekAndLatinService } from "./open-greek-and-latin.service";
 
 describe(OpenGreekAndLatinService, () => {
@@ -38,11 +40,7 @@ describe(OpenGreekAndLatinService, () => {
     [{ author: "livy" }, ["livy/preface"]],
     [{ text: "ennius/libri/primus" }, ["ennius/libri/primus"]],
   ])("loads the markdown of %o", async (options, texts) => {
-    const library = {
-      kept: new Set<string>(),
-      texts: new Map<string, string>(),
-      unreadable: new Set<string>(),
-    };
+    const library = emptyLibrary();
 
     await service.ingest(library, options);
 

@@ -112,9 +112,8 @@ thread <thread id>, N affirmations kept[, M grammars exhausted][, R rewritten fo
 - Their result is data, so it goes to standard output with `process.stdout.write`, not the logger,
   whose messages must begin with an emoji and a verb and carry a prefix. The logger is injected for
   the project's command shape and writes only debug lines.
-- `threads` options: `--kind` (one of core's `THREAD_KINDS`, or `AFFIRMANCY_KIND`), `--subject <slug>`
-  (`AFFIRMANCY_SUBJECT`), `--limit` (a whole number of at least 1, default 20, `AFFIRMANCY_LIMIT`). A
-  bad value throws `InputError`. The aligned table is core's `ThreadsService.renderThreads`.
+- `threads` options: `--subject <slug>` (`AFFIRMANCY_SUBJECT`), `--limit` (a whole number of at
+  least 1, default 20, `AFFIRMANCY_LIMIT`). A bad value throws `InputError`. The aligned table is core's `ThreadsService.renderThreads`.
 - `thread <thread id>` rejects an id that is not a UUID with `InvalidThreadIdError` before any query;
   an unknown id is inference's `ThreadNotFoundError`, naming the id. `--messages`
   (`AFFIRMANCY_MESSAGES`) sets `includeMessages`. `--format json|markdown` (`AFFIRMANCY_FORMAT`, default

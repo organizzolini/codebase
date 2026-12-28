@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import {
   EFFORT_FIELD,
   ISSUE_FIELD_NAMES_QUERY,
@@ -11,7 +12,6 @@ import { MAX_HIERARCHY_DEPTH } from "../../../issue/modules/issue-metadata/issue
 import { IssueMetadataService } from "../../../issue/modules/issue-metadata/issue-metadata.service";
 import { issueAncestorSchema } from "../pull-request-body/pull-request-body-links.constants";
 import { PullRequestBodyLinksService } from "../pull-request-body/pull-request-body-links.service";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
 import {
   ISSUE_DOCUMENT_QUERY,
@@ -39,7 +39,7 @@ export class PullRequestLinkedIssuesService {
     private readonly issueFieldsService: IssueFieldsService,
     private readonly issueMetadataService: IssueMetadataService,
     private readonly pullRequestBodyLinksService: PullRequestBodyLinksService,
-    private readonly pullRequestGithubService: PullRequestGithubService,
+    private readonly githubCliService: GithubCliService,
   ) {}
 
   // 🔐 Private Fields
@@ -141,10 +141,10 @@ export class PullRequestLinkedIssuesService {
     description: string,
     parse: (document: unknown) => Value,
   ): PullRequestResult<Value> {
-    const result = this.pullRequestGithubService.run(commandArguments);
+    const result = this.githubCliService.run(commandArguments);
 
     if (!result.succeeded) {
-      const reason = this.pullRequestGithubService.describeFailure(result);
+      const reason = this.githubCliService.describeFailure(result);
 
       return {
         failure: `❌ Unable to read ${description}: ${reason}`,

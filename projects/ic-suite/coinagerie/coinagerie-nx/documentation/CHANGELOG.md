@@ -1,3 +1,10 @@
+## 0.0.98 (2026-12-27)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.94
+- Updated coinagerie-core to 0.0.98
+
 ## 0.0.97 (2026-12-26)
 
 ### 💅 Refactors

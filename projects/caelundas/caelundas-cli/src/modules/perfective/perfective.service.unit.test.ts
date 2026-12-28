@@ -27,9 +27,8 @@ import type { Ephemerides, EphemerisNeeds } from "../ephemeris/ephemeris.types";
 import type { Input } from "../input/input.types";
 import type { AspectBodies } from "./modules/aspects/aspects.types";
 import type {
+  InnerPlanetPhaseEventArguments,
   MartianPhaseEventArguments,
-  MercurianPhaseEventArguments,
-  VenusianPhaseEventArguments,
 } from "./modules/orbital-events/modules/phases/phases.types";
 import type { DetectorFamily } from "./perfective.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
@@ -90,14 +89,11 @@ describe(PerfectiveService, () => {
   };
   const twilightsMock = { detect: vi.fn<TwilightsService["detect"]>() };
   const phasesMock = {
+    getInnerPlanetPhaseEvents: vi.fn<
+      (args: InnerPlanetPhaseEventArguments) => DetectedCalendarEvent[]
+    >(() => []),
     getMartianPhaseEvents: vi.fn<
       (args: MartianPhaseEventArguments) => DetectedCalendarEvent[]
-    >(() => []),
-    getMercurianPhaseEvents: vi.fn<
-      (args: MercurianPhaseEventArguments) => DetectedCalendarEvent[]
-    >(() => []),
-    getVenusianPhaseEvents: vi.fn<
-      (args: VenusianPhaseEventArguments) => DetectedCalendarEvent[]
     >(() => []),
   };
 
@@ -236,8 +232,7 @@ describe(PerfectiveService, () => {
       }
 
       phasesMock.getMartianPhaseEvents.mockReturnValue([]);
-      phasesMock.getMercurianPhaseEvents.mockReturnValue([]);
-      phasesMock.getVenusianPhaseEvents.mockReturnValue([]);
+      phasesMock.getInnerPlanetPhaseEvents.mockReturnValue([]);
 
       const result = service.detect(baseInput);
 
@@ -376,12 +371,9 @@ describe(PerfectiveService, () => {
       datetimeMock.generateDates.mockReturnValue([date]);
       datetimeMock.generateMinutes.mockReturnValue([minute]);
       ephemerisAggMock.getEphemerides.mockReturnValue(emptyEphemerides);
-      phasesMock.getVenusianPhaseEvents.mockReturnValueOnce([
-        phaseEvent("Venusian"),
-      ]);
-      phasesMock.getMercurianPhaseEvents.mockReturnValueOnce([
-        phaseEvent("Mercurian"),
-      ]);
+      phasesMock.getInnerPlanetPhaseEvents
+        .mockReturnValueOnce([phaseEvent("Venusian")])
+        .mockReturnValueOnce([phaseEvent("Mercurian")]);
       phasesMock.getMartianPhaseEvents.mockReturnValueOnce([
         phaseEvent("Martian"),
       ]);

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import {
   THREAD_APPLICATION,
-  THREAD_KINDS,
+  THREAD_KIND,
 } from "../research-graph/research-graph.constants";
 
 // 🔐 Private Constants
@@ -30,7 +30,7 @@ export const MODEL_CALLS_CHANNEL = "modelCalls";
 /** What the metadata of an affirmancy thread holds. */
 export const threadMetadataSchema = z.object({
   application: z.literal(THREAD_APPLICATION),
-  kind: z.enum(THREAD_KINDS),
+  kind: z.literal(THREAD_KIND),
   subjectId: z.string(),
   subjectSlug: z.string(),
   subjectType: z.string(),

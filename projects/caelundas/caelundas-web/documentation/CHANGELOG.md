@@ -1,3 +1,20 @@
+## 0.0.104 (2026-12-27)
+
+### 🚀 Features
+
+- **caelundas:** ✨ draw week-long events once in an all week row ([#4232](https://github.com/organizzolini/codebase/pull/4232), [#4229](https://github.com/organizzolini/codebase/issues/4229))
+
+## 0.0.103 (2026-12-27)
+
+### 🩹 Fixes
+
+- **caelundas,interface:** 🐛 stop the timeline redrawing without end, and tests waiting ([#4246](https://github.com/organizzolini/codebase/pull/4246), [#4245](https://github.com/organizzolini/codebase/issues/4245))
+
+### 💅 Refactors
+
+- **presentation,caelundas:** ♻️ share one tap tooltip hook ([#4201](https://github.com/organizzolini/codebase/pull/4201), [#4199](https://github.com/organizzolini/codebase/issues/4199))
+- **presentation,lexico,enumerrans:** ♻️ move the utilities only hooks call into hooks ([#4252](https://github.com/organizzolini/codebase/pull/4252), [#4251](https://github.com/organizzolini/codebase/issues/4251))
+
 ## 0.0.102 (2026-12-27)
 
 ### 💅 Refactors

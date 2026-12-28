@@ -1,3 +1,13 @@
+## 0.0.32 (2026-12-27)
+
+### 💅 Refactors
+
+- **interface,lexico,caelundas:** ♻️ share one CORS service across the GraphQL APIs ([#4215](https://github.com/organizzolini/codebase/pull/4215), [#4213](https://github.com/organizzolini/codebase/issues/4213))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.33
+
 ## 0.0.31 (2026-12-27)
 
 ### 🚀 Features

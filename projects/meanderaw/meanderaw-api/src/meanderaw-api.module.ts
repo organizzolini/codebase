@@ -4,12 +4,12 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
+import { CorsModule } from "@codebase/interface";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema, singleScanRule } from "./meanderaw-api.constants";
 import { AttributesModule } from "./modules/attributes/attributes.module";
-import { CorsModule } from "./modules/cors/cors.module";
 import { MeandersQueryModule } from "./modules/meanders-query/meanders-query.module";
 import { MeandersModule } from "./modules/meanders/meanders.module";
 

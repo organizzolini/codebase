@@ -3,11 +3,11 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { createLightship } from "lightship";
 
+import { CorsService } from "@codebase/interface";
 import { LoggerService } from "@codebase/observability";
 
 import { environmentSchema } from "./{{nameKebabCase}}.constants";
 import { {{namePascalCase}}Module } from "./{{nameKebabCase}}.module";
-import { CorsService } from "./modules/cors/cors.service";
 
 import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 

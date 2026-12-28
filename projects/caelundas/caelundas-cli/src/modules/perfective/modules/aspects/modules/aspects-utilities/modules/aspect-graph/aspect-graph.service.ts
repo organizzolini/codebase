@@ -72,13 +72,13 @@ export class AspectGraphService {
       later.set(first, (later.get(first) ?? new Set()).add(second));
     }
 
-    return this.canonicalBodyOrder([...later.keys()]).flatMap((first) => {
-      const neighbors = later.get(first) ?? new Set<Body>();
+    return bodies.flatMap((first) => {
+      const neighbors = this.canonicalBodyOrder([...(later.get(first) ?? [])]);
 
-      return this.canonicalBodyOrder([...neighbors]).flatMap((second) =>
-        this.canonicalBodyOrder(
-          [...neighbors].filter((body) => later.get(second)?.has(body)),
-        ).map((third): [Body, Body, Body] => [first, second, third]),
+      return neighbors.flatMap((second) =>
+        neighbors
+          .filter((body) => later.get(second)?.has(body))
+          .map((third): [Body, Body, Body] => [first, second, third]),
       );
     });
   }
@@ -114,39 +114,6 @@ export class AspectGraphService {
         edge.aspect === aspectType &&
         ((edge.bodies[0] === body1 && edge.bodies[1] === body2) ||
           (edge.bodies[0] === body2 && edge.bodies[1] === body1)),
-    );
-  }
-
-  /**
-   * The combinations that hold both bodies of an aspect only one registry
-   * has: no other pattern can have formed or dissolved.
-   */
-  keepChangedCombinations(args: {
-    combinations: Body[][];
-    currentAspectBodies: AspectBodies[];
-    previousAspectBodies: AspectBodies[];
-  }): Body[][] {
-    const { combinations, currentAspectBodies, previousAspectBodies } = args;
-    const current = new Set(
-      currentAspectBodies.map((edge) => this.edgeKey(edge)),
-    );
-    const previous = new Set(
-      previousAspectBodies.map((edge) => this.edgeKey(edge)),
-    );
-    const changed = [
-      ...currentAspectBodies.filter(
-        (edge) => !previous.has(this.edgeKey(edge)),
-      ),
-      ...previousAspectBodies.filter(
-        (edge) => !current.has(this.edgeKey(edge)),
-      ),
-    ];
-
-    return combinations.filter((combination) =>
-      changed.some(
-        ({ bodies: [first, second] }) =>
-          combination.includes(first) && combination.includes(second),
-      ),
     );
   }
 

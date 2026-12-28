@@ -1,17 +1,16 @@
 import { Module } from "@nestjs/common";
 
-import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
-import { LibrarySourcesModule } from "../library-sources/library-sources.module";
+import { TeiSourcesModule } from "../tei-sources/tei-sources.module";
 
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "./corpus-scriptorum-ecclesiasticorum-latinorum.command";
 
 /**
- * TODO: Document the corpusScriptorumEcclesiasticorumLatinorum module.
+ * Downloads the CSEL texts.
  */
 @Module({
   controllers: [],
   exports: [CorpusScriptorumEcclesiasticorumLatinorumCommand],
-  imports: [LibrarySourcesModule, IngestionRunModule],
+  imports: [TeiSourcesModule],
   providers: [CorpusScriptorumEcclesiasticorumLatinorumCommand],
 })
 export class CorpusScriptorumEcclesiasticorumLatinorumModule {}

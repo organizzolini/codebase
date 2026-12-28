@@ -65,31 +65,7 @@ export class LinesRangeInput {
 
 /** Arguments for querying literature lines. */
 @ArgumentsType()
-export class LinesArguments {
-  @Field(() => String, {
-    description: "Returns edges after the given cursor.",
-    nullable: true,
-  })
-  public after?: null | string;
-
-  @Field(() => String, {
-    description: "Returns edges before the given cursor.",
-    nullable: true,
-  })
-  public before?: null | string;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the start.",
-    nullable: true,
-  })
-  public first?: null | number;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the end.",
-    nullable: true,
-  })
-  public last?: null | number;
-
+export class LinesArguments extends PaginationArguments {
   @Field(() => LinesRangeInput, { nullable: true })
   public range?: LinesRangeInput;
 
@@ -99,31 +75,7 @@ export class LinesArguments {
 
 /** Arguments for searching lines. */
 @ArgumentsType()
-export class SearchLinesArguments {
-  @Field(() => String, {
-    description: "Returns edges after the given cursor.",
-    nullable: true,
-  })
-  public after?: null | string;
-
-  @Field(() => String, {
-    description: "Returns edges before the given cursor.",
-    nullable: true,
-  })
-  public before?: null | string;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the start.",
-    nullable: true,
-  })
-  public first?: null | number;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the end.",
-    nullable: true,
-  })
-  public last?: null | number;
-
+export class SearchLinesArguments extends PaginationArguments {
   @Field(() => String)
   public query!: string;
 

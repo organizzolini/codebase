@@ -11,10 +11,10 @@ import { ProgressiveUtilitiesService } from "../../../../../progressive-utilitie
 import { MARGIN_MINUTES } from "../../../../perfective.constants";
 
 import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
+import { InnerPlanetPhaseService } from "./modules/inner-planet-phase/inner-planet-phase.service";
 import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
-import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
 import { PhaseCalculationService } from "./modules/phase-calculation/phase-calculation.service";
-import { VenusianPhaseService } from "./modules/venusian-phase/venusian-phase.service";
+import { ELONGATION_PLANETS } from "./phases.constants";
 import { PhasesService } from "./phases.service";
 
 const mathService = new MathService();
@@ -33,12 +33,7 @@ const phaseCalculationService = new PhaseCalculationService(
   ephemerisService,
   mathService,
 );
-const venusianPhaseService = new VenusianPhaseService(
-  logger,
-  phaseCalculationService,
-  progressiveUtilitiesService,
-);
-const mercurianPhaseService = new MercurianPhaseService(
+const innerPlanetPhaseService = new InnerPlanetPhaseService(
   logger,
   phaseCalculationService,
   progressiveUtilitiesService,
@@ -49,11 +44,12 @@ const martianPhaseService = new MartianPhaseService(
 );
 const service = new PhasesService(
   logger,
-  venusianPhaseService,
-  mercurianPhaseService,
+  innerPlanetPhaseService,
   martianPhaseService,
   new ElongationSpansService(logger, progressiveUtilitiesService),
 );
+
+const [venus, mercury] = ELONGATION_PLANETS;
 
 describe("phases.events integration", () => {
   /**
@@ -112,7 +108,7 @@ describe("phases.events integration", () => {
     return ephemeris;
   }
 
-  describe("getVenusianPhaseEvents", () => {
+  describe("getInnerPlanetPhaseEvents for Venus", () => {
     it("detects Venus Morning Set when angular gap closes through the threshold", () => {
       expect.hasAssertions(); // Venus west of Sun (morning sky), Venus moves faster than Sun so the gap
 
@@ -134,11 +130,12 @@ describe("phases.events integration", () => {
         step: 0.1,
       });
 
-      const events = service.getVenusianPhaseEvents({
+      const events = service.getInnerPlanetPhaseEvents({
+        illuminationEphemeris: venusEphemeris,
         minute: currentMinute,
+        planet: venus,
+        planetCoordinateEphemeris: venusEphemeris,
         sunCoordinateEphemeris: sunEphemeris,
-        venusCoordinateEphemeris: venusEphemeris,
-        venusIlluminationEphemeris: venusEphemeris,
       });
 
       const morningSetEvent = events.find((e) =>
@@ -172,11 +169,12 @@ describe("phases.events integration", () => {
         step: 0.1,
       });
 
-      const events = service.getVenusianPhaseEvents({
+      const events = service.getInnerPlanetPhaseEvents({
+        illuminationEphemeris: venusEphemeris,
         minute: currentMinute,
+        planet: venus,
+        planetCoordinateEphemeris: venusEphemeris,
         sunCoordinateEphemeris: sunEphemeris,
-        venusCoordinateEphemeris: venusEphemeris,
-        venusIlluminationEphemeris: venusEphemeris,
       });
 
       const eveningRiseEvent = events.find((e) =>
@@ -208,18 +206,19 @@ describe("phases.events integration", () => {
         step: 0.1,
       });
 
-      const events = service.getVenusianPhaseEvents({
+      const events = service.getInnerPlanetPhaseEvents({
+        illuminationEphemeris: venusEphemeris,
         minute: currentMinute,
+        planet: venus,
+        planetCoordinateEphemeris: venusEphemeris,
         sunCoordinateEphemeris: sunEphemeris,
-        venusCoordinateEphemeris: venusEphemeris,
-        venusIlluminationEphemeris: venusEphemeris,
       });
 
       expect(events).toHaveLength(0);
     });
   });
 
-  describe("getMercurianPhaseEvents", () => {
+  describe("getInnerPlanetPhaseEvents for Mercury", () => {
     it("detects Mercury Morning Set when the gap closes through the threshold", () => {
       expect.hasAssertions(); // Same geometry as Venus Morning Set — Mercury west of Sun, gap 6.05→6.0
 
@@ -239,10 +238,11 @@ describe("phases.events integration", () => {
         step: 0.1,
       });
 
-      const events = service.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: mercuryEphemeris,
-        mercuryIlluminationEphemeris: mercuryEphemeris,
+      const events = service.getInnerPlanetPhaseEvents({
+        illuminationEphemeris: mercuryEphemeris,
         minute: currentMinute,
+        planet: mercury,
+        planetCoordinateEphemeris: mercuryEphemeris,
         sunCoordinateEphemeris: sunEphemeris,
       });
 
@@ -275,10 +275,11 @@ describe("phases.events integration", () => {
         step: 0.1,
       });
 
-      const events = service.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: mercuryEphemeris,
-        mercuryIlluminationEphemeris: mercuryEphemeris,
+      const events = service.getInnerPlanetPhaseEvents({
+        illuminationEphemeris: mercuryEphemeris,
         minute: currentMinute,
+        planet: mercury,
+        planetCoordinateEphemeris: mercuryEphemeris,
         sunCoordinateEphemeris: sunEphemeris,
       });
 
@@ -309,10 +310,11 @@ describe("phases.events integration", () => {
         step: 0.1,
       });
 
-      const events = service.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: mercuryEphemeris,
-        mercuryIlluminationEphemeris: mercuryEphemeris,
+      const events = service.getInnerPlanetPhaseEvents({
+        illuminationEphemeris: mercuryEphemeris,
         minute: currentMinute,
+        planet: mercury,
+        planetCoordinateEphemeris: mercuryEphemeris,
         sunCoordinateEphemeris: sunEphemeris,
       });
 
@@ -445,11 +447,12 @@ describe("phases.events integration", () => {
 
       expect(
         summaries(
-          service.getVenusianPhaseEvents({
+          service.getInnerPlanetPhaseEvents({
+            illuminationEphemeris: venusEphemeris,
             minute: currentMinute,
+            planet: venus,
+            planetCoordinateEphemeris: venusEphemeris,
             sunCoordinateEphemeris: sunEphemeris,
-            venusCoordinateEphemeris: venusEphemeris,
-            venusIlluminationEphemeris: venusEphemeris,
           }),
         ),
       ).toStrictEqual(["♀️🌑☌ Venus Inferior Conjunction"]);
@@ -460,10 +463,11 @@ describe("phases.events integration", () => {
 
       expect(
         summaries(
-          service.getMercurianPhaseEvents({
-            mercuryCoordinateEphemeris: mercuryEphemeris,
-            mercuryIlluminationEphemeris: mercuryEphemeris,
+          service.getInnerPlanetPhaseEvents({
+            illuminationEphemeris: mercuryEphemeris,
             minute: currentMinute,
+            planet: mercury,
+            planetCoordinateEphemeris: mercuryEphemeris,
             sunCoordinateEphemeris: sunEphemeris,
           }),
         ),

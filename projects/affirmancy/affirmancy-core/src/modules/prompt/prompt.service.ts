@@ -235,16 +235,6 @@ export class PromptService {
     });
   }
 
-  /** Writes the reference document straight from search results. */
-  affirmationsGenerateDocumentFromSources(
-    input: PromptSourcesInput,
-  ): PromptMessage[] {
-    return this.messages(
-      PROMPT_TEMPLATES.affirmationsGenerateDocumentFromSources,
-      { ...this.subjectValues(input.subject), sources: input.sources },
-    );
-  }
-
   /** Asks which numbered affirmations repeat one core message, and which affirmation of each group is the keeper. */
   affirmationsJudgeDistinctness(
     input: PromptJudgeDistinctnessInput,

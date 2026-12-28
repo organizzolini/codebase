@@ -54,6 +54,18 @@ const PAST_MIDNIGHT = mars(
   "2026-03-04T07:00:00.000Z",
 );
 
+/** The All week row's pill of a name, once its groups are read. */
+async function findWeekPill(name: string): Promise<HTMLElement> {
+  return waitFor(
+    () =>
+      within(screen.getByRole("group", { name: "All week" })).getByRole(
+        "button",
+        { name },
+      ),
+    BUILDER_WAIT,
+  );
+}
+
 /**
  * The reads of an opened group's events or subgroups. A week's starts-or-ends read shares their shape, so its day keys are skipped.
  */
@@ -145,6 +157,48 @@ describe("the week draws the groups and events the API read", () => {
     expect(listOpenReads()).toStrictEqual([]);
   });
 
+  it("draws an event through the whole week once, in the All week row, and lists it there when opened", async () => {
+    // Friday 27 February to Tuesday 10 March.
+    const whole = mars(
+      "Whole",
+      "2026-02-27T17:00:00.000Z",
+      "2026-03-10T16:00:00.000Z",
+    );
+
+    await renderCalendarRoute(WEEK, { api: { events: [LONG, whole] } });
+
+    const week = await screen.findByRole(
+      "group",
+      { name: "All week" },
+      BUILDER_WAIT,
+    );
+    const pill = await within(week).findByRole(
+      "button",
+      { name: "Mars, 1 events" },
+      BUILDER_WAIT,
+    );
+
+    expect(readColumnPills()).toStrictEqual([
+      [],
+      [],
+      ["Mars, 1 events"],
+      ["Mars, 1 events"],
+      [],
+      [],
+      [],
+    ]);
+
+    fireEvent.click(pill);
+
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole("group", { name: "All week" }))
+          .getAllByTestId("calendar-event-pill")
+          .map((event) => event.textContent),
+      ).toStrictEqual([expect.stringContaining("Whole")]);
+    }, BUILDER_WAIT);
+  });
+
   it("opens a pill to placeholders, then the events running through that day alone", async () => {
     await renderCalendarRoute(WEEK, {
       api: { events: [LONG, BEFORE_MIDNIGHT, PAST_MIDNIGHT] },
@@ -230,9 +284,7 @@ describe("the week draws the groups and events the API read", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
     }, BUILDER_WAIT);
-    await waitFor(() => {
-      expect(readColumnPills().flat()).toContain("Mercury, 1 events");
-    }, BUILDER_WAIT);
+    await findWeekPill("Mercury, 1 events");
   });
 
   it("opens an hour-grid block without reading, and reads no group open only in one", async () => {
@@ -253,9 +305,7 @@ describe("the week draws the groups and events the API read", () => {
       BUILDER_WAIT,
     );
 
-    await waitFor(() => {
-      expect(readColumnPills().flat()).toContain("Mercury, 1 events");
-    }, BUILDER_WAIT);
+    await findWeekPill("Mercury, 1 events");
 
     const api = readServedApi();
 
