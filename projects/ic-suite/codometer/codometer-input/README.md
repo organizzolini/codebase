@@ -481,7 +481,7 @@ start with a dot, so name such a folder, as in `.github/**/*.yml`.
 | Field | Meaning |
 | ----- | ------- |
 | `ignore` | Files never counted or listed |
-| `projects.marker` | Required. A folder holding a file this matches is a project, named after the folder |
+| `projects.marker` | Required. A folder holding a file this matches is a project, named after the folder; the root, after its manifest |
 | `projects.configuration` | Required. The file name of each project's configuration, which measures it. Without one, the root's `--config` covers its files |
 | `types` | Required. What to list, in report order. Each needs its own `label`, a `plural`, and an `emoji` |
 
