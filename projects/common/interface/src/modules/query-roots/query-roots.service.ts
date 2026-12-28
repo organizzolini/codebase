@@ -93,12 +93,17 @@ export class QueryRootsService {
     node: FilterNodeValue,
     attributes: readonly FilterRow[],
   ): FilterNodeValue {
-    const expand = (child: FilterNodeValue): FilterNodeValue =>
-      this.expandRootFilters(child, attributes);
-
-    if (node.and) return { and: node.and.map((child) => expand(child)) };
-    if (node.or) return { or: node.or.map((child) => expand(child)) };
-    if (node.not) return { not: expand(node.not) };
+    if (node.and) {
+      return {
+        and: node.and.map((child) => this.expandRootFilters(child, attributes)),
+      };
+    }
+    if (node.or) {
+      return {
+        or: node.or.map((child) => this.expandRootFilters(child, attributes)),
+      };
+    }
+    if (node.not) return { not: this.expandRootFilters(node.not, attributes) };
     if (node.condition?.operator !== ConditionOperator.ANY) return node;
 
     return this.anyOfRoot(node.condition, attributes) ?? node;
