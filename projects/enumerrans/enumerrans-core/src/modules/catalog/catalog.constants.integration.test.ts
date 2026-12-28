@@ -2,6 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  NO_KNOWN_MEMBERS,
+  NO_MEMBERS_IN_RANGE,
+} from "../../../testing/empty-tags";
 import { ClassifyService } from "../classify/classify.service";
 import { DivisorsService } from "../divisors/divisors.service";
 import { FriendlinessService } from "../friendliness/friendliness.service";
@@ -15,8 +19,6 @@ import {
 import {
   CARRIED_BRANCHES,
   FRIENDLINESS_TAG,
-  NO_KNOWN_MEMBERS,
-  NO_MEMBERS_IN_RANGE,
   TAGS,
 } from "./modules/tags/tags.constants";
 
