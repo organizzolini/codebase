@@ -8,7 +8,7 @@ export const PARALLEL_CALLS = 6;
 /** The registry the release group is published to, unless overridden. */
 export const DEFAULT_NPM_REGISTRY = "https://registry.npmjs.org";
 
-/** Lists this run's `<name>@<version>` publishes under `RUNNER_TEMP`, for attesting. */
+/** Lists this run's publishes under `RUNNER_TEMP`, as `<name>@<version> <integrity>`. */
 export const NEWLY_PUBLISHED_FILE = "newly-published.txt";
 
 export const GROUP_UNREADABLE_MESSAGE =
