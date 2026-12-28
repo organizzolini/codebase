@@ -7,7 +7,7 @@ import type { AttributeIndex, DerivedPeriodId } from "./event-groups.types";
 // 🔑 Public Constants
 
 /**
- * The lucide icon the picker draws beside each period.
+ * The lucide icon of each period, for where no glyph is drawn.
  */
 export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
   century: "calendar-fold",
