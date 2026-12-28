@@ -64,14 +64,12 @@ const summaries = await threadService.listThreads({ metadata: { kind: "report" }
 const summary = await threadService.getThread(threadId);
 const steps = await threadService.listSteps(threadId, { messagesChannel: "messages" });
 const whole = await threadService.getWholeThread(threadId, { messagesChannel: "messages" });
-const markdown = await threadService.renderThread(threadId, { format: "markdown" });
 ```
 
 A thread is `completed`, `failed` (with the failed task's message) or
 `incomplete` (a process that stopped mid-run). An unknown id throws
 `ThreadNotFoundError`. A step lists the nodes that ran and, when a messages
-channel is named, the messages they added to it. `renderThread` writes the whole
-thread as `json` or as formatted `markdown`.
+channel is named, the messages they added to it.
 
 ## Graph runs
 
