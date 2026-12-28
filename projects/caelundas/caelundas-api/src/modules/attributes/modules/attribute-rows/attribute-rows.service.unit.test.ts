@@ -103,11 +103,21 @@ describe(AttributeRowsService, () => {
       "duration",
       "body",
       "body-type",
+      "hour",
+      "weekday",
+      "text",
       "event-type-solar",
       "duration-day",
       "duration-hour",
       "body-sun",
       "body-moon",
+      "weekday-0",
+      "weekday-1",
+      "weekday-2",
+      "weekday-3",
+      "weekday-4",
+      "weekday-5",
+      "weekday-6",
     ]);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
@@ -127,25 +137,25 @@ describe(AttributeRowsService, () => {
       "start",
       "end",
       "duration",
+      "hour",
+      "weekday",
+      "text",
     ]);
     expect(bySlug.get("root-body")).toMatchObject({
-      parent: null,
-      parents: null,
+      parents: [],
       section: null,
       valueType: null,
     });
     expect(bySlug.get("body")).toMatchObject({
-      parent: null,
       parents: [{ order: 1, slug: "root-body" }],
       section: "Body",
     });
     expect(bySlug.get("body-moon")).toMatchObject({
-      parent: "body",
       parents: [{ order: 2, slug: "body" }],
     });
   });
 
-  it("shapes an attribute as the strips offer it", async () => {
+  it("shapes an attribute as the menus offer it", async () => {
     expect.hasAssertions();
 
     const { bySlug } = await readRows();
@@ -153,22 +163,26 @@ describe(AttributeRowsService, () => {
     expect(bySlug.get("body")).toMatchObject({
       count: null,
       isDisabled: false,
-      isDiscrete: true,
+      isFilterable: true,
       isFilteringRequired: false,
+      isGroupable: true,
       isGroupingDefault: true,
       isGroupingRequired: false,
       isMultivalued: true,
-      isNumeric: false,
+      isSelectable: true,
       isSelectingDefault: false,
+      isSortable: true,
       isSortingDefault: false,
-      operators: ["is", "any"],
-      strips: ["filter", "group", "select", "sort"],
+      operators: ["is", "all-of", "any"],
       valueType: AttributeValueType.CATEGORY,
     });
     expect(bySlug.get("event-type")?.isMultivalued).toBe(false);
     expect(bySlug.get("body-type")).toMatchObject({
+      isFilterable: false,
+      isGroupable: false,
+      isSelectable: true,
+      isSortable: true,
       operators: [],
-      strips: ["select", "sort"],
     });
   });
 
@@ -181,15 +195,16 @@ describe(AttributeRowsService, () => {
       isFilterable: false,
       isGroupable: true,
       isMultivalued: false,
+      isSelectable: true,
       isSelectingDefault: true,
+      isSortable: true,
       operators: [],
       parents: [{ order: 3, slug: "root-event" }],
       section: "Event",
-      strips: ["group", "select", "sort"],
       valueType: AttributeValueType.DATE,
     });
     expect(
-      bySlug.get("start")?.groupingSteps?.map(({ slug }) => slug),
+      bySlug.get("start")?.groupingSteps.map(({ slug }) => slug),
     ).toStrictEqual([
       "century",
       "decade",
@@ -200,38 +215,87 @@ describe(AttributeRowsService, () => {
       "weekday",
       "hour",
     ]);
-    expect(bySlug.get("end")?.groupingSteps?.at(1)).toStrictEqual({
+    expect(bySlug.get("end")?.groupingSteps.at(1)).toStrictEqual({
       name: "Decade",
       slug: "end-decade",
     });
   });
 
-  it("groups a duration by its own units", async () => {
-    expect.hasAssertions();
-
-    const { bySlug } = await readRows();
-
-    expect(bySlug.get("duration")).toMatchObject({
-      groupingSteps: [
-        { name: "Day", slug: "duration-day" },
-        { name: "Hour", slug: "duration-hour" },
-      ],
-      isMultivalued: false,
-      valueType: AttributeValueType.CATEGORY,
-    });
-  });
-
-  it("offers the duration as a column to select and sort by", async () => {
+  it("offers the duration as minutes to compare, a column to select and sort by", async () => {
     expect.hasAssertions();
 
     const { bySlug } = await readRows();
 
     // The stored flags keep its units out of the attribute menus; a query
-    // selects and sorts by the duration of each event.
+    // selects and sorts by the duration of each event. Grouping by it is by
+    // unit, the only size it has.
     expect(bySlug.get("duration")).toMatchObject({
+      groupingSteps: [],
+      isFilterable: true,
+      isGroupable: true,
+      isMultivalued: false,
       isSelectable: true,
       isSortable: true,
-      strips: ["filter", "group", "select", "sort"],
+      operators: [
+        "is",
+        "all-of",
+        "any",
+        "between",
+        "at-least",
+        "at-most",
+        "greater-than",
+        "less-than",
+      ],
+      valueType: AttributeValueType.DURATION,
+    });
+  });
+
+  it("compares a field as numbers where a value's name ends in one", async () => {
+    expect.hasAssertions();
+
+    const index = await createAttributeIndex([
+      {
+        children: [{ id: "two", name: "Harmonic 2" }],
+        id: "harmonic",
+        name: "Harmonic",
+      },
+    ]);
+    const rows = new AttributeRowsService().toRows({ index });
+
+    expect(
+      rows.find(({ slug }) => slug === "harmonic")?.operators,
+    ).toStrictEqual(expect.arrayContaining(["is", "between", "at-least"]));
+  });
+
+  it("lists hour, weekday and text as filters alone, weekday with its days", async () => {
+    expect.hasAssertions();
+
+    const { bySlug } = await readRows();
+
+    expect(
+      ["hour", "weekday", "text"].map((slug) => bySlug.get(slug)),
+    ).toMatchObject([
+      { operators: expect.arrayContaining(["is", "between"]) as unknown },
+      { isFilterable: true, isSortable: false, operators: ["is", "any"] },
+      { isFilterable: true, isSortable: false, operators: ["contains"] },
+    ]);
+    expect(bySlug.get("weekday-0")).toMatchObject({
+      name: "Sunday",
+      parents: [{ order: 1, slug: "weekday" }],
+    });
+  });
+
+  it("offers nothing to do with a root itself", async () => {
+    expect.hasAssertions();
+
+    const { bySlug } = await readRows();
+
+    expect(bySlug.get("root-body")).toMatchObject({
+      isFilterable: false,
+      isGroupable: false,
+      isSelectable: false,
+      isSortable: false,
+      operators: [],
     });
   });
 
@@ -240,7 +304,7 @@ describe(AttributeRowsService, () => {
 
     const { bySlug } = await readRows(new Map([["sun", 3]]));
 
-    expect(bySlug.get("body-sun")).toMatchObject({ count: 3, implies: null });
-    expect(bySlug.get("body-moon")).toMatchObject({ count: 0, implies: null });
+    expect(bySlug.get("body-sun")).toMatchObject({ count: 3, implies: [] });
+    expect(bySlug.get("body-moon")).toMatchObject({ count: 0, implies: [] });
   });
 });

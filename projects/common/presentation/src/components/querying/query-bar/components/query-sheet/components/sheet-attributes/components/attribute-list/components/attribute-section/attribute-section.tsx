@@ -1,6 +1,6 @@
-import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
-import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
-import { LimitedRow } from "../../../../../../../attribute-menu/components/limited-row/limited-row";
+import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
+import { useAttributeRows } from "../../../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
+import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 import { AttributeEntry } from "../attribute-entry/attribute-entry";
 import { SheetRow } from "../sheet-row/sheet-row";
 
@@ -25,6 +25,8 @@ export function AttributeSection(
   properties: Readonly<AttributeSectionProperties>,
 ): ReactNode {
   const { className, root, ...listing } = properties;
+  const { listPaths } = useAttributePaths();
+  const { toRows } = useAttributeRows();
   const { actions, toIcon, view } = listing;
   const attributes = toRows(view, listPaths(view, root.path), []);
 
@@ -46,7 +48,7 @@ export function AttributeSection(
       data-testid="attribute-section"
     >
       <div className="text-muted-foreground mt-2 flex min-h-11 items-center text-sm font-medium">
-        <LimitedRow
+        <AttributeRow
           row={root}
           view={view}
         >
@@ -60,7 +62,7 @@ export function AttributeSection(
               row={row}
             />
           )}
-        </LimitedRow>
+        </AttributeRow>
       </div>
       {attributes.map((row) => (
         <AttributeEntry

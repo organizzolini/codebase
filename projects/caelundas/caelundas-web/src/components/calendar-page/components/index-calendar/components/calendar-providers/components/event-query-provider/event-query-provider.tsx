@@ -1,8 +1,14 @@
 import { useGroupQuery } from "../../../../../../../query-bar/hooks/use-group-query/use-group-query";
 import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  AttributeFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../../../graphql/generated/operations";
+import type {
+  GroupingWrite,
+  SortWrite,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { QueryFilterRule } from "@codebase/presentation";
@@ -14,16 +20,16 @@ import type { ReactNode } from "react";
  * Query inputs and handlers shared with event context menus.
  */
 export interface EventQueryProviderProperties {
+  /** The attributes query's rows, which write out the link's roots. */
+  attributes?: readonly AttributeFieldsFragment[] | undefined;
   children?: ReactNode;
   className?: string;
   fields?: readonly EventGroupField[] | undefined;
   filter?: readonly QueryFilterRule[] | undefined;
   layout?: LayoutName | undefined;
   onFilterChange?: ((filter: QueryFilterRule[]) => void) | undefined;
-  onGroupingChange?: ((grouping: LevelsGrouping) => void) | undefined;
-  onSortChange?:
-    | ((sort: readonly SortLevelInput[] | undefined) => void)
-    | undefined;
+  onGroupingChange?: GroupingWrite | undefined;
+  onSortChange?: SortWrite | undefined;
   sort?: readonly SortLevelInput[] | undefined;
 }
 
@@ -36,6 +42,7 @@ export function EventQueryProvider(
   properties: Readonly<EventQueryProviderProperties>,
 ): ReactNode {
   const {
+    attributes,
     children,
     className,
     fields = [],
@@ -48,7 +55,7 @@ export function EventQueryProvider(
   } = properties;
 
   // 🪝 Hooks
-  const grouping = useGroupQuery();
+  const grouping = useGroupQuery(attributes, layout);
 
   // 🏗 Setup
   const eventQuery = {

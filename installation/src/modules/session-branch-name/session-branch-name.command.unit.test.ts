@@ -5,6 +5,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import {
   captureExitCode,
   captureOutput,
@@ -13,11 +14,10 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SessionBranchNameGitService } from "./modules/session-branch-name-git/session-branch-name-git.service";
 import { SessionBranchNameCommand } from "./session-branch-name.command";
 import { SessionBranchNameService } from "./session-branch-name.service";
 
-import type { GitResult } from "./session-branch-name.types";
+import type { Command, ExecutionResult } from "@codebase/processes";
 
 /** The repository this suite runs in, whose branch rules are read. */
 const REPOSITORY_ROOT = path.resolve(import.meta.dirname, "../../../..");
@@ -47,7 +47,7 @@ const FIXTURE_CONFIGURATION = `module.exports = {
 
 /** The command's real service, over a mocked `git`. */
 const moduleOptions = {
-  mocks: [SessionBranchNameGitService],
+  mocks: [ExecutionService],
   providers: [SessionBranchNameService],
 };
 
@@ -59,16 +59,16 @@ describe(SessionBranchNameCommand, () => {
 
   /** Builds the command over the real service and a fake `git`. */
   const createCommand = async (
-    answer: (args: readonly string[]) => GitResult,
+    answer: (args: readonly string[]) => ExecutionResult,
   ): Promise<SessionBranchNameCommand> => {
     const { instance, mock } = await buildTestingModule(
       SessionBranchNameCommand,
       moduleOptions,
     );
 
-    mock(SessionBranchNameGitService).run.mockImplementation(
-      (args: readonly string[]): GitResult => {
-        gitCalls.push([...args]);
+    mock(ExecutionService).execute.mockImplementation(
+      ([, ...args]: Command): ExecutionResult => {
+        gitCalls.push(args);
         return answer(args);
       },
     );
@@ -77,10 +77,11 @@ describe(SessionBranchNameCommand, () => {
   };
 
   /** A `git` whose current branch is this one. */
-  const onBranch = (branch: string) => (): GitResult => ({
-    available: true,
+  const onBranch = (branch: string) => (): ExecutionResult => ({
     status: 0,
+    stderr: "",
     stdout: `${branch}\n`,
+    timedOut: false,
   });
 
   beforeEach(() => {
@@ -158,9 +159,10 @@ describe(SessionBranchNameCommand, () => {
 
   it("prints nothing outside a git repository", async () => {
     const session = await createCommand(() => ({
-      available: true,
       status: 128,
+      stderr: "",
       stdout: "",
+      timedOut: false,
     }));
 
     await session.run();
@@ -171,9 +173,10 @@ describe(SessionBranchNameCommand, () => {
 
   it("prints nothing when git cannot be started", async () => {
     const session = await createCommand(() => ({
-      available: false,
       status: 1,
+      stderr: "",
       stdout: "",
+      timedOut: false,
     }));
 
     await session.run();

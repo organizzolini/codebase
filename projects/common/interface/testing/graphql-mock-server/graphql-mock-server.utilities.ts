@@ -59,9 +59,14 @@ export function startGraphqlMockServer(): void {
   }
 
   graphqlMockServer.listen({ onUnhandledFrame: "error" });
-  graphqlMockServer.events.on("request:start", ({ requestId }) => {
+  graphqlMockServer.events.on("request:start", ({ request, requestId }) => {
     PENDING_REQUESTS.add(requestId);
     REQUEST_EVENTS.count += 1;
+    // A request its page aborted never gets a "request:end".
+    request.signal.addEventListener("abort", () => {
+      PENDING_REQUESTS.delete(requestId);
+      REQUEST_EVENTS.count += 1;
+    });
   });
   graphqlMockServer.events.on("request:end", ({ requestId }) => {
     PENDING_REQUESTS.delete(requestId);

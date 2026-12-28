@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import { THREAD_KINDS, ThreadsService } from "@codebase/affirmancy-core";
+import { ThreadsService } from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
 import { DEFAULT_THREAD_LIMIT } from "../../../input/input.constants";
@@ -11,12 +11,12 @@ import type { ThreadsFlags } from "../../../input/input.types";
 
 /**
  * Lists earlier threads, newest first, read from the LangGraph checkpoints. It
- * needs only Postgres. Narrow it with `--kind`, `--subject <slug>` and
- * `--limit`; read one thread in full with `thread <thread id>`.
+ * needs only Postgres. Narrow it with `--subject <slug>` and `--limit`; read one
+ * thread in full with `thread <thread id>`.
  */
 @Command({
   description:
-    "List earlier threads, newest first: thread id, kind, subject, status, start time, steps and total tokens; narrow with --kind, --subject and --limit (default 20), then read one with thread <thread id>",
+    "List earlier threads, newest first: thread id, kind, subject, status, start time, steps and total tokens; narrow with --subject and --limit (default 20), then read one with thread <thread id>",
   name: "threads",
 })
 @Injectable()
@@ -39,15 +39,6 @@ export class ThreadsCommand extends CommandRunner {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /** Reads `--kind`; the input service checks it is one of the thread kinds. */
-  @Option({
-    description: `Only threads of this kind: ${THREAD_KINDS.join(", ")} (or AFFIRMANCY_KIND)`,
-    flags: "-k, --kind <kind>",
-  })
-  parseKind(value: string): string {
-    return value;
-  }
 
   /** Reads `--limit`; the input service checks it is a whole number of at least 1. */
   @Option({

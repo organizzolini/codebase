@@ -1,9 +1,11 @@
+import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
 import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
 import type {
   Attribute,
   AttributeRowActions,
   AttributeStrip,
   AttributeView,
+  RenderValuePanel,
 } from "../attribute-menu/attribute-menu.types";
 import type { FilterDateRange } from "../date-facet/date-facet.types";
 import type { ReactNode } from "react";
@@ -13,13 +15,20 @@ import type { ReactNode } from "react";
 /** The attributes, the query, and what the sheet's tabs share. */
 export interface QuerySheetBinding {
   attributes: readonly Attribute[];
+  /** Whether a level has headings to close; offered without it. */
+  canCollapse?: ((level: number) => boolean) | undefined;
+  canExpand?: ((level: number) => boolean) | undefined;
   /** The date range, drawn first in Filter. */
   date?: FilterDateRange | undefined;
   /** The attributes whose values could not be read; a press asks again. */
   failedAttributes?: readonly string[] | undefined;
+  /** What a page says of the grouping, above the Group list. */
+  hint?: string | undefined;
   limits?: QueryCatalogLimits | undefined;
   /** The attributes whose values are on their way. */
   loadingAttributes?: readonly string[] | undefined;
+  /** The levels a page sets itself, drawn locked around those picked. */
+  locked?: QueryStripAdditions | undefined;
   onChange: (query: QueryState) => void;
   /** Closes every heading of a grouping level, counted from 0. */
   onCollapseAll?: ((level: number) => void) | undefined;
@@ -29,8 +38,8 @@ export interface QuerySheetBinding {
   onOpen?: ((slug: string) => void) | undefined;
   /** With its view's own filters filled in. */
   query: QueryState;
-  /** What days are picked in; the reader's own without it. */
-  timeZone?: string | undefined;
+  /** Draws a typed attribute's inputs in Filter. */
+  renderValuePanel: RenderValuePanel;
   /** The icon an attribute's slug stands for. */
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
@@ -50,7 +59,7 @@ export type QuerySheetView =
 /** What every part of the attribute list reads and tells. */
 export interface SheetListing extends Pick<
   QuerySheetBinding,
-  "onChange" | "onOpen" | "timeZone" | "toIcon"
+  "onChange" | "onOpen" | "renderValuePanel" | "toIcon"
 > {
   actions: AttributeRowActions;
   /** Opens or shuts an attribute. */

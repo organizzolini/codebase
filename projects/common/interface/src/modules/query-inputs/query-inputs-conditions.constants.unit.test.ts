@@ -358,17 +358,6 @@ describe("queryInputSchema conditions and attributes", () => {
       });
     });
 
-    it("reads null grouping filters as unset ones", () => {
-      expect.hasAssertions();
-
-      expect(
-        schema.safeParse({
-          grouping: { filters: null, levels: ["weight"] },
-          pagination,
-        }).success,
-      ).toBe(true);
-    });
-
     it("reads a node's other keys given null", () => {
       expect.hasAssertions();
 

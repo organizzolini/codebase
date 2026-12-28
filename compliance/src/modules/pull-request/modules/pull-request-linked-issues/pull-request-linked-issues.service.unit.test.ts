@@ -2,12 +2,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import { ISSUE_FIELD_NAMES_QUERY } from "../../../issue/modules/issue-fields/issue-fields.constants";
 import { IssueFieldsService } from "../../../issue/modules/issue-fields/issue-fields.service";
 import { IssueMetadataTypeService } from "../../../issue/modules/issue-metadata/issue-metadata-type.service";
 import { IssueMetadataService } from "../../../issue/modules/issue-metadata/issue-metadata.service";
 import { PullRequestBodyLinksService } from "../pull-request-body/pull-request-body-links.service";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
 import {
   ISSUE_DOCUMENT_QUERY,
@@ -15,8 +15,8 @@ import {
 } from "./pull-request-linked-issues.constants";
 import { PullRequestLinkedIssuesService } from "./pull-request-linked-issues.service";
 
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { PullRequestContext } from "../pull-request-context/pull-request-context.types";
-import type { GithubCliResult } from "../pull-request-github/pull-request-github.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const context: PullRequestContext = {
@@ -58,7 +58,7 @@ function closing(...numbers: readonly number[]): PullRequestContext {
 
 /** What PullRequestLinkedIssuesService is built with. */
 const DEPENDENCIES = {
-  mocks: [PullRequestGithubService],
+  mocks: [GithubCliService],
   providers: [
     IssueFieldsService,
     IssueMetadataService,
@@ -69,7 +69,7 @@ const DEPENDENCIES = {
 
 describe(PullRequestLinkedIssuesService, () => {
   let service: PullRequestLinkedIssuesService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(
@@ -78,7 +78,7 @@ describe(PullRequestLinkedIssuesService, () => {
     );
 
     service = built.instance;
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
   });
 
   beforeEach(() => {

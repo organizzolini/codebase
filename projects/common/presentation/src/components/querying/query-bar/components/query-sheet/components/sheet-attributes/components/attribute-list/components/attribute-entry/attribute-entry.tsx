@@ -1,4 +1,4 @@
-import { LimitedRow } from "../../../../../../../attribute-menu/components/limited-row/limited-row";
+import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
 import { AttributeValues } from "../attribute-values/attribute-values";
 import { SheetRow } from "../sheet-row/sheet-row";
 
@@ -56,7 +56,7 @@ export function AttributeEntry(
       }}
       role="presentation"
     >
-      <LimitedRow
+      <AttributeRow
         row={row}
         view={view}
       >
@@ -74,7 +74,7 @@ export function AttributeEntry(
             row={limited}
           />
         )}
-      </LimitedRow>
+      </AttributeRow>
       {isOpen ? (
         <AttributeValues
           {...listing}

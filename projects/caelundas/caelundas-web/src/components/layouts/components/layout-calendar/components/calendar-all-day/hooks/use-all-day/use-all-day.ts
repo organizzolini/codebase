@@ -72,27 +72,39 @@ export function useAllDay(): UseAllDayResult {
   }, []);
 
   /**
-   * Names the row's days: `Dec 4` for one day, `W49` for several.
+   * Names the row's days: `Dec 4`, `Dec 13-19`, `Nov 29-Dec 5`.
    */
   const formatAllDayLabel = useCallback(
     (days: readonly string[]): string | undefined => {
-      const [first] = days;
+      const ends = (days.length > 1 ? [days[0], days.at(-1)] : days).flatMap(
+        (day) => (day === undefined ? [] : [new Date(`${day}T12:00:00.000Z`)]),
+      );
+      const labels = ends.map((date, index) => {
+        const isSameMonth =
+          date.getUTCMonth() === ends[index - 1]?.getUTCMonth();
 
-      if (first === undefined) {
-        return undefined;
-      }
-
-      if (days.length > 1) {
-        return `W${String(getWeekNumber(first))}`;
-      }
-
-      const date = new Date(`${first}T12:00:00.000Z`);
-      const month = date.toLocaleDateString("en-US", {
-        month: "short",
-        timeZone: "UTC",
+        return date.toLocaleDateString("en-US", {
+          day: "numeric",
+          month: isSameMonth ? undefined : "short",
+          timeZone: "UTC",
+        });
       });
 
-      return `${month} ${String(date.getUTCDate())}`;
+      return labels.length === 0 ? undefined : labels.join("-");
+    },
+    [],
+  );
+
+  /**
+   * Names the week the days are of by its number: `W49`.
+   */
+  const formatAllWeekLabel = useCallback(
+    (days: readonly string[]): string | undefined => {
+      const [first] = days;
+
+      return first === undefined
+        ? undefined
+        : `W${String(getWeekNumber(first))}`;
     },
     [getWeekNumber],
   );
@@ -102,6 +114,7 @@ export function useAllDay(): UseAllDayResult {
   // 🎁 Result
   return {
     formatAllDayLabel,
+    formatAllWeekLabel,
     getFittingCount,
     getNextAllDayMode,
     partitionGroups,

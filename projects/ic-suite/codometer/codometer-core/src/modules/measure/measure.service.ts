@@ -1,10 +1,10 @@
 import { DEFAULT_INPUT_NAME } from "@codometer/input";
+import { EMPTY_CODE_STATISTICS_RESULT } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
 import { DiscoveryService } from "../discovery/discovery.service";
 import { LanguagesService } from "../languages/languages.service";
 
-import { EMPTY_CODE_STATISTICS_RESULT } from "./measure.constants";
 import { CustomizationService } from "./modules/customization/customization.service";
 import { InputsService } from "./modules/inputs/inputs.service";
 import { LimitsService } from "./modules/limits/limits.service";

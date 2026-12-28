@@ -2,16 +2,16 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import { IssueMetadataService } from "../../../issue/modules/issue-metadata/issue-metadata.service";
 import { PullRequestBodyLinksService } from "../pull-request-body/pull-request-body-links.service";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
 import { PullRequestDescendantIssuesService } from "./modules/pull-request-descendant-issues/pull-request-descendant-issues.service";
 import { PullRequestAncestorIssuesService } from "./pull-request-ancestor-issues.service";
 import { ISSUE_DOCUMENT_QUERY } from "./pull-request-linked-issues.constants";
 
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { PullRequestContext } from "../pull-request-context/pull-request-context.types";
-import type { GithubCliResult } from "../pull-request-github/pull-request-github.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const context: PullRequestContext = {
@@ -49,14 +49,14 @@ const DEPENDENCIES = {
   mocks: [
     IssueMetadataService,
     PullRequestDescendantIssuesService,
-    PullRequestGithubService,
+    GithubCliService,
     PullRequestBodyLinksService,
   ],
 } satisfies TestingModuleOptions;
 
 describe(PullRequestAncestorIssuesService, () => {
   let service: PullRequestAncestorIssuesService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
   let children: PullRequestDescendantIssuesService;
   let links: PullRequestBodyLinksService;
   let metadata: IssueMetadataService;
@@ -68,7 +68,7 @@ describe(PullRequestAncestorIssuesService, () => {
     );
 
     service = built.instance;
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
     children = built.mock(PullRequestDescendantIssuesService);
     links = built.mock(PullRequestBodyLinksService);
     metadata = built.mock(IssueMetadataService);

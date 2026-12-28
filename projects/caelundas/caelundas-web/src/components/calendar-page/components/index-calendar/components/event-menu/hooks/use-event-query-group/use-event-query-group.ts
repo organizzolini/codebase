@@ -1,20 +1,17 @@
 import { useCallback } from "react";
 
-import {
-  isOfferedGroup,
-  listLevelKeys,
-} from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import { isOfferedGroup } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { defaultGroup } from "../../../../../../../query-bar/query-string.utilities";
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
-import { moveToEnd } from "./use-event-query-group.utilities";
-
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  LevelsGrouping,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
-  EventQueryAttribute,
   EventQueryItem,
   EventQuerySections,
   EventQueryValue,
@@ -44,24 +41,25 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       const grouping = isDefaultGrouping
         ? defaultGroup(fields)
         : query.grouping;
-      const ticked = listLevelKeys(grouping).flat();
       const sections: EventQuerySections = {
         attributes: [],
         timings: [],
       };
       const select = (id: string) => (): void => {
-        onGroupingChange(moveToEnd(grouping, id, fields));
+        onGroupingChange(id, (held) => moveToEnd(held, id));
       };
+      // A level is a whole attribute, never one of its values.
       sections.attributes = buildAttributeItems(
-        listEventAttributes(event, fields),
+        listEventAttributes(event, fields).filter(
+          ({ value }) => value === undefined,
+        ),
         {
           describe: (attribute) => ({
-            checked: ticked.includes(attribute.id),
-            count: countAttribute(attribute, ticked),
+            checked: grouping.levels.includes(attribute.id),
             id: attribute.id,
             onSelect: select(attribute.id),
           }),
-          isEnabled: isAttributeGroupable,
+          isEnabled: (attribute) => attribute.field.menus.isGroupable,
         },
       );
 
@@ -74,7 +72,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
         if (!period || !eventField || !isOfferedGroup(id, layout)) continue;
 
         const item: EventQueryItem = {
-          checked: ticked.includes(id),
+          checked: grouping.levels.includes(id),
           detail: detailDerivedGroup(
             event,
             { edge: eventField.slug, period },
@@ -103,26 +101,6 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
 // 🔏 Private Functions
 
 /**
- * A field's count: how many of its values are ticked over all of them; none for a value.
- */
-function countAttribute(
-  attribute: Readonly<EventQueryAttribute>,
-  ticked: readonly string[],
-): EventQueryItem["count"] {
-  if (attribute.value !== undefined) {
-    return undefined;
-  }
-
-  let picked = 0;
-
-  for (const value of attribute.field.values) {
-    picked += ticked.includes(value.id) ? 1 : 0;
-  }
-
-  return { picked, total: attribute.field.values.length };
-}
-
-/**
  * A period's detail: its moment's period.
  */
 function detailDerivedGroup(
@@ -135,13 +113,7 @@ function detailDerivedGroup(
   return formatPeriodValue(moment, event.timezone, group.period);
 }
 
-/**
- * Whether a grouping takes the attribute: its field or value is not kept out of the Group menu.
- */
-function isAttributeGroupable(
-  attribute: Readonly<EventQueryAttribute>,
-): boolean {
-  return attribute.value === undefined
-    ? attribute.field.menus.isGroupable
-    : attribute.value.isGroupable;
+/** The grouping with a level made the innermost. */
+function moveToEnd({ levels }: LevelsGrouping, id: string): LevelsGrouping {
+  return { levels: [...levels.filter((held) => held !== id), id] };
 }

@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { GithubCliModule } from "../../../github-cli/github-cli.module";
 import { PullRequestBodyModule } from "../pull-request-body/pull-request-body.module";
-import { PullRequestGithubModule } from "../pull-request-github/pull-request-github.module";
 import { PullRequestLinkedIssuesModule } from "../pull-request-linked-issues/pull-request-linked-issues.module";
 import { PullRequestReleaseSignificanceModule } from "../pull-request-release-significance/pull-request-release-significance.module";
 import { PullRequestTitleModule } from "../pull-request-title/pull-request-title.module";
@@ -15,7 +15,7 @@ import { PullRequestValidationService } from "./pull-request-validation.service"
   exports: [PullRequestValidationService],
   imports: [
     PullRequestBodyModule,
-    PullRequestGithubModule,
+    GithubCliModule,
     PullRequestLabelsAssigneesModule,
     PullRequestLinkedIssuesModule,
     PullRequestReleaseSignificanceModule,

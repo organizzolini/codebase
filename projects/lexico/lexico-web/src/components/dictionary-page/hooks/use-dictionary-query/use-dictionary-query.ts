@@ -1,19 +1,16 @@
 import { useEffect } from "react";
 
 import {
-  nameOf,
-  toChosen,
   useOpenPaths,
+  useQueryCatalog,
+  useQuerySlices,
   useResults,
 } from "@codebase/presentation";
 
 import { useLookupHistory } from "../../../reader/hooks/use-lookup-history/use-lookup-history";
 import { NOUN } from "../../dictionary-page.constants";
-import {
-  findSearch,
-  toShownQuery,
-  toUnknownError,
-} from "../../dictionary-page.utilities";
+import { findSearch } from "../../dictionary-page.utilities";
+import { useResultsShape } from "../use-results-shape/use-results-shape";
 
 import type {
   UseDictionaryQueryOptions,
@@ -35,6 +32,9 @@ export function useDictionaryQuery(
   const { catalog, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
+  const { findUnknownSlug, toChosen } = useQuerySlices();
+  const { toResultsShape, toShownQuery, toUnknownError } = useResultsShape();
   const shown = toShownQuery(catalog, value);
   const { onTotal, results, total } = useResults(NOUN, shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
@@ -46,16 +46,10 @@ export function useDictionaryQuery(
   const { recordSearch } = useLookupHistory();
 
   // 🏗 Setup
-  const search = findSearch(value);
+  const search = findSearch(catalog, value);
   const columns = shown.selecting.attributes;
-  const headers = [
-    { name: "Lemma", slug: "lemma" },
-    ...columns.map((slug) => ({
-      name: nameOf(catalog.attributes, slug),
-      slug,
-    })),
-  ];
-  const unknownError = toUnknownError(catalog, value);
+  const { depth, headers } = toResultsShape(catalog, shown, nameOf);
+  const unknownError = toUnknownError(catalog, value, findUnknownSlug);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.
@@ -79,6 +73,7 @@ export function useDictionaryQuery(
   return {
     collapseAll,
     columns,
+    depth,
     expandAll,
     handleChange,
     headers,

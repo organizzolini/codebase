@@ -1,3 +1,4 @@
+import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
@@ -7,6 +8,8 @@ import type { QueryState } from "@codebase/presentation";
 
 /** The data and layout the link is read against. */
 export interface UseCalendarQueryProperties {
+  /** The attributes query's rows. */
+  attributes: readonly AttributeFieldsFragment[];
   facets: readonly FacetFieldsFragment[];
   /** The layout drawn, which may lag the link's. */
   layout: LayoutName;
@@ -18,7 +21,7 @@ export interface UseCalendarQueryProperties {
 export interface UseCalendarQueryResult {
   /** The table's columns in the link's order; none for the defaults. */
   columns: readonly string[] | undefined;
-  /** Writes a change to the link, its days kept unless given new ones. */
+  /** Writes a change to the link, keeping days unless given. */
   onChange: (
     next: QueryState,
     edit?: Readonly<{ dates: null | readonly [string, string] }>,

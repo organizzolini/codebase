@@ -1,15 +1,12 @@
 import { ListChecks } from "lucide-react";
 
-import {
-  toAttributeTree,
-  toReplaceMenu,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
-import { toFold } from "../../../../query-bar.utilities";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
-import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
-import { toSelectMenu } from "./select-strip.utilities";
+import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../../../query-bar.types";
@@ -23,49 +20,28 @@ import type { ReactNode } from "react";
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, icon = ListChecks, onChange, value } = properties;
+  const { catalog, className, icon = ListChecks } = properties;
 
   // 🪝 Hooks
+  const attributeIndex = useAttributeIndex();
+  const { findOption } = useQueryCatalog();
+  const { toListOptions } = useListOptions();
+  const { toNodes, toReplaceMenu } = useMenuNodes();
+  const { toSelectMenu, toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
-  const { chosen, items, limit, ranks, values } = toSelectMenu(
-    catalog,
-    value.selecting,
-    toAttributeTree(catalog.attributes, "select", ATTRIBUTE_PREFIX).rows,
+  const {
+    chosen,
+    items,
+    limit,
+    onValueChange: handleChange,
+    values,
+  } = toSelectMenu(
+    { ...properties, findOption, toNodes },
+    toSharedChoices(catalog, attributeIndex),
   );
 
   // 💪 Handlers
-  // Empty lists select nothing, where no selection selects everything.
-  // Selecting keeps the page, so this needs no `setSlice`.
-  const handleChange = (next: readonly string[]): void => {
-    if (catalog.requiresSelect === true && next.length === 0) return;
-
-    const attributes: string[] = [];
-    const metrics: string[] = [];
-
-    for (const entry of next) {
-      if (entry.startsWith(ATTRIBUTE_PREFIX)) {
-        attributes.push(entry.slice(ATTRIBUTE_PREFIX.length));
-      } else if (entry.startsWith(METRIC_PREFIX)) {
-        metrics.push(entry.slice(METRIC_PREFIX.length));
-      }
-    }
-
-    // A heading at a time, as the facets list them.
-    const ranked: string[][] = [];
-
-    for (const slug of attributes) {
-      (ranked[ranks.get(slug) ?? 0] ??= []).push(slug);
-    }
-
-    onChange({
-      ...value,
-      selecting: {
-        attributes: ranked.flat(),
-        ...(metrics.length === 0 ? {} : { metrics }),
-      },
-    });
-  };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -74,11 +50,13 @@ export function SelectStrip(
 
     for (const [current, { icon: drawn, name, title }] of section) {
       // A pick moves among its own heading's, since headings are listed in turn.
-      const moves = toListOptions(own, own.indexOf(current), (next) => {
-        const others = values.filter((entry) => !section.has(entry));
-
-        handleChange([...others, ...next]);
-      });
+      const handleMove = (next: readonly string[]): void => {
+        handleChange([
+          ...values.filter((entry) => !section.has(entry)),
+          ...next,
+        ]);
+      };
+      const moves = toListOptions(own, own.indexOf(current), handleMove);
 
       const listed = toListOptions(
         values,
@@ -92,11 +70,11 @@ export function SelectStrip(
         key: current,
         label: name,
         menu: toReplaceMenu(items, { current, picked: values }, (next) => {
-          const replaced = values.map((entry) =>
-            entry === current ? next : entry,
-          );
-
-          handleChange([...new Set(replaced)]);
+          handleChange([
+            ...new Set(
+              values.map((entry) => (entry === current ? next : entry)),
+            ),
+          ]);
         }),
         options: {
           ...listed,
@@ -115,13 +93,11 @@ export function SelectStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-
-  // 🎨 Markup
-  return (
+  // The catalog may mark nothing as selectable.
+  return !properties.facets && items.length === 0 ? null : (
     <QueryStrip
       added={properties.facets}
       className={className}
-      fold={toFold(properties, "select")}
       menus={properties.menus}
       model={{
         facets,
@@ -132,10 +108,10 @@ export function SelectStrip(
           multiple: true,
           onValueChange: handleChange,
           value: values,
-          verb: "Select",
         },
         title: "Select",
       }}
+      renderInPlace={properties.renderInPlace}
     />
   );
 }

@@ -8,18 +8,6 @@ export interface BulkIssuesVerdict {
   readonly totalIssues: number;
 }
 
-/** One `gh` call's output. Stderr stays apart: `gh` writes notices there. */
-export interface GithubCliResult {
-  /**
-   * Whether the `gh` binary could run at all. A missing binary is an
-   * environment to fix, not an answer from GitHub.
-   */
-  readonly available: boolean;
-  readonly standardError: string;
-  readonly standardOutput: string;
-  readonly succeeded: boolean;
-}
-
 /** The label families one issue's labels fall into. */
 export interface GroupedLabels {
   readonly scopeLabels: readonly string[];

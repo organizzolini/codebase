@@ -7,6 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **analytical**: Of the DuckLake copies of the meanders, which the site reads and one scheduled job refreshes.
 - **arcade**: A pattern attribute for a unit with no cross or bare dot, defined by an expression tree.
 - **arm**: One arm of a letter's ink, a stroke end the letter utilities count and sum through LetterUtilitiesService.reduce.
+- **band**: The unit read as repeating, its last column joined to its first, as against a lone tile whose last column ends it.
 - **border**: An edge of the unit's grid, which the top and bottom border touch-count attributes check for ink touching it.
 - **br**: Bottom-right corner digit of the 2x2 window that EmbeddedUCountAttributeService reads when counting embedded U shapes.
 - **comb**: A pattern attribute named for a comb-shaped ink layout, defined by an expression tree.
@@ -16,15 +17,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divide**: The operator of an attribute expression that divides its first operand by its second.
 - **estimate**: About how many meanders a draw will write, counted by symmetry before it starts and slightly over the final total.
 - **filterable**: Offered by the Filter strip, as an attribute's isFilterable flag says, which its definition sets.
-- **fork**: A point with three branches of ink, which the fork submatrix attributes count for each unit.
+- **fork**: A point with three branches of ink, which the fork entries of `POINT_COUNTS` count for each unit.
 - **groupable**: Offered by the Group strip, true for a field: a number with its values, or one over yes-or-no attributes.
-- **hebrew**: The Hebrew script, whose letter shapes such as dalet get their own letter attribute services with orientation evaluators.
+- **hebrew**: The Hebrew script, whose letter shapes such as dalet are listed in `HEBREW_LETTERS`.
 - **hire**: Spawning one of the draw pool's worker threads and listening for what it answers.
 - **horizontal**: Adjective for left-to-right runs and rectangles, such as horizontal rectangle counts and the longest horizontal run length.
 - **ingest**: The scheduled job that refills the analytical copies when a change mark waits, one run at a time.
 - **ink**: The inked points of a unit, the strokes a Code draws, which nearly every attribute counts, walks, or measures.
 - **lattice**: The rows-by-columns grid of points and edges that a Code spells, the structure every meander and attribute is measured on.
-- **letter**: A script glyph whose ink is measured by a letter service with sixteen orientation evaluators, held in the letter submatrix folder.
+- **letter**: A script glyph listed in `LETTERS`, whose ink `LetterAttributesService` counts in sixteen orientations.
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
 - **mesh**: A pattern attribute named for a mesh of crossed strands, defined by an expression tree.
 - **minima**: The canonical orbit minimum of each symmetry class, which draw pool cuts into batches for worker threads to draw.
@@ -40,14 +41,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
 - **six**: The margin by which a boxes unit's longest one-way turn exceeds its inflections, which one comparison attribute names.
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
-- **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the inflection test counts.
+- **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the path count tests count.
 - **strand**: A maximal run of ink through degree-two points, which the strand pattern attributes describe.
-- **submatrix**: A folder of attribute evaluators that read one sub-window of a Code's unit, such as point, letter, corner, or rectangle.
+- **submatrix**: A folder of attribute evaluators that read one sub-window of a Code's unit, such as point, letter, or rectangle.
 - **swirl**: A pattern attribute for a unit whose strands wind one way, defined by an expression tree.
-- **tian**: Romanized name of a Hanzi glyph whose orientations get a letter attribute service class with sixteen evaluators.
-- **tile**: A square cell of the lattice with its four direction bits, handled by TileService and TileCrossingComponentDeltaCountAttributeModule.
+- **tile**: A square cell of the lattice with its four direction bits, handled by `TileService`. In the tile-crossing counts of `PATH_COUNTS`, it is instead the whole repeating unit.
 - **trait**: The field whose values are the yes-or-no attributes that are neither patterns nor comparisons, such as `reducible` (`FLAG_FIELDS`).
-- **tu**: Romanized name of a Hanzi glyph whose orientations get a letter attribute service class with sixteen evaluators.
 - **under**: Beneath a field, as every pattern is a value of `pattern` and every comparison of `comparison`.
 - **unplaced**: A flag with no field, or an attribute no root lists, which is refused (`UnplacedAttributeError`).
 - **vacuum**: Postgres's VACUUM ANALYZE, which reclaims dead rows and refreshes statistics after a draw ends.

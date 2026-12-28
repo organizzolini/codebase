@@ -49,7 +49,6 @@ describe(ThreadsCommand, () => {
 
   describe("options", () => {
     it("hands each flag's text on, for the input service to check", () => {
-      expect(command.parseKind("reference")).toBe("reference");
       expect(command.parseLimit("5")).toBe("5");
       expect(command.parseSubject("fehu")).toBe("fehu");
     });
@@ -59,17 +58,16 @@ describe(ThreadsCommand, () => {
     it("resolves the flags, then prints the rendered threads", async () => {
       expect.hasAssertions();
 
-      const resolved = { kind: "reference", limit: 3, subjectSlug: "fehu" };
+      const resolved = { limit: 3, subjectSlug: "fehu" };
 
-      input.threadsInput.mockReturnValue(resolved as never);
+      input.threadsInput.mockReturnValue(resolved);
       threads.renderThreads.mockResolvedValue("THREAD ID  KIND");
 
       const output = await captureStandardOutput(async () =>
-        command.run([], { kind: "reference", limit: "3", subject: "fehu" }),
+        command.run([], { limit: "3", subject: "fehu" }),
       );
 
       expect(input.threadsInput).toHaveBeenCalledExactlyOnceWith({
-        kind: "reference",
         limit: "3",
         subject: "fehu",
       });

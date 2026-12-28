@@ -8,16 +8,20 @@ query Attributes {
           slug
         }
         name
-        note
         slug
       }
       isDisabled
+      isFilterable
+      isFilteringRequired
       isGroupable
+      isMultivalued
+      isSelectable
       isSelectingDefault
       isSortable
       name
       note
       oeis
+      operators
       parents {
         order
         slug
@@ -27,7 +31,6 @@ query Attributes {
     }
     limits {
       filterNodes
-      groupingFilters
       groupingLevels
       selectingAttributes
       sortingLevels

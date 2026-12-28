@@ -2,6 +2,7 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -12,11 +13,7 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../testing/render-with-search";
-import {
-  publishSkyfieldAlmanac,
-  publishSkyfieldCameraPose,
-  publishSkyfieldDetails,
-} from "../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../../skyfield/hooks/use-skyfield-store/use-skyfield-store";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
@@ -26,6 +23,12 @@ import { SkyfieldStrips } from "./skyfield-strips";
 
 import type { RenderedSearch } from "../../../../../testing/render-with-search";
 import type { BoundFunctions, queries } from "@testing-library/react";
+
+const {
+  publishSkyfieldAlmanac,
+  publishSkyfieldCameraPose,
+  publishSkyfieldDetails,
+} = renderHook(() => useSkyfieldStore()).result.current;
 
 /** The Focus strip. */
 function focusStrip(): BoundFunctions<typeof queries> {

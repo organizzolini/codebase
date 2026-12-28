@@ -62,8 +62,8 @@ describe(useLayoutQuery, () => {
 
   it("writes a change over the link as a new history entry, the rest staying", async () => {
     const { getHistoryLength, getSearch, result } = await setup({
-      folded: ["sort"],
       pagination: { page: 3, size: 250 },
+      "skyfield.lines": false,
     });
     const before = getHistoryLength();
 
@@ -75,8 +75,8 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch()).toMatchObject({
-      folded: ["sort"],
       layout: "calendar-week",
+      "skyfield.lines": false,
     });
     expect(getSearch().pagination).toStrictEqual({ page: 1, size: 250 });
     expect(getHistoryLength()).toBe(before + 1);

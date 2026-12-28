@@ -1,8 +1,12 @@
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type {
+  AttributeFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type {
   FacetFieldsFragment,
-  LevelsGrouping,
+  GroupingWrite,
   PageData,
+  SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
@@ -17,6 +21,8 @@ import type { QueryFilterRule } from "@codebase/presentation";
  * Search parameters, facets, and page data for `useIndexCalendar`.
  */
 export interface UseIndexCalendarOptions {
+  /** The attributes query's rows, which write out the link's roots. */
+  attributes?: readonly AttributeFieldsFragment[] | undefined;
   facets?: readonly FacetFieldsFragment[] | undefined;
   page?: null | PageData | undefined;
   /** The link's query, which the handlers write through. */
@@ -37,8 +43,8 @@ export interface UseIndexCalendarResult {
   handleFilterChange: (rules: QueryFilterRule[]) => void;
   /** Removes every rule but the days. */
   handleFilterClear: () => void;
-  handleGroupingChange: (grouping: LevelsGrouping) => void;
-  handleSortChange: (next: readonly SortLevelInput[] | undefined) => void;
+  handleGroupingChange: GroupingWrite;
+  handleSortChange: SortWrite;
   sort: readonly SortLevelInput[] | undefined;
   symbols: CalendarSymbols;
 }

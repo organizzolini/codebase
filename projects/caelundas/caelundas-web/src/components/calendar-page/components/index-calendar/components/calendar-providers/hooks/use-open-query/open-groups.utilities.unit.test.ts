@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  keepOpenGroups,
-  parentOfGroupId,
-  pruneOpenChildren,
-} from "./open-groups.utilities";
+import { keepOpenGroups, parentOfGroupId } from "./open-groups.utilities";
 
 describe("open group ids", () => {
   describe(parentOfGroupId, () => {
@@ -81,30 +77,6 @@ describe("open group ids", () => {
       expect(
         keepOpenGroups(["/0:Body/1:Sign", "/0:Type", "/0:Body"]),
       ).toStrictEqual(["/0:Body/1:Sign", "/0:Type", "/0:Body"]);
-    });
-  });
-
-  describe(pruneOpenChildren, () => {
-    it("drops an open id under the parent that its loaded children lack", () => {
-      expect(
-        pruneOpenChildren(
-          ["/0:Body", "/0:Body/1:Sign", "/0:Body/1:Gone"],
-          "/0:Body",
-          ["/0:Body/1:Sign"],
-        ),
-      ).toStrictEqual(["/0:Body", "/0:Body/1:Sign"]);
-    });
-
-    it("leaves the ids under other parents as they are", () => {
-      expect(
-        pruneOpenChildren(["/0:Type/1:Gone", "/0:Body/1:Sign"], "/0:Body", []),
-      ).toStrictEqual(["/0:Type/1:Gone"]);
-    });
-
-    it("drops an id that is absent when the parent is the top level", () => {
-      expect(
-        pruneOpenChildren(["/0:Body", "/0:Gone"], "", ["/0:Body"]),
-      ).toStrictEqual(["/0:Body"]);
     });
   });
 });

@@ -8,7 +8,16 @@ import {
 } from "../../../../../testing/browser/viewport";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule } from "../../../../../testing/event-filters";
-import {
+import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldProjection } from "../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
+import { useSkyfieldStore } from "../use-skyfield-store/use-skyfield-store";
+import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
+
+import { useSkyfieldCamera } from "./use-skyfield-camera";
+
+import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
+
+const {
   advanceSkyfieldPlayback,
   clearSkyfieldPlaybackKeyframes,
   resetSkyfieldPlayback,
@@ -16,21 +25,17 @@ import {
   storeSkyfieldPlaybackKeyframe,
   subscribeSkyfieldPlayback,
   toggleSkyfieldPlayback,
-} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { projectSkyPoint } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
-import {
+} = renderHook(() => useSkyfieldPlayback()).result.current;
+const { projectSkyPoint } = renderHook(() => useSkyfieldProjection()).result
+  .current;
+const {
   getSkyfieldCameraPose,
   getSkyfieldDrawing,
   publishLiveSkyfieldCamera,
   publishSkyfieldAlmanac,
   publishSkyfieldDetails,
   subscribeSkyfieldDrawing,
-} from "../use-skyfield-overrides/skyfield-store.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
-
-import { useSkyfieldCamera } from "./use-skyfield-camera";
-
-import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
+} = renderHook(() => useSkyfieldStore()).result.current;
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -266,6 +271,7 @@ describe(useSkyfieldCamera, () => {
       rotationDegrees: -120,
       zoom: 0.4,
     });
+    expect(getSkyfieldDrawing()?.scene.symbols).toBe("glyphs");
 
     // Live camera preview updates immediately
     act(() => {

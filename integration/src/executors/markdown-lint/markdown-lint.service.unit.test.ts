@@ -47,16 +47,20 @@ describe(MarkdownLintService, () => {
     );
   });
 
-  it("charges every project that holds a file a finding names", () => {
-    expect(
-      service.chargedRoots(
-        {
-          stderr: "",
-          stdout:
-            "Summary: 1 issue\n./projects/b/README.md:12 MD013/line-length",
-        },
-        ["projects/a", "projects/b", "projects/a/nested"],
-      ),
-    ).toStrictEqual(new Set(["projects/b"]));
-  });
+  it.each(["stderr", "stdout"])(
+    "charges every project that holds a file a finding on %s names",
+    (stream) => {
+      expect(
+        service.chargedRoots(
+          {
+            stderr: "",
+            stdout: "",
+            [stream]:
+              "Summary: 1 issue\n./projects/b/README.md:12 MD013/line-length",
+          },
+          ["projects/a", "projects/b", "projects/a/nested"],
+        ),
+      ).toStrictEqual(new Set(["projects/b"]));
+    },
+  );
 });

@@ -217,29 +217,6 @@ Then discuss how the deeper meaning and themes of "{subjectName}" apply to diffe
 
 Finally, highlight key symbols, imagery, and archetypes associated with "{subjectName}" and what they reveal about its meaning.`,
   },
-  affirmationsGenerateDocumentFromSources: {
-    system: `You are a reference document writer for spiritual subjects. Summarize web search results into a flowing prose reference document.
-Output ONLY plain text in flowing paragraphs. Do NOT use any markdown formatting — no headings, no bullet points, no tables, no bold, no italic, no code fences.
-Target length 1000 words maximum.
-Use only the provided search results as the source of truth. Do not use prior knowledge.`,
-    user: `Web search results for "{subjectName}" ({typeName}):
-
-{sources}
-
----
-
-Write a reference document about the meaning of "{subjectName}" ({typeNamePlural}) using the search results above.
-
-Your response must be plain flowing prose with NO markdown formatting whatsoever — no headings, no bullet points, no numbered lists, no tables, no bold, no italic, no code fences. Write in connected paragraphs only.
-
-The document should thoroughly cover these topics, weaving them together naturally rather than treating them as separate sections:
-
-- The core meaning, interpretation, and significance of "{subjectName}" within {typeNamePlural}. Ignore history and origins; focus deeply on what "{subjectName}" means, what it represents spiritually and symbolically, and how it relates to other subjects of the same type.
-- How the deeper meaning and themes of "{subjectName}" apply to life: love, relationships, work, finances, health, and fortune.
-- Key symbols, imagery, and archetypes associated with "{subjectName}" and what they reveal about its meaning.
-
-Interleave these topics freely wherever connections arise. Let the structure emerge from the content.`,
-  },
   affirmationsJudgeDistinctness: {
     system: `You are a distinctness judge. Find affirmations that say the same thing in different words: paraphrases.
 Two affirmations clash only when either could replace the other with nothing lost: the same image and the same lesson. Affirmations that share a theme, an archetype, a symbol or a key word, but each add their own image or lesson, do not clash. An affirmation's planned facet, when it has one, is shown as "(facet: ...)" after its number; affirmations written for different facets clash only when they are true paraphrases.

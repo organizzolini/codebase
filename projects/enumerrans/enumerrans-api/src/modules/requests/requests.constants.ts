@@ -34,6 +34,26 @@ export const ROOT_ROWS = [
   })),
 ];
 
+/** The roots, their listing attributes and those attributes' values, for a filter. */
+export const FILTER_ROWS = [
+  ...ROOTS.map(({ slug }) => ({ parents: [], slug })),
+  ...ATTRIBUTES.flatMap((attribute) =>
+    "values" in attribute
+      ? [
+          {
+            isFilterable: true,
+            parents: [{ order: attribute.order, slug: attribute.root }],
+            slug: attribute.slug,
+          },
+          ...attribute.values.map((value, index) => ({
+            parents: [{ order: index + 1, slug: attribute.slug }],
+            slug: value,
+          })),
+        ]
+      : [],
+  ),
+];
+
 // The server leaves DuckLake at 1 thread, which keeps its other sessions small.
 /** About a third faster than one; heavy filters need two CPUs. */
 export const ANALYTICAL_QUERY_SETTINGS = { threads: 2 } as const;

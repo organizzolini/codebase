@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
+import { installPageClock, runPageClock } from "../../../browser/page-clock";
 import { setViewportWidth } from "../../../browser/viewport";
 import {
   dateParameter,
@@ -65,6 +66,10 @@ function countRequests(): number {
 }
 
 describe("index", () => {
+  beforeEach(() => {
+    installPageClock();
+  });
+
   describe("what the layout reads decides a reload", () => {
     it("draws the symbols and the colors turned on or off on the month at once, and sends no request", async () => {
       await renderCalendarRoute(
@@ -97,9 +102,7 @@ describe("index", () => {
             .getAttribute("aria-checked"),
         ).toBe("false");
       });
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      await runPageClock(400);
 
       expect(screen.getByRole("grid", { name: "March 2026" })).toBeDefined();
       expect(countRequests()).toBe(sent);
@@ -302,9 +305,7 @@ describe("index", () => {
         findMonthEvent(/^Mars Square Saturn/u),
       ).resolves.toBeDefined();
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 600);
-      });
+      await runPageClock(600);
 
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
       expect(router.state.location.search).toMatchObject({
@@ -338,9 +339,7 @@ describe("index", () => {
           document.querySelector("section")?.getAttribute("aria-busy"),
         ).toBe("false");
       }, BUILDER_WAIT);
-      await new Promise((resolve) => {
-        setTimeout(resolve, 600);
-      });
+      await runPageClock(600);
 
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
       expect(router.state.location.search).toMatchObject({
@@ -459,7 +458,7 @@ describe("index", () => {
       expect(queryMonthEvent(/^Mars Square Saturn/u)).toBeNull();
     });
 
-    it("sends nothing for a change of only the sky, the folded strips or the open groups' keys", async () => {
+    it("sends nothing for a change of only the sky or the open groups' keys", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
@@ -470,11 +469,7 @@ describe("index", () => {
       const sent = countRequests();
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      for (const change of [
-        { "skyfield.lat": 51.5 },
-        { folded: ["sort" as const] },
-        { open: ["/0:2026"] },
-      ]) {
+      for (const change of [{ "skyfield.lat": 51.5 }, { open: ["/0:2026"] }]) {
         await router.navigate({
           search: (previous) => ({ ...previous, ...change }),
           to: "/",
@@ -498,9 +493,7 @@ describe("index", () => {
         search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
         to: "/",
       });
-      await new Promise((resolve) => {
-        setTimeout(resolve, 300);
-      });
+      await runPageClock(300);
 
       expect(countRequests()).toBe(failed);
       expect(screen.getByText("The events could not be loaded")).toBeDefined();
@@ -527,7 +520,9 @@ describe("index", () => {
       fireEvent.click(retry);
       await held.requested;
 
-      expect(screen.queryByText("The events could not be loaded")).toBeNull();
+      await waitFor(() => {
+        expect(screen.queryByText("The events could not be loaded")).toBeNull();
+      });
       expect(screen.queryByTestId("layout-database-table")).toBeNull();
 
       held.release();
@@ -588,9 +583,7 @@ describe("index", () => {
           document.querySelector("section")?.getAttribute("aria-busy"),
         ).toBe("false");
       }, BUILDER_WAIT);
-      await new Promise((resolve) => {
-        setTimeout(resolve, 300);
-      });
+      await runPageClock(300);
 
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
     });
@@ -602,9 +595,7 @@ describe("index", () => {
       await screen.findByText("The events could not be loaded");
       const failed = vi.mocked(loadCalendar).mock.calls.length;
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      await runPageClock(400);
 
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(failed);
 
@@ -613,9 +604,7 @@ describe("index", () => {
       await waitFor(() => {
         expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(failed + 1);
       });
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      await runPageClock(400);
 
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(failed + 1);
     });
@@ -642,9 +631,7 @@ describe("index", () => {
       const first = vi.mocked(loadCalendar).mock.calls.length;
 
       setViewportWidth(375);
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      await runPageClock(400);
 
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(first);
     });

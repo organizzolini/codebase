@@ -11,6 +11,9 @@ import type {
 
 // 🔐 Private Constants
 
+// Wide enough for the days' button, as "Dec 13-19".
+const WEEK_GUTTER_CLASS_NAME = "[--ec-gutter-width:6rem]";
+
 // A phone's week scrolls sideways in the content area, with the hour column and day headers fixed.
 // Page scroll mode lets that area own both axes; the "+N more" popover fits an event row.
 const OVERFLOW_CLASS_NAMES = { morePopover: "w-80" };
@@ -18,7 +21,7 @@ const OVERFLOW_CLASS_NAMES = { morePopover: "w-80" };
 // The hour column stacks above the event pills, which the calendar stacks
 // from 10 up, and below the sticky day headers at 20.
 const SCROLLING_WEEK_CLASS_NAMES = {
-  timeGrid: "min-w-[48rem]",
+  timeGrid: `min-w-[48rem] ${WEEK_GUTTER_CLASS_NAME}`,
   timeGridHeader: "bg-background",
   timeGutter: "bg-background sticky start-0 z-[15]",
 };
@@ -32,6 +35,14 @@ export const CONTAINED_GEOMETRY: LayoutCalendarGeometry = {
   classNames: OVERFLOW_CLASS_NAMES,
   contentClassName: undefined,
   scrollMode: "contained",
+};
+
+/**
+ * A week that scrolls inside itself.
+ */
+export const WEEK_GEOMETRY: LayoutCalendarGeometry = {
+  ...CONTAINED_GEOMETRY,
+  classNames: { ...OVERFLOW_CLASS_NAMES, timeGrid: WEEK_GUTTER_CLASS_NAME },
 };
 
 /**

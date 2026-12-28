@@ -3,6 +3,8 @@ import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { StepSummaryService } from "../issue/modules/step-summary/step-summary.service";
+
 import { PullRequestContextService } from "./modules/pull-request-context/pull-request-context.service";
 import { PullRequestLabelVocabularyService } from "./modules/pull-request-labels/pull-request-label-vocabulary.service";
 import { PullRequestAncestorIssuesService } from "./modules/pull-request-linked-issues/pull-request-ancestor-issues.service";
@@ -35,6 +37,7 @@ export class PullRequestCommand extends CommandRunner {
     private readonly pullRequestAncestorIssuesService: PullRequestAncestorIssuesService,
     private readonly pullRequestReportService: PullRequestReportService,
     private readonly pullRequestValidationService: PullRequestValidationService,
+    private readonly stepSummaryService: StepSummaryService,
   ) {
     super();
     this.logger.setContext(PullRequestCommand.name);
@@ -48,7 +51,7 @@ export class PullRequestCommand extends CommandRunner {
 
   /** Reports one line that ended the run before any check could start. */
   private abort(failure: string): never {
-    this.pullRequestReportService.publish([failure]);
+    this.stepSummaryService.publish([failure]);
 
     return process.exit(1);
   }
@@ -113,7 +116,7 @@ export class PullRequestCommand extends CommandRunner {
       writeLines: written.flatMap((outcome) => outcome.lines),
     });
 
-    this.pullRequestReportService.publish(report.lines);
+    this.stepSummaryService.publish(report.lines);
 
     if (report.failureCount > 0) {
       process.exit(1);

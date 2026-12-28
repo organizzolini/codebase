@@ -3,9 +3,9 @@ import { Fragment, useMemo } from "react";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarPeriodBand } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
 import { usePeriodBands } from "../../../calendar-month-grid/hooks/use-period-bands/use-period-bands";
+import { useYearPeriods } from "../../hooks/use-year-periods/use-year-periods";
 import { MONTH_CLASS_NAME } from "../layout-calendar-month/layout-calendar-month.constants";
 
-import { getYearGrid, listYearPeriods } from "./calendar-year-grid.utilities";
 import { CalendarYearCell } from "./components/calendar-year-cell/calendar-year-cell";
 
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
@@ -53,10 +53,11 @@ export function CalendarYearGrid(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const grid = useMemo(() => getYearGrid(anchor), [anchor]);
+  const { getYearGrid, listYearPeriods } = useYearPeriods();
+  const grid = useMemo(() => getYearGrid(anchor), [anchor, getYearGrid]);
   const places = useMemo(
     () => listYearPeriods(grid).map(({ place }) => place),
-    [grid],
+    [grid, listYearPeriods],
   );
   const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
 

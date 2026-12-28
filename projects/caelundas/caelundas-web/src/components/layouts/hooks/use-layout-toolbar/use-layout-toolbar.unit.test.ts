@@ -31,7 +31,7 @@ describe(useLayoutToolbar, () => {
     );
 
     expect(result.current.layoutClassName).toContain(
-      "min-h-[calc(100dvh-3rem)]",
+      "min-h-[calc(100dvh-6rem)]",
     );
     expect(result.current.toolbarFilters).toBeTypeOf("string");
   });

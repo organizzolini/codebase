@@ -15,7 +15,7 @@ import {
   toMemory,
   withClient,
 } from "./query-results.fixtures";
-import { formatValue, toError, toIndent } from "./query-results.utilities";
+import { toError } from "./query-results.utilities";
 
 import type { QueryState } from "../query-bar/query-bar.types";
 import type { FakeReads, Item } from "./query-results.fixtures";
@@ -121,11 +121,6 @@ describe("query-results utilities", () => {
       ],
       ["no filter", { filtering: undefined }, true],
       ["another group", { grouping: { levels: ["shape"] } }, true],
-      [
-        "a chosen heading",
-        { grouping: { filters: ["color/red"], levels: ["color"] } },
-        true,
-      ],
       ["another attribute", { selecting: { attributes: ["color"] } }, true],
       [
         "a metric",
@@ -145,7 +140,6 @@ describe("query-results utilities", () => {
       ["another view", { viewing: { view: "second" } }, true],
       ["another layout", { layout: "table" }, false],
       ["an opened heading", { open: { "color/red": 2 } }, false],
-      ["a folded strip", { folded: ["select"] }, false],
       ["another display", { display: ["large"] }, false],
     ])("reads rows again for %s: %j %s", async (_name, change, isAgain) => {
       const next = { ...QUERY, ...change };
@@ -177,24 +171,6 @@ describe("query-results utilities", () => {
 
       expect(toError(error)).toBe(error);
       expect(toError("offline").message).toBe("offline");
-    });
-  });
-
-  describe(toIndent, () => {
-    it("indents by a step and a half rem a depth", () => {
-      expect(toIndent(0)).toBe("0.5rem");
-      expect(toIndent(2)).toBe("3.5rem");
-    });
-  });
-
-  describe(formatValue, () => {
-    it.each([
-      [7 / 3, "2.3333"],
-      [2, "2"],
-      [null, "—"],
-      [undefined, "—"],
-    ])("writes %s as %s", (value, text) => {
-      expect(formatValue(value)).toBe(text);
     });
   });
 });

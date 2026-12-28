@@ -10,6 +10,7 @@ import { ResearchService } from "../research/research.service";
 
 import {
   THREAD_APPLICATION,
+  THREAD_KIND,
   ThreadFailedError,
 } from "./research-graph.constants";
 
@@ -17,7 +18,6 @@ import type {
   ResearchState,
   ResearchThreadStart,
   ResearchUpdate,
-  ThreadKind,
   ThreadMetadata,
 } from "./research-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
@@ -53,7 +53,6 @@ export class ResearchGraphService {
   /** Starts a thread: checks SearxNG, loads the subject and mints a thread id; nothing is saved until the graph is invoked. */
   async beginThread(
     subjectReference: SubjectReference,
-    kind: ThreadKind,
   ): Promise<ResearchThreadStart> {
     await this.research.requireSearxng();
 
@@ -64,7 +63,7 @@ export class ResearchGraphService {
     const { subjectId, subjectType } = subjectReference;
     const metadata: ThreadMetadata = {
       application: THREAD_APPLICATION,
-      kind,
+      kind: THREAD_KIND,
       subjectId,
       subjectSlug: subject.slug,
       subjectType,

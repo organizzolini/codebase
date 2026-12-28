@@ -17,7 +17,7 @@ import type {
 
 /**
  * Orchestrates multi-body composite aspect detection and progressive pairing
- * across triple, quadruple, quintuple, sextuple, and stellium detectors.
+ * across triple, quadruple, polygram and stellium detectors.
  */
 @Injectable()
 export class CompositeAspectsService {

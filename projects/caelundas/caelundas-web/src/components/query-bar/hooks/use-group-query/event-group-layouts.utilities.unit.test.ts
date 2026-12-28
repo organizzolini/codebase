@@ -7,7 +7,6 @@ import {
   isComparable,
   isComparing,
   isOfferedGroup,
-  listLevelKeys,
   toOfferedGrouping,
 } from "./event-group-layouts.utilities";
 
@@ -113,18 +112,13 @@ describe("event group layouts utilities", () => {
   });
 
   describe(toOfferedGrouping, () => {
-    it("drops the periods the layout does not offer, with their headings", () => {
-      const grouping = {
-        filters: ["end-day/2026-03-01", "planet/venus"],
-        levels: [day, planet, hour],
-      };
+    it("drops the periods the layout does not offer", () => {
+      const grouping = { levels: [day, planet, hour] };
 
       expect(toOfferedGrouping(grouping, "calendar-month")).toStrictEqual({
-        filters: ["planet/venus"],
         levels: [planet],
       });
       expect(toOfferedGrouping(grouping, "timeline")).toStrictEqual({
-        filters: ["planet/venus"],
         levels: [planet, hour],
       });
       expect(toOfferedGrouping(grouping, "charts")).toStrictEqual(grouping);
@@ -134,17 +128,6 @@ describe("event group layouts utilities", () => {
       expect(
         toOfferedGrouping({ levels: [day] }, "calendar-month"),
       ).toBeUndefined();
-    });
-  });
-
-  describe(listLevelKeys, () => {
-    it("is each level's chosen headings, or its own slug for all of them", () => {
-      expect(
-        listLevelKeys({
-          filters: ["planet/venus", "planet/mars"],
-          levels: [planet, sign],
-        }),
-      ).toStrictEqual([["venus", "mars"], [sign]]);
     });
   });
 });

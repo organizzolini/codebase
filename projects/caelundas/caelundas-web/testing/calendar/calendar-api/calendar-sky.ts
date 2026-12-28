@@ -1,4 +1,6 @@
-import { eclipticToEquatorial } from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { renderHook } from "@testing-library/react";
+
+import { useSkyfieldGeometry } from "../../../src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { FIXTURE_ATTRIBUTES } from "../calendar-fixture";
 
 import type {
@@ -7,6 +9,9 @@ import type {
   SkyfieldSkyFieldsFragment,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
+
+const { eclipticToEquatorial } = renderHook(() => useSkyfieldGeometry()).result
+  .current;
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 

@@ -42,7 +42,6 @@ export interface ThreadGrammar {
 
 /** What `listThreads` filters and limits by. */
 export interface ThreadListOptions {
-  readonly kind?: ThreadKind;
   /** How many threads at most, newest first. */
   readonly limit: number;
   readonly subjectSlug?: string;
@@ -84,7 +83,7 @@ export interface ThreadView extends ThreadRow {
   readonly documents: readonly ThreadDocument[];
   /** The failed step's message, when the thread failed. */
   readonly errorMessage?: string;
-  /** Affirmation threads only: each grammar that was started. */
+  /** Each grammar that was started. */
   readonly grammars: readonly ThreadGrammar[];
   readonly sources?: string;
   /** Only when `includeMessages` was asked for. */

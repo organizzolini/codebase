@@ -15,10 +15,8 @@ import {
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   QueryRootsService,
-  QueryStrip,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
@@ -40,6 +38,22 @@ import { NumbersService } from "../numbers/numbers.service";
 import { RequestsService } from "../requests/requests.service";
 
 import { AttributesService } from "./attributes.service";
+
+import type { AttributeDefinition } from "./attributes.types";
+
+/** The query bar's strips a row's flags offer it to. */
+const stripsFor = ({
+  isFilterable,
+  isGroupable,
+  isSelectable,
+  isSortable,
+}: AttributeDefinition): string[] =>
+  Object.entries({
+    filter: isFilterable,
+    group: isGroupable,
+    select: isSelectable,
+    sort: isSortable,
+  }).flatMap(([strip, isOffered]) => (isOffered ? [strip] : []));
 
 const PROVIDERS = [
   BucketsService,
@@ -219,7 +233,7 @@ describe(AttributesService, () => {
   const stripsOf = async (
     slug: string,
     operators: readonly ConditionOperator[],
-  ): Promise<QueryStrip[]> => {
+  ): Promise<string[]> => {
     const isGroupable = await isAccepted(() => {
       const { request } = requestsService.toQueryRequest({
         grouping: { levels: [slug] },
@@ -237,14 +251,12 @@ describe(AttributesService, () => {
 
     return [
       // A value is picked through its attribute's condition.
-      ...(operators.length > 0 || VALUES.includes(slug)
-        ? [QueryStrip.FILTER]
-        : []),
+      ...(operators.length > 0 || VALUES.includes(slug) ? ["filter"] : []),
       // A root groups by its attributes, so it is no level of its own.
       ...(isGroupable && !ROOTS.some((root) => root.slug === slug)
-        ? [QueryStrip.GROUP]
+        ? ["group"]
         : []),
-      ...(isSortable ? [QueryStrip.SORT] : []),
+      ...(isSortable ? ["sort"] : []),
     ];
   };
 
@@ -289,15 +301,14 @@ describe(AttributesService, () => {
       "a root",
       "perfection",
       {
-        implies: null,
+        implies: [],
         isFilterable: false,
         isGroupable: false,
-        isMultivalued: null,
+        isMultivalued: false,
         isSelectable: false,
         isSortable: false,
         operators: [],
         parents: [],
-        strips: [],
         valueType: null,
       },
     ],
@@ -305,8 +316,7 @@ describe(AttributesService, () => {
       "an attribute with listed values",
       "loop-type",
       {
-        implies: null,
-        isDiscrete: true,
+        implies: [],
         isFilterable: true,
         isGroupable: true,
         isMultivalued: true,
@@ -314,7 +324,6 @@ describe(AttributesService, () => {
         isSortable: false,
         operators: ["is", "all-of", "any"],
         parents: [{ order: 24, slug: "aliquot" }],
-        strips: ["filter", "group"],
         valueType: "category",
       },
     ],
@@ -322,20 +331,21 @@ describe(AttributesService, () => {
       "a clean split on a scale",
       "abundance",
       {
+        isFilterable: true,
+        isGroupable: true,
         isMultivalued: false,
+        isSelectable: false,
         isSortable: true,
-        strips: ["filter", "group", "sort"],
       },
     ],
     [
       "a number attribute with steps",
       "divisor-count",
       {
-        implies: null,
+        implies: [],
         isFilterable: true,
         isGroupable: true,
         isMultivalued: false,
-        isNumeric: true,
         isSelectable: true,
         isSortable: true,
         operators: [
@@ -347,7 +357,6 @@ describe(AttributesService, () => {
           "less-than",
           "any",
         ],
-        strips: ["filter", "group", "select", "sort"],
         valueType: "number",
       },
     ],
@@ -356,8 +365,10 @@ describe(AttributesService, () => {
       "abundancy-numerator",
       {
         groupingSteps: [],
+        isFilterable: true,
         isGroupable: false,
-        strips: ["filter", "select", "sort"],
+        isSelectable: true,
+        isSortable: true,
       },
     ],
     [
@@ -367,17 +378,15 @@ describe(AttributesService, () => {
         implies: ["multi-perfect", "in-a-loop"],
         isFilterable: true,
         isGroupable: false,
-        isMultivalued: null,
+        isMultivalued: false,
         isSelectable: true,
         isSortable: false,
         operators: [],
-        parent: "exact-ratio-type",
         parents: [
           { order: 2, slug: "exact-ratio-type" },
           { order: 2, slug: "abundance" },
           { order: 1, slug: "loop-type" },
         ],
-        strips: ["filter", "select"],
         valueType: null,
       },
     ],
@@ -389,9 +398,9 @@ describe(AttributesService, () => {
     const service = await build();
     const steps =
       service.findAll().attributes.find(({ slug }) => slug === "divisor-count")
-        ?.groupingSteps ?? null;
+        ?.groupingSteps ?? [];
 
-    expect(steps?.map(({ slug }) => slug)).toStrictEqual([
+    expect(steps.map(({ slug }) => slug)).toStrictEqual([
       "divisor-count-by-10",
     ]);
     expect(buckets).not.toHaveBeenCalled();
@@ -406,7 +415,7 @@ describe(AttributesService, () => {
         slug: "divisor-count-by-10",
       },
     ]);
-    await expect(service.bucketed(null)).resolves.toBeNull();
+    await expect(service.bucketed([])).resolves.toStrictEqual([]);
     expect(buckets).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/\norder by "set", "rank" is null, "rank"$/),
     );
@@ -566,9 +575,9 @@ describe(AttributesService, () => {
     const service = await build();
     const lines = service
       .findAll()
-      .attributes.flatMap(({ groupingSteps, slug, strips }) => [
-        [slug, ...strips].join(" "),
-        ...(groupingSteps ?? []).map((step) => `${step.slug} filter group`),
+      .attributes.flatMap((row) => [
+        [row.slug, ...stripsFor(row)].join(" "),
+        ...row.groupingSteps.map((step) => `${step.slug} filter group`),
       ]);
 
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot(
@@ -603,7 +612,7 @@ describe(AttributesService, () => {
 
       expect(attribute?.operators.toSorted()).toStrictEqual(operators);
       expect(
-        attribute?.strips.filter((strip) => strip !== QueryStrip.SELECT),
+        attribute && stripsFor(attribute).filter((strip) => strip !== "select"),
       ).toStrictEqual(await stripsOf(slug, operators));
     },
   );
@@ -613,10 +622,10 @@ describe(AttributesService, () => {
 
     const { attributes } = service.findAll();
 
-    for (const { slug, strips } of attributes) {
-      if (!strips.includes(QueryStrip.SELECT)) continue;
+    for (const row of attributes) {
+      if (!row.isSelectable) continue;
 
-      await expect(isSelectable(slug)).resolves.toBe(true);
+      await expect(isSelectable(row.slug)).resolves.toBe(true);
     }
   });
 
@@ -626,7 +635,6 @@ describe(AttributesService, () => {
 
     expect(limits).toStrictEqual({
       filterNodes: FILTER_MAXIMUM_NODES,
-      groupingFilters: GROUPING_MAXIMUM_FILTERS,
       groupingLevels: GROUPING_MAXIMUM_LEVELS,
       selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
       sortingLevels: SORTING_MAXIMUM_LEVELS,

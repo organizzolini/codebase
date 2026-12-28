@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef as useReference } from "react";
 
 import { TOP_LEVEL } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { expandDepth } from "../../../use-group-levels/use-group-levels.utilities";
+import { useExpandDepth } from "../use-expand-depth/use-expand-depth";
 
 import type {
   UseExpandAllAnswerProperties,
@@ -19,6 +19,7 @@ export function useExpandAllAnswer(
   const { expandAll, expansion, levelCount, open } = properties;
 
   // 🪝 Hooks
+  const { expandDepth } = useExpandDepth();
   // An Expand all made before this table mounted was answered by the one it replaced.
   const answered = useReference(expansion?.serial ?? 0);
 

@@ -5,8 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import { installRecordingContext } from "../../../../../../../testing/browser/recording-context";
 import { createSkyfieldFrame } from "../../../../../../../testing/browser/skyfield-scene";
 
-import { loadSkyfieldIcon } from "./skyfield-icon.utilities";
+import { useSkyfieldIcons } from "./hooks/use-skyfield-icons/use-skyfield-icons";
 import { useSkyfieldPaint } from "./use-skyfield-paint";
+
+const { loadSkyfieldIcon } = renderHook(() => useSkyfieldIcons()).result
+  .current;
 
 const properties = {
   frame: createSkyfieldFrame(),

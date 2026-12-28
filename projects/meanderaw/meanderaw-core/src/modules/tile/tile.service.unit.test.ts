@@ -159,13 +159,6 @@ describe(TileService, () => {
     });
   });
 
-  describe("isBare", () => {
-    it("is true of a point on no edge and false of one on any", () => {
-      expect(service.isBare(BARE)).toBe(true);
-      expect(service.isBare({ ...BARE, north: true })).toBe(false);
-    });
-  });
-
   describe("blankEdges and mark", () => {
     it("starts every edge unset, one grid per direction", () => {
       expect(service.blankEdges({ columns: 2, rows: 3 })).toStrictEqual({

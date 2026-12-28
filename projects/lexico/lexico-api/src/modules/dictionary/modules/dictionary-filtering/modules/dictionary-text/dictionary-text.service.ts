@@ -22,6 +22,7 @@ import {
 } from "./dictionary-text.constants";
 import { DictionaryTiersService } from "./modules/dictionary-tiers/dictionary-tiers.service";
 
+import type { DictionaryFiltering } from "../../dictionary-filtering.types";
 import type {
   FilterTables,
   FilterWriter,
@@ -32,7 +33,6 @@ import type {
   TextSelect,
   TextSource,
 } from "./dictionary-text.types";
-import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
 import type { QuerySqlBinder } from "@codebase/persistence";
 
 /**
@@ -60,7 +60,7 @@ export class DictionaryTextService {
 
   /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
   private compileHosts(
-    filtering: FilteringInput | undefined,
+    filtering: DictionaryFiltering | undefined,
     lexemeIds: string[],
   ): PostgresStatement | undefined {
     const enclitics = filtering ? this.encliticsOf(filtering.root) : [];
@@ -89,7 +89,7 @@ export class DictionaryTextService {
     and,
     condition,
     or,
-  }: FilterNodeInput): { enclitic: string; host: string }[] {
+  }: DictionaryFiltering["root"]): { enclitic: string; host: string }[] {
     if (!condition) {
       return (and ?? or ?? []).flatMap((child) => this.encliticsOf(child));
     }
@@ -297,7 +297,7 @@ export class DictionaryTextService {
 
   /** The enclitic of each of those lemmas that is a split host. */
   public async hostsOf(
-    filtering: FilteringInput | undefined,
+    filtering: DictionaryFiltering | undefined,
     lexemeIds: string[],
   ): Promise<Map<string, string>> {
     const statement = this.compileHosts(filtering, lexemeIds);

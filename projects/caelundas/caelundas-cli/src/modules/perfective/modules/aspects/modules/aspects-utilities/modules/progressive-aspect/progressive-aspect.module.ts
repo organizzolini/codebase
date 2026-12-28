@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
+import { ProgressiveUtilitiesModule } from "../../../../../../../progressive-utilities/progressive-utilities.module";
 
 import { ProgressiveAspectService } from "./progressive-aspect.service";
 
@@ -11,7 +12,7 @@ import { ProgressiveAspectService } from "./progressive-aspect.service";
 @Module({
   controllers: [],
   exports: [ProgressiveAspectService],
-  imports: [EphemerisConstantsModule],
+  imports: [EphemerisConstantsModule, ProgressiveUtilitiesModule],
   providers: [ProgressiveAspectService],
 })
 export class ProgressiveAspectModule {}

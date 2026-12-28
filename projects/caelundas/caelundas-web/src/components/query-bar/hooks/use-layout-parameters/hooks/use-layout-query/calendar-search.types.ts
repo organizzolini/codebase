@@ -17,7 +17,7 @@ export type CalendarSearch = LayoutParameters &
  */
 export interface QueryParameters extends Pick<
   QueryState,
-  "filtering" | "folded" | "pagination" | "selecting" | "sorting"
+  "filtering" | "pagination" | "selecting" | "sorting"
 > {
   /**
    * The levels events group by, outermost first; each layout's default when absent.

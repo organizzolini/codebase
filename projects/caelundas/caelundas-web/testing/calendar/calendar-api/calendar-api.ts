@@ -593,7 +593,9 @@ function countAttributes(
   const rows: AttributesQuery["attributes"]["attributes"] = [];
 
   for (const field of all.filter((attribute) => attribute.parentId === null)) {
-    rows.push(toAttributeRow(field, ROOT_SLUG, null));
+    rows.push(
+      toAttributeRow(field, { order: rows.length + 4, slug: ROOT_SLUG }, null),
+    );
   }
 
   for (const value of all.filter((attribute) => attribute.parentId !== null)) {
@@ -601,7 +603,11 @@ function countAttributes(
       listEventAttributes(event, attributes).has(value.id),
     ).length;
 
-    rows.push(toAttributeRow(value, String(value.parentId), count));
+    const order = all.indexOf(value);
+
+    rows.push(
+      toAttributeRow(value, { order, slug: String(value.parentId) }, count),
+    );
   }
 
   return [ROOT_ROW, ...rows, ...DERIVED_ATTRIBUTE_ROWS];
@@ -644,25 +650,31 @@ function toAnswerValues(
 /** One fixture attribute as an attribute row under `parent`. */
 function toAttributeRow(
   attribute: FixtureAttribute,
-  parent: string,
+  parent: Readonly<{ order: number; slug: string }>,
   count: null | number,
 ): AttributesQuery["attributes"]["attributes"][number] {
   const flags = toFlags(attribute);
+  const isField = attribute.parentId === null;
 
   return {
     count,
-    groupingSteps: null,
+    groupingSteps: [],
     icon: attribute.icon ?? null,
+    isDisabled: false,
     isFilterable: flags.isFilterable,
+    isFilteringRequired: false,
     isGroupable: flags.isGroupable,
     isGroupingDefault: flags.isDefaultGroup,
+    isMultivalued: isField,
     isSelectable: flags.isSelectable,
+    isSelectingDefault: false,
     isSortable: flags.isSortable,
     name: attribute.name,
     note: "",
-    parents: [{ slug: parent }],
+    operators: isField && flags.isFilterable ? ["IS", "ALL_OF", "ANY"] : [],
+    parents: [parent],
     section: attribute.section ?? null,
     slug: attribute.id,
-    valueType: "CATEGORY",
+    valueType: isField ? "CATEGORY" : null,
   };
 }

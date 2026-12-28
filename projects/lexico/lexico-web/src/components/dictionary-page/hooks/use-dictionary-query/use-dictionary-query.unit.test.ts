@@ -27,6 +27,7 @@ describe(useDictionaryQuery, () => {
     expect(result.current).toStrictEqual({
       collapseAll: result.current.collapseAll,
       columns: ["principal-parts", "translations", "inflection"],
+      depth: 0,
       expandAll: result.current.expandAll,
       handleChange: result.current.handleChange,
       headers: [
@@ -47,6 +48,22 @@ describe(useDictionaryQuery, () => {
       total: undefined,
       unknownError: undefined,
     });
+  });
+
+  it("counts a root's attributes in the depth of the results", () => {
+    const value = { ...VALUE, grouping: { levels: ["inflections", "word"] } };
+    const { result } = renderHook(
+      () =>
+        useDictionaryQuery({
+          catalog: CATALOG,
+          onChange: vi.fn<() => void>(),
+          value,
+        }),
+      { wrapper: RouterWrapper },
+    );
+
+    // Conjugation and Gender, then First letter, Part of speech and Frequency.
+    expect(result.current.depth).toBe(5);
   });
 
   it("leaves the default selection out of a change", () => {

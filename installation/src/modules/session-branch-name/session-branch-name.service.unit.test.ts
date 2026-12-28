@@ -2,16 +2,16 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { useWorkingDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SessionBranchNameGitService } from "./modules/session-branch-name-git/session-branch-name-git.service";
 import { SessionBranchNameService } from "./session-branch-name.service";
 
 /** The repository this suite runs in, whose real branch rules are read. */
 const REPOSITORY_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
-const moduleOptions = { mocks: [SessionBranchNameGitService] };
+const moduleOptions = { mocks: [ExecutionService] };
 
 describe(SessionBranchNameService, () => {
   let service: SessionBranchNameService;

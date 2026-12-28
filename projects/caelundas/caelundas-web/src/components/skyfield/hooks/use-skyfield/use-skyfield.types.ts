@@ -100,7 +100,6 @@ export interface SkyfieldRequestState {
   lastCommittedTime: string | undefined;
   mounted: boolean;
   queue: SkyfieldQueueItem[];
-  warned: Set<string>;
 }
 
 /** The sky, and how the link draws it. */

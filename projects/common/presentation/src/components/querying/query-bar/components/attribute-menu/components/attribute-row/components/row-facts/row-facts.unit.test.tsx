@@ -1,17 +1,17 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
+
 import { RowFacts } from "./row-facts";
 
 import type { AttributeRowModel } from "../../../../attribute-menu.types";
 
 const ROW: AttributeRowModel = {
   attribute: {
+    ...BARE_ATTRIBUTE,
     count: 7,
-    isDisabled: false,
-    isFilteringRequired: false,
     name: "Color",
-    note: "",
     slug: "color",
   },
   beneath: "1/3",
@@ -43,5 +43,15 @@ describe(RowFacts, () => {
     expect(facts.className).toContain("row-facts");
     expect(facts.id).toBe("facts");
     expect(facts.textContent).toBe("71/3Place 2");
+  });
+
+  it("writes a count in groups of thousands", () => {
+    render(
+      <RowFacts
+        row={{ ...ROW, attribute: { ...ROW.attribute, count: 1743 } }}
+      />,
+    );
+
+    expect(screen.getByTestId("row-facts").textContent).toContain("1,743");
   });
 });

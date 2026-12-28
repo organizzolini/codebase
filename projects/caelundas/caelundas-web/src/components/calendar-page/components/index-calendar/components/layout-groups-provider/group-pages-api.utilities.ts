@@ -6,7 +6,6 @@ import {
   listClauses,
   toCalendarEventsInput,
 } from "./hooks/use-group-levels/calendar-events-api.utilities";
-import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import {
   applyExtraAnswers,
   buildExtraCalls,
@@ -22,140 +21,13 @@ import type {
   CalendarEventsRead,
   EventPageRead,
   GroupBatchRead,
-  GroupNodeRead,
-  GroupPageRead,
-  GroupPagesOptions,
   OpenGroupCallContext,
-  OpenGroupCallQuery,
   OpenGroupStep,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
-
-/**
- * Reads groups beneath each parent, opening `depth` levels through
- * `calendarEvents` reads, each level's together.
- */
-export async function findGroupPages(
-  client: QueryClient,
-  query: OpenGroupCallQuery,
-  options: GroupPagesOptions,
-): Promise<GroupPageRead[]> {
-  let wave = initExpandWave(query, options);
-  const bases = {
-    current: toCalendarEventsInput(wave.query),
-    leaf: toCalendarEventsInput({
-      ...wave.query,
-      extras: undefined,
-      ...wave.query.leaf,
-    }),
-    previous: options.extras?.compareToPrevious
-      ? toCalendarEventsInput({
-          ...wave.query,
-          previousPeriod: true,
-        })
-      : undefined,
-  };
-
-  while (wave.remaining > 0) {
-    const plan = {
-      calls: [] as CalendarEventsCall[],
-      counts: [] as CalendarEventsCall[],
-      eventSlots: [] as { index: number; parent: string }[],
-      levelSlots: [] as {
-        countFrom: number;
-        countTo: number;
-        currentIndex: number;
-        parent: string;
-        previousIndex?: number;
-      }[],
-    };
-
-    for (const target of wave.levels) {
-      const at = {
-        countFrom: plan.counts.length,
-        currentIndex: plan.calls.length,
-      };
-
-      plan.calls.push(
-        toOpenGroupCall(
-          {
-            ...wave.query,
-            base: bases.current,
-            extras: options.extras,
-            pagination: { page: target.page, size: options.page.size },
-          },
-          target.parent,
-          plan.counts,
-        ),
-        ...(bases.previous
-          ? [
-              toOpenGroupCall(
-                {
-                  ...wave.query,
-                  base: bases.previous,
-                  pagination: { page: target.page, size: options.page.size },
-                },
-                target.parent,
-              ),
-            ]
-          : []),
-      );
-      plan.levelSlots.push({
-        ...at,
-        countTo: plan.counts.length,
-        parent: target.parent,
-        ...(bases.previous ? { previousIndex: at.currentIndex + 1 } : {}),
-      });
-    }
-
-    for (const target of wave.events) {
-      plan.eventSlots.push({
-        index:
-          plan.calls.push(
-            toOpenGroupCall(
-              {
-                ...wave.query,
-                base: bases.leaf,
-                isLeaf: true,
-                pagination: { page: target.page, size: options.page.size },
-              },
-              target.parent,
-            ),
-          ) - 1,
-        parent: target.parent,
-      });
-    }
-
-    const answers = await readCalendarEvents(
-      client,
-      [...plan.calls, ...plan.counts],
-      options.signal,
-    );
-    const levels = toGroupPages(answers, plan.levelSlots, wave.query);
-    const extraBatch = buildExtraCalls(
-      { extras: options.extras, levels },
-      {
-        answers: answers.slice(plan.calls.length),
-        calls: plan.counts,
-        slots: plan.levelSlots,
-      },
-    );
-
-    applyExtraAnswers(
-      extraBatch,
-      await readCalendarEvents(client, extraBatch.calls, options.signal),
-    );
-    wave = advanceExpandWave(levels, answers, {
-      eventSlots: plan.eventSlots,
-      wave,
-    });
-  }
-
-  return wave.pages;
-}
 
 /**
  * Reads group levels and leaf event pages together through `calendarEvents`,
@@ -296,7 +168,7 @@ export function toOpenGroupCall(
   const call = assembleOpenCall(context.base, {
     // Every group is counted, though the strips ask other metrics or none.
     counted: toCountedMetrics(context.base.metrics, isGrouped),
-    grouping: toKeptGrouping(levels, grouping.filters),
+    levels,
     pagination: context.pagination,
     path: opened,
   });
@@ -318,64 +190,6 @@ export function toOpenGroupCall(
 
 // 🔏 Private Functions
 
-/** Attaches answered leaf events and returns the next expand-all frontier. */
-function advanceExpandWave(
-  frontier: readonly GroupPageRead[],
-  answers: readonly CalendarEventsRead[],
-  previous: Readonly<{
-    eventSlots: readonly { index: number; parent: string }[];
-    wave: {
-      leafById: ReadonlyMap<string, GroupNodeRead>;
-      pages: GroupPageRead[];
-      query: GroupLevelsQuery;
-      remaining: number;
-    };
-  }>,
-): {
-  events: BatchTarget[];
-  leafById: Map<string, GroupNodeRead>;
-  levels: BatchTarget[];
-  pages: GroupPageRead[];
-  query: GroupLevelsQuery;
-  remaining: number;
-} {
-  previous.wave.pages.push(...frontier);
-
-  for (const slot of previous.eventSlots) {
-    const leaf = previous.wave.leafById.get(slot.parent);
-    const answer = answers[slot.index];
-
-    if (leaf && answer) {
-      leaf.events = answer.eventPage;
-    }
-  }
-
-  const levels: BatchTarget[] = [];
-  const events: BatchTarget[] = [];
-  const leafById = new Map<string, GroupNodeRead>();
-
-  for (const page of frontier) {
-    for (const node of page.nodes) {
-      if (node.hasChildren) {
-        levels.push({ page: 1, parent: node.id });
-      } else {
-        events.push({ page: 1, parent: node.id });
-        leafById.set(node.id, node);
-      }
-    }
-  }
-
-  return {
-    events,
-    leafById,
-    levels,
-    pages: previous.wave.pages,
-    query: previous.wave.query,
-    remaining:
-      levels.length + events.length > 0 ? previous.wave.remaining - 1 : 0,
-  };
-}
-
 /**
  * The call for one opened path: the levels down to the next, or, at a leaf, to
  * the path alone, which answers its events.
@@ -384,12 +198,12 @@ function assembleOpenCall(
   base: OpenGroupCallContext["base"],
   parts: Readonly<{
     counted: string[];
-    grouping: Partial<Pick<CalendarEventsCall["query"], "grouping">>;
+    levels: string[];
     pagination: OpenGroupCallContext["pagination"];
     path: string[];
   }>,
 ): CalendarEventsCall {
-  const { counted, grouping, path } = parts;
+  const { counted, levels, path } = parts;
   const query = { ...base.query };
 
   delete query.grouping;
@@ -398,7 +212,7 @@ function assembleOpenCall(
     ...(counted.length > 0 ? { metrics: counted } : {}),
     query: {
       ...query,
-      ...grouping,
+      ...(levels.length > 0 ? { grouping: { levels } } : {}),
       pagination: { ...base.query.pagination, ...parts.pagination },
       ...(path.length > 0 ? { path } : {}),
     },
@@ -423,41 +237,6 @@ function collectEventPages(
   return events;
 }
 
-/** Initializes the first expand-all frontier and normalized query. */
-function initExpandWave(
-  query: OpenGroupCallQuery,
-  options: GroupPagesOptions,
-): {
-  events: BatchTarget[];
-  leafById: Map<string, GroupNodeRead>;
-  levels: BatchTarget[];
-  pages: GroupPageRead[];
-  query: GroupLevelsQuery;
-  remaining: number;
-} {
-  const levels: BatchTarget[] = [];
-
-  for (const parent of options.parents.length === 0
-    ? [TOP_LEVEL]
-    : options.parents) {
-    levels.push({ page: options.page.page, parent });
-  }
-
-  return {
-    events: [],
-    leafById: new Map(),
-    levels,
-    pages: [],
-    query: {
-      ...query,
-      extras: options.extras,
-      page: options.page.page,
-      pageSize: options.page.size,
-    },
-    remaining: options.depth,
-  };
-}
-
 /** The metrics a call asks, with `events` among them when it answers groups. */
 function toCountedMetrics(
   metrics: readonly string[] | undefined,
@@ -466,24 +245,4 @@ function toCountedMetrics(
   const names = [...(metrics ?? [])];
 
   return !isGrouped || names.includes("events") ? names : [...names, "events"];
-}
-
-/** The grouping down to the levels a call reads, keeping their headings. */
-function toKeptGrouping(
-  levels: string[],
-  headings: null | readonly string[] | undefined,
-): Partial<Pick<CalendarEventsCall["query"], "grouping">> {
-  if (levels.length === 0) return {};
-
-  const kept = new Set(levels);
-  const filters: string[] = [];
-
-  // A loop, not a callback, keeps the call stack within its limit.
-  for (const filter of headings ?? []) {
-    if (kept.has(filter.slice(0, filter.indexOf("/")))) filters.push(filter);
-  }
-
-  return {
-    grouping: { ...(filters.length > 0 ? { filters } : {}), levels },
-  };
 }

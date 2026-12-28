@@ -5,7 +5,7 @@ import { readApi } from "../lexeme-card/lexeme-card.utilities";
 
 import { READER_PAGE_SIZE, TEXT_TIME_LIMIT } from "./reader.constants";
 
-import type { GetTextInput, LineConnection, ReaderText } from "./reader.types";
+import type { GetTextInput, ReaderText } from "./reader.types";
 
 // 🌎 Public Functions
 
@@ -38,19 +38,6 @@ export async function getText(
   );
 
   return text;
-}
-
-/**
- * Appends a later page of lines to the lines loaded so far.
- */
-export function mergeLines(
-  loaded: LineConnection,
-  next: LineConnection,
-): LineConnection {
-  return {
-    edges: [...loaded.edges, ...next.edges],
-    pageInfo: next.pageInfo,
-  };
 }
 
 // 🔏 Private Functions

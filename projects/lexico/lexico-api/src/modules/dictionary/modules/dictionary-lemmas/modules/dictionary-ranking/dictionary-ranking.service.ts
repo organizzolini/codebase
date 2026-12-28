@@ -16,7 +16,6 @@ import type {
   DictionarySort,
 } from "../../../dictionary-requests/dictionary-requests.types";
 import type { DictionaryPageRow } from "./dictionary-ranking.types";
-import type { FilteringInput } from "@codebase/interface";
 import type { QuerySqlSorting } from "@codebase/persistence";
 
 /**
@@ -44,10 +43,12 @@ export class DictionaryRankingService {
   // 🌎 Public Methods
 
   /** The page's ids, scores and total, even past the end. */
-  public async rank(
-    filtering: FilteringInput | undefined,
-    { pagination, path, sorts }: DictionaryRequest,
-  ): Promise<DictionaryPageRow[]> {
+  public async rank({
+    filtering,
+    pagination,
+    path,
+    sorts,
+  }: DictionaryRequest): Promise<DictionaryPageRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, latinScore, map, score } =
       await this.filteringService.prepare(

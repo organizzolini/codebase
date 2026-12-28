@@ -199,6 +199,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **moon**: Attribute value naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
 - **moonrise**: The Moon crossing the horizon upward, a value of Lunar Day.
 - **moonset**: The Moon crossing the horizon downward, a value of Lunar Day.
+- **multivalued**: In `isMultivalued` on the API's `Attribute`, one an event may hold several values of.
 - **mutable**: One of the three sign modalities, alongside cardinal and fixed, offered as a value in the event filters.
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
 - **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.
@@ -358,6 +359,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
+- **writer**: What changes the link: the event menu, a column header or a chart's sort button.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
 - **york**: Second word of the `America/New_York` time zone that tests render the calendar in.
 - **yule**: Seasonal festival event at the winter solstice, mapped to its own SVG icon in the glyph set.

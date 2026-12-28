@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createQueryWrapper } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { readCalendarTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import { lastWritten } from "../../../../../../../testing/calendar/calendar-event-query";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 import { toMetricInputQuery } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
@@ -17,6 +18,7 @@ import { toMetricInputQuery } from "../../../../../calendar-page/components/inde
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortWrite } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
 
@@ -171,7 +173,7 @@ describe(LayoutDatabaseCharts, () => {
 
     serveCalendarApi();
 
-    const onSortChange = vi.fn<(sort: SortLevelInput[] | undefined) => void>();
+    const onSortChange = vi.fn<SortWrite>();
     const ascending: SortLevelInput = { field: "events", order: "ASCENDING" };
     const name: SortLevelInput = { field: "name", order: "DESCENDING" };
     const sorted = await createLoadedProperties({ onSortChange });
@@ -187,7 +189,10 @@ describe(LayoutDatabaseCharts, () => {
       screen.getByRole("button", { name: "Sort by Events: not sorted" }),
     );
 
-    expect(onSortChange).toHaveBeenLastCalledWith([name, ascending]);
+    expect(lastWritten(onSortChange, [name])).toStrictEqual([
+      "events",
+      [name, ascending],
+    ]);
 
     rerender(
       <LayoutDatabaseCharts
@@ -199,9 +204,9 @@ describe(LayoutDatabaseCharts, () => {
       screen.getByRole("button", { name: "Sort by Events: ascending" }),
     );
 
-    expect(onSortChange).toHaveBeenLastCalledWith([
-      name,
-      { ...ascending, order: "DESCENDING" },
+    expect(lastWritten(onSortChange, [name, ascending])).toStrictEqual([
+      "events",
+      [name, { ...ascending, order: "DESCENDING" }],
     ]);
 
     rerender(
@@ -214,7 +219,9 @@ describe(LayoutDatabaseCharts, () => {
       screen.getByRole("button", { name: "Sort by Events: descending" }),
     );
 
-    expect(onSortChange).toHaveBeenLastCalledWith([name]);
+    expect(
+      lastWritten(onSortChange, [name, { ...ascending, order: "DESCENDING" }]),
+    ).toStrictEqual(["events", [name]]);
   });
 
   it("colors the groups it is given colors for", async () => {

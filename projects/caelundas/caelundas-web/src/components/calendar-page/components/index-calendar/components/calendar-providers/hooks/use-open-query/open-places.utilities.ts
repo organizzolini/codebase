@@ -8,78 +8,15 @@ import {
   GROUP_LEVEL,
   OPEN_ENTRY,
   PLACE_MONTHS,
-  PLACE_PREFIXES,
   READ_PLACES,
 } from "./use-open-query.constants";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DrawnPlaces, OpenEntry, PlaceKind } from "./use-open-query.types";
+import type { DrawnPlaces, OpenEntry } from "./use-open-query.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
-
-/**
- * The open ids once every place opens or closes some levels; a whole place that says the opposite keeps its others.
- */
-export function clearPlaces(
-  open: ReadonlySet<string>,
-  levels: readonly number[],
-  isOpen: boolean,
-): Set<string> {
-  const kept = new Set<string>();
-  const prefix = isOpen ? "" : CLOSED_PREFIX;
-
-  // The ids are read here rather than by readOpenEntry, which keeps the call stacks shallow.
-  for (const id of open) {
-    const place = id.replace(OPEN_ENTRY, "$2");
-
-    if (
-      place === "" ||
-      !levels.includes(Number(id.replace(GROUP_LEVEL, "$1")))
-    ) {
-      kept.add(id);
-    }
-
-    if (id.endsWith(EVERY_GROUP) && id.startsWith(CLOSED_PREFIX) === isOpen) {
-      for (const level of levels) {
-        kept.add(`${prefix}${place}/${String(level)}:*`);
-      }
-    }
-  }
-
-  return kept;
-}
-
-/**
- * Whether any place has a choice of its own, open and closed, at some levels.
- */
-export function findPlaces(
-  open: ReadonlySet<string>,
-  levels: readonly number[],
-): { hasClosed: boolean; hasOpen: boolean } {
-  const found = new Set<boolean>();
-
-  // One loop rather than a helper, which keeps the call stacks shallow.
-  for (const id of open) {
-    const isClosed = id.startsWith(CLOSED_PREFIX);
-    const place = id.replace(OPEN_ENTRY, "$2");
-
-    for (const level of levels) {
-      const entry = `${isClosed ? "" : CLOSED_PREFIX}${place}/${String(level)}:*`;
-      // A whole place speaks for the levels it has no opposite entry for.
-      const isWithin = id.endsWith(EVERY_GROUP)
-        ? !open.has(entry)
-        : Number(id.replace(GROUP_LEVEL, "$1")) === level;
-
-      if (isWithin && place !== "") {
-        found.add(isClosed);
-      }
-    }
-  }
-
-  return { hasClosed: found.has(true), hasOpen: found.has(false) };
-}
 
 /**
  * Whether a group is open in a place: by its own choice there, else its level's, else the whole place's, else everywhere's.
@@ -173,62 +110,6 @@ export function readOpenEntry(id: string): OpenEntry {
 }
 
 /**
- * The open ids once a group, its id after its place's name, opens or closes there; no other place changes.
- */
-export function setOpenAt(
-  open: ReadonlySet<string>,
-  placedId: string,
-  isOpen: boolean,
-): Set<string> {
-  const next = new Set(open);
-
-  next.delete(placedId);
-  next.delete(`${CLOSED_PREFIX}${placedId}`);
-  next.add(`${isOpen ? "" : CLOSED_PREFIX}${placedId}`);
-
-  return next;
-}
-
-/**
- * The open ids once whole places open or close, which drops their groups' own choices; only places with none when filling.
- */
-export function setPlaces(
-  open: ReadonlySet<string>,
-  places: readonly string[],
-  options: Readonly<{ isFilling?: boolean | undefined; isOpen: boolean }>,
-): Set<string> {
-  const chosen = new Set<string>();
-  const next = new Set<string>();
-
-  for (const id of open) {
-    const place = id.replace(OPEN_ENTRY, "$2");
-
-    chosen.add(place);
-
-    if (options.isFilling === true || !places.includes(place)) {
-      next.add(id);
-    }
-  }
-
-  for (const place of places) {
-    if (options.isFilling !== true || !chosen.has(place)) {
-      next.add(`${options.isOpen ? "" : CLOSED_PREFIX}${place}${EVERY_GROUP}`);
-    }
-  }
-
-  return next;
-}
-
-/**
- * The place of an hour-grid block, which goes by its first event.
- */
-export function toBlockPlace(
-  members: readonly { readonly id: string }[] | undefined,
-): string {
-  return `${PLACE_PREFIXES.block}${members?.[0]?.id ?? ""}`;
-}
-
-/**
  * A group's own id, without the place a year's read keeps before it.
  */
 export function toGroupId(id: string): string {
@@ -246,13 +127,6 @@ export function toMonthsSpan(month: string, count: number): EventSpan {
   next.setUTCMonth(next.getUTCMonth() + count, 0);
 
   return { first, last: next.toISOString().slice(0, first.length) };
-}
-
-/**
- * The name of a place whose groups open on their own; `toBlockPlace` names an hour-grid block's.
- */
-export function toPlace(kind: PlaceKind, name: string): string {
-  return `${PLACE_PREFIXES[kind]}${name}`;
 }
 
 /**

@@ -1,11 +1,12 @@
 import { cn } from "cn";
 import { Fragment, useEffect, useRef as useReference } from "react";
 
-import { toLevels } from "../../../../../attribute-menu/attribute-menu.utilities";
+import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
 
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
+import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
 import type { QueryState } from "../../../../../../query-bar.types";
 import type {
   AttributeIndex,
@@ -15,14 +16,24 @@ import type {
   QuerySheetBinding,
   SheetPick,
 } from "../../../../query-sheet.types";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
 /** The strip's picks, and what their names, operators and values do. */
 export interface PickedListProperties extends Pick<
   QuerySheetBinding,
-  "date" | "limits" | "onChange" | "onCollapseAll" | "onExpandAll" | "query"
+  | "canCollapse"
+  | "canExpand"
+  | "date"
+  | "hint"
+  | "limits"
+  | "locked"
+  | "onChange"
+  | "onCollapseAll"
+  | "onExpandAll"
+  | "query"
+  | "toIcon"
 > {
   className?: string | undefined;
   /** The "or" edited, whose parts alone are listed. */
@@ -43,9 +54,11 @@ export function PickedList(
   properties: Readonly<PickedListProperties>,
 ): ReactNode {
   const { className = "bg-muted/30 mb-2 rounded-lg border", date } = properties;
-  const { either, index, limits, onChange, query, strip } = properties;
+  const { either, hint, locked, ...shared } = properties;
+  const { query, strip } = shared;
 
   // 🪝 Hooks
+  const { toLevels } = useAttributePicks();
   const list = useReference<HTMLElement>(null);
   /** The facet the focus goes to once the query chosen on changes. */
   const pending = useReference<null | {
@@ -60,11 +73,15 @@ export function PickedList(
     strip === "filter"
       ? (query.filtering?.rules ?? [])
       : toLevels(query, strip);
-  const groups = toGroups(toPicks(rules), either);
+  const groups = toGroups(rules, either);
   /** The picks in the order drawn. */
   const drawn = groups.flatMap(({ picks }) => picks);
   const isDated =
     strip === "filter" && either === undefined && date !== undefined;
+  const { after = [], before = [] } = (strip === "group" && locked) || {};
+  const said = strip === "group" ? hint : undefined;
+  const isEmpty =
+    groups.length + after.length + before.length === 0 && said === undefined;
 
   // 💪 Handlers
 
@@ -114,14 +131,14 @@ export function PickedList(
         list.current = element;
       }}
       aria-label="Picked"
-      className={cn(className, groups.length === 0 && !isDated && "hidden")}
+      className={cn(className, isEmpty && !isDated && "hidden")}
       data-testid="picked-list"
     >
-      {isDated ? (
-        <li className="border-b last:border-b-0">
-          <DateRow date={date} />
-        </li>
-      ) : null}
+      <PickedNotes
+        date={isDated ? date : undefined}
+        said={said}
+      />
+      {before.map((level) => toLocked(level))}
       {groups.map(({ key, picks }) => (
         <li
           key={key}
@@ -135,45 +152,62 @@ export function PickedList(
                 </span>
               )}
               <PickedFacet
-                index={index}
-                limits={limits}
-                onChange={onChange}
-                onCollapseAll={properties.onCollapseAll}
-                onExpandAll={properties.onExpandAll}
+                {...shared}
                 onOnly={() => {
                   const selector = `[data-field="${pick.field}"]`;
 
                   pending.current = { from: query, selector };
                 }}
-                onOr={properties.onOr}
                 onRemove={() => {
                   const selector = toNext(drawn, pick);
 
                   pending.current = { from: query, selector };
                 }}
-                onValues={properties.onValues}
                 pick={pick}
-                query={query}
-                strip={strip}
               />
             </Fragment>
           ))}
         </li>
       ))}
+      {after.map((level) => toLocked(level))}
     </ul>
   );
 }
 
 // 🔏 Private Functions
 
+/** What leads the picks: the days shown, and the strip's hint. */
+function PickedNotes({
+  date,
+  said,
+}: Readonly<{
+  date: PickedListProperties["date"];
+  said: string | undefined;
+}>): ReactNode {
+  return (
+    <>
+      {date === undefined ? null : (
+        <li className="border-b last:border-b-0">
+          <DateRow date={date} />
+        </li>
+      )}
+      {said === undefined ? null : (
+        <li className="text-muted-foreground border-b px-2 py-2 text-xs last:border-b-0">
+          {said}
+        </li>
+      )}
+    </>
+  );
+}
+
 /** The picks, with the parts of each "or" where its first one is. */
 function toGroups(
-  picks: readonly SheetPick[],
+  rules: readonly { either?: string | undefined; field: string }[],
   only: string | undefined,
 ): { key: string; picks: SheetPick[] }[] {
   const groups = new Map<string, SheetPick[]>();
 
-  for (const pick of picks) {
+  for (const pick of toPicks(rules)) {
     if (only !== undefined && pick.either !== only) continue;
 
     const key = pick.either === undefined ? pick.key : `or:${pick.either}`;
@@ -185,6 +219,19 @@ function toGroups(
   for (const [key, held] of groups) listed.push({ key, picks: held });
 
   return listed;
+}
+
+/** A level the page sets, which nothing here changes, and why. */
+function toLocked({ key, label, lockedReason }: QueryFacetModel): ReactElement {
+  return (
+    <li
+      key={key}
+      className="flex min-h-11 flex-wrap items-center gap-x-2 border-b px-2 last:border-b-0"
+    >
+      <span>{label}</span>
+      <span className="text-muted-foreground text-xs">{lockedReason}</span>
+    </li>
+  );
 }
 
 /** The one drawn next, or before, by its place once a pick is removed. */

@@ -82,12 +82,14 @@ describe("date rules utilities", () => {
 
   describe(toFilterEdit, () => {
     it("takes the days out of the rules, null where there are none", () => {
-      const hour = filterRule("hour", "GT", [2]);
+      const hour = filterRule("hour", "GREATER_THAN", [2]);
       const days = dateRule("2026-03-01", "2026-03-31");
-      const rules = [{ field: "hour", operator: "GT", values: ["2"] }];
+      const rules = [
+        { field: "hour", operator: "GREATER_THAN", values: ["2"] },
+      ];
 
       expect(
-        toFilterEdit([filterRule("hour", "GT", ["2"]), days]),
+        toFilterEdit([filterRule("hour", "GREATER_THAN", ["2"]), days]),
       ).toStrictEqual({ dates: ["2026-03-01", "2026-03-31"], rules });
       expect(toFilterEdit([hour]).dates).toBeNull();
     });

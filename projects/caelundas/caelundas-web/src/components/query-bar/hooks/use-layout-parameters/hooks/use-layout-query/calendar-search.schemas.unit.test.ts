@@ -56,7 +56,6 @@ describe("calendar search schemas", () => {
       const search = {
         display: ["compare", "emojis", "all-day-expanded"],
         filtering: { rules: [dateRule("2026-03-01", "2026-04-30")] },
-        folded: ["group"],
         grouping: { levels: ["type"] },
         layout: "table",
         pagination: { page: 2, size: 250 },
@@ -79,6 +78,7 @@ describe("calendar search schemas", () => {
       "page",
       "size",
       "fold",
+      "folded",
       "viewing",
       "clusters",
       "color",
@@ -173,28 +173,17 @@ describe("calendar search schemas", () => {
       { grouping: { levels: [1] } },
       { grouping: { levels: "type" } },
       { grouping: { levels: ["type"], lists: [] } },
-      { grouping: { filters: ["type"], levels: ["type"] } },
-      { grouping: { filters: [], levels: ["type"] } },
       {
         grouping: {
           levels: Array.from({ length: 17 }, (_, index) => String(index)),
-        },
-      },
-      {
-        grouping: {
-          filters: Array.from({ length: 257 }, (_, index) => `a/${index}`),
-          levels: ["a"],
         },
       },
     ])("refuses the grouping $grouping", (search) => {
       expect(calendarSearchSchema.safeParse(search).success).toBe(false);
     });
 
-    it("reads one slug a level, and the headings chosen of them", () => {
-      const grouping = {
-        filters: ["sign/sign-aries", "sign/sign-taurus"],
-        levels: ["sign", "body"],
-      };
+    it("reads one slug a level, sixteen levels at most", () => {
+      const grouping = { levels: ["sign", "body"] };
 
       expect(read({ grouping })["grouping"]).toStrictEqual(grouping);
       expect(
@@ -206,17 +195,10 @@ describe("calendar search schemas", () => {
       ).toBe(true);
     });
 
-    it.each([
-      {
-        grouping: { filters: ["sign/sign-aries"], levels: ["body"] },
-        message: "A grouping's filters must belong to its levels.",
-      },
-      {
-        grouping: { levels: ["body", "body"] },
-        message: "Each group level names one attribute of its own.",
-      },
-    ])("refuses a grouping: $message", ({ grouping, message }) => {
-      expect(() => read({ grouping })).toThrow(message);
+    it("refuses a level named twice", () => {
+      expect(() => read({ grouping: { levels: ["body", "body"] } })).toThrow(
+        "Each group level names one attribute of its own.",
+      );
     });
 
     it("refuses a period its layout does not offer", () => {
@@ -231,16 +213,6 @@ describe("calendar search schemas", () => {
       );
       // Only a layout the link names draws date groups.
       expect(isRead({ grouping })).toBe(false);
-    });
-
-    it("reads the folded strips as a list, and refuses any other", () => {
-      const folded = ["select", "sort"];
-
-      expect(read({ folded })["folded"]).toStrictEqual(folded);
-
-      for (const bad of ["select,sort", ["nope"], 3]) {
-        expect(isRead({ folded: bad })).toBe(false);
-      }
     });
   });
 
@@ -311,9 +283,11 @@ describe("calendar search schemas", () => {
       const rules = [
         dateRule("2026-03-01", "2026-04-30"),
         excludingRule("body", "IS", ["body-mars"]),
-        filterRule("weekday", "IS", ["0", "6"]),
-        filterRule("hour", "NOT_BETWEEN", ["0", "23"]),
-        filterRule("duration-minutes", "LT", ["1.5"]),
+        filterRule("weekday", "IS", ["weekday-0", "weekday-6"]),
+        excludingRule("hour", "BETWEEN", ["0", ""]),
+        filterRule("duration", "LESS_THAN", ["1.5"]),
+        filterRule("duration", "IS", ["duration-hours"]),
+        filterRule("root-body", "ANY", []),
         excludingRule("text", "CONTAINS", ["moon"]),
         filterRule("sign", "IS", []),
       ];
@@ -344,17 +318,20 @@ describe("calendar search schemas", () => {
       expect(readRules([{ ...rule, negated: false }])).toStrictEqual([rule]);
     });
 
-    it.each(["EQ", "NEQ", "GT", "LT", "GTE", "LTE"] as const)(
-      "takes %s on the hour and the duration",
-      (operator) => {
-        const rules = [
-          filterRule("hour", operator, ["5"]),
-          filterRule("duration-minutes", operator, ["5"]),
-        ];
+    it.each([
+      "AT_LEAST",
+      "AT_MOST",
+      "GREATER_THAN",
+      "IS",
+      "LESS_THAN",
+    ] as const)("takes %s on the hour and the duration", (operator) => {
+      const rules = [
+        filterRule("hour", operator, ["5"]),
+        filterRule("duration", operator, ["5"]),
+      ];
 
-        expect(readRules(rules)).toStrictEqual(rules);
-      },
-    );
+      expect(readRules(rules)).toStrictEqual(rules);
+    });
 
     it.each([
       { filter: { combinator: "and", type: "group" }, name: "the old tree" },
@@ -374,28 +351,25 @@ describe("calendar search schemas", () => {
         filter: [filterRule("date", "BETWEEN", ["tomorrow", "2026-01-01"])],
         name: "a date that is no day",
       },
-      { filter: [filterRule("hour", "EQ", ["25"])], name: "an hour past 24" },
-      { filter: [filterRule("hour", "EQ", ["1.5"])], name: "a part hour" },
-      { filter: [filterRule("hour", "EQ", ["24"])], name: "the hour 24" },
       {
-        filter: [filterRule("hour", "BETWEEN", ["18", "24"])],
-        name: "a range past 23",
-      },
-      {
-        filter: [filterRule("hour", "GT", ["1e1"])],
-        name: "an hour with an exponent",
-      },
-      {
-        filter: [filterRule("hour", "EQ", [" "])],
+        filter: [filterRule("hour", "IS", [" "])],
         name: "a blank hour",
       },
       {
-        filter: [filterRule("duration-minutes", "GT", ["0x10"])],
+        filter: [filterRule("hour", "ANY", [])],
+        name: "any hour, which the API takes none of",
+      },
+      {
+        filter: [filterRule("duration", "AT_LEAST", ["0x10"])],
         name: "a hexadecimal duration",
       },
       {
-        filter: [filterRule("duration-minutes", "GT", [" "])],
+        filter: [filterRule("duration", "AT_LEAST", [" "])],
         name: "a blank duration",
+      },
+      {
+        filter: [filterRule("duration", "AT_LEAST", ["duration-hours"])],
+        name: "a unit compared",
       },
       {
         filter: [filterRule("text", "CONTAINS", ["  "])],
@@ -418,15 +392,11 @@ describe("calendar search schemas", () => {
         name: "257 rules",
       },
       {
-        filter: [filterRule("duration-minutes", "GT", ["-1"])],
-        name: "a negative duration",
-      },
-      {
-        filter: [filterRule("weekday", "IS", [7])],
+        filter: [filterRule("weekday", "IS", ["weekday-7"])],
         name: "a weekday 7",
       },
       {
-        filter: [filterRule("body", "GT", ["1"])],
+        filter: [filterRule("body", "GREATER_THAN", ["1"])],
         name: "a comparison on an attribute",
       },
       {
@@ -507,10 +477,14 @@ describe("calendar search schemas", () => {
       ).toBe(false);
     });
 
-    it("refuses a negated count", () => {
+    it("refuses a negated date", () => {
       expect(() =>
-        read({ filtering: { rules: [excludingRule("hour", "EQ", ["5"])] } }),
-      ).toThrow("hour is never negated.");
+        read({
+          filtering: {
+            rules: [{ ...dateRule("2026-01-01"), negated: true }],
+          },
+        }),
+      ).toThrow("date is never negated.");
     });
 
     it("refuses a second value of text", () => {

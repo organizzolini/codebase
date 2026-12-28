@@ -2,12 +2,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 
 import { PullRequestLabelVocabularyService } from "./pull-request-label-vocabulary.service";
 import { PullRequestLabelsService } from "./pull-request-labels.service";
 
-import type { GithubCliResult } from "../pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const label = { color: "ffffff", description: "d", name: "type: feat" };
@@ -23,12 +23,12 @@ function result(succeeded: boolean): GithubCliResult {
 
 /** What PullRequestLabelVocabularyService is built with. */
 const DEPENDENCIES = {
-  mocks: [PullRequestGithubService, PullRequestLabelsService],
+  mocks: [GithubCliService, PullRequestLabelsService],
 } satisfies TestingModuleOptions;
 
 describe(PullRequestLabelVocabularyService, () => {
   let service: PullRequestLabelVocabularyService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
   let labels: PullRequestLabelsService;
 
   beforeAll(async () => {
@@ -38,7 +38,7 @@ describe(PullRequestLabelVocabularyService, () => {
     );
 
     service = built.instance;
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
     labels = built.mock(PullRequestLabelsService);
   });
 

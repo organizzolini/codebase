@@ -2,6 +2,7 @@ import { MousePointer2 } from "lucide-react";
 
 import { SelectStrip as SharedSelectStrip } from "@codebase/presentation";
 
+import { isMetricLayout } from "../../hooks/use-layout-parameters/layout-names.utilities";
 import { PICKER_MENUS } from "../../query-string.constants";
 
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
@@ -43,6 +44,8 @@ export function SelectStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  // Only the table's columns and a metric layout's metrics are selected.
+  if (layout !== "table" && !isMetricLayout(layout)) return null;
 
   // 🎨 Markup
   return (

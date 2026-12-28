@@ -8,10 +8,13 @@ import {
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { calendarEventsOptions } from "../../../../../../../calendar-frame/events-api.utilities";
 import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
-import { publishSkyfieldEvents } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { useSkyfieldAspectEvent } from "./use-skyfield-aspect-event";
 import { FAILED_DAY_RETRY_MILLISECONDS } from "./use-skyfield-aspect-event.constants";
+
+const { publishSkyfieldEvents } = renderHook(() => useSkyfieldStore()).result
+  .current;
 
 const ASPECT = {
   actualAngleDegrees: 60.1,

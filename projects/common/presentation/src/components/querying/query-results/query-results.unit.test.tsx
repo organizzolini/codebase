@@ -12,6 +12,7 @@ import { useState } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
@@ -28,13 +29,26 @@ import {
   withClient,
 } from "./query-results.fixtures";
 
-import type { QueryState } from "../query-bar/query-bar.types";
+import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
 import type { ReactNode } from "react";
 
 // A loaded CI runner can take over a second, the default, to draw a hundred headings; a wait that succeeds ends at once either way.
 configure({ asyncUtilTimeout: 4000 });
+
+const SHARED_CATALOG: QueryCatalog = {
+  attributes: [
+    {
+      ...BARE_ATTRIBUTE,
+      name: "Color",
+      slug: "color",
+    },
+  ],
+  displays: [],
+  layouts: [],
+  views: [],
+};
 
 interface PageProperties {
   initial: QueryState;
@@ -107,7 +121,6 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
           changeQuery({
             ...value,
             display: ["large"],
-            folded: ["select"],
             layout: value.layout === "table" ? "list" : "table",
           });
         }}
@@ -119,7 +132,7 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
       <QueryResults
         catalog={CATALOG}
         columns={COLUMNS}
-        depth={value.grouping?.levels?.length ?? 0}
+        depth={value.grouping?.levels.length ?? 0}
         noun="items"
         onChange={changeQuery}
         onTotal={onTotal}
@@ -229,6 +242,18 @@ describe(QueryResults, () => {
         .getAllByRole("button")
         .map((button) => button.textContent),
     ).toStrictEqual(["10", "20"]);
+  });
+
+  it("reads by the page sizes of its catalog", async () => {
+    const reads = serveReads();
+    renderPage({}, reads, {
+      catalog: { ...SHARED_CATALOG, pageSizes: [10] },
+    });
+
+    await expect(screen.findByTestId("query-results")).resolves.toBeDefined();
+    await waitFor(() => {
+      expect(reads.rowRequests.at(-1)?.query.pagination?.size).toBe(10);
+    });
   });
 
   it("applies its class name", () => {

@@ -15,10 +15,10 @@ export const CALENDAR_PAGE_SIZE = 500;
  */
 export const DEFAULT_PAGE_SIZE = 100;
 
-// Which kind of place draws a layout's read groups: a month's days, a week's or day's all-day columns, a year's months.
+// Which kind of place draws a layout's read groups: a month's days, a week's all-day columns and its All week row, a day's column, a year's months.
 export const DRAWN_PLACES: Partial<Record<LayoutName, DrawnPlaces>> = {
   "calendar-day": "all-day",
   "calendar-month": "month",
-  "calendar-week": "all-day",
+  "calendar-week": "week",
   "calendar-year": "year",
 };

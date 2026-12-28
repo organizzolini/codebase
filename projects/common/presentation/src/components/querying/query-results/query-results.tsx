@@ -22,6 +22,7 @@ import type { ReactNode } from "react";
 
 /** The catalog and query, and how their results are read and drawn. */
 export interface QueryResultsProperties<TRow> extends QueryResultsShared<TRow> {
+  /** Only its page sizes and metrics are read. */
   catalog: QueryCatalog;
   className?: string | undefined;
   /** Told the total once read, from `useResults`, for the Page strip. */

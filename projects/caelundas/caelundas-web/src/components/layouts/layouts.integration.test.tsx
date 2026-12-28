@@ -7,20 +7,28 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  installPageClock,
+  runPageClock,
+} from "../../../testing/browser/page-clock";
 import { setViewportWidth } from "../../../testing/browser/viewport";
 import {
   isCalendarEventsDatasetCall,
   readCalendarEventsDays,
   readServedApi,
 } from "../../../testing/calendar/calendar-api/calendar-api";
+import { ROOT_SLUG } from "../../../testing/calendar/calendar-builders";
 import {
   createBusyEvents,
   FIXTURE_EVENTS,
 } from "../../../testing/calendar/calendar-fixture";
 import {
+  attributeRowElement,
   BUILDER_WAIT,
   findDayCell,
   findToolbar,
+  openAttributeRow,
+  openStripMenu,
   pickCalendarLayout,
   readCalendarLayout,
 } from "../../../testing/calendar/calendar-page";
@@ -74,7 +82,7 @@ async function readGroupNames(): Promise<string[]> {
 
   return within(strip)
     .getAllByRole("button")
-    .map((button) => button.ariaLabel ?? "");
+    .map((button) => button.textContent);
 }
 
 /**
@@ -188,7 +196,18 @@ describe("calendar views", () => {
     setViewportWidth(375);
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
-    await pickCalendarLayout("Month");
+    fireEvent.click(
+      await screen.findByRole(
+        "button",
+        { name: /more: Layout/u },
+        BUILDER_WAIT,
+      ),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /^Layout/u }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Month/u }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^(Close|Show)/u }),
+    );
 
     await expect(
       screen.findByRole("grid", { name: "March 2026" }),
@@ -247,21 +266,21 @@ describe("calendar views", () => {
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {
-    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
-      api: { delay: 600 },
-    });
-    fireEvent.click(
-      within(await findToolbar()).getByRole("button", { name: /Next/u }),
-    );
+    installPageClock();
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
+    const toolbar = await findToolbar();
+    const held = readServedApi().hold("groupPages");
+    fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
+    await held.requested;
 
-    // Past the moment a first load would show its skeleton, but before the
-    // slow read answers.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 400);
-    });
+    // Past the moment a first load would show its skeleton.
+    await runPageClock(400);
 
     expect(screen.queryByRole("status", { name: "Loading events" })).toBeNull();
     expect(screen.getByRole("grid", { name: "April 2026" })).toBeDefined();
+
+    held.release();
+
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
   });
 
@@ -327,18 +346,19 @@ describe("calendar views", () => {
   });
 
   it("hides the last window's empty notice while the next one loads", async () => {
-    await renderCalendarRoute(`/?${dateParameter("2026-05-01")}`, {
-      api: { delay: 600 },
-    });
+    installPageClock();
+    await renderCalendarRoute(`/?${dateParameter("2026-05-01")}`);
     await screen.findByText("No events this month");
-    fireEvent.click(
-      within(await findToolbar()).getByRole("button", { name: /Previous/u }),
-    );
-    await new Promise((resolve) => {
-      setTimeout(resolve, 400);
-    });
+    const toolbar = await findToolbar();
+    const held = readServedApi().hold("groupPages");
+    fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
+    await held.requested;
+    await runPageClock(400);
 
     expect(screen.queryByText("No events this month")).toBeNull();
+
+    held.release();
+
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
   });
 
@@ -349,49 +369,37 @@ describe("calendar views", () => {
     );
 
     await waitFor(async () => {
-      await expect(readGroupNames()).resolves.toContain("End / Day options");
+      await expect(readGroupNames()).resolves.toContain("End");
     }, BUILDER_WAIT);
 
     await pickCalendarLayout("Month");
 
     await waitFor(async () => {
-      await expect(readGroupNames()).resolves.not.toContain(
-        "End / Day options",
-      );
+      await expect(readGroupNames()).resolves.not.toContain("End");
     }, BUILDER_WAIT);
 
     expect(readGroup()).toBeUndefined();
   });
 
   it.each([
-    { hasDate: false, layout: "calendar-month" },
-    { hasDate: false, layout: "calendar-day" },
-    { hasDate: true, layout: "table" },
-    { hasDate: true, layout: "charts" },
+    { hasStart: false, layout: "calendar-month" },
+    { hasStart: false, layout: "calendar-day" },
+    { hasStart: true, layout: "table" },
+    { hasStart: true, layout: "charts" },
   ])(
-    "gives the $layout Group menu a Date folder: $hasDate",
-    async ({ hasDate, layout }) => {
+    "lists Start in the $layout Group menu: $hasStart",
+    async ({ hasStart, layout }) => {
       await renderCalendarRoute(
         `/?layout=${layout}&${dateParameter("2026-03-04")}`,
       );
 
-      const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
-
-      fireEvent.click(
-        await within(strip).findByRole("button", { name: /^Group/u }),
-      );
-
-      await screen.findByRole(
-        "treeitem",
-        { name: /^Event Subtype/u },
-        BUILDER_WAIT,
-      );
+      await openStripMenu("Group");
+      await openAttributeRow(ROOT_SLUG);
+      await waitFor(() => attributeRowElement("sign"), BUILDER_WAIT);
 
       expect(
-        screen
-          .getAllByRole("treeitem")
-          .some((row) => row.textContent.startsWith("Date")),
-      ).toBe(hasDate);
+        screen.queryAllByRole("treeitem", { name: /^Start/u }).length > 0,
+      ).toBe(hasStart);
     },
   );
 

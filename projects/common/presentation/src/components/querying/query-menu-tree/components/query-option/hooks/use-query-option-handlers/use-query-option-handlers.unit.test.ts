@@ -30,7 +30,7 @@ describe(useQueryOptionHandlers, () => {
           onPress,
           picked: [],
         },
-        { isLink: false, openMenuFromKey: () => false },
+        { isLink: false },
       ),
     );
     render(
@@ -69,7 +69,7 @@ describe(useQueryOptionHandlers, () => {
           onPress,
           picked: [],
         },
-        { isLink: true, openMenuFromKey: () => false },
+        { isLink: true },
       ),
     );
     render(
