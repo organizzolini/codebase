@@ -21,6 +21,13 @@ export const pushArguments = (name: string): string[] => [
   `${name}:docker:push`,
 ];
 
+/** How many images are pushed at once, on the runner's four cores. */
+export const PARALLEL_PUSHES = 3;
+
+/** Reports an image whose push has started. */
+export const pushingMessage = (reference: string): string =>
+  `🐳 Pushing ${reference}`;
+
 /** Reports a released image the registry already holds. */
 export const skippedMessage = (reference: string): string =>
   `⏭️ ${reference} is already pushed`;
