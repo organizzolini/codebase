@@ -136,10 +136,23 @@ export function QueryFacet(
   return (
     <ButtonGroup
       className={cn(QUERY_FACET_PARTS_CLASS_NAME, "max-w-full", className)}
+      data-join={facet.join}
       data-slot="query-facet"
       data-strip-item=""
       data-testid="query-facet"
     >
+      {facet.join === undefined ? null : (
+        <span
+          className={cn(
+            "text-muted-foreground bg-muted flex h-7 shrink-0 cursor-default items-center border px-2 text-xs font-semibold uppercase select-none",
+            facet.join === "and"
+              ? "me-2 rounded-lg"
+              : "in-data-line-start:rounded-l-lg border-l-0 in-data-line-start:border-l",
+          )}
+        >
+          {facet.join}
+        </span>
+      )}
       {toButton(
         first,
         facet.order === undefined ? null : <Arrow aria-hidden="true" />,

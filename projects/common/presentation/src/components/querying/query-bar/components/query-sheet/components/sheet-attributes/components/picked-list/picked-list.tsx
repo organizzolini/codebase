@@ -3,7 +3,6 @@ import { Fragment, useEffect, useRef as useReference } from "react";
 
 import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
 
-import { OrRow } from "./components/or-row.prototype";
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
@@ -82,6 +81,8 @@ export function PickedList(
   const isDated =
     strip === "filter" && either === undefined && date !== undefined;
   const { after = [], before = [] } = (strip === "group" && locked) || {};
+  /** PROTOTYPE: each filter that must match is a card of its own. */
+  const isParted = strip === "filter" && either === undefined;
   const said = strip === "group" ? hint : undefined;
   const isEmpty =
     groups.length + after.length + before.length === 0 && said === undefined;
@@ -134,52 +135,50 @@ export function PickedList(
         list.current = element;
       }}
       aria-label="Picked"
-      className={cn(className, isEmpty && !isDated && "hidden")}
+      className={cn(
+        isParted ? "mb-2" : className,
+        isEmpty && !isDated && "hidden",
+      )}
       data-testid="picked-list"
     >
       <PickedNotes
         date={isDated ? date : undefined}
+        isParted={isParted}
         said={said}
       />
       {before.map((level) => toLocked(level))}
-      {groups.map(({ key, picks }) => (
-        <li
-          key={key}
-          className="border-b px-2 last:border-b-0"
-        >
-          {either === undefined && picks[0]?.either !== undefined ? (
-            <OrRow
-              {...shared}
-              either={picks[0].either}
-            />
-          ) : null}
-          {(either === undefined && picks[0]?.either !== undefined
-            ? []
-            : picks
-          ).map((pick, part) => (
-            <Fragment key={pick.key}>
-              {part === 0 ? null : (
-                <span className="text-primary block text-sm font-semibold">
-                  or
-                </span>
-              )}
-              <PickedFacet
-                {...shared}
-                onOnly={() => {
-                  const selector = `[data-field="${pick.field}"]`;
+      {groups.map(({ key, picks }, place) => (
+        <Fragment key={key}>
+          {isParted && (place > 0 || isDated) ? <JoinWord word="and" /> : null}
+          <li
+            key={key}
+            className={
+              isParted
+                ? "bg-muted/30 rounded-lg border px-2"
+                : "border-b px-2 last:border-b-0"
+            }
+          >
+            {picks.map((pick, part) => (
+              <Fragment key={pick.key}>
+                {part === 0 ? null : <JoinWord word="or" />}
+                <PickedFacet
+                  {...shared}
+                  onOnly={() => {
+                    const selector = `[data-field="${pick.field}"]`;
 
-                  pending.current = { from: query, selector };
-                }}
-                onRemove={() => {
-                  const selector = toNext(drawn, pick);
+                    pending.current = { from: query, selector };
+                  }}
+                  onRemove={() => {
+                    const selector = toNext(drawn, pick);
 
-                  pending.current = { from: query, selector };
-                }}
-                pick={pick}
-              />
-            </Fragment>
-          ))}
-        </li>
+                    pending.current = { from: query, selector };
+                  }}
+                  pick={pick}
+                />
+              </Fragment>
+            ))}
+          </li>
+        </Fragment>
       ))}
       {after.map((level) => toLocked(level))}
     </ul>
@@ -188,18 +187,44 @@ export function PickedList(
 
 // 🔏 Private Functions
 
+/** PROTOTYPE: "and" between cards, "or" on a line inside one. */
+function JoinWord({ word }: Readonly<{ word: "and" | "or" }>): ReactNode {
+  return (
+    <span
+      className={cn(
+        "flex items-center",
+        word === "or"
+          ? "before:bg-border after:bg-border before:h-px before:flex-1 after:h-px after:flex-1"
+          : "justify-center py-1",
+      )}
+    >
+      <span className="text-muted-foreground bg-muted rounded-md border px-2 py-0.5 text-xs font-semibold uppercase">
+        {word}
+      </span>
+    </span>
+  );
+}
+
 /** What leads the picks: the days shown, and the strip's hint. */
 function PickedNotes({
   date,
+  isParted,
   said,
 }: Readonly<{
   date: PickedListProperties["date"];
+  isParted: boolean;
   said: string | undefined;
 }>): ReactNode {
   return (
     <>
       {date === undefined ? null : (
-        <li className="border-b last:border-b-0">
+        <li
+          className={
+            isParted
+              ? "bg-muted/30 rounded-lg border"
+              : "border-b last:border-b-0"
+          }
+        >
           <DateRow date={date} />
         </li>
       )}

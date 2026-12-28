@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
 
 /** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
+  /** PROTOTYPE: how it joins the facet before it. */
+  join?: "and" | "or" | undefined;
   /**
    * Opens the facet's actions from its name. Select's come from `options`, and
    * its `menu` is what Replace opens.

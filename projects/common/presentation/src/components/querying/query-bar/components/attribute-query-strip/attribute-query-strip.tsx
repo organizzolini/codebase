@@ -5,7 +5,6 @@ import { RowActions } from "../facet-actions/components/row-actions/row-actions"
 import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 import { ATTRIBUTE_STRIPS } from "./attribute-query-strip.constants";
-import { toOrFacet } from "./or-facet.prototype";
 import { useAttributeStrip } from "./hooks/use-attribute-strip/use-attribute-strip";
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
 import { useStripDrawing } from "./hooks/use-strip-drawing/use-strip-drawing";
@@ -143,33 +142,23 @@ export function AttributeQueryStrip(
     source,
     strip,
   };
-  // PROTOTYPE: each "or" is one facet, where its first part is.
-  const joined = new Set<string>();
-  const facets = toFacets(context).flatMap((facet) => {
+  // PROTOTYPE: "or" and "and" are drawn between the facets.
+  let before: string | undefined;
+  const facets = toFacets(context).map((facet, place) => {
     const at = facet.actions && "at" in facet.actions ? facet.actions.at : -1;
-    const either =
-      strip === "filter" ? query.filtering?.rules[at]?.either : undefined;
+    const either = query.filtering?.rules[at]?.either;
+    const isJoined = either !== undefined && either === before;
+    const isFirst = place === 0 && !properties.facets?.before?.length;
 
-    if (either === undefined) return [facet];
-    if (joined.has(either)) return [];
+    before = either;
 
-    joined.add(either);
+    if (strip !== "filter" || isFirst) return facet;
 
-    return [
-      toOrFacet(either, {
-        attributes,
-        context,
-        onTidy: () => {
-          const written = toWritten(
-            value,
-            { ...drawing, setSlice },
-            tidyFilters(query),
-          );
-
-          if (written !== value) onChange(written);
-        },
-      }),
-    ];
+    return {
+      ...facet,
+      join: isJoined ? ("or" as const) : ("and" as const),
+      label: isJoined ? facet.label.replace(/^or /u, "") : facet.label,
+    };
   });
 
   // ♻️ Lifecycle
