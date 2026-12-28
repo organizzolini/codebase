@@ -114,6 +114,9 @@ export const toLinkWindowSql = (window?: string): string =>
     ? ""
     : ` where l.start >= (select min(b.start) from calendar_events b where ${window}) and l.start <= (select max(b.start) from calendar_events b where ${window})`;
 
-/** The attribute links, each attribute under every one above it. */
-export const toAttributeLinksSql = (window?: string): string =>
-  `(select l.calendar_event_id, t.ancestor_id as attribute_id from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id${toLinkWindowSql(window)})`;
+/** The attribute links of `links`, each attribute under every one above it. */
+export const toAttributeLinksSql = (
+  window?: string,
+  links = "calendar_event_attributes",
+): string =>
+  `(select l.calendar_event_id, t.ancestor_id as attribute_id from ${links} l join attribute_trees t on t.descendant_id = l.attribute_id${toLinkWindowSql(window)})`;

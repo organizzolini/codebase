@@ -148,7 +148,7 @@ export class GroupingService {
   // 🌎 Public Methods
 
   /**
-   * The heading of a level's group key, as the grouping SQL gives it; the empty
+   * The heading of a level's group key, as the shared builder gives it; the empty
    * key is the group of the events the level names none of.
    */
   public describe(
