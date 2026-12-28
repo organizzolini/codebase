@@ -2,12 +2,32 @@ import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { renderHook } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+  SAMPLE_ROWS,
+} from "../../../../../../../testing/calendar/calendar-builders";
+import {
+  CATALOG,
+  getMetric,
+} from "../../../../../../../testing/metrics/metric-catalog";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
+import {
+  EMPTY_CATALOG,
+  MetricCatalogContext,
+} from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.constants";
+import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 
 import { OPENING_VIEW_ID, VIEWS } from "./calendar-views.constants";
 import { useCalendarCatalog } from "./use-calendar-catalog";
+
+import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { UseCalendarCatalogProperties } from "./use-calendar-catalog.types";
+import type { Attribute, QueryCatalog } from "@codebase/presentation";
+import type { PropsWithChildren } from "react";
 
 const WITHOUT_MOON_OR_MINOR = [
   ["body-type", "not IS", ["body-type-asteroid", "body-type-point"]],
@@ -87,6 +107,42 @@ const SOURCES = globSync("src/**/*.{ts,tsx}", {
 
 const slug = (name: string): string =>
   name.toLowerCase().replaceAll(/[^\da-z]+/gu, "-");
+
+/** The hook's catalog of the sample rows, under a metric catalog. */
+function toCatalog(
+  {
+    facets = [],
+    grouping,
+    layout = "timeline",
+    selected,
+    sorting,
+  }: Readonly<
+    Partial<UseCalendarCatalogProperties> & { selected?: readonly string[] }
+  > = {},
+  metricCatalog: MetricCatalog = CATALOG,
+): QueryCatalog {
+  const { result } = renderHook(
+    () =>
+      useCalendarCatalog({
+        attributes: SAMPLE_ROWS,
+        facets,
+        grouping,
+        layout,
+        selecting: selected && { attributes: [], metrics: selected },
+        sorting,
+      }),
+    {
+      wrapper: ({ children }: PropsWithChildren) =>
+        createElement(MetricCatalogContext, { value: metricCatalog }, children),
+    },
+  );
+
+  return result.current.catalog;
+}
+
+const sorts = (
+  sources: NonNullable<Parameters<typeof toCatalog>[0]>,
+): string[] => (toCatalog(sources).sorts ?? []).map(({ slug }) => slug);
 
 describe(useCalendarCatalog, () => {
   it("returns its result", async () => {
@@ -190,6 +246,121 @@ describe(useCalendarCatalog, () => {
       );
 
       expect(unknown).toStrictEqual([]);
+    });
+  });
+
+  describe("the catalog of a layout", () => {
+    it("defaults to the attribute order, ranking nothing, and caps what a sort stands for", () => {
+      const catalog = toCatalog();
+
+      expect(catalog.defaultSort).toStrictEqual({
+        field: "group",
+        order: "ASCENDING",
+      });
+      expect(catalog.isRanked).toBe(false);
+      expect(catalog.limits).toMatchObject({ sortingAttributes: 8 });
+      expect(catalog.requiresSelect).toBeUndefined();
+      expect(catalog.metrics).toBeUndefined();
+    });
+
+    it("sorts by name and count beside the attributes, but in the table by its name column", () => {
+      expect(sorts({})).toStrictEqual(["group", "name", "count"]);
+      expect(sorts({ layout: "table" })).toStrictEqual(["group", "count"]);
+    });
+
+    it("sorts a metric layout by the name and each metric measured", () => {
+      expect(sorts({ layout: "charts", selected: ["events"] })).toStrictEqual([
+        "group",
+        "name",
+        "events",
+      ]);
+    });
+
+    it("keeps a sort the layout does not offer, so it keeps its name", () => {
+      expect(
+        sorts({
+          layout: "charts",
+          sorting: [{ field: "count", order: "ASCENDING" }],
+        }),
+      ).toStrictEqual(["group", "name", "count"]);
+    });
+
+    it("offers the metric layouts each metric under its unit, the Charts no date", () => {
+      const totals = toCatalog({ layout: "totals" });
+      const charts = toCatalog({ layout: "charts" });
+      const [counts] = totals.metrics ?? [];
+
+      expect(totals.metrics?.map(({ name }) => name)).toStrictEqual(
+        METRIC_BRANCHES.map(({ label }) => label),
+      );
+      expect(counts).toMatchObject({ defaultOpen: true, picksLeaves: true });
+      expect(
+        counts?.children?.find(({ slug }) => slug === "events"),
+      ).toMatchObject({ name: "Events", note: getMetric("events").note });
+      expect(charts.metrics?.map(({ name }) => name)).not.toContain("Times");
+      expect(totals.requiresSelect).toBe(true);
+      expect(
+        toCatalog({ layout: "totals" }, EMPTY_CATALOG).metrics,
+      ).toStrictEqual([]);
+    });
+
+    it("offers the layout's displays, comparing disabled while grouped by dates", () => {
+      const compare = toCatalog({
+        grouping: { levels: ["end-day"] },
+        layout: "charts",
+      }).displays[2];
+
+      expect(compare).toMatchObject({ disabled: true, slug: "compare" });
+    });
+  });
+
+  describe("its view options", () => {
+    it("writes what a view holds, leaving out a filter of no rules", () => {
+      const [eclipses, everything] = toCatalog({
+        facets: [
+          facet({
+            id: "eclipse",
+            name: "Eclipse",
+            values: [facetValue({ count: 1, id: "eclipse", name: "Eclipse" })],
+          }),
+        ],
+      }).views.toSorted((left, right) => right.slug.localeCompare(left.slug));
+
+      expect(everything).toMatchObject({
+        name: "All Events",
+        note: "Every event, with the default grouping and sort.",
+        slug: "all-events",
+      });
+      expect(everything?.query).not.toHaveProperty("filtering");
+      expect(eclipses).toMatchObject({
+        query: { grouping: { levels: ["eclipse"] } },
+        slug: "eclipses",
+      });
+    });
+  });
+
+  describe("its icons", () => {
+    it("draws a sort's own icon, else the attribute's, and none for a bare root", () => {
+      const catalog = toCatalog({ layout: "calendar-month" });
+      const attributes = catalog.attributes;
+      const counted = catalog.sorts?.find(({ slug }) => slug === "count")?.icon;
+      const find = (wanted: string): Attribute => {
+        const found = attributes.find(({ slug }) => slug === wanted);
+
+        if (found === undefined) throw new Error(`No attribute ${wanted}.`);
+
+        return found;
+      };
+
+      expect(counted).toBeDefined();
+      expect(catalog.toIcon?.({ ...find("body"), slug: "count" })).toBe(
+        counted,
+      );
+      expect(catalog.toIcon?.(find("body"))).toBeDefined();
+      expect(catalog.toIcon?.(find("body-sun"))).toBeDefined();
+      expect(
+        catalog.toIcon?.({ ...find("root-body"), icon: null }),
+      ).toBeUndefined();
     });
   });
 });

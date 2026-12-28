@@ -1,6 +1,6 @@
 import { readWideViewport } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport.utilities";
 
-import { layoutNameSchema, METRIC_LAYOUTS } from "./layout-names.constants";
+import { METRIC_LAYOUTS } from "./layout-names.constants";
 
 import type { LayoutName, MetricLayoutName } from "./layout-names.types";
 
@@ -38,13 +38,6 @@ export function isMetricLayout(
  */
 export function isYearBounded(layout: LayoutName | undefined): boolean {
   return layout === "table" || isMetricLayout(layout);
-}
-
-/**
- * Reads a value as a layout, or nothing.
- */
-export function parseLayoutName(value: unknown): LayoutName | undefined {
-  return layoutNameSchema.safeParse(value).data;
 }
 
 /**

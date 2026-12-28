@@ -10,10 +10,7 @@ import { useMeandersViews } from "../use-meanders-views/use-meanders-views";
 import { useRepeats } from "../use-repeats/use-repeats";
 import { useResultsShape } from "../use-results-shape/use-results-shape";
 
-import type {
-  MeandersCatalog,
-  MeandersDefaults,
-} from "../../meanders-page.types";
+import type { MeandersCatalog } from "../../meanders-page.types";
 import type { UseMeandersQueryResult } from "./use-meanders-query.types";
 import type {
   QueryNavigationOptions,
@@ -62,14 +59,7 @@ export function useMeandersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(
-      toChosenQuery(
-        toChosen(next, value, catalog.defaults),
-        catalog.defaults.grouping,
-        next.viewing?.view === value.viewing?.view,
-      ),
-      options,
-    );
+    changeQuery(toChosen(next, value, catalog.defaults), options);
   };
 
   // Dragging the slider writes each step, so it leaves no history behind.
@@ -117,24 +107,5 @@ export function useMeandersQuery(
     shown,
     total,
     unknownError: toUnknownError(linkCatalog, value, findUnknownSlug),
-  };
-}
-
-// 🔏 Private Functions
-
-/** A changed query, its default grouping left out; removing the last level stays removed. */
-function toChosenQuery(
-  { grouping, ...chosen }: QueryState,
-  standard: MeandersDefaults["grouping"],
-  isSameView: boolean,
-): QueryState {
-  if (JSON.stringify(grouping) === JSON.stringify(standard)) return chosen;
-
-  // Absent would bring the default back, unless another view asks for it.
-  const isRemoved = grouping === undefined && isSameView;
-
-  return {
-    ...chosen,
-    ...(isRemoved ? { grouping: { levels: [] } } : grouping && { grouping }),
   };
 }

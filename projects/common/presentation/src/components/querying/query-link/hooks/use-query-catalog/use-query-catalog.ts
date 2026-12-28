@@ -50,8 +50,10 @@ export function useQueryCatalog(): UseQueryCatalogResult {
     setSlice,
     toCaps,
     toFilterLimitReason,
+    toFirstPage,
     toOverReason,
     toRankedQuery,
+    toStatedLevels,
   };
 }
 
@@ -189,7 +191,7 @@ function setSlice<K extends QuerySliceKey>(
   }
 
   if (next.pagination !== undefined && !PAGE_KEEPING_SLICES.has(key)) {
-    next.pagination = { ...next.pagination, page: 1 };
+    next.pagination = toFirstPage(next.pagination);
   }
 
   if (next.open === undefined) {
@@ -234,6 +236,16 @@ function toCaps(
 /** Why a change may not grow the filter past its cap. */
 function toFilterLimitReason(maximum: number): string {
   return `Filter limit reached: ${maximum} parts.`;
+}
+
+/** The first page at the size held; none for the standard size, where one is given. */
+function toFirstPage<TSize extends number>(
+  pagination: undefined | { page: number; size: TSize },
+  standard?: TSize,
+): undefined | { page: number; size: TSize } {
+  return pagination === undefined || pagination.size === standard
+    ? undefined
+    : { page: 1, size: pagination.size };
 }
 
 /** Why a toggled query passes a limit by growing; clears never do. */
@@ -305,4 +317,15 @@ function toRankedQuery(next: QueryState): QueryState {
   if (levels.length === sorting.levels.length) return next;
 
   return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
+}
+
+/** A grouping or sort as a link states it: none for no level, or for the default's. */
+function toStatedLevels<TLevel>(
+  levels: readonly TLevel[] = [],
+  standard: readonly TLevel[] = [],
+): undefined | { levels: TLevel[] } {
+  return levels.length === 0 ||
+    JSON.stringify(levels) === JSON.stringify(standard)
+    ? undefined
+    : { levels: [...levels] };
 }

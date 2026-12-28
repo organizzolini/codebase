@@ -298,7 +298,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **Roots, attributes and values.** An attribute (Body) holds values (Mars, keyed `body-mars`), and a root
   (`root-body`) heads attributes. The menus draw the `attributes` query's rows as they are; the site adds only
   glyphs and, on the table, the `name` column. A root ticked in Group or Sort stays in the link and the
-  strip; `expandQuery` writes it out as the attributes the layout offers (`toLayoutAttributes`) before
+  strip; the shared `expandGrouping` and `expandSorting` write it out as the attributes the layout offers (`toLayoutAttributes`) before
   anything reads levels or sorts, so the API never sees a root there, and sends at most 8 sorts. The event
   menu, column headers and chart sort buttons instead change the link's own levels (`GroupingWrite`,
   `SortWrite`), writing out only a root that holds the pick (`useAttributeIndex`'s `splitLevels`). Filter sends a root as it is.
@@ -654,7 +654,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **The period is a filter.** The link's one `date` rule names the days shown: there
   is no other date key. With none, the layout's period holding today is shown and no
   rule is written. Calendar layouts snap the rule to their period when the layout
-  changes or the days are edited (`snapDates`); the table, Charts, Totals, timeline and
+  changes or the days are edited (`useCalendarDays`' `snapDates`); the table, Charts, Totals, timeline and
   skyfield keep the range. The table, Charts and Totals take at most 366 days
   (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
   link. No click may write a link the schema refuses, so every control writes through the
@@ -666,7 +666,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the
   reader's local day (never the dataset's zone), so layouts, the loader, query keys and
   the API only see days; read the link's days through it. A writer that leaves the days
-  alone keeps the word (`readLinkDays`, `snapLinkDays`): strips, the event menu, views,
+  alone keeps the word (`useDateRules`' `readLinkDays`, `useCalendarDays`' `snapLinkDays`): strips, the event menu, views,
   and a layout that draws the same period. A calendar layout that does not draw the word
   (week draws `this-week`, month `this-month`, year `this-year`, day none) writes fixed days.
 - The `filtering` search parameter holds the shared query's rules, validated
@@ -686,7 +686,7 @@ database UUID. Old links are not translated. Sort, select and page are answered 
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
 (`toMetricSort`, while `dropMetricSorts` omits it from API calls). The link's `sorting.levels` are the API's own
 `{ field, order }` levels (`group` is the attribute order, an attribute key sorts by that attribute), written by the shared Sort strip
-through `toCalendarQuery` and `toQueryString` and offered by `toCalendarCatalog`; any other spelling is a bad link.
+through `useQueryLink`'s `toCalendarQuery` and `toQueryString` and offered by `useCalendarCatalog`; any other spelling is a bad link.
 
 `selecting` serves the table and the metric layouts: `attributes` holds column names
 and attribute keys, `metrics` metric slugs, each in the order shown. A layout reads

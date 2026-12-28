@@ -10,6 +10,7 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 import { useLayoutQuery } from "./use-layout-query";
 
 import type { SearchWrapper } from "../../../../../../../testing/render-with-search";
+import type { LayoutName } from "../../layout-names.types";
 import type { UseLayoutQueryResult } from "./use-layout-query.types";
 
 /**
@@ -217,5 +218,43 @@ describe(useLayoutQuery, () => {
     expect(getSearch().filtering?.rules).toStrictEqual([
       dateRule(`${year}-01-01`),
     ]);
+  });
+
+  /** The grouping the link holds after it switches to a layout. */
+  async function groupingOn(
+    levels: string[],
+    layout: LayoutName,
+  ): Promise<unknown> {
+    const { getSearch, result } = await setup({
+      grouping: { levels },
+      layout: "totals",
+    });
+
+    await act(async () => {
+      result.current.onChange({ layout });
+      await Promise.resolve();
+    });
+
+    return getSearch().grouping;
+  }
+
+  it("drops the periods the layout does not offer", async () => {
+    const levels = ["end-day", "planet", "hour"];
+
+    await expect(groupingOn(levels, "calendar-month")).resolves.toStrictEqual({
+      levels: ["planet"],
+    });
+    await expect(groupingOn(levels, "timeline")).resolves.toStrictEqual({
+      levels: ["planet", "hour"],
+    });
+    await expect(groupingOn(levels, "charts")).resolves.toStrictEqual({
+      levels,
+    });
+  });
+
+  it("is none when no level is left", async () => {
+    await expect(
+      groupingOn(["end-day"], "calendar-month"),
+    ).resolves.toBeUndefined();
   });
 });
