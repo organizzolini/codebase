@@ -18,7 +18,9 @@ import type {
 } from "../../query-sql.types";
 import type {
   HeadedSql,
-  KeyWriting,
+  HeadingContext,
+  HeadingKey,
+  HeadingSql,
   LevelContext,
 } from "./query-sql-level.types";
 
@@ -128,36 +130,15 @@ export class QuerySqlLevelService {
   private headedSql(field: string, context: LevelContext): HeadedSql {
     const { binder, map } = context;
     const storage = map.read(field);
-    if (storage === undefined) throw new RangeError(`Unknown field ${field}.`);
-    if (storage.kind === "flags") return this.flagsHeaded(storage, context);
-    if (storage.kind === "link") return this.linkHeaded(storage, context);
-    if (storage.kind === "column") {
-      // Text sorts by its bytes, as DuckDB does, on either database.
-      const collation = storage.type === "text" ? ` collate "C"` : "";
-      // DuckDB writes a whole double as `2.0`, Postgres as `2`.
-      const slug =
-        storage.type === "double precision"
-          ? (key: string): string =>
-              String.raw`regexp_replace(${key}::text, '\.0$', '')`
-          : (key: string): string => this.textKey(key);
+    if (storage?.kind === "flags") return this.flagsHeaded(storage, context);
+    if (storage?.kind === "link") return this.linkHeaded(field, context);
 
-      return this.keyedHeaded(storage.sql, { collation, slug }, context);
-    }
-    const key = storage.headings?.(binder);
-    if (key !== undefined) {
-      const slug =
-        storage.slug ?? ((text: string): string => this.textKey(text));
-
-      return this.keyedHeaded(key, { collation: "", slug }, context);
-    }
-
-    throw new RangeError(`${field} cannot be grouped by.`);
+    return this.keyedHeaded(this.keyOf(field, storage, binder), context);
   }
 
   /** Records grouped by their key once, few groups. */
   private keyedHeaded(
-    key: string,
-    { collation, slug: slugOf }: KeyWriting,
+    { collation, key, slug: slugOf }: HeadingKey,
     context: LevelContext,
   ): HeadedSql {
     const slug = `coalesce(${slugOf(`g."key"`)}, '${QUERY_SQL_OTHER}')`;
@@ -179,43 +160,67 @@ export class QuerySqlLevelService {
     };
   }
 
-  /** Each record once under every heading it links to, however many ids do. */
+  /**
+   * The one key an attribute heads each record by, stored or a project's own.
+   * @throws RangeError for a field without one.
+   */
+  private keyOf(
+    field: string,
+    storage: QuerySqlStorage | undefined,
+    binder: QuerySqlBinder,
+  ): HeadingKey {
+    if (storage === undefined) throw new RangeError(`Unknown field ${field}.`);
+
+    const toText = (key: string): string => `${key}::text`;
+
+    if (storage.kind === "column") {
+      return {
+        // Text sorts by its bytes, as DuckDB does, on either database.
+        collation: storage.type === "text" ? ` collate "C"` : "",
+        key: storage.sql,
+        // DuckDB writes a whole double as `2.0`, Postgres as `2`.
+        slug:
+          storage.type === "double precision"
+            ? (key) => String.raw`regexp_replace(${key}::text, '\.0$', '')`
+            : toText,
+      };
+    }
+
+    const key =
+      storage.kind === "custom" ? storage.headings?.(binder) : undefined;
+
+    if (storage.kind !== "custom" || key === undefined) {
+      throw new RangeError(`${field} cannot be grouped by.`);
+    }
+
+    return { collation: "", key, slug: storage.slug ?? toText };
+  }
+
+  /** Each record counted under every heading it links to, or `other`. */
   private linkHeaded(
-    storage: Extract<QuerySqlStorage, { kind: "link" }>,
+    field: string,
     { binder, condition, map, measures }: LevelContext,
   ): HeadedSql {
-    const { item, table, value } = storage;
-    const links = this.linkRows(storage, binder);
-    const matched: string[] = [];
-    if (links.length > 0) {
-      matched.push(
-        `select distinct f.*, h."slug", h."rank" from "filtering" as f join ${table} as "linked" on "linked".${item} = f."id" join (values ${links.join(", ")}) as h("value", "slug", "rank") on "linked".${value} = h."value"`,
-      );
-    }
-    const own = { ...map, items: { ...map.items, id: `f."id"` } };
-    const held = this.querySqlFilterService.compileValueHeading(
-      QUERY_SQL_OTHER,
-      { binder, map: own, storage },
-    );
-    const slug = this.textSql(binder.bind(QUERY_SQL_OTHER, "text"));
-    matched.push(
-      `select f.*, ${slug} as "slug", null::integer as "rank" from "filtering" as f where ${held}`,
-    );
-
+    const { join, rank, slug } = this.compileHeadingJoin(field, {
+      alias: `"matched"`,
+      binder,
+      map: { ...map, items: { from: `"filtering" as f`, id: `f."id"` } },
+    });
     const selects = [
       `${map.items.id} as "id"`,
       ...measures.map(({ name, sql }) => `${sql} as "${name}"`),
     ];
     const columns = [
+      `coalesce(${slug}, '${QUERY_SQL_OTHER}') as "slug"`,
+      `${rank} as "rank"`,
       `count(*)::integer as "count"`,
-      ...this.aggregated(measures, ""),
+      ...this.aggregated(measures, "f."),
     ];
 
     return {
       clauses: [
         `"filtering" as (select ${selects.join(", ")} from ${map.items.from} where ${condition})`,
-        `"matched" as (${matched.join(" union all ")})`,
-        `"headed" as (select "slug", "rank", ${columns.join(", ")} from "matched" group by "slug", "rank")`,
+        `"headed" as (select ${columns.join(", ")} from "filtering" as f${join} group by 1, 2)`,
       ],
       items: `count(*)::integer as "items" from "filtering"`,
     };
@@ -301,17 +306,47 @@ left join "pagination" as p on true`,
     return `(${this.textSql(bound)}, ${rank})`;
   }
 
-  /** A key as its slug, when nothing else writes it. */
-  private textKey(key: string): string {
-    return `${key}::text`;
-  }
-
   /** A bound text in a result, which DuckDB types only when cast. */
   private textSql(bound: string): string {
     return `${bound}::varchar`;
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Each record's headings to group by: a row for each, or one of nulls.
+   * @throws RangeError for an unknown field or flags.
+   */
+  public compileHeadingJoin(
+    field: string,
+    context: HeadingContext,
+  ): HeadingSql {
+    const { alias, binder, map } = context;
+    const { from, id } = map.items;
+    const storage = map.read(field);
+
+    if (storage?.kind !== "link") {
+      const { collation, key, slug } = this.keyOf(field, storage, binder);
+
+      return { join: "", rank: `${key}${collation}`, slug: slug(key) };
+    }
+
+    const { item, table, value } = storage;
+    const rows = this.linkRows(storage, binder);
+
+    if (rows.length === 0) {
+      return { join: "", rank: "null::integer", slug: "null::varchar" };
+    }
+
+    // Distinct, as several of a record's ids may stand for one heading.
+    const headings = `select distinct ${id} as "id", h."slug", h."rank" from ${from} join ${table} as "linked" on "linked".${item} = ${id} join (values ${rows.join(", ")}) as h("value", "slug", "rank") on "linked".${value} = h."value"`;
+
+    return {
+      join: ` left join (${headings}) as ${alias} on ${alias}."id" = ${id}`,
+      rank: `${alias}."rank"`,
+      slug: `${alias}."slug"`,
+    };
+  }
 
   /**
    * A page of one level's headings: `total`, `items`, `slug`, `count`, metrics.
