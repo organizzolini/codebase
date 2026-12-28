@@ -1,8 +1,8 @@
+import { toKnownQuery } from "@codebase/presentation";
+
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 import type { ViewLink } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
-import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -38,63 +38,10 @@ export function listKnownViews(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const view of VIEWS) {
-    const { filtering, grouping, sorting } = view.search;
-    const rules = toKnownRules(filtering?.rules ?? [], known);
+    const search = toKnownQuery(view.search, known);
 
-    if (rules === undefined) continue;
-
-    const sorts = sorting?.levels.filter(({ field }) => known.has(field)) ?? [];
-
-    views.push({
-      ...view,
-      search: {
-        filtering: { rules },
-        grouping: toKnownGrouping(grouping, known),
-        sorting: sorts.length === 0 ? undefined : { levels: sorts },
-      },
-    });
+    if (search !== undefined) views.push({ ...view, search });
   }
 
   return views;
-}
-
-// 🔏 Private Functions
-
-/** A grouping's levels naming only known attributes; none when none is left. */
-function toKnownGrouping(
-  grouping: LevelsGrouping | undefined,
-  known: ReadonlySet<string>,
-): LevelsGrouping | undefined {
-  const levels: string[] = [];
-
-  // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const level of grouping?.levels ?? []) {
-    if (known.has(level)) levels.push(level);
-  }
-
-  return levels.length === 0 ? undefined : { levels };
-}
-
-/** A view's rules naming only known attributes; none when nothing could meet them. */
-function toKnownRules(
-  rules: readonly QueryFilterRule[],
-  known: ReadonlySet<string>,
-): QueryFilterRule[] | undefined {
-  const kept: QueryFilterRule[] = [];
-
-  for (const rule of rules) {
-    const values: string[] = [];
-
-    for (const value of rule.values) {
-      if (known.has(value)) values.push(value);
-    }
-
-    if (known.has(rule.field) && values.length > 0) {
-      kept.push({ ...rule, values });
-    } else if (rule.negated !== true) {
-      return undefined;
-    }
-  }
-
-  return kept;
 }

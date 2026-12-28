@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { DATE_FIELD } from "@codebase/presentation";
+
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { setViewportWidth } from "../../../../../../../testing/browser/viewport";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
@@ -10,7 +12,6 @@ import {
 import { dateRule } from "../../../../../../../testing/event-filters";
 import { findFacets } from "../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { DATE_FIELD } from "../../../../query-string.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 

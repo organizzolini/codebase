@@ -140,9 +140,6 @@ export const PICKER_MENUS = {
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
 
-/** The filter's field of the days shown. */
-export const DATE_FIELD = "date";
-
 /** What every root of the attributes starts its slug with. */
 export const ROOT_PREFIX = "root-";
 

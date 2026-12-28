@@ -1,9 +1,8 @@
+import { readDates } from "@codebase/presentation";
+
 import { Layouts } from "../../../layouts/layouts";
 import { useCalendarQuery } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query";
-import {
-  readDates,
-  readDateView,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { LAYOUT_PERIODS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { QueryBar } from "../../../query-bar/query-bar";
 import { useLoadedRead } from "../../hooks/use-loaded-read/use-loaded-read";

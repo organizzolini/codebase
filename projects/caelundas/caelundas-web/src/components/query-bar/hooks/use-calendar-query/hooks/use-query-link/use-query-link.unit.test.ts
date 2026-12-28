@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readDates, readRules } from "@codebase/presentation";
+
 import {
   facet,
   facetValue,
@@ -18,10 +20,6 @@ import {
 } from "../../../../query-string.utilities";
 import { calendarSearchSchema } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readRules,
-} from "../../../use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { VIEWS } from "../use-calendar-catalog/calendar-views.constants";
 
 import { useQueryLink } from "./use-query-link";

@@ -1,8 +1,8 @@
-import type { LinkDays } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { LinkDays } from "@codebase/presentation";
 
 // 🏷️ Types
 

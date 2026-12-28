@@ -17,12 +17,12 @@ import {
 } from "./calendar-days.utilities";
 
 import type { DateSpan } from "../../../../../calendar-frame/events-api.types";
-import type { LinkDays } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
+import type { LinkDays } from "@codebase/presentation";
 
 // 🧩 Hook
 

@@ -1,11 +1,12 @@
 import { createElement, use, useCallback, useMemo } from "react";
 
+import { readDates } from "@codebase/presentation";
+
 import { AttributeIcon } from "../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { fitScale } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { readDates } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,

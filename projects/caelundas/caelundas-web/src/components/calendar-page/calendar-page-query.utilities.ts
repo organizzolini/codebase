@@ -1,13 +1,12 @@
 import { hashKey, noop } from "@tanstack/react-query";
 
+import { readDates } from "@codebase/presentation";
+
 import { findFacets } from "../calendar-frame/events-api.utilities";
 import { OPENING_VIEW_ID } from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { listKnownViews } from "../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { getCalendarReloadKey } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readDateView,
-} from "../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
 import { PAGE_KEY } from "./calendar-page-query.constants";

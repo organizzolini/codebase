@@ -1,6 +1,10 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-import { useQueryCatalog } from "@codebase/presentation";
+import {
+  readDates,
+  useDateRules,
+  useQueryCatalog,
+} from "@codebase/presentation";
 
 import { fitScale } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
@@ -14,21 +18,18 @@ import {
   readOpeningLayout,
 } from "../../layout-names.utilities";
 import { useDisplayLink } from "../use-displaying/hooks/use-display-link/use-display-link";
-import { readDates } from "../use-layout/date-rules.utilities";
-import { useDateRules } from "../use-layout/hooks/use-date-rules/use-date-rules";
 
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../layout-names.types";
-import type { UseDateRulesResult } from "../use-layout/hooks/use-date-rules/use-date-rules.types";
-import type { LinkDays } from "../use-layout/use-layout.types";
 import type { CalendarSearch, QueryParameters } from "./calendar-search.types";
 import type {
   LayoutQueryChange,
   LayoutQueryValue,
   UseLayoutQueryResult,
 } from "./use-layout-query.types";
+import type { LinkDays, UseDateRulesResult } from "@codebase/presentation";
 
 // 🧩 Hook
 

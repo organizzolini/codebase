@@ -1,4 +1,6 @@
-import { expandGrouping } from "@codebase/presentation";
+import { useCallback } from "react";
+
+import { expandGrouping, useStatedQuery } from "@codebase/presentation";
 
 import {
   ALL_DAY_SLUGS,
@@ -9,7 +11,6 @@ import { defaultDisplay } from "../../../../../../query-string.utilities";
 import { toLayoutAttributes } from "../../../../../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { isComparable } from "../../../../../use-group-query/event-group-layouts.utilities";
 
-import type { AttributeFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { LayoutName } from "../../../../layout-names.types";
@@ -24,10 +25,33 @@ import type { UseDisplayLinkResult } from "./use-display-link.types";
  */
 export function useDisplayLink(): UseDisplayLinkResult {
   // 🪝 Hooks
+  const { toTickedDisplay } = useStatedQuery();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  // What the layout hides stays, and an untouched display keeps its spelling.
+  const toDisplaySearch = useCallback<UseDisplayLinkResult["toDisplaySearch"]>(
+    (previous, display, { attributes, layout }) => {
+      const grouping = expandGrouping(
+        toLayoutAttributes(attributes, { layout }),
+        previous.grouping,
+      );
+      const shown = toShownDisplay(previous, layout, grouping);
+
+      if (isSame(display, shown)) return previous.display;
+
+      return toDisplayValue(
+        toTickedDisplay({
+          exclusive: ALL_DAY_SLUGS,
+          linked: previous.display ?? defaultDisplay(),
+          shown,
+          ticked: toKnownSlugs(display),
+        }),
+      );
+    },
+    [toTickedDisplay],
+  );
 
   // ♻️ Lifecycle
 
@@ -54,32 +78,16 @@ function toAllDayDisplay(
   return toDisplayValue(next);
 }
 
-/** The link's `display` after the strip's change; what the layout hides stays. */
-function toDisplaySearch(
-  previous: Readonly<CalendarSearch>,
-  display: readonly string[],
-  {
-    attributes,
-    layout,
-  }: Readonly<{
-    attributes: readonly AttributeFieldsFragment[];
-    layout: LayoutName;
-  }>,
-): DisplaySlug[] | undefined {
-  const grouping = expandGrouping(
-    toLayoutAttributes(attributes, { layout }),
-    previous.grouping,
-  );
-  const shown = toShownDisplay(previous, layout, grouping);
-
-  return isSame(display, shown)
-    ? previous.display
-    : toTickedDisplay(previous.display, display, shown);
-}
-
 /** A `display` as the link writes it: none for the default. */
 function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
+}
+
+/** The names that are display options. */
+function toKnownSlugs(names: readonly string[]): DisplaySlug[] {
+  return names.flatMap(
+    (name) => DISPLAY_SLUGS.find((known) => known === name) ?? [],
+  );
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */
@@ -94,35 +102,4 @@ function toShownDisplay(
   return (search.display ?? defaultDisplay()).filter(
     (slug) => offered.includes(slug) && (slug !== "compare" || comparable),
   );
-}
-
-/** The link's `display` with the strip's ticks among what is shown. */
-function toTickedDisplay(
-  linked: CalendarSearch["display"] = defaultDisplay(),
-  display: readonly string[],
-  shown: readonly DisplaySlug[],
-): DisplaySlug[] | undefined {
-  const shownNames: readonly string[] = shown;
-  // A newly ticked all-day state clears the other.
-  const isAllDayTicked = display.some(
-    (slug) => ALL_DAY_SLUGS.has(slug) && !shownNames.includes(slug),
-  );
-  const next: DisplaySlug[] = linked.filter(
-    (slug) =>
-      !shown.includes(slug) && !(isAllDayTicked && ALL_DAY_SLUGS.has(slug)),
-  );
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const name of display) {
-    const slug = DISPLAY_SLUGS.find((known) => known === name);
-
-    if (slug === undefined) continue;
-
-    const isReplaced =
-      isAllDayTicked && ALL_DAY_SLUGS.has(slug) && shown.includes(slug);
-
-    if (!isReplaced) next.push(slug);
-  }
-
-  return toDisplayValue(next);
 }
