@@ -4736,6 +4736,48 @@
           "breadth": 3,
           "callees": [
             {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#5496"
+            },
+            {
+              "displayName": "ExecutionService.readEnvironmentWithout",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#10952"
+            },
+            {
+              "displayName": "TaskOutputsService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2249"
+            }
+          ],
+          "displayName": "TaskOutputsService.listIgnoredByGit",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1634",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 62
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "files",
+                "type": "readonly string[]"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "IgnoredFiles",
+            "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+          }
+        },
+        {
+          "breadth": 3,
+          "callees": [
+            {
               "displayName": "ExecutionService.requireSuccess",
               "id": "projects/common/processes/src/modules/execution/execution.service.ts#11305"
             },
@@ -5334,6 +5376,44 @@
             ],
             "returnType": "NxOwnedFiles",
             "text": "(files: readonly string[], roots: readonly string[]): NxOwnedFiles"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.listIgnoredByGit",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1634"
+            },
+            {
+              "displayName": "TaskOutputsService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2914"
+            }
+          ],
+          "displayName": "TaskOutputsService.listIgnored",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2628",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 97
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "files",
+                "type": "readonly string[]"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "IgnoredFiles",
+            "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
           }
         },
         {
@@ -6378,6 +6458,96 @@
             ],
             "returnType": "ReadonlySet<string>",
             "text": "(files: readonly string[], roots: readonly string[]): ReadonlySet<string>"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.some(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1188"
+            }
+          ],
+          "displayName": "TaskOutputsService.isIgnoredByNx",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1054",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 40
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "text": "(file: string, workspaceRoot: string): boolean"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.isIgnoredByNx",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1054"
+            }
+          ],
+          "displayName": "TaskOutputsService.filter(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2914",
+          "location": {
+            "column": 11,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 105
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "text": "(file: string): boolean"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.from",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3315"
+            }
+          ],
+          "displayName": "TaskOutputsService.toOutput",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3185",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 114
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "DescribeOutputArguments"
+              }
+            ],
+            "returnType": "TaskOutput | undefined",
+            "text": "({ file, projectRoot, workspaceRoot, }: DescribeOutputArguments): TaskOutput | undefined"
           }
         },
         {
@@ -9396,6 +9566,128 @@
           "entryPointKind": "exported",
           "frames": [
             {
+              "displayName": "TaskOutputsService.listIgnored",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The files git or Nx ignores, all told from the workspace root.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2628",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+                "line": 97
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "files",
+                    "type": "readonly string[]"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "IgnoredFiles",
+                "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+              }
+            },
+            {
+              "displayName": "TaskOutputsService.listIgnoredByGit",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The files git ignores, asked at once. None outside a repository; every one when git cannot say.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1634",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+                "line": 62
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "files",
+                    "type": "readonly string[]"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "IgnoredFiles",
+                "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+              }
+            },
+            {
+              "displayName": "ExecutionService.readEnvironmentWithout",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "This process's environment, less the variables named.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#10952",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 383
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "names",
+                    "type": "ReadonlySet<string>"
+                  }
+                ],
+                "returnType": "NodeJS.ProcessEnv",
+                "text": "(names: ReadonlySet<string>): NodeJS.ProcessEnv"
+              }
+            },
+            {
+              "displayName": "ExecutionService.filter(…)",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#11103",
+              "isCycle": false,
+              "location": {
+                "column": 42,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 385
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "[string, string | undefined]"
+                  }
+                ],
+                "returnType": "boolean",
+                "text": "([name]: [string, string | undefined]): boolean"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 4,
+          "entryPointKind": "exported",
+          "frames": [
+            {
               "displayName": "WorkspaceProjectService.find",
               "documentation": {
                 "isDeprecated": false,
@@ -11217,6 +11509,62 @@
           "entryPointKind": "exported",
           "frames": [
             {
+              "displayName": "TaskOutputsService.toOutput",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "A file as an output of its project, else of the workspace; undefined outside both, where Nx restores nothing.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3185",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+                "line": 114
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "DescribeOutputArguments"
+                  }
+                ],
+                "returnType": "TaskOutput | undefined",
+                "text": "({ file, projectRoot, workspaceRoot, }: DescribeOutputArguments): TaskOutput | undefined"
+              }
+            },
+            {
+              "displayName": "TaskOutputsService.from",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3315",
+              "isCycle": false,
+              "location": {
+                "column": 18,
+                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+                "line": 119
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "root",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string",
+                "text": "(root: string): string"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 2,
+          "entryPointKind": "exported",
+          "frames": [
+            {
               "displayName": "NxService.graph",
               "documentation": {
                 "isDeprecated": false,
@@ -11947,11 +12295,11 @@
         }
       ],
       "summary": {
-        "callableCount": 224,
+        "callableCount": 233,
         "cyclicComponentCount": 0,
-        "edgeCount": 250,
-        "entryPointCount": 42,
-        "fileCount": 69,
+        "edgeCount": 259,
+        "entryPointCount": 44,
+        "fileCount": 73,
         "maximumDepth": 8,
         "projectCount": 1,
         "unresolvedCallCount": 30
@@ -20735,11 +21083,11 @@
     }
   ],
   "summary": {
-    "callableCount": 484,
+    "callableCount": 493,
     "cyclicComponentCount": 3,
-    "edgeCount": 473,
-    "entryPointCount": 190,
-    "fileCount": 207,
+    "edgeCount": 482,
+    "entryPointCount": 193,
+    "fileCount": 211,
     "maximumDepth": 8,
     "projectCount": 9,
     "unresolvedCallCount": 59
