@@ -602,17 +602,17 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - The Group, Sort and Filter strips are presentation's `AttributeQueryStrip` over `useCalendarCatalog`, with
   the date range first in Filter. A rule with no value yet is kept in the link and not sent. Hour, Weekday
   and Text are rows of `attributes` only Filter takes.
-- The View strip's views (`calendar-views.constants.ts`: Aspects, Compound
-  Aspects, Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
+- The View strip's views (`calendar-views.constants.ts`: Aspects,
+  Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
   All Events) are constant links (`search: { filtering, grouping, sorting }`, the
   filter naming no days, so a pick keeps them). A view shows only the attributes the
   database has, and a view whose kept attributes it lacks is not offered
   (`listKnownViews`). Every view but All Events also omits
   `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
-  transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects and
-  Compound Aspects omit asteroids, points and the Moon and group by their
-  field; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
-  by. The date, layout and display are untouched; the strip says Custom once
+  transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects
+  holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Event Subtype, then
+  Body, each kind naming its aspects in a field of its own; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
+  by, but Aspects by Event Subtype alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad`, after
   reading the attributes (`readOpeningView`); an omitted `filtering` when `grouping` or

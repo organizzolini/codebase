@@ -22,16 +22,13 @@ function kinds(...names: string[]): unknown[] {
 /** What each view but All Events holds: its rules, groups and sorts. */
 const LINKS = [
   {
-    fields: ["simple-aspect"],
+    fields: ["event-subtype", "body"],
     id: "aspects",
-    rules: [kinds("simple-aspect"), ...WITHOUT_MOON_OR_MINOR],
-    sort: ["simple-aspect", "body"],
-  },
-  {
-    fields: ["compound-aspect"],
-    id: "compound-aspects",
-    rules: [kinds("compound-aspect"), ...WITHOUT_MOON_OR_MINOR],
-    sort: ["compound-aspect", "body"],
+    rules: [
+      kinds("simple-aspect", "compound-aspect"),
+      ...WITHOUT_MOON_OR_MINOR,
+    ],
+    sort: ["event-subtype"],
   },
   {
     fields: ["sign", "body"],
