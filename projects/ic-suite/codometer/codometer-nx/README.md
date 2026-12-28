@@ -60,11 +60,11 @@ project only another plugin infers, outside those globs. Give such a folder a
 searched for, and a registration without the option fails the graph with
 `projectConfigurationPath is required`.
 
-| Target                    | Runs             | Needs   | Writes                                                  |
-| ------------------------- | ---------------- | ------- | ------------------------------------------------------- |
-| `codometer-measure`       | `--check limits` | nothing | nothing                                                 |
-| `codometer-measure-build` | `--check weigh`  | `build` | `codometer-report.json`, and with `-c write` the badges |
-| `codometer-compare`       | `compare`        | nothing | what `--output` or `--markdown` name                    |
+| Target                    | Runs             | Needs   | Writes                                                |
+| ------------------------- | ---------------- | ------- | ----------------------------------------------------- |
+| `codometer-measure`       | `--check limits` | nothing | nothing                                               |
+| `codometer-measure-build` | `--check weigh`  | `build` | the configured JSON, and with `-c write` the markdown |
+| `codometer-compare`       | `compare`        | nothing | what `--output` or `--markdown` name                  |
 
 `codometer-measure` gates the limits written against the source tree, such as
 comment budgets and folder ceilings. It measures only the built-in `codebase`
@@ -76,7 +76,23 @@ configuration.
 
 `codometer-measure` has only `check`, no `write`. A project has one markdown
 report, and it holds the build sizes: writing it from a source-only run would
-drop them. `codometer-measure-build:write` alone writes it.
+drop them. `codometer-measure-build:write` alone writes it. A project whose
+configuration has no markdown output writes its JSON there, and one with no
+output at all has no `write`.
+
+Nx caches both measure targets. The files `codometer-measure-build` writes are
+read from the `outputs` of each project's configuration, so a cached run
+restores them wherever they are in the workspace. It is left uncached where
+restoring could go wrong:
+
+- an output is outside the workspace, where Nx restores nothing;
+- the markdown is ignored by git or a `.nxignore`, or placed by a `write`
+  function with no `path`, so Nx would restore an old copy over edits it never
+  saw;
+- the configuration cannot be read, which is warned about.
+
+A running Nx daemon sees an edit to a configuration, and to the TypeScript it
+imports. After an edit to JavaScript it imports, run `nx reset`.
 
 `codometer-compare` reports what the branch changed, as `codometer compare`
 does, and is never cached, since it reads git history. It takes the command
@@ -102,21 +118,26 @@ and both use the packages installed in the checkout now, so a branch that change
 dependencies has its base measured against the new versions. When nothing
 changed, `--output` writes an empty file.
 
-| Option                     | Default                   | Meaning                                                        |
-| -------------------------- | ------------------------- | -------------------------------------------------------------- |
-| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root             |
-| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root |
-| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                 |
-| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                               |
-| `compareTargetName`        | `codometer-compare`       | Name of the change report target                               |
-| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)       |
+| Option                     | Default                   | Meaning                                                          |
+| -------------------------- | ------------------------- | ---------------------------------------------------------------- |
+| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root               |
+| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root   |
+| `buildTargetName`          | `build`                   | Target that `codometer-measure-build` waits for, in each project |
+| `sourceInput`              | `production` or `default` | Source that `codometer-measure-build` hashes (below)             |
+| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                   |
+| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                 |
+| `compareTargetName`        | `codometer-compare`       | Name of the change report target                                 |
+| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)         |
 
 The `limitTargetName` and `weighTargetName` options were renamed to
 `measureTargetName` and `measureBuildTargetName`; setting an old one fails,
 naming the new one.
 
-Every project file is a cache input of `codometer-measure`, and `production`
-plus its dependencies' of `codometer-measure-build`. A file the project does not hold but its
+Every project file is a cache input of `codometer-measure`. For
+`codometer-measure-build` it is `sourceInput`, a named input or a fileset, of
+the project and of its dependencies. Without the option that is `production`
+where `nx.json` defines it, else Nx's own `default`, every file. The markdown it
+writes is always an input too, and its JSON never is. A file the project does not hold but its
 configuration reads, such as a shared configuration or an ignore file, goes in
 `inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
 also makes `nx affected` select every project that declares it.

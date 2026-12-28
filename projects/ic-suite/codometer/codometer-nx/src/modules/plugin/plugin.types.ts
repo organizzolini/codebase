@@ -3,6 +3,7 @@
 import type { PluginInput } from "../options/options.types";
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
+import type { NxJsonConfiguration } from "@nx/devkit";
 
 /** A target this plugin infers onto a project. */
 export interface InferredTarget {
@@ -26,11 +27,16 @@ export type InferredTargets = Record<string, InferredTarget>;
 
 /** Arguments for inferring targets from every project manifest Nx matched. */
 export interface InferTargetsArguments {
+  /** Those of `nx.json`, where it has any. */
+  readonly namedInputs?: NamedInputs | undefined;
   readonly options: unknown;
   /** Every project manifest Nx matched, workspace-root relative. */
   readonly projectFiles: readonly string[];
   readonly workspaceRoot: string;
 }
+
+/** Nx's named inputs, by name. */
+export type NamedInputs = NonNullable<NxJsonConfiguration["namedInputs"]>;
 
 /** `globalThis`, widened with the slot the plugin caches its context in. */
 export type PluginContextGlobal = typeof globalThis & {

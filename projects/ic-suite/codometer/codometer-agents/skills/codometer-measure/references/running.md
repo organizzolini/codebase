@@ -124,9 +124,9 @@ It prints one markdown section, in this order:
 3. Also changed: the files no row covers.
 4. No changes: a closed fold of the types with no row, when there is a row. A
    type is left out while a file it reads is under Problems.
-5. Bundle sizes that changed. They need each project's `codometer-report.json`
-   from a build, and `--baseline`; without it only a breached size is reported,
-   under Problems.
+5. Bundle sizes that changed. They need the JSON report each project's
+   configuration names in `outputs`, from a build, and `--baseline`, holding the
+   same paths; without it only a breached size is reported, under Problems.
 6. The source metrics that changed, in the projects the branch touched.
 
 On a stacked branch, give the parent branch as `--base`. `codometer compare
@@ -156,6 +156,7 @@ Project configurations and bundle reports are read from the checkout either way,
 so a project configured only in the `--head` commit is reported as a problem.
 
 It exits `0` whenever it writes the section, breaches and problems included,
-and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, or a
-configuration without `changes`. When nothing changed, `--output` writes an
+and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, a
+configuration without `changes`, or a `changes.projects.marker` that finds no
+project on either side. When nothing changed, `--output` writes an
 empty file.

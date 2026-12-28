@@ -11,6 +11,9 @@ export const DEFAULT_MEASURE_TARGET_NAME = "codometer-measure";
 /** Default build measure target name; prefixed so Nx lists group it. */
 export const DEFAULT_MEASURE_BUILD_TARGET_NAME = "codometer-measure-build";
 
+/** Default name of the target whose compiled output is weighed. */
+export const DEFAULT_BUILD_TARGET_NAME = "build";
+
 /** Default change report target name; prefixed so Nx lists group it. */
 export const DEFAULT_COMPARE_TARGET_NAME = "codometer-compare";
 

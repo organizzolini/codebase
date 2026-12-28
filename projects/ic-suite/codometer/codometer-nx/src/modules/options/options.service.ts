@@ -5,6 +5,7 @@ import { Injectable } from "@nestjs/common";
 
 import {
   CommandOptionRemovedError,
+  DEFAULT_BUILD_TARGET_NAME,
   DEFAULT_COMPARE_TARGET_NAME,
   DEFAULT_MEASURE_BUILD_TARGET_NAME,
   DEFAULT_MEASURE_TARGET_NAME,
@@ -64,16 +65,17 @@ export class OptionsService {
     });
   }
 
-  /** Reads a non-blank string field from an untrusted record. */
-  private readString(args: {
+  /** Reads a non-blank string field from an untrusted record, or its fallback. */
+  private readString<Fallback extends string | undefined>(args: {
+    fallback: Fallback;
     key: string;
     options: Record<string, unknown>;
-  }): string | undefined {
+  }): Fallback | string {
     const value = args.options[args.key];
 
     return typeof value === "string" && value.trim() !== ""
       ? value.trim()
-      : undefined;
+      : args.fallback;
   }
 
   /** Stops a registration still setting `command` or a renamed option. */
@@ -102,6 +104,7 @@ export class OptionsService {
     this.refuseRemovedOptions(record);
 
     const projectConfigurationPath = this.readString({
+      fallback: undefined,
       key: "projectConfigurationPath",
       options: record,
     });
@@ -113,25 +116,42 @@ export class OptionsService {
     }
 
     const configurationPath = this.readString({
+      fallback: undefined,
       key: "configurationPath",
       options: record,
     });
 
     return {
-      compareTargetName:
-        this.readString({ key: "compareTargetName", options: record }) ??
-        DEFAULT_COMPARE_TARGET_NAME,
+      buildTargetName: this.readString({
+        fallback: DEFAULT_BUILD_TARGET_NAME,
+        key: "buildTargetName",
+        options: record,
+      }),
+      compareTargetName: this.readString({
+        fallback: DEFAULT_COMPARE_TARGET_NAME,
+        key: "compareTargetName",
+        options: record,
+      }),
       // Nx writes paths without a leading `./`, and so must this.
       configurationPath:
         configurationPath && path.posix.normalize(configurationPath),
       inputs: this.readInputs(record),
-      measureBuildTargetName:
-        this.readString({ key: "measureBuildTargetName", options: record }) ??
-        DEFAULT_MEASURE_BUILD_TARGET_NAME,
-      measureTargetName:
-        this.readString({ key: "measureTargetName", options: record }) ??
-        DEFAULT_MEASURE_TARGET_NAME,
+      measureBuildTargetName: this.readString({
+        fallback: DEFAULT_MEASURE_BUILD_TARGET_NAME,
+        key: "measureBuildTargetName",
+        options: record,
+      }),
+      measureTargetName: this.readString({
+        fallback: DEFAULT_MEASURE_TARGET_NAME,
+        key: "measureTargetName",
+        options: record,
+      }),
       projectConfigurationPath,
+      sourceInput: this.readString({
+        fallback: undefined,
+        key: "sourceInput",
+        options: record,
+      }),
     };
   }
 }

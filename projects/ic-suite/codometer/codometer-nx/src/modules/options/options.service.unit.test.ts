@@ -27,20 +27,24 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
+          buildTargetName: "compile",
           compareTargetName: "diff",
           configurationPath: "codometer.workspace.ts",
           inputs: ["{workspaceRoot}/a.json"],
           measureBuildTargetName: "heavy",
           measureTargetName: "fast",
           projectConfigurationPath: "configuration/codometer.config.ts",
+          sourceInput: "source",
         }),
       ).toStrictEqual({
+        buildTargetName: "compile",
         compareTargetName: "diff",
         configurationPath: "codometer.workspace.ts",
         inputs: ["{workspaceRoot}/a.json"],
         measureBuildTargetName: "heavy",
         measureTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
+        sourceInput: "source",
       });
     });
 
@@ -92,12 +96,14 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        buildTargetName: "build",
         compareTargetName: "codometer-compare",
         configurationPath: undefined,
         inputs: [],
         measureBuildTargetName: "codometer-measure-build",
         measureTargetName: "codometer-measure",
         projectConfigurationPath: PATH,
+        sourceInput: undefined,
       });
     });
 
@@ -110,12 +116,14 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        buildTargetName: "build",
         compareTargetName: "codometer-compare",
         configurationPath: undefined,
         inputs: [],
         measureBuildTargetName: "codometer-measure-build",
         measureTargetName: "fast",
         projectConfigurationPath: PATH,
+        sourceInput: undefined,
       });
     });
 
