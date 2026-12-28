@@ -12,7 +12,7 @@ export interface CommandOptionChoice {
 export type CommandOptionValue = boolean | null | string | undefined;
 
 /**
- * Optional booleans that decide which root ingestion stages execute.
+ * Which root ingestion stages execute: every one not given as `false`.
  */
 export interface LexicoIngestionCommandOptions {
   dictionary?: boolean;
@@ -20,6 +20,20 @@ export interface LexicoIngestionCommandOptions {
   librarySources?: boolean;
   literature?: boolean;
   wikipedia?: boolean;
+}
+
+/** One stage of the root ingestion pipeline. */
+export interface LexicoIngestionStage {
+  isEnabled: boolean;
+
+  /** What the log says as the stage starts. */
+  message: string;
+
+  /** The stage's flag, without its dashes. */
+  name: string;
+
+  /** Resolves the sources that failed. */
+  run: () => Promise<string[]>;
 }
 
 /** Prompt inputs for picking a missing flag value. */
