@@ -24,8 +24,6 @@ import { WordLookupsService } from "./word-lookups.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-const UNKNOWN_WORD_ID = "00000000-0000-7000-8000-000000000000";
-
 /**
  * Looks words up in a real `lexico_testing` database, built by lexico's
  * migrations, so the junction rows a word reaches its forms and lexemes
@@ -42,11 +40,7 @@ describe("word lookups service integration suite", () => {
       WordForm,
       WordLexeme,
     ]);
-    service = new WordLookupsService(
-      database.repository(Word),
-      database.repository(WordForm),
-      database.repository(WordLexeme),
-    );
+    service = new WordLookupsService(database.repository(Word));
     seeded = await seedWordLookups(database.repository);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -166,88 +160,6 @@ describe("word lookups service integration suite", () => {
     it("skips the database for an empty batch", async () => {
       expect.hasAssertions();
       await expect(service.findByDataList([])).resolves.toStrictEqual([]);
-    });
-  });
-
-  describe("lookups by id", () => {
-    it("resolves words by id and omits unknown ids", async () => {
-      expect.hasAssertions();
-
-      const words = await service.findByIds([
-        seeded.est.id,
-        UNKNOWN_WORD_ID,
-        seeded.rosae.id,
-      ]);
-
-      expect(words.map(({ data }) => data).toSorted()).toStrictEqual([
-        "est",
-        "rosae",
-      ]);
-      expect(words.every(({ wordLexemes }) => wordLexemes.length > 0)).toBe(
-        true,
-      );
-    });
-
-    it("skips the database for an empty id list", async () => {
-      expect.hasAssertions();
-      await expect(service.findByIds([])).resolves.toStrictEqual([]);
-    });
-
-    it("lists the form junction rows of a word with both sides", async () => {
-      expect.hasAssertions();
-
-      const rows = await service.findFormRowsByWordId(seeded.est.id);
-
-      expect(rows).toHaveLength(2);
-      expect(rows.every(({ word }) => word.id === seeded.est.id)).toBe(true);
-      expect(rows.every(({ form }) => form instanceof FiniteVerbForm)).toBe(
-        true,
-      );
-    });
-
-    it("lists the lexeme junction rows of a word with both sides", async () => {
-      expect.hasAssertions();
-
-      const rows = await service.findLexemeRowsByWordId(seeded.est.id);
-
-      expect(rows.map(({ lexeme }) => lexeme.id).toSorted()).toStrictEqual(
-        [seeded.edo.id, seeded.sum.id].toSorted(),
-      );
-      expect(rows.every(({ word }) => word.id === seeded.est.id)).toBe(true);
-    });
-
-    it("lists no junction rows for an unknown word id", async () => {
-      expect.hasAssertions();
-
-      await expect(
-        service.findFormRowsByWordId(UNKNOWN_WORD_ID),
-      ).resolves.toStrictEqual([]);
-      await expect(
-        service.findLexemeRowsByWordId(UNKNOWN_WORD_ID),
-      ).resolves.toStrictEqual([]);
-    });
-  });
-
-  describe("junction lookups by spelling", () => {
-    it("lists the forms and lexeme links a spelling reaches", async () => {
-      expect.hasAssertions();
-
-      const forms = await service.findFormsByData("rosae");
-      const links = await service.findLexemeLinksByData("rosae");
-
-      expect(forms).toHaveLength(3);
-      expect(links.map(({ lexeme }) => lexeme.id)).toStrictEqual([
-        seeded.rosa.id,
-      ]);
-    });
-
-    it("lists nothing for an unknown spelling", async () => {
-      expect.hasAssertions();
-
-      await expect(service.findFormsByData("rosis")).resolves.toStrictEqual([]);
-      await expect(
-        service.findLexemeLinksByData("rosis"),
-      ).resolves.toStrictEqual([]);
     });
   });
 });
