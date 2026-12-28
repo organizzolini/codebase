@@ -191,18 +191,14 @@ export class PushImagesService {
       return status;
     };
 
-    // Settled, not raced, so every push that finishes is recorded.
-    const outcomes = await Promise.allSettled(
-      Array.from({ length: PARALLEL_PUSHES }, pushWaiting),
-    );
+    const pushes = Array.from({ length: PARALLEL_PUSHES }, pushWaiting);
+
+    // Every push ends before the subjects are recorded, even after one fails.
+    await Promise.allSettled(pushes);
     this.recordSubjects(subjects);
+    const statuses = await Promise.all(pushes);
 
-    for (const outcome of outcomes) {
-      if (outcome.status === "rejected") throw outcome.reason;
-      if (outcome.value !== 0) return outcome.value;
-    }
-
-    return 0;
+    return statuses.find((status) => status !== 0) ?? 0;
   }
 
   /** Reads the values files that set an image repository. */
