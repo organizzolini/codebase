@@ -239,6 +239,10 @@ describe("main end-to-end suite", () => {
           },
           format: "markdown",
         }),
+        "packages/logging/codometer.config.json": JSON.stringify({
+          format: "json",
+          outputs: [{ path: "codometer-report.json", type: "json" }],
+        }),
         "packages/logging/project.json": "{}",
       });
       git("add", "--all");

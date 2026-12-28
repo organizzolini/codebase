@@ -2,8 +2,12 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
+
 import {
+  projectConfiguration,
   reportedRepository,
+  topConfiguration,
   TWO_PROJECTS,
 } from "../../../../../testing/change-report";
 
@@ -129,5 +133,110 @@ describe("the bundle sizes of a change report", () => {
     expect(
       alpha?.after?.targets[0]?.metrics.map(({ value }) => value),
     ).toStrictEqual([200]);
+  });
+
+  describe("under the name each project's configuration gives", () => {
+    /** Only `alpha`, whose configuration writes `outputs`, built and with a baseline. */
+    async function named(
+      outputs: object[],
+      reports: Record<string, string>,
+    ): ReturnType<typeof reportedRepository> {
+      const repository = await reportedRepository({
+        ".gitignore": "*report.json\nbaseline/\n",
+        "alpha/codometer.config.json": projectConfiguration([], { outputs }),
+        "alpha/project.json": "{}",
+        "codometer.config.json": topConfiguration({
+          outputs: [{ path: "root-report.json", type: "json" }],
+        }),
+        "package.json": '{"name":"shop"}',
+      });
+      repository.write(reports);
+
+      return repository;
+    }
+
+    it("finds a renamed report, in the baseline too, and the root's by the top configuration", async () => {
+      expect.hasAssertions();
+
+      const repository = await named(
+        [{ path: "sizes/report.json", type: "json" }],
+        {
+          "alpha/codometer-report.json": report(999, true),
+          "alpha/sizes/report.json": report(200, true),
+          "baseline/alpha/sizes/report.json": report(50, false),
+          "root-report.json": report(300, true),
+        },
+      );
+      const { failures, sizes } = await repository.report({
+        baselineDirectory: "baseline",
+      });
+
+      expect(failures).toStrictEqual([]);
+      expect(
+        sizes.map(({ after, before, project }) => [
+          project,
+          after?.targets[0]?.metrics[0]?.value,
+          before?.targets[0]?.metrics[0]?.value,
+        ]),
+      ).toStrictEqual([
+        ["alpha", 200, 50],
+        ["shop", 300, undefined],
+      ]);
+    });
+
+    it("looks for no report where the configuration writes none", async () => {
+      expect.hasAssertions();
+
+      const repository = await named([], {
+        "alpha/codometer-report.json": report(200, true),
+      });
+
+      await expect(repository.report()).resolves.toMatchObject({
+        failures: [],
+        sizes: [],
+      });
+    });
+
+    it("compares a report kept outside the repository with no baseline", async () => {
+      expect.hasAssertions();
+
+      const outside = createTemporaryDirectory("codometer-report");
+      writeFileTree(outside, { "a.json": report(200, true) });
+      const repository = await named(
+        [{ path: path.join(outside, "a.json"), type: "json" }],
+        {},
+      );
+      const { sizes } = await repository.report({
+        baselineDirectory: "baseline",
+      });
+
+      expect(sizes).toMatchObject([{ before: undefined, project: "alpha" }]);
+    });
+
+    it("says a configuration it cannot load, touched or not, naming no folder of this machine", async () => {
+      expect.hasAssertions();
+
+      const repository = await reportedRepository({
+        ...TWO_PROJECTS,
+        "alpha/codometer.config.json": "7",
+      });
+      const { failures } = await repository.report();
+
+      expect(failures).toStrictEqual([
+        {
+          project: "alpha",
+          reason:
+            "could not be loaded, so the project's bundle sizes are not shown. `codometer measure` there says why.",
+          subject: "alpha/codometer.config.json",
+        },
+      ]);
+
+      repository.write({ "alpha/src/a.ts": "export const a = 1;\n" });
+      const touched = await repository.report();
+
+      // Measuring it says why, so nothing more is said.
+      expect(touched.failures).toHaveLength(1);
+      expect(touched.failures[0]?.reason).not.toContain("bundle sizes");
+    });
   });
 });

@@ -120,6 +120,7 @@ describe(ItemsService, () => {
 
     return service.find({
       changedPaths: options.changed ?? paths,
+      rootName: "whole",
       settings: {
         ignore: options.ignore ?? [],
         projects: {
@@ -255,7 +256,7 @@ describe(ItemsService, () => {
           extent: { kind: "folder", path: "skills/outer" },
           name: "outer",
           path: "skills/outer",
-          project: "codebase",
+          project: "whole",
           span: undefined,
           type: "skill",
         },
@@ -326,7 +327,7 @@ describe(ItemsService, () => {
     ]);
   });
 
-  it("names a project after the nearest folder above, else codebase", () => {
+  it("names a project after the nearest folder above, else the root", () => {
     const { items } = find(
       {
         "apps/project.json": "{}",
@@ -346,7 +347,7 @@ describe(ItemsService, () => {
 
     expect(items.map(({ project }) => project)).toStrictEqual([
       "apps",
-      "codebase",
+      "whole",
     ]);
     expect(nested.items[0]?.project).toBe("shop");
   });

@@ -1,4 +1,4 @@
-import type { Project } from "../projects/projects.types";
+import type { ReportLocation } from "./modules/report-locations/report-locations.types";
 import type { ChangeFailure, ProjectMetrics } from "@codometer/interface";
 
 // 🏷️ Types
@@ -13,10 +13,8 @@ export interface WeighedProjects {
 export interface WeighProjectsArguments {
   /** Absolute; undefined with nothing to compare with. */
   baselineDirectory: string | undefined;
-  /** The folder of the one project to weigh; every project when undefined. */
-  only?: string | undefined;
-  /** The projects of the after side. */
-  projects: Project[];
+  /** Each project's report, in the order to show them. */
+  locations: ReportLocation[];
   /** The real repository. */
   root: string;
 }

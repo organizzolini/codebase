@@ -697,7 +697,9 @@ The section holds, in this order:
    changes it lists when it leaves some out. A type is missing here while a file
    it reads is under Problems. The fold is left out when there are no rows.
 5. **Bundle sizes** that changed, compared with the latest `main`. They need
-   each project built, so it has a `codometer-report.json`, and `--baseline`.
+   each project built, so it has the JSON report its configuration's `outputs`
+   names, and `--baseline`, a folder holding such reports at the same paths. The
+   repository root's is named by its own configuration, else by `--config`.
    Without `--baseline`, only a breached size is reported, under Problems.
 6. **All metrics**, a closed fold of the source metrics that changed, for the
    projects the branch touched. Both sides are measured with the configuration
@@ -714,8 +716,8 @@ long is written whole, with a warning.
 
 It exits 0 whenever it writes the section, breaches and problems included: it
 reports, and never gates. It exits 1, saying why, when it cannot compare: a
-missing or bad flag, a ref git does not know, or a configuration without
-`changes`.
+missing or bad flag, a ref git does not know, a configuration without
+`changes`, or a `changes.projects.marker` that finds no project on either side.
 
 ## Packages
 

@@ -203,6 +203,7 @@ describe("the packed codometer command", () => {
         format: "markdown",
       }),
     );
+    fs.writeFileSync(path.join(project, "project.json"), "{}");
     git("add", "--all");
     git("commit", "--message", "trunk");
     // As a clone has it, with a default branch that is not `main`.

@@ -4,11 +4,10 @@ import { Injectable } from "@nestjs/common";
 
 import { ProjectMovesService } from "@codebase/processes";
 
-import { ROOT_PROJECT_NAME } from "./projects.constants";
-
 import type {
   FilePaths,
   HoldsFileArguments,
+  ListProjectsArguments,
   PairArguments,
   Project,
   ProjectPair,
@@ -52,9 +51,10 @@ export class ProjectsService {
   }: HoldsFileArguments): (file: FilePaths) => boolean {
     const { after, before } = branch;
     const own = { name: root, root };
+    const search = { marker, rootName: this.nameRoot(branch) };
     const listed = {
-      after: this.list(after, marker),
-      before: this.list(before, marker),
+      after: this.list(after, search),
+      before: this.list(before, search),
     };
     const roots = {
       after: new Set(listed.after.map((project) => project.root)),
@@ -82,7 +82,8 @@ export class ProjectsService {
 
   /** Where the project a folder names is now: a folder no project is in may name one that left it. */
   findFolderNow({ branch, marker, root }: HoldsFileArguments): string {
-    const isProject = this.list(branch.after, marker).some(
+    const rootName = this.nameRoot(branch);
+    const isProject = this.list(branch.after, { marker, rootName }).some(
       (project) => project.root === root,
     );
 
@@ -92,13 +93,16 @@ export class ProjectsService {
   }
 
   /** A project for each folder holding a file the marker matches. */
-  list({ paths }: Snapshot, marker: string): Project[] {
+  list(
+    { paths }: Snapshot,
+    { marker, rootName }: ListProjectsArguments,
+  ): Project[] {
     const roots = paths
       .filter((each) => path.matchesGlob(each, marker))
       .map((each) => path.posix.dirname(each));
 
     return [...new Set(roots)].map((root) => ({
-      name: root === "." ? ROOT_PROJECT_NAME : path.posix.basename(root),
+      name: root === "." ? rootName : path.posix.basename(root),
       root,
     }));
   }
@@ -112,6 +116,11 @@ export class ProjectsService {
       root === "." ? 0 : root.length;
 
     return above.toSorted((left, right) => depth(right) - depth(left))[0];
+  }
+
+  /** The name of the project at the root, and of files in no other: its manifest's, else its folder's. */
+  nameRoot({ after, root }: Branch): string {
+    return this.projectMoves.readName(after.directory) ?? path.basename(root);
   }
 
   /** Pairs each project of the after side with its folder before, if it had one. */

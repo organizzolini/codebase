@@ -105,7 +105,9 @@ describe("the change report of a real branch", () => {
     });
     const { metrics } = await repository.report();
 
-    expect(metrics.map(({ project }) => project)).toStrictEqual(["codebase"]);
+    expect(metrics.map(({ project }) => project)).toStrictEqual([
+      path.basename(repository.root),
+    ]);
     expect(valueOf(metrics[0]?.before, "custom.Root Modules")).toBe(0);
     expect(valueOf(metrics[0]?.after, "custom.Root Modules")).toBe(2);
   });
@@ -385,7 +387,9 @@ describe("the change report of a real branch", () => {
     const { failures, metrics } = await repository.report();
 
     expect(failures).toStrictEqual([]);
-    expect(metrics.map(({ project }) => project)).toStrictEqual(["codebase"]);
+    expect(metrics.map(({ project }) => project)).toStrictEqual([
+      path.basename(repository.root),
+    ]);
   });
 
   it("puts an unreadable file under the project holding it", async () => {

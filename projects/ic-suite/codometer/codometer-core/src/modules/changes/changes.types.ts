@@ -15,9 +15,13 @@ export interface AssembleReportArguments {
   args: ReportChangesArguments;
   branch: Branch;
   classified: Classification;
+  /** The top configuration's path. */
+  configurationPath: string;
   outcomes: ProjectOutcome[];
   /** The one project's folder; every project when undefined. */
   project: string | undefined;
+  /** The name of the project at the root. */
+  rootName: string;
   settings: ResolvedCodometerChanges;
 }
 
@@ -51,4 +55,6 @@ export interface ReportScope {
   holds: ((file: FilePaths) => boolean) | undefined;
   /** The project's folder in the tree; every project when undefined. */
   project: string | undefined;
+  /** The name of the project at the root. */
+  rootName: string;
 }

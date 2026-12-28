@@ -4,15 +4,11 @@ import path from "node:path";
 import { ReportsService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
-import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
-
-import { REPORT_FILE_NAME } from "./bundle-sizes.constants";
-
-import type { Project } from "../projects/projects.types";
 import type {
   WeighedProjects,
   WeighProjectsArguments,
 } from "./bundle-sizes.types";
+import type { ReportLocation } from "./modules/report-locations/report-locations.types";
 import type {
   CodometerReport,
   ProjectMetrics,
@@ -55,11 +51,9 @@ export class BundleSizesService {
   /** The bytes one project's build reported, beside what the baseline's did. */
   private weighProject(
     args: WeighProjectsArguments,
-    { name: project, root }: Project,
+    { file: relative, project }: ReportLocation,
   ): WeighedProjects {
-    const { baselineDirectory } = args;
-    const relative = path.posix.join(root, REPORT_FILE_NAME);
-    const location = path.join(args.root, relative);
+    const location = path.resolve(args.root, relative);
     const after = this.savedReports.read(location);
 
     // A project nothing built has no report, which is no failure.
@@ -79,8 +73,11 @@ export class BundleSizesService {
       };
     }
 
+    // One kept outside the repository has no place in a baseline.
     const baseline =
-      baselineDirectory && path.join(baselineDirectory, relative);
+      args.baselineDirectory && !relative.startsWith("../")
+        ? path.join(args.baselineDirectory, relative)
+        : undefined;
     const saved = baseline ? this.savedReports.read(baseline) : undefined;
     // Compared with nothing, so said, or the bundle would read as new.
     const unreadable =
@@ -96,7 +93,7 @@ export class BundleSizesService {
         : [];
     const targets = this.bytesOf(
       after,
-      baselineDirectory === undefined || unreadable.length > 0,
+      baseline === undefined || unreadable.length > 0,
     );
     const before = saved && {
       failures: [],
@@ -122,17 +119,11 @@ export class BundleSizesService {
 
   // 🌎 Public Methods
 
-  /** Reads the bundle sizes of every project and of the repository root, from the reports builds left. */
+  /** Reads the bundle sizes of each project, from the reports builds left. */
   weigh(args: WeighProjectsArguments): WeighedProjects {
-    const projects = new Map(
-      [{ name: ROOT_PROJECT_NAME, root: "." }, ...args.projects].map(
-        (project) => [project.root, project],
-      ),
+    const weighed = args.locations.map((location) =>
+      this.weighProject(args, location),
     );
-    const weighed = [...projects.values()]
-      .filter(({ root }) => args.only === undefined || root === args.only)
-      .toSorted((left, right) => left.name.localeCompare(right.name))
-      .map((project) => this.weighProject(args, project));
 
     return {
       failures: weighed.flatMap(({ failures }) => failures),
