@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ROWS } from "../../../../../testing/calendar/calendar-builders";
+import { findLayoutRow } from "../../../../../testing/calendar/calendar-page";
+import { periodRule } from "../../../../../testing/event-filters";
 import {
   createSearchWrapper,
   renderWithSearch,
@@ -34,7 +36,7 @@ const PROPERTIES: CompactBarProperties = {
     onChange: vi.fn<() => void>(),
     onPageChange: vi.fn<() => void>(),
     pagination: { page: 1, size: 100 },
-    value: { display: [], layout: "timeline" },
+    value: { display: [], layout: "timeline-month" },
   },
   sky: { items: [], onPick: vi.fn<() => void>(), picked: [] },
   variant: "bottom",
@@ -112,5 +114,22 @@ describe(CompactBar, () => {
     await waitFor(() => {
       expect(getSearch().layout).toBe("table");
     });
+  });
+
+  it("writes a picked timeline period to the link as its days", async () => {
+    const { getSearch } = await renderWithSearch(
+      <CompactBar {...PROPERTIES} />,
+    );
+    await openRest();
+    fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
+    fireEvent.click(await findLayoutRow("timeline-week"));
+
+    await waitFor(() => {
+      expect(getSearch().layout).toBe("timeline");
+    });
+
+    expect(getSearch().filtering?.rules).toStrictEqual([
+      periodRule("this-week"),
+    ]);
   });
 });

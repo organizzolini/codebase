@@ -86,6 +86,11 @@ export async function findLayoutOption(value: string): Promise<HTMLElement> {
     );
   }
 
+  return findLayoutRow(value);
+}
+
+/** Waits for a row of the open Layout menu by its value, as Calendar and Timeline name theirs alike. */
+export async function findLayoutRow(value: string): Promise<HTMLElement> {
   return waitFor(() => {
     const row = document.querySelector<HTMLElement>(
       `[role="treeitem"][data-value="${value}"]`,

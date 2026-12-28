@@ -160,10 +160,10 @@ describe("calendar timeline", () => {
   it("switches to the timeline from the toolbar", async () => {
     await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`);
 
-    await pickCalendarLayout("Timeline");
+    await pickCalendarLayout("Timeline-month");
 
     await expect(screen.findByTestId("layout-timeline")).resolves.toBeDefined();
-    await expect(readCalendarLayout()).resolves.toBe("Timeline");
+    await expect(readCalendarLayout()).resolves.toBe("Month");
     expect(
       within(await findToolbar()).getByRole("button", { name: "March 2026" }),
     ).toBeDefined();

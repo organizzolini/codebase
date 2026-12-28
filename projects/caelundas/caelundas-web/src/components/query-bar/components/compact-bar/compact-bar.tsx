@@ -53,7 +53,7 @@ export function CompactBar(
 
   // 🪝 Hooks
   const { onChange: onLayoutChange } = useLayoutQuery();
-  const { parseLayoutName } = useLayoutNames();
+  const { readLayoutOption } = useLayoutNames();
 
   // 🏗 Setup
   const value = { ...query.value, pagination: query.pagination };
@@ -68,7 +68,7 @@ export function CompactBar(
     const { pagination = query.pagination, ...rest } = next;
 
     if (next.layout !== value.layout) {
-      onLayoutChange({ layout: parseLayoutName(next.layout) });
+      onLayoutChange(readLayoutOption(next.layout));
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)

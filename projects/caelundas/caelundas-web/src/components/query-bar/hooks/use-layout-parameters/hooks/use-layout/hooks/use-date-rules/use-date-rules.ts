@@ -1,8 +1,11 @@
 import { isRelativePeriod } from "@codebase/presentation";
 
+import { fitScale } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DATE_FIELD } from "../../../../../../query-string.constants";
-import { readRules } from "../../date-rules.utilities";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../layout-names.constants";
+import { readDates, readRules } from "../../date-rules.utilities";
 
+import type { TimelineScale } from "../../../../layout-names.types";
 import type { CalendarSearch } from "../../../use-layout-query/calendar-search.types";
 import type { LinkDays } from "../../use-layout.types";
 import type { UseDateRulesResult } from "./use-date-rules.types";
@@ -24,6 +27,7 @@ export function useDateRules(): UseDateRulesResult {
   // 🎁 Result
   return {
     readLinkDays,
+    readTimelineScale,
     toDateRule,
     toDatesSearch,
   };
@@ -46,6 +50,15 @@ function readLinkDays(
   }
 
   return undefined;
+}
+
+/** The timeline's scale over the link's days. */
+function readTimelineScale(
+  filter: readonly QueryFilterRule[] | undefined,
+): TimelineScale {
+  const dates = readDates(filter);
+
+  return dates === undefined ? DEFAULT_TIMELINE_SCALE : fitScale(dates);
 }
 
 /** The rule keeping the events that run on these days. */
