@@ -12,7 +12,6 @@ import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sour
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
-import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
 
@@ -41,7 +40,6 @@ export class LexicoIngestionCommand extends CommandRunner {
     private readonly dictionaryCommand: DictionaryCommand,
     private readonly epigraphikDatenbankClaussSlabyCommand: EpigraphikDatenbankClaussSlabyCommand,
     private readonly latinLibraryCommand: LatinLibraryCommand,
-    private readonly lexemeFrequencyService: LexemeFrequencyService,
     private readonly libraryCommand: LibraryCommand,
     private readonly literatureCommand: LiteratureCommand,
     private readonly perseusCommand: PerseusCommand,
@@ -74,44 +72,43 @@ export class LexicoIngestionCommand extends CommandRunner {
   ): LexicoIngestionStage[] {
     return [
       {
-        isEnabled: options.wikipedia ?? true,
-        message: "🌐 Ingesting Wikipedia (Wiktionary) pages",
-        name: "wikipedia",
-        run: async () => {
+        ingest: async () => {
           await this.wiktionaryCommand.run();
           return [];
         },
+        isEnabled: options.wikipedia ?? true,
+        message: "🌐 Ingesting Wikipedia (Wiktionary) pages",
+        name: "wikipedia",
       },
       {
+        ingest: async () => {
+          await this.dictionaryCommand.run([], {});
+          return [];
+        },
         isEnabled: options.dictionary ?? true,
         message: "📖 Processing dictionary lexemes",
         name: "dictionary",
-        run: async () => {
-          await this.dictionaryCommand.ingestAll();
-          await this.lexemeFrequencyService.refresh();
-          return [];
-        },
       },
       {
+        ingest: async () => this.downloadLibrarySources(),
         isEnabled: options.librarySources ?? true,
         message: "📥 Downloading library sources",
         name: "library-sources",
-        run: async () => this.downloadLibrarySources(),
       },
       {
+        ingest: async () => this.libraryCommand.loadSources({ all: true }),
         isEnabled: options.library ?? true,
         message: "📝 Parsing library into markdown",
         name: "library",
-        run: async () => this.libraryCommand.loadSources({ all: true }),
       },
       {
-        isEnabled: options.literature ?? true,
-        message: "📜 Ingesting literature texts",
-        name: "literature",
-        run: async () => {
+        ingest: async () => {
           await this.literatureCommand.run([], { all: true });
           return [];
         },
+        isEnabled: options.literature ?? true,
+        message: "📜 Ingesting literature texts",
+        name: "literature",
       },
     ];
   }
@@ -154,18 +151,17 @@ export class LexicoIngestionCommand extends CommandRunner {
   }
 
   /**
-   * Runs the enabled stages, going past one that fails: later stages still add
-   * what they can from the rows already stored.
+   * Runs the enabled stages in order, going past one that fails.
    *
-   * @returns What failed, as the error at the end names it.
+   * @returns The stages that failed, each with its failed sources.
    */
   private async runStages(stages: LexicoIngestionStage[]): Promise<string[]> {
     const failures: string[] = [];
     const enabled = stages.filter(({ isEnabled }) => isEnabled);
-    for (const [index, { message, name, run }] of enabled.entries()) {
+    for (const [index, { ingest, message, name }] of enabled.entries()) {
       this.logger.info(message, undefined, { step: index + 1 });
       try {
-        const sources = await run();
+        const sources = await ingest();
         if (sources.length > 0)
           failures.push(`${name} (${sources.join(", ")})`);
       } catch (error: unknown) {

@@ -9,7 +9,7 @@ src/lexico-cli.main.ts
   └─ CommandFactory.run(LexicoIngestionModule)
        └─ LexicoIngestionCommand.run()
             ├─ --wikipedia:       WiktionaryCommand.run()
-            ├─ --dictionary:      DictionaryCommand.ingestAll(), then LexemeFrequencyService.refresh()
+            ├─ --dictionary:      DictionaryCommand.run([], {}), manual entries included
             ├─ --library-sources: the perseus, latin-library, CSEL and EDCS commands
             ├─ --library:         LibraryCommand.loadSources({ all: true })
             └─ --literature:      LiteratureCommand.run([], { all: true })

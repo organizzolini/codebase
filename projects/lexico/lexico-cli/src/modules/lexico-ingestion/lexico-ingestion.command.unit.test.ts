@@ -13,7 +13,6 @@ import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { LexicoIngestionCommand } from "./lexico-ingestion.command";
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
-import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
 
@@ -28,7 +27,6 @@ describe(LexicoIngestionCommand, () => {
   let dictionaryCommand: DeepMocked<DictionaryCommand>;
   let epigraphikDatenbankClaussSlabyCommand: DeepMocked<EpigraphikDatenbankClaussSlabyCommand>;
   let latinLibraryCommand: DeepMocked<LatinLibraryCommand>;
-  let lexemeFrequencyService: DeepMocked<LexemeFrequencyService>;
   let libraryCommand: DeepMocked<LibraryCommand>;
   let literatureCommand: DeepMocked<LiteratureCommand>;
   let perseusCommand: DeepMocked<PerseusCommand>;
@@ -47,10 +45,6 @@ describe(LexicoIngestionCommand, () => {
     {
       provide: EpigraphikDatenbankClaussSlabyCommand,
       useValue: createMock<EpigraphikDatenbankClaussSlabyCommand>(),
-    },
-    {
-      provide: LexemeFrequencyService,
-      useValue: createMock<LexemeFrequencyService>(),
     },
     {
       provide: LatinLibraryCommand,
@@ -83,7 +77,6 @@ describe(LexicoIngestionCommand, () => {
       EpigraphikDatenbankClaussSlabyCommand,
     );
     latinLibraryCommand = built.module.get(LatinLibraryCommand);
-    lexemeFrequencyService = built.module.get(LexemeFrequencyService);
     libraryCommand = built.module.get(LibraryCommand);
     literatureCommand = built.module.get(LiteratureCommand);
     perseusCommand = built.module.get(PerseusCommand);
@@ -142,8 +135,7 @@ describe(LexicoIngestionCommand, () => {
 
     const stages = [
       wiktionaryCommand.run,
-      dictionaryCommand.ingestAll,
-      lexemeFrequencyService.refresh,
+      dictionaryCommand.run,
       ...sourceCommands().map(({ run }) => run),
       libraryCommand.loadSources,
       literatureCommand.run,
@@ -154,6 +146,8 @@ describe(LexicoIngestionCommand, () => {
     expect(order.flat()).toStrictEqual(
       order.flat().toSorted((left, right) => left - right),
     );
+    // The whole command, so the manual entries are applied too.
+    expect(dictionaryCommand.run).toHaveBeenCalledWith([], {});
     expect(libraryCommand.loadSources).toHaveBeenCalledWith({ all: true });
     expect(literatureCommand.run).toHaveBeenCalledWith([], { all: true });
     expect(logger.info).toHaveBeenCalledWith(
@@ -168,7 +162,7 @@ describe(LexicoIngestionCommand, () => {
 
     expect(wiktionaryCommand.run).not.toHaveBeenCalled();
     expect(libraryCommand.loadSources).not.toHaveBeenCalled();
-    expect(dictionaryCommand.ingestAll).toHaveBeenCalledTimes(1);
+    expect(dictionaryCommand.run).toHaveBeenCalledTimes(1);
     expect(perseusCommand.run).toHaveBeenCalledTimes(1);
     expect(literatureCommand.run).toHaveBeenCalledTimes(1);
     expect(logger.info).toHaveBeenCalledWith(
@@ -197,8 +191,7 @@ describe(LexicoIngestionCommand, () => {
     });
 
     expect(wiktionaryCommand.run).not.toHaveBeenCalled();
-    expect(dictionaryCommand.ingestAll).not.toHaveBeenCalled();
-    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
+    expect(dictionaryCommand.run).not.toHaveBeenCalled();
     expect(perseusCommand.run).not.toHaveBeenCalled();
     expect(libraryCommand.loadSources).not.toHaveBeenCalled();
     expect(literatureCommand.run).not.toHaveBeenCalled();
@@ -213,7 +206,7 @@ describe(LexicoIngestionCommand, () => {
       /^Failed ingestion stages: wikipedia$/u,
     );
 
-    expect(dictionaryCommand.ingestAll).toHaveBeenCalledTimes(1);
+    expect(dictionaryCommand.run).toHaveBeenCalledTimes(1);
     expect(perseusCommand.run).toHaveBeenCalledTimes(1);
     expect(libraryCommand.loadSources).toHaveBeenCalledTimes(1);
     expect(literatureCommand.run).toHaveBeenCalledTimes(1);
@@ -229,17 +222,6 @@ describe(LexicoIngestionCommand, () => {
       expect.anything(),
       expect.anything(),
     );
-  });
-
-  it("does not refresh lemma frequencies when the dictionary stage fails", async () => {
-    dictionaryCommand.ingestAll.mockRejectedValueOnce(new Error("boom"));
-
-    await expect(command.run([], {})).rejects.toThrow(
-      "Failed ingestion stages: dictionary",
-    );
-
-    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
-    expect(literatureCommand.run).toHaveBeenCalledTimes(1);
   });
 
   it("goes past failed sources, then fails naming every stage and source", async () => {

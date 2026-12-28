@@ -190,8 +190,8 @@ export class LibraryCommand extends CommandRunner {
   }
 
   /**
-   * Asks for a filter left out, listing its choices only when it can ask.
-   * Under `--all`, or without a terminal, a filter left out means "All".
+   * Asks for a filter left out. Under `--all`, or without a terminal, it means
+   * "All" and its choices are never listed.
    */
   private async selectMissing(
     { all }: LibraryCommandOptions,

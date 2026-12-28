@@ -201,8 +201,8 @@ export class LiteratureCommand extends CommandRunner {
   }
 
   /**
-   * Resolves an optional filter: a given value must be one of `choices`; a
-   * missing one is asked for, else means "All", as it does under `--all`.
+   * Resolves a filter to one of its choices. One left out is asked for, or means
+   * "All" under `--all` or without a terminal.
    */
   private async resolveFilter({
     all,
