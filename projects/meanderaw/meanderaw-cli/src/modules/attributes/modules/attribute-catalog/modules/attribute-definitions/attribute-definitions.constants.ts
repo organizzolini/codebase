@@ -116,6 +116,7 @@ export const ROOTS: readonly AttributeRoot[] = [
       "tile-crossing-count",
       "tile-crossing-component-delta-count",
       "tile-crossing-cycle-count",
+      "running-piece-count",
     ],
     name: "Repeating",
     note: "How a meander's drawing meets its borders and carries on into the next tile.",

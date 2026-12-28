@@ -1,8 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
-import { BRANCHING_PATTERN_ATTRIBUTES } from "./branching-pattern-attributes.constants";
 import { COMPARISON_ATTRIBUTES } from "./comparison-attributes.constants";
-import { STRAND_PATTERN_ATTRIBUTES } from "./strand-pattern-attributes.constants";
+import { PatternAttributesService } from "./modules/pattern-attributes/pattern-attributes.service";
 import { TOTAL_ATTRIBUTES } from "./total-attributes.constants";
 
 import type { CombinedAttribute } from "../../attribute-expressions.types";
@@ -14,17 +13,12 @@ import type { CombinedAttribute } from "../../attribute-expressions.types";
 export class CombinedAttributesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(PatternAttributesService)
+    private readonly patternAttributesService: PatternAttributesService,
+  ) {}
 
   // 🔐 Private Fields
-
-  /** Sums first, then comparisons, then the patterns that read them. */
-  private readonly combined: readonly CombinedAttribute[] = [
-    ...TOTAL_ATTRIBUTES,
-    ...COMPARISON_ATTRIBUTES,
-    ...BRANCHING_PATTERN_ATTRIBUTES,
-    ...STRAND_PATTERN_ATTRIBUTES,
-  ];
 
   // 🔑 Public Fields
 
@@ -32,8 +26,12 @@ export class CombinedAttributesService {
 
   // 🌎 Public Methods
 
-  /** Every combined attribute. */
+  /** Every combined attribute: sums, then comparisons, then the patterns that read them. */
   public definitions(): readonly CombinedAttribute[] {
-    return this.combined;
+    return [
+      ...TOTAL_ATTRIBUTES,
+      ...COMPARISON_ATTRIBUTES,
+      ...this.patternAttributesService.definitions(),
+    ];
   }
 }

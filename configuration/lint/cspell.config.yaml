@@ -247,6 +247,9 @@ patterns:
   # digit is an English word (`decade`, `facade`), not a color, so it stays checked.
   - name: hexadecimal-color
     pattern: /(?<![\w#])#?(?![a-f]{6}(?![\w]))[\da-f]{6}(?![\w])/gi
+  # A meander's Code (`03x04y3565caca5a39`), whose hexadecimal digits spell its ink.
+  - name: meander-code
+    pattern: /\b\d{2}x\d{2}y[\da-f]+/g
   # Lint rule names that embed a banned abbreviation, from ESLint, oxlint, squawk, and fallow.
   - name: lint-rule-name
     pattern: /\bno-(?:param-reassign|obj-calls|hex-escape|children-prop)\b|\bban-char-field\b|\bprop-drilling\b/g
@@ -295,6 +298,7 @@ ignoreRegExpList:
   - database-tooling-vocabulary
   - database-project-name
   - hexadecimal-color
+  - meander-code
   - lint-rule-name
   - external-identifier
   - coinagerie-glossary-block
