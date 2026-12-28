@@ -1,11 +1,11 @@
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
-import { useAttributeStrip } from "../../../attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
-import { useMenuAttributes } from "../../../attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes";
+import { useAttributeStrip } from "../../../bar-strips/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
+import { useMenuAttributes } from "../../../bar-strips/components/attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes";
 import { QuerySheet } from "../../../query-sheet/query-sheet";
 
 import type { QueryCatalog } from "../../../../query-bar.types";
-import type { AttributeQueryStripProperties } from "../../../attribute-query-strip/attribute-query-strip";
+import type { AttributeQueryStripProperties } from "../../../bar-strips/components/attribute-query-strip/attribute-query-strip";
 import type { QuerySheetProperties } from "../../../query-sheet/query-sheet";
 import type { ReactNode } from "react";
 

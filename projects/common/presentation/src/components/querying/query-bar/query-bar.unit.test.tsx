@@ -14,11 +14,11 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fixtures";
-import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
-import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
-import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
-import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
-import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
+import { DisplayStrip } from "./components/bar-strips/components/presentation-strips/components/display-strip/display-strip";
+import { LayoutStrip } from "./components/bar-strips/components/presentation-strips/components/layout-strip/layout-strip";
+import { PageStrip } from "./components/bar-strips/components/presentation-strips/components/page-strip/page-strip";
+import { SelectStrip } from "./components/bar-strips/components/presentation-strips/components/select-strip/select-strip";
+import { ViewStrip } from "./components/bar-strips/components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import { BARE_ATTRIBUTE } from "./query-bar.constants";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
@@ -1004,12 +1004,19 @@ describe(QueryBar, () => {
         locked,
       });
 
-      const strip = (name: string): HTMLElement =>
-        screen.getByRole("group", { name });
-
-      expect(within(strip("Filter")).getByText("This week")).toBeDefined();
-      expect(within(strip("Group")).getByText("Week")).toBeDefined();
-      expect(within(strip("Display")).getByText("Glyphs")).toBeDefined();
+      expect(
+        within(screen.getByRole("group", { name: "Filter" })).getByText(
+          "This week",
+        ),
+      ).toBeDefined();
+      expect(
+        within(screen.getByRole("group", { name: "Group" })).getByText("Week"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByRole("group", { name: "Display" })).getByText(
+          "Glyphs",
+        ),
+      ).toBeDefined();
     });
 
     it("adds a page's rows to Display and tells of their picks", async () => {

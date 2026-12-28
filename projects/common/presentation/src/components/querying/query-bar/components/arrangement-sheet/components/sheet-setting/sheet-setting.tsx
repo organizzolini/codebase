@@ -1,8 +1,8 @@
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { QueryMenuTree } from "../../../../../query-menu-tree/query-menu-tree";
 import { QueryPager } from "../../../../../query-pager/query-pager";
-import { usePager } from "../../../presentation-strips/components/page-strip/hooks/use-pager/use-pager";
-import { PresentationStrips } from "../../../presentation-strips/presentation-strips";
+import { usePager } from "../../../bar-strips/components/presentation-strips/components/page-strip/hooks/use-pager/use-pager";
+import { PresentationStrips } from "../../../bar-strips/components/presentation-strips/presentation-strips";
 import { TOUCH_SIZED } from "../../../query-sheet/query-sheet.constants";
 
 import type { RenderStripInPlace } from "../../../../../query-strip/query-strip.types";

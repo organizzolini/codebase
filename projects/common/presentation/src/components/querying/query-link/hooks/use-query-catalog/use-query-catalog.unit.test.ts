@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import * as shared from "../../../../../index";
 import { SAMPLE_ATTRIBUTES } from "../../../query-bar/components/attribute-menu/attribute-menu.fixtures";
 import { useAttributeIndex } from "../../../query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useAttributeStrip } from "../../../query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
+import { useAttributeStrip } from "../../../query-bar/components/bar-strips/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
 import {
   CATALOG,
   EMPTY_QUERY,

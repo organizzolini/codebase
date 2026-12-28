@@ -2,8 +2,8 @@ import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use
 import { useQuerySlices } from "../../../query-link/hooks/use-query-slices/use-query-slices";
 import { CUSTOM_VIEW } from "../../query-bar.constants";
 import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useSelectMenu } from "../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
-import { useShownView } from "../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
+import { useSelectMenu } from "../bar-strips/components/presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+import { useShownView } from "../bar-strips/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
 
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
@@ -12,8 +12,8 @@ import { useSheetEntries } from "./hooks/use-sheet-entries/use-sheet-entries";
 import type { QueryMenuOptions } from "../../../query-strip/query-strip.types";
 import type { QueryCatalog } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
-import type { AttributeQueryStripProperties } from "../attribute-query-strip/attribute-query-strip";
-import type { PresentationStripsProperties } from "../presentation-strips/presentation-strips";
+import type { AttributeQueryStripProperties } from "../bar-strips/components/attribute-query-strip/attribute-query-strip";
+import type { PresentationStripsProperties } from "../bar-strips/components/presentation-strips/presentation-strips";
 import type { QuerySheetProperties } from "../query-sheet/query-sheet";
 import type { QuerySheetEntry } from "../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "./arrangement-sheet.types";

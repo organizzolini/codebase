@@ -6,21 +6,14 @@ import { ArrangementSheet } from "./components/arrangement-sheet/arrangement-she
 import { useCompactFocus } from "./components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
 import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
-import { AttributeQueryStrip } from "./components/attribute-query-strip/attribute-query-strip";
-import { useOptionRequests } from "./components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
-import { useDateFacet } from "./components/date-facet/hooks/use-date-facet/use-date-facet";
-import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
-import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
+import { BarStrips } from "./components/bar-strips/bar-strips";
+import { useOptionRequests } from "./components/bar-strips/components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
 import { SearchBox } from "./components/search-box/search-box";
 import { BAR_STRIPS, NO_ICONS } from "./query-bar.constants";
 
-import type {
-  QueryMenuOptions,
-  QueryStripAdditions,
-} from "../query-strip/query-strip.types";
 import type { ArrangementSheetProperties } from "./components/arrangement-sheet/arrangement-sheet";
-import type { PresentationStripsProperties } from "./components/presentation-strips/presentation-strips";
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
+import type { BarStripsProperties } from "./components/bar-strips/bar-strips";
 import type {
   QueryBarIcons,
   QueryBarStripName,
@@ -28,7 +21,7 @@ import type {
   QueryCatalog,
   QueryState,
 } from "./query-bar.types";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -48,7 +41,8 @@ export interface QueryBarProperties
       | "entries"
       | "hint"
       | "locked"
-    > {
+    >,
+    Pick<BarStripsProperties, "facets" | "stripMenus" | "toHref"> {
   /** What the strips offer. */
   catalog: QueryCatalog;
   /** The results, drawn after the bar and before a phone's. */
@@ -57,8 +51,6 @@ export interface QueryBarProperties
    * Attributes whose options failed to load; drop one as it is asked for again.
    */
   failedAttributes?: readonly string[] | undefined;
-  /** A page's own facets of each strip, drawn before and after its own. */
-  facets?: Partial<Record<QueryBarStripName, QueryStripAdditions>> | undefined;
   /**
    * Replaces the openers' icons, or draws none when false.
    */
@@ -78,14 +70,10 @@ export interface QueryBarProperties
   onLoadOptions?: ((attribute: string) => void) | undefined;
   /** A page's own strips, drawn in the bar after the others. */
   ownStrips?: ReactNode;
-  /** How one strip's menu searches and opens, in place of `menus`. */
-  stripMenus?: Partial<Record<QueryBarStripName, QueryMenuOptions>> | undefined;
   /** The strips drawn, in order; every one without it. */
   strips?: readonly QueryBarStripName[] | undefined;
   /** What days are picked in; the reader's own without it. */
   timeZone?: string | undefined;
-  /** Where picking a view links; none leaves its row plain. */
-  toHref?: PresentationStripsProperties["toHref"];
   /** How many rows the page strip pages; without it the strip cannot tell the last page. */
   total?: number | undefined;
 }
@@ -122,7 +110,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const { listNamedAttributes, listUnloaded, toRankedQuery } =
     useQueryCatalog();
 
-  const { toDateFacet } = useDateFacet();
   const { offered, sheet } = useSheetCatalog({ catalog, value });
   const { bar, follow } = useCompactFocus(value);
 
@@ -136,7 +123,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     },
     value,
   };
-  const drawn = icons === false ? NO_ICONS : icons;
 
   const { load } = useOptionRequests({
     failedAttributes,
@@ -153,60 +139,21 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     />
   );
 
-  // What the group, sort, filter and sheet drawings all take.
+  // What the sheet and the strips both take.
   const arranging = {
     ...strip,
     canCollapse: properties.canCollapse,
     canExpand: properties.canExpand,
+    date,
+    displayRows,
     failedAttributes,
+    hint,
+    locked,
     onCollapseAll,
     onExpandAll,
     onLoadOptions: load,
     renderValuePanel,
-  };
-  const added: QueryBarProperties["facets"] = {
-    ...(date && { filter: { before: [toDateFacet(date)] } }),
-    ...(locked && { group: locked }),
-    ...facets,
-  };
-  const renderStrip = (name: QueryBarStripName): ReactElement => {
-    const own = {
-      facets: added[name],
-      menus: properties.stripMenus?.[name] ?? menus,
-    };
-
-    if (name === "group" || name === "sort" || name === "filter") {
-      return (
-        <AttributeQueryStrip
-          key={name}
-          {...arranging}
-          facets={own.facets}
-          hint={name === "group" ? hint : undefined}
-          icon={drawn?.[name]}
-          strip={name}
-        />
-      );
-    }
-
-    return name === "page" ? (
-      <PageStrip
-        key={name}
-        {...strip}
-        {...own}
-        icon={drawn?.page}
-        total={total}
-      />
-    ) : (
-      <PresentationStrips
-        key={name}
-        {...strip}
-        {...own}
-        displayRows={displayRows}
-        icons={drawn}
-        only={name}
-        toHref={properties.toHref}
-      />
-    );
+    total,
   };
 
   // ♻️ Lifecycle
@@ -224,19 +171,20 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     <ArrangementSheet
       {...arranging}
       {...sheet}
-      date={date}
-      displayRows={displayRows}
       entries={properties.entries}
       hidden={BAR_STRIPS.filter((name) => !strips.includes(name))}
-      hint={hint}
-      locked={locked}
-      total={total}
     />
   ) : (
-    <>
-      {strips.map((name) => renderStrip(name))}
+    <BarStrips
+      {...arranging}
+      facets={facets}
+      icons={icons === false ? NO_ICONS : icons}
+      stripMenus={properties.stripMenus}
+      strips={strips}
+      toHref={properties.toHref}
+    >
       {properties.ownStrips}
-    </>
+    </BarStrips>
   );
 
   return (

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useSelectMenu } from "../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+import { useSelectMenu } from "../../../bar-strips/components/presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 
 import { useSheetEntries } from "./use-sheet-entries";
 
