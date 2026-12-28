@@ -33,7 +33,22 @@
     "type:package"
   ],
   "targets": {
-    "build": {},
+    "build": {
+      "executor": "@nx/js:tsc",
+      "options": {
+        "assets": [
+          {
+            "glob": "README.md",
+            "input": "projects/common/processes",
+            "output": "."
+          }
+        ],
+        "main": "projects/common/processes/src/index.ts",
+        "outputPath": "projects/common/processes/dist",
+        "tsConfig": "projects/common/processes/configuration/tsconfig.build.json"
+      },
+      "outputs": ["{options.outputPath}"]
+    },
     "dependency-cruiser": {},
     "deprecate-code": {},
     "eslint": {},

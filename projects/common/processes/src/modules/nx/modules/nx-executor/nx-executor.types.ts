@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { Command, ExecutionResult } from "../execution/execution.types";
+import type {
+  Command,
+  ExecutionResult,
+} from "../../../execution/execution.types";
 
 /** Batched tasks that one command serves. */
 export interface NxBatchGroup<Options> {

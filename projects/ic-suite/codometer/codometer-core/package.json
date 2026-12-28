@@ -26,6 +26,7 @@
   "description": "Codometer's analysis: language parsers and comment analyzers, file discovery and size measurement, and the limit evaluation that holds them to their budgets",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",

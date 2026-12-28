@@ -35,6 +35,38 @@ describe("the packed codometer command", () => {
     expect(result.stdout).toContain("configuration");
   });
 
+  it("asks an install for no private snapshot package", () => {
+    const core = path.join(packed.directory, "node_modules/@codometer/core");
+    const read = (file: string): string =>
+      fs.readFileSync(path.join(core, file), "utf8");
+    const manifest = JSON.parse(read("package.json")) as Record<
+      string,
+      Record<string, string> | undefined
+    >;
+
+    // pnpm keeps `devDependencies` in a tarball, but no install reads them.
+    for (const field of [
+      "dependencies",
+      "optionalDependencies",
+      "peerDependencies",
+    ]) {
+      expect(manifest[field] ?? {}).not.toHaveProperty("@codebase/processes");
+    }
+
+    expect(read("dist/src/index.js")).not.toContain("@codebase/processes");
+    expect(read("dist/src/index.d.ts")).not.toContain("@codebase/processes");
+  });
+
+  it("publishes no code or type that mentions GitHub", () => {
+    const core = path.join(packed.directory, "node_modules/@codometer/core");
+
+    for (const file of ["dist/src/index.js", "dist/src/index.d.ts"]) {
+      expect(fs.readFileSync(path.join(core, file), "utf8")).not.toMatch(
+        /github/i,
+      );
+    }
+  });
+
   it("measures a project into a JSON report", async () => {
     expect.hasAssertions();
 
