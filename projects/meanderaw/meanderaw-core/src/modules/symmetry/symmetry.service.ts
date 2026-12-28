@@ -217,18 +217,4 @@ export class SymmetryService {
       this.transform(tile, { flip: true, mirror: true, shift: 0 }),
     ];
   }
-
-  /**
-   * Every distinct tile drawing the same pattern as `tile`, itself included.
-   * Summing sizes over the enumeration recovers the unfolded count.
-   */
-  variants(tile: Tile): Tile[] {
-    const distinct = new Map<string, Tile>();
-
-    for (const variant of this.orbit(tile)) {
-      distinct.set(this.edgeKey(variant), variant);
-    }
-
-    return [...distinct.values()];
-  }
 }
