@@ -4,6 +4,7 @@ import type {
 } from "./components/attribute-menu/attribute-menu.types";
 import type {
   QueryBarIcons,
+  QueryBarStripName,
   QueryCatalogOption,
   QueryOperator,
   QuerySliceKey,
@@ -19,6 +20,16 @@ export const ARRANGEMENT_STRIPS: readonly AttributeStrip[] = [
   "group",
   "sort",
   "filter",
+];
+
+/** Every strip, in drawing order. */
+export const BAR_STRIPS: readonly QueryBarStripName[] = [
+  "layout",
+  "display",
+  "view",
+  "select",
+  ...ARRANGEMENT_STRIPS,
+  "page",
 ];
 
 /** An attribute no menu offers, for one to say what it is. */

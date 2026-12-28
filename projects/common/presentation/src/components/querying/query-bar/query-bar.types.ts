@@ -16,10 +16,7 @@ import type { ReactNode } from "react";
 
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
-  Record<
-    "display" | "layout" | "page" | "select" | "view" | AttributeStrip,
-    LucideIcon | null
-  >
+  Record<QueryBarStripName, LucideIcon | null>
 >;
 
 /** A strip that also lists the caller's own rows. */
@@ -41,6 +38,15 @@ export interface QueryBarPickStripProperties extends QueryBarInputStripPropertie
    */
   picked?: readonly string[] | undefined;
 }
+
+/** A strip of the bar. */
+export type QueryBarStripName =
+  | "display"
+  | "layout"
+  | "page"
+  | "select"
+  | "view"
+  | AttributeStrip;
 
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {

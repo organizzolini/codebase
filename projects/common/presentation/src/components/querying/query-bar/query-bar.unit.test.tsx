@@ -963,6 +963,88 @@ describe(QueryBar, () => {
     });
   });
 
+  describe("a page's own strips", () => {
+    const navigation = {
+      next: vi.fn<() => void>(),
+      prev: vi.fn<() => void>(),
+      title: "This week",
+      today: vi.fn<() => void>(),
+    };
+    const locked = {
+      before: [{ key: "week", label: "Week", lockedReason: "The layout's" }],
+    };
+
+    /** The bar with a page's own parts, over the full query. */
+    function renderOwn(own: Readonly<Partial<QueryBarProperties>>): void {
+      render(
+        <QueryBar
+          {...own}
+          catalog={CATALOG}
+          onChange={() => {}}
+          value={FULL_QUERY}
+        />,
+      );
+    }
+
+    it("draws only the strips named, in their order", () => {
+      renderOwn({ strips: ["page", "view", "filter", "layout"] });
+
+      expect(
+        screen
+          .getAllByRole("group")
+          .map((group) => group.getAttribute("aria-label") ?? "")
+          .filter((label) => STRIP_TITLES.includes(label)),
+      ).toStrictEqual(["Page", "View", "Filter", "Layout"]);
+    });
+
+    it("draws the days in Filter, the locked levels in Group, and facets in any", () => {
+      renderOwn({
+        date: { navigation },
+        facets: { display: { after: [{ key: "own", label: "Glyphs" }] } },
+        locked,
+      });
+
+      const strip = (name: string): HTMLElement =>
+        screen.getByRole("group", { name });
+
+      expect(within(strip("Filter")).getByText("This week")).toBeDefined();
+      expect(within(strip("Group")).getByText("Week")).toBeDefined();
+      expect(within(strip("Display")).getByText("Glyphs")).toBeDefined();
+    });
+
+    it("adds a page's rows to Display and tells of their picks", async () => {
+      const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+      renderOwn({
+        displayRows: { items: [{ label: "Sky", value: "sky" }], onPick },
+      });
+      press(await openMenu("Display"), /^Sky/);
+
+      expect(onPick).toHaveBeenCalledWith(["sky"]);
+    });
+
+    it("links each view where the page says", async () => {
+      renderOwn({ toHref: ({ viewing }) => `/?view=${viewing?.view ?? ""}` });
+
+      const [view] = CATALOG.views;
+      const tree = await openMenu("View");
+
+      expect(
+        tree.querySelector(`a[href="/?view=${view?.slug ?? ""}"]`),
+      ).not.toBeNull();
+    });
+
+    it("searches one strip's menu as it is told, and the others as all", async () => {
+      renderOwn({
+        menus: { placeholder: "Search..." },
+        stripMenus: { layout: { placeholder: "Search layouts..." } },
+      });
+      await openMenu("Layout");
+
+      expect(screen.getByPlaceholderText("Search layouts...")).toBeDefined();
+    });
+  });
+
   describe("compact query controls and phones", () => {
     const COMPACT = /^Compact query controls/;
     /** Color holds values to select without being selectable itself. */
@@ -1055,6 +1137,21 @@ describe(QueryBar, () => {
       expect(emitted.at(-1)?.display).toStrictEqual([]);
       expect(screen.queryByTestId("query-sheet")).toBeNull();
       expect(screen.getAllByTestId("attribute-query-strip")).toHaveLength(3);
+    });
+
+    it("lists a page's own entries, and only the strips it draws", () => {
+      render(
+        <Page
+          entries={[{ label: "Sky", render: () => null, value: "Play" }]}
+          initial={compact}
+          strips={["layout", "filter"]}
+        />,
+      );
+
+      expect(rest()).toContain("Sky");
+      expect(rest()).toContain("Layout");
+      expect(rest()).not.toContain("Page");
+      expect(screen.queryByRole("button", { name: /^Group/ })).toBeNull();
     });
 
     it("moves the focus to the first button as Compact is turned on", async () => {

@@ -48,6 +48,7 @@ export {
 } from "./components/querying/query-bar/query-bar.constants";
 export type {
   QueryBarIcons,
+  QueryBarStripName,
   QueryBarInputStripProperties,
   QueryBarStripProperties,
   QueryCatalog,
