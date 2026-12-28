@@ -81,7 +81,7 @@ export function PickedList(
   const isDated =
     strip === "filter" && either === undefined && date !== undefined;
   const { after = [], before = [] } = (strip === "group" && locked) || {};
-  /** PROTOTYPE: each filter that must match is a card of its own. */
+  /** PROTOTYPE: words, not lines, part the filters. */
   const isParted = strip === "filter" && either === undefined;
   const said = strip === "group" ? hint : undefined;
   const isEmpty =
@@ -135,10 +135,7 @@ export function PickedList(
         list.current = element;
       }}
       aria-label="Picked"
-      className={cn(
-        isParted ? "mb-2" : className,
-        isEmpty && !isDated && "hidden",
-      )}
+      className={cn(className, isEmpty && !isDated && "hidden")}
       data-testid="picked-list"
     >
       <PickedNotes
@@ -149,14 +146,14 @@ export function PickedList(
       {before.map((level) => toLocked(level))}
       {groups.map(({ key, picks }, place) => (
         <Fragment key={key}>
-          {isParted && (place > 0 || isDated) ? <JoinWord word="and" /> : null}
+          {isParted && (place > 0 || isDated) ? (
+            <div className="px-2">
+              <JoinWord word="and" />
+            </div>
+          ) : null}
           <li
             key={key}
-            className={
-              isParted
-                ? "bg-muted/30 rounded-lg border px-2"
-                : "border-b px-2 last:border-b-0"
-            }
+            className={isParted ? "px-2" : "border-b px-2 last:border-b-0"}
           >
             {picks.map((pick, part) => (
               <Fragment key={pick.key}>
@@ -187,18 +184,11 @@ export function PickedList(
 
 // 🔏 Private Functions
 
-/** PROTOTYPE: "and" between cards, "or" on a line inside one. */
+/** PROTOTYPE: the word that joins two filters, on the line between them. */
 function JoinWord({ word }: Readonly<{ word: "and" | "or" }>): ReactNode {
   return (
-    <span
-      className={cn(
-        "flex items-center",
-        word === "or"
-          ? "before:bg-border after:bg-border before:h-px before:flex-1 after:h-px after:flex-1"
-          : "justify-center py-1",
-      )}
-    >
-      <span className="text-muted-foreground bg-muted rounded-md border px-2 py-0.5 text-xs font-semibold uppercase">
+    <span className="before:bg-border after:bg-border flex items-center px-2 before:h-px before:flex-1 after:h-px after:flex-1">
+      <span className="rounded-md border px-2 py-0.5 text-xs font-medium uppercase">
         {word}
       </span>
     </span>
@@ -218,13 +208,7 @@ function PickedNotes({
   return (
     <>
       {date === undefined ? null : (
-        <li
-          className={
-            isParted
-              ? "bg-muted/30 rounded-lg border"
-              : "border-b last:border-b-0"
-          }
-        >
+        <li className={isParted ? "" : "border-b last:border-b-0"}>
           <DateRow date={date} />
         </li>
       )}
