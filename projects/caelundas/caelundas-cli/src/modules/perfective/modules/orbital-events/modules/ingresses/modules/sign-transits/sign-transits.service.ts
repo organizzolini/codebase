@@ -118,13 +118,6 @@ export class SignTransitsService {
   }
 
   /**
-   * The sign a body is in at one minute, sampled directly from the ephemeris.
-   */
-  getSignAt(body: Body, minute: Moment): Sign {
-    return this.signOf(this.getZoneAt(body, minute, DEGREES_PER_SIGN));
-  }
-
-  /**
    * The zone, a slice of `size` degrees counted from 0° Aries, a body is in at
    * one minute.
    */

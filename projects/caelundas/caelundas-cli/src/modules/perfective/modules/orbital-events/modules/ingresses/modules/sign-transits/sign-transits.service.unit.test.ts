@@ -86,20 +86,12 @@ describe(SignTransitsService, () => {
     [200, 200],
   ]);
 
-  it("names the sign a longitude falls in", () => {
-    const { service } = buildService(steady);
-
-    expect(service.getSignAt("sun", atDay(10))).toBe("aries");
-    expect(service.getSignAt("sun", atDay(30))).toBe("taurus");
-    expect(service.getSignAt("sun", atDay(179))).toBe("virgo");
-  });
-
   it("refuses a longitude outside the zodiac", () => {
     const { service } = buildService(() => 400);
 
-    expect(() => service.getSignAt("sun", atDay(1))).toThrow(
-      "not in the zodiac",
-    );
+    expect(() =>
+      service.getEntry("sun", { end: atDay(2), start: atDay(1) }),
+    ).toThrow("not in the zodiac");
   });
 
   it("finds the minute the stay in progress at the window start began", () => {

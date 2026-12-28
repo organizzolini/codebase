@@ -68,7 +68,7 @@ describe(DatabaseService, () => {
   it("connects as the caelundas role to the caelundas schema", () => {
     expect.hasAssertions();
 
-    expect(database.module.get(DatabaseService).isConnected()).toBe(true);
+    expect(database.dataSource.isInitialized).toBe(true);
     expect(database.container.connection.schema).toBe("caelundas");
     expect(database.container.connection.username).toBe("caelundas_username");
   });

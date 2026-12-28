@@ -233,11 +233,6 @@ export class MeasuresService {
     return [...listed, ...others];
   }
 
-  /** Forgets the catalog, so the next call reads the tables again. */
-  public reload(): void {
-    this.loading = null;
-  }
-
   /** The metrics the slugs name, each once, in order; an unknown slug is a bad request. */
   public resolveMetrics(
     catalog: MetricCatalog,
