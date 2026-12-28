@@ -32,6 +32,7 @@ const show = (either?: string): string[] => {
       index={indexAttributes(SAMPLE_ATTRIBUTES)}
       onChange={vi.fn<() => void>()}
       onOr={vi.fn<() => void>()}
+      onPicking={vi.fn<() => void>()}
       onValues={vi.fn<() => void>()}
       query={QUERY}
       strip="filter"

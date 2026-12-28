@@ -103,6 +103,7 @@ export function QueryFacet(
             closeOnPick={segment.closeOnPick ?? menu?.multiple !== true}
             isOpen={segment.isOpen}
             menu={menu && { ...menus, ...menu }}
+            onClose={segment.onClose}
             onOpen={segment.onOpen}
             onOpenChange={segment.onOpenChange}
             panel={panel}

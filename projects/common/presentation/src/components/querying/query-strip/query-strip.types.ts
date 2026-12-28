@@ -62,6 +62,8 @@ export interface QueryFacetSegmentModel {
    * Called as the menu or panel opens, such as to load it.
    */
   onOpen?: (() => void) | undefined;
+  /** PROTOTYPE */
+  onClose?: (() => void) | undefined;
   /** Told as a panel given `isOpen` should open or close. */
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   /**

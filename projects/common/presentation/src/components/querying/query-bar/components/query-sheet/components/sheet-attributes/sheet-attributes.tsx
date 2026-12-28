@@ -23,7 +23,8 @@ export interface SheetAttributesProperties extends QuerySheetBinding {
   className?: string | undefined;
   /** The filter edited; none edits those that must all match. */
   either?: string | undefined;
-  onScope: (either?: string) => void;
+  onScope: (either?: string, isPicking?: boolean) => void;
+  placeholder?: string | undefined;
   strip: AttributeStrip;
 }
 
@@ -107,7 +108,7 @@ export function SheetAttributes(
               onKeyDown={(event) => {
                 navigation.searchKeys(event, ids);
               }}
-              placeholder={STRIP_PLACEHOLDERS[strip]}
+              placeholder={properties.placeholder ?? STRIP_PLACEHOLDERS[strip]}
               query={search}
             />
             <div

@@ -35,7 +35,7 @@ export interface SheetListsProperties
   either: string | undefined;
   index: AttributeIndex;
   onGo: (path: readonly string[]) => void;
-  onScope: (either?: string) => void;
+  onScope: (either?: string, isPicking?: boolean) => void;
   strip: AttributeStrip;
 }
 
@@ -89,6 +89,9 @@ export function SheetLists(
         onCollapseAll={properties.onCollapseAll}
         onExpandAll={properties.onExpandAll}
         onOr={reveal}
+        onPicking={(next) => {
+          onScope(next, true);
+        }}
         onValues={reveal}
         query={query}
         strip={strip}

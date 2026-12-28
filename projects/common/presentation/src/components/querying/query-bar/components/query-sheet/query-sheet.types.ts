@@ -53,7 +53,12 @@ export interface QuerySheetEntry {
 
 /** A sheet tab, or the rest and its drawn entry. */
 export type QuerySheetView =
-  | { either?: string | undefined; menu: AttributeStrip }
+  | {
+      either?: string | undefined;
+      /** PROTOTYPE: the "or"'s attributes, not its values. */
+      isPicking?: boolean | undefined;
+      menu: AttributeStrip;
+    }
   | { entry?: string | undefined; menu: "rest" };
 
 /** What every part of the attribute list reads and tells. */

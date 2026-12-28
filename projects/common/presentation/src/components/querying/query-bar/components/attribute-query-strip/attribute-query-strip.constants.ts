@@ -1,4 +1,4 @@
-import { ArrowUpDown, Filter, Layers, type LucideIcon } from "lucide-react";
+import { ArrowUpDown, Filter, ListTree, type LucideIcon } from "lucide-react";
 
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 
@@ -14,6 +14,6 @@ export const ATTRIBUTE_STRIPS: Readonly<
   Record<AttributeStrip, { icon: LucideIcon; title: string }>
 > = {
   filter: { icon: Filter, title: "Filter" },
-  group: { icon: Layers, title: "Group" },
+  group: { icon: ListTree, title: "Group" },
   sort: { icon: ArrowUpDown, title: "Sort" },
 };

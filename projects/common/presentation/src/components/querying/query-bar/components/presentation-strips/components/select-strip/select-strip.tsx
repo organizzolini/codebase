@@ -1,4 +1,4 @@
-import { ListChecks } from "lucide-react";
+import { MousePointer2 } from "lucide-react";
 
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
@@ -20,7 +20,7 @@ import type { ReactNode } from "react";
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, icon = ListChecks } = properties;
+  const { catalog, className, icon = MousePointer2 } = properties;
 
   // 🪝 Hooks
   const attributeIndex = useAttributeIndex();

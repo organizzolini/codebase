@@ -72,11 +72,14 @@ export function AttributeColumns(
 
   // ♻️ Lifecycle
   // The column just opened is the last, which a narrow menu has to reach.
+  const first = useReference(open);
   useEffect(() => {
+    // PROTOTYPE: a menu starts from its first column.
+    if (first.current === open) return;
     const element = scroller.current;
 
     if (element !== null) element.scrollLeft = element.scrollWidth;
-  }, [open, scroller]);
+  }, [first, open, scroller]);
 
   // 🏁 Early Returns
 

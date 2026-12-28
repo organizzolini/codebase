@@ -40,6 +40,8 @@ export interface AttributeMenuProperties {
   onOpen?: ((slug: string) => void) | undefined;
   /** The attribute, or root, open at first. */
   opensOn?: string | undefined;
+  /** PROTOTYPE */
+  placeholder?: string | undefined;
   /** With its view's own filters filled in. */
   query: QueryState;
   /** Draws what ends a row, such as `RowActions`, given the row's tab stop. */
@@ -85,7 +87,7 @@ export function AttributeMenu(
     index,
     onClose: properties.onClose,
     onOpen,
-    opensOn: properties.opensOn,
+    opensOn: properties.opensOn ?? toFirst(index, query, strip, either),
     strip,
   });
 
@@ -145,7 +147,7 @@ export function AttributeMenu(
               onKeyDown={(event) => {
                 navigation.searchKeys(event, ids);
               }}
-              placeholder={STRIP_PLACEHOLDERS[strip]}
+              placeholder={properties.placeholder ?? STRIP_PLACEHOLDERS[strip]}
               query={search}
             />
             <QueryMenuReason
@@ -184,4 +186,31 @@ export function AttributeMenu(
       }}
     </AttributeState>
   );
+}
+
+/** PROTOTYPE: what a menu opens on: the first pick, else the first offered. */
+function toFirst(
+  index: ReturnType<ReturnType<typeof useAttributeIndex>["indexAttributes"]>,
+  query: QueryState,
+  strip: AttributeStrip,
+  either: string | undefined,
+): string | undefined {
+  const picked =
+    strip === "filter"
+      ? query.filtering?.rules.find((rule) => rule.either === either)?.field
+      : strip === "group"
+        ? query.grouping?.levels[0]
+        : query.sorting?.levels[0]?.field;
+  const own = index.ranged.get(picked ?? "") ?? picked ?? "";
+  const known = index.attributes.has(own) || index.steps.has(own);
+  const root = index.roots.find(({ slug }) => index.offered[strip].has(slug));
+  const start = known ? own : (root?.slug ?? "");
+
+  if (strip !== "filter" || index.attributes.get(start)?.parents.length) {
+    return start;
+  }
+
+  return index.children
+    .get(start)
+    ?.find(({ slug }) => index.offered.filter.has(slug))?.slug;
 }

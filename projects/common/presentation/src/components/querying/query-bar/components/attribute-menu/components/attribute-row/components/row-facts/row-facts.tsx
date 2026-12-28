@@ -52,7 +52,10 @@ export function RowFacts(properties: Readonly<RowFactsProperties>): ReactNode {
       ) : null}
       {beneath === undefined ? null : <span className={BADGE}>{beneath}</span>}
       {place === undefined ? null : (
-        <span className={BADGE}>
+        <span
+          data-place=""
+          className={BADGE}
+        >
           <span className="sr-only">Place </span>
           {place}
         </span>

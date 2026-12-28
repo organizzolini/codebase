@@ -7,6 +7,8 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from "../../../../ui/drawer";
+import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { toAttributePicker } from "../attribute-query-strip/or-facet.prototype";
 import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 import { SheetAttributes } from "./components/sheet-attributes/sheet-attributes";
@@ -69,6 +71,7 @@ export function QuerySheet(
   // 🪝 Hooks
   const { countPicked } = usePickedCount();
   const { tidyFilters } = useFacetEdits();
+  const { indexAttributes } = useAttributeIndex();
   const { either, setView, view } = useSheetView(query);
   /** The button the sheet hands the focus back to. */
   const opener = useReference<HTMLElement | null>(null);
@@ -157,15 +160,57 @@ export function QuerySheet(
                 }}
                 isTabs
               />
-              <SheetAttributes
-                key={view.menu}
-                {...binding}
-                either={either}
-                onScope={(next) => {
-                  turnTo({ either: next, menu: "filter" });
-                }}
-                strip={view.menu}
-              />
+              {view.isPicking === true && either !== undefined ? (
+                <>
+                  <div className="flex items-center gap-2 px-3 text-sm">
+                    <strong className="text-primary">
+                      Match any of these attributes
+                    </strong>
+                    <Button
+                      className="ms-auto min-h-11"
+                      onClick={() => {
+                        turnTo({ menu: "filter" });
+                      }}
+                      variant="outline"
+                    >
+                      All filters
+                    </Button>
+                  </div>
+                  <SheetAttributes
+                    key="picking"
+                    {...binding}
+                    className="flex min-h-0 flex-1 flex-col [&_[data-place]]:hidden [&_[data-testid=picked-list]]:hidden"
+                    date={undefined}
+                    hint={undefined}
+                    limits={undefined}
+                    locked={undefined}
+                    {...toAttributePicker(
+                      {
+                        either,
+                        index: indexAttributes(binding.attributes),
+                        onChange,
+                        query,
+                      },
+                      binding.attributes,
+                    )}
+                    onScope={() => {
+                      turnTo({ menu: "filter" });
+                    }}
+                    placeholder="Attributes…"
+                    strip="group"
+                  />
+                </>
+              ) : (
+                <SheetAttributes
+                  key={view.menu}
+                  {...binding}
+                  either={either}
+                  onScope={(next, isPicking) => {
+                    turnTo({ either: next, isPicking, menu: "filter" });
+                  }}
+                  strip={view.menu}
+                />
+              )}
             </div>
           )}
           <SheetFooter

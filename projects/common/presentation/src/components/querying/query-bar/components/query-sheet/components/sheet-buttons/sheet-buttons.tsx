@@ -2,6 +2,8 @@ import { cn } from "cn";
 
 import { Button } from "../../../../../../ui/button";
 
+import { ATTRIBUTE_STRIPS } from "../../../attribute-query-strip/attribute-query-strip.constants";
+
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { MouseEvent, ReactNode } from "react";
 
@@ -62,12 +64,16 @@ export function SheetButtons(
             aria-expanded={isTabs ? undefined : current === strip}
             aria-haspopup={isTabs ? undefined : "dialog"}
             aria-pressed={isTabs ? current === strip : undefined}
-            className={cn("min-h-11 gap-2", current === strip && "bg-accent")}
+            className={cn(
+              "min-h-11 gap-1.5 px-2",
+              current === strip && "bg-accent",
+            )}
             onClick={(event: MouseEvent<HTMLButtonElement>) => {
               properties.onPick(strip, event.currentTarget);
             }}
             variant="ghost"
           >
+            {toStripIcon(strip)}
             {name}
             {counts[strip] === 0 ? null : (
               <span className="bg-primary text-primary-foreground min-w-5 rounded px-1 text-xs tabular-nums">
@@ -79,4 +85,11 @@ export function SheetButtons(
       )}
     </div>
   );
+}
+
+/** PROTOTYPE: the strip's own icon. */
+function toStripIcon(strip: AttributeStrip): ReactNode {
+  const { icon: Icon } = ATTRIBUTE_STRIPS[strip];
+
+  return <Icon aria-hidden="true" />;
 }

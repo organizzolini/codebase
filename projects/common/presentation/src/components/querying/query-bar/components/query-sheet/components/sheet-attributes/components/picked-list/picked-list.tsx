@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef as useReference } from "react";
 
 import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
 
+import { OrRow } from "./components/or-row.prototype";
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
@@ -40,6 +41,8 @@ export interface PickedListProperties extends Pick<
   either?: string | undefined;
   index: AttributeIndex;
   onOr: (either: string, field: string) => void;
+  /** PROTOTYPE: told an "or"'s attributes should be picked. */
+  onPicking: (either: string) => void;
   /** Told of a filter's values pressed, and the "or" they are part of. */
   onValues: (either: string | undefined, field: string) => void;
   strip: AttributeStrip;
@@ -144,7 +147,16 @@ export function PickedList(
           key={key}
           className="border-b px-2 last:border-b-0"
         >
-          {picks.map((pick, part) => (
+          {either === undefined && picks[0]?.either !== undefined ? (
+            <OrRow
+              {...shared}
+              either={picks[0].either}
+            />
+          ) : null}
+          {(either === undefined && picks[0]?.either !== undefined
+            ? []
+            : picks
+          ).map((pick, part) => (
             <Fragment key={pick.key}>
               {part === 0 ? null : (
                 <span className="text-primary block text-sm font-semibold">

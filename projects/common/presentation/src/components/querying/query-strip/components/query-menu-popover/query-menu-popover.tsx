@@ -21,6 +21,7 @@ export interface QueryMenuPopoverProperties {
   /** Opens it in place of its own state, told through `onOpenChange`. */
   isOpen?: boolean | undefined;
   menu?: QueryMenuModel | undefined;
+  onClose?: (() => void) | undefined;
   onOpen?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   /**
@@ -51,6 +52,7 @@ export function QueryMenuPopover(
 
   // 💪 Handlers
   const close = (): void => {
+    properties.onClose?.();
     onOpenChange(false);
   };
   const handleValueChange = (next: string[]): void => {
@@ -71,6 +73,8 @@ export function QueryMenuPopover(
       onOpenChange={(next) => {
         if (next) {
           onOpen?.();
+        } else {
+          properties.onClose?.();
         }
 
         onOpenChange(next);
@@ -84,7 +88,7 @@ export function QueryMenuPopover(
         className={cn(
           "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0",
           // The attribute menu is as wide as the columns it draws.
-          "has-data-[slot=attribute-menu]:w-fit has-data-[slot=attribute-menu]:max-w-[min(32rem,calc(100vw-2rem))]",
+          "has-data-[slot=attribute-menu]:w-fit has-data-[slot=attribute-menu]:max-w-[min(49rem,calc(100vw-2rem))]",
           className,
         )}
       >
