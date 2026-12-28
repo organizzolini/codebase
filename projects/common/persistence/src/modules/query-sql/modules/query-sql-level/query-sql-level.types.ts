@@ -28,9 +28,6 @@ export interface LevelContext {
   /** What the records kept match. */
   readonly condition: string;
 
-  /** The chosen headings, each once. */
-  readonly headings: readonly string[];
-
   readonly map: QuerySqlMap;
 
   /** The metrics' measures, each once. */

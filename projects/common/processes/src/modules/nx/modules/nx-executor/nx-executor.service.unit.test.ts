@@ -177,16 +177,18 @@ describe(NxExecutorService, () => {
 
       executeAsync
         .mockResolvedValueOnce(printed(1, "projects/a/x.ts"))
-        .mockResolvedValueOnce(printed(1, "x.ts is wrong\n"));
+        .mockResolvedValueOnce(
+          printed(1, "x.ts is wrong\n", { stderr: "and why" }),
+        );
 
       await expect(
         service.runBatch(TOOL, ...batchOf(["a", "b"])),
       ).resolves.toStrictEqual({
-        "a:check": { success: false, terminalOutput: "x.ts is wrong" },
+        "a:check": { success: false, terminalOutput: "x.ts is wrong\nand why" },
         "b:check": PASSED,
       });
       expect(commands()[1]).toBe("tool default report projects/a");
-      expect(written).toBe("\n> nx run a:check\n\nx.ts is wrong\n");
+      expect(written).toBe("\n> nx run a:check\n\nx.ts is wrong\nand why\n");
     });
 
     it("keeps a charged project failed when its own run passes", async () => {
@@ -207,7 +209,9 @@ describe(NxExecutorService, () => {
     ])("fails every task when a failing run %s", async (_name, stdout) => {
       expect.hasAssertions();
 
-      executeAsync.mockResolvedValue(printed(2, stdout));
+      executeAsync.mockResolvedValue(
+        printed(2, stdout, { stderr: "\nbad configuration" }),
+      );
       const results = await service.runBatch(TOOL, ...batchOf(["a", "b"]));
 
       expect(executeAsync).toHaveBeenCalledTimes(1);
@@ -215,7 +219,7 @@ describe(NxExecutorService, () => {
         Object.values(results).map(({ success }) => success),
       ).toStrictEqual([false, false]);
       expect(results["a:check"]?.terminalOutput).toBe(
-        `tool exited 2 without saying which project judged here failed.\n${stdout}`,
+        `tool exited 2 without saying which project judged here failed.\n${stdout}\nbad configuration`,
       );
     });
 
@@ -309,6 +313,23 @@ describe(NxExecutorService, () => {
         "tool default judge projects/a projects/b",
         "tool other judge projects/c",
       ]);
+    });
+
+    it("gives a task with no options of its own the shared overrides", async () => {
+      expect.hasAssertions();
+
+      executeAsync.mockResolvedValue(printed(0));
+      const [taskGraph] = batchOf(["a"]);
+
+      await service.runBatch(
+        TOOL,
+        taskGraph,
+        {},
+        { configuration: "other" },
+        contextOf(["a"]),
+      );
+
+      expect(commands()).toStrictEqual(["tool other judge projects/a"]);
     });
 
     it("fails a project the graph does not know without losing its peers", async () => {

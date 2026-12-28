@@ -1,6 +1,5 @@
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import * as cheerio from "cheerio";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -13,7 +12,10 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../testing/mocks";
+import {
+  createRepositoryMock,
+  loadCheerioElement,
+} from "../../../testing/mocks";
 
 import { LexemesService } from "./lexemes.service";
 import { EtymologyService } from "./modules/etymology/etymology.service";
@@ -27,11 +29,41 @@ import { WordsService } from "./modules/words/words.service";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
+import type * as cheerio from "cheerio";
 import type { AnyNode } from "domhandler";
 import type { Repository } from "typeorm";
 
+/** The private methods these tests call or replace. */
+interface LexemesInternals {
+  enrichLexeme: (args: {
+    $: cheerio.CheerioAPI;
+    elt: AnyNode;
+    firstPrincipalPartName: string;
+    lexeme: Lexeme;
+    partOfSpeech: "noun" | "verb";
+  }) => Promise<void>;
+  parseLexemeFromElement: (args: {
+    $: cheerio.CheerioAPI;
+    elt: AnyNode;
+    index: number;
+    word: string;
+  }) => Promise<Lexeme | null>;
+  saveInflection: (lexeme: Lexeme, savedLexeme: Lexeme) => Promise<void>;
+  saveLexemeRelations: (lexeme: Lexeme, savedLexeme: Lexeme) => Promise<void>;
+  saveTranslations: (lexeme: Lexeme, savedLexeme: Lexeme) => Promise<void>;
+}
+
+const HEADWORD = "<p><strong class='Latn headword'>amo</strong></p>";
+
+/** The headword's paragraph, as the parser takes it. */
+function loadHeadword(): { $: cheerio.CheerioAPI; elt: AnyNode } {
+  const { $, element } = loadCheerioElement(HEADWORD, "p");
+  return { $, elt: element };
+}
+
 describe(LexemesService, () => {
   let service: LexemesService;
+  let internals: LexemesInternals;
   let logger: BuiltTestingModule<LexemesService>["logger"];
   let etymologyService: DeepMocked<EtymologyService>;
   let formsBuilderService: DeepMocked<FormsBuilderService>;
@@ -146,6 +178,7 @@ describe(LexemesService, () => {
     });
 
     service = built.instance;
+    internals = service as unknown as LexemesInternals;
     logger = built.logger;
     etymologyService = built.module.get(EtymologyService);
     formsBuilderService = built.module.get(FormsBuilderService);
@@ -268,24 +301,11 @@ describe(LexemesService, () => {
   });
 
   it("should parse lexemes from lemma elements", async () => {
-    const page: Pick<WiktionaryPage, "html" | "word"> = {
-      html: "<p><strong class='Latn headword'>amo</strong></p>",
-      word: "amo",
-    };
+    const page = { html: HEADWORD, word: "amo" };
 
     const parsedLexeme = new Lexeme();
     const parseLexemeFromElementSpy = vi
-      .spyOn(
-        service as unknown as {
-          parseLexemeFromElement: (args: {
-            $: cheerio.CheerioAPI;
-            elt: unknown;
-            index: number;
-            word: string;
-          }) => Promise<Lexeme | null>;
-        },
-        "parseLexemeFromElement",
-      )
+      .spyOn(internals, "parseLexemeFromElement")
       .mockResolvedValue(parsedLexeme);
 
     const result = await service.parseLexemes(page);
@@ -300,15 +320,7 @@ describe(LexemesService, () => {
       word: "malaria",
     };
     const parseLexemeFromElementSpy = vi
-      .spyOn(
-        service as unknown as {
-          parseLexemeFromElement: (args: {
-            $: cheerio.CheerioAPI;
-            elt: AnyNode;
-          }) => Promise<Lexeme | null>;
-        },
-        "parseLexemeFromElement",
-      )
+      .spyOn(internals, "parseLexemeFromElement")
       .mockResolvedValue(null);
 
     await service.parseLexemes(page);
@@ -322,17 +334,9 @@ describe(LexemesService, () => {
   });
 
   it("should number the lexemes of a page from the given offset", async () => {
-    const page: Pick<WiktionaryPage, "html" | "word"> = {
-      html: "<p><strong class='Latn headword'>amo</strong></p>",
-      word: "amo",
-    };
+    const page = { html: HEADWORD, word: "amo" };
     const parseLexemeFromElementSpy = vi
-      .spyOn(
-        service as unknown as {
-          parseLexemeFromElement: (args: { index: number }) => Promise<null>;
-        },
-        "parseLexemeFromElement",
-      )
+      .spyOn(internals, "parseLexemeFromElement")
       .mockResolvedValue(null);
 
     await service.parseLexemes(page, 10);
@@ -343,22 +347,9 @@ describe(LexemesService, () => {
   });
 
   it("should skip null lexemes from parseLexemeFromElement", async () => {
-    const page: Pick<WiktionaryPage, "html" | "word"> = {
-      html: "<p><strong class='Latn headword'>amo</strong></p>",
-      word: "amo",
-    };
+    const page = { html: HEADWORD, word: "amo" };
 
-    vi.spyOn(
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      },
-      "parseLexemeFromElement",
-    ).mockResolvedValue(null);
+    vi.spyOn(internals, "parseLexemeFromElement").mockResolvedValue(null);
 
     const result = await service.parseLexemes(page);
 
@@ -407,15 +398,7 @@ describe(LexemesService, () => {
     vi.spyOn(service, "fetchSavedLexeme").mockResolvedValue(savedLexeme);
 
     const saveLexemeRelationsSpy = vi
-      .spyOn(
-        service as unknown as {
-          saveLexemeRelations: (
-            lexemeToSave: Lexeme,
-            saved: Lexeme,
-          ) => Promise<void>;
-        },
-        "saveLexemeRelations",
-      )
+      .spyOn(internals, "saveLexemeRelations")
       .mockResolvedValue(undefined);
 
     const result = await service.saveParsedLexeme(lexeme);
@@ -439,24 +422,8 @@ describe(LexemesService, () => {
       >,
     );
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for invalid-pos test");
-    }
-
-    const result = await (
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      }
-    ).parseLexemeFromElement({
-      $,
-      elt: element,
+    const result = await internals.parseLexemeFromElement({
+      ...loadHeadword(),
       index: 0,
       word: "amo",
     });
@@ -477,24 +444,8 @@ describe(LexemesService, () => {
       "letter" as unknown as ReturnType<PartOfSpeechService["getPartOfSpeech"]>,
     );
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for skip-pos test");
-    }
-
-    const result = await (
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      }
-    ).parseLexemeFromElement({
-      $,
-      elt: element,
+    const result = await internals.parseLexemeFromElement({
+      ...loadHeadword(),
       index: 0,
       word: "amo",
     });
@@ -509,24 +460,8 @@ describe(LexemesService, () => {
     partOfSpeechService.getPartOfSpeech.mockReturnValue("noun");
     partOfSpeechService.getFirstPrincipalPartName.mockReturnValue("");
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for principal-part test");
-    }
-
-    const result = await (
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      }
-    ).parseLexemeFromElement({
-      $,
-      elt: element,
+    const result = await internals.parseLexemeFromElement({
+      ...loadHeadword(),
       index: 0,
       word: "amo",
     });
@@ -538,24 +473,8 @@ describe(LexemesService, () => {
     partOfSpeechService.getPartOfSpeech.mockReturnValue("noun");
     partOfSpeechService.getFirstPrincipalPartName.mockReturnValue(undefined);
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for undefined principal-part test");
-    }
-
-    const result = await (
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      }
-    ).parseLexemeFromElement({
-      $,
-      elt: element,
+    const result = await internals.parseLexemeFromElement({
+      ...loadHeadword(),
       index: 0,
       word: "amo",
     });
@@ -572,37 +491,12 @@ describe(LexemesService, () => {
     partOfSpeechService.getPartOfSpeech.mockReturnValue("noun");
     partOfSpeechService.getFirstPrincipalPartName.mockReturnValue("first");
 
-    vi.spyOn(
-      service as unknown as {
-        enrichLexeme: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          firstPrincipalPartName: string;
-          lexeme: Lexeme;
-          partOfSpeech: "noun";
-        }) => Promise<void>;
-      },
-      "enrichLexeme",
-    ).mockRejectedValue(new Error("parse failure"));
+    vi.spyOn(internals, "enrichLexeme").mockRejectedValue(
+      new Error("parse failure"),
+    );
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for enrichment failure test");
-    }
-
-    const result = await (
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      }
-    ).parseLexemeFromElement({
-      $,
-      elt: element,
+    const result = await internals.parseLexemeFromElement({
+      ...loadHeadword(),
       index: 0,
       word: "amo",
     });
@@ -639,14 +533,7 @@ describe(LexemesService, () => {
     lexeme.inflection = inflection;
     savedLexeme.inflection = savedInflection;
 
-    await (
-      service as unknown as {
-        saveInflection: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveInflection(lexeme, savedLexeme);
+    await internals.saveInflection(lexeme, savedLexeme);
 
     expect(inflection.id).toBe("existing-id");
     expect(saveInflectionMock).toHaveBeenCalledTimes(1);
@@ -673,14 +560,7 @@ describe(LexemesService, () => {
       Lexeme["inflection"]
     >;
 
-    await (
-      service as unknown as {
-        saveInflection: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveInflection(lexeme, savedLexeme);
+    await internals.saveInflection(lexeme, savedLexeme);
 
     expect(savedInflection.remove).toHaveBeenCalledTimes(1);
     expect(inflection.id).toBe("");
@@ -693,14 +573,7 @@ describe(LexemesService, () => {
 
     const savedLexeme = new Lexeme();
 
-    await (
-      service as unknown as {
-        saveInflection: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveInflection(lexeme, savedLexeme);
+    await internals.saveInflection(lexeme, savedLexeme);
 
     expect(savedLexeme.inflection).toBeUndefined();
   });
@@ -714,14 +587,7 @@ describe(LexemesService, () => {
       .spyOn(translationsService, "prepareTranslationsForSave")
       .mockReturnValue([]);
 
-    await (
-      service as unknown as {
-        saveTranslations: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveTranslations(lexeme, savedLexeme);
+    await internals.saveTranslations(lexeme, savedLexeme);
 
     expect(prepareTranslationsForSaveSpy).toHaveBeenCalledWith(savedLexeme, []);
     expect(lexemeRepository.save).toHaveBeenCalledWith(savedLexeme);
@@ -732,14 +598,7 @@ describe(LexemesService, () => {
     const savedLexeme = new Lexeme();
     lexeme.translations = null;
 
-    await (
-      service as unknown as {
-        saveTranslations: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveTranslations(lexeme, savedLexeme);
+    await internals.saveTranslations(lexeme, savedLexeme);
 
     expect(
       translationsService.prepareTranslationsForSave,
@@ -763,14 +622,7 @@ describe(LexemesService, () => {
     savedLexeme.lemma = "amo";
     savedLexeme.disambiguator = 0;
 
-    await (
-      service as unknown as {
-        saveLexemeRelations: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveLexemeRelations(lexeme, savedLexeme);
+    await internals.saveLexemeRelations(lexeme, savedLexeme);
 
     expect(
       principalPartsService.ingestLexemePrincipalParts,
@@ -798,14 +650,7 @@ describe(LexemesService, () => {
     savedLexeme.lemma = "amo";
     savedLexeme.disambiguator = 0;
 
-    await (
-      service as unknown as {
-        saveLexemeRelations: (
-          inputLexeme: Lexeme,
-          inputSavedLexeme: Lexeme,
-        ) => Promise<void>;
-      }
-    ).saveLexemeRelations(lexeme, savedLexeme);
+    await internals.saveLexemeRelations(lexeme, savedLexeme);
 
     expect(
       pronunciationService.ingestLexemePronunciations,
@@ -837,25 +682,8 @@ describe(LexemesService, () => {
     partOfSpeechService.parseForms.mockResolvedValue({});
     formsBuilderService.buildFormsForPartOfSpeech.mockReturnValue([]);
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for enrich merge test");
-    }
-
-    await (
-      service as unknown as {
-        enrichLexeme: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          firstPrincipalPartName: string;
-          lexeme: Lexeme;
-          partOfSpeech: "verb";
-        }) => Promise<void>;
-      }
-    ).enrichLexeme({
-      $,
-      elt: element,
+    await internals.enrichLexeme({
+      ...loadHeadword(),
       firstPrincipalPartName: "amo",
       lexeme,
       partOfSpeech: "verb",
@@ -871,37 +699,10 @@ describe(LexemesService, () => {
     partOfSpeechService.getPartOfSpeech.mockReturnValue("noun");
     partOfSpeechService.getFirstPrincipalPartName.mockReturnValue("first");
 
-    vi.spyOn(
-      service as unknown as {
-        enrichLexeme: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          firstPrincipalPartName: string;
-          lexeme: Lexeme;
-          partOfSpeech: "noun";
-        }) => Promise<void>;
-      },
-      "enrichLexeme",
-    ).mockResolvedValue(undefined);
+    vi.spyOn(internals, "enrichLexeme").mockResolvedValue(undefined);
 
-    const $ = cheerio.load("<p><strong class='Latn headword'>amo</strong></p>");
-    const element = $("p").toArray()[0];
-    if (!element) {
-      throw new Error("Missing element for lexeme parse test");
-    }
-
-    const result = await (
-      service as unknown as {
-        parseLexemeFromElement: (args: {
-          $: cheerio.CheerioAPI;
-          elt: unknown;
-          index: number;
-          word: string;
-        }) => Promise<Lexeme | null>;
-      }
-    ).parseLexemeFromElement({
-      $,
-      elt: element,
+    const result = await internals.parseLexemeFromElement({
+      ...loadHeadword(),
       index: 2,
       word: "Amō",
     });

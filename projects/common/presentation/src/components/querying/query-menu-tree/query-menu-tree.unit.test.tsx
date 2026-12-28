@@ -16,7 +16,7 @@ const ITEMS: readonly QueryMenuNode[] = [
     value: "parity",
   },
   { label: "Prime", value: "prime" },
-  { label: "Later", lazy: true, value: "later" },
+  { children: [], label: "Later", value: "later" },
 ];
 
 const CHECKABLE: readonly QueryMenuNode[] = [
@@ -29,7 +29,7 @@ const CHECKABLE: readonly QueryMenuNode[] = [
     label: "Parity",
     value: "parity",
   },
-  { checkable: true, label: "Primes", lazy: true, value: "primes" },
+  { checkable: true, children: [], label: "Primes", value: "primes" },
 ];
 
 /** A branch row's box, its first. */
@@ -59,23 +59,20 @@ function highlighted(): string | undefined {
 
 /** Renders the checkable tree and returns its handlers. */
 function renderTree(value: readonly string[]): {
-  onExpand: (value: string) => void;
   onValueChange: (value: string[]) => void;
 } {
-  const onExpand = vi.fn<(value: string) => void>();
   const onValueChange = vi.fn<(value: string[]) => void>();
 
   render(
     <QueryMenuTree
       items={CHECKABLE}
-      onExpand={onExpand}
       onValueChange={onValueChange}
       value={value}
       multiple
     />,
   );
 
-  return { onExpand, onValueChange };
+  return { onValueChange };
 }
 
 /** A row by the start of its name. */
@@ -260,24 +257,6 @@ describe(QueryMenuTree, () => {
     expect(screen.getByTestId("query-option-counts").textContent).toBe("1/2");
   });
 
-  it("calls onExpand as a lazy branch opens, once", () => {
-    const onExpand = vi.fn<(value: string) => void>();
-
-    render(
-      <QueryMenuTree
-        items={ITEMS}
-        onExpand={onExpand}
-        onValueChange={vi.fn<(value: string[]) => void>()}
-        value={[]}
-        multiple
-      />,
-    );
-    fireEvent.click(screen.getByRole("treeitem", { name: "Later" }));
-    fireEvent.click(screen.getByRole("treeitem", { name: "Later" }));
-
-    expect(onExpand).toHaveBeenCalledExactlyOnceWith("later");
-  });
-
   it("searches names and notes across every leaf, and says when none match", () => {
     render(
       <QueryMenuTree
@@ -349,12 +328,11 @@ describe(QueryMenuTree, () => {
 
   describe("checkable branches", () => {
     it("picks the branch from its box without opening it", () => {
-      const { onExpand, onValueChange } = renderTree([]);
+      const { onValueChange } = renderTree([]);
 
       fireEvent.click(box(/^Primes/));
 
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["primes"]);
-      expect(onExpand).not.toHaveBeenCalled();
       expect(row(/^Primes/).getAttribute("aria-expanded")).toBe("false");
     });
 
@@ -441,14 +419,14 @@ describe(QueryMenuTree, () => {
     expect(leaf?.indent).toBe("padding-inline-start: 1.75rem;");
   });
 
-  it("marks a partial branch mixed with nothing beneath it loaded", () => {
+  it("marks a partial branch mixed with nothing listed beneath it", () => {
     render(
       <QueryMenuTree
         items={[
           {
             checkable: true,
+            children: [],
             label: "Primes",
-            lazy: true,
             partial: true,
             value: "primes",
           },
@@ -543,7 +521,6 @@ describe(QueryMenuTree, () => {
         label: "Even",
         value: "even",
       },
-      { defaultOpen: true, label: "Later", lazy: true, value: "later" },
     ];
 
     it("is open on mount, and can be closed", () => {
@@ -563,38 +540,6 @@ describe(QueryMenuTree, () => {
       expect(row(/^Even/).getAttribute("aria-expanded")).toBe("false");
       expect(screen.queryByText("Two")).toBeNull();
     });
-
-    it("loads a lazy one once on mount, even in strict mode", () => {
-      const onExpand = vi.fn<(value: string) => void>();
-      const tree = (
-        <QueryMenuTree
-          items={items}
-          onExpand={onExpand}
-          onValueChange={vi.fn<(value: string[]) => void>()}
-          value={[]}
-          multiple
-        />
-      );
-      const { rerender } = render(tree, { reactStrictMode: true });
-      rerender(tree);
-
-      expect(onExpand).toHaveBeenCalledExactlyOnceWith("later");
-    });
-  });
-
-  it("reads its status in place of no results", () => {
-    render(
-      <QueryMenuTree
-        items={[]}
-        onValueChange={vi.fn<(value: string[]) => void>()}
-        status="Loading…"
-        value={[]}
-        multiple
-      />,
-    );
-
-    expect(screen.getByText("Loading…")).toBeDefined();
-    expect(screen.queryByText("No results")).toBeNull();
   });
 
   it("says a search was cut beside why its rows cannot be picked", () => {
@@ -681,29 +626,6 @@ describe(QueryMenuTree, () => {
       "Search tags…",
     );
   });
-
-  it.each([
-    { menus: 1, plain: undefined },
-    { menus: 0, plain: true },
-  ])(
-    "gives a branch $menus ellipsis menus when plain is $plain",
-    ({ menus, plain }) => {
-      render(
-        <QueryMenuTree
-          items={ITEMS}
-          onValueChange={() => {}}
-          plain={plain}
-          value={[]}
-          verb="Filter"
-          multiple
-        />,
-      );
-
-      expect(
-        screen.queryAllByRole("button", { name: "Parity options" }),
-      ).toHaveLength(menus);
-    },
-  );
 
   describe("how a menu searches and opens", () => {
     it.each([true, false])(
@@ -966,7 +888,6 @@ describe(QueryMenuTree, () => {
       render(
         <QueryMenuTree
           items={[
-            { checkable: "leaves", label: "Unloaded", lazy: true, value: "a" },
             {
               checkable: true,
               children: [{ label: "Two", value: "two" }],
@@ -982,12 +903,10 @@ describe(QueryMenuTree, () => {
       );
       const input = screen.getByRole("combobox");
 
-      for (const name of [/^Unloaded/, /^Capped/]) {
-        fireEvent.keyDown(input, { key: "ArrowDown" });
-        fireEvent.keyDown(input, { key: "Enter" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "Enter" });
 
-        expect(row(name).getAttribute("aria-expanded")).toBe("true");
-      }
+      expect(row(/^Capped/).getAttribute("aria-expanded")).toBe("true");
 
       expect(onValueChange).not.toHaveBeenCalled();
     });
@@ -1049,8 +968,8 @@ describe(QueryMenuTree, () => {
     });
   });
 
-  it("says No results, or the status in its place, in an empty tree", () => {
-    const { rerender } = render(
+  it("says No results in an empty tree", () => {
+    render(
       <QueryMenuTree
         items={[]}
         onValueChange={() => {}}
@@ -1060,18 +979,6 @@ describe(QueryMenuTree, () => {
     );
 
     expect(screen.getByRole("tree").textContent).toBe("No results");
-
-    rerender(
-      <QueryMenuTree
-        items={[]}
-        onValueChange={() => {}}
-        status="Loading…"
-        value={[]}
-        multiple
-      />,
-    );
-
-    expect(screen.getByRole("tree").textContent).toBe("Loading…");
   });
 
   it("keeps its live region mounted, and says why outside the tree", () => {

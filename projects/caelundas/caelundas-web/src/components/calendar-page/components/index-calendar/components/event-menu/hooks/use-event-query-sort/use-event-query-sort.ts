@@ -44,13 +44,14 @@ export function useEventQuerySort(): UseEventQuerySortResult {
       const tokens = sorts.map((sort) => sort.field);
       const choice: SortChoice = {
         select: (token: string) => (): void => {
-          const index = tokens.indexOf(token);
+          query.onSortChange(token, (held) => {
+            const levels = held.length === 0 ? defaultSort() : held;
+            const index = levels.findIndex(({ field }) => field === token);
 
-          query.onSortChange(
-            index === -1
-              ? toSorts([...tokens, token], sorts)
-              : sorts.with(index, flip(sorts[index])),
-          );
+            return index === -1
+              ? [...levels, { field: token, order: "ASCENDING" }]
+              : levels.with(index, flip(levels[index]));
+          });
         },
         sorts,
         tokens,
@@ -151,19 +152,4 @@ function isAttributeSortable(
   return attribute.value === undefined
     ? attribute.field.menus.isSortable
     : attribute.value.isSortable;
-}
-
-/** The sorts after a click: those still ticked keep their place and order, newly ticked ones follow, ascending. */
-function toSorts(
-  next: readonly string[],
-  previous: readonly SortLevelInput[],
-): SortLevelInput[] {
-  const kept = previous.filter((sort) => next.includes(sort.field));
-  const fields = new Set(kept.map((sort) => sort.field));
-
-  for (const field of next) {
-    if (!fields.has(field)) kept.push({ field, order: "ASCENDING" });
-  }
-
-  return kept;
 }

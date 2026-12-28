@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import {
   DEPENDABOT_LOGIN,
   UNLINKED_AUTHOR_LOGINS,
@@ -15,7 +16,6 @@ import {
   UNFILLED_COMMENTS_MESSAGE,
 } from "../pull-request-body/pull-request-body.constants";
 import { PullRequestBodyService } from "../pull-request-body/pull-request-body.service";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 import { PullRequestAncestorIssuesService } from "../pull-request-linked-issues/pull-request-ancestor-issues.service";
 import { PullRequestLinkedIssuesService } from "../pull-request-linked-issues/pull-request-linked-issues.service";
 import { PullRequestReleaseSignificanceService } from "../pull-request-release-significance/pull-request-release-significance.service";
@@ -38,7 +38,7 @@ export class PullRequestValidationService {
   constructor(
     private readonly pullRequestAncestorIssuesService: PullRequestAncestorIssuesService,
     private readonly pullRequestBodyService: PullRequestBodyService,
-    private readonly pullRequestGithubService: PullRequestGithubService,
+    private readonly githubCliService: GithubCliService,
     private readonly pullRequestLabelsAssigneesService: PullRequestLabelsAssigneesService,
     private readonly pullRequestLinkedIssuesService: PullRequestLinkedIssuesService,
     private readonly pullRequestReleaseSignificanceService: PullRequestReleaseSignificanceService,
@@ -134,7 +134,7 @@ export class PullRequestValidationService {
       };
     }
 
-    const commits = this.pullRequestGithubService.readList(
+    const commits = this.githubCliService.readList(
       `repos/{owner}/{repo}/pulls/${String(context.number)}/commits`,
     );
 
@@ -142,7 +142,7 @@ export class PullRequestValidationService {
       return {
         ...base,
         failures: [
-          `❌ Unable to read the commits of pull request ${String(context.number)}: ${this.pullRequestGithubService.describeFailure(commits)}`,
+          `❌ Unable to read the commits of pull request ${String(context.number)}: ${this.githubCliService.describeFailure(commits)}`,
         ],
       };
     }

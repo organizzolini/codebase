@@ -1,4 +1,4 @@
-import { toRows } from "../attribute-row/attribute-row.utilities";
+import { useAttributeRows } from "../attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 import { AttributeTree } from "../attribute-tree/attribute-tree";
 
 import type {
@@ -40,6 +40,7 @@ export function AttributeResults(
   } = properties;
 
   // 🪝 Hooks
+  const { toRows } = useAttributeRows();
 
   // 🏗 Setup
   const rows = toRows(view, paths, []);

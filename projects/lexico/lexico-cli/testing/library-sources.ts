@@ -6,6 +6,10 @@
  * site answers, for tests that scrape into `library_sources` and read it back.
  */
 
+import { vi } from "vitest";
+
+import type { LoadedLibrary } from "../src/modules/library/library.types";
+
 /** Each URL's body, or a status to answer with. */
 export type Site = Record<string, number | string>;
 
@@ -44,6 +48,11 @@ export function edcsChunk(start: number): string {
   return `${EDCS_HOST}?start=${start}&length=1000`;
 }
 
+/** What a provider starts to load into. */
+export function emptyLibrary(): LoadedLibrary {
+  return { kept: new Set(), texts: new Map(), unreadable: new Set() };
+}
+
 /** A Latin Library page linking to `hrefs`. */
 export function latinPage(body: string, ...hrefs: string[]): string {
   const links = hrefs.map((href) => `<a href="${href}">${href}</a>`).join(" ");
@@ -72,6 +81,18 @@ export function librarySite(): Site {
     [edcsChunk(3000)]: edcsAnswer(),
     [host]: authorTable("cato.html", "addison", "misc.html"),
   };
+}
+
+/** Answers `fetch` with a GitHub tree of these paths, and each file with `file`. */
+export function serveRepository(paths: string[], file: () => Response): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<(url: string) => Promise<Response>>(async (url) =>
+      url.startsWith(GITHUB)
+        ? Response.json({ tree: paths.map((path) => ({ path, type: "blob" })) })
+        : await Promise.resolve(file()),
+    ),
+  );
 }
 
 /** One TEI document with a paragraph of `body`. */

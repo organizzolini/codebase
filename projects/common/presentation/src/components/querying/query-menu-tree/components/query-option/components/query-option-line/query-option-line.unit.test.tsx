@@ -82,12 +82,6 @@ function toLine(
       counts="1/2"
       isBlocked={state.isBlocked ?? false}
       labelId="name"
-      menu={{
-        ellipsis: undefined,
-        isOpen: false,
-        openFromKey: () => false,
-        setOpen: vi.fn<(open: boolean) => void>(),
-      }}
       render={undefined}
       row={{
         depth: 0,
@@ -111,12 +105,6 @@ describe(QueryOptionLine, () => {
         counts={undefined}
         isBlocked={false}
         labelId="name"
-        menu={{
-          ellipsis: undefined,
-          isOpen: false,
-          openFromKey: () => false,
-          setOpen: vi.fn<(open: boolean) => void>(),
-        }}
         render={undefined}
         row={{
           depth: 0,
@@ -189,7 +177,6 @@ describe(QueryOptionLine, () => {
           limit={{ blocks: () => true, reason: "Full" }}
           onValueChange={onValueChange}
           value={["plain"]}
-          verb="Filter"
           multiple
         />,
       );

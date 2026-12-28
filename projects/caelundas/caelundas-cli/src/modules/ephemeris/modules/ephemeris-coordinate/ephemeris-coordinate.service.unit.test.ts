@@ -60,6 +60,7 @@ vi.mock("../../ephemeris.constants", async (importOriginal) => {
 // The real limit takes seconds to fill through mocks.
 vi.mock("./ephemeris-coordinate.constants", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  COORDINATES_CACHE_LIMIT: 3,
   ORBIT_CACHE_LIMIT: 3,
 }));
 
@@ -72,7 +73,10 @@ import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
 import { JULIAN_DAY_J2000 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
 
-import { ORBIT_CACHE_LIMIT } from "./ephemeris-coordinate.constants";
+import {
+  COORDINATES_CACHE_LIMIT,
+  ORBIT_CACHE_LIMIT,
+} from "./ephemeris-coordinate.constants";
 import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
 
 import type { CalculatedPoint } from "../../ephemeris.types";
@@ -112,6 +116,9 @@ describe(EphemerisCoordinateService, () => {
       }
       return values;
     }),
+    toEphemerisTimestamp: vi.fn<EphemerisTimeService["toEphemerisTimestamp"]>(
+      (minute) => new EphemerisTimeService().toEphemerisTimestamp(minute),
+    ),
   };
   const mathService = createMock<MathService>();
   vi.mocked(mathService.normalizeDegrees).mockImplementation(
@@ -320,6 +327,41 @@ describe(EphemerisCoordinateService, () => {
       const copy = { ...service.computeBodyMinutes(range) };
 
       expect(copy["2024-03-21T00:02:00.000Z"]?.longitude).toBeTypeOf("number");
+    });
+  });
+
+  describe("getCoordinatesAt", () => {
+    const minute = moment.utc("2024-03-21T00:00:00.000Z");
+
+    it("reads the same position as the ephemeris of a range", () => {
+      const ephemeris = service.computeBodyMinutes({
+        body: "mars",
+        end: minute,
+        start: minute,
+      });
+
+      expect(service.getCoordinatesAt("mars", minute)).toStrictEqual(
+        ephemeris["2024-03-21T00:00:00.000Z"],
+      );
+    });
+
+    it("computes a body's minute once, and again after the cache was full", () => {
+      service.getCoordinatesAt("venus", minute);
+      vi.mocked(calc).mockClear();
+      service.getCoordinatesAt("venus", minute.clone());
+
+      expect(calc).not.toHaveBeenCalled();
+
+      for (let offset = 1; offset <= COORDINATES_CACHE_LIMIT; offset += 1) {
+        service.getCoordinatesAt(
+          "venus",
+          minute.clone().add(offset, "minutes"),
+        );
+      }
+      vi.mocked(calc).mockClear();
+      service.getCoordinatesAt("venus", minute);
+
+      expect(calc).toHaveBeenCalledTimes(1);
     });
   });
 

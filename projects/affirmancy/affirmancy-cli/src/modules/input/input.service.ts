@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { DataSource } from "typeorm";
 
-import { THREAD_KINDS, THREAD_VIEW_FORMATS } from "@codebase/affirmancy-core";
+import { THREAD_VIEW_FORMATS } from "@codebase/affirmancy-core";
 import {
   SUBJECT_ENTITIES,
   SUBJECT_TYPES,
@@ -322,13 +322,11 @@ export class InputService {
     };
   }
 
-  /** Which threads `threads` lists: the kind and subject filters, and how many. */
+  /** Which threads `threads` lists: the subject filter, and how many. */
   threadsInput(flags: ThreadsFlags): ThreadsInput {
-    const kind = this.choice("kind", flags.kind, THREAD_KINDS);
     const subjectSlug = this.text("subject", flags.subject);
 
     return {
-      ...(kind === undefined ? {} : { kind }),
       limit: this.wholeNumber("limit", flags.limit, 1) ?? DEFAULT_THREAD_LIMIT,
       ...(subjectSlug === undefined ? {} : { subjectSlug }),
     };

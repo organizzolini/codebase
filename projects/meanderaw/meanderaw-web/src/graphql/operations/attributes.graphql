@@ -11,6 +11,7 @@ query Attributes {
       isFilteringRequired
       isGroupable
       isGroupingDefault
+      isMultivalued
       isSelectable
       isSelectingDefault
       isSortable
@@ -18,19 +19,19 @@ query Attributes {
       link
       name
       note
+      operators
       parents {
         order
         slug
       }
       slug
-      value
       valueType
     }
     limits {
       filterNodes
-      groupingFilters
       groupingLevels
       selectingAttributes
+      sortingAttributes
       sortingLevels
     }
   }

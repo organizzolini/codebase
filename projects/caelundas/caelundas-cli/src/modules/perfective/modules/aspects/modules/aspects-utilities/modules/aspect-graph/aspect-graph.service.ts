@@ -61,6 +61,29 @@ export class AspectGraphService {
   }
 
   /**
+   * Every three bodies the edges join pairwise, each once, in canonical order.
+   * Follows shared neighbors, as trying every triplet is slow.
+   */
+  findTriangles(edges: readonly AspectBodies[]): [Body, Body, Body][] {
+    const later = new Map<Body, Set<Body>>();
+    for (const edge of edges) {
+      const [first = edge.bodies[0], second = edge.bodies[1]] =
+        this.canonicalBodyOrder(edge.bodies);
+      later.set(first, (later.get(first) ?? new Set()).add(second));
+    }
+
+    return bodies.flatMap((first) => {
+      const neighbors = this.canonicalBodyOrder([...(later.get(first) ?? [])]);
+
+      return neighbors.flatMap((second) =>
+        neighbors
+          .filter((body) => later.get(second)?.has(body))
+          .map((third): [Body, Body, Body] => [first, second, third]),
+      );
+    });
+  }
+
+  /**
    * Groups aspect edges by aspect type.
    */
   groupAspectsByType<T extends AspectBodies>(edges: T[]): Map<Aspect, T[]> {
@@ -91,39 +114,6 @@ export class AspectGraphService {
         edge.aspect === aspectType &&
         ((edge.bodies[0] === body1 && edge.bodies[1] === body2) ||
           (edge.bodies[0] === body2 && edge.bodies[1] === body1)),
-    );
-  }
-
-  /**
-   * The combinations that hold both bodies of an aspect only one registry
-   * has: no other pattern can have formed or dissolved.
-   */
-  keepChangedCombinations(args: {
-    combinations: Body[][];
-    currentAspectBodies: AspectBodies[];
-    previousAspectBodies: AspectBodies[];
-  }): Body[][] {
-    const { combinations, currentAspectBodies, previousAspectBodies } = args;
-    const current = new Set(
-      currentAspectBodies.map((edge) => this.edgeKey(edge)),
-    );
-    const previous = new Set(
-      previousAspectBodies.map((edge) => this.edgeKey(edge)),
-    );
-    const changed = [
-      ...currentAspectBodies.filter(
-        (edge) => !previous.has(this.edgeKey(edge)),
-      ),
-      ...previousAspectBodies.filter(
-        (edge) => !current.has(this.edgeKey(edge)),
-      ),
-    ];
-
-    return combinations.filter((combination) =>
-      changed.some(
-        ({ bodies: [first, second] }) =>
-          combination.includes(first) && combination.includes(second),
-      ),
     );
   }
 

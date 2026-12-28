@@ -49,7 +49,7 @@ describe(AttributesResolver, () => {
       .create([AttributesResolver]);
 
     expect(schema.getQueryType()?.getFields()["attributes"]).toBeDefined();
-    for (const field of ["searchOperator", "valueType", "strips"]) {
+    for (const field of ["searchOperator", "valueType", "isSortable"]) {
       expect(schema.getType("DictionaryAttribute")?.toConfig()).toHaveProperty(
         ["fields", field],
         expect.anything(),

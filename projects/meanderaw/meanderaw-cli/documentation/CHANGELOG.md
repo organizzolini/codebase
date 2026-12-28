@@ -1,3 +1,26 @@
+## 0.0.14 (2026-12-27)
+
+### 💅 Refactors
+
+- **meanderaw:** ♻️ evaluate path, rectangle and run counts from tables ([#4217](https://github.com/organizzolini/codebase/pull/4217), [#4207](https://github.com/organizzolini/codebase/issues/4207))
+- **meanderaw:** ♻️ count every letter and point from tables ([#4198](https://github.com/organizzolini/codebase/pull/4198), [#4196](https://github.com/organizzolini/codebase/issues/4196))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.33
+
+## 0.0.13 (2026-12-27)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.32
+
+## 0.0.12 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.31
+
 ## 0.0.11 (2026-12-26)
 
 ### 🧱 Updated Dependencies

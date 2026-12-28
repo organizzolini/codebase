@@ -2,7 +2,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SessionWorktreeNameGitService } from "./modules/session-worktree-name-git/session-worktree-name-git.service";
+import { ExecutionService } from "@codebase/processes";
+
 import {
   describeInvalidName,
   describeUnignoredWorktree,
@@ -25,7 +26,7 @@ import type { LinkedWorktree } from "./session-worktree-name.types";
 export class SessionWorktreeNameService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly gitService: SessionWorktreeNameGitService) {}
+  constructor(private readonly executionService: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -64,7 +65,8 @@ export class SessionWorktreeNameService {
 
   /** Whether git ignores this worktree, asked from the main checkout. */
   private isIgnored(worktree: LinkedWorktree): boolean {
-    const result = this.gitService.run([
+    const result = this.executionService.execute([
+      "git",
       "-C",
       worktree.mainCheckoutRoot,
       "check-ignore",
@@ -72,14 +74,14 @@ export class SessionWorktreeNameService {
       worktree.root,
     ]);
 
-    return result.available && result.status === 0;
+    return result.status === 0;
   }
 
   /** What `git` printed, trimmed, or an empty string when it failed. */
   private readGit(args: readonly string[]): string {
-    const result = this.gitService.run(args);
+    const result = this.executionService.execute(["git", ...args]);
 
-    return result.available && result.status === 0 ? result.stdout.trim() : "";
+    return result.status === 0 ? result.stdout.trim() : "";
   }
 
   // 🌎 Public Methods

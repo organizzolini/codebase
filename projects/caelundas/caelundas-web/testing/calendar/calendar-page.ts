@@ -24,6 +24,17 @@ export const BUILDER_WAIT = { timeout: 10_000 };
  */
 const MONTH_WAIT = { timeout: 25_000 };
 
+/** The open attribute menu's row of a slug. */
+export function attributeRowElement(slug: string): HTMLElement {
+  const found = screen
+    .queryAllByRole("treeitem")
+    .find((item) => item.dataset["slug"] === slug);
+
+  if (found === undefined) throw new Error(`No row of ${slug}.`);
+
+  return found;
+}
+
 /**
  * Waits for the month's cell of a day to show its events as group pills, and returns the cell.
  */
@@ -88,6 +99,22 @@ export async function findLayoutOption(value: string): Promise<HTMLElement> {
   }, BUILDER_WAIT);
 }
 
+/** The name of a Group facet, which opens its actions; levels of one date share it, told apart by place. */
+export async function findLevelName(
+  name: string,
+  at = 0,
+): Promise<HTMLElement> {
+  return waitFor(() => {
+    const found = within(
+      screen.getByRole("group", { name: "Group" }),
+    ).getAllByRole("button", { name })[at];
+
+    if (found === undefined) throw new Error(`No level named ${name}`);
+
+    return found;
+  }, BUILDER_WAIT);
+}
+
 /**
  * Waits for an event pill matching a name in the month's groups, and returns the first.
  */
@@ -123,19 +150,23 @@ export async function findToolbar(): Promise<HTMLElement> {
   return screen.findByTestId("calendar-toolbar", {}, BUILDER_WAIT);
 }
 
-/**
- * The open menu's field with a name, which its heading can share.
- */
-export function getFieldRow(name: string): HTMLElement {
-  const row = screen
-    .getAllByRole("treeitem", { name })
-    .find((item) => item.getAttribute("aria-level") === "2");
+/** Presses a row by its name, opening what is beneath it. */
+export async function openAttributeRow(slug: string): Promise<void> {
+  fireEvent.click(await waitFor(() => attributeRowElement(slug), BUILDER_WAIT));
+}
 
-  if (row === undefined) {
-    throw new Error(`No field named ${name}`);
-  }
+/** Opens a strip's attribute menu from its opener. */
+export async function openStripMenu(
+  title: "Filter" | "Group" | "Sort",
+): Promise<HTMLElement> {
+  fireEvent.click(
+    within(await screen.findByRole("group", { name: title })).getByRole(
+      "button",
+      { name: title },
+    ),
+  );
 
-  return row;
+  return screen.findByTestId("attribute-menu", {}, BUILDER_WAIT);
 }
 
 /**
@@ -192,6 +223,13 @@ export async function readCalendarLayout(): Promise<string> {
   });
 
   return group.textContent.replace(/^Layout/u, "");
+}
+
+/** Ticks a row's box. */
+export async function tickAttributeRow(slug: string): Promise<void> {
+  const row = await waitFor(() => attributeRowElement(slug), BUILDER_WAIT);
+
+  fireEvent.click(row.querySelector('[data-slot="attribute-box"]') ?? row);
 }
 
 /**

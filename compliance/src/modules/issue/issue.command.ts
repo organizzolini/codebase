@@ -12,6 +12,7 @@ import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
 import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
 import { IssueHierarchyService } from "./modules/issue-hierarchy/issue-hierarchy.service";
 import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
+import { StepSummaryService } from "./modules/step-summary/step-summary.service";
 
 import type { IssueOutcome, IssuePlan } from "./issue.types";
 
@@ -40,6 +41,7 @@ export class IssueCommand extends CommandRunner {
     private readonly issuePlanService: IssuePlanService,
     private readonly issueReportService: IssueReportService,
     private readonly logger: LoggerService,
+    private readonly stepSummaryService: StepSummaryService,
   ) {
     super();
     this.logger.setContext(IssueCommand.name);
@@ -140,7 +142,7 @@ export class IssueCommand extends CommandRunner {
 
     const report = this.issueReportService.compose(outcomes);
 
-    this.issueReportService.publish(report.lines);
+    this.stepSummaryService.publish(report.lines);
 
     if (report.failureCount > 0) {
       process.exit(1);

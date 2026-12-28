@@ -21,6 +21,7 @@ const listeners = new Set<{
  */
 export function installViewport(): void {
   viewportWidth = DESKTOP_WIDTH;
+  setInnerWidth(DESKTOP_WIDTH);
   prefersReducedMotion = false;
   listeners.clear();
   const legacyListeners = {
@@ -80,6 +81,7 @@ export function setViewportWidth(width: number): void {
   }));
 
   viewportWidth = width;
+  setInnerWidth(width);
 
   const flipped = before.filter(
     ({ matched, query }) => matched !== matchesQuery(query),
@@ -128,4 +130,13 @@ function notify(
   } else {
     listener.handleEvent(event);
   }
+}
+
+/** What a page reads beside its queries, as `useIsMobile` does. */
+function setInnerWidth(width: number): void {
+  Object.defineProperty(globalThis, "innerWidth", {
+    configurable: true,
+    value: width,
+    writable: true,
+  });
 }

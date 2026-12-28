@@ -35,13 +35,13 @@ describe(SkeletonToolbar, () => {
     ["calendar-week", "md:h-29"],
     ["timeline", "md:h-29"],
   ] as const)(
-    "holds six rows on a phone and the %s view's rows on a tablet",
+    "is hidden on a phone and holds the %s view's rows on a tablet",
     (layout, height) => {
       render(<SkeletonToolbar layout={layout} />);
 
       const { className } = screen.getByTestId("skeleton-toolbar");
 
-      expect(className).toContain("h-56");
+      expect(className).toContain("hidden");
       expect(className).toContain(height);
     },
   );

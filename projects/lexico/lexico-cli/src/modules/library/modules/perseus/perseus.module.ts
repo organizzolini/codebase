@@ -1,17 +1,16 @@
 import { Module } from "@nestjs/common";
 
-import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
-import { LibrarySourcesModule } from "../library-sources/library-sources.module";
+import { TeiSourcesModule } from "../tei-sources/tei-sources.module";
 
 import { PerseusCommand } from "./perseus.command";
 
 /**
- * TODO: Document the perseus module.
+ * Downloads the Perseus texts.
  */
 @Module({
   controllers: [],
   exports: [PerseusCommand],
-  imports: [LibrarySourcesModule, IngestionRunModule],
+  imports: [TeiSourcesModule],
   providers: [PerseusCommand],
 })
 export class PerseusModule {}

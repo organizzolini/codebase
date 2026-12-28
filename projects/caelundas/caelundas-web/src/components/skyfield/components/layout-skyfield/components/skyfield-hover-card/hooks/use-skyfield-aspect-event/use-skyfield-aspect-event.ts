@@ -3,12 +3,8 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import { calendarEventsOptions } from "../../../../../../../calendar-frame/events-api.utilities";
 import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
-import { clampCardPosition } from "../../../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import {
-  getEmptySkyfieldEvents,
-  getSkyfieldEvents,
-  subscribeSkyfieldEvents,
-} from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
+import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import { SKYFIELD_BODY_EMOJIS } from "../../../../../skyfield-canvas/skyfield-canvas.constants";
 
@@ -41,6 +37,9 @@ export function useSkyfieldAspectEvent(
 
   // 🪝 Hooks
   const client = useQueryClient();
+  const { clampCardPosition } = useSkyfieldGeometry();
+  const { getEmptySkyfieldEvents, getSkyfieldEvents, subscribeSkyfieldEvents } =
+    useSkyfieldStore();
   const loadedEvents = useSyncExternalStore(
     subscribeSkyfieldEvents,
     getSkyfieldEvents,

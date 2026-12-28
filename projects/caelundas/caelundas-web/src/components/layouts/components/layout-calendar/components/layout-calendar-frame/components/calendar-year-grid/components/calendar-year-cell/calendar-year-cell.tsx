@@ -1,9 +1,9 @@
 import { use, useMemo } from "react";
 
 import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
-import { toCellView } from "../../../../../calendar-month-grid/calendar-month-grid.utilities";
+import { useGridViews } from "../../../../../calendar-month-grid/hooks/use-grid-views/use-grid-views";
 import { CalendarOpenGroups } from "../../../../../calendar-open-groups/calendar-open-groups";
-import { toPlacedGroups } from "../../../../../calendar-open-groups/calendar-open-groups.utilities";
+import { usePlacedGroups } from "../../../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
 import { TimeLabel } from "../../../../../time-label/time-label";
 import {
   DAY_PILL_CLASS_NAME,
@@ -61,6 +61,8 @@ export function CalendarYearCell(
     groups: loaded,
     spans,
   } = use(CalendarGroupsContext);
+  const { toCellView } = useGridViews();
+  const { toPlacedGroups } = usePlacedGroups();
   const groups = useMemo(
     () =>
       toPlacedGroups(
@@ -85,6 +87,8 @@ export function CalendarYearCell(
       quarter,
       spans,
       timeZone,
+      toCellView,
+      toPlacedGroups,
     ],
   );
 

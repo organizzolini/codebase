@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PullRequestGithubModule } from "../pull-request-github/pull-request-github.module";
+import { GithubCliModule } from "../../../github-cli/github-cli.module";
 
 import { PullRequestContextService } from "./pull-request-context.service";
 
@@ -8,7 +8,7 @@ import { PullRequestContextService } from "./pull-request-context.service";
 @Module({
   controllers: [],
   exports: [PullRequestContextService],
-  imports: [PullRequestGithubModule],
+  imports: [GithubCliModule],
   providers: [PullRequestContextService],
 })
 export class PullRequestContextModule {}

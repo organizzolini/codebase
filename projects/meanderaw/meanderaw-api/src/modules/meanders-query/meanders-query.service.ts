@@ -27,7 +27,6 @@ import type { MeanderEntity } from "../meanders/meanders.entities";
 import type { MeandersPageEntity } from "./meanders-query.entities";
 import type {
   GroupingPlan,
-  GroupLevel,
   HeadingRow,
 } from "./modules/meanders-headings/meanders-headings.types";
 import type {
@@ -78,22 +77,13 @@ export class MeandersQueryService {
 
   // 🔏 Private Methods
 
-  /** The headings of each list, at most as many as could be opened. */
-  private boundedOf(
-    lists: readonly (null | readonly string[] | undefined)[],
-  ): string[] {
-    return lists.flatMap(
-      (list) => list?.slice(0, EXPANDED_MAXIMUM_LEVELS) ?? [],
-    );
-  }
-
   /** Every attribute a query names, and every required one. */
   private async catalogOf(
     sent: QueryInputValue,
-    { grouping, path }: GraphQLData<QueryInput>,
+    { path }: GraphQLData<QueryInput>,
   ): Promise<AttributeCatalog> {
     // Not yet counted, so only as many headings as could be opened are read.
-    const headings = this.boundedOf([grouping?.filters, path]);
+    const headings = path?.slice(0, EXPANDED_MAXIMUM_LEVELS) ?? [];
 
     return this.queryLookupService.readAttributes([
       ...this.namedBy(sent),
@@ -268,7 +258,7 @@ export class MeandersQueryService {
             values: [value],
           })),
         ],
-        read: level ? [level.field.slug] : sorting.map(({ field }) => field),
+        read: level ? [level.slug] : sorting.map(({ field }) => field),
       },
       catalog,
       binder,
@@ -283,7 +273,7 @@ export class MeandersQueryService {
     };
     const statement = level
       ? await this.querySqlLevelService.compileLevel(
-          { ...kept, field: level.field.slug, headings: level.headings },
+          { ...kept, field: level.slug },
           map,
           binder,
         )
@@ -315,6 +305,22 @@ export class MeandersQueryService {
     );
   }
 
+  /**
+   * The query with each root written out. A filter's is once the limits have
+   * counted it as sent.
+   */
+  private writtenOut(
+    input: GraphQLData<QueryInput>,
+    catalog: AttributeCatalog,
+  ): QueryInputValue {
+    const query = this.validated(
+      this.queryLookupService.expandedQuery(input, catalog),
+      this.expandedSchema,
+    );
+
+    return this.queryLookupService.expandedFilter(query, catalog);
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -323,25 +329,14 @@ export class MeandersQueryService {
    */
   public async compile(input: GraphQLData<QueryInput>): Promise<{
     catalog: AttributeCatalog;
-    level: GroupLevel | undefined;
+    level: NamedAttribute | undefined;
     pagination: QueryInputValue["pagination"];
     selected: NamedAttribute[];
     statement: SqlStatement;
   }> {
-    const { grouping } = input;
-    const sent = this.validated(
-      {
-        ...input,
-        grouping: grouping ? { levels: grouping.levels } : null,
-        path: null,
-      },
-      this.sentSchema,
-    );
+    const sent = this.validated({ ...input, path: null }, this.sentSchema);
     const catalog = await this.catalogOf(sent, input);
-    const query = this.validated(
-      this.queryLookupService.expandedQuery(input, catalog),
-      this.expandedSchema,
-    );
+    const query = this.writtenOut(input, catalog);
     const { level, opened } = this.meandersHeadingsService.plan(query, catalog);
     this.meandersCheckService.check(query.filtering?.root, catalog);
     // Checked at every level, though only meanders are sorted and selected.
@@ -380,7 +375,7 @@ export class MeandersQueryService {
 
       return this.meandersHeadingsService.pageOf(headings, {
         catalog,
-        field: level.field,
+        field: level,
         pagination,
       });
     }

@@ -43,7 +43,6 @@ describe("use-query-read utilities", () => {
     it("is the same for what no request holds, in any order", () => {
       const other: QueryState = {
         display: ["large"],
-        folded: ["select"],
         grouping: { levels: ["color"] },
         layout: "table",
         open: { "color/red": 2 },

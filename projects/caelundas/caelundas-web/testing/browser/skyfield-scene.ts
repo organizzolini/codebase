@@ -1,5 +1,7 @@
-import { paintSkyfieldCanvas } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
-import { projectSkyfield } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-view.utilities";
+import { renderHook } from "@testing-library/react";
+
+import { useSkyfieldPainter } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter";
+import { useSkyfieldView } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view";
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
@@ -117,7 +119,8 @@ export function createSkyfieldView(
   scene: SkyfieldScene = createSkyfieldScene(),
   frame: SkyfieldFrame = createSkyfieldFrame(),
 ): SkyfieldView {
-  return projectSkyfield(scene, frame);
+  return renderHook(() => useSkyfieldView({ frame, scene })).result.current
+    .view;
 }
 
 /** Paints shapes on an 800x600 canvas, answering what was drawn. */
@@ -125,6 +128,9 @@ export function paintShapes(
   shapes: readonly SkyfieldShape[],
 ): RecordingContext {
   const recording = installRecordingContext();
+
+  const { paintSkyfieldCanvas } = renderHook(() => useSkyfieldPainter()).result
+    .current;
 
   paintSkyfieldCanvas(
     document.createElement("canvas"),

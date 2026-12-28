@@ -1079,6 +1079,7 @@ describe(AffirmationGraphService, () => {
 
       expect(view).toMatchObject({
         errorMessage: "model unavailable",
+        sources: "rendered sources",
         status: "failed",
       });
       expect(view.documents).toHaveLength(3);

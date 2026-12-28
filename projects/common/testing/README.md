@@ -140,6 +140,21 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 ```
 
+#### Checking shipped agent skills
+
+`describeShippedSkills(directory)` registers the checks every skill in a
+directory must pass to work once installed: front matter the skills tool can
+read, a name matching its directory, lengths within the caps, and links that
+stay inside the skill.
+
+```ts
+import path from "node:path";
+
+import { describeShippedSkills } from "@codebase/testing";
+
+describeShippedSkills(path.resolve(import.meta.dirname, "../skills"));
+```
+
 ### End to end
 
 ```ts

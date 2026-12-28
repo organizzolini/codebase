@@ -4,6 +4,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hierarchy.service";
+import { StepSummaryService } from "../issue/modules/step-summary/step-summary.service";
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
@@ -42,6 +43,7 @@ export class PullRequestStatusCommand extends CommandRunner {
     private readonly pullRequestReportService: PullRequestReportService,
     private readonly pullRequestSweepService: PullRequestSweepService,
     private readonly logger: LoggerService,
+    private readonly stepSummaryService: StepSummaryService,
   ) {
     super();
     this.logger.setContext(PullRequestStatusCommand.name);
@@ -158,7 +160,7 @@ export class PullRequestStatusCommand extends CommandRunner {
       : this.resolveOne(passedParameters);
 
     if (!targets.ok) {
-      this.pullRequestReportService.publish([targets.failure]);
+      this.stepSummaryService.publish([targets.failure]);
 
       process.exit(1);
     }
@@ -200,7 +202,7 @@ export class PullRequestStatusCommand extends CommandRunner {
           : writeLines,
     });
 
-    this.pullRequestReportService.publish(report.lines);
+    this.stepSummaryService.publish(report.lines);
 
     if (report.failureCount > 0) {
       process.exit(1);

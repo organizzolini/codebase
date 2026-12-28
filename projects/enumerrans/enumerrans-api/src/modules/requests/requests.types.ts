@@ -20,8 +20,6 @@ export type MetricNode = MetricDefinition["expression"];
 
 /** A validated query, as the two statements read it. */
 export interface NumbersQueryRequest {
-  /** `group/filter` headings; a level naming none keeps all. */
-  readonly chosenHeadings?: readonly string[];
   readonly filter?: FilterTreeNode;
   /** The grouping's slugs, top level first. */
   readonly levels?: readonly string[];

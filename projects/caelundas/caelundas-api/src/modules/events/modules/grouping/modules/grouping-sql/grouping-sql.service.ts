@@ -1,11 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { END_HOUR_SQL } from "../../../../../filtering/filtering.constants";
-import {
-  ATTRIBUTE_PREFIX,
-  CALENDAR_GROUP_IDS,
-  END_FIELD_PREFIX,
-} from "../../grouping.constants";
+import { CALENDAR_GROUP_IDS, END_FIELD_PREFIX } from "../../grouping.constants";
 
 import { DAY_PERIODS, toAttributedSql } from "./grouping-sql.constants";
 
@@ -23,8 +19,6 @@ export class GroupingSqlService {
   constructor() {}
 
   // 🔐 Private Fields
-
-  private readonly calendarGroupIds = new Set<string>(CALENDAR_GROUP_IDS);
 
   // 🔑 Public Fields
 
@@ -82,49 +76,17 @@ export class GroupingSqlService {
     return `select e.id as event_id, e.name as group_key from ${events} e where false`;
   }
 
-  /** The keys of the entries picked on a level, a part each. */
-  private toEntries(level: EventGroupLevel, context: LevelContext): string {
-    const { index, source } = context;
-    const named = level.field.startsWith(ATTRIBUTE_PREFIX)
-      ? level.attributes.filter((id) => index.paths.has(id))
-      : [];
-    const parts = [
-      ...(named.length > 0 ? [this.toAttributed(named, context)] : []),
-      ...level.attributes.flatMap((entry) => this.toTimeEntry(entry, context)),
-    ];
-    return parts.length === 0 ? this.toEmpty(source) : parts.join(" union ");
-  }
-
-  /** The keys of one level: its picks, else its derived field's. */
+  /** The keys of one level: its picked attributes', else its derived field's. */
   private toLevel(level: EventGroupLevel, context: LevelContext): string {
-    return level.attributes.length > 0
-      ? this.toEntries(level, context)
-      : this.toDerived(level.field, context.source);
-  }
-
-  /** The rows of one time period or time key picked on a level. */
-  private toTimeEntry(
-    entry: string,
-    { parameters, source }: LevelContext,
-  ): string[] {
-    if (this.calendarGroupIds.has(entry)) {
-      return [this.toDerived(entry, source)];
+    if (level.attributes.length === 0) {
+      return this.toDerived(level.field, context.source);
     }
 
-    // The longest id prefixing the key owns it: `end-day` over `day`.
-    const [owner] = CALENDAR_GROUP_IDS.filter((id) =>
-      entry.startsWith(`${id}-`),
-    ).toSorted((left, right) => right.length - left.length);
+    const named = level.attributes.filter((id) => context.index.paths.has(id));
 
-    if (owner === undefined) {
-      return [];
-    }
-
-    const derived = this.toDerived(owner, source);
-
-    return [
-      `select * from (${derived}) as derived where group_key = ${this.bind(parameters, entry, "text")}`,
-    ];
+    return named.length > 0
+      ? this.toAttributed(named, context)
+      : this.toEmpty(context.source);
   }
 
   /** The one time key an event's start or end gives; none for an open edge. */

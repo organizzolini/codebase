@@ -1,9 +1,13 @@
 import { z } from "zod";
 
+import {
+  ALTERNATIVE_SCORED_OPERATORS,
+  SCORED_OPERATORS,
+} from "../query-bar/query-bar.constants";
+
 import type {
-  QueryFilterCondition,
   QueryFilterRule,
-  QueryFoldableStrip,
+  QueryOperator,
 } from "../query-bar/query-bar.types";
 import type { QuerySortOrder } from "../query-strip/query-strip.types";
 
@@ -42,7 +46,7 @@ const rangeSchema = z.union([
 /** One number, as a number comparison takes it. */
 const comparedSchema = z.tuple([boundSchema.refine((bound) => bound !== "")]);
 
-/** Every operator a link holds: worded comparisons are their application's. */
+/** Every operator a link holds. */
 const OPERATORS = {
   ALL_OF: "ALL_OF",
   ANY: "ANY",
@@ -57,9 +61,7 @@ const OPERATORS = {
   MEANS: "MEANS",
   SIMILAR_TO: "SIMILAR_TO",
   STARTS_WITH: "STARTS_WITH",
-} as const satisfies {
-  [Operator in QueryFilterCondition["operator"]]: Operator;
-};
+} as const satisfies { [Operator in QueryOperator]: Operator };
 
 /** What an operator's values must be, where not any texts. */
 const VALUE_SCHEMAS: Partial<Record<keyof typeof OPERATORS, z.ZodType>> = {
@@ -69,14 +71,6 @@ const VALUE_SCHEMAS: Partial<Record<keyof typeof OPERATORS, z.ZodType>> = {
   GREATER_THAN: comparedSchema,
   LESS_THAN: comparedSchema,
 };
-
-/** Every strip that folds. */
-const STRIPS = {
-  filter: "filter",
-  group: "group",
-  select: "select",
-  sort: "sort",
-} as const satisfies { [Strip in QueryFoldableStrip]: Strip };
 
 /** Every sort order. */
 const ORDERS = {
@@ -98,6 +92,12 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
   );
 
 // 🔑 Public Constants
+
+/** The operators that score, so that relevance sorts. */
+export const SCORING_OPERATORS: ReadonlySet<string> = new Set([
+  ...SCORED_OPERATORS,
+  ...ALTERNATIVE_SCORED_OPERATORS,
+]);
 
 /** The most of the link `open` takes: proxies stop near 8 KB. */
 export const OPEN_MAXIMUM_LENGTH = 6000;
@@ -121,13 +121,7 @@ export const searchSchema = z.object({
         return kept.length === 0 ? undefined : { rules: kept };
       }),
   ),
-  folded: lenient(z.array(z.enum(STRIPS))),
-  grouping: lenient(
-    z.object({
-      filters: z.array(z.string()).exactOptional(),
-      levels: z.array(z.string()),
-    }),
-  ),
+  grouping: lenient(z.object({ levels: z.array(z.string()) })),
   layout: z.string().catch(""),
   open: lenient(z.record(z.string(), z.number().int().min(1))),
   pagination: lenient(

@@ -86,21 +86,6 @@ describe(InputService, () => {
       );
     });
 
-    it("rejects a blank required option", () => {
-      expect(() =>
-        service.parseRequiredOption({ optionName: "generator", value: "  " }),
-      ).toThrow("generator must not be empty");
-    });
-
-    it("trims and accepts a non-blank required option", () => {
-      expect(
-        service.parseRequiredOption({
-          optionName: "generator",
-          value: " widget ",
-        }),
-      ).toBe("widget");
-    });
-
     it("splits comma-delimited filters and drops empties", () => {
       expect(service.parseCommaDelimitedOption("a, ,b ")).toStrictEqual([
         "a",
@@ -201,30 +186,6 @@ describe(InputService, () => {
           },
         }),
       ).rejects.toThrow("type must be one of: packages, applications");
-    });
-  });
-
-  describe("resolveInputsFromValues", () => {
-    it("passes through values the caller already had", async () => {
-      const inputs = await service.resolveInputsFromValues({
-        providedInputs: {
-          config: "configuration/ic-suite/conformetry.config.ts",
-        },
-        schema: { properties: { config: { type: "string" } } },
-      });
-
-      expect(inputs).toStrictEqual({
-        config: "configuration/ic-suite/conformetry.config.ts",
-      });
-    });
-
-    it("omits values the caller left undefined", async () => {
-      const inputs = await service.resolveInputsFromValues({
-        providedInputs: { projects: undefined },
-        schema: { properties: { projects: { type: "string" } } },
-      });
-
-      expect(inputs).toStrictEqual({});
     });
   });
 

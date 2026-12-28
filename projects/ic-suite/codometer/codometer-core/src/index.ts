@@ -19,6 +19,7 @@ export type {
   CommentToken,
 } from "./modules/comments/comments.types";
 export { LanguageCommentsService } from "./modules/comments/language-comments.service";
+export { BlockCommentsService } from "./modules/comments/modules/block-comments/block-comments.service";
 export { CssCommentsService } from "./modules/comments/modules/css-comments/css-comments.service";
 export { HashCommentsService } from "./modules/comments/modules/hash-comments/hash-comments.service";
 export { HclCommentsService } from "./modules/comments/modules/hcl-comments/hcl-comments.service";

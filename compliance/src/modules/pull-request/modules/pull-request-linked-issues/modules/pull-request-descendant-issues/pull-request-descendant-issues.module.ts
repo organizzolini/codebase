@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PullRequestGithubModule } from "../../../pull-request-github/pull-request-github.module";
+import { GithubCliModule } from "../../../../../github-cli/github-cli.module";
 
 import { PullRequestDescendantIssuesService } from "./pull-request-descendant-issues.service";
 
@@ -8,7 +8,7 @@ import { PullRequestDescendantIssuesService } from "./pull-request-descendant-is
 @Module({
   controllers: [],
   exports: [PullRequestDescendantIssuesService],
-  imports: [PullRequestGithubModule],
+  imports: [GithubCliModule],
   providers: [PullRequestDescendantIssuesService],
 })
 export class PullRequestDescendantIssuesModule {}

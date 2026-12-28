@@ -439,7 +439,7 @@ export class AffirmationGraphService {
       subjectId,
       subjectType,
       threadId,
-    } = await this.researchGraph.beginThread(subjectReference, "affirmations");
+    } = await this.researchGraph.beginThread(subjectReference);
     const grammars = await this.loadGrammars(options.grammarIds);
     const graph = this.compileGraph(checkpointer);
     const state = await this.researchGraph.invokeThread(threadId, async () =>

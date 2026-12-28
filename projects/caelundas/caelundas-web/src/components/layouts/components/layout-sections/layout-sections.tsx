@@ -6,6 +6,7 @@ import type {
   CalendarEventRecord,
   FacetFieldsFragment,
   LevelsGrouping,
+  SortWrite,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -38,7 +39,7 @@ export interface LayoutSectionsProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  onSortChange?: SortWrite | undefined;
   scale?: TimelineScale | undefined;
   sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;

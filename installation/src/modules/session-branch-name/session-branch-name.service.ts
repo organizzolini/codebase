@@ -3,7 +3,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SessionBranchNameGitService } from "./modules/session-branch-name-git/session-branch-name-git.service";
+import { ExecutionService } from "@codebase/processes";
+
 import {
   BRANCH_NAME_CONFIG_PATH,
   branchNameConfigSchema,
@@ -27,7 +28,7 @@ import type {
 export class SessionBranchNameService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly gitService: SessionBranchNameGitService) {}
+  constructor(private readonly executionService: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -39,9 +40,12 @@ export class SessionBranchNameService {
 
   /** The checked-out branch, or an empty string when there is none to ask about. */
   private readCurrentBranch(): string {
-    const result = this.gitService.run(CURRENT_BRANCH_ARGUMENTS);
+    const result = this.executionService.execute([
+      "git",
+      ...CURRENT_BRANCH_ARGUMENTS,
+    ]);
 
-    return result.available && result.status === 0 ? result.stdout.trim() : "";
+    return result.status === 0 ? result.stdout.trim() : "";
   }
 
   // 🌎 Public Methods

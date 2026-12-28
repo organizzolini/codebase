@@ -108,20 +108,21 @@ export class DeclinationAspectsEdgesService implements EdgeEventsFinder {
     });
   }
 
-  /** The bodies' declinations at one minute, from a fresh ephemeris. */
+  /** The bodies' declinations at one minute. */
   private getDeclinationsAt(
     minute: Moment,
     bodies: readonly Body[],
   ): Map<Body, number> {
+    const timestamp = minute.toISOString();
+
     return this.declinationAspectsService.getDeclinations({
       bodies,
-      coordinateEphemerisByBody:
-        this.ephemerisService.getCoordinateEphemerisByBody({
-          bodies: [...bodies],
-          end: minute,
-          start: minute,
-          timezone: "UTC",
-        }),
+      coordinateEphemerisByBody: Object.fromEntries(
+        bodies.map((body) => [
+          body,
+          { [timestamp]: this.ephemerisService.getCoordinatesAt(body, minute) },
+        ]),
+      ),
       minute,
     });
   }

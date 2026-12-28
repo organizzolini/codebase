@@ -21,12 +21,12 @@ import type { QueryState } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, folding and display in place.
+ * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, display in place.
  */
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
 ): UseCalendarQueryResult {
-  const { facets, layout } = properties;
+  const { attributes, facets, layout } = properties;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -35,7 +35,6 @@ export function useCalendarQuery(
     select: (current) => ({
       display: current.display,
       filtering: current.filtering,
-      folded: current.folded,
       grouping: current.grouping,
       layout: current.layout,
       pagination: current.pagination,
@@ -49,6 +48,7 @@ export function useCalendarQuery(
 
   // 🏗 Setup
   const value = toCalendarQuery(search, {
+    attributes,
     fields,
     layout,
     metricCatalog,
@@ -62,6 +62,7 @@ export function useCalendarQuery(
       search: (previous) =>
         toQueryString(next, {
           ...edit,
+          attributes,
           fields,
           layout,
           metricCatalog,
@@ -92,7 +93,13 @@ export function useCalendarQuery(
     });
   };
   const toSearch: UseCalendarQueryResult["toSearch"] = (next, previous) =>
-    toQueryString(next, { fields, layout, metricCatalog, previous });
+    toQueryString(next, {
+      attributes,
+      fields,
+      layout,
+      metricCatalog,
+      previous,
+    });
   const onColumnsChange: UseCalendarQueryResult["onColumnsChange"] = (
     columns,
   ) => {

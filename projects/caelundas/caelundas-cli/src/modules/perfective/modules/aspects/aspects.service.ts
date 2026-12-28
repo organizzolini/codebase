@@ -1,18 +1,15 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
 import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
-import {
-  PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
-  SIMPLE_ASPECT_DETECTORS_TOKEN,
-} from "./aspects.constants";
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
 import { AspectScheduleService } from "./modules/aspect-schedule/aspect-schedule.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
+import { SimpleAspectsService } from "./modules/simple-aspects/simple-aspects.service";
 
 import type { SweepWindow } from "../../../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
@@ -23,8 +20,6 @@ import type {
 import type {
   Aspect,
   AspectBodies,
-  ProgressiveAspectDetector,
-  SimpleAspectDetector,
   SimpleAspectDetectorArguments,
 } from "./aspects.types";
 import type { Moment } from "moment-timezone";
@@ -32,7 +27,7 @@ import type { Moment } from "moment-timezone";
 /**
  * Orchestrates aspect detection across all aspect-type services.
  *
- * Delegates 2-body detection (major, minor, specialty) and composes results into
+ * Delegates 2-body detection and composes results into
  * multi-body patterns (T-squares, grand trines, yods, stelliums) via the
  * respective sub-services. Also coordinates progressive event pairing.
  */
@@ -41,11 +36,8 @@ export class AspectsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(SIMPLE_ASPECT_DETECTORS_TOKEN)
-    private readonly simpleAspectDetectors: SimpleAspectDetector[],
+    private readonly simpleAspectsService: SimpleAspectsService,
     private readonly compositeAspectsService: CompositeAspectsService,
-    @Inject(PROGRESSIVE_ASPECT_DETECTORS_TOKEN)
-    private readonly progressiveAspectDetectors: ProgressiveAspectDetector[],
     private readonly aspectEdgesService: AspectEdgesService,
     private readonly logger: LoggerService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
@@ -141,28 +133,20 @@ export class AspectsService {
       });
   }
 
-  /** Runs every simple-aspect detector on the pairs due a check at the minute. */
+  /** Detects the simple aspects of the pairs due a check at the minute. */
   private detectSimpleAspects(
     coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>,
     minute: Moment,
   ): DetectedCalendarEvent[] {
-    const pairs = this.aspectScheduleService.listDuePairs({
-      coordinateEphemerisByBody,
-      minute,
-    });
-    const detectedEvents: DetectedCalendarEvent[] = [];
-    for (const simpleAspectDetector of this.simpleAspectDetectors) {
-      for (const pair of pairs) {
-        detectedEvents.push(
-          ...simpleAspectDetector.detect({
-            bodies: pair,
-            coordinateEphemerisByBody,
-            minute,
-          }),
-        );
-      }
-    }
-    return detectedEvents;
+    return this.aspectScheduleService
+      .listDuePairs({ coordinateEphemerisByBody, minute })
+      .flatMap((pair) =>
+        this.simpleAspectsService.detect({
+          bodies: pair,
+          coordinateEphemerisByBody,
+          minute,
+        }),
+      );
   }
 
   /** Extracts celestial bodies referenced in normalized event tags. */
@@ -289,14 +273,9 @@ export class AspectsService {
             ...withSimpleEdges,
             ...this.completeCompounds(withSimpleEdges, simpleEdges, window),
           ];
-    const progressiveEvents: DetectedCalendarEvent[] = [];
-    for (const progressiveAspectDetector of this.progressiveAspectDetectors) {
-      progressiveEvents.push(
-        ...progressiveAspectDetector.detectProgressive(completed),
-      );
-    }
-    // A compound wholly outside the window belongs to the window that holds it.
-    progressiveEvents.push(
+    const progressiveEvents = [
+      ...this.simpleAspectsService.detectProgressive(completed),
+      // A compound wholly outside the window belongs to the window that holds it.
       ...this.compositeAspectsService
         .detectProgressive(completed)
         .filter(
@@ -304,7 +283,7 @@ export class AspectsService {
             window === undefined ||
             (!end.isBefore(window.start) && !start.isAfter(window.end)),
         ),
-    );
+    ];
     this.logger.debug("🔍 Detected progressive aspect events", undefined, {
       count: progressiveEvents.length,
     });
@@ -316,9 +295,7 @@ export class AspectsService {
    * make began when its last aspect formed.
    */
   seed(args: SimpleAspectDetectorArguments): AspectBodies[] {
-    const aspectBodies = this.simpleAspectDetectors.flatMap(
-      (simpleAspectDetector) => simpleAspectDetector.detectActive(args),
-    );
+    const aspectBodies = this.simpleAspectsService.detectActive(args);
     this.logger.debug("🌱 Seeded the active aspects", undefined, {
       aspects: aspectBodies.length,
     });

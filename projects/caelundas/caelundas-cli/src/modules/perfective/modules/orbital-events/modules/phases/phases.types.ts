@@ -1,9 +1,7 @@
 // 🏷️ Types
 import type {
   CoordinateEphemeris,
-  CoordinateEphemerisBody,
   IlluminationEphemeris,
-  IlluminationEphemerisBody,
 } from "../../../../../ephemeris/ephemeris.types";
 import type {
   ELONGATION_PLANETS,
@@ -42,17 +40,6 @@ export interface CurrentLongitudeArguments {
   currentLongitudeSun: number;
 }
 
-/** Arguments used to detect per-planet events from per-minute ephemeris maps. */
-export interface DetectPlanetaryEventsArguments {
-  coordinateEphemerisByBody: Partial<
-    Record<CoordinateEphemerisBody, CoordinateEphemeris>
-  >;
-  illuminationEphemerisByBody: Partial<
-    Record<IlluminationEphemerisBody, IlluminationEphemeris>
-  >;
-  minute: Moment;
-}
-
 /**
  * Ecliptic positions around a minute; latitudes matter for elongation.
  */
@@ -76,7 +63,7 @@ export interface ElongationSpanKind {
   /** The tag of the point the span begins at. */
   from: string;
   /** The planet whose apparition it is. */
-  planet: (typeof ELONGATION_PLANETS)[number] | typeof MARS_PLANET;
+  planet: InnerPlanet | typeof MARS_PLANET;
   /** The side of the Sun the apparition is on. */
   side: (typeof ELONGATION_SIDES)[number];
   /** Widening or closing. */
@@ -123,6 +110,14 @@ export interface GatherPositionsArguments {
   timestamp: string;
 }
 
+/** A planet inside Earth's orbit. */
+export type InnerPlanet = (typeof ELONGATION_PLANETS)[number];
+
+/** Arguments used to compute an inner planet's phases at a minute. */
+export interface InnerPlanetPhaseEventArguments extends GatherPhaseParametersArguments {
+  planet: InnerPlanet;
+}
+
 /** Direction for sampling margin windows around a minute. */
 export type MarginDirection = "next" | "previous";
 
@@ -135,14 +130,6 @@ export interface MarginEphemerisSample {
 export interface MartianPhaseEventArguments {
   marsCoordinateEphemeris: CoordinateEphemeris;
   marsIlluminationEphemeris: IlluminationEphemeris;
-  minute: Moment;
-  sunCoordinateEphemeris: CoordinateEphemeris;
-}
-
-/** Arguments used to compute per-minute Mercurian phase events. */
-export interface MercurianPhaseEventArguments {
-  mercuryCoordinateEphemeris: CoordinateEphemeris;
-  mercuryIlluminationEphemeris: IlluminationEphemeris;
   minute: Moment;
   sunCoordinateEphemeris: CoordinateEphemeris;
 }
@@ -175,12 +162,4 @@ export interface RiseSetLongitudeArguments {
   currentLongitudeSun: number;
   previousLongitudePlanet: number;
   previousLongitudeSun: number;
-}
-
-/** Arguments used to compute per-minute Venusian phase events. */
-export interface VenusianPhaseEventArguments {
-  minute: Moment;
-  sunCoordinateEphemeris: CoordinateEphemeris;
-  venusCoordinateEphemeris: CoordinateEphemeris;
-  venusIlluminationEphemeris: IlluminationEphemeris;
 }

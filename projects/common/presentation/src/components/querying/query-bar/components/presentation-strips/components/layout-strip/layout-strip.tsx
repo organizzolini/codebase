@@ -1,14 +1,14 @@
 import { LayoutDashboard } from "lucide-react";
 
-import {
-  toNodes,
-  toSingle,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { findOption, nameOf } from "../../../../query-bar.utilities";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
-import type { QueryBarInputStripProperties } from "../../../../query-bar.types";
+import type {
+  QueryBarInputStripProperties,
+  QueryBarStripProperties,
+} from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -17,7 +17,9 @@ import type { ReactNode } from "react";
  * Renders the layout strip: the one layout the results are drawn in.
  */
 export function LayoutStrip(
-  properties: Readonly<QueryBarInputStripProperties>,
+  properties: Readonly<
+    Pick<QueryBarInputStripProperties, "items"> & QueryBarStripProperties
+  >,
 ): ReactNode {
   const {
     catalog,
@@ -29,6 +31,8 @@ export function LayoutStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { findOption, nameOf } = useQueryCatalog();
+  const { toNodes, toSingle } = useMenuNodes();
 
   // 🏗 Setup
   const menu: QueryMenuModel = {
@@ -69,6 +73,7 @@ export function LayoutStrip(
         menu: { ...menu, items: [...menu.items, ...items] },
         title: "Layout",
       }}
+      renderInPlace={properties.renderInPlace}
     />
   );
 }

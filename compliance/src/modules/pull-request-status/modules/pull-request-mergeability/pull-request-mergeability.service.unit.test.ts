@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 
 import {
   MERGEABILITY_ATTEMPTS,
@@ -15,7 +15,7 @@ import {
 } from "./pull-request-mergeability.constants";
 import { PullRequestMergeabilityService } from "./pull-request-mergeability.service";
 
-import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 
 vi.mock("node:timers/promises", () => ({
   setTimeout: vi.fn<() => Promise<void>>(),
@@ -23,7 +23,7 @@ vi.mock("node:timers/promises", () => ({
 
 describe(PullRequestMergeabilityService, () => {
   let service: PullRequestMergeabilityService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
 
   /** One successful `gh` result holding this document. */
   const respond = (document: unknown): GithubCliResult => ({
@@ -71,12 +71,12 @@ describe(PullRequestMergeabilityService, () => {
     vi.clearAllMocks();
 
     const built = await buildTestingModule(PullRequestMergeabilityService, {
-      mocks: [PullRequestGithubService],
+      mocks: [GithubCliService],
       providers: [ExecutionService],
     });
 
     service = built.instance;
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
     vi.mocked(github.describeFailure).mockReturnValue("HTTP 404");
   });
 
@@ -84,7 +84,7 @@ describe(PullRequestMergeabilityService, () => {
     const { instance } = await buildTestingModule(
       PullRequestMergeabilityService,
       {
-        mocks: [PullRequestGithubService],
+        mocks: [GithubCliService],
         providers: [ExecutionService],
       },
     );

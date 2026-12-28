@@ -40,5 +40,5 @@ export const COMMAND_FLAGS = {
   "generate-affirmations": ["grammar", "subject", "type"],
   seed: [],
   thread: ["format", "messages"],
-  threads: ["kind", "limit", "subject"],
+  threads: ["limit", "subject"],
 } as const;

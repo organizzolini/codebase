@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  CONTAINED_GEOMETRY,
   SCROLLING_GEOMETRY,
+  WEEK_GEOMETRY,
 } from "../../../../layout-calendar.constants";
 import { CROWDING_LIMITS } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
 
@@ -17,7 +17,7 @@ describe(useLayoutCalendarScale, () => {
 
     expect(result.current).toStrictEqual({
       crowdingLimit: CROWDING_LIMITS.week,
-      geometry: CONTAINED_GEOMETRY,
+      geometry: WEEK_GEOMETRY,
     });
   });
 

@@ -77,7 +77,7 @@ The public host `caelundas.organizzolini.net`, its DNS record and tunnel routes,
 
 The page link holds the query and the layout. One key drives each query strip:
 `layout`, `display`, `filtering`, `grouping`, `sorting`, `selecting` (columns and
-attributes, apart from metrics), `pagination` (a page, and a size of 100, 250, 500 or 1000) and `folded`, a list of the folded strips.
+attributes, apart from metrics) and `pagination` (a page, and a size of 100, 250, 500 or 1000).
 The API sorts, selects and pages. The link is read strictly: an unknown key or a
 value that does not parse shows an error screen with "Open the calendar" and
 reads no events. Old links are not translated. An attribute is
@@ -86,10 +86,13 @@ does not know shows its refusal.
 
 `filtering` is `{"rules":[…]}`, each rule `{"field","operator","values"}`, and
 `"negated":true` where it excludes. Events must match every rule, save that rules
-sharing an `"either"` name need only one of them. The fields are an attribute field
-(`IS`), `weekday` (the same, `0` to `6`), `text`
-(`CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NEQ`, `GT`,
-`LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
+sharing an `"either"` name need only one of them. The fields are an attribute or
+its root (`ALL_OF`, `ANY`, `IS`), `weekday` (`ANY` or `IS`, `weekday-0` to
+`weekday-6`), `text` (`CONTAINS`, one value), `hour` (`ANY`, `IS` or a comparison),
+`duration` (`ALL_OF`, `ANY` or `IS` of its units, or a comparison of minutes) and
+`date` (`BETWEEN`). The comparisons are `AT_LEAST`, `AT_MOST`, `BETWEEN`,
+`GREATER_THAN` and `LESS_THAN`; `BETWEEN` takes two values, one end of a number's
+left `""` where open, and each other one value. At most one
 rule is the date rule, never an alternative, and it alone names the days shown; with none, the layout
 opens on today. Its `values` are two days, or one word, `this-week`, `this-month`
 or `this-year`, which always means the current one by your own clock and time
@@ -98,8 +101,8 @@ write the word where the layout draws that whole period, else two days, as an ar
 or any other pick does. A rule with empty `values` is unfinished and not sent. A link
 with a value that fails these shows the error screen, as does a filter of more than
 45 rules and values, or a `grouping` level naming an attribute another level does.
-`grouping` is `{"levels":["sign","body"],"filters":["sign/sign-aries"]}`: one field or
-time step a level, and the values chosen of a level as `level/value`. `sorting` is
+`grouping` is `{"levels":["sign","body"]}`: one field or time step a level, which
+only says how events nest; `filtering` alone narrows them. `sorting` is
 `{"levels":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
 ## Skyfield link parameters

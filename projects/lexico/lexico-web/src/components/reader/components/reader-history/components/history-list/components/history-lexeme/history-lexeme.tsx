@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LexemeCard } from "../../../../../../../lexeme-card/lexeme-card";
 
 import { HISTORY_LEXEME_STATUS } from "./history-lexeme.constants";
-import { getHistoryLexeme } from "./history-lexeme.utilities";
+import { useHistoryLexeme } from "./hooks/use-history-lexeme/use-history-lexeme";
 
 import type { LexemeFormRow } from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
@@ -32,6 +32,7 @@ export function HistoryLexeme(
   const { className, entry } = properties;
 
   // 🪝 Hooks
+  const { getHistoryLexeme } = useHistoryLexeme();
   const [state, setState] = useState<HistoryLexemeState>({ status: "loading" });
 
   // 🏗 Setup
@@ -71,7 +72,7 @@ export function HistoryLexeme(
     return (): void => {
       leaving.abort();
     };
-  }, [entry.lexemeId, entry.word]);
+  }, [entry.lexemeId, entry.word, getHistoryLexeme]);
 
   // 🏁 Early Returns
 

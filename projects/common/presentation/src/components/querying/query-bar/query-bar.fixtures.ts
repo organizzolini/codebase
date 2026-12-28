@@ -1,58 +1,61 @@
-import { createElement } from "react";
+import { BARE_ATTRIBUTE } from "./query-bar.constants";
 
+import type { Attribute } from "./components/attribute-menu/attribute-menu.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
   QueryState,
 } from "./query-bar.types";
 
+// 🔐 Private Functions
+
+/** An attribute or value, offered nowhere unless its facts say so. */
+const toSample = (
+  slug: string,
+  name: string,
+  facts: Partial<Attribute> = {},
+): Attribute => ({
+  ...BARE_ATTRIBUTE,
+  name,
+  slug,
+  ...facts,
+});
+
+/** Where a sample sits beneath its root or attribute. */
+const toPlace = (slug: string, order: number): Partial<Attribute> => ({
+  parents: [{ order, slug }],
+});
+
 // 🔑 Public Constants
 
-/** A small catalog: one attribute's options not loaded yet. */
+/** A small catalog: one attribute's values not loaded yet. */
 export const CATALOG: QueryCatalog = {
   attributes: [
-    {
-      continuous: { kind: "number" },
+    toSample("fields", "Fields"),
+    toSample("tags", "Tags"),
+    toSample("digits", "Digits", {
+      ...toPlace("fields", 1),
+      isFilterable: true,
+      isSelectable: true,
+      isSortable: true,
       links: [{ href: "https://oeis.org/A000040", label: "A000040" }],
-      name: "Digits",
       note: "How many digits",
-      select: { heading: "Fields" },
-      slug: "digits",
-      strips: ["filter", "select", "sort"],
-    },
-    {
-      // Text, so selected among the fields and filtered by what it contains.
-      continuous: { kind: "text", operators: ["CONTAINS"] },
-      discrete: {
-        options: [
-          { name: "Even", slug: "even" },
-          { name: "Odd", slug: "odd" },
-        ],
-      },
-      name: "Parity",
+      valueType: "NUMBER",
+    }),
+    toSample("parity", "Parity", {
+      ...toPlace("fields", 2),
+      isFilterable: true,
+      isGroupable: true,
+      isSelectable: true,
+      isSortable: true,
       note: "Divisible by two or not",
-      select: { heading: "Fields" },
-      slug: "parity",
-      strips: ["filter", "group", "select", "sort"],
-    },
-    {
-      discrete: {},
-      name: "Primes",
-      slug: "primes",
-      strips: ["filter", "group"],
-    },
-    {
-      name: "Prime",
-      select: { heading: "Tags" },
-      slug: "prime",
-      strips: ["select"],
-    },
-    {
-      name: "Square",
-      select: { heading: "Tags" },
-      slug: "square",
-      strips: ["select"],
-    },
+      operators: ["CONTAINS"],
+    }),
+    toSample("primes", "Primes", { isFilterable: true, isGroupable: true }),
+    toSample("prime", "Prime", { ...toPlace("tags", 1), isSelectable: true }),
+    toSample("square", "Square", { ...toPlace("tags", 2), isSelectable: true }),
+    toSample("even", "Even", toPlace("parity", 1)),
+    toSample("odd", "Odd", toPlace("parity", 2)),
   ],
   displays: [
     { name: "Compact", slug: "compact" },
@@ -68,64 +71,6 @@ export const CATALOG: QueryCatalog = {
   ],
 };
 
-/** A catalog with categories, a tree of options, icons and a disabled. */
-export const NESTED_CATALOG: QueryCatalog = {
-  ...CATALOG,
-  attributes: [
-    {
-      category: "Size",
-      continuous: { kind: "number" },
-      name: "Digits",
-      select: { heading: "Fields" },
-      slug: "digits",
-      strips: ["filter", "select", "sort"],
-    },
-    {
-      category: "Size",
-      continuous: { kind: "number" },
-      name: "Length",
-      select: { heading: "Fields" },
-      slug: "length",
-      strips: ["filter", "select", "sort"],
-    },
-    { disabled: true, name: "Weight", slug: "weight", strips: ["sort"] },
-    {
-      category: "Kinds",
-      discrete: {
-        options: [
-          {
-            children: [
-              { name: "Two", slug: "two" },
-              { name: "Four", slug: "four" },
-            ],
-            icon: createElement("svg", { "data-testid": "even-icon" }),
-            name: "Even",
-            slug: "even",
-          },
-          { name: "Odd", slug: "odd" },
-        ],
-      },
-      name: "Parity",
-      slug: "parity",
-      strips: ["filter", "group"],
-    },
-    {
-      category: "Shape",
-      name: "Prime",
-      select: { heading: "Tags" },
-      slug: "prime",
-      strips: ["select"],
-    },
-    {
-      category: "Shape",
-      name: "Square",
-      select: { heading: "Tags" },
-      slug: "square",
-      strips: ["select"],
-    },
-  ],
-};
-
 /** The default of the required filter. */
 export const ROWS: QueryFilterRule = {
   field: "rows",
@@ -138,19 +83,13 @@ export const REQUIRED_CATALOG: QueryCatalog = {
   ...CATALOG,
   attributes: [
     ...CATALOG.attributes,
-    {
-      discrete: {
-        options: [
-          { name: "Three", slug: "3" },
-          { name: "Four", slug: "4" },
-          { name: "Five", slug: "5" },
-        ],
-      },
-      name: "Rows",
-      required: { rule: ROWS },
-      slug: "rows",
-      strips: ["filter"],
-    },
+    toSample("rows", "Rows", {
+      defaultFilter: { operator: ROWS.operator, values: ROWS.values },
+      isFilteringRequired: true,
+    }),
+    toSample("3", "Three", toPlace("rows", 1)),
+    toSample("4", "Four", toPlace("rows", 2)),
+    toSample("5", "Five", toPlace("rows", 3)),
   ],
 };
 
@@ -176,77 +115,19 @@ export const SEARCH_CATALOG: QueryCatalog = {
   ...CATALOG,
   attributes: [
     ...CATALOG.attributes,
-    {
-      continuous: {
-        kind: "text",
-        operators: [
-          "MEANS",
-          "SIMILAR_TO",
-          "CONTAINS",
-          "STARTS_WITH",
-          "IS",
-          "MATCHES",
-        ],
-      },
-      name: "Title",
-      slug: "title",
-      strips: ["filter", "sort"],
-    },
+    toSample("title", "Title", {
+      isFilterable: true,
+      isSortable: true,
+      operators: [
+        "MEANS",
+        "SIMILAR_TO",
+        "CONTAINS",
+        "STARTS_WITH",
+        "IS",
+        "MATCHES",
+      ],
+      valueType: "TEXT",
+    }),
   ],
   search: [{ field: "title", operator: "MATCHES" }],
-};
-
-/** Attributes under attributes, with two parents and a cycle. */
-export const TREE_CATALOG: QueryCatalog = {
-  ...CATALOG,
-  attributes: [
-    { name: "Size", slug: "size", strips: [] },
-    { name: "Shape", slug: "shape", strips: [] },
-    {
-      discrete: {
-        options: [
-          { name: "Odd", slug: "odd" },
-          { name: "Even", slug: "even" },
-          { name: "Zero", slug: "zero" },
-        ],
-      },
-      name: "Parity",
-      parents: ["size"],
-      slug: "parity",
-      strips: ["group", "select", "sort"],
-    },
-    {
-      discrete: {
-        options: [
-          { name: "Two", slug: "two" },
-          { name: "Four", slug: "four" },
-        ],
-      },
-      name: "Even",
-      parents: ["parity"],
-      slug: "even",
-      strips: ["group", "select", "sort"],
-    },
-    {
-      discrete: { options: [] },
-      name: "Square",
-      parents: ["size", "shape"],
-      slug: "square",
-      strips: ["group", "select", "sort"],
-    },
-    {
-      discrete: { options: [] },
-      name: "Prime",
-      parents: ["length"],
-      slug: "prime",
-      strips: ["group", "select", "sort"],
-    },
-    {
-      discrete: { options: [] },
-      name: "Length",
-      parents: ["prime", "unknown"],
-      slug: "length",
-      strips: ["group", "select", "sort"],
-    },
-  ],
 };
