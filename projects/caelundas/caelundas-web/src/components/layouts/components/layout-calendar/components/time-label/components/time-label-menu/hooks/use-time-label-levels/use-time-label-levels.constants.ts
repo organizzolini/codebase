@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, CalendarRange, Grid3x3 } from "lucide-react";
+import { LAYOUT_ICONS } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
 // 🔐 Private Constants
 
@@ -17,11 +17,11 @@ export const TIME_LABEL_LEVELS = [
 ] as const;
 
 /**
- * The levels a time label's menu opens, with their icons.
+ * The levels a time label's menu opens, with their layouts' icons.
  */
 export const OPENABLE_LEVELS = [
-  { Icon: Calendar, label: "Open day", level: "day" },
-  { Icon: CalendarRange, label: "Open week", level: "week" },
-  { Icon: CalendarDays, label: "Open month", level: "month" },
-  { Icon: Grid3x3, label: "Open year", level: "year" },
+  { Icon: LAYOUT_ICONS["calendar-day"], label: "Open day", level: "day" },
+  { Icon: LAYOUT_ICONS["calendar-week"], label: "Open week", level: "week" },
+  { Icon: LAYOUT_ICONS["calendar-month"], label: "Open month", level: "month" },
+  { Icon: LAYOUT_ICONS["calendar-year"], label: "Open year", level: "year" },
 ] as const;

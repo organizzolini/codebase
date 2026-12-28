@@ -1,14 +1,14 @@
 import {
   Calendar,
   CalendarDays,
-  CalendarRange,
+  CalendarMinus2,
   ChartColumn,
   ChartGantt,
   Database,
   Galaxy,
-  Grid3x3,
+  Orbit,
   Sigma,
-  Square,
+  Sunrise,
   Table,
 } from "lucide-react";
 import { createElement } from "react";
@@ -78,10 +78,10 @@ export const LAYOUT_NOTES: Readonly<
 export const LAYOUT_ICONS: Readonly<
   Record<(typeof LAYOUT_NAMES)[number], LucideIcon>
 > = {
-  "calendar-day": Square,
+  "calendar-day": Sunrise,
   "calendar-month": CalendarDays,
-  "calendar-week": CalendarRange,
-  "calendar-year": Grid3x3,
+  "calendar-week": CalendarMinus2,
+  "calendar-year": Orbit,
   charts: ChartColumn,
   skyfield: Galaxy,
   table: Table,
@@ -155,12 +155,14 @@ const toLayoutOption = (
 });
 
 /**
- * A timeline scale as a Layout menu row, told apart by icon.
+ * A timeline scale as a row of the Layout menu.
  */
 const toScaleOption = (
   scale: (typeof TIMELINE_SCALES)[number],
 ): QueryCatalogOption => ({
-  icon: createElement(LAYOUT_ICONS.timeline, { "aria-hidden": "true" }),
+  icon: createElement(LAYOUT_ICONS[`calendar-${scale}`], {
+    "aria-hidden": "true",
+  }),
   name: LAYOUT_LABELS[`calendar-${scale}`],
   note: TIMELINE_NOTES[scale],
   slug: `timeline-${scale}`,
