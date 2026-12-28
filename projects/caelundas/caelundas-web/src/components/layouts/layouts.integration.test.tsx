@@ -78,7 +78,11 @@ function readGroup(): unknown {
  * The names of the Group strip's buttons, once it is drawn.
  */
 async function readGroupNames(): Promise<string[]> {
-  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+  const strip = await screen.findByRole(
+    "group",
+    { name: "Group" },
+    BUILDER_WAIT,
+  );
 
   return within(strip)
     .getAllByRole("button")

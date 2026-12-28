@@ -15,7 +15,7 @@ import type { CalendarEventRecord } from "../../../../../../../calendar-frame/ev
 import type {
   EventFieldLook,
   EventFieldOption,
-} from "../../../../../../../query-bar/components/select-strip/select-strip.types";
+} from "../../../../../../../query-bar/query-string.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryAttribute,

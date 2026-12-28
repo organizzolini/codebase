@@ -19,6 +19,7 @@ import {
   renderWithSearch,
 } from "../../../testing/render-with-search";
 
+import { COLOR_HINT } from "./hooks/use-group-capabilities/use-group-capabilities.constants";
 import { QueryBar } from "./query-bar";
 
 import type { QueryBarProperties } from "./query-bar";
@@ -59,7 +60,7 @@ function listGroups(): string[] {
 
 async function openDisplay(): Promise<void> {
   fireEvent.click(
-    within(screen.getByTestId("display-strip")).getByRole("button", {
+    within(screen.getByRole("group", { name: "Display" })).getByRole("button", {
       name: "Display",
     }),
   );
@@ -131,7 +132,7 @@ describe(QueryBar, () => {
   it("draws Select, for the table's columns, in the table only", async () => {
     await renderBar({ layout: "table" });
 
-    expect(screen.getByTestId("select-strip")).toBeDefined();
+    expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
   });
 
   it("draws Layout, Display, View, Filter, and Skyfield strips in the skyfield layout", async () => {
@@ -234,7 +235,7 @@ describe(QueryBar, () => {
     await renderBar({ layout: "table" });
 
     fireEvent.click(
-      within(screen.getByTestId("sort-strip")).getByRole("button", {
+      within(screen.getByRole("group", { name: "Sort" })).getByRole("button", {
         name: "Sort",
       }),
     );
@@ -254,9 +255,12 @@ describe(QueryBar, () => {
     );
 
     fireEvent.click(
-      within(screen.getByTestId("filter-strip")).getByRole("button", {
-        name: "Filter",
-      }),
+      within(screen.getByRole("group", { name: "Filter" })).getByRole(
+        "button",
+        {
+          name: "Filter",
+        },
+      ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Event/u }));
     fireEvent.click(screen.getByRole("treeitem", { name: /^Duration/u }));
@@ -406,6 +410,61 @@ describe(QueryBar, () => {
       expect(
         row(/^Compare to previous period/u).getAttribute("aria-disabled"),
       ).not.toBe("true");
+    });
+  });
+
+  describe("compact query controls", () => {
+    const COMPACT = { display: ["colors", "compact"] };
+
+    /** Opens the fourth button's entries, and gives their names. */
+    async function openRest(): Promise<string[]> {
+      fireEvent.click(screen.getByRole("button", { name: /more:/u }));
+      const rest = await screen.findByTestId("sheet-rest");
+
+      return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
+        (entry) => entry.dataset["entry"] ?? "",
+      );
+    }
+
+    it("draws Group, Filter and Sort, with no page but the table's", async () => {
+      await renderBar({}, COMPACT);
+
+      expect(screen.getByRole("button", { name: /^Group/u })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Sort/u })).toBeDefined();
+      await expect(openRest()).resolves.toStrictEqual([
+        "Layout",
+        "Display",
+        "View",
+      ]);
+    });
+
+    it("says the layout's hint in the Group list", async () => {
+      await renderBar({ layout: "calendar-week" }, COMPACT);
+      fireEvent.click(screen.getByRole("button", { name: /^Group/u }));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("picked-list").textContent).toContain(
+          COLOR_HINT,
+        );
+      });
+    });
+
+    it("leaves the skyfield Filter, its controls behind the fourth button", async () => {
+      await renderBar({ layout: "skyfield" }, COMPACT);
+
+      expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
+      await expect(openRest()).resolves.toContain("Skyfield");
+    });
+
+    it("writes a picked layout to the link", async () => {
+      const { getSearch } = await renderBar({}, COMPACT);
+      await openRest();
+      fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Table/u }));
+
+      await waitFor(() => {
+        expect(getSearch().layout).toBe("table");
+      });
     });
   });
 });

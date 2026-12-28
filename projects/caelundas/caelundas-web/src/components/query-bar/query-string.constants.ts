@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { SortLevelInput } from "../../graphql/generated/operations";
-import type { EventFieldLook } from "./components/select-strip/select-strip.types";
+import type { EventFieldLook } from "./query-string.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
 // 🔐 Private Constants
