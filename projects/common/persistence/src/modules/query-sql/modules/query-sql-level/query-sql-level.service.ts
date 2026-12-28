@@ -171,8 +171,6 @@ export class QuerySqlLevelService {
   ): HeadingKey {
     if (storage === undefined) throw new RangeError(`Unknown field ${field}.`);
 
-    const toText = (key: string): string => `${key}::text`;
-
     if (storage.kind === "column") {
       return {
         // Text sorts by its bytes, as DuckDB does, on either database.
@@ -182,7 +180,7 @@ export class QuerySqlLevelService {
         slug:
           storage.type === "double precision"
             ? (key) => String.raw`regexp_replace(${key}::text, '\.0$', '')`
-            : toText,
+            : (key) => this.textKey(key),
       };
     }
 
@@ -193,7 +191,11 @@ export class QuerySqlLevelService {
       throw new RangeError(`${field} cannot be grouped by.`);
     }
 
-    return { collation: "", key, slug: storage.slug ?? toText };
+    return {
+      collation: "",
+      key,
+      slug: storage.slug ?? ((text) => this.textKey(text)),
+    };
   }
 
   /** Each record counted under every heading it links to, or `other`. */
@@ -304,6 +306,11 @@ left join "pagination" as p on true`,
     const rank = slug === QUERY_SQL_OTHER ? "null::integer" : String(index);
 
     return `(${this.textSql(bound)}, ${rank})`;
+  }
+
+  /** A key as its slug, when nothing else writes it. */
+  private textKey(key: string): string {
+    return `${key}::text`;
   }
 
   /** A bound text in a result, which DuckDB types only when cast. */
