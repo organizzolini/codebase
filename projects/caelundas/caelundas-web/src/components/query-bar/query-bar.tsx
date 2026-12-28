@@ -1,20 +1,16 @@
-import { defaultStringifySearch, useSearch } from "@tanstack/react-router";
-import { Layers, ListTree, MousePointer2 } from "lucide-react";
+import { defaultStringifySearch, useRouter } from "@tanstack/react-router";
 
 import { QueryBar as SharedQueryBar } from "@codebase/presentation";
 
 import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 
-import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
-import { VIEW_PLACEHOLDER } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useLayoutQuery } from "./hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { LAYOUT_PLACEHOLDER } from "./hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
+import { useQueryStrips } from "./hooks/use-query-strips/use-query-strips";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
-import { DISPLAY_MENUS, PICKER_MENUS } from "./query-string.constants";
+import { BAR_ICONS, DISPLAY_MENUS } from "./query-string.constants";
 
 import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
 import type {
@@ -22,11 +18,7 @@ import type {
   PageData,
 } from "../calendar-frame/events-api.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
-import type {
-  FilterDateRange,
-  QueryBarStripName,
-  QueryState,
-} from "@codebase/presentation";
+import type { FilterDateRange, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -43,20 +35,6 @@ export interface QueryBarProperties {
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
 }
-
-// 🔐 Private Constants
-
-const ICONS = { group: ListTree, page: Layers, select: MousePointer2 };
-
-const SKYFIELD_ENTRIES = [
-  {
-    label: "Skyfield",
-    render: (): ReactNode => (
-      <SkyfieldStrips className="flex flex-col items-start gap-2 [&_button]:min-h-11 [&_button]:min-w-11" />
-    ),
-    value: "View, focus and play",
-  },
-];
 
 // 🧩 Component
 
@@ -78,11 +56,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const { facets: locked, ...grouping } = useGroupCapabilities(layout, facets);
   const { onChange: onLayoutChange } = useLayoutQuery();
   const { parseLayoutName } = useLayoutNames();
-  // Each view links to what picking it writes over the link as it is now.
-  const previous = useSearch({ from: "/" });
+  const strips = useQueryStrips({ isPaged: Boolean(page), layout });
+  const router = useRouter();
 
   // 🏗 Setup
-  const isSkyfield = layout === "skyfield";
   const value = { ...query.value, pagination: query.pagination };
 
   // 💪 Handlers
@@ -102,59 +79,36 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     }
   };
 
+  // Read as a menu asks, so a moving sky never draws the bar again.
+  const toHref = (next: QueryState): string => {
+    const previous = router.state.matches.at(-1)?.search ?? {};
+
+    return `/${defaultStringifySearch(query.toSearch(next, previous))}`;
+  };
+
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
 
   // 🎨 Markup
   return (
-    <SharedQueryBar
-      {...grouping}
-      catalog={catalog}
-      className={className}
-      date={date}
-      displayRows={sky}
-      entries={isSkyfield ? SKYFIELD_ENTRIES : undefined}
-      facets={{ display: { after: [query.symbolsFacet] } }}
-      icons={ICONS}
-      locked={locked}
-      menus={DISPLAY_MENUS}
-      onChange={handleChange}
-      ownStrips={isSkyfield && <SkyfieldStrips className="contents" />}
-      stripMenus={{
-        layout: { placeholder: LAYOUT_PLACEHOLDER },
-        select: {
-          ...PICKER_MENUS,
-          placeholder: layout === "table" ? "Select..." : "Select metrics",
-        },
-        view: { placeholder: VIEW_PLACEHOLDER },
-      }}
-      strips={toStrips(layout, Boolean(page))}
-      toHref={(next) =>
-        `/${defaultStringifySearch(query.toSearch(next, previous))}`
-      }
-      total={layout === "table" ? page?.total : undefined}
-      value={value}
-    />
+    <div className="contents">
+      <SharedQueryBar
+        {...grouping}
+        {...strips}
+        catalog={catalog}
+        className={className}
+        date={date}
+        displayRows={sky}
+        facets={{ display: { after: [query.symbolsFacet] } }}
+        icons={BAR_ICONS}
+        locked={locked}
+        menus={DISPLAY_MENUS}
+        onChange={handleChange}
+        toHref={toHref}
+        total={layout === "table" ? page?.total : undefined}
+        value={value}
+      />
+    </div>
   );
-}
-
-// 🔏 Private Functions
-
-/** The strips a layout draws, in order: the page over the table's rows, the columns or metrics where any are selected. */
-function toStrips(layout: LayoutName, isPaged: boolean): QueryBarStripName[] {
-  if (layout === "skyfield") return ["layout", "display", "view", "filter"];
-
-  const isTable = layout === "table";
-
-  return [
-    "layout",
-    "display",
-    "view",
-    ...(isTable && isPaged ? (["page"] as const) : []),
-    ...(isTable || isMetricLayout(layout) ? (["select"] as const) : []),
-    "group",
-    "sort",
-    "filter",
-  ];
 }

@@ -67,6 +67,16 @@ async function openDisplay(): Promise<void> {
   await screen.findByRole("tree");
 }
 
+/** Opens the fourth button's entries, and gives their names. */
+async function openRest(): Promise<string[]> {
+  fireEvent.click(screen.getByRole("button", { name: /more:/u }));
+  const rest = await screen.findByTestId("sheet-rest");
+
+  return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
+    (entry) => entry.dataset["entry"] ?? "",
+  );
+}
+
 async function renderBar(
   properties: Partial<QueryBarProperties> = {},
   search: Readonly<Record<string, unknown>> = {},
@@ -415,16 +425,6 @@ describe(QueryBar, () => {
 
   describe("compact query controls", () => {
     const COMPACT = { display: ["colors", "compact"] };
-
-    /** Opens the fourth button's entries, and gives their names. */
-    async function openRest(): Promise<string[]> {
-      fireEvent.click(screen.getByRole("button", { name: /more:/u }));
-      const rest = await screen.findByTestId("sheet-rest");
-
-      return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
-        (entry) => entry.dataset["entry"] ?? "",
-      );
-    }
 
     it("draws Group, Filter and Sort, with no page but the table's", async () => {
       await renderBar({}, COMPACT);

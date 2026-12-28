@@ -1,12 +1,19 @@
+import { Layers, ListTree, MousePointer2 } from "lucide-react";
 import { z } from "zod";
 
 import type { SortLevelInput } from "../../graphql/generated/operations";
-import type { EventFieldLook } from "./query-string.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The openers' icons, where not the shared bar's own. */
+export const BAR_ICONS = {
+  group: ListTree,
+  page: Layers,
+  select: MousePointer2,
+} as const;
 
 /** The sort a link naming none stands for. */
 export const DEFAULT_SORT: readonly SortLevelInput[] = [
@@ -188,31 +195,6 @@ export const SORT_OPTIONS = [
     slug: "count",
   },
 ] as const;
-
-/** How the Sort menu draws each event field, in menu order. */
-export const SORT_LOOKS: readonly EventFieldLook[] = [
-  [
-    "duration",
-    {
-      icon: "timer",
-      note: "By how long the event, or the group's events, last.",
-    },
-  ],
-  [
-    "start",
-    {
-      icon: "calendar-arrow-down",
-      note: "By when the event, or the group's first, starts.",
-    },
-  ],
-  [
-    "end",
-    {
-      icon: "calendar-arrow-up",
-      note: "By when the event, or the group's first, ends.",
-    },
-  ],
-];
 
 /** The weekdays from Sunday, the API's numbering, each with its planet. */
 export const WEEKDAYS: readonly (readonly [string, string])[] = [

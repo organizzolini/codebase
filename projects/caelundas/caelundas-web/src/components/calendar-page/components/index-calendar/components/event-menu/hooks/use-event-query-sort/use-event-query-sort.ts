@@ -2,7 +2,6 @@ import { createElement, useCallback } from "react";
 
 import {
   DEFAULT_SORT,
-  SORT_LOOKS,
   SORT_OPTIONS,
 } from "../../../../../../../query-bar/query-string.constants";
 import { useEventFormat } from "../../../../hooks/use-event-format/use-event-format";
@@ -10,12 +9,10 @@ import { AttributeIcon } from "../../../attribute-icon/attribute-icon";
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
+import { SORT_LOOKS } from "./use-event-query-sort.constants";
+
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type {
-  EventFieldLook,
-  EventFieldOption,
-} from "../../../../../../../query-bar/query-string.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryAttribute,
@@ -24,7 +21,11 @@ import type {
   EventQueryValue,
   SortChoice,
 } from "../../event-menu.types";
-import type { UseEventQuerySortResult } from "./use-event-query-sort.types";
+import type {
+  EventFieldLook,
+  EventFieldOption,
+  UseEventQuerySortResult,
+} from "./use-event-query-sort.types";
 
 // 🧩 Hook
 
