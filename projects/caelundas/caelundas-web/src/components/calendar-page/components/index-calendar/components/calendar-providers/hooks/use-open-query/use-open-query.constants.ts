@@ -68,5 +68,6 @@ export const PLACE_PREFIXES: Readonly<Record<PlaceKind, string>> = {
 export const READ_PLACES: Readonly<Record<DrawnPlaces, RegExp>> = {
   "all-day": /^a/u,
   month: /^(?:\d{4}-\d{2}-|[mw])/u,
+  week: /^[aw]/u,
   year: /^(?:\d{4}-(?:0[1-9]|1[0-2])$|[hqy]\d{4}-(?:0[1-9]|1[0-2])-01$)/u,
 };

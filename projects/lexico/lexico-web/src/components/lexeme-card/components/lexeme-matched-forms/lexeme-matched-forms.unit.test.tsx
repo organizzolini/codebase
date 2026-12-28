@@ -1,9 +1,8 @@
-/* cspell:words opusque */
-
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { matchForms } from "../../lexeme-card.utilities";
+/* cspell:words opusque */
+import { matchForms } from "../../../../../testing/matched-forms";
 
 import { LexemeMatchedForms } from "./lexeme-matched-forms";
 

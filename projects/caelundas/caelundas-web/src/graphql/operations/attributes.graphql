@@ -13,14 +13,20 @@ fragment AttributeFields on Attribute {
     slug
   }
   icon
+  isDisabled
   isFilterable
+  isFilteringRequired
   isGroupable
   isGroupingDefault
+  isMultivalued
   isSelectable
+  isSelectingDefault
   isSortable
   name
   note
+  operators
   parents {
+    order
     slug
   }
   section

@@ -1,10 +1,14 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
-import { indexAttributes } from "../../components/attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../../components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { useMenuNavigation } from "./use-menu-navigation";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 describe(useMenuNavigation, () => {
   it("opens as far as its strip does, and a shown row leaves the search", () => {
@@ -32,10 +36,8 @@ describe(useMenuNavigation, () => {
       result.current.show(
         {
           attribute: {
-            isDisabled: false,
-            isFilteringRequired: false,
+            ...BARE_ATTRIBUTE,
             name: "place",
-            note: "",
             slug: "place",
           },
           beneath: undefined,

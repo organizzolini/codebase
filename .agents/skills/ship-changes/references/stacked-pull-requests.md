@@ -31,7 +31,7 @@ gh api repos/{owner}/{repo}/pulls/<top-pr>/merge-async/<uuid> --jq .status   # u
 
 `enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. The plain `merge` endpoint does not take a stack.
 
-When GitHub has rebased a layer, the local branch no longer matches. Fetch it, and compare `git rev-parse origin/<branch>^{tree}` with the tree `git merge-tree --write-tree <old tip> <the main it was rebased from>` prints. When they are equal nothing was lost: keep the old tip on a backup branch, then `git reset --hard origin/<branch>`.
+When GitHub has rebased a layer, the local branch no longer matches. Fetch it. When the squash commit's tree equals the lower branch's last tip, the rebased tip's tree must equal your old tip's own. Otherwise compare `git rev-parse origin/<branch>^{tree}` with the tree `git merge-tree --write-tree <old tip> <the main it was rebased from>` prints. When they are equal nothing was lost: keep the old tip on a backup branch, then `git reset --hard origin/<branch>`.
 
 To pass on a fix from a lower layer, or from `main`, merge each branch into the one above it, bottom first. The queue squashes each layer, so merge commits do not stop it.
 

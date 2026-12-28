@@ -1,30 +1,23 @@
 import {
   act,
   fireEvent,
+  renderHook,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { readSkyfieldHitTarget } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-index.utilities";
-import { listSkyfieldHitItems } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-items.utilities";
-import { setSkyfieldPlaybackRange } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { measureLabels } from "../../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
-import {
-  getSkyfieldCameraPose,
-  getSkyfieldDetails,
-  getSkyfieldDrawing,
-  getSkyfieldProjection,
-  publishSkyfieldAlmanac,
-  publishSkyfieldDetails,
-  publishSkyfieldEvents,
-} from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { formatSkyfieldTarget } from "../../../src/components/skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
+import { useSkyfieldHitSearch } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search";
+import { useSkyfieldHitIndex } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index";
+import { useSkyfieldPlayback } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldStore } from "../../../src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store";
+import { useSkyfieldTargetLinks } from "../../../src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
 } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.constants";
+import { installPageClock, runPageClock } from "../../browser/page-clock";
 import { installRecordingContext } from "../../browser/recording-context";
 import { dateParameter, sortingParameter } from "../../event-filters";
 import { readLinkSearch, renderCalendarRoute } from "../../render-route";
@@ -34,8 +27,28 @@ import { drawTargetSky, SKY_ATTRIBUTES, SKY_EVENTS } from "./calendar-sky";
 import type { SkyfieldHitItem } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
 import type { SkyfieldCameraPose } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.types";
 
+const { setSkyfieldPlaybackRange } = renderHook(() => useSkyfieldPlayback())
+  .result.current;
+const { readHitIndex } = renderHook(() => useSkyfieldHitIndex()).result.current;
+const { readSkyfieldHitTarget } = renderHook(() => useSkyfieldHitSearch())
+  .result.current;
+const {
+  getSkyfieldCameraPose,
+  getSkyfieldDetails,
+  getSkyfieldDrawing,
+  getSkyfieldProjection,
+  publishSkyfieldAlmanac,
+  publishSkyfieldDetails,
+  publishSkyfieldEvents,
+} = renderHook(() => useSkyfieldStore()).result.current;
+const { formatSkyfieldTarget } = renderHook(() => useSkyfieldTargetLinks())
+  .result.current;
+
 /** The skyfield link on the events' day. */
 export const SKY_LINK = `/?layout=skyfield&${dateParameter("2026-03-04", "2026-03-10")}&${sortingParameter([{ field: "start", order: "ASCENDING" }])}`;
+
+/** Most looks at the camera before it counts as never stopping. */
+const SETTLE_LIMIT_LOOKS = 100;
 
 /** Presses and lifts the primary button on the sky at a point. */
 export async function clickSky(point: { x: number; y: number }): Promise<void> {
@@ -144,6 +157,7 @@ export function readFocus(): { button: string; focus: unknown; title: string } {
  * Renders the route over the mocked sky, measuring text as jsdom does not.
  */
 export async function renderSky(link: string): Promise<void> {
+  installPageClock();
   // jsdom has no such method, so `restoreSky` takes it away again.
   Object.defineProperty(Element.prototype, "setPointerCapture", {
     configurable: true,
@@ -176,27 +190,23 @@ export function restoreSky(): void {
   publishSkyfieldEvents([]);
 }
 
-/** Waits for the camera to stop, and gives the pose it stopped at. */
+/** Runs the sky's animation frames until the camera stops, and gives its pose. */
 export async function settleCamera(): Promise<SkyfieldCameraPose> {
   let last = "";
 
-  // Not testing-library's, which also looks again at every change the loop draws.
-  return vi.waitFor(
-    () => {
-      const pose = getSkyfieldCameraPose();
-      const next = JSON.stringify(pose);
-      const settled = next === last;
+  for (let look = 0; look < SETTLE_LIMIT_LOOKS; look += 1) {
+    await runPageClock(100);
 
-      last = next;
+    const pose = getSkyfieldCameraPose();
+    const next = JSON.stringify(pose);
 
-      if (pose === undefined || !settled) {
-        throw new Error("The camera is still moving");
-      }
-
+    if (pose !== undefined && next === last) {
       return pose;
-    },
-    { interval: 100, timeout: 10_000 },
-  );
+    }
+    last = next;
+  }
+
+  throw new Error("The camera is still moving");
 }
 
 /** The Focus strip. */
@@ -212,14 +222,12 @@ function findMark(focus: string): SkyfieldHitItem | undefined {
     return undefined;
   }
 
-  return listSkyfieldHitItems(
-    projection.view,
-    measureLabels(projection.wheelShapes),
-    {
-      constellations: getSkyfieldDetails().constellations,
-      lines: true,
-    },
-  ).find((item) => {
+  return readHitIndex({
+    constellations: getSkyfieldDetails().constellations,
+    lines: true,
+    view: projection.view,
+    wheelShapes: projection.wheelShapes,
+  }).items.find((item) => {
     const target = readSkyfieldHitTarget(item);
 
     return target !== undefined && formatSkyfieldTarget(target) === focus;

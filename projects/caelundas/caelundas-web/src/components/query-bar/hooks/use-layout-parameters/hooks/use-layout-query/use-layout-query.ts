@@ -6,7 +6,7 @@ import {
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { dropMetricSorts } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
-import { toLayoutViewSearch } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
+import { useSkyfieldTargetLinks } from "../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { toAllDayDisplay } from "../../../../query-string.utilities";
 import { toOfferedGrouping } from "../../../use-group-query/event-group-layouts.utilities";
 import {
@@ -40,6 +40,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
   const { catalog } = useMetricCatalog();
+  const { toLayoutViewSearch } = useSkyfieldTargetLinks();
   const value = useSearch({
     from: "/",
     select: ({ display, filtering, layout }) =>

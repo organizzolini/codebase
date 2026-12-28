@@ -15,7 +15,7 @@ import type {
 import type { CalendarPeriodBandProperties } from "./calendar-period-band";
 import type { ReactNode } from "react";
 
-const GROUPING = { filters: ["id/id-Aspect", "id/id-Sign"], levels: ["id"] };
+const GROUPING = { levels: ["id"] };
 const MONTH = { first: "2026-03-01", last: "2026-03-31" };
 const GROUPS = [createLoadedGroup("Aspect", { events: [], spanCounts: [2] })];
 

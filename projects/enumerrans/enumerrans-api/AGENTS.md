@@ -17,7 +17,7 @@
 - `attributes`, `numbers` and `number`: one per query. `levels` reads the headings `numbers` answers. `attributes` offers `@codebase/interface/attributes` types extended there, and lists core's roots, attributes and values (values in tag rank order, which the menus nest by); its strips must match what `numbers-query` accepts, which a unit test calls both to check.
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
 - A root as a grouping level stands for its groupable attributes, and a number attribute for its first bucket set, once, in `RequestsService`.
-- `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `cors`: the allowed browser origins.
+- `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `ANY` on a root is rewritten by `QueryRootsService.expandRootFilters` once parsed, so the limits count the tree as sent. `cors`: the allowed browser origins.
 - `numbers-query`: SQL over the tags, through `QuerySqlLevelService` and `QuerySqlPageService` of `@codebase/persistence`. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each. `numbers-check` refuses a bad request in the query's own words; `numbers-map` is the attribute map over the numbers (an attribute's values as `flags`, bucket sets and ranges as `custom`, ranges comparing exact fractions); `numbers-paging` is its `paging`.
 
 ## Analytical SQL
@@ -28,8 +28,8 @@ Each statement and condition runs on the DuckLake table `enumerrans_analytical.n
 - Every condition is true or false, never null, so `not` keeps the numbers without a value.
 - A tag is a never-null boolean column of `n`, its slug with `-` as `_`, true for the tag and anything beneath it: never join the tag tables.
 - Abundancy bounds compare `abundancy_numerator` and `abundancy_denominator`, never the stored double.
-- An attribute lists its values: a filter, chosen heading or path names one, or `other` (holding none of them). A value reads its own column, filled with its descendants' numbers; grouped by, one no number carries reads its children's (`carriedTagsOf`), which its headings share. A disabled one is never a heading.
-- A level's statement has the CTEs `grouping`, `headed`, `metrics` (only with metrics) and `pagination`, and one with no heading to group only `filtering`; a page's has `sorting`, `bucketed`, `histogram` and `pagination`. A page's statement has no `union` (only `attributes` unions, one scan per bucket set): the total comes from a `left join`, so a page past the end keeps it.
+- An attribute lists its values: a filter or path names one, or `other` (holding none of them). A value reads its own column, filled with its descendants' numbers; grouped by, one no number carries reads its children's (`carriedTagsOf`), which its headings share. A disabled one is never a heading.
+- A level's statement has the CTEs `grouping`, `headed`, `metrics` (only with metrics) and `pagination`; a page's has `sorting`, `bucketed`, `histogram` and `pagination`. A page's statement has no `union` (only `attributes` unions, one scan per bucket set): the total comes from a `left join`, so a page past the end keeps it.
 - A page of numbers never takes an `offset`, which orders every number before it (170 ms at 1,000,000): `histogram` counts buckets of the first sort key, which the total reads too, and `pagination` orders only the page's buckets. A bucket holds a run of keys, or one key and a range of numbers; a sort's bucketing must never put a higher key in a lower bucket.
 - An attribute's `grouping` sums the numbers by the tag columns read, so headings join a few rows. Each tag column costs about 4 ms at 1,000,000.
 - Chosen buckets are joined, never tested with `where`, which runs for every number.

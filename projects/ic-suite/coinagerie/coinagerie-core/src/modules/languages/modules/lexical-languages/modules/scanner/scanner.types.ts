@@ -16,6 +16,11 @@ export interface LexicalGrammar {
 /** Matched token treatment: comments skipped, strings count only as keys. */
 export type LexicalKind = "comment" | "identifier" | "string";
 
+/** A language the scanner reads: its grammar and file extensions. */
+export interface LexicalLanguage extends LexicalGrammar {
+  extensions: readonly string[];
+}
+
 /** One token kind, matched whole; first capture group is content. */
 export interface LexicalRule {
   kind: LexicalKind;

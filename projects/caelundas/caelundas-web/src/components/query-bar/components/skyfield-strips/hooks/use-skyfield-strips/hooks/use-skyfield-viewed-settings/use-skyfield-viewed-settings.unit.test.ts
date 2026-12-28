@@ -1,12 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { publishSkyfieldCameraPose } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../../../../../../skyfield/hooks/use-skyfield-store/use-skyfield-store";
 import { DEFAULT_OPTIONS } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldViewedSettings } from "./use-skyfield-viewed-settings";
 
 import type { SkyfieldSettings } from "./use-skyfield-viewed-settings.types";
+
+const { publishSkyfieldCameraPose } = renderHook(() => useSkyfieldStore())
+  .result.current;
 
 const SETTINGS = {
   ...DEFAULT_OPTIONS,
@@ -98,5 +101,74 @@ describe(useSkyfieldViewedSettings, () => {
 
     publishSkyfieldCameraPose(undefined);
     vi.useRealTimers();
+  });
+
+  it("shows the pose rounded, the same object until a rounded value changes", () => {
+    vi.useFakeTimers();
+    publishSkyfieldCameraPose(undefined);
+    let renders = 0;
+    const { result, unmount } = renderHook(() => {
+      renders += 1;
+
+      return useSkyfieldViewedSettings(SETTINGS, true);
+    });
+    const before = renders;
+
+    act(() => {
+      publishSkyfieldCameraPose({
+        altitudeDegrees: 20.4,
+        longitudeDegrees: 189.6,
+        zoom: 2.001,
+      });
+    });
+    const first = result.current.viewed;
+    act(() => {
+      vi.advanceTimersByTime(100);
+      publishSkyfieldCameraPose({
+        altitudeDegrees: 19.6,
+        longitudeDegrees: -170.1,
+        zoom: 1.999,
+      });
+    });
+
+    expect(first).toStrictEqual({
+      ...SETTINGS,
+      bottomAltitudeDegrees: -25,
+      longitudeDegrees: -170,
+      verticalFieldOfViewDegrees: 45,
+    });
+    expect(result.current.viewed).toBe(first);
+    expect(renders - before).toBe(1);
+
+    act(() => {
+      publishSkyfieldCameraPose(undefined);
+    });
+
+    expect(result.current.viewed).toBe(SETTINGS);
+    expect(renders - before).toBe(2);
+
+    unmount();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    [10.45, 10],
+    [-179.6, 180],
+    [180.4, 180],
+    [539.6, 180],
+  ])("shows longitude %s rounded once, as %s", (longitudeDegrees, shown) => {
+    publishSkyfieldCameraPose({
+      altitudeDegrees: 0,
+      longitudeDegrees,
+      zoom: 1,
+    });
+    const { result, unmount } = renderHook(() =>
+      useSkyfieldViewedSettings(SETTINGS, true),
+    );
+
+    expect(result.current.viewed.longitudeDegrees).toBe(shown);
+
+    unmount();
+    publishSkyfieldCameraPose(undefined);
   });
 });

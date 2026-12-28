@@ -6,6 +6,7 @@ describe("codometer-core index", () => {
   it("exports the analysis components of the folded packages", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
+        "BlockCommentsService",
         "ChangesModule",
         "ChangesService",
         "CommentsModule",

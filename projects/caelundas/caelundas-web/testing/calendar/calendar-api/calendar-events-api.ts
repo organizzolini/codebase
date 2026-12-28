@@ -5,6 +5,7 @@ import {
 import { VIEWS } from "../../../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { PERIODS_BY_SLUG } from "../../../src/components/query-bar/hooks/use-group-query/event-groups.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
+import { ROOT_SLUG } from "../calendar-builders";
 
 import type {
   CalendarEventsResultFieldsFragment,
@@ -60,7 +61,7 @@ const PERIOD_LEVELS = ["day", "end-day", "month", "end-month"] as const;
 
 const CALENDAR_FIELD_IDS = new Set([
   "date",
-  "duration-minutes",
+  "duration",
   "hour",
   "text",
   "weekday",
@@ -677,7 +678,20 @@ function matchesFilterItem(
 
   let held = true;
 
-  if (field === "date" && values.length === 2) {
+  if (operator === "ANY" || operator === "ALL_OF") {
+    const eventAttributes = listEventAttributes(event, attributes);
+
+    held =
+      operator === "ALL_OF"
+        ? values.every((value) => eventAttributes.has(value))
+        : [...eventAttributes].some(
+            (id) =>
+              // Every fixture attribute is under the one root.
+              (field === ROOT_SLUG ||
+                attributes.byId.get(id)?.parentId === field) &&
+              !values.includes(id),
+          );
+  } else if (field === "date" && values.length === 2) {
     const [from = "", to = ""] = values;
     // An open edge overlaps every day past it.
     const overlaps =
@@ -692,7 +706,7 @@ function matchesFilterItem(
     const found = `${event.name} ${event.note}`.toLowerCase().includes(needle);
 
     held = operator === "NOT_CONTAINS" ? !found : found;
-  } else if (field === "duration-minutes") {
+  } else if (field === "duration" && !isAttributeOperator) {
     const minutes = Math.round(
       (new Date(event.end).getTime() - new Date(event.start).getTime()) /
         60_000,
@@ -1395,6 +1409,7 @@ function validateFilterItem(
     !isPeriodField &&
     // The data always holds this field, which the Signs view names and the fixtures draw nothing of.
     field !== "temporality" &&
+    field !== ROOT_SLUG &&
     !attributes.byId.has(field)
   ) {
     throw new Error(`Unknown attribute "${field}".`);

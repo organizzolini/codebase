@@ -25,33 +25,29 @@ describe("attribute outputs schema", () => {
       [
         "count: Int\n",
         "defaultFilter: AttributeDefaultFilter\n",
-        "groupingSteps: [AttributeGroupingStep!]\n",
-        "implies: [String!]\n",
-        "isFilterable: Boolean\n",
-        "isGroupable: Boolean\n",
-        "isGroupingRequired: Boolean\n",
-        "isMultivalued: Boolean\n",
-        "isSelectable: Boolean\n",
-        "isSortable: Boolean\n",
-        "parents: [AttributeParent!]\n",
-        "valueType: AttributeValueType\n",
+        "groupingSteps: [AttributeGroupingStep!]!",
         "icon: String\n",
+        "implies: [String!]!",
         "isDisabled: Boolean!",
-        "isDiscrete: Boolean!",
+        "isFilterable: Boolean!",
         "isFilteringRequired: Boolean!",
+        "isGroupable: Boolean!",
         "isGroupingDefault: Boolean!",
-        "isNumeric: Boolean!",
+        "isGroupingRequired: Boolean!",
+        "isMultivalued: Boolean!",
+        "isSelectable: Boolean!",
         "isSelectingDefault: Boolean!",
+        "isSortable: Boolean!",
         "isSortingDefault: Boolean!",
         "link: String\n",
         "name: String!",
         "note: String!",
         "operators: [ConditionOperator!]!",
-        "parent: String\n",
+        "parents: [AttributeParent!]!",
         "section: String\n",
         "slug: String!",
-        "strips: [QueryStrip!]!",
         "value: Float\n",
+        "valueType: AttributeValueType\n",
       ],
     ],
     [
@@ -83,6 +79,19 @@ describe("attribute outputs schema", () => {
     )?.[1];
 
     for (const field of fields) expect(body).toContain(field);
+  });
+
+  it("drops the fields only the old menus read", async () => {
+    expect.hasAssertions();
+
+    const sdl = await new GraphqlSchemaService().print(
+      AttributeOutputsTestModule,
+    );
+
+    expect(sdl).not.toMatch(/\b(isDiscrete|isNumeric|strips|QueryStrip)\b/);
+    expect(/type Attribute \{([^}]*)\}/.exec(sdl)?.[1]).not.toContain(
+      "parent: ",
+    );
   });
 
   it("prints AttributeValueType", async () => {

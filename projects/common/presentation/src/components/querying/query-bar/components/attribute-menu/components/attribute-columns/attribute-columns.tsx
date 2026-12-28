@@ -1,10 +1,9 @@
 import { useEffect, useRef as useReference } from "react";
 
 import { LOAD_FAILED_WORDS } from "../../../../query-bar.constants";
-import { toRows } from "../attribute-row/attribute-row.utilities";
+import { useAttributeRows } from "../attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 import { AttributeTree } from "../attribute-tree/attribute-tree";
-import { listPaths } from "../attribute-tree/attribute-tree.utilities";
-import { ValuePanel } from "../value-panel/value-panel";
+import { useAttributePaths } from "../attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
 import type { QueryState } from "../../../../query-bar.types";
 import type {
@@ -12,6 +11,7 @@ import type {
   AttributeRowActions,
   AttributeRowModel,
   AttributeView,
+  RenderValuePanel,
 } from "../../attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -32,7 +32,8 @@ export interface AttributeColumnsProperties {
   renderRowEnd?:
     | ((attribute: Attribute, tabIndex: number) => ReactNode)
     | undefined;
-  timeZone?: string | undefined;
+  /** Draws the open typed attribute's inputs. */
+  renderValuePanel: RenderValuePanel;
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
   view: AttributeView;
 }
@@ -51,6 +52,8 @@ export function AttributeColumns(
   const { either, failed, index, limits, loading, query } = view;
 
   // 🪝 Hooks
+  const { listPaths } = useAttributePaths();
+  const { toRows } = useAttributeRows();
   const scroller = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
@@ -104,14 +107,15 @@ export function AttributeColumns(
             data-typed={isTyped || undefined}
           >
             {isTyped && parent ? (
-              <ValuePanel
-                attribute={parent}
-                either={either}
-                limits={limits}
-                onChange={onChange}
-                query={query}
-                timeZone={properties.timeZone}
-              />
+              properties.renderValuePanel({
+                attribute: parent,
+                either,
+                index,
+                limits,
+                onChange,
+                query,
+                toIcon: properties.toIcon,
+              })
             ) : (
               <AttributeTree
                 actions={actions}

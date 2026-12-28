@@ -12,7 +12,6 @@ import {
 import {
   CheckpointerModule,
   CheckpointerService,
-  InferenceService,
   ThreadModule,
   ThreadNotFoundError,
 } from "@codebase/inference";
@@ -20,8 +19,11 @@ import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { PromptService } from "../prompt/prompt.service";
-import { ReferenceDocumentService } from "../reference-document/reference-document.service";
-import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
+import {
+  RESEARCH_STATE,
+  SEARCH_SOURCES_NODE,
+  THREAD_APPLICATION,
+} from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
@@ -39,9 +41,8 @@ const USAGE = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
 let checkpointer: CheckpointerService;
 let database: DatabaseTestingModule;
 let history: ThreadsService;
-let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
-let reference: ReferenceDocumentService;
+let researchGraph: ResearchGraphService;
 let headSubject: SubjectReference;
 let heartSubject: SubjectReference;
 
@@ -71,9 +72,29 @@ async function leaveIncompleteRun(subject: SubjectReference): Promise<string> {
   return threadId;
 }
 
+/** Researches a subject, then spends tokens in a second step, as the start of a graph does. */
+async function runThread(subjectReference: SubjectReference): Promise<string> {
+  const { configuration, subject, threadId, ...thread } =
+    await researchGraph.beginThread(subjectReference);
+  const graph = new StateGraph(RESEARCH_STATE)
+    .addNode(SEARCH_SOURCES_NODE, async (state) =>
+      researchGraph.searchSources(state),
+    )
+    .addNode("spend_tokens", () => ({ tokenUsage: USAGE }))
+    .addEdge(START, SEARCH_SOURCES_NODE)
+    .addEdge(SEARCH_SOURCES_NODE, "spend_tokens")
+    .addEdge("spend_tokens", END)
+    .compile({ checkpointer: thread.checkpointer });
+
+  await researchGraph.invokeThread(threadId, async () =>
+    graph.invoke({ subject, threadId }, configuration),
+  );
+
+  return threadId;
+}
+
 describe(ThreadsService, () => {
   beforeAll(async (): Promise<void> => {
-    inference = createMock<InferenceService>();
     research = createMock<ResearchService>();
     database = await startDatabaseTestingModule({
       entities: [...DATABASE_ENTITIES],
@@ -87,16 +108,14 @@ describe(ThreadsService, () => {
       project: "affirmancy",
       providers: [
         PromptService,
-        ReferenceDocumentService,
         ResearchGraphService,
         ThreadsService,
-        { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
       ],
     });
     checkpointer = database.module.get(CheckpointerService);
     history = database.module.get(ThreadsService);
-    reference = database.module.get(ReferenceDocumentService);
+    researchGraph = database.module.get(ResearchGraphService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
@@ -118,17 +137,12 @@ describe(ThreadsService, () => {
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   beforeEach(() => {
-    inference.generate.mockReset();
     research.gatherSources.mockReset();
     research.renderSources.mockReset();
     research.requireSearxng.mockReset();
     research.requireSearxng.mockResolvedValue(undefined);
     research.gatherSources.mockResolvedValue([]);
     research.renderSources.mockReturnValue("rendered sources");
-    inference.generate.mockResolvedValue({
-      output: "a document",
-      usage: USAGE,
-    });
   });
 
   afterAll(async (): Promise<void> => {
@@ -138,11 +152,11 @@ describe(ThreadsService, () => {
   it("lists completed, failed and incomplete threads newest first, with their kind, subject and tokens", async () => {
     expect.hasAssertions();
 
-    const completed = await reference.run(headSubject);
+    const completed = await runThread(headSubject);
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
-    await expect(reference.run(heartSubject)).rejects.toMatchObject({
+    await expect(runThread(heartSubject)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
       name: "ThreadFailedError",
     });
@@ -162,14 +176,14 @@ describe(ThreadsService, () => {
       totalTokens: 0,
     });
     expect(rows[1]).toMatchObject({
-      kind: "reference",
+      kind: "affirmations",
       subjectSlug: "heart",
       subjectType: "color",
     });
     expect(rows[2]).toMatchObject({
-      kind: "reference",
+      kind: "affirmations",
       stepCount: 2,
-      threadId: completed.threadId,
+      threadId: completed,
       totalTokens: 15,
     });
     expect(rows[2]?.startedAt.getTime()).toBeLessThan(
@@ -177,37 +191,19 @@ describe(ThreadsService, () => {
     );
   });
 
-  it("filters by kind and by subject, and limits", async () => {
+  it("filters by subject, and limits", async () => {
     expect.hasAssertions();
 
-    const referenceRows = await history.listThreads({
-      kind: "reference",
-      limit: 50,
-    });
     const heartRows = await history.listThreads({
       limit: 50,
       subjectSlug: "heart",
     });
-    const headReference = await history.listThreads({
-      kind: "reference",
-      limit: 50,
-      subjectSlug: "head",
-    });
     const newest = await history.listThreads({ limit: 1 });
 
-    expect(referenceRows.length).toBeGreaterThan(0);
-    expect(referenceRows.every(({ kind }) => kind === "reference")).toBe(true);
     expect(heartRows.length).toBeGreaterThan(0);
     expect(heartRows.every(({ subjectSlug }) => subjectSlug === "heart")).toBe(
       true,
     );
-    expect(headReference.length).toBeGreaterThan(0);
-    expect(
-      headReference.every(
-        ({ kind, subjectSlug }) =>
-          kind === "reference" && subjectSlug === "head",
-      ),
-    ).toBe(true);
     expect(newest).toHaveLength(1);
   });
 
@@ -216,7 +212,7 @@ describe(ThreadsService, () => {
 
     const { configuration } = checkpointer.startThread({
       application: "lexico",
-      kind: "reference",
+      kind: "affirmations",
     });
     const state = Annotation.Root({ step: Annotation<string>() });
 
@@ -242,7 +238,7 @@ describe(ThreadsService, () => {
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
-    await expect(reference.run(heartSubject)).rejects.toMatchObject({
+    await expect(runThread(heartSubject)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
       name: "ThreadFailedError",
     });

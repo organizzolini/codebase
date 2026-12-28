@@ -10,10 +10,8 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("./library-text-tree.utilities", () => ({
-  getLibraryChildren: async (
-    data: Readonly<{ parentTextId: string }>,
-  ): Promise<unknown> => {
+const getLibraryChildren = vi.hoisted(() =>
+  vi.fn(async (data: Readonly<{ parentTextId: string }>): Promise<unknown> => {
     // Epistulae holds Ad Atticum, which holds one letter; the rest never answer.
     if (data.parentTextId === "Epistulae") {
       return { texts: [row("Ad Atticum", 1)] };
@@ -24,7 +22,11 @@ vi.mock("./library-text-tree.utilities", () => ({
     return new Promise<never>(() => {
       // Never answers, so an opened work stays loading.
     });
-  },
+  }),
+);
+
+vi.mock("./hooks/use-library-texts/use-library-texts", () => ({
+  useLibraryTexts: () => ({ getLibraryChildren }),
 }));
 
 vi.mock("@tanstack/react-router", () => ({

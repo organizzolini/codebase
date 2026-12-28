@@ -5,8 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 
 import { TripleAspectsComposerService } from "./triple-aspects-composer.service";
 
@@ -199,10 +199,11 @@ describe(TripleAspectsComposerService, () => {
           tag === "Forming" ? "Dissolving" : tag,
         ),
       };
-      const compoundPhaseService = new CompoundPhaseService();
+      const aspectCalculationSupportService =
+        new AspectCalculationSupportService();
 
       expect(
-        compoundPhaseService.determineCompoundPhaseFromSnapshots({
+        aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
           checkPatternExists: (edges) => edges.length > 0,
           currentAspectBodies: [{ aspect: "trine", bodies: ["moon", "sun"] }],
           currentMinute: minute,
@@ -212,7 +213,7 @@ describe(TripleAspectsComposerService, () => {
       ).toStrictEqual({ eventMinute: minute, phase: "forming" });
 
       expect(
-        compoundPhaseService.determineCompoundPhaseFromSnapshots({
+        aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
           checkPatternExists: (edges) => edges.length > 0,
           currentAspectBodies: [],
           currentMinute: minute,
@@ -222,7 +223,7 @@ describe(TripleAspectsComposerService, () => {
       ).toBe("dissolving");
 
       expect(
-        compoundPhaseService.determineCompoundPhaseFromSnapshots({
+        aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
           checkPatternExists: (edges) => edges.length > 0,
           currentAspectBodies: [{ aspect: "trine", bodies: ["moon", "sun"] }],
           currentMinute: minute,

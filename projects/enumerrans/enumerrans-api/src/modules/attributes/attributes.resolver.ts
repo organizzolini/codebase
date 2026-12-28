@@ -50,7 +50,7 @@ export class AttributesResolver {
   @ResolveField("groupingSteps")
   public async groupingSteps(
     @Parent() { groupingSteps }: AttributeDefinition,
-  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[] | null> {
+  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[]> {
     return this.attributesService.bucketed(groupingSteps);
   }
 

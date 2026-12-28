@@ -1,6 +1,6 @@
 import { Button } from "../../../../../../../../../../ui/button";
 import { DATE_PICKER_MODES } from "../../date-picker-panel.constants";
-import { listOfferedModes } from "../../date-picker-panel.utilities";
+import { useDatePeriods } from "../../hooks/use-date-periods/use-date-periods";
 
 import type { DatePickerMode } from "../../../../date-picker.types";
 import type { ReactNode } from "react";
@@ -31,6 +31,7 @@ export function DatePickerModes(
   const { className, mode, onModeChange, smallest } = properties;
 
   // 🪝 Hooks
+  const { listOfferedModes } = useDatePeriods();
 
   // 🏗 Setup
   const offered = listOfferedModes(smallest);

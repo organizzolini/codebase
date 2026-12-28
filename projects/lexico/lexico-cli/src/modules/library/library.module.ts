@@ -19,6 +19,7 @@ import { OpenGreekAndLatinModule } from "./modules/open-greek-and-latin/open-gre
 import { OpenGreekAndLatinService } from "./modules/open-greek-and-latin/open-greek-and-latin.service";
 import { PerseusLibraryTextExtractionModule } from "./modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.module";
 import { PerseusLibraryService } from "./modules/perseus/perseus-library.service";
+import { TeiSourcesModule } from "./modules/tei-sources/tei-sources.module";
 
 import type { LibrarySourceProvider } from "./library.types";
 
@@ -37,6 +38,7 @@ import type { LibrarySourceProvider } from "./library.types";
     OpenGreekAndLatinModule,
     PerseusLibraryTextExtractionModule,
     StoredTextModule,
+    TeiSourcesModule,
   ],
   providers: [
     LibraryCommand,

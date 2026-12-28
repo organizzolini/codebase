@@ -166,13 +166,10 @@ export const SLOW_ASPECT_BODIES: ReadonlySet<Body> = new Set<Body>([
   ...deepSkyPoints,
 ]);
 
-export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
 export const COMPOSITE_ASPECT_DETECTORS_TOKEN =
   "COMPOSITE_ASPECT_DETECTORS_TOKEN";
 export const COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
   "COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
-export const PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
-  "PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
 
 /** The minutes of a longitudes window an aspect already in progress spans. */
 export const ACTIVE_LONGITUDES_INSTANTS = ["previous", "current"] as const;

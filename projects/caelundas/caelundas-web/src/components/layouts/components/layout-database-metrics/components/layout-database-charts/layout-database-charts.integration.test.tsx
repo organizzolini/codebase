@@ -20,6 +20,7 @@ import { readMetricTree } from "../../../../../../../testing/calendar/calendar-a
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
+  findLevelName,
   findToolbar,
   pickCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
@@ -73,16 +74,6 @@ async function findBar(name: string): Promise<HTMLElement> {
 /**
  * A facet's ellipsis button on the toolbar's strips, by its name.
  */
-async function findFacetMenu(name: string): Promise<HTMLElement> {
-  const strip = await within(await findToolbar()).findByRole(
-    "group",
-    { name: "Group" },
-    BUILDER_WAIT,
-  );
-
-  return within(strip).findByRole("button", { name }, BUILDER_WAIT);
-}
-
 describe("charts layout", () => {
   describe("charts read their groups one level at a time", () => {
     const year = "/0:year-2026";
@@ -367,7 +358,7 @@ describe("charts layout", () => {
         )?.grouping,
       ).toStrictEqual([["year"]]);
 
-      fireEvent.click(await findFacetMenu("Start / Month options"));
+      fireEvent.click(await findLevelName("Start", 1));
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(() => {
@@ -388,7 +379,7 @@ describe("charts layout", () => {
       await renderCalendarRoute(createLevelsLink("charts"));
       await findBar("2026: 4");
 
-      fireEvent.click(await findFacetMenu("Start / Year options"));
+      fireEvent.click(await findLevelName("Start"));
       await screen.findByRole("menuitem", { name: "Expand all" });
 
       expect(
@@ -399,7 +390,7 @@ describe("charts layout", () => {
       fireEvent.click(await findBar("2026: 4"));
       await findBar("March 2026: 3");
 
-      fireEvent.click(await findFacetMenu("Start / Year options"));
+      fireEvent.click(await findLevelName("Start"));
 
       await expect(
         screen.findByRole("menuitem", { name: "Collapse all" }),

@@ -11,11 +11,7 @@ import type {
   AttributeCatalog,
   NamedAttribute,
 } from "../query-lookup/query-lookup.types";
-import type {
-  GroupingPlan,
-  GroupLevel,
-  HeadingRow,
-} from "./meanders-headings.types";
+import type { GroupingPlan, HeadingRow } from "./meanders-headings.types";
 import type {
   GraphQLData,
   Heading,
@@ -38,37 +34,6 @@ export class MeandersHeadingsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The chosen headings of a level's field, as stored, in menu order. */
-  private chosenOf(
-    field: NamedAttribute,
-    filters: readonly string[],
-    catalog: AttributeCatalog,
-  ): string[] {
-    const chosen = new Set(
-      filters
-        .filter((filter) => filter.startsWith(`${field.slug}/`))
-        .map((filter) => filter.slice(field.slug.length + 1)),
-    );
-
-    if (field.valueType === AttributeValueType.NUMBER) {
-      const numbers = [...chosen].map((value) =>
-        Number(this.queryLookupService.headingNumber(value)),
-      );
-
-      return numbers
-        .toSorted((left, right) => left - right)
-        .map((number) => this.queryLookupService.headingSlug(number));
-    }
-    const values = [...catalog.bySlug.values()].filter(
-      ({ parentId, slug }) => parentId === field.id && chosen.has(slug),
-    );
-
-    return [
-      ...values.map(({ slug }) => slug),
-      ...(chosen.has(QUERY_SQL_OTHER) ? [QUERY_SQL_OTHER] : []),
-    ];
-  }
 
   /** The grouping's fields, each of which must be one to group by. */
   private fieldsOf(
@@ -107,19 +72,6 @@ export class MeandersHeadingsService {
       metrics: [],
       name,
       note,
-    };
-  }
-
-  /** The level of the field a path reaches, if it reaches one. */
-  private levelOf(
-    field: NamedAttribute | undefined,
-    filters: readonly string[],
-    catalog: AttributeCatalog,
-  ): { level?: GroupLevel } {
-    if (!field) return {};
-
-    return {
-      level: { field, headings: this.chosenOf(field, filters, catalog) },
     };
   }
 
@@ -188,19 +140,7 @@ export class MeandersHeadingsService {
     { grouping, path }: QueryInputValue,
     catalog: AttributeCatalog,
   ): GroupingPlan {
-    const { filters, levels } = grouping ?? { levels: [] };
-    const fields = this.fieldsOf(levels, catalog);
-    const chosen = filters ?? [];
-
-    for (const filter of chosen) {
-      const [group = "", value = ""] = filter.split("/");
-      // Refuses what a path could not open.
-      this.openedOf(
-        this.queryLookupService.attributeOf(catalog, group),
-        value,
-        catalog,
-      );
-    }
+    const fields = this.fieldsOf(grouping?.levels ?? [], catalog);
 
     const opened = (path ?? []).map((step, index): QuerySqlHeading => {
       const [group = "", value = ""] = step.split("/");
@@ -216,7 +156,9 @@ export class MeandersHeadingsService {
 
       return this.openedOf(level, value, catalog);
     });
-    return { ...this.levelOf(fields[opened.length], chosen, catalog), opened };
+    const level = fields[opened.length];
+
+    return { ...(level && { level }), opened };
   }
 
   /** The slugs `level/value` headings name, not yet checked. */

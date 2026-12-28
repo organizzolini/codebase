@@ -9,6 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CommentsService } from "./comments.service";
 import { LanguageCommentsService } from "./language-comments.service";
+import { BlockCommentsService } from "./modules/block-comments/block-comments.service";
 import { CssCommentsService } from "./modules/css-comments/css-comments.service";
 import { HashCommentsService } from "./modules/hash-comments/hash-comments.service";
 import { HclCommentsService } from "./modules/hcl-comments/hcl-comments.service";
@@ -24,6 +25,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 const DEPENDENCIES = {
   providers: [
     CommentsService,
+    BlockCommentsService,
     CssCommentsService,
     HashCommentsService,
     HclCommentsService,

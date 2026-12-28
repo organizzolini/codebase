@@ -1,4 +1,5 @@
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortWrite } from "../../../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 
@@ -6,7 +7,7 @@ import type { SortLevelInput } from "../../../../../../../../graphql/generated/o
 export interface HeaderActionContext {
   ids: readonly string[];
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  onSortChange?: SortWrite | undefined;
   sort: readonly SortLevelInput[];
 }
 

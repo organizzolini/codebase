@@ -22,6 +22,7 @@ import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
 import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
 import { IssueHierarchyService } from "./modules/issue-hierarchy/issue-hierarchy.service";
 import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
+import { StepSummaryService } from "./modules/step-summary/step-summary.service";
 
 import type { IssuePlan } from "./issue.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -52,6 +53,7 @@ const DEPENDENCIES = {
     IssueLabelingService,
     IssuePlanService,
     IssueReportService,
+    StepSummaryService,
   ],
 } satisfies TestingModuleOptions;
 
@@ -63,6 +65,7 @@ describe(IssueCommand, () => {
   let labeling: IssueLabelingService;
   let planning: IssuePlanService;
   let report: IssueReportService;
+  let summary: StepSummaryService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(IssueCommand, DEPENDENCIES);
@@ -74,6 +77,7 @@ describe(IssueCommand, () => {
     labeling = built.mock(IssueLabelingService);
     planning = built.mock(IssuePlanService);
     report = built.mock(IssueReportService);
+    summary = built.mock(StepSummaryService);
   });
 
   beforeEach(() => {
@@ -123,7 +127,7 @@ describe(IssueCommand, () => {
     expect(hierarchy.repairOne).toHaveBeenCalledExactlyOnceWith("7");
     expect(audit.auditOne).toHaveBeenCalledWith("7");
     expect(audit.auditAll).not.toHaveBeenCalled();
-    expect(report.publish).toHaveBeenCalledWith(["r"]);
+    expect(summary.publish).toHaveBeenCalledWith(["r"]);
   });
 
   describe("auditing a new issue", () => {

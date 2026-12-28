@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../attribute-menu/attribute-menu.fixtures";
 
 import { SheetAttributes } from "./sheet-attributes";
 
@@ -13,6 +16,7 @@ const show = (onChange = vi.fn<() => void>()): void => {
       onChange={onChange}
       onScope={vi.fn<() => void>()}
       query={{ display: [], layout: "table" }}
+      renderValuePanel={renderSampleValuePanel}
       strip="group"
     />,
   );

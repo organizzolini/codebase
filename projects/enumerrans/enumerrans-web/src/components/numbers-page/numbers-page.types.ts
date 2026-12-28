@@ -10,9 +10,6 @@ import type {
 
 // 🏷️ Types
 
-/** One root, attribute or value as the API sends it. */
-export type ApiAttribute = ApiAttributes["attributes"][number];
-
 /** Every row, limit and metric, as the API sends them. */
 export type ApiAttributes = AttributesQuery["attributes"];
 

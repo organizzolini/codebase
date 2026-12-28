@@ -15,44 +15,26 @@ import { ProgressiveUtilitiesService } from "../../../progressive-utilities/prog
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
   COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
-  PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
-  SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
 import { AspectScheduleService } from "./modules/aspect-schedule/aspect-schedule.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "./modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectCalculationSupportService } from "./modules/aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectEventFormattingService } from "./modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "./modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "./modules/aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
-import { CompoundPhaseService } from "./modules/aspects-utilities/modules/compound-phase/compound-phase.service";
 import { ProgressiveAspectService } from "./modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
-import { ProgressiveCompoundEventService } from "./modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
 import { CompoundShapesService } from "./modules/composite-aspects/modules/compound-shapes/compound-shapes.service";
+import { PolygramAspectsService } from "./modules/composite-aspects/modules/polygram-aspects/polygram-aspects.service";
 import { QuadrupleAspectsBaseService } from "./modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-base/quadruple-aspects-base.service";
 import { QuadrupleAspectsComposerService } from "./modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 import { QuadrupleAspectsService } from "./modules/composite-aspects/modules/quadruple-aspects/quadruple-aspects.service";
-import { QuintupleAspectsComposerService } from "./modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects-composer.service";
-import { QuintupleAspectsService } from "./modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects.service";
-import { SextupleAspectsComposerService } from "./modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects-composer.service";
-import { SextupleAspectsService } from "./modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects.service";
 import { StelliumService } from "./modules/composite-aspects/modules/stellium/stellium.service";
 import { TripleAspectsComposerService } from "./modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-composer/triple-aspects-composer.service";
 import { TripleAspectsDetectorService } from "./modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service";
 import { TripleAspectsService } from "./modules/composite-aspects/modules/triple-aspects/triple-aspects.service";
-import { MajorAspectsService } from "./modules/major-aspects/major-aspects.service";
-import { MajorAspectEventService } from "./modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
-import { MajorAspectProgressiveService } from "./modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service";
-import { MinorAspectsService } from "./modules/minor-aspects/minor-aspects.service";
-import { MinorAspectsComposerService } from "./modules/minor-aspects/modules/minor-aspects-composer/minor-aspects-composer.service";
-import { MinorAspectsEventService } from "./modules/minor-aspects/modules/minor-aspects-event/minor-aspects-event.service";
-import { MinorAspectsProgressiveService } from "./modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service";
-import { SpecialtyAspectsComposerService } from "./modules/specialty-aspects/modules/specialty-aspects-composer/specialty-aspects-composer.service";
-import { SpecialtyAspectsEventService } from "./modules/specialty-aspects/modules/specialty-aspects-event/specialty-aspects-event.service";
-import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service";
-import { SpecialtyAspectsService } from "./modules/specialty-aspects/specialty-aspects.service";
+import { SimpleAspectsService } from "./modules/simple-aspects/simple-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type {
@@ -63,12 +45,24 @@ import type {
   AspectBodies,
   CompositeAspectDetector,
   ProgressiveAspectDetector,
-  SimpleAspectDetector,
 } from "./aspects.types";
 
 const oneDuePair = createMock<AspectScheduleService>({
   listDuePairs: () => [["sun", "moon"]],
 });
+
+/** A simple aspect detector that finds nothing but what it is given. */
+const simpleAspects = (
+  found: Partial<
+    Pick<SimpleAspectsService, "detect" | "detectActive" | "detectProgressive">
+  > = {},
+): SimpleAspectsService =>
+  createMock<SimpleAspectsService>({
+    detect: () => [],
+    detectActive: () => [],
+    detectProgressive: () => [],
+    ...found,
+  });
 
 describe(AspectsService, () => {
   let service: AspectsService;
@@ -83,33 +77,17 @@ describe(AspectsService, () => {
       CompoundShapesService,
       EphemerisConstantsService,
       BoundarySearchService,
-      AspectEphemerisService,
+      AspectCalculationSupportService,
       AspectEventFormattingService,
       AspectGraphService,
-      AspectPhaseEmojiService,
-      CompoundPhaseService,
-      MajorAspectsService,
-      MajorAspectEventService,
-      MajorAspectProgressiveService,
       MathService,
-      MinorAspectsService,
-      MinorAspectsComposerService,
-      MinorAspectsEventService,
-      MinorAspectsProgressiveService,
-      ProgressiveCompoundEventService,
       ProgressiveAspectService,
       ProgressiveUtilitiesService,
       QuadrupleAspectsService,
       QuadrupleAspectsBaseService,
       QuadrupleAspectsComposerService,
-      QuintupleAspectsService,
-      QuintupleAspectsComposerService,
-      SextupleAspectsService,
-      SextupleAspectsComposerService,
-      SpecialtyAspectsService,
-      SpecialtyAspectsComposerService,
-      SpecialtyAspectsEventService,
-      SpecialtyAspectsProgressiveService,
+      PolygramAspectsService,
+      SimpleAspectsService,
       StelliumService,
       SweepScheduleService,
       TripleAspectsService,
@@ -117,81 +95,41 @@ describe(AspectsService, () => {
       TripleAspectsDetectorService,
       {
         inject: [
-          MajorAspectsService,
-          MinorAspectsService,
-          SpecialtyAspectsService,
-        ],
-        provide: SIMPLE_ASPECT_DETECTORS_TOKEN,
-        useFactory: (
-          majorAspectsService: MajorAspectsService,
-          minorAspectsService: MinorAspectsService,
-          specialtyAspectsService: SpecialtyAspectsService,
-        ) => [
-          majorAspectsService,
-          minorAspectsService,
-          specialtyAspectsService,
-        ],
-      },
-      {
-        inject: [
           TripleAspectsService,
           QuadrupleAspectsService,
-          QuintupleAspectsService,
-          SextupleAspectsService,
+          PolygramAspectsService,
           StelliumService,
         ],
         provide: COMPOSITE_ASPECT_DETECTORS_TOKEN,
         useFactory: (
           tripleAspectsService: TripleAspectsService,
           quadrupleAspectsService: QuadrupleAspectsService,
-          quintupleAspectsService: QuintupleAspectsService,
-          sextupleAspectsService: SextupleAspectsService,
+          polygramAspectsService: PolygramAspectsService,
           stelliumService: StelliumService,
         ) => [
           tripleAspectsService,
           quadrupleAspectsService,
-          quintupleAspectsService,
-          sextupleAspectsService,
+          polygramAspectsService,
           stelliumService,
-        ],
-      },
-      {
-        inject: [
-          MajorAspectsService,
-          MinorAspectsService,
-          SpecialtyAspectsService,
-        ],
-        provide: PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
-        useFactory: (
-          majorAspectsService: MajorAspectsService,
-          minorAspectsService: MinorAspectsService,
-          specialtyAspectsService: SpecialtyAspectsService,
-        ) => [
-          majorAspectsService,
-          minorAspectsService,
-          specialtyAspectsService,
         ],
       },
       {
         inject: [
           TripleAspectsService,
           QuadrupleAspectsService,
-          QuintupleAspectsService,
-          SextupleAspectsService,
+          PolygramAspectsService,
           StelliumService,
         ],
         provide: COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
         useFactory: (
           tripleAspectsService: TripleAspectsService,
           quadrupleAspectsService: QuadrupleAspectsService,
-          quintupleAspectsService: QuintupleAspectsService,
-          sextupleAspectsService: SextupleAspectsService,
+          polygramAspectsService: PolygramAspectsService,
           stelliumService: StelliumService,
         ) => [
           tripleAspectsService,
           quadrupleAspectsService,
-          quintupleAspectsService,
-          sextupleAspectsService,
+          polygramAspectsService,
           stelliumService,
         ],
       },
@@ -545,9 +483,8 @@ describe(AspectsService, () => {
         tags: ["Simple Aspect", "Moon", "Sun", "Conjunct", "Forming"],
       };
       const delegatedService = new AspectsService(
-        [{ detect: () => [forming], detectActive: () => [] }],
+        simpleAspects({ detect: () => [forming] }),
         new CompositeAspectsService([repeatingDetector, repeatingDetector], []),
-        [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -571,9 +508,8 @@ describe(AspectsService, () => {
         detect: vi.fn<CompositeAspectDetector["detect"]>(),
       };
       const quietService = new AspectsService(
-        [{ detect: () => [], detectActive: () => [] }],
+        simpleAspects(),
         new CompositeAspectsService([compositeDetector], []),
-        [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -634,21 +570,18 @@ describe(AspectsService, () => {
         tags: ["Astronomy", "Astrology", "Compound Aspect", "Progressive"],
       } satisfies DetectedCalendarEvent;
 
-      const mockSimpleAspectDetector = {
+      const mockSimpleAspects = {
         detect: vi
-          .fn<SimpleAspectDetector["detect"]>()
+          .fn<SimpleAspectsService["detect"]>()
           .mockReturnValue([simpleEvent]),
-        detectActive: vi.fn<SimpleAspectDetector["detectActive"]>(),
+        detectProgressive: vi
+          .fn<SimpleAspectsService["detectProgressive"]>()
+          .mockReturnValue([simpleProgressiveEvent]),
       };
       const mockCompositeAspectDetector = {
         detect: vi
           .fn<CompositeAspectDetector["detect"]>()
           .mockReturnValue([compositeEvent]),
-      };
-      const mockSimpleProgressiveDetector = {
-        detectProgressive: vi
-          .fn<ProgressiveAspectDetector["detectProgressive"]>()
-          .mockReturnValue([simpleProgressiveEvent]),
       };
       const mockCompositeProgressiveDetector = {
         detectProgressive: vi
@@ -656,12 +589,11 @@ describe(AspectsService, () => {
           .mockReturnValue([compositeProgressiveEvent]),
       };
       const delegatedService = new AspectsService(
-        [mockSimpleAspectDetector],
+        simpleAspects(mockSimpleAspects),
         new CompositeAspectsService(
           [mockCompositeAspectDetector],
           [mockCompositeProgressiveDetector],
         ),
-        [mockSimpleProgressiveDetector],
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -675,7 +607,7 @@ describe(AspectsService, () => {
         previousAspectBodies: [],
       });
 
-      expect(mockSimpleAspectDetector.detect).toHaveBeenCalledExactlyOnceWith({
+      expect(mockSimpleAspects.detect).toHaveBeenCalledExactlyOnceWith({
         bodies: ["sun", "moon"],
         coordinateEphemerisByBody,
         minute,
@@ -691,7 +623,7 @@ describe(AspectsService, () => {
         delegatedService.detectProgressive([simpleEvent, compositeEvent]),
       ).toStrictEqual([simpleProgressiveEvent, compositeProgressiveEvent]);
       expect(
-        mockSimpleProgressiveDetector.detectProgressive,
+        mockSimpleAspects.detectProgressive,
       ).toHaveBeenCalledExactlyOnceWith([simpleEvent, compositeEvent]);
       expect(
         mockCompositeProgressiveDetector.detectProgressive,
@@ -807,9 +739,8 @@ describe(AspectsService, () => {
           .mockReturnValue([]),
       };
       const edgeService = new AspectsService(
-        [],
+        simpleAspects(simpleDetector),
         new CompositeAspectsService([], [compositeDetector]),
-        [simpleDetector],
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -903,9 +834,8 @@ describe(AspectsService, () => {
             .mockReturnValue([]),
         };
         const service = new AspectsService(
-          [],
+          simpleAspects(),
           new CompositeAspectsService([compositeDetector], [detector]),
-          [],
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
@@ -1015,7 +945,7 @@ describe(AspectsService, () => {
         edges.complete.mockReturnValue([]);
         edges.findJoins.mockReturnValue([]);
         const outsideService = new AspectsService(
-          [],
+          simpleAspects(),
           new CompositeAspectsService(
             [],
             [
@@ -1028,7 +958,6 @@ describe(AspectsService, () => {
               },
             ],
           ),
-          [],
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
@@ -1068,9 +997,8 @@ describe(AspectsService, () => {
           .mockReturnValue([]),
       };
       const plainService = new AspectsService(
-        [],
+        simpleAspects(simpleDetector),
         new CompositeAspectsService([], [compositeDetector]),
-        [simpleDetector],
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -1099,34 +1027,22 @@ describe(AspectsService, () => {
         summary: "T-Square",
         tags: ["Astronomy", "Astrology", "Compound Aspect", "Forming"],
       } satisfies DetectedCalendarEvent;
-      const majorActive = [
+      const active = [
         { aspect: "opposite", bodies: ["mars", "pluto"] },
         { aspect: "square", bodies: ["mercury", "mars"] },
-      ] satisfies AspectBodies[];
-      const minorActive = [
         { aspect: "quincunx", bodies: ["sun", "neptune"] },
       ] satisfies AspectBodies[];
-      const mockMajorDetector = {
-        detect: vi.fn<SimpleAspectDetector["detect"]>(),
-        detectActive: vi
-          .fn<SimpleAspectDetector["detectActive"]>()
-          .mockReturnValue(majorActive),
-      };
-      const mockMinorDetector = {
-        detect: vi.fn<SimpleAspectDetector["detect"]>(),
-        detectActive: vi
-          .fn<SimpleAspectDetector["detectActive"]>()
-          .mockReturnValue(minorActive),
-      };
+      const detectActive = vi
+        .fn<SimpleAspectsService["detectActive"]>()
+        .mockReturnValue(active);
       const mockCompositeAspectDetector = {
         detect: vi
           .fn<CompositeAspectDetector["detect"]>()
           .mockReturnValue([compositeEvent]),
       };
       const seedingService = new AspectsService(
-        [mockMajorDetector, mockMinorDetector],
+        simpleAspects({ detectActive }),
         new CompositeAspectsService([mockCompositeAspectDetector], []),
-        [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -1136,26 +1052,23 @@ describe(AspectsService, () => {
 
       const seeded = seedingService.seed({ coordinateEphemerisByBody, minute });
 
-      expect(mockMajorDetector.detectActive).toHaveBeenCalledWith({
+      expect(detectActive).toHaveBeenCalledWith({
         coordinateEphemerisByBody,
         minute,
       });
-      expect(seeded).toStrictEqual([...majorActive, ...minorActive]);
+      expect(seeded).toStrictEqual(active);
       expect(mockCompositeAspectDetector.detect).not.toHaveBeenCalled();
     });
 
     it("emits no simple-aspect events", () => {
       const minute = moment.utc("2026-10-01T04:00:00Z");
-      const mockSimpleAspectDetector = {
-        detect: vi.fn<SimpleAspectDetector["detect"]>(),
-        detectActive: vi
-          .fn<SimpleAspectDetector["detectActive"]>()
-          .mockReturnValue([{ aspect: "trine", bodies: ["sun", "moon"] }]),
-      };
+      const detect = vi.fn<SimpleAspectsService["detect"]>();
       const seedingService = new AspectsService(
-        [mockSimpleAspectDetector],
+        simpleAspects({
+          detect,
+          detectActive: () => [{ aspect: "trine", bodies: ["sun", "moon"] }],
+        }),
         new CompositeAspectsService([], []),
-        [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -1167,7 +1080,7 @@ describe(AspectsService, () => {
         minute,
       });
 
-      expect(mockSimpleAspectDetector.detect).not.toHaveBeenCalled();
+      expect(detect).not.toHaveBeenCalled();
       expect(seeded).toStrictEqual([
         { aspect: "trine", bodies: ["sun", "moon"] },
       ]);

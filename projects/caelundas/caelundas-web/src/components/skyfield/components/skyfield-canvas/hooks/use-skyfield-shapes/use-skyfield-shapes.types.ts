@@ -1,10 +1,20 @@
 import type { SkyfieldOptions } from "../../../../hooks/use-skyfield/use-skyfield.types";
+import type { UseSkyfieldMarksResult } from "../use-skyfield-marks/use-skyfield-marks.types";
+import type { UseSkyfieldProjectionResult } from "../use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.types";
 import type {
   ScreenPoint,
   SkyfieldView,
 } from "../use-skyfield-view/use-skyfield-view.types";
 
 // 🏷️ Types
+
+/**
+ * What the grid's lines are stroked with.
+ */
+export type GridStrokes = Pick<
+  UseSkyfieldMarksResult,
+  "computeStrokeScale" | "scaleStroke" | "shapeCurves"
+>;
 
 /** A circle, part of one, or with a second radius an ellipse. */
 export interface SkyfieldArc {
@@ -126,6 +136,11 @@ export interface SkyfieldStroke {
   screen?: boolean | undefined;
   width: number;
 }
+
+/**
+ * What tells which stars show.
+ */
+export type StarCanvas = Pick<UseSkyfieldProjectionResult, "isOnCanvas">;
 
 /** What the sky's shapes are made from. */
 export interface UseSkyfieldShapesProperties {

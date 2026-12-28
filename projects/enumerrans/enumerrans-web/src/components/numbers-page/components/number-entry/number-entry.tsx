@@ -4,13 +4,14 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  formatValue,
-  nameOf,
   TableCell,
+  useQueryCatalog,
+  useResultFormat,
 } from "@codebase/presentation";
 
 import { NumberLink } from "../../../number-link/number-link";
-import { orderFields } from "../../numbers-page.utilities";
+
+import { NumberFields } from "./components/number-fields/number-fields";
 
 import type { Columns, NumberRow } from "../../numbers-page.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
@@ -42,6 +43,8 @@ export function NumberEntry(
   const { attributes, className, columns, layout, row } = properties;
 
   // 🪝 Hooks
+  const { formatValue } = useResultFormat();
+  const { nameOf } = useQueryCatalog();
 
   // 🏗 Setup
   const badges = row.tags.map((tag) => (
@@ -99,14 +102,12 @@ export function NumberEntry(
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1 text-sm tabular-nums">
-          {orderFields(row.fields, columns.fields).map((field) => (
-            <p key={field.slug}>
-              <span className="text-muted-foreground">
-                {nameOf(attributes, field.slug)}:{" "}
-              </span>
-              {formatValue(field.value)}
-            </p>
-          ))}
+          <NumberFields
+            attributes={attributes}
+            className="contents"
+            fields={row.fields}
+            order={columns.fields}
+          />
           <p className="flex flex-wrap gap-1">{badges}</p>
         </CardContent>
       </Card>

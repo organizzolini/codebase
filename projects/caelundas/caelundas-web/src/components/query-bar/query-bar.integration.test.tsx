@@ -18,9 +18,6 @@ import {
 } from "../../../testing/calendar/calendar-page";
 import {
   dateParameter,
-  dateRule,
-  filteringParameter,
-  filterRule,
   monthParameter,
   selectingParameter,
 } from "../../../testing/event-filters";
@@ -43,10 +40,6 @@ vi.setConfig({ testTimeout: 45_000 });
 const GROUP = encodeURIComponent(JSON.stringify({ levels: ["year", "month"] }));
 const TABLE_DAYS = `/?layout=table&grouping=${GROUP}`;
 const TABLE = `${TABLE_DAYS}&${dateParameter("2026-03-01", "2026-03-30")}`;
-const FILTER = filteringParameter([
-  filterRule("text", "CONTAINS", ["ingress"]),
-  dateRule("2026-03-01", "2026-03-30"),
-]);
 
 /**
  * The strip of a test id, once drawn.
@@ -56,11 +49,10 @@ async function findStrip(testId: string): Promise<HTMLElement> {
 }
 
 /**
- * Folds a strip through the ellipsis menu of its facet, named by the label its button carries.
+ * The link's filter as the link carries it: no key without a value.
  */
-async function foldFrom(strip: HTMLElement, label: string): Promise<void> {
-  fireEvent.click(within(strip).getByRole("button", { name: label }));
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
+function readCarriedFilter(): string {
+  return JSON.stringify(readLink()["filtering"]);
 }
 
 /**
@@ -77,142 +69,12 @@ function readLink(): Record<string, unknown> {
 }
 
 describe("the query bar", () => {
-  describe("folding the query strips", () => {
+  describe("the Display menu", () => {
     afterEach(() => {
       cleanup();
     });
 
-    it("folds Select to its button and a count through a facet's menu, writing it to the link, and unfolds it again", async () => {
-      await renderCalendarRoute(TABLE);
-
-      const strip = await findStrip("select-strip");
-
-      await within(strip).findByRole("button", { name: "Start" });
-      await foldFrom(strip, "Start");
-
-      const count = await within(strip).findByRole("button", {
-        name: /3 facets,/u,
-      });
-
-      expect(count.getAttribute("aria-expanded")).toBe("false");
-      expect(count.title).toBe("Name, Start, End");
-      expect(within(strip).getAllByRole("button")).toHaveLength(2);
-      expect(within(strip).queryByRole("button", { name: "Start" })).toBeNull();
-      expect(readLink()["folded"]).toStrictEqual(["select"]);
-
-      fireEvent.click(count);
-
-      await within(strip).findByRole("button", { name: "Start" });
-
-      expect(readLink()["folded"]).toBeUndefined();
-      expect(within(strip).queryByTestId("strip-fold-button")).toBeNull();
-    });
-
-    it("opens a shared link folded, as it was left, and folds Group and Select apart", async () => {
-      await renderCalendarRoute(
-        `${TABLE}&folded=${encodeURIComponent(JSON.stringify(["select", "group"]))}`,
-      );
-
-      const group = await findStrip("group-strip");
-      const select = await findStrip("select-strip");
-
-      await waitFor(() => {
-        expect(
-          within(group).getByRole("button", { name: /2 facets/u }).title,
-        ).toBe("Start / Year, Start / Month");
-      }, BUILDER_WAIT);
-
-      expect(
-        within(select).getByRole("button", { name: /3 facets,/u }),
-      ).toBeDefined();
-
-      fireEvent.click(within(group).getByRole("button", { name: /2 facets/u }));
-
-      await within(group).findByRole("button", {
-        name: "Start / Year options",
-      });
-
-      expect(readLink()["folded"]).toStrictEqual(["select"]);
-      expect(
-        within(select).getByRole("button", { name: /3 facets,/u }),
-      ).toBeDefined();
-    });
-
-    it("folds Group from a level's menu, and survives a reload from the link", async () => {
-      await renderCalendarRoute(TABLE);
-
-      const group = await findStrip("group-strip");
-
-      await within(group).findByRole("button", {
-        name: "Start / Month options",
-      });
-      await foldFrom(group, "Start / Month options");
-      await within(group).findByRole("button", { name: /2 facets/u });
-
-      expect(readLink()["folded"]).toStrictEqual(["group"]);
-
-      cleanup();
-      await renderCalendarRoute(
-        `${TABLE}&folded=${encodeURIComponent(JSON.stringify(["group"]))}`,
-      );
-
-      const reloaded = await findStrip("group-strip");
-
-      await within(reloaded).findByRole("button", { name: /2 facets/u });
-
-      expect(within(reloaded).getAllByRole("button")).toHaveLength(2);
-    });
-
-    it("folds the Sort and Filter strips, and does not read the events again", async () => {
-      await renderCalendarRoute(`${TABLE_DAYS}&${FILTER}`);
-
-      const api = readServedApi();
-      const sort = await findStrip("sort-strip");
-
-      await within(sort).findByRole("button", {
-        name: /Attribute order options/u,
-      });
-
-      forgetCachedReads();
-      const loads = api.requests.calendarEvents.length;
-
-      await foldFrom(sort, "Attribute order options");
-      await within(sort).findByRole("button", { name: /1 facet,/u });
-
-      expect(readLink()["folded"]).toStrictEqual(["sort"]);
-      expect(api.requests.calendarEvents).toHaveLength(loads);
-
-      const filters = await findStrip("filter-strip");
-      const [facet] = await within(filters).findAllByRole(
-        "button",
-        { name: / options$/u },
-        BUILDER_WAIT,
-      );
-
-      fireEvent.click(facet ?? filters);
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
-      await waitFor(() => {
-        expect(readLink()["folded"]).toStrictEqual(["sort", "filter"]);
-      });
-
-      expect(api.requests.calendarEvents).toHaveLength(loads);
-    });
-
-    it("folds the metrics' Select strip in the Charts and the Totals", async () => {
-      await renderCalendarRoute(
-        `/?layout=charts&${monthParameter("2026-03-04")}&${selectingParameter(["events", "total-duration"])}`,
-      );
-
-      const select = await findStrip("select-strip");
-
-      await within(select).findByRole("button", { name: "Events" });
-      await foldFrom(select, "Events");
-      await within(select).findByRole("button", { name: /2 facets,/u });
-
-      expect(readLink()["folded"]).toStrictEqual(["select"]);
-    });
-
-    it("draws a row of the Layout, Group and Display menus as the Sort menu's", async () => {
+    it("draws a row of the Display menu as the Layout menu's", async () => {
       await renderCalendarRoute(TABLE);
 
       const classesOfFirstRow = async (menu: string): Promise<string> => {
@@ -228,11 +90,9 @@ describe("the query bar", () => {
 
         return row?.className ?? "";
       };
-      const sort = await classesOfFirstRow("Sort");
+      const layout = await classesOfFirstRow("Layout");
 
-      await expect(classesOfFirstRow("Layout")).resolves.toBe(sort);
-      await expect(classesOfFirstRow("Group")).resolves.toBe(sort);
-      await expect(classesOfFirstRow("Display")).resolves.toBe(sort);
+      await expect(classesOfFirstRow("Display")).resolves.toBe(layout);
     });
   });
 
@@ -292,17 +152,14 @@ describe("the query bar", () => {
       },
     );
 
-    it.each(["Group", "Filter"])(
-      "offers its value in the %s menu, drawn",
-      async (menu) => {
-        const findRow = await openMenu(menu);
-        const value = await findRow("Zany");
+    it("offers its value in the Filter menu, drawn", async () => {
+      const findRow = await openMenu("Filter");
+      const value = await findRow("Zany");
 
-        await waitFor(() => {
-          expect(value.querySelector(".lucide-cat")).not.toBeNull();
-        });
-      },
-    );
+      await waitFor(() => {
+        expect(value.querySelector(".lucide-cat")).not.toBeNull();
+      });
+    });
 
     it("draws a pill of its value", async () => {
       const group = encodeURIComponent(JSON.stringify({ levels: ["mood"] }));
@@ -380,6 +237,94 @@ describe("the query bar", () => {
             },
             { field: "text", operator: "CONTAINS", values: ["ingress"] },
           ]),
+        );
+      }, BUILDER_WAIT);
+    });
+  });
+
+  describe("a duration's units", () => {
+    afterEach(() => {
+      cleanup();
+      forgetCachedReads();
+    });
+
+    it("reads both of a link's duration filters back, and asks the API for both", async () => {
+      const rules = [
+        { field: "duration", operator: "IS", values: ["duration-hour"] },
+        { field: "duration", operator: "AT_LEAST", values: ["60"] },
+      ];
+      const days = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-03-01", "2026-03-30"],
+      };
+
+      await renderCalendarRoute(
+        `/?layout=table&filtering=${encodeURIComponent(JSON.stringify({ rules: [...rules, days] }))}`,
+      );
+      const api = readServedApi();
+      const strip = await findStrip("filter-strip");
+
+      await expect(
+        within(strip).findByRole("button", { name: "Hours" }, BUILDER_WAIT),
+      ).resolves.toBeDefined();
+      expect(within(strip).getByRole("button", { name: "60" })).toBeDefined();
+      expect(readLink()["filtering"]).toStrictEqual({
+        rules: [...rules, days],
+      });
+
+      await waitFor(() => {
+        const sent = api.requests.calendarEvents.find((call) => call.filtering);
+
+        expect(sent?.filtering).toStrictEqual(
+          expect.arrayContaining([
+            {
+              field: "duration",
+              operator: "IS_ANY_OF",
+              values: ["duration-hour"],
+            },
+            {
+              field: "duration",
+              operator: "GTE",
+              values: ["60"],
+            },
+          ]),
+        );
+      }, BUILDER_WAIT);
+
+      // The facet's values open Duration on its units, the ticked one ticked.
+      fireEvent.click(within(strip).getByRole("button", { name: "Hours" }));
+      const hours = await screen.findByRole("treeitem", { name: /^Hours/u });
+
+      expect(hours.getAttribute("aria-checked")).toBe("true");
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Days/u }));
+      await waitFor(() => {
+        expect(readCarriedFilter()).toBe(
+          JSON.stringify({
+            rules: [
+              { ...rules[0], values: ["duration-hour", "duration-day"] },
+              rules[1],
+              days,
+            ],
+          }),
+        );
+      }, BUILDER_WAIT);
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Days/u }));
+      await waitFor(() => {
+        expect(readCarriedFilter()).toBe(
+          JSON.stringify({
+            rules: [...rules, days],
+          }),
+        );
+      }, BUILDER_WAIT);
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Hours/u }));
+
+      await waitFor(() => {
+        expect(readCarriedFilter()).toBe(
+          JSON.stringify({
+            rules: [rules[1], days],
+          }),
         );
       }, BUILDER_WAIT);
     });

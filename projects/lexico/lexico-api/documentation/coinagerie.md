@@ -22,7 +22,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dictionary**: The reference of Latin lemmas: the module holding its search and the catalog of attributes a query names.
 - **dimension**: One of the numbers of a meaning vector, which holds `EMBEDDING_DIMENSIONS` of them.
 - **disambiguator**: Numeric lexeme field separating homographs that share a lemma, such as two entries spelled the same way.
-- **discrete**: Of a dictionary attribute: having a fixed set of options, such as parts of speech.
 - **edition**: Published version of a Text, such as its series or volume, shown beside its collection in the library.
 - **exhaust**: To spend all the embedding requests a day allows, after which a search by new words is unavailable.
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.
@@ -31,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**: Whether headings can group lemmas by an attribute, as `isGroupable`; a root stands for its groupable attributes.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
+- **imply**: Of a value, to hold wherever another does, as `implies` lists them; no dictionary value does.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
 - **ingest**: The copy of the dictionary's Postgres tables into the analytical tables that DuckDB reads.
 - **inscription**: Text recording one EDCS inscription, a child of its province book with its own find-spot and dates.

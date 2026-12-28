@@ -189,7 +189,6 @@ export class NumbersCheckService {
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
   public check({
-    chosenHeadings = [],
     filter,
     levels = [],
     metrics = [],
@@ -199,8 +198,6 @@ export class NumbersCheckService {
     if (filter !== undefined) this.checkFilter(filter);
     for (const heading of path) this.checkHeading(heading);
     for (const level of levels) this.checkLevel(level);
-    // A chosen heading is one a path could open, so the same rules refuse it.
-    for (const heading of chosenHeadings) this.checkHeading(heading);
     this.requestsService.metricsOf(metrics);
 
     return this.sortsOf(sorting);

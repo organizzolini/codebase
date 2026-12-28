@@ -154,4 +154,12 @@ export class ConnectivityService {
 
     return point.east || eastward.west;
   }
+
+  /** How many components the tile boundary merges: those of the lone tile, less those of the band. */
+  tileCrossingComponentDelta(matrix: Matrix): number {
+    return (
+      this.connectivity(matrix, true).components -
+      this.connectivity(matrix).components
+    );
+  }
 }

@@ -2,13 +2,13 @@ import {
   ArgsType as ArgumentsType,
   Field,
   ID,
-  Int,
   ObjectType,
 } from "@nestjs/graphql";
 
 import { Paginated } from "@codebase/interface";
 
 import { DeletableType } from "../../../../../../deletable.entities";
+import { PaginationArguments } from "../../../../../pagination/pagination-arguments.entities";
 import { WordType } from "../../../../../words/modules/word-queries/word-queries.entities";
 import { AuthorType } from "../../../authors/modules/author-queries/author-queries.entities";
 import { LineType } from "../../../lines/modules/line-queries/line-queries.entities";
@@ -51,31 +51,7 @@ export const TokenConnectionType = Paginated(TokenType, "Token");
 
 /** Arguments for querying tokens in a line. */
 @ArgumentsType()
-export class TokensArguments {
-  @Field(() => String, {
-    description: "Returns edges after the given cursor.",
-    nullable: true,
-  })
-  public after?: null | string;
-
-  @Field(() => String, {
-    description: "Returns edges before the given cursor.",
-    nullable: true,
-  })
-  public before?: null | string;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the start.",
-    nullable: true,
-  })
-  public first?: null | number;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the end.",
-    nullable: true,
-  })
-  public last?: null | number;
-
+export class TokensArguments extends PaginationArguments {
   @Field(() => ID)
   public lineId!: string;
 }

@@ -1,10 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { ATTRIBUTES, BUCKETS } from "@codebase/enumerrans-core";
 import {
-  QUERY_SQL_OTHER,
   QuerySqlBinder,
-  QuerySqlFilterService,
   QuerySqlLevelService,
   QuerySqlPageService,
 } from "@codebase/persistence";
@@ -16,7 +13,6 @@ import { NumbersMapService } from "./modules/numbers-map/numbers-map.service";
 
 import type { NumbersQueryRequest } from "../requests/requests.types";
 import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
-import type { QuerySqlMap } from "@codebase/persistence";
 
 /**
  * Compiles the numbers page's two statements, a level of headings and a page of
@@ -30,7 +26,6 @@ export class NumbersQueryService {
     private readonly numbersCheckService: NumbersCheckService,
     private readonly numbersMapService: NumbersMapService,
     private readonly requestsService: RequestsService,
-    private readonly querySqlFilterService: QuerySqlFilterService,
     private readonly querySqlLevelService: QuerySqlLevelService,
     private readonly querySqlPageService: QuerySqlPageService,
   ) {}
@@ -41,81 +36,21 @@ export class NumbersQueryService {
 
   // 🔏 Private Methods
 
-  /**
-   * A level with no heading to group: one row, its `items` the numbers kept
-   * when the level is reached, else 0.
-   */
-  private async emptyLevel(
-    { filter, levels = [], metrics = [], path = [] }: NumbersQueryRequest,
-    map: QuerySqlMap,
-  ): Promise<NumbersStatement> {
+  /** An unreached level: one row with no heading and no items. */
+  private emptyLevel({ metrics = [] }: NumbersQueryRequest): NumbersStatement {
     const columns = [...new Set(metrics)].map(
       (slug) => `, null::double precision as "${slug}"`,
     );
-    const binder = new QuerySqlBinder();
-    let items = `0 as "items"`;
-    let clause = "";
-    if (levels[path.length] !== undefined) {
-      const conditions = await Promise.all([
-        this.querySqlFilterService.compileFilter(filter, map, binder),
-        ...path.map(async (heading) =>
-          this.querySqlFilterService.compileHeading(
-            this.headingOf(heading),
-            map,
-            binder,
-          ),
-        ),
-      ]);
-      clause = `with "filtering" as (select ${map.items.id} from ${map.items.from} where ${conditions.join(" and ")})\n`;
-      items = `(select count(*)::integer from "filtering") as "items"`;
-    }
 
     return {
-      parameters: [...binder.parameters],
+      parameters: [],
       // One row.
       sort: [`"total"`],
-      sql: `${clause}select 0 as "total", ${items}, null::text as "slug", null::integer as "count"${columns.join("")}`,
+      sql: `select 0 as "total", 0 as "items", null::text as "slug", null::integer as "count"${columns.join("")}`,
     };
   }
 
   // 🌎 Public Methods
-
-  /**
-   * A level's own chosen headings' slugs, in the level's order, `other` last:
-   * empty for none chosen, undefined when the chosen can have no heading.
-   */
-  public chosenSlugsOf(
-    level: string,
-    chosenHeadings: readonly string[],
-  ): string[] | undefined {
-    const own = chosenHeadings
-      .filter((heading) => heading.startsWith(`${level}/`))
-      .map((heading) => heading.slice(level.length + 1));
-    if (own.length === 0) return [];
-
-    const bucket = BUCKETS.find(({ slug }) => slug === level);
-    if (bucket !== undefined) {
-      const rankOf = (slug: string): number =>
-        slug === QUERY_SQL_OTHER
-          ? Number.MAX_SAFE_INTEGER
-          : this.numbersMapService.bucketKeyOf(bucket, slug);
-
-      return own.toSorted((first, second) => rankOf(first) - rankOf(second));
-    }
-
-    const attribute = ATTRIBUTES.find((candidate) => candidate.slug === level);
-    const values =
-      attribute !== undefined && "values" in attribute ? attribute.values : [];
-    // The attribute's order, `other` last.
-    const listed = [
-      ...values.filter(
-        (slug) => own.includes(slug) && this.numbersMapService.isEnabled(slug),
-      ),
-      ...(own.includes(QUERY_SQL_OTHER) ? [QUERY_SQL_OTHER] : []),
-    ];
-
-    return listed.length === 0 ? undefined : listed;
-  }
 
   /**
    * A page of the reached level's headings: `total`, `items`, `slug`, `count`, metrics.
@@ -126,23 +61,16 @@ export class NumbersQueryService {
     relation: NumbersRelation = "enumerrans_analytical.numbers",
   ): Promise<NumbersStatement> {
     const { count } = this.numbersCheckService.check(request);
-    const { chosenHeadings = [], filter, levels = [], page } = request;
+    const { filter, levels = [], page } = request;
     const { metrics = [], path = [] } = request;
     const level = levels[path.length];
+    if (level === undefined) return this.emptyLevel(request);
     const map = this.numbersMapService.mapOf(relation, level);
-    const headings =
-      level === undefined
-        ? undefined
-        : this.chosenSlugsOf(level, chosenHeadings);
-    if (level === undefined || headings === undefined) {
-      return this.emptyLevel(request, map);
-    }
     const binder = new QuerySqlBinder();
     const statement = await this.querySqlLevelService.compileLevel(
       {
         field: level,
         filter,
-        headings,
         metrics: this.requestsService
           .metricsOf(metrics)
           .map((metric) => this.numbersMapService.metricOf(metric)),

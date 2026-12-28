@@ -1,11 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import {
-  getSkyfieldDrawing,
-  getSkyfieldHighlight,
-  subscribeSkyfieldDrawing,
-  subscribeSkyfieldHighlight,
-} from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../hooks/use-skyfield-store/use-skyfield-store";
 import { SkyfieldCanvas } from "../skyfield-canvas/skyfield-canvas";
 
 import type { ReactNode } from "react";
@@ -28,6 +23,12 @@ export function SkyfieldAnimation(
   const { className } = properties;
 
   // 🪝 Hooks
+  const {
+    getSkyfieldDrawing,
+    getSkyfieldHighlight,
+    subscribeSkyfieldDrawing,
+    subscribeSkyfieldHighlight,
+  } = useSkyfieldStore();
   const drawing = useSyncExternalStore(
     subscribeSkyfieldDrawing,
     getSkyfieldDrawing,

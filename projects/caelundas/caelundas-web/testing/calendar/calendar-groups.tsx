@@ -1,10 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 
-import {
-  isOpenAt,
-  setOpenAt,
-  setPlaces,
-} from "../../src/components/calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../src/components/calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { isOpenAt } from "../../src/components/calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../src/components/layouts/components/layout-calendar/layout-calendar.constants";
 
 import type {
@@ -60,6 +57,7 @@ export function CalendarGroupsHarness(
     open = [],
     spans,
   } = properties;
+  const { setOpenAt, setPlaces } = useOpenPlaces();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(open),
   );
@@ -70,7 +68,7 @@ export function CalendarGroupsHarness(
         setPlaces(previous, places, { isFilling, isOpen }),
       );
     },
-    [],
+    [setPlaces],
   );
   const value = useMemo(
     () => ({
@@ -89,7 +87,7 @@ export function CalendarGroupsHarness(
         );
       },
     }),
-    [expanded, fields, grouping, groups, changePlaces, spans],
+    [expanded, fields, grouping, groups, changePlaces, setOpenAt, spans],
   );
 
   return (

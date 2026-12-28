@@ -24,11 +24,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **imagery**: The concrete picture a `Facet` in `prompt.types.ts` names for its subject, one of the two fields the facet writer fills besides its lesson.
 - **inspect**: To read part of a page for the title and challenge check: only its first `CHALLENGE_INSPECTED_CHARACTERS` characters, set in `source-download.constants.ts`.
 - **interrupt**: To stop a graph before a named node so it leaves a thread unfinished; `affirmancy-threads.service.integration.test.ts` interrupts a small graph before its second node to leave an `incomplete` thread.
-- **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ subject, subjectId, threadId }`.
+- **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `AffirmationGraphService` invokes its graph inside `ResearchGraphService.invokeThread`.
 - **ip**: The numeric address a host name resolves to. `SourceDownloadService` refuses any page whose host resolves to an IP address in `FORBIDDEN_ADDRESS_RANGES`.
 - **judgment**: The distinctness judge's answer for the stored affirmations, a structured `groups` list checked against `distinctnessVerdictSchema` and merged by `mergeClashGroups`.
 - **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
-- **langgraph**: The `@langchain/langgraph` library whose `StateGraph` and `Annotation` the graphs in `research-graph` and `reference-document` are built on.
+- **langgraph**: The `@langchain/langgraph` library whose `StateGraph` and `Annotation` the graphs in `research-graph` and `affirmation-graph` are built on.
 - **lesson**: The spiritual lesson a `Facet` in `prompt.types.ts` draws from its subject, the field the affirmations are written to teach.
 - **letter**: In `isBotChallenge`, one ASCII capital being lowercased so indexes into the lowercased copy of the page line up with the page itself.
 - **mozilla**: The organization behind the Readability library the extractor builds on, named in the `@mozilla/readability` package that `SourceExtractionService` in `source-extraction.service.ts` imports.

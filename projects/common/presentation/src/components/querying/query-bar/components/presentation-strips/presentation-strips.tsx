@@ -5,6 +5,7 @@ import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type {
   QueryBarIcons,
+  QueryBarPickStripProperties,
   QueryBarStripProperties,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -16,7 +17,13 @@ export interface PresentationStripsProperties extends Omit<
   QueryBarStripProperties,
   "className" | "facets" | "icon"
 > {
+  /** A page's own rows of Display. */
+  displayRows?:
+    | Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked">
+    | undefined;
   icons?: QueryBarIcons | undefined;
+  /** Draws this strip alone. */
+  only?: "display" | "layout" | "select" | "view" | undefined;
 }
 
 // 🧩 Component
@@ -27,11 +34,13 @@ export interface PresentationStripsProperties extends Omit<
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
 ): ReactNode {
-  const { icons, ...strip } = properties;
+  const { displayRows, icons, only, ...strip } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
+  const isDrawn = (name: PresentationStripsProperties["only"]): boolean =>
+    only === undefined || only === name;
 
   // 💪 Handlers
 
@@ -42,22 +51,31 @@ export function PresentationStrips(
   // 🎨 Markup
   return (
     <>
-      <LayoutStrip
-        {...strip}
-        icon={icons?.layout}
-      />
-      <DisplayStrip
-        {...strip}
-        icon={icons?.display}
-      />
-      <ViewStrip
-        {...strip}
-        icon={icons?.view}
-      />
-      <SelectStrip
-        {...strip}
-        icon={icons?.select}
-      />
+      {isDrawn("layout") && (
+        <LayoutStrip
+          {...strip}
+          icon={icons?.layout}
+        />
+      )}
+      {isDrawn("display") && (
+        <DisplayStrip
+          {...strip}
+          {...displayRows}
+          icon={icons?.display}
+        />
+      )}
+      {isDrawn("view") && (
+        <ViewStrip
+          {...strip}
+          icon={icons?.view}
+        />
+      )}
+      {isDrawn("select") && (
+        <SelectStrip
+          {...strip}
+          icon={icons?.select}
+        />
+      )}
     </>
   );
 }

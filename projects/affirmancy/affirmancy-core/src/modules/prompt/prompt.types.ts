@@ -128,7 +128,7 @@ export interface PromptSourceAnalysisInput {
   readonly subject: PromptSubject;
 }
 
-/** The inputs of the document prompts that read search results. */
+/** The inputs of the source analysis prompt, which reads search results. */
 export interface PromptSourcesInput {
   readonly sources: string;
   readonly subject: PromptSubject;

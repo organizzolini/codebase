@@ -1,13 +1,14 @@
 import { cn } from "cn";
 import { useId } from "react";
 
-import { hasBox, isUnloaded, toRowId } from "../../query-menu-tree.utilities";
+import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
+import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
-import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
-import { toChecked, toCounts } from "./query-option.utilities";
 
+import type { UseMenuRowsResult } from "../../hooks/use-menu-rows/use-menu-rows.types";
+import type { UseMenuValuesResult } from "../../hooks/use-menu-values/use-menu-values.types";
 import type {
   QueryMenuNestedRow,
   QueryMenuRow,
@@ -37,8 +38,9 @@ export function QueryOption(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox, toChecked, toCounts } = useMenuValues();
+  const { toRowId } = useMenuRows();
   const labelId = useId();
-  const menu = useQueryOptionEllipsis(row, tree.ellipsis);
 
   // 🏗 Setup
   const isPicked = tree.picked.includes(node.value);
@@ -53,7 +55,6 @@ export function QueryOption(
     row.isBranch || isBlocked || hasInput ? undefined : node.render;
   const handlers = useQueryOptionHandlers(row, tree, {
     isLink: render !== undefined,
-    openMenuFromKey: menu.openFromKey,
   });
 
   // 💪 Handlers
@@ -66,8 +67,10 @@ export function QueryOption(
   return (
     <div
       {...toAttributes(row, checked, {
+        hasBox,
         multiple: tree.multiple,
         prefix: tree.idPrefix ?? labelId,
+        toRowId,
       })}
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
@@ -91,12 +94,10 @@ export function QueryOption(
         counts={counts}
         isBlocked={isBlocked}
         labelId={labelId}
-        menu={menu}
         render={render}
         row={row}
         tree={tree}
       />
-      {toStatus(row)}
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (
@@ -118,25 +119,23 @@ export function QueryOption(
 function toAttributes(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
-  { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
+  {
+    hasBox,
+    multiple,
+    prefix,
+    toRowId,
+  }: Readonly<{
+    hasBox: UseMenuValuesResult["hasBox"];
+    multiple: boolean;
+    prefix: string;
+    toRowId: UseMenuRowsResult["toRowId"];
+  }>,
 ): Record<string, boolean | string> {
   const isCheckable = row.isBranch
-    ? hasBox(row.node, multiple) && !isUnloaded(row.node)
+    ? hasBox(row.node, multiple)
     : row.node.input === undefined;
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
   const own = { id: toRowId(prefix, row.key), ...box };
 
   return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
-}
-
-/** What is said beneath an open branch, above any rows it has. */
-function toStatus(row: QueryMenuRow): ReactNode {
-  return row.isExpanded && row.node.status !== undefined ? (
-    <p
-      className="text-muted-foreground py-1.5 pe-2 text-sm"
-      style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
-    >
-      {row.node.status}
-    </p>
-  ) : null;
 }

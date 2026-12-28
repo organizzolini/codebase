@@ -1,17 +1,17 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
+
 import { SheetChip } from "./sheet-chip";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
 
 const ROW: AttributeRowModel = {
   attribute: {
+    ...BARE_ATTRIBUTE,
     count: 3,
-    isDisabled: false,
-    isFilteringRequired: false,
     name: "A very long name that wraps",
-    note: "",
     slug: "long",
   },
   beneath: undefined,
@@ -49,6 +49,17 @@ describe(SheetChip, () => {
       ROW.attribute.name,
     );
     expect(screen.getByTestId("sheet-chip").className).toContain("sheet-chip");
+  });
+
+  it("writes its count with its thousands", () => {
+    render(
+      <SheetChip
+        onTick={vi.fn<() => void>()}
+        row={{ ...ROW, attribute: { ...ROW.attribute, count: 17_737 } }}
+      />,
+    );
+
+    expect(screen.getByText("17,737")).toBeDefined();
   });
 
   it("says why it is blocked, and takes no tick", () => {

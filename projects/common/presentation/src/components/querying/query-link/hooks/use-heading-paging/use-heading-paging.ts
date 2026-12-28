@@ -1,5 +1,5 @@
 import { toPathKey } from "../../query-link.utilities";
-import { withHeadingPagination } from "../use-open-paths/use-open-paths.utilities";
+import { useOpenLevels } from "../use-open-paths/hooks/use-open-levels/use-open-levels";
 
 import type {
   UseHeadingPagingProperties,
@@ -18,6 +18,7 @@ export function useHeadingPaging(
     properties;
 
   // 🪝 Hooks
+  const { withHeadingPagination } = useOpenLevels();
 
   // 🏗 Setup
 

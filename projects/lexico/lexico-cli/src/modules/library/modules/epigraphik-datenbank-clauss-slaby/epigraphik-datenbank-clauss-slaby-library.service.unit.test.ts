@@ -8,6 +8,7 @@ import { type Author, textCollection } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { emptyLibrary } from "../../../../../testing/library-sources";
 import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
@@ -102,7 +103,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    library = { kept: new Set(), texts: new Map(), unreadable: new Set() };
+    library = emptyLibrary();
   });
 
   it("resolves with its dependencies", async () => {

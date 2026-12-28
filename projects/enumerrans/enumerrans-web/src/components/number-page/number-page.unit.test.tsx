@@ -72,7 +72,7 @@ describe(NumberPage, () => {
 
   it("writes no note for a field that has none", () => {
     const field = FIXTURE_ATTRIBUTES.attributes.find(
-      ({ isNumeric }) => isNumeric,
+      ({ valueType }) => valueType === "NUMBER",
     );
     render(
       <NumberPage

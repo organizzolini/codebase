@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { Attribute, CalendarEvent } from "@codebase/caelundas-db";
+import { allowAnalyticalQueries } from "@codebase/persistence/testing";
 
 import {
   seedComparison,
@@ -21,6 +22,7 @@ import {
   listCalendarEventsRequests,
 } from "../../../../../../../testing/comparison/requests";
 import {
+  CURRENT_READ,
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
@@ -34,6 +36,10 @@ import type {
   EventsApplication,
   GraphqlResponse,
 } from "../../../../../../../testing/events-application";
+import type { EventsStatement } from "../../../events-query/events-query.types";
+
+/** Queries the recorded requests run at once, where the API runs one. */
+const QUERIES_AT_ONCE = 4;
 
 /**
  * A digest of every answer, recorded from the in-memory implementation at
@@ -126,15 +132,26 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   /** March of the year only {@link seedDays} writes in. */
   const window = on("date", "BETWEEN", "2102-03-01", "2102-03-31");
 
-  /** Sends one read, noting its answer. */
-  async function sendRead(
+  /** Answers a recorded request with the reads it takes now. */
+  async function answerRequest(
+    name: string,
     variables: Record<string, unknown>,
-    reads: GraphqlResponse[],
-  ): Promise<GraphqlResponse> {
-    const body = await application.query(CALENDAR_EVENTS, variables);
-    reads.push(body);
+    read: (
+      document: string,
+      variables: Record<string, unknown>,
+    ) => Promise<GraphqlResponse>,
+  ): Promise<unknown> {
+    if (!name.startsWith("attributes ")) {
+      return answerAsRecorded(variables, async (asked) =>
+        read(CALENDAR_EVENTS, asked),
+      );
+    }
 
-    return body;
+    const body = await read(ATTRIBUTES, {
+      filtering: toFiltering((variables as { filtering?: unknown }).filtering),
+    });
+
+    return body.errors ?? body.data;
   }
 
   /** The groups a grouped read answers. */
@@ -202,15 +219,23 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const events = application.database.module.get(EventsService, {
       strict: false,
     });
-    const statements = vi.spyOn(events, "query");
+    const statements = new Map<string, number>();
+    const run = events.query.bind(events);
+    const spy = vi
+      .spyOn(events, "query")
+      .mockImplementation(
+        async <Row extends object>(asked: EventsStatement) => {
+          const read = CURRENT_READ.getStore() ?? "";
+          statements.set(read, (statements.get(read) ?? 0) + 1);
+
+          return run<Row>(asked);
+        },
+      );
     // Only a read of a column of every event, such as its name, builds one.
     const columnReads = vi.spyOn(
       application.database.repository(CalendarEvent),
       "createQueryBuilder",
     );
-    const counts: [name: string, sent: number, expected: number][] = [];
-    const digests: Record<string, number> = {};
-    const answers: Record<string, unknown> = {};
     const stored = await application.database.repository(Attribute).find();
     // The start and end rows are no stored attribute, nor is their heading.
     const keys = new Map(
@@ -219,52 +244,61 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         key,
       ]),
     );
+    const reads = new Map<string, Promise<GraphqlResponse>>();
+    // Many requests share a read, which is sent once.
+    const read = async (
+      document: string,
+      variables: Record<string, unknown>,
+    ): Promise<GraphqlResponse> => {
+      const asked = JSON.stringify([document, variables]);
+      const sent =
+        reads.get(asked) ??
+        application.query(document, variables, `read ${reads.size}`);
+      reads.set(asked, sent);
 
-    for (const [name, variables] of requests) {
-      statements.mockClear();
-      const reads: GraphqlResponse[] = [];
-      let answered: unknown;
+      return sent;
+    };
+    const restoreQueries = allowAnalyticalQueries(QUERIES_AT_ONCE);
+    let answered: [name: string, answer: string][];
 
-      if (name.startsWith("attributes ")) {
-        const body = await application.query(ATTRIBUTES, {
-          filtering: toFiltering(
-            (variables as { filtering?: unknown }).filtering,
-          ),
-        });
-        answered = body.errors ?? body.data;
-      } else {
-        answered = await answerAsRecorded(variables, async (read) =>
-          sendRead(read, reads),
-        );
-      }
+    try {
+      answered = await Promise.all(
+        requests.map(async ([name, variables]) => {
+          const answer = await answerRequest(name, variables, read);
 
-      const answer = JSON.stringify(toRecordedKeys(answered, keys), round);
-      answers[name] = JSON.parse(answer);
-      // A number, which the spell check passes over.
-      digests[name] = createHash("sha256")
-        .update(answer)
-        .digest()
-        .readUIntBE(0, 6);
-
-      if (!reads.some(({ errors }) => errors !== undefined)) {
-        const expected = name.startsWith("attributes ") ? 1 : reads.length;
-        counts.push([name, statements.mock.calls.length, expected]);
-      }
+          return [name, JSON.stringify(toRecordedKeys(answer, keys), round)];
+        }),
+      );
+    } finally {
+      restoreQueries();
+      spy.mockRestore();
     }
 
-    statements.mockRestore();
+    const digests = Object.fromEntries(
+      answered.map(([name, answer]) => [
+        name,
+        // A number, which the spell check passes over.
+        createHash("sha256").update(answer).digest().readUIntBE(0, 6),
+      ]),
+    );
 
     if (process.env["RECORD_ANSWERS"] !== undefined) {
+      const answers = Object.fromEntries(
+        answered.map(([name, answer]) => [name, JSON.parse(answer)]),
+      );
       await mkdir(new URL(".", RECORDED), { recursive: true });
       await writeFile(RECORDED, JSON.stringify({ answers, digests }));
     }
 
+    const bodies = await Promise.all(reads.values());
+    const counts = bodies.flatMap(({ errors }, index) =>
+      errors === undefined ? [statements.get(`read ${index}`)] : [],
+    );
+
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
     expect(columnReads).not.toHaveBeenCalled();
     expect(counts.length).toBeGreaterThan(200);
-    expect(
-      counts.filter(([, sent, expected]) => sent !== expected),
-    ).toStrictEqual([]);
+    expect(counts.filter((count) => count !== 1)).toStrictEqual([]);
   });
 
   it("sorts by the name the last ingest read, not a later rename", async () => {

@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { lastWritten } from "../../../../../../../../../../../testing/calendar/calendar-event-query";
 import { createLoadedMetrics } from "../../../../../../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 import { useCharts } from "../../../../../../hooks/use-charts/use-charts";
@@ -8,6 +9,7 @@ import { useMetricCompact } from "../../../../../../hooks/use-metric-compact/use
 
 import { useChartList } from "./use-chart-list";
 
+import type { SortWrite } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseChartListOptions } from "./use-chart-list.types";
 
 function createOptions(
@@ -77,7 +79,7 @@ describe(useChartList, () => {
   });
 
   it("cycles a metric's sort when its button is clicked", () => {
-    const onSortChange = vi.fn<(sort: unknown) => void>();
+    const onSortChange = vi.fn<SortWrite>();
     const options = createOptions();
     const { result } = renderHook(
       () =>
@@ -92,8 +94,9 @@ describe(useChartList, () => {
 
     result.current.charts[0]?.onSort?.();
 
-    expect(onSortChange).toHaveBeenCalledWith([
-      { field: "events", order: "ASCENDING" },
+    expect(lastWritten(onSortChange, [])).toStrictEqual([
+      "events",
+      [{ field: "events", order: "ASCENDING" }],
     ]);
   });
 });

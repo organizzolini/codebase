@@ -1,10 +1,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { installPageClock, runPageClock } from "../../../browser/page-clock";
 import { dateRule } from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
-import { BUILDER_WAIT } from "../../calendar-page";
+import { BUILDER_WAIT, findLevelName } from "../../calendar-page";
 import { readServedApi } from "../calendar-api";
 
 import { getRenderedRouter, settle } from "./calendar-route-helpers";
@@ -43,19 +44,13 @@ async function move(change: Record<string, unknown>): Promise<void> {
     search: (previous) => ({ ...previous, ...change }),
     to: "/",
   });
-  await new Promise((resolve) => {
-    setTimeout(resolve, 300);
-  });
+  await runPageClock(300);
   await settle();
 }
 
 /** Picks one action from a grouping level's menu. */
 async function pickLevelAction(level: string, action: string): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole("button", {
-      name: new RegExp(`${level} options`, "u"),
-    }),
-  );
+  fireEvent.click(await findLevelName("Start", level === "Year" ? 0 : 1));
   fireEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 
@@ -75,6 +70,10 @@ async function renderClosedTable(): Promise<void> {
 }
 
 describe("the open groups of a page", () => {
+  beforeEach(() => {
+    installPageClock();
+  });
+
   it("keeps a failed group to its Retry while the sky moves", async () => {
     await renderClosedTable();
     readServedApi().fail("The group is down");
@@ -132,9 +131,7 @@ describe("the open groups of a page", () => {
     await pickLevelAction("Year", "Collapse all");
     const sent = countRequests();
     held.release();
-    await new Promise((resolve) => {
-      setTimeout(resolve, 500);
-    });
+    await runPageClock(500);
     await settle();
 
     expect(queryMarchRow()).toBeNull();

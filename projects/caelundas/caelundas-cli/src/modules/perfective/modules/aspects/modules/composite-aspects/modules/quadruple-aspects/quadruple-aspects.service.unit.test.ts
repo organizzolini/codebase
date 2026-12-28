@@ -6,9 +6,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
-import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
@@ -83,16 +83,16 @@ describe(QuadrupleAspectsService, () => {
   let service: QuadrupleAspectsService;
   let baseService: QuadrupleAspectsBaseService;
   let composerService: QuadrupleAspectsComposerService;
-  let compoundPhaseService: CompoundPhaseService;
+  let aspectCalculationSupportService: AspectCalculationSupportService;
 
   const testingModuleOptions = {
     providers: [
       EphemerisConstantsService,
       ProgressiveUtilitiesService,
-      CompoundPhaseService,
+      AspectCalculationSupportService,
       CompoundShapesService,
       AspectGraphService,
-      AspectPhaseEmojiService,
+      AspectEventFormattingService,
       QuadrupleAspectsBaseService,
       QuadrupleAspectsComposerService,
     ],
@@ -104,7 +104,9 @@ describe(QuadrupleAspectsService, () => {
       testingModuleOptions,
     );
     baseService = await module.resolve(QuadrupleAspectsBaseService);
-    compoundPhaseService = await module.resolve(CompoundPhaseService);
+    aspectCalculationSupportService = await module.resolve(
+      AspectCalculationSupportService,
+    );
     composerService = await module.resolve(QuadrupleAspectsComposerService);
     service = instance;
   });
@@ -854,10 +856,6 @@ describe(QuadrupleAspectsService, () => {
 
     it("covers the remaining quadruple-aspect helper branches", () => {
       const internals = baseService as unknown as {
-        findGrandTrines: (
-          trines: (AspectBodies | undefined)[],
-          unionEdges: AspectBodies[],
-        ) => Set<unknown>[];
         verifyGrandCrossSquares: (
           bodyList: string[],
           oppositeBodyMap: Map<string, string>,
@@ -865,26 +863,6 @@ describe(QuadrupleAspectsService, () => {
         ) => boolean;
       };
 
-      expect(
-        internals.findGrandTrines(
-          [
-            { aspect: "trine", bodies: ["sun", "moon"] },
-            { aspect: "trine", bodies: ["moon", "mars"] },
-            undefined,
-          ],
-          [{ aspect: "trine", bodies: ["sun", "moon"] }],
-        ),
-      ).toHaveLength(0);
-      expect(
-        internals.findGrandTrines(
-          [
-            { aspect: "trine", bodies: ["sun", "moon"] },
-            { aspect: "trine", bodies: ["moon", "mars"] },
-            { aspect: "trine", bodies: ["sun", "mars"] },
-          ],
-          [{ aspect: "trine", bodies: ["sun", "moon"] }],
-        ),
-      ).toHaveLength(0);
       expect(
         internals.verifyGrandCrossSquares(
           ["sun", "moon", "mars", "jupiter"],
@@ -967,10 +945,6 @@ describe(QuadrupleAspectsService, () => {
 
   describe("detect guard branches", () => {
     const getBaseInternals = (): {
-      findGrandTrines: (
-        trines: (AspectBodies | undefined)[],
-        unionEdges: AspectBodies[],
-      ) => Set<string>[];
       getOtherBody: (edge: AspectBodies, body: string) => null | string;
       makeQuadrupleAspectTags: (parameters: {
         body1Capitalized: string;
@@ -987,10 +961,6 @@ describe(QuadrupleAspectsService, () => {
       ) => boolean;
     } =>
       baseService as unknown as {
-        findGrandTrines: (
-          trines: (AspectBodies | undefined)[],
-          unionEdges: AspectBodies[],
-        ) => Set<string>[];
         getOtherBody: (edge: AspectBodies, body: string) => null | string;
         makeQuadrupleAspectTags: (parameters: {
           body1Capitalized: string;
@@ -1036,7 +1006,10 @@ describe(QuadrupleAspectsService, () => {
 
     it("returns null when resolveKiteEvent cannot build a complete 4-body event", () => {
       const determinePhaseSpy = vi
-        .spyOn(compoundPhaseService, "determineCompoundPhaseFromSnapshots")
+        .spyOn(
+          aspectCalculationSupportService,
+          "determineCompoundPhaseFromSnapshots",
+        )
         .mockReturnValue({
           eventMinute: moment.utc("2024-03-21T12:00:00.000Z"),
           phase: "forming",
@@ -1069,33 +1042,6 @@ describe(QuadrupleAspectsService, () => {
       expect(result).toBeNull();
 
       determinePhaseSpy.mockRestore();
-    });
-
-    it("returns null from checkTrineTriple when body tuple contains undefined", () => {
-      const result = (
-        baseService as unknown as {
-          checkTrineTriple: (args: {
-            trineI: AspectBodies;
-            trineJ: AspectBodies;
-            trineK: AspectBodies;
-            unionEdges: AspectBodies[];
-          }) => null | Set<string>;
-        }
-      ).checkTrineTriple({
-        trineI: {
-          aspect: "trine",
-          bodies: ["sun", undefined] as unknown as ["sun", "moon"],
-        },
-        trineJ: { aspect: "trine", bodies: ["sun", "mars"] },
-        trineK: { aspect: "trine", bodies: ["moon", "mars"] },
-        unionEdges: [
-          { aspect: "trine", bodies: ["sun", "moon"] },
-          { aspect: "trine", bodies: ["sun", "mars"] },
-          { aspect: "trine", bodies: ["moon", "mars"] },
-        ],
-      });
-
-      expect(result).toBeNull();
     });
 
     it("skips undefined opposite entries while collecting grand crosses", () => {
@@ -1160,29 +1106,6 @@ describe(QuadrupleAspectsService, () => {
       expect(result).toBeNull();
     });
 
-    it("returns null from checkTrineTriple when required trine links are missing", () => {
-      const result = (
-        baseService as unknown as {
-          checkTrineTriple: (args: {
-            trineI: AspectBodies;
-            trineJ: AspectBodies;
-            trineK: AspectBodies;
-            unionEdges: AspectBodies[];
-          }) => null | Set<string>;
-        }
-      ).checkTrineTriple({
-        trineI: { aspect: "trine", bodies: ["sun", "moon"] },
-        trineJ: { aspect: "trine", bodies: ["sun", "mars"] },
-        trineK: { aspect: "trine", bodies: ["moon", "mars"] },
-        unionEdges: [
-          { aspect: "trine", bodies: ["sun", "moon"] },
-          { aspect: "trine", bodies: ["sun", "mars"] },
-        ],
-      });
-
-      expect(result).toBeNull();
-    });
-
     it("returns expected opposite body values in base helper", () => {
       const baseInternals = getBaseInternals();
 
@@ -1204,25 +1127,6 @@ describe(QuadrupleAspectsService, () => {
           "mars",
         ),
       ).toBeNull();
-    });
-
-    it("handles sparse trine arrays while scanning potential grand trines", () => {
-      const baseInternals = getBaseInternals();
-      const result = baseInternals.findGrandTrines(
-        [
-          { aspect: "trine", bodies: ["sun", "moon"] },
-          undefined,
-          { aspect: "trine", bodies: ["sun", "mars"] },
-          { aspect: "trine", bodies: ["moon", "mars"] },
-        ],
-        [
-          { aspect: "trine", bodies: ["sun", "moon"] },
-          { aspect: "trine", bodies: ["sun", "mars"] },
-          { aspect: "trine", bodies: ["moon", "mars"] },
-        ],
-      );
-
-      expect(result).toHaveLength(1);
     });
 
     it("returns false when opposite-body mapping is missing during square verification", () => {
