@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
+import { AspectCalculationSupportService } from "../../../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { TripleAspectsComposerService } from "../triple-aspects-composer/triple-aspects-composer.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
@@ -19,7 +19,7 @@ export class TripleAspectsDetectorService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly compoundPhaseService: CompoundPhaseService,
+    private readonly aspectCalculationSupportService: AspectCalculationSupportService,
     private readonly tripleAspectsComposerService: TripleAspectsComposerService,
   ) {}
 
@@ -47,7 +47,6 @@ export class TripleAspectsDetectorService {
     currentAspectBodies: AspectBodies[];
     minute: Moment;
     previousAspectBodies: AspectBodies[];
-    trines: AspectBodies[];
   }): DetectedCalendarEvent | null {
     const {
       body1,
@@ -56,15 +55,10 @@ export class TripleAspectsDetectorService {
       currentAspectBodies,
       minute,
       previousAspectBodies,
-      trines,
     } = args;
 
-    if (!this.isGrandTrine({ body1, body2, body3, edges: trines })) {
-      return null;
-    }
-
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.isGrandTrine({ body1, body2, body3, edges }),
         currentAspectBodies,
@@ -114,7 +108,7 @@ export class TripleAspectsDetectorService {
     }
 
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.isTSquare({ body1, body2, edges, focalBody }),
         currentAspectBodies,
@@ -165,7 +159,7 @@ export class TripleAspectsDetectorService {
     }
 
     const result =
-      this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
+      this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
         checkPatternExists: (edges) =>
           this.isYod({ apexBody, body1, body2, edges }),
         currentAspectBodies,
@@ -187,34 +181,6 @@ export class TripleAspectsDetectorService {
       timestamp: result.eventMinute,
       tripleAspect: "yod",
     });
-  }
-
-  /**
-   * Enumerates unique ordered body triplets.
-   */
-  private getUniqueBodyTriplets(bodies: Body[]): [Body, Body, Body][] {
-    const triplets: [Body, Body, Body][] = [];
-    for (let index = 0; index < bodies.length; index++) {
-      for (
-        let secondIndex = index + 1;
-        secondIndex < bodies.length;
-        secondIndex++
-      ) {
-        for (
-          let thirdIndex = secondIndex + 1;
-          thirdIndex < bodies.length;
-          thirdIndex++
-        ) {
-          const body1 = bodies[index];
-          const body2 = bodies[secondIndex];
-          const body3 = bodies[thirdIndex];
-          if (body1 && body2 && body3) {
-            triplets.push([body1, body2, body3]);
-          }
-        }
-      }
-    }
-    return triplets;
   }
 
   /**
@@ -325,7 +291,7 @@ export class TripleAspectsDetectorService {
   // 🌎 Public Methods
 
   /**
-   * Detects grand trines by evaluating all unique body triplets connected by trines.
+   * Detects grand trines by evaluating every three bodies connected by trines.
    */
   composeGrandTrines(args: {
     currentAspectBodies: AspectBodies[];
@@ -339,19 +305,10 @@ export class TripleAspectsDetectorService {
     );
     const trines = this.groupAspectsByType(unionEdges).get("trine") || [];
 
-    const bodiesInTrines = new Set<Body>();
-    for (const trine of trines) {
-      bodiesInTrines.add(trine.bodies[0]);
-      bodiesInTrines.add(trine.bodies[1]);
-    }
-
-    const bodiesArray = this.aspectGraphService.canonicalBodyOrder([
-      ...bodiesInTrines,
-    ]);
     const events: DetectedCalendarEvent[] = [];
 
-    for (const [body1, body2, body3] of this.getUniqueBodyTriplets(
-      bodiesArray,
+    for (const [body1, body2, body3] of this.aspectGraphService.findTriangles(
+      trines,
     )) {
       const event = this.checkGrandTrineTriplet({
         body1,
@@ -360,7 +317,6 @@ export class TripleAspectsDetectorService {
         currentAspectBodies,
         minute,
         previousAspectBodies,
-        trines,
       });
       if (event) {
         events.push(event);

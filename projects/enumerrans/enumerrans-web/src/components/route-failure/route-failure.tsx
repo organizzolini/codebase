@@ -1,6 +1,6 @@
 import { QueryFailure, toError } from "@codebase/presentation";
 
-import { describeFailure } from "../numbers-page/numbers-page.utilities";
+import { useNumbersFailure } from "../numbers-page/hooks/use-numbers-failure/use-numbers-failure";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -25,6 +25,7 @@ export function RouteFailure(
   const { className = "flex flex-col gap-4 p-4", error } = properties;
 
   // 🪝 Hooks
+  const { describeFailure } = useNumbersFailure();
 
   // 🏗 Setup
   const failure = toError(error);

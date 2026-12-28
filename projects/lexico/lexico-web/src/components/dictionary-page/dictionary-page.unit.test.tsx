@@ -287,11 +287,21 @@ describe(DictionaryPage, () => {
     fireEvent.click(
       within(strip("Sort")).getByRole("button", { name: "Sort" }),
     );
-    const items = await screen.findAllByRole("treeitem");
-    const names = items.map((item) => item.textContent);
 
-    for (const name of ["Lemma", "Frequency", "Relevance", "Count"]) {
-      expect(names.filter((item) => item.startsWith(name))).toHaveLength(1);
+    for (const [root, sorts] of [
+      ["Word", ["Frequency"]],
+      ["Text", ["Lemma"]],
+      ["Results", ["Relevance", "Count"]],
+    ] as const) {
+      fireEvent.click(
+        await screen.findByRole("treeitem", { name: new RegExp(`^${root}`) }),
+      );
+
+      for (const name of sorts) {
+        expect(
+          screen.getAllByRole("treeitem", { name: new RegExp(`^${name}`) }),
+        ).toHaveLength(1);
+      }
     }
 
     await settleGraphqlMockServer();
@@ -305,6 +315,7 @@ describe(DictionaryPage, () => {
     fireEvent.click(
       within(strip("Select")).getByRole("button", { name: "Select" }),
     );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Text/u }));
     fireEvent.click(
       await screen.findByRole("treeitem", { name: /^Etymology/u }),
     );
@@ -368,6 +379,93 @@ describe(DictionaryPage, () => {
 
     await expect(screen.findByText("No results")).resolves.toBeDefined();
     expect(within(strip("Filter")).getByText("Feminine")).toBeDefined();
+  });
+
+  it("finds the words without a conjugation by no value, and no Other", async () => {
+    const api = serveDictionaryApi();
+    renderPage();
+    await screen.findByRole("rowheader", { name: /rosa/u });
+
+    fireEvent.click(
+      within(strip("Filter")).getByRole("button", { name: "Filter" }),
+    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Inflect/u }));
+    fireEvent.click(
+      await screen.findByRole("treeitem", { name: /^Conjugation/u }),
+    );
+
+    expect(screen.queryByRole("treeitem", { name: /^Other/u })).toBeNull();
+
+    const row = screen.getByRole("treeitem", { name: /^Conjugation/u });
+    fireEvent.click(row.querySelector('[data-slot="attribute-box"]') ?? row);
+    fireEvent.click(
+      await within(strip("Filter")).findByRole("button", { name: "any value" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemradio", { name: "no value" }),
+    );
+
+    await waitFor(() => {
+      expect(api.lemmaRequests.at(-1)?.query.filtering).toStrictEqual({
+        root: {
+          and: [
+            {
+              not: {
+                condition: {
+                  field: "conjugation",
+                  operator: "ANY",
+                  values: [],
+                },
+              },
+            },
+          ],
+        },
+      });
+    });
+    await settleGraphqlMockServer();
+  });
+
+  it("keeps the search box on the parts left when one is removed", async () => {
+    const api = serveDictionaryApi();
+    renderPage();
+    await screen.findByRole("rowheader", { name: /rosa/u });
+    search("rosa");
+
+    fireEvent.click(
+      await within(strip("Filter")).findByRole("button", { name: "Lemma" }),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(
+        JSON.stringify(api.lemmaRequests.at(-1)?.query.filtering),
+      ).not.toContain('"lemma"');
+    });
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("rosa");
+    expect(
+      within(strip("Filter")).getByRole("button", { name: "or Any text" }),
+    ).toBeDefined();
+    await settleGraphqlMockServer();
+  });
+
+  it("groups and sorts by a root", async () => {
+    const api = serveDictionaryApi();
+    renderPage({
+      grouping: { levels: ["inflections"] },
+      sorting: { levels: [{ field: "word", order: "DESCENDING" }] },
+    });
+
+    await press("First-conjugation");
+    await press("Feminine");
+
+    await expect(
+      screen.findByRole("rowheader", { name: /rosa/u }),
+    ).resolves.toBeDefined();
+    expect(api.lemmaRequests.at(-1)?.query).toMatchObject({
+      grouping: { levels: ["inflections"] },
+      path: ["conjugation/first-conjugation", "gender/feminine"],
+      sorting: { levels: [{ field: "word", order: "DESCENDING" }] },
+    });
   });
 
   it.each<[string, Partial<QueryState>]>([

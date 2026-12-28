@@ -9,10 +9,10 @@ import {
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { SHAPE_CLASS_NAMES } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { toCellView } from "../calendar-month-grid/calendar-month-grid.utilities";
+import { useGridViews } from "../calendar-month-grid/hooks/use-grid-views/use-grid-views";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
-import { toPlacedGroups } from "./calendar-open-groups.utilities";
+import { usePlacedGroups } from "./hooks/use-placed-groups/use-placed-groups";
 
 import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
@@ -61,6 +61,8 @@ function renderGroups(
 ): void {
   function Cell(): ReactNode {
     const { expanded } = use(CalendarGroupsContext);
+    const { toCellView } = useGridViews();
+    const { toPlacedGroups } = usePlacedGroups();
 
     return (
       <CalendarOpenGroups

@@ -3,11 +3,11 @@ import { NestFactory } from "@nestjs/core";
 import { ExpressAdapter } from "@nestjs/platform-express";
 import { createLightship } from "lightship";
 
+import { CorsService } from "@codebase/interface";
 import { LoggerService } from "@codebase/observability";
 
 import { environmentSchema } from "./lexico-api.constants";
 import { LexicoApiModule } from "./lexico-api.module";
-import { CorsService } from "./modules/cors/cors.service";
 
 import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 
@@ -33,10 +33,11 @@ async function bootstrap(): Promise<void> {
     options,
   );
 
+  // Browsers keep a preflight for ten minutes, not asking before every read.
   application.enableCors(
     application
       .get(CorsService)
-      .getOptions(environment.LEXICO_API_CORS_ORIGINS),
+      .getOptions(environment.LEXICO_API_CORS_ORIGINS, { maxAge: 600 }),
   );
 
   lightship.registerShutdownHandler(async () => {

@@ -2,7 +2,7 @@ import { LexemeForms } from "../../../../../lexeme-card/components/lexeme-forms/
 import { useLexemeHeader } from "../../../../../lexeme-card/components/lexeme-header/hooks/use-lexeme-header/use-lexeme-header";
 import { LexemePronunciations } from "../../../../../lexeme-card/components/lexeme-pronunciations/lexeme-pronunciations";
 import { LexemeTranslations } from "../../../../../lexeme-card/components/lexeme-translations/lexeme-translations";
-import { loadForms } from "../../../../dictionary-page.utilities";
+import { useFormLoader } from "../../../../hooks/use-form-loader/use-form-loader";
 
 import type { LexemeResult } from "../../../../../lexeme-card/lexeme-card.types";
 import type { ReactNode } from "react";
@@ -30,6 +30,7 @@ export function LemmaCell(
   const { className, column, result } = properties;
 
   // 🪝 Hooks
+  const { loadForms } = useFormLoader();
   const { describeInflection } = useLexemeHeader();
 
   // 🏗 Setup

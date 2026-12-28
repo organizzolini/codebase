@@ -9,7 +9,6 @@ import type {
   ResolveGeneratorInputsArguments,
   SchemaInput,
 } from "../../configuration.types";
-import type { ResolveInputsFromValuesArguments } from "./input.types";
 
 /**
  * Resolves generator inputs from the command line, asking for what is missing.
@@ -45,40 +44,6 @@ export class InputService {
     }
 
     return args.value;
-  }
-
-  /** Walks a schema, taking each value from the resolver or a prompt. */
-  private async resolveInputs(args: {
-    schema: ResolveGeneratorInputsArguments["schema"];
-    valueResolver: (inputName: string) => string | undefined;
-  }): Promise<Record<string, string>> {
-    const resolvedInputs: Record<string, string> = {};
-
-    for (const inputName of this.inputSchemaService.readPropertyNames(
-      args.schema,
-    )) {
-      const input = this.inputSchemaService.describeInput({
-        inputName,
-        schema: args.schema,
-      });
-      const existingValue = args.valueResolver(inputName);
-
-      if (existingValue !== undefined) {
-        resolvedInputs[inputName] = this.acceptProvidedValue({
-          input,
-          value: existingValue,
-        });
-        continue;
-      }
-
-      const promptedValue = await this.resolveMissingValue(input);
-
-      if (promptedValue !== undefined) {
-        resolvedInputs[inputName] = promptedValue;
-      }
-    }
-
-    return resolvedInputs;
   }
 
   /**
@@ -128,20 +93,6 @@ export class InputService {
     return trimmed === undefined || trimmed.length === 0 ? undefined : trimmed;
   }
 
-  /** Trims a required string option, rejecting blank values. */
-  public parseRequiredOption(args: {
-    optionName: string;
-    value: string;
-  }): string {
-    const trimmed = args.value.trim();
-
-    if (trimmed.length === 0) {
-      throw new Error(`${args.optionName} must not be empty`);
-    }
-
-    return trimmed;
-  }
-
   /**
    * Parses a threshold option as a ratio from 0 to 1.
    *
@@ -165,7 +116,7 @@ export class InputService {
     return threshold;
   }
 
-  /** Resolves generator inputs from raw command-line arguments. */
+  /** Resolves a generator's inputs from raw command-line arguments, prompting for a missing one. */
   public async resolveGeneratorInputs(
     args: ResolveGeneratorInputsArguments,
   ): Promise<Record<string, string>> {
@@ -173,20 +124,32 @@ export class InputService {
       rawArguments: args.rawArguments,
       schema: args.schema,
     });
+    const resolvedInputs: Record<string, string> = {};
 
-    return this.resolveInputs({
-      schema: args.schema,
-      valueResolver: (inputName) => collectedInputs[inputName],
-    });
-  }
+    for (const inputName of this.inputSchemaService.readPropertyNames(
+      args.schema,
+    )) {
+      const input = this.inputSchemaService.describeInput({
+        inputName,
+        schema: args.schema,
+      });
+      const existingValue = collectedInputs[inputName];
 
-  /** Resolves inputs from values the caller already parsed. */
-  public async resolveInputsFromValues(
-    args: ResolveInputsFromValuesArguments,
-  ): Promise<Record<string, string>> {
-    return this.resolveInputs({
-      schema: args.schema,
-      valueResolver: (inputName) => args.providedInputs[inputName],
-    });
+      if (existingValue !== undefined) {
+        resolvedInputs[inputName] = this.acceptProvidedValue({
+          input,
+          value: existingValue,
+        });
+        continue;
+      }
+
+      const promptedValue = await this.resolveMissingValue(input);
+
+      if (promptedValue !== undefined) {
+        resolvedInputs[inputName] = promptedValue;
+      }
+    }
+
+    return resolvedInputs;
   }
 }

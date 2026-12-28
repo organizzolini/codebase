@@ -184,11 +184,6 @@ export class TileService {
     return this.degree(directions) - (loops ? 1 : 0);
   }
 
-  /** Whether a point carries no ink at all, and so draws a dot. */
-  isBare(directions: Directions): boolean {
-    return this.degree(directions) === 0;
-  }
-
   /** Sets one edge of a draft, ignoring rows the draft lacks, so a caller can walk past the last row. */
   mark(grid: readonly boolean[][], row: number, column: number): void {
     const targetRow = grid[row];

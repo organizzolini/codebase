@@ -43,13 +43,10 @@ describe(OrbitalEventsService, () => {
     detect: vi.fn<AnnualSolarCycleService["detect"]>(() => []),
   };
   const phasesMock = {
+    getInnerPlanetPhaseEvents: vi.fn<
+      PhasesService["getInnerPlanetPhaseEvents"]
+    >(() => []),
     getMartianPhaseEvents: vi.fn<PhasesService["getMartianPhaseEvents"]>(
-      () => [],
-    ),
-    getMercurianPhaseEvents: vi.fn<PhasesService["getMercurianPhaseEvents"]>(
-      () => [],
-    ),
-    getVenusianPhaseEvents: vi.fn<PhasesService["getVenusianPhaseEvents"]>(
       () => [],
     ),
   };
@@ -103,10 +100,9 @@ describe(OrbitalEventsService, () => {
     ]);
     annualSolarCycleMock.detect.mockReturnValueOnce([makeEvent("solar")]);
     phasesMock.getMartianPhaseEvents.mockReturnValueOnce([makeEvent("mars")]);
-    phasesMock.getMercurianPhaseEvents.mockReturnValueOnce([
-      makeEvent("mercury"),
-    ]);
-    phasesMock.getVenusianPhaseEvents.mockReturnValueOnce([makeEvent("venus")]);
+    phasesMock.getInnerPlanetPhaseEvents
+      .mockReturnValueOnce([makeEvent("venus")])
+      .mockReturnValueOnce([makeEvent("mercury")]);
 
     const events = service.detect(
       minute,
@@ -121,9 +117,14 @@ describe(OrbitalEventsService, () => {
       "apsis",
       "solar",
       "mars",
-      "mercury",
       "venus",
+      "mercury",
     ]);
+    expect(
+      phasesMock.getInnerPlanetPhaseEvents.mock.calls.map(
+        ([{ planet }]) => planet.body,
+      ),
+    ).toStrictEqual(["venus", "mercury"]);
   });
 
   it("skips orbital detectors not present in families", () => {

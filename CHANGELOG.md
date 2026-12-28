@@ -2,6 +2,85 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.18.0](https://github.com/organizzolini/codebase/compare/v8.17.2...v8.18.0) (2026-12-27)
+
+### ✨ Features
+
+* **caelundas:** ✨ draw week-long events once in an all week row ([#4232](https://github.com/organizzolini/codebase/issues/4232)) ([61cd5b4](https://github.com/organizzolini/codebase/commit/61cd5b42848ca7fdd18aee3c1f8d16596a6c3d99)), closes [#4229](https://github.com/organizzolini/codebase/issues/4229)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from faster caelundas tests ([#4254](https://github.com/organizzolini/codebase/issues/4254)) ([eed72ee](https://github.com/organizzolini/codebase/commit/eed72eebccb2420688b3edcad0deb73f48fa4eb1)), closes [#4253](https://github.com/organizzolini/codebase/issues/4253), references [#4246](https://github.com/organizzolini/codebase/issues/4246) [#4244](https://github.com/organizzolini/codebase/issues/4244) [#4246](https://github.com/organizzolini/codebase/issues/4246) [#4248](https://github.com/organizzolini/codebase/issues/4248)
+
+## [8.17.2](https://github.com/organizzolini/codebase/compare/v8.17.1...v8.17.2) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **caelundas,interface:** 🐛 stop the timeline redrawing without end, and tests waiting ([#4246](https://github.com/organizzolini/codebase/issues/4246)) ([4291e8f](https://github.com/organizzolini/codebase/commit/4291e8f5a8ae7eac6cecd2d5fed2396435d0c058)), closes [#4245](https://github.com/organizzolini/codebase/issues/4245)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ make calendar sweeps and their tests faster ([#4244](https://github.com/organizzolini/codebase/issues/4244)) ([d7d4a6f](https://github.com/organizzolini/codebase/commit/d7d4a6fe34609a5ccc2ce422c7dd61cfda9ec57a)), closes [#4243](https://github.com/organizzolini/codebase/issues/4243)
+
+### ♻️ Code Refactoring
+
+* **affirmancy:** 🔥 remove the unused reference document service ([#4227](https://github.com/organizzolini/codebase/issues/4227)) ([2dcb0c6](https://github.com/organizzolini/codebase/commit/2dcb0c61a21dbce367da236403fadf0cdfdc9021)), closes [#4223](https://github.com/organizzolini/codebase/issues/4223)
+* **caelundas:** ♻️ detect each aspect and phase family from one table ([#4228](https://github.com/organizzolini/codebase/issues/4228)) ([0f4e20d](https://github.com/organizzolini/codebase/commit/0f4e20d90ff5f7c0a46e9daad51602213f5ff54f)), closes [#4210](https://github.com/organizzolini/codebase/issues/4210)
+* **codometer:** ♻️ share one comment reader between hcl and sql ([#4218](https://github.com/organizzolini/codebase/issues/4218)) ([224f5d7](https://github.com/organizzolini/codebase/commit/224f5d74937650d48a71651919cc500c7ba6ea15)), closes [#4211](https://github.com/organizzolini/codebase/issues/4211)
+* **coinagerie:** ♻️ read every lexical language through one service ([#4214](https://github.com/organizzolini/codebase/issues/4214)) ([9bf3017](https://github.com/organizzolini/codebase/commit/9bf301752540a0a770bef202b98b14578ae117b6)), closes [#4208](https://github.com/organizzolini/codebase/issues/4208)
+* **compliance,installation,lexico:** ♻️ write repeated helpers once ([#4221](https://github.com/organizzolini/codebase/issues/4221)) ([ebd80d2](https://github.com/organizzolini/codebase/commit/ebd80d2ac072631063902c92c85a7f9c1cbe6d7b)), closes [#4220](https://github.com/organizzolini/codebase/issues/4220)
+* **conformetry:** 🔥 remove input methods nothing calls ([#4202](https://github.com/organizzolini/codebase/issues/4202)) ([2c5ebb2](https://github.com/organizzolini/codebase/commit/2c5ebb28f489c357c953874050f8b23d28ba5859)), closes [#4200](https://github.com/organizzolini/codebase/issues/4200)
+* **interface,lexico,caelundas:** ♻️ share one CORS service across the GraphQL APIs ([#4215](https://github.com/organizzolini/codebase/issues/4215)) ([7fd7df4](https://github.com/organizzolini/codebase/commit/7fd7df42440c45d8f294247473979948f86de693)), closes [#4213](https://github.com/organizzolini/codebase/issues/4213)
+* **lexico-cli:** ♻️ share the perseus and csel download and load steps ([#4226](https://github.com/organizzolini/codebase/issues/4226)) ([64ce685](https://github.com/organizzolini/codebase/commit/64ce685746fdf4644f7d5f0b0ce59630f2ba1979)), closes [#4209](https://github.com/organizzolini/codebase/issues/4209)
+* **meanderaw:** ♻️ count every letter and point from tables ([#4198](https://github.com/organizzolini/codebase/issues/4198)) ([7c64a24](https://github.com/organizzolini/codebase/commit/7c64a248095f4850cd63846b421caa2ae40e64c8)), closes [#4196](https://github.com/organizzolini/codebase/issues/4196)
+* **meanderaw:** ♻️ evaluate path, rectangle and run counts from tables ([#4217](https://github.com/organizzolini/codebase/issues/4217)) ([1a82ed1](https://github.com/organizzolini/codebase/commit/1a82ed14baafef9689a8c4b3e51dd10ffdafd6cb)), closes [#4207](https://github.com/organizzolini/codebase/issues/4207), references [#4198](https://github.com/organizzolini/codebase/issues/4198)
+* **presentation,caelundas:** ♻️ share one tap tooltip hook ([#4201](https://github.com/organizzolini/codebase/issues/4201)) ([70fc572](https://github.com/organizzolini/codebase/commit/70fc572feb6f57d0cee54ed851745a1a4f830e83)), closes [#4199](https://github.com/organizzolini/codebase/issues/4199)
+* **presentation,lexico,enumerrans:** ♻️ move the utilities only hooks call into hooks ([#4252](https://github.com/organizzolini/codebase/issues/4252)) ([1ce20cc](https://github.com/organizzolini/codebase/commit/1ce20ccb28657e994503d11f852ebb8538ba54b7)), closes [#4251](https://github.com/organizzolini/codebase/issues/4251), references [#4204](https://github.com/organizzolini/codebase/issues/4204) [#4225](https://github.com/organizzolini/codebase/issues/4225) [#4250](https://github.com/organizzolini/codebase/issues/4250)
+
+## [8.17.1](https://github.com/organizzolini/codebase/compare/v8.17.0...v8.17.1) (2026-12-27)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from moving every site to the query menus ([#4231](https://github.com/organizzolini/codebase/issues/4231)) ([03d169b](https://github.com/organizzolini/codebase/commit/03d169b313166275f48ece31e1744eb4db9fe924)), closes [#4230](https://github.com/organizzolini/codebase/issues/4230), references [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4176](https://github.com/organizzolini/codebase/issues/4176) [#4205](https://github.com/organizzolini/codebase/issues/4205)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ move the skyfield utilities into hooks ([#4225](https://github.com/organizzolini/codebase/issues/4225)) ([16f7158](https://github.com/organizzolini/codebase/commit/16f715852fbfed3aa89ecf7604bf0cb3e7d9b089)), closes [#4224](https://github.com/organizzolini/codebase/issues/4224), references [#4205](https://github.com/organizzolini/codebase/issues/4205) [#4204](https://github.com/organizzolini/codebase/issues/4204)
+
+## [8.17.0](https://github.com/organizzolini/codebase/compare/v8.16.0...v8.17.0) (2026-12-27)
+
+### ✨ Features
+
+* **presentation,caelundas,interface:** ✨ draw every site's query menus from its attributes alone ([#4205](https://github.com/organizzolini/codebase/issues/4205)) ([7e21070](https://github.com/organizzolini/codebase/commit/7e21070fd648b20c9a43bf44126ccd8bc61407c9)), closes [#3998](https://github.com/organizzolini/codebase/issues/3998) [#4045](https://github.com/organizzolini/codebase/issues/4045), references [#4176](https://github.com/organizzolini/codebase/issues/4176) [#3998](https://github.com/organizzolini/codebase/issues/3998) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4204](https://github.com/organizzolini/codebase/issues/4204) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4176](https://github.com/organizzolini/codebase/issues/4176)
+
+## [8.16.0](https://github.com/organizzolini/codebase/compare/v8.15.0...v8.16.0) (2026-12-27)
+
+### ✨ Features
+
+* **presentation,lexico,meanderaw:** ✨ use the new query menus on three sites ([#4176](https://github.com/organizzolini/codebase/issues/4176)) ([4ec2ce7](https://github.com/organizzolini/codebase/commit/4ec2ce7d06843b3d1786f00f18f5a5380c53edf0)), closes [#4039](https://github.com/organizzolini/codebase/issues/4039) [#4040](https://github.com/organizzolini/codebase/issues/4040) [#4041](https://github.com/organizzolini/codebase/issues/4041) [#4042](https://github.com/organizzolini/codebase/issues/4042), references [#3998](https://github.com/organizzolini/codebase/issues/3998) [#4171](https://github.com/organizzolini/codebase/issues/4171) [#3998](https://github.com/organizzolini/codebase/issues/3998) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4171](https://github.com/organizzolini/codebase/issues/4171)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ move the layout and calendar page utilities into hooks ([#4204](https://github.com/organizzolini/codebase/issues/4204)) ([f1048d7](https://github.com/organizzolini/codebase/commit/f1048d71ff34909be83e8d6acdb24ff4635858e9)), closes [#4203](https://github.com/organizzolini/codebase/issues/4203)
+
+## [8.15.0](https://github.com/organizzolini/codebase/compare/v8.14.1...v8.15.0) (2026-12-26)
+
+### ✨ Features
+
+* **scripts,documentation:** ✨ allow opus-level models for subagents ([#4180](https://github.com/organizzolini/codebase/issues/4180)) ([eb396fb](https://github.com/organizzolini/codebase/commit/eb396fb26f786e585c767ba7ac02e6d152820a0c)), closes [#4179](https://github.com/organizzolini/codebase/issues/4179)
+
+### 📝 Documentation
+
+* **documentation:** 📝 keep the lessons of moving utilities into services ([#4191](https://github.com/organizzolini/codebase/issues/4191)) ([b478537](https://github.com/organizzolini/codebase/commit/b4785371f1a3ede138d9b86083c2fe7133cc8ec4)), closes [#4190](https://github.com/organizzolini/codebase/issues/4190)
+* **documentation:** 📝 send frontend logic to hooks, not utilities files ([#4193](https://github.com/organizzolini/codebase/issues/4193)) ([f1bd7fa](https://github.com/organizzolini/codebase/commit/f1bd7fa9e0ed3c4f8f98bd1b2a9873ae438b4e68)), closes [#4192](https://github.com/organizzolini/codebase/issues/4192)
+
+### ♻️ Code Refactoring
+
+* **callidescope,codependix,conformetry:** ♻️ move the nx plugins' utilities into services ([#4186](https://github.com/organizzolini/codebase/issues/4186)) ([e4eb2c3](https://github.com/organizzolini/codebase/commit/e4eb2c3c48565263cbdc9c1dcf956ea2b86fc5f9)), closes [#4185](https://github.com/organizzolini/codebase/issues/4185)
+* **codometer,coinagerie:** ♻️ move the nx executors' logic into services ([#4184](https://github.com/organizzolini/codebase/issues/4184)) ([b5f77c1](https://github.com/organizzolini/codebase/commit/b5f77c1490c13396db7a811c9e363e0f61139af2)), closes [#4183](https://github.com/organizzolini/codebase/issues/4183)
+* **processes,integration:** ♻️ share one nx executor between the seven tools ([#4182](https://github.com/organizzolini/codebase/issues/4182)) ([24f8cb9](https://github.com/organizzolini/codebase/commit/24f8cb9720733b32fb476e0c46412c327f464aee)), closes [#4181](https://github.com/organizzolini/codebase/issues/4181)
+* **testing:** ♻️ merge one-function utilities into their subject's file ([#4188](https://github.com/organizzolini/codebase/issues/4188)) ([becfef5](https://github.com/organizzolini/codebase/commit/becfef5fab7cdad397247f6745ba0bfd9362245a)), closes [#4187](https://github.com/organizzolini/codebase/issues/4187)
+
 ## [8.14.1](https://github.com/organizzolini/codebase/compare/v8.14.0...v8.14.1) (2026-12-26)
 
 ### 📝 Documentation

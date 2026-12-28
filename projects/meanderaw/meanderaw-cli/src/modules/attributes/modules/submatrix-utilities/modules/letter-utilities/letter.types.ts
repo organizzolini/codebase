@@ -13,24 +13,21 @@ export type LetterCorner =
   | "Southeast"
   | "Southwest";
 
-/** Inputs a letter service supplies for its sixteen evaluators. */
-export interface LetterDefinition {
-  readonly aliases?: Readonly<Partial<Record<LetterOrientationName, string>>>;
-  readonly glyph: string;
+/** A letter ready to evaluate: its facts, its script, and its keys. */
+export interface LetterDefinition extends LetterFacts {
   readonly key: (name: LetterOrientationName) => LetterAttributeKey;
-  /** The letter and form, such as `ainFinal`. */
-  readonly prefix: string;
   readonly script: LetterScript;
-  readonly shape: string;
-  readonly template: readonly string[];
 }
 
-/** A letter's own facts, its key a prefix its script service completes. */
-export interface LetterFacts<Script extends LetterScript> {
+/** A letter as its script's table lists it. */
+export interface LetterFacts {
+  /** What an orientation also reads as, by orientation. */
   readonly aliases?: Readonly<Partial<Record<LetterOrientationName, string>>>;
   readonly glyph: string;
-  readonly prefix: LetterPrefix<Script>;
+  /** The letter and form, such as `ainFinal`, that starts its keys. */
+  readonly prefix: string;
   readonly shape: string;
+  /** Upright glyph as hexadecimal Code digits, `.` outside it. */
   readonly template: readonly string[];
 }
 
@@ -49,14 +46,6 @@ export interface LetterOrientation {
 
 /** Key fragment: corner, then rotation word; none if unturned. */
 export type LetterOrientationName = `${LetterCorner}${"" | LetterTurn}`;
-
-/** Each key's start before its orientation, for the letters of one script. */
-export type LetterPrefix<Script extends LetterScript> =
-  LetterAttributeKey extends infer Key
-    ? Key extends `${infer Prefix}Southeast${Script}Count`
-      ? Prefix
-      : never
-    : never;
 
 /** A clockwise rotation of a glyph, `None` leaving it unturned. */
 export type LetterRotation = "None" | LetterTurn;

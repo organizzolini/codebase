@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PullRequestGithubModule } from "../pull-request-github/pull-request-github.module";
+import { GithubCliModule } from "../../../github-cli/github-cli.module";
 
 import { PullRequestLabelVocabularyService } from "./pull-request-label-vocabulary.service";
 import { PullRequestLabelsService } from "./pull-request-labels.service";
@@ -9,7 +9,7 @@ import { PullRequestLabelsService } from "./pull-request-labels.service";
 @Module({
   controllers: [],
   exports: [PullRequestLabelsService, PullRequestLabelVocabularyService],
-  imports: [PullRequestGithubModule],
+  imports: [GithubCliModule],
   providers: [PullRequestLabelsService, PullRequestLabelVocabularyService],
 })
 export class PullRequestLabelsModule {}

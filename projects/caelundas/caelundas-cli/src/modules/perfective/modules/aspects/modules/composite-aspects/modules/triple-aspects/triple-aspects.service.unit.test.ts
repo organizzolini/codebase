@@ -5,8 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
@@ -49,7 +49,7 @@ describe(TripleAspectsService, () => {
     providers: [
       EphemerisConstantsService,
       AspectGraphService,
-      CompoundPhaseService,
+      AspectCalculationSupportService,
       CompoundShapesService,
       ProgressiveUtilitiesService,
       TripleAspectsComposerService,

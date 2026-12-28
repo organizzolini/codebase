@@ -7,11 +7,7 @@ import {
   createSkyfieldStar,
   createSkyfieldView,
 } from "../../../../../../../../../testing/browser/skyfield-scene";
-import {
-  getSkyfieldHighlight,
-  publishSkyfieldDetails,
-  publishSkyfieldProjection,
-} from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import { EMPTY_SKYFIELD_DETAILS } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldHitIndex } from "../use-skyfield-hit-index/use-skyfield-hit-index";
 
@@ -20,6 +16,12 @@ import { useSkyfieldHover } from "./use-skyfield-hover";
 import type { SkyfieldShape } from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type { SkyfieldSceneBody } from "../../../../../skyfield-canvas/skyfield-canvas.types";
 import type { UseSkyfieldHoverResult } from "./use-skyfield-hover.types";
+
+const {
+  getSkyfieldHighlight,
+  publishSkyfieldDetails,
+  publishSkyfieldProjection,
+} = renderHook(() => useSkyfieldStore()).result.current;
 
 /** Where the canvas starts on the page. */
 const LEFT = 10;

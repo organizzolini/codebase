@@ -29,6 +29,7 @@ import {
   CSEL_TREE,
   edcsAnswer,
   edcsChunk,
+  emptyLibrary,
   LATIN_HOST,
   latinPage,
   librarySite,
@@ -408,11 +409,7 @@ describe("library source commands", { timeout: 60_000 }, () => {
     const load = async (provider: {
       ingest: (library: LoadedLibrary) => Promise<unknown>;
     }): Promise<Record<string, string>> => {
-      const library: LoadedLibrary = {
-        kept: new Set(),
-        texts: new Map(),
-        unreadable: new Set(),
-      };
+      const library = emptyLibrary();
       await provider.ingest(library);
       expect(library.unreadable.size).toBe(0);
       return Object.fromEntries(

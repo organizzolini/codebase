@@ -20,14 +20,14 @@ export interface SkeletonToolbarProperties {
 // 🧩 Component
 
 /**
- * Draws the toolbar's facets, wrapped into the rows it holds: six on a phone, three or four on a tablet or wider by layout.
+ * Draws the toolbar's facets, wrapped into the rows it holds: three or four on a tablet or wider by layout, none on a phone.
  */
 export function SkeletonToolbar(
   properties: Readonly<SkeletonToolbarProperties>,
 ): ReactNode {
   const { layout } = properties;
   const {
-    className = `flex h-56 shrink-0 flex-wrap content-start gap-2 overflow-hidden p-2 ${TOOLBAR_HEIGHTS[layout]}`,
+    className = `hidden shrink-0 flex-wrap content-start gap-2 overflow-hidden p-2 md:flex ${TOOLBAR_HEIGHTS[layout]}`,
   } = properties;
 
   // 🪝 Hooks

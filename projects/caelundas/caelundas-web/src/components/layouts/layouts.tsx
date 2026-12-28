@@ -22,6 +22,7 @@ import type {
   CalendarEventRecord,
   FacetFieldsFragment,
   LevelsGrouping,
+  SortWrite,
 } from "../calendar-frame/events-api.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
@@ -59,8 +60,7 @@ export interface LayoutsProperties {
    */
   columns?: readonly string[] | undefined;
   /**
-   * Narrows the calendar for a phone: the toolbar lists the layouts in a menu,
-   * and the week scrolls sideways under a sticky hour column.
+   * Narrows for a phone: no toolbar, and the week scrolls sideways.
    */
   compact?: boolean;
   /**
@@ -123,7 +123,7 @@ export interface LayoutsProperties {
   /**
    * Called with the table's new sorts.
    */
-  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  onSortChange?: SortWrite | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */
@@ -187,6 +187,16 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     onRangeChange: properties.onRangeChange,
   };
   const listed = { ...shared, colorOf };
+  // A phone has no toolbar row: its filters follow the layout.
+  const [above, below] = compact
+    ? [null, toolbarFilters]
+    : [
+        <CalendarToolbar
+          key="toolbar"
+          filters={toolbarFilters}
+        />,
+        null,
+      ];
   // 💪 Handlers
   // ♻️ Lifecycle
   // 🏁 Early Returns
@@ -199,10 +209,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       <div
         className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
-        <CalendarToolbar
-          compact={compact}
-          filters={toolbarFilters}
-        />
+        {above}
         {layout === "skyfield" ? (
           <LayoutSkyfield
             {...shared}
@@ -253,6 +260,8 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             tree={tree}
           />
         )}
+        {/* A phone's query bar ends the page, leaving room for itself. */}
+        {below}
       </div>
     </div>
   );

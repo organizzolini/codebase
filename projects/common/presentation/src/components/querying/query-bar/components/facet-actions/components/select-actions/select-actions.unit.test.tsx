@@ -14,7 +14,7 @@ describe(SelectActions, () => {
       <SelectActions
         className="select-actions"
         label="Color"
-        options={{ isKept: true }}
+        options={{}}
         replace={{
           items: [{ label: "Shape", value: "shape" }],
           multiple: false,
@@ -28,7 +28,11 @@ describe(SelectActions, () => {
     const menu = await screen.findByRole("menu");
 
     expect(menu.className).toContain("select-actions");
-    expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Remove" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Replace…" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Shape/u }));

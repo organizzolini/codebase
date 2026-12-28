@@ -44,14 +44,18 @@ describe(AspectsUtilitiesService, () => {
     body2: LongitudeWindow;
   }): AspectPhase | null => {
     const { aspects, body1, body2 } = args;
-    return service.getIsAspect(aspects)({
-      currentLongitudeBody1: body1[1],
-      currentLongitudeBody2: body2[1],
-      nextLongitudeBody1: body1[2],
-      nextLongitudeBody2: body2[2],
-      previousLongitudeBody1: body1[0],
-      previousLongitudeBody2: body2[0],
+    const windowOf = (longitudes: LongitudeWindow): BodyLongitudesWindow => ({
+      current: longitudes[1],
+      next: longitudes[2],
+      previous: longitudes[0],
     });
+    return (
+      service.findAspectPhase({
+        aspects,
+        body1LongitudesWindow: windowOf(body1),
+        body2LongitudesWindow: windowOf(body2),
+      })?.phase ?? null
+    );
   };
 
   it("resolves with its dependencies", async () => {
@@ -63,22 +67,39 @@ describe(AspectsUtilitiesService, () => {
     expect(instance).toBeInstanceOf(AspectsUtilitiesService);
   });
 
-  describe("aspect name guards", () => {
-    it("recognizes valid aspect keys", () => {
-      expect(service.isAspectName("conjunct")).toBe(true);
-      expect(service.isMajorAspectName("trine")).toBe(true);
-      expect(service.isMinorAspectName("quincunx")).toBe(true);
-      expect(service.isSpecialtyAspectName("quintile")).toBe(true);
-    });
+  describe("isAspectName", () => {
+    it.each(["conjunct", "trine", "quincunx", "quintile"])(
+      "recognizes %s",
+      (name) => {
+        expect(service.isAspectName(name)).toBe(true);
+      },
+    );
 
-    it("rejects invalid aspect keys", () => {
+    it("rejects a name that is no aspect", () => {
       expect(service.isAspectName("not-an-aspect")).toBe(false);
-      expect(service.isMajorAspectName("not-a-major-aspect")).toBe(false);
-      expect(service.isMinorAspectName("not-a-minor-aspect")).toBe(false);
-      expect(service.isSpecialtyAspectName("not-a-specialty-aspect")).toBe(
-        false,
-      );
     });
+  });
+
+  describe("isAspect", () => {
+    it.each([
+      { angle: 5, aspect: "conjunct", expected: true },
+      { angle: 10, aspect: "conjunct", expected: false },
+      { angle: 57, aspect: "sextile", expected: true },
+      { angle: 85, aspect: "square", expected: true },
+      { angle: 115, aspect: "trine", expected: true },
+      { angle: 175, aspect: "opposite", expected: true },
+    ] as const)(
+      "says whether $angle° is within the $aspect orb: $expected",
+      ({ angle, aspect, expected }) => {
+        expect(
+          service.isAspect({
+            aspect,
+            longitudeBody1: 350,
+            longitudeBody2: 350 + angle,
+          }),
+        ).toBe(expected);
+      },
+    );
   });
 
   describe("getActiveAspectBodies", () => {
@@ -180,7 +201,19 @@ describe(AspectsUtilitiesService, () => {
     });
   });
 
-  describe("getIsAspect opposition perfection", () => {
+  describe("findAspectPhase", () => {
+    it("names the aspect it finds, out of all it is asked about", () => {
+      expect(
+        service.findAspectPhase({
+          aspects: majorAspects,
+          body1LongitudesWindow: { current: 0, next: 0, previous: 0 },
+          body2LongitudesWindow: { current: 173, next: 175, previous: 171 },
+        }),
+      ).toStrictEqual({ aspect: "opposite", phase: "forming" });
+    });
+  });
+
+  describe("findAspectPhase opposition perfection", () => {
     it("is perfective when the separation crosses 180°", () => {
       expect(
         detect({
@@ -259,7 +292,7 @@ describe(AspectsUtilitiesService, () => {
     });
   });
 
-  describe("getIsAspect conjunction perfection", () => {
+  describe("findAspectPhase conjunction perfection", () => {
     it("is perfective when the bodies pass each other", () => {
       expect(
         detect({

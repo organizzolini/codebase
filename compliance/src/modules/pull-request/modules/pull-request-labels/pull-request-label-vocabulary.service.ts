@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 
 import { PullRequestLabelsService } from "./pull-request-labels.service";
 
@@ -21,7 +21,7 @@ export class PullRequestLabelVocabularyService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly pullRequestGithubService: PullRequestGithubService,
+    private readonly githubCliService: GithubCliService,
     private readonly pullRequestLabelsService: PullRequestLabelsService,
   ) {}
 
@@ -37,7 +37,7 @@ export class PullRequestLabelVocabularyService {
     labels: readonly ConventionalLabel[],
   ): string[] {
     return labels.map((label) => {
-      const result = this.pullRequestGithubService.run([
+      const result = this.githubCliService.run([
         "label",
         verb,
         label.name,
@@ -49,7 +49,7 @@ export class PullRequestLabelVocabularyService {
 
       return result.succeeded
         ? `- ✅ ${verb === "create" ? "Created" : "Updated"} label: ${label.name}`
-        : `- ⚠️ Unable to reconcile labels: gh label ${verb} failed for ${label.name} (${this.pullRequestGithubService.describeFailure(result)})`;
+        : `- ⚠️ Unable to reconcile labels: gh label ${verb} failed for ${label.name} (${this.githubCliService.describeFailure(result)})`;
     });
   }
 
@@ -70,12 +70,12 @@ export class PullRequestLabelVocabularyService {
 
   /** Compares the repository's labels with the configuration. */
   private plan(): LabelReconciliationPlan | string {
-    const listing = this.pullRequestGithubService.readList(
+    const listing = this.githubCliService.readList(
       "repos/{owner}/{repo}/labels",
     );
 
     if (!listing.succeeded) {
-      return `- ⚠️ Unable to reconcile labels: listing the repository labels failed (${this.pullRequestGithubService.describeFailure(listing)})`;
+      return `- ⚠️ Unable to reconcile labels: listing the repository labels failed (${this.githubCliService.describeFailure(listing)})`;
     }
 
     try {

@@ -59,11 +59,15 @@ async function failure(name: string): Promise<string> {
 }
 
 /** Posts a GraphQL query, resolving with the response's status and body text. */
-async function query(name: string): Promise<{ body: string; status: number }> {
+async function query(
+  name: string,
+  signal?: AbortSignal,
+): Promise<{ body: string; status: number }> {
   const response = await fetch(ENDPOINT, {
     body: JSON.stringify({ query: `query ${name} { greeting }` }),
     headers: { "content-type": "application/json" },
     method: "POST",
+    ...(signal && { signal }),
   });
 
   return { body: await response.text(), status: response.status };
@@ -244,5 +248,24 @@ describe("the GraphQL mock server", () => {
     await failure("Unhandled");
 
     expect(PENDING_REQUESTS.size).toBe(0);
+  });
+
+  it("leaves no request pending after one its sender aborted", async () => {
+    PENDING_REQUESTS.clear();
+    graphqlMockServer.use(
+      api.query("Greeting", async () => {
+        await new Promise(() => {});
+
+        return HttpResponse.json({ data: null });
+      }),
+    );
+    const controller = new AbortController();
+    const sent = query("Greeting", controller.signal);
+    await expect.poll(() => PENDING_REQUESTS.size).toBe(1);
+
+    controller.abort();
+
+    await expect(sent).rejects.toThrow("aborted");
+    await expect.poll(() => PENDING_REQUESTS.size).toBe(0);
   });
 });

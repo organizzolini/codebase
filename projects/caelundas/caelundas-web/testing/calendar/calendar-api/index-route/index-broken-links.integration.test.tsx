@@ -16,7 +16,7 @@ describe("a link that cannot be read", () => {
     ["a layout in capitals", "layout=Table"],
     ["a page size not offered", "size=30"],
     ["a page of nothing", "page=0"],
-    ["folded strips as one text", "fold=select,group"],
+    ["a key it does not know", "fold=select,group"],
     ["a skyfield magnitude that is text", "skyfield.maxMag=dim"],
     ["a skyfield focus that names nothing", "skyfield.focus=mars"],
     [

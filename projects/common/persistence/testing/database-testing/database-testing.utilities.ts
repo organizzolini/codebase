@@ -3,6 +3,10 @@ import { Test } from "@nestjs/testing";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
+import {
+  ANALYTICAL_QUERY_QUEUE,
+  MAX_CONCURRENT_ANALYTICAL_QUERIES,
+} from "../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.constants";
 import { PostgresqlModule } from "../../src/modules/postgresql/postgresql.module";
 import { startPostgresContainer } from "../postgres-container/postgres-container.utilities";
 
@@ -14,6 +18,20 @@ import type { TestingModule } from "@nestjs/testing";
 import type { EntityTarget, ObjectLiteral, Repository } from "typeorm";
 
 // 🌎 Public Functions
+
+/**
+ * Lets this process run several analytical queries at once, not an API's one.
+ * Returns what puts the limit back.
+ */
+export function allowAnalyticalQueries(count: number): () => void {
+  const added = count - MAX_CONCURRENT_ANALYTICAL_QUERIES;
+
+  ANALYTICAL_QUERY_QUEUE.running -= added;
+
+  return (): void => {
+    ANALYTICAL_QUERY_QUEUE.running += added;
+  };
+}
 
 /**
  * Starts a migrated Postgres for `project` and a Nest testing module connected

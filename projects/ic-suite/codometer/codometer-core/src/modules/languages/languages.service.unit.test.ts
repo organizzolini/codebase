@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CommentsService } from "../comments/comments.service";
 import { LanguageCommentsService } from "../comments/language-comments.service";
+import { BlockCommentsService } from "../comments/modules/block-comments/block-comments.service";
 import { CssCommentsService } from "../comments/modules/css-comments/css-comments.service";
 import { HashCommentsService } from "../comments/modules/hash-comments/hash-comments.service";
 import { HclCommentsService } from "../comments/modules/hcl-comments/hcl-comments.service";
@@ -89,6 +90,7 @@ const DEPENDENCIES = {
   ],
   providers: [
     CommentsService,
+    BlockCommentsService,
     CssCommentsService,
     HashCommentsService,
     HclCommentsService,

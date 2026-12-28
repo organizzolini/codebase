@@ -4,13 +4,13 @@ import _ from "lodash";
 import { LoggerService } from "@codebase/observability";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
-import type { TypedAspectParts } from "../../../../aspects.types";
 
 /**
- * Shared helper service for building progressive aspect events.
+ * Builds the spans of the aspects between two bodies, for every family.
  */
 @Injectable()
 export class ProgressiveAspectService {
@@ -19,6 +19,7 @@ export class ProgressiveAspectService {
   constructor(
     private readonly logger: LoggerService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
   ) {
     this.logger.setContext(ProgressiveAspectService.name);
   }
@@ -32,289 +33,65 @@ export class ProgressiveAspectService {
   // 🌎 Public Methods
 
   /**
-   * Create a stable group key from sorted body labels and aspect label.
+   * Pairs the forming and dissolving events of each two bodies' aspect into
+   * spans, for the aspects of one family.
    */
-  buildAspectGroupKeyFromTags({
-    aspects,
-    bodies,
-    tags,
-  }: {
+  buildSpans(args: {
     aspects: readonly string[];
+    aspectTag: string;
     bodies: readonly string[];
-    tags: string[];
-  }): string {
+    events: DetectedCalendarEvent[];
+  }): DetectedCalendarEvent[] {
+    const { aspects, aspectTag, bodies, events } = args;
     const bodyLabels = new Set(
       bodies.map((body) =>
         this.ephemerisConstantsService.bodyDisplayName(body),
       ),
     );
     const aspectLabels = new Set(aspects.map((aspect) => _.startCase(aspect)));
-
-    const bodiesCapitalized = _.sortBy(
-      tags.filter((tag) => bodyLabels.has(tag)),
-    );
-    const aspectCapitalized = tags.find((tag) => aspectLabels.has(tag));
-
-    if (bodiesCapitalized.length === 2 && aspectCapitalized !== undefined) {
-      return `${bodiesCapitalized[0]}-${aspectCapitalized}-${bodiesCapitalized[1]}`;
-    }
-
-    return "";
-  }
-
-  /**
-   * Build progressive duration events for an aspect tag by pairing Forming/Dissolving boundaries.
-   */
-  buildProgressiveAspectEvents({
-    aspectTag,
-    events,
-    getAspectGroupKey,
-    getProgressiveEvent,
-    pairProgressiveEvents,
-    tagLabel,
-  }: {
-    aspectTag: string;
-    events: DetectedCalendarEvent[];
-    getAspectGroupKey: (event: DetectedCalendarEvent) => string;
-    getProgressiveEvent: (
-      beginning: DetectedCalendarEvent,
-      ending: DetectedCalendarEvent,
-    ) => DetectedCalendarEvent;
-    pairProgressiveEvents: (
-      beginnings: DetectedCalendarEvent[],
-      endings: DetectedCalendarEvent[],
-      label: string,
-    ) => [DetectedCalendarEvent, DetectedCalendarEvent][];
-    tagLabel: string;
-  }): DetectedCalendarEvent[] {
-    const aspectEvents = events.filter((event) =>
-      event.tags.includes(aspectTag),
+    /** The event's two bodies in name order, then its aspect. */
+    const labelsOf = ({ tags }: DetectedCalendarEvent): string[] => [
+      ..._.sortBy(tags.filter((tag) => bodyLabels.has(tag))),
+      ...tags.filter((tag) => aspectLabels.has(tag)),
+    ];
+    const groups = _.groupBy(
+      events.filter((event) => event.tags.includes(aspectTag)),
+      (event) => labelsOf(event).join("-"),
     );
 
-    const groupedAspectEvents = _.groupBy(aspectEvents, (event) =>
-      getAspectGroupKey(event),
-    );
-
-    const progressiveEvents: DetectedCalendarEvent[] = [];
-    for (const [aspectGroupKey, aspectGroupEvents] of Object.entries(
-      groupedAspectEvents,
-    )) {
-      if (!aspectGroupKey) {
+    return Object.entries(groups).flatMap(([key, group]) => {
+      const [first] = group;
+      const labels = first === undefined ? [] : labelsOf(first);
+      if (labels.length !== 3) {
         this.logger.warn(
-          "📐 Skipping progressive aspect events with an empty group key",
+          "📐 Skipping aspect events that do not name two bodies and an aspect",
           undefined,
-          {
-            aspectTag,
-            events: aspectGroupEvents.length,
-            sample: aspectGroupEvents[0]?.tags,
-          },
+          { aspectTag, events: group.length, sample: first?.tags },
         );
-        continue;
+        return [];
       }
+      const withTag = (tag: string): DetectedCalendarEvent[] =>
+        group.filter((event) => event.tags.includes(tag));
 
-      const formingEvents = aspectGroupEvents.filter((event) =>
-        event.tags.includes("Forming"),
-      );
-      const dissolvingEvents = aspectGroupEvents.filter((event) =>
-        event.tags.includes("Dissolving"),
-      );
-
-      const pairs = pairProgressiveEvents(
-        formingEvents,
-        dissolvingEvents,
-        `${tagLabel} ${aspectGroupKey}`,
-      );
-
-      progressiveEvents.push(
-        ...pairs.map(([beginning, ending]) =>
-          getProgressiveEvent(beginning, ending),
-        ),
-      );
-    }
-
-    return progressiveEvents;
-  }
-
-  /**
-   * Builds progressive events for one simple-aspect family, optionally constrained to one precomputed group key.
-   */
-  buildSimpleAspectFamilyProgressiveEvents({
-    aspectTag,
-    events,
-    fixedAspectGroupKey,
-    getAspectGroupKey,
-    getProgressiveEvent,
-    pairProgressiveEvents,
-    tagLabel,
-  }: {
-    aspectTag: string;
-    events: DetectedCalendarEvent[];
-    fixedAspectGroupKey?: string;
-    getAspectGroupKey: (event: DetectedCalendarEvent) => string;
-    getProgressiveEvent: (
-      beginning: DetectedCalendarEvent,
-      ending: DetectedCalendarEvent,
-    ) => DetectedCalendarEvent;
-    pairProgressiveEvents: (
-      beginnings: DetectedCalendarEvent[],
-      endings: DetectedCalendarEvent[],
-      label: string,
-    ) => [DetectedCalendarEvent, DetectedCalendarEvent][];
-    tagLabel: string;
-  }): DetectedCalendarEvent[] {
-    return this.buildProgressiveAspectEvents({
-      aspectTag,
-      events,
-      getAspectGroupKey:
-        fixedAspectGroupKey === undefined
-          ? getAspectGroupKey
-          : () => fixedAspectGroupKey,
-      getProgressiveEvent,
-      pairProgressiveEvents,
-      tagLabel,
+      return this.progressiveUtilitiesService
+        .pairProgressiveEvents(
+          withTag("Forming"),
+          withTag("Dissolving"),
+          `${aspectTag.toLowerCase()} ${key}`,
+        )
+        .map(([beginning, ending]) => ({
+          description: beginning.description.replace(PHASE_WORD_PATTERN, ""),
+          end: ending.start,
+          start: beginning.start,
+          summary: beginning.summary.replace(PHASE_WORD_PATTERN, ""),
+          tags: [
+            "Astronomy",
+            "Astrology",
+            "Simple Aspect",
+            aspectTag,
+            ...labels,
+          ],
+        }));
     });
-  }
-
-  /**
-   * Create a single progressive event for a simple aspect (major, minor, or specialty).
-   */
-  createSimpleAspectProgressiveEvent<
-    TAspect extends string,
-    TBody extends string,
-  >({
-    aspects,
-    aspectTag,
-    beginning,
-    bodies,
-    ending,
-    isAspect,
-    isBody,
-  }: {
-    aspects: readonly TAspect[];
-    aspectTag: string;
-    beginning: DetectedCalendarEvent;
-    bodies: readonly TBody[];
-    ending: DetectedCalendarEvent;
-    isAspect: (value: string) => value is TAspect;
-    isBody: (value: string) => value is TBody;
-  }): DetectedCalendarEvent {
-    const { aspectCapitalized, body1Capitalized, body2Capitalized } =
-      this.extractTypedAspectParts<TAspect, TBody>({
-        aspects,
-        bodies,
-        isAspect,
-        isBody,
-        tags: beginning.tags,
-      });
-
-    return {
-      description: beginning.description.replace(PHASE_WORD_PATTERN, ""),
-      end: ending.start,
-      start: beginning.start,
-      summary: beginning.summary.replace(PHASE_WORD_PATTERN, ""),
-      tags: [
-        "Astronomy",
-        "Astrology",
-        "Simple Aspect",
-        aspectTag,
-        body1Capitalized,
-        body2Capitalized,
-        aspectCapitalized,
-      ],
-    };
-  }
-
-  /**
-   * Extract typed body/aspect values from event tags using aspect/body registries.
-   */
-  extractTypedAspectParts<TAspect extends string, TBody extends string>({
-    aspects,
-    bodies,
-    isAspect,
-    isBody,
-    tags,
-  }: {
-    aspects: readonly TAspect[];
-    bodies: readonly TBody[];
-    isAspect: (value: string) => value is TAspect;
-    isBody: (value: string) => value is TBody;
-    tags: string[];
-  }): TypedAspectParts<TAspect, TBody> {
-    const bodyLabels = new Set(
-      bodies.map((body) =>
-        this.ephemerisConstantsService.bodyDisplayName(body),
-      ),
-    );
-    const aspectLabels = new Set(aspects.map((aspect) => _.startCase(aspect)));
-
-    const bodiesCapitalized = _.sortBy(
-      tags.filter((tag) => bodyLabels.has(tag)),
-    );
-    const aspectCapitalized = tags.find((tag) => aspectLabels.has(tag));
-
-    if (bodiesCapitalized.length !== 2 || aspectCapitalized === undefined) {
-      throw new Error(
-        `Could not extract aspect info from tags: ${tags.join(", ")}`,
-      );
-    }
-
-    const body1Capitalized = bodiesCapitalized[0] ?? "";
-    const body2Capitalized = bodiesCapitalized[1] ?? "";
-    const aspectLower = aspectCapitalized.toLowerCase();
-    const body1Lower = body1Capitalized.toLowerCase();
-    const body2Lower = body2Capitalized.toLowerCase();
-
-    if (!isAspect(aspectLower) || !isBody(body1Lower) || !isBody(body2Lower)) {
-      throw new Error(
-        `Could not extract typed values from tags: ${tags.join(", ")}`,
-      );
-    }
-
-    return {
-      aspect: aspectLower,
-      aspectCapitalized,
-      body1: body1Lower,
-      body1Capitalized,
-      body2: body2Lower,
-      body2Capitalized,
-    };
-  }
-
-  /**
-   * Typed extraction wrapper with a normalized error message for compatibility call sites.
-   */
-  extractTypedAspectPartsOrThrow<TAspect extends string, TBody extends string>({
-    aspects,
-    bodies,
-    errorMessage,
-    isAspect,
-    isBody,
-    tags,
-  }: {
-    aspects: readonly TAspect[];
-    bodies: readonly TBody[];
-    errorMessage: string;
-    isAspect: (value: string) => value is TAspect;
-    isBody: (value: string) => value is TBody;
-    tags: string[];
-  }): TypedAspectParts<TAspect, TBody> {
-    try {
-      return this.extractTypedAspectParts({
-        aspects,
-        bodies,
-        isAspect,
-        isBody,
-        tags,
-      });
-    } catch (originalError) {
-      this.logger.error("📐 Failed extracting typed aspect parts", undefined, {
-        reason:
-          originalError instanceof Error
-            ? originalError.message
-            : String(originalError),
-        tags,
-      });
-      throw new Error(errorMessage, { cause: originalError });
-    }
   }
 }

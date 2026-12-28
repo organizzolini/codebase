@@ -7,7 +7,13 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { findToolbar } from "../../../../../../../testing/calendar/calendar-page";
+import { ROOT_SLUG } from "../../../../../../../testing/calendar/calendar-builders";
+import {
+  findToolbar,
+  openAttributeRow,
+  openStripMenu,
+  tickAttributeRow,
+} from "../../../../../../../testing/calendar/calendar-page";
 import {
   dateParameter,
   dateRule,
@@ -172,14 +178,18 @@ describe("date range facet in the Filter strip", () => {
       within(panel).queryByPlaceholderText("Search weekdays..."),
     ).toBeNull();
 
-    fireEvent.click(filterStrip.getByRole("button", { name: /^Filter$/u }));
-    fireEvent.click(await screen.findByText("Weekday"));
-    fireEvent.click(await screen.findByText("Monday"));
+    await openStripMenu("Filter");
+    await openAttributeRow(ROOT_SLUG);
+    await openAttributeRow("weekday");
+    await tickAttributeRow("weekday-1");
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         filtering: {
-          rules: [filterRule("weekday", "IS", [1]), dateRule("2026-03-15")],
+          rules: [
+            filterRule("weekday", "IS", ["weekday-1"]),
+            dateRule("2026-03-15"),
+          ],
         },
       });
     });

@@ -21,10 +21,7 @@ import {
   EVENT_TIME_LOOKS,
   PERIODS_BY_SLUG,
 } from "../query-bar/hooks/use-group-query/event-groups.constants";
-import {
-  DATE_FIELD,
-  PERIOD_FILTERS,
-} from "../query-bar/query-string.constants";
+import { DATE_FIELD } from "../query-bar/query-string.constants";
 
 import {
   calendarEventsSchema,
@@ -42,6 +39,7 @@ import type {
 } from "../../graphql/generated/operations";
 import type { DerivedPeriodId } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
+  AttributeAnswer,
   CalendarEventsCall,
   CalendarEventsRead,
   EventFieldFragment,
@@ -128,6 +126,15 @@ export async function describeDataset(
     : null;
 }
 
+/** Reads the rows `attributes` answers, and the facets they fold into, counting events in `days` or across all events. */
+export async function findAttributes(
+  client: QueryClient,
+  days?: readonly [string, string],
+  signal?: AbortSignal,
+): Promise<AttributeAnswer> {
+  return readShared(client, facetsOptions(days), signal);
+}
+
 /** Reads one page of events through `calendarEvents`. */
 export async function findEventPage(
   client: QueryClient,
@@ -153,7 +160,9 @@ export async function findFacets(
   days?: readonly [string, string],
   signal?: AbortSignal,
 ): Promise<FacetFieldsFragment[]> {
-  return readShared(client, facetsOptions(days), signal);
+  const { facets } = await findAttributes(client, days, signal);
+
+  return facets;
 }
 
 /** The ids of the columns the table shows: the link's, else the defaults. */
@@ -291,7 +300,7 @@ export function toFacets(
 
   // Loops rather than callbacks keep the call stacks shallow. Roots come first, then attributes, then values.
   for (const row of rows) {
-    const [parent] = row.parents ?? [];
+    const [parent] = row.parents;
 
     if (parent === undefined) {
       roots.add(row.slug);
@@ -299,11 +308,11 @@ export function toFacets(
       values
         .get(parent.slug)
         ?.push(toFacetValue(row, groupable.has(parent.slug)));
-    } else if (row.valueType !== "DATE") {
+    } else if (isEventAttribute(row)) {
       const list: FacetValueFieldsFragment[] = [];
 
       values.set(row.slug, list);
-      if (row.isGroupable === true) groupable.add(row.slug);
+      if (row.isGroupable) groupable.add(row.slug);
       facets.push(toFacet(row, list));
     }
   }
@@ -318,9 +327,9 @@ export function toFacets(
 /** The attributes, counted over `days` or across all events. */
 function facetsOptions(
   days?: readonly [string, string],
-): ReadOptions<FacetFieldsFragment[]> {
+): ReadOptions<AttributeAnswer> {
   return {
-    queryFn: async ({ signal }): Promise<FacetFieldsFragment[]> => {
+    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
       const { attributes }: AttributesQuery = await queryApi(
         AttributesDocument,
         days === undefined
@@ -339,10 +348,22 @@ function facetsOptions(
         { signal },
       );
 
-      return toFacets(attributes.attributes);
+      // Folded once a read, and kept with the rows.
+      return {
+        attributes: attributes.attributes,
+        facets: toFacets(attributes.attributes),
+      };
     },
     queryKey: ["attributes", days],
   };
+}
+
+/** Whether a row is an attribute of an event: one only a filter takes, such as Text, is not. */
+function isEventAttribute(row: AttributeFieldsFragment): boolean {
+  return (
+    row.valueType !== "DATE" &&
+    (row.isGroupable || row.isSortable || row.isSelectable)
+  );
 }
 
 /** Whether to send again: a network failure or a server error, never what the API reports. */
@@ -355,7 +376,7 @@ function isRetried(failureCount: number, error: Error): boolean {
 }
 
 /**
- * A date group: always groupable, never selected or sorted by, filtered only where the site has a control.
+ * A date group: always groupable, never selected or sorted by, nor filtered by.
  */
 function toDateFacet(
   eventField: EventFieldFragment,
@@ -370,9 +391,7 @@ function toDateFacet(
     id,
     isDefaultGroup: false,
     isDerived: true,
-    // The API filters the start's periods alone.
-    isFilterable:
-      eventField.slug === "start" && Object.hasOwn(PERIOD_FILTERS, period),
+    isFilterable: false,
     isGroupable: true,
     isSelectable: false,
     isSortable: false,
@@ -400,7 +419,7 @@ function toDateFacets(
 
     const eventField = toEventField(row);
 
-    for (const step of row.groupingSteps ?? []) {
+    for (const step of row.groupingSteps) {
       const period = PERIODS_BY_SLUG.get(step.slug);
 
       if (period !== undefined) {
@@ -416,8 +435,8 @@ function toDateFacets(
 function toEventField(row: AttributeFieldsFragment): EventFieldFragment {
   return {
     icon: row.icon,
-    isSelectable: row.isSelectable === true,
-    isSortable: row.isSortable === true,
+    isSelectable: row.isSelectable,
+    isSortable: row.isSortable,
     name: row.name,
     note: row.note || null,
     slug: row.slug,
@@ -432,7 +451,7 @@ function toFacet(
   const facet = { ...toFacetFields(row), isDerived: false, values };
 
   // The event's own column and sort stand for it in Select and Sort.
-  return row.groupingSteps?.length
+  return row.groupingSteps.length > 0 || row.valueType === "DURATION"
     ? {
         ...facet,
         eventField: toEventField(row),
@@ -450,10 +469,10 @@ function toFacetFields(
     icon: row.icon,
     id: row.slug,
     isDefaultGroup: row.isGroupingDefault,
-    isFilterable: row.isFilterable === true,
-    isGroupable: row.isGroupable === true,
-    isSelectable: row.isSelectable === true,
-    isSortable: row.isSortable === true,
+    isFilterable: row.isFilterable,
+    isGroupable: row.isGroupable,
+    isSelectable: row.isSelectable,
+    isSortable: row.isSortable,
     name: row.name,
     note: row.note || null,
     section: row.section,

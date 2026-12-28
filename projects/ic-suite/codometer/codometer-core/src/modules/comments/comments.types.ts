@@ -45,6 +45,13 @@ export interface CommentMeasurement {
   unit: CodometerDocumentationUnit;
 }
 
+/** A comment token with the offsets it runs between. */
+export interface CommentSpan {
+  end: number;
+  start: number;
+  token: CommentToken;
+}
+
 /** One comment line, with where it sits and what it says. */
 export interface CommentToken {
   /** 1-indexed line the comment is written on. */

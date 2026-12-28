@@ -117,7 +117,7 @@ describe(MeandersHeadingsService, () => {
       CATALOG,
     );
 
-    expect(level?.field.slug).toBe("trait");
+    expect(level?.slug).toBe("trait");
     expect(opened).toStrictEqual([{ field: "letter", value: "other" }]);
   });
 
@@ -150,38 +150,15 @@ describe(MeandersHeadingsService, () => {
     },
   );
 
-  it("lists every heading of a level with none chosen", async () => {
+  it("groups by the level's field while the path has not reached it", async () => {
     const service = await build();
     const { level } = service.plan(
       { grouping: { levels: ["letter"] }, pagination },
       CATALOG,
     );
 
-    expect(level).toStrictEqual({ field: LETTER, headings: [] });
+    expect(level).toStrictEqual(LETTER);
   });
-
-  it.each<[string, string[], string[]]>([
-    [
-      "count",
-      ["count/2", "count/10", "count/0-5", "count/2"],
-      ["0-5", "2", "10"],
-    ],
-    [
-      "letter",
-      ["letter/other", "letter/alef", "letter/bet"],
-      ["bet", "alef", "other"],
-    ],
-    ["letter", ["letter/other"], ["other"]],
-  ])(
-    "hands over %s's chosen headings in menu order",
-    async (field, filters, headings) => {
-      const service = await build();
-      const grouping = { filters, levels: [field] };
-      const { level } = service.plan({ grouping, pagination }, CATALOG);
-
-      expect(level?.headings).toStrictEqual(headings);
-    },
-  );
 
   it.each<[string, readonly string[], string]>([
     ["a field not to group by", ["mute"], "mute cannot be grouped by."],

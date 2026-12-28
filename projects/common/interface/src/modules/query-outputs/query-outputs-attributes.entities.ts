@@ -65,7 +65,7 @@ export class AttributeParent {
   slug!: string;
 }
 
-/** An attribute as the strips offer it: a field, or a value of one. */
+/** A root, an attribute or a value of one, as the menus offer it. */
 @ObjectType("Attribute")
 export class Attribute extends CatalogAttribute {
   @Field(() => Int, {
@@ -75,111 +75,89 @@ export class Attribute extends CatalogAttribute {
   count?: null | number | undefined;
 
   @Field(() => AttributeDefaultFilter, {
-    description: "What a required filter on it starts as.",
+    description: "What a required filter on it starts as; null when none does.",
     nullable: true,
   })
   defaultFilter?: AttributeDefaultFilter | null | undefined;
 
   @Field(() => [AttributeGroupingStep], {
     description: "The sizes to group dates or numbers by.",
+  })
+  groupingSteps!: AttributeGroupingStep[];
+
+  @Field(() => String, {
+    description: "Its lucide icon slug; null when it has none.",
     nullable: true,
   })
-  groupingSteps?: AttributeGroupingStep[] | null | undefined;
-
-  @Field(() => String, { description: "Its lucide icon slug.", nullable: true })
   icon?: null | string | undefined;
 
   @Field(() => [String], {
     description: "The values that also hold wherever this one does.",
-    nullable: true,
   })
-  implies?: null | string[] | undefined;
+  implies!: string[];
 
   @Field(() => Boolean, {
     description: "Whether menus show it but let nothing pick it.",
   })
   isDisabled!: boolean;
 
-  @Field(() => Boolean, {
-    description: "Whether a filter may name it.",
-    nullable: true,
-  })
-  isFilterable?: boolean | null | undefined;
+  @Field(() => Boolean, { description: "Whether a filter may name it." })
+  isFilterable!: boolean;
 
   @Field(() => Boolean, { description: "Whether a filter must keep it." })
   isFilteringRequired!: boolean;
 
-  @Field(() => Boolean, {
-    description: "Whether items may group by it.",
-    nullable: true,
-  })
-  isGroupable?: boolean | null | undefined;
+  @Field(() => Boolean, { description: "Whether items may group by it." })
+  isGroupable!: boolean;
 
   @Field(() => Boolean, { description: "Whether items group by it unpicked." })
   isGroupingDefault!: boolean;
 
-  @Field(() => Boolean, {
-    description: "Whether a grouping must keep it.",
-    nullable: true,
-  })
-  isGroupingRequired?: boolean | null | undefined;
+  @Field(() => Boolean, { description: "Whether a grouping must keep it." })
+  isGroupingRequired!: boolean;
 
   @Field(() => Boolean, {
     description: "Whether one item may hold several of its values.",
-    nullable: true,
   })
-  isMultivalued?: boolean | null | undefined;
+  isMultivalued!: boolean;
 
-  @Field(() => Boolean, {
-    description: "Whether it may be selected.",
-    nullable: true,
-  })
-  isSelectable?: boolean | null | undefined;
+  @Field(() => Boolean, { description: "Whether it may be selected." })
+  isSelectable!: boolean;
 
   @Field(() => Boolean, { description: "Whether it is selected unpicked." })
   isSelectingDefault!: boolean;
 
-  @Field(() => Boolean, {
-    description: "Whether items may sort by it.",
-    nullable: true,
-  })
-  isSortable?: boolean | null | undefined;
+  @Field(() => Boolean, { description: "Whether items may sort by it." })
+  isSortable!: boolean;
 
   @Field(() => Boolean, { description: "Whether items sort by it unpicked." })
   isSortingDefault!: boolean;
 
   @Field(() => String, {
-    description: "Where it is explained.",
+    description: "Where it is explained; null when nowhere.",
     nullable: true,
   })
   link?: null | string | undefined;
 
-  @Field(() => String, {
-    description: "The slug of the field it is a value of; null for a field.",
-    nullable: true,
-  })
-  parent?: null | string | undefined;
-
   @Field(() => [AttributeParent], {
     description: "What it is directly under; a root has none.",
-    nullable: true,
   })
-  parents?: AttributeParent[] | null | undefined;
+  parents!: AttributeParent[];
 
   @Field(() => String, {
-    description: "The heading a field is listed under.",
+    description: "The heading it is listed under; null when none.",
     nullable: true,
   })
   section?: null | string | undefined;
 
   @Field(() => Float, {
-    description: "The number it stands for, if it stands for one.",
+    description: "The number it stands for; null when none.",
     nullable: true,
   })
   value?: null | number | undefined;
 
   @Field(() => AttributeValueType, {
-    description: "The kind of values it holds.",
+    description: "The kind of values it holds; null on a root or a value.",
     nullable: true,
   })
   valueType?: AttributeValueType | null | undefined;

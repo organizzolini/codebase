@@ -7,7 +7,6 @@ import {
 import { CATALOG } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 import { chooseMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
-import { readSelectedMetrics } from "../../../../../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import {
   toCalendarInputQuery,
@@ -48,7 +47,7 @@ function plan(
 ): ReturnType<typeof planGroupTree> {
   const chosen = chooseMetrics(CATALOG, {
     layout: search.layout,
-    linked: readSelectedMetrics(search.selecting),
+    selecting: search.selecting,
     sort: search.sorting?.levels ?? [],
   });
   const inputs = resolveTreeInputs(search, {

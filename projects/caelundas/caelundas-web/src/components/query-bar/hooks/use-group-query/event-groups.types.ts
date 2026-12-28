@@ -28,21 +28,6 @@ export interface AttributeIndexNode {
 }
 
 /**
- * What a facet says of the attributes a level picks.
- */
-export interface AttributeSummary {
-  /**
-   * The symbol of the attribute, or of the nearest attribute above all of them.
-   */
-  icon?: ReactNode;
-  label: string;
-  /**
-   * The picked attributes' names, in tree order.
-   */
-  names: readonly string[];
-}
-
-/**
  * A time period a derived field reads.
  */
 export type DerivedPeriodId =

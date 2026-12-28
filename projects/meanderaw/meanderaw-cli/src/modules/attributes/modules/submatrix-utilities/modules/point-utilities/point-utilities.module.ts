@@ -1,16 +1,16 @@
 import { Module } from "@nestjs/common";
 
-import { SubmatrixUtilitiesModule } from "../../submatrix-utilities.module";
-
+import { PointCountAttributesService } from "./point-count-attributes.service";
 import { PointUtilitiesService } from "./point-utilities.service";
 
 /**
- * Provides and exports PointUtilitiesService. Exports each service it provides.
+ * Provides and exports PointUtilitiesService and the evaluators of every count
+ * of single points.
  */
 @Module({
   controllers: [],
-  exports: [PointUtilitiesService],
-  imports: [SubmatrixUtilitiesModule],
-  providers: [PointUtilitiesService],
+  exports: [PointCountAttributesService, PointUtilitiesService],
+  imports: [],
+  providers: [PointCountAttributesService, PointUtilitiesService],
 })
 export class PointUtilitiesModule {}

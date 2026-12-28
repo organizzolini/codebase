@@ -9,13 +9,11 @@ import {
   findMissing,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { OPEN_GROUP_KEY } from "./hooks/use-group-levels/hooks/use-open-group-reads/use-open-group-reads.constants";
 
 import type {
   BatchTarget,
   EventSpan,
   GroupBatchRead,
-  GroupPagesOptions,
 } from "../../../../../calendar-frame/events-api.types";
 import type {
   GroupLevelsQuery,
@@ -23,35 +21,9 @@ import type {
   GroupTree,
   GroupTreeOptions,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { PageRead } from "./hooks/use-group-levels/hooks/use-open-group-reads/use-open-group-reads.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
-
-/** One parent's page, read as a query of its own. */
-export function groupPageOptions(
-  client: QueryClient,
-  { query }: Pick<GroupTree, "query">,
-  { isEvents, page, parent }: Omit<PageRead, "isOpen">,
-): {
-  queryFn: (context: { signal: AbortSignal }) => Promise<GroupBatchRead>;
-  queryKey: readonly unknown[];
-  retry: false;
-} {
-  const targets = [{ page, parent }];
-
-  return {
-    queryFn: async ({ signal }): Promise<GroupBatchRead> =>
-      readGroupBatch(client, query, {
-        events: isEvents ? targets : [],
-        levels: isEvents ? [] : targets,
-        signal,
-      }),
-    queryKey: [OPEN_GROUP_KEY, query, isEvents, parent, page],
-    // Each read retries itself; this only composes them.
-    retry: false,
-  };
-}
 
 /**
  * Reads the top level, each open group's children, and each open leaf's events
@@ -91,25 +63,6 @@ export async function readGroupTree(
   }
 
   return { query, store };
-}
-
-/**
- * The options for a page of the groups beneath parents, which Expand all reads by.
- */
-export function toGroupPagesOptions(
-  query: GroupLevelsQuery,
-  options: Readonly<{
-    depth: number;
-    page: number;
-    parents: readonly string[];
-  }>,
-): GroupPagesOptions {
-  return {
-    depth: options.depth,
-    extras: query.extras,
-    page: { page: options.page, size: query.pageSize ?? DEFAULT_PAGE_SIZE },
-    parents: options.parents,
-  };
 }
 
 // 🔏 Private Functions

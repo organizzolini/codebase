@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isStoredNumber, toNumberValue } from "./number-page.utilities";
+import { toNumberValue } from "./number-page.utilities";
 
 describe("number-page utilities", () => {
   it("reads the numbers the explorer serves", () => {
@@ -13,13 +13,5 @@ describe("number-page utilities", () => {
     for (const parameter of ["0", "-5", "1000001", "1.5", "abc", "012", ""]) {
       expect(toNumberValue(parameter)).toBeUndefined();
     }
-  });
-
-  it("holds the whole integers from 1 to 1000000", () => {
-    expect(isStoredNumber(1)).toBe(true);
-    expect(isStoredNumber(1_000_000)).toBe(true);
-    expect(isStoredNumber(0)).toBe(false);
-    expect(isStoredNumber(1_000_001)).toBe(false);
-    expect(isStoredNumber(1.5)).toBe(false);
   });
 });

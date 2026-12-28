@@ -33,6 +33,7 @@ describe("codometer-interface index", () => {
         "DEFAULT_JSON_INDENTATION",
         "DEFAULT_MARKDOWN_END_MARKER",
         "DEFAULT_MARKDOWN_START_MARKER",
+        "EMPTY_CODE_STATISTICS_RESULT",
         "FORMAT_MARKDOWN",
         "FORMAT_NAMES",
         "InvalidConfigurationError",

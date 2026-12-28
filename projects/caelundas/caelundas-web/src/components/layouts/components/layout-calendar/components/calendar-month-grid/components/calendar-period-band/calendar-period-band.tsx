@@ -1,15 +1,10 @@
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 
-import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { PENDING_GROUP_COUNT } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { LayoutGroupPlaceholder } from "../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
-import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
+import { CalendarAllDayCell } from "../../../calendar-all-day/components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
-import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
-import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
-import { isCounted, toBandView } from "../../calendar-month-grid.utilities";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { BandKind } from "../../../../layout-calendar.types";
@@ -72,50 +67,13 @@ export function CalendarPeriodBand(
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorOf,
-    expanded,
-    failed,
-    grouping,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
-  const groups = useMemo(() => {
-    const wanted = leftOut === undefined ? [span] : [span, leftOut];
-
-    // The groups read may count another layout's spans, until this one's land.
-    if (grouping.levels[0] && (loaded === null || !isCounted(spans, wanted))) {
-      return null;
-    }
-
-    return toPlacedGroups(
-      loaded ?? [],
-      toBandView({
-        colorOf,
-        colors: groupColors,
-        expanded,
-        failed,
-        kind,
-        leftOut,
-        span,
-        spans,
-        timeZone,
-      }),
-    );
-  }, [
-    colorOf,
-    expanded,
-    failed,
-    groupColors,
-    grouping,
-    kind,
-    leftOut,
-    loaded,
-    span,
-    spans,
-    timeZone,
-  ]);
+  const { toSpanGroups } = useSpanGroups({ groupColors, timeZone });
+  const { toPlace } = useOpenPlaces();
   const place = toPlace(kind, span.first);
+  const groups = useMemo(
+    () => toSpanGroups({ leftOut, place, span }),
+    [leftOut, place, span, toSpanGroups],
+  );
   // A span nothing runs through draws no bar, so it has nothing to open.
   const { changeMode } = usePlaceMode({
     mode,
@@ -155,28 +113,13 @@ export function CalendarPeriodBand(
           onModeChange={changeMode}
           onSetAll={onSetAll}
         />
-        <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
-          {groups === null ? (
-            <LayoutGroupPlaceholder
-              className="flex min-w-0 flex-wrap gap-1"
-              count={PENDING_GROUP_COUNT}
-              shape="pill"
-            />
-          ) : mode === "contracted" ? (
-            <CalendarAllDayIcons
-              groups={groups}
-              place={place}
-              timeZone={timeZone}
-            />
-          ) : (
-            <CalendarOpenGroups
-              groups={groups}
-              place={place}
-              showTime={false}
-              timeZone={timeZone}
-            />
-          )}
-        </div>
+        <CalendarAllDayCell
+          className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto"
+          groups={groups}
+          mode={mode}
+          place={place}
+          timeZone={timeZone}
+        />
       </div>
     </div>
   );

@@ -5,17 +5,10 @@ import type { QuerySqlHeading } from "@codebase/persistence";
 
 /** A grouping checked against the attributes. */
 export interface GroupingPlan {
-  /** Absent once the path is as deep as the grouping. */
-  readonly level?: GroupLevel;
+  /** The field grouped by; absent once the path is as deep as the grouping. */
+  readonly level?: NamedAttribute;
   /** What each step of the path keeps. */
   readonly opened: readonly QuerySqlHeading[];
-}
-
-/** The level a path reaches. */
-export interface GroupLevel {
-  readonly field: NamedAttribute;
-  /** Chosen headings' slugs, menu order; empty lists every one. */
-  readonly headings: readonly string[];
 }
 
 /** A heading with the totals, or the totals alone. */

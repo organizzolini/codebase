@@ -7,10 +7,8 @@ import { addCalendarDays } from "../../../../../calendar-page/components/index-c
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
-  COMPARISONS,
   DATE_FIELD,
   displaySchema,
-  FOLDABLE_STRIPS,
   groupingSchema,
   MAXIMUM_DAYS,
   MAXIMUM_ENTRIES,
@@ -30,40 +28,50 @@ import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
-/** A whole number and a number as the API's filter reads them. */
-const INTEGER_PATTERN = /^\s*[+-]?\d+\s*$/u;
+/** A number as the API's filter reads it. */
 const NUMBER_PATTERN = /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$/iu;
+
+/** The comparisons of a number, which the strips write with its values. */
+const COMPARISONS = [
+  "AT_LEAST",
+  "AT_MOST",
+  "BETWEEN",
+  "GREATER_THAN",
+  "LESS_THAN",
+] as const;
+
+/** The comparisons over picked values. */
+const PICKING = ["ALL_OF", "ANY", "IS"] as const;
+
+const PICKING_SET: ReadonlySet<string> = new Set(PICKING);
 
 const filterRuleSchema = z.strictObject({
   either: z.string().min(1).optional(),
   field: z.string().min(1),
   negated: z.boolean().optional(),
-  operator: z.enum(["CONTAINS", "IS", ...COMPARISONS]),
-  values: z.array(z.string().min(1)).max(MAXIMUM_ENTRIES),
+  operator: z.enum(["CONTAINS", ...PICKING, ...COMPARISONS]),
+  // Blank only where a between has that end open.
+  values: z.array(z.string()).max(MAXIMUM_ENTRIES),
 });
 
-/** The fields whose values are counted and ordered, never negated. */
-const COUNTED: ReadonlySet<string> = new Set([
-  "date",
-  "duration-minutes",
-  "hour",
-]);
+/** The fields whose values may be numbers compared and ordered. */
+const COUNTED: ReadonlySet<string> = new Set(["date", "duration", "hour"]);
 
-const TWO_ENDED: ReadonlySet<string> = new Set(["BETWEEN", "NOT_BETWEEN"]);
+/** Operators by field; attributes and roots take picking ones. */
+const FIELD_OPERATORS: Readonly<Record<string, readonly string[]>> = {
+  date: ["BETWEEN"],
+  duration: [...PICKING, ...COMPARISONS],
+  hour: ["IS", ...COMPARISONS],
+  text: ["CONTAINS"],
+  weekday: ["ANY", "IS"],
+};
 
 /** Each value a field takes; an attribute root, any attribute key. */
 const VALUE_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   date: z.union([z.iso.date(), z.enum(RELATIVE_PERIODS)]),
-  "duration-minutes": z
-    .string()
-    .regex(NUMBER_PATTERN)
-    .refine((value) => Number(value) >= 0),
-  hour: z
-    .string()
-    .regex(INTEGER_PATTERN)
-    .refine((value) => Number(value) >= 0 && Number(value) <= 23),
+  hour: z.string().regex(NUMBER_PATTERN),
   text: z.string().regex(/\S/u),
-  weekday: z.string().regex(/^[0-6]$/u),
+  weekday: z.string().regex(/^weekday-[0-6]$/u),
 };
 
 /** The link's filter rules: the shared language's, one the days. */
@@ -162,7 +170,6 @@ const SKYFIELD_SHAPE = {
 const pageShape = {
   display: displaySchema,
   filtering: filteringSchema,
-  folded: z.array(z.enum(FOLDABLE_STRIPS)),
   grouping: groupingSchema,
   layout: layoutNameSchema,
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
@@ -193,24 +200,34 @@ export const calendarSearchSchema = z
 // 🔏 Private Functions
 
 /** Why the number of a rule's values is wrong, or nothing: a number or date takes its operator's, unless unfinished. */
-function findCountFault({
-  field,
-  operator,
-  values,
-}: z.infer<typeof filterRuleSchema>): string | undefined {
+function findCountFault(
+  rule: z.infer<typeof filterRuleSchema>,
+): string | undefined {
+  const { field, operator, values } = rule;
+
   if (field === "text") {
     return values.length > 1 ? "text takes one value." : undefined;
   }
 
-  const isUnfinished = values.length === 0 && field !== "date";
+  const count = operator === "BETWEEN" ? 2 : 1;
 
-  if (isUnfinished || !COUNTED.has(field)) return undefined;
-
-  const count = TWO_ENDED.has(operator) ? 2 : 1;
-
-  return values.length === count
+  return !isCounted(rule) || values.length === count
     ? undefined
     : `${operator} takes ${String(count)}.`;
+}
+
+/** Why the days are no plain rule of their own, or nothing. */
+function findDateRuleFault({
+  either,
+  field,
+  negated,
+}: z.infer<typeof filterRuleSchema>): string | undefined {
+  if (field !== DATE_FIELD) return undefined;
+
+  // The days shown bound the whole read, so they are no alternative.
+  if (either !== undefined) return `${field} is never an alternative.`;
+
+  return negated === undefined ? undefined : `${field} is never negated.`;
 }
 
 /** Why a rule holds the wrong number of values: the days are one word or two dates. */
@@ -266,13 +283,17 @@ function findLayoutFaults({
 /** Why a rule's two ends are the wrong way round, or nothing. */
 function findOrderFault({
   field,
+  operator,
   values,
 }: z.infer<typeof filterRuleSchema>): string | undefined {
   const [first = "", last = first] = values;
   const isReversed =
     field === "date"
       ? first > last
-      : COUNTED.has(field) && Number(first) > Number(last);
+      : operator === "BETWEEN" &&
+        first !== "" &&
+        last !== "" &&
+        Number(first) > Number(last);
 
   return isReversed ? `${field} runs backwards.` : undefined;
 }
@@ -281,27 +302,43 @@ function findOrderFault({
 function findRuleFault(
   rule: z.infer<typeof filterRuleSchema>,
 ): string | undefined {
-  const { either, field, negated, operator, values } = rule;
-  const schema = VALUE_SCHEMAS[field];
+  const { field, operator } = rule;
 
-  // The days shown bound the whole read, so they are no alternative.
-  if (either !== undefined && field === DATE_FIELD) {
-    return `${field} is never an alternative.`;
-  }
-
-  if (!toOperators(field).includes(operator)) {
+  if (!(FIELD_OPERATORS[field] ?? PICKING).includes(operator)) {
     return `${field} takes no ${operator}.`;
   }
 
-  if (negated !== undefined && COUNTED.has(field)) {
-    return `${field} is never negated.`;
-  }
+  const fault = findDateRuleFault(rule) ?? findValueFault(rule);
 
-  if (values.some((value) => schema?.safeParse(value).success === false)) {
-    return `Not a value of ${field}: ${values.join(", ")}.`;
-  }
+  return fault ?? findDaysFault(rule) ?? findOrderFault(rule);
+}
 
-  return findDaysFault(rule) ?? findOrderFault(rule);
+/** Why a rule's values are none its field takes, or nothing. */
+function findValueFault({
+  field,
+  operator,
+  values,
+}: z.infer<typeof filterRuleSchema>): string | undefined {
+  // A duration's picked values are its units; compared, it takes minutes.
+  const isCompared = field === "duration" && !PICKING_SET.has(operator);
+  const schema = isCompared ? VALUE_SCHEMAS["hour"] : VALUE_SCHEMAS[field];
+  const isRange = operator === "BETWEEN" && field !== "date";
+  const isWrong = values.some((value) =>
+    value.trim() === "" ? !isRange : schema?.safeParse(value).success === false,
+  );
+
+  return isWrong ? `Not a value of ${field}: ${values.join(", ")}.` : undefined;
+}
+
+/** Whether a rule holds values that are counted: finished ones of a number or date, compared. */
+function isCounted({
+  field,
+  operator,
+  values,
+}: z.infer<typeof filterRuleSchema>): boolean {
+  const isUnfinished = values.length === 0 && field !== "date";
+
+  return !isUnfinished && COUNTED.has(field) && !PICKING_SET.has(operator);
 }
 
 /**
@@ -318,13 +355,4 @@ function isDrawnSpan(
     dates === undefined ||
     addCalendarDays(dates[0], MAXIMUM_DAYS) > dates[1]
   );
-}
-
-/** The operators a field takes. */
-function toOperators(field: string): readonly string[] {
-  if (field === "hour" || field === "duration-minutes") return COMPARISONS;
-
-  if (field === "date") return ["BETWEEN"];
-
-  return field === "text" ? ["CONTAINS"] : ["IS"];
 }

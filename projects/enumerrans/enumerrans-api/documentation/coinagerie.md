@@ -12,7 +12,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **binder**: The `QuerySqlBinder` of `@codebase/persistence`, which binds one statement's values as placeholders.
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
-- **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **divide**: SQL's `/`, integer division in Postgres but not in DuckDB, so a quotient is rounded down by dividing an exact multiple.
 - **dividend**: The number being divided in a step of the continued fraction of a decimal bound.
 - **divisor**: A number that divides another with no remainder.

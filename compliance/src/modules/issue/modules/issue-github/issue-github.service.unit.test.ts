@@ -7,11 +7,11 @@ import {
 } from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GITHUB_CLI_BINARY } from "../../../github-cli/github-cli.constants";
 import {
   ISSUE_FIELD_NAMES_QUERY,
   OPEN_ISSUE_FIELDS_QUERY,
 } from "../issue-fields/issue-fields.constants";
-import { GITHUB_CLI_BINARY } from "../issue-metadata/issue-metadata.constants";
 
 import {
   OPEN_ISSUES_ENDPOINT,
@@ -23,8 +23,6 @@ import type { Command, ExecutionResult } from "@codebase/processes";
 
 type ProcessesFake = ReturnType<typeof createProcessesFake>;
 
-const VIEW: Command = [GITHUB_CLI_BINARY, "issue", "view", "7"];
-const VERSION: Command = [GITHUB_CLI_BINARY, "--version"];
 const LIST_ISSUES: Command = [
   GITHUB_CLI_BINARY,
   "issue",
@@ -87,79 +85,6 @@ describe(IssueGithubService, () => {
     });
 
     expect(instance).toBeInstanceOf(IssueGithubService);
-  });
-
-  describe("run", () => {
-    it("invokes gh with the arguments it was given", () => {
-      expect.hasAssertions();
-
-      completeWith(VIEW, { stdout: "{}" });
-
-      expect(service.run(["issue", "view", "7"])).toStrictEqual({
-        available: true,
-        standardError: "",
-        standardOutput: "{}",
-        succeeded: true,
-      });
-      expect(fake.commands).toStrictEqual(["gh issue view 7"]);
-    });
-
-    it("keeps a notice on standard error out of the captured document", () => {
-      expect.hasAssertions();
-
-      completeWith(VIEW, {
-        stderr: "A new release of gh\n",
-        stdout: '{"a":1}',
-      });
-
-      expect(service.run(["issue", "view", "7"])).toStrictEqual({
-        available: true,
-        standardError: "A new release of gh",
-        standardOutput: '{"a":1}',
-        succeeded: true,
-      });
-    });
-
-    it("reports a non-zero exit as a failed call", () => {
-      expect.hasAssertions();
-
-      completeWith(VIEW, { status: 1, stderr: "no such issue" });
-
-      expect(service.run(["issue", "view", "7"]).succeeded).toBe(false);
-    });
-
-    it("reports a missing binary as unavailable", () => {
-      expect.hasAssertions();
-
-      completeWith(VERSION, {
-        failure: { code: "ENOENT", message: "spawnSync gh ENOENT" },
-        status: 1,
-      });
-
-      expect(service.run(["--version"])).toStrictEqual({
-        available: false,
-        standardError: "spawnSync gh ENOENT",
-        standardOutput: "",
-        succeeded: false,
-      });
-    });
-
-    it("reports a signal death as a failed call, not a missing binary", () => {
-      expect.hasAssertions();
-
-      completeWith(VIEW, {
-        failure: { message: "terminated by signal SIGTERM" },
-        status: 1,
-        stderr: "cut short\n",
-      });
-
-      expect(service.run(["issue", "view", "7"])).toStrictEqual({
-        available: true,
-        standardError: "cut short",
-        standardOutput: "",
-        succeeded: false,
-      });
-    });
   });
 
   describe("listOpenIssues", () => {
@@ -291,47 +216,6 @@ describe(IssueGithubService, () => {
       expect(service.readFieldNames("7").error).toContain(
         "Unable to parse the issue fields",
       );
-    });
-  });
-
-  describe("isAvailable", () => {
-    it.each([
-      ["true when gh runs", {}, true],
-      [
-        "false when gh cannot be executed",
-        { failure: { code: "ENOENT", message: "ENOENT" }, status: 1 },
-        false,
-      ],
-    ])("is %s", (_description, result, expected) => {
-      expect.hasAssertions();
-
-      completeWith(VERSION, result);
-
-      expect(service.isAvailable()).toBe(expected);
-    });
-  });
-
-  describe("describeFailure", () => {
-    it.each([
-      [
-        "both streams",
-        "stderr line",
-        "stdout line ",
-        "stderr line stdout line",
-      ],
-      ["standard error alone", "stderr line", "", "stderr line"],
-      ["standard output alone", "", "stdout line", "stdout line"],
-      ["neither", "", "", "no output"],
-    ])("reads %s", (_description, standardError, standardOutput, expected) => {
-      expect.hasAssertions();
-      expect(
-        service.describeFailure({
-          available: true,
-          standardError,
-          standardOutput,
-          succeeded: false,
-        }),
-      ).toBe(expected);
     });
   });
 

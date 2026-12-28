@@ -3,9 +3,13 @@ import { createElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
+import { BARE_ATTRIBUTE } from "../../query-bar.constants";
 
 import { AttributeMenu } from "./attribute-menu";
-import { SAMPLE_ATTRIBUTES } from "./attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "./attribute-menu.fixtures";
 
 import type { QueryState } from "../../query-bar.types";
 import type { AttributeMenuProperties } from "./attribute-menu";
@@ -46,6 +50,7 @@ function open(options: Options = {}): {
 
     return createElement(AttributeMenu, {
       attributes: ATTRIBUTES,
+      renderValuePanel: renderSampleValuePanel,
       strip: "filter",
       ...rest,
       onChange: (next: QueryState) => {
@@ -240,7 +245,7 @@ describe(AttributeMenu, () => {
   it("shows loading and retry rows, and keeps the focus on what follows", () => {
     const onOpen = vi.fn<(slug: string) => void>();
     const attributes = ATTRIBUTES.filter(
-      ({ parents }) => parents?.[0]?.slug !== "shape",
+      ({ parents }) => parents[0]?.slug !== "shape",
     );
     const options = { attributes, onOpen, opensOn: "shape" };
     const { rerender } = open({
@@ -492,11 +497,9 @@ describe(AttributeMenu, () => {
   it("says a search with too many matches is cut", () => {
     open({
       attributes: Array.from({ length: 201 }, (_, at) => ({
-        isDisabled: false,
+        ...BARE_ATTRIBUTE,
         isFilterable: true,
-        isFilteringRequired: false,
         name: `tone ${at}`,
-        note: "",
         slug: `tone-${at}`,
       })),
     });

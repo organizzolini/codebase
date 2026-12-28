@@ -1,3 +1,29 @@
+## 0.0.94 (2026-12-27)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ make calendar sweeps and their tests faster ([#4244](https://github.com/organizzolini/codebase/pull/4244), [#4243](https://github.com/organizzolini/codebase/issues/4243))
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ detect each aspect and phase family from one table ([#4228](https://github.com/organizzolini/codebase/pull/4228), [#4210](https://github.com/organizzolini/codebase/issues/4210))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.33
+
+## 0.0.93 (2026-12-27)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.32
+
+## 0.0.92 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.31
+
 ## 0.0.91 (2026-12-26)
 
 ### 💅 Refactors

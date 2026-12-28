@@ -12,7 +12,7 @@ import type { GraphQLData } from "@codebase/interface";
 export type AttributeDefinition = Omit<
   GraphQLData<EnumerransAttributeEntity>,
   "count" | "groupingSteps" | "isDisabled"
-> & { groupingSteps: null | StepDefinition[] };
+> & { groupingSteps: StepDefinition[] };
 
 /** The whole answer before any count or bucket is asked. */
 export type AttributeDefinitions = Omit<

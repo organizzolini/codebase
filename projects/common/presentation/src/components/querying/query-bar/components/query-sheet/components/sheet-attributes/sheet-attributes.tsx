@@ -1,5 +1,5 @@
 import { STRIP_PLACEHOLDERS } from "../../../../query-bar.constants";
-import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { AttributeResults } from "../../../attribute-menu/components/attribute-results/attribute-results";
 import { AttributeState } from "../../../attribute-menu/components/attribute-state/attribute-state";
 import { useMenuNavigation } from "../../../attribute-menu/hooks/use-menu-navigation/use-menu-navigation";
@@ -39,6 +39,7 @@ export function SheetAttributes(
   const { either, limits, onChange, onOpen, query, strip } = properties;
 
   // 🪝 Hooks
+  const { indexAttributes } = useAttributeIndex();
   // Indexed on each drawing: a memo's callback would pass the depth limit.
   const index = indexAttributes(attributes);
   const navigation = useMenuNavigation({
@@ -118,10 +119,14 @@ export function SheetAttributes(
               {search === "" ? (
                 <SheetLists
                   actions={actions}
+                  canCollapse={properties.canCollapse}
+                  canExpand={properties.canExpand}
                   date={properties.date}
                   either={either}
+                  hint={properties.hint}
                   index={index}
                   limits={limits}
+                  locked={properties.locked}
                   onChange={onChange}
                   onCollapseAll={properties.onCollapseAll}
                   onExpandAll={properties.onExpandAll}
@@ -131,8 +136,8 @@ export function SheetAttributes(
                   onToggle={toggle}
                   opened={opened}
                   query={query}
+                  renderValuePanel={properties.renderValuePanel}
                   strip={strip}
-                  timeZone={properties.timeZone}
                   toIcon={properties.toIcon}
                   view={view}
                 />

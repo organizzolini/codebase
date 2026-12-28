@@ -1,14 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { CssService } from "./modules/css/css.service";
-import { HclService } from "./modules/hcl/hcl.service";
-import { JsonService } from "./modules/json/json.service";
-import { PythonService } from "./modules/python/python.service";
-import { ShellService } from "./modules/shell/shell.service";
-import { SqlService } from "./modules/sql/sql.service";
-import { TomlService } from "./modules/toml/toml.service";
+import { LEXICAL_LANGUAGES } from "./lexical-languages.constants";
+import { ScannerService } from "./modules/scanner/scanner.service";
 
-import type { Language, Tokenizer } from "../../languages.types";
+import type { Tokenizer } from "../../languages.types";
 
 /**
  * Chooses the tokenizer for a file whose language is read by the lexical
@@ -18,29 +13,11 @@ import type { Language, Tokenizer } from "../../languages.types";
 export class LexicalLanguagesService {
   // 🏗 Dependency Injection
 
-  constructor(
-    cssService: CssService,
-    hclService: HclService,
-    jsonService: JsonService,
-    pythonService: PythonService,
-    shellService: ShellService,
-    sqlService: SqlService,
-    tomlService: TomlService,
-  ) {
-    const languages: Language[] = [
-      cssService,
-      hclService,
-      jsonService,
-      pythonService,
-      shellService,
-      sqlService,
-      tomlService,
-    ];
-
-    for (const language of languages) {
+  constructor(scannerService: ScannerService) {
+    for (const language of LEXICAL_LANGUAGES) {
       for (const extension of language.extensions) {
-        this.tokenizers.set(extension, (content, filePath) =>
-          language.tokenize(content, filePath),
+        this.tokenizers.set(extension, (content) =>
+          scannerService.scan(content, language),
         );
       }
     }

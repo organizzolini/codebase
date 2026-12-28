@@ -1,12 +1,11 @@
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 
-import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import {
+  addCalendarDays,
+  listThroughSpans,
+} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { findSpanIndex } from "../../../calendar-month-grid/calendar-month-grid.utilities";
-import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
-import { toColumnView } from "../../calendar-all-day.utilities";
 
 import type { AllDayColumn } from "../../calendar-all-day.types";
 import type {
@@ -17,72 +16,52 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives each day of the all-day row its groups, or none while its own counts are unread.
+ * Gives the all-day row's groups, each day's and the whole week's, or none while their own counts are unread.
  */
 export function useAllDayColumns(
   properties: Readonly<UseAllDayColumnsProperties>,
 ): UseAllDayColumnsResult {
-  const { days, groupColors, timeZone } = properties;
+  const { days, timeZone, toSpanGroups } = properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { colorOf, expanded, failed, grouping, groups, spans } = use(
-    CalendarGroupsContext,
-  );
+  const { toPlace } = useOpenPlaces();
 
   // 🏗 Setup
-  const columns = useMemo(() => {
+  const { columns, week } = useMemo(() => {
+    const dates = days.map((day) => formatCalendarDate(day, timeZone));
+    const first = dates[0] ?? "";
+    // The spans the load counted: each day's, then the week's, which one day has not.
+    const spans = listThroughSpans([first, dates.at(-1) ?? ""]);
+    const whole = days.length > 1 ? spans.pop() : undefined;
     const built: AllDayColumn[] = [];
 
     // A loop rather than a mapping callback keeps the call stack shallow.
-    for (const day of days) {
-      const formatted = formatCalendarDate(day, timeZone);
-      const before = addCalendarDays(formatted, -1);
-      const after = addCalendarDays(formatted, 1);
-      // The groups read may count another week's days, or a month's spans, until this week's land.
-      const spanIndex = findSpanIndex(spans, { first: before, last: after });
-      const isRead = groups !== null && spanIndex !== -1;
+    for (const span of spans) {
+      const day = addCalendarDays(span.first, 1);
+      const place = toPlace("all-day", day);
 
       built.push({
-        day: formatted,
-        groups:
-          grouping.levels.length > 0 && !isRead
-            ? null
-            : toPlacedGroups(
-                groups ?? [],
-                toColumnView({
-                  colorOf,
-                  colors: groupColors,
-                  day: formatted,
-                  expanded,
-                  failed,
-                  spanIndex,
-                  timeZone,
-                }),
-              ),
-        place: toPlace("all-day", formatted),
-        time: day.getTime(),
+        day,
+        groups: toSpanGroups({ leftOut: whole, place, span }),
+        place,
       });
     }
 
-    return built;
-  }, [
-    colorOf,
-    days,
-    expanded,
-    failed,
-    formatCalendarDate,
-    groupColors,
-    grouping,
-    groups,
-    spans,
-    timeZone,
-  ]);
+    const place = toPlace("week", first);
+    const groups =
+      whole === undefined ? [] : toSpanGroups({ place, span: whole });
+
+    return {
+      columns: built,
+      week: groups?.length === 0 ? null : { groups, place },
+    };
+  }, [days, formatCalendarDate, timeZone, toSpanGroups, toPlace]);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { columns };
+  return { columns, week };
 }

@@ -1,6 +1,9 @@
 import type { AttributeIndex, AttributeNode } from "../../attributes.types";
 import type { GraphQLData } from "@codebase/interface";
-import type { AttributeGroupingStep } from "@codebase/interface/attributes";
+import type {
+  Attribute,
+  AttributeGroupingStep,
+} from "@codebase/interface/attributes";
 
 // 🏷️ Types
 
@@ -10,6 +13,12 @@ export interface AttributeRowsOptions {
   counts?: ReadonlyMap<string, number> | undefined;
   index: AttributeIndex;
 }
+
+/** What a derived filter or one of its values says of itself. */
+export type DerivedRow = Pick<
+  GraphQLData<Attribute>,
+  "icon" | "name" | "note" | "operators" | "slug" | "valueType"
+>;
 
 /** A start or end row: what the index would hold of it, and its steps. */
 export interface EventTimeRow {

@@ -2,24 +2,15 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
-
 import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
+import { InnerPlanetPhaseService } from "./modules/inner-planet-phase/inner-planet-phase.service";
 import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
-import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
-import { VenusianPhaseService } from "./modules/venusian-phase/venusian-phase.service";
-import {
-  MERCURIAN_TAG,
-  PLANETARY_PHASE_TAG,
-  VENUSIAN_TAG,
-} from "./phases.constants";
+import { PLANETARY_PHASE_TAG } from "./phases.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type {
-  DetectPlanetaryEventsArguments,
+  InnerPlanetPhaseEventArguments,
   MartianPhaseEventArguments,
-  MercurianPhaseEventArguments,
-  VenusianPhaseEventArguments,
 } from "./phases.types";
 
 /**
@@ -31,8 +22,7 @@ export class PhasesService {
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly venusianPhaseService: VenusianPhaseService,
-    private readonly mercurianPhaseService: MercurianPhaseService,
+    private readonly innerPlanetPhaseService: InnerPlanetPhaseService,
     private readonly martianPhaseService: MartianPhaseService,
     private readonly elongationSpansService: ElongationSpansService,
   ) {
@@ -48,69 +38,6 @@ export class PhasesService {
   // 🌎 Public Methods
 
   /**
-   * Detects planetary phase events at a minute for Venus, Mercury, and Mars.
-   * @deprecated Use the per-planet phase getters.
-   */
-  detect(args: DetectPlanetaryEventsArguments): DetectedCalendarEvent[] {
-    const { coordinateEphemerisByBody, illuminationEphemerisByBody, minute } =
-      args;
-
-    const events: DetectedCalendarEvent[] = [
-      ...this.getMartianPhaseEvents({
-        marsCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "mars",
-        ),
-        marsIlluminationEphemeris: EphemerisService.getBodyEphemeris(
-          illuminationEphemerisByBody,
-          "mars",
-        ),
-        minute,
-        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "sun",
-        ),
-      }),
-      ...this.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "mercury",
-        ),
-        mercuryIlluminationEphemeris: EphemerisService.getBodyEphemeris(
-          illuminationEphemerisByBody,
-          "mercury",
-        ),
-        minute,
-        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "sun",
-        ),
-      }),
-      ...this.getVenusianPhaseEvents({
-        minute,
-        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "sun",
-        ),
-        venusCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "venus",
-        ),
-        venusIlluminationEphemeris: EphemerisService.getBodyEphemeris(
-          illuminationEphemerisByBody,
-          "venus",
-        ),
-      }),
-    ];
-
-    this.logger.debug("🔍 Detected planetary phase events", undefined, {
-      count: events.length,
-    });
-
-    return events;
-  }
-
-  /**
    * Pairs planetary rise and set events into visibility spans, and the
    * widening and closing halves of each apparition, Mars's at opposition.
    */
@@ -118,15 +45,8 @@ export class PhasesService {
     const planetaryPhaseEvents = events.filter((event) =>
       event.tags.includes(PLANETARY_PHASE_TAG),
     );
-    const byPlanet = (marker: string): DetectedCalendarEvent[] =>
-      planetaryPhaseEvents.filter((event) => event.tags.includes(marker));
     const progressiveEvents = [
-      ...this.venusianPhaseService.getVenusianPhaseProgressiveEvents(
-        byPlanet(VENUSIAN_TAG),
-      ),
-      ...this.mercurianPhaseService.getMercurianPhaseProgressiveEvents(
-        byPlanet(MERCURIAN_TAG),
-      ),
+      ...this.innerPlanetPhaseService.detectProgressive(planetaryPhaseEvents),
       ...this.elongationSpansService.detectProgressive(planetaryPhaseEvents),
     ];
 
@@ -139,6 +59,13 @@ export class PhasesService {
     return progressiveEvents;
   }
 
+  /** Produces Venus's or Mercury's morning and evening phases at one minute. */
+  getInnerPlanetPhaseEvents(
+    args: InnerPlanetPhaseEventArguments,
+  ): DetectedCalendarEvent[] {
+    return this.innerPlanetPhaseService.getInnerPlanetPhaseEvents(args);
+  }
+
   /**
    * Produces Martian phase events for one minute using precomputed phase parameters.
    */
@@ -146,23 +73,5 @@ export class PhasesService {
     args: MartianPhaseEventArguments,
   ): DetectedCalendarEvent[] {
     return this.martianPhaseService.getMartianPhaseEvents(args);
-  }
-
-  /**
-   * Produces Mercurian morning/evening phase events for one minute.
-   */
-  getMercurianPhaseEvents(
-    args: MercurianPhaseEventArguments,
-  ): DetectedCalendarEvent[] {
-    return this.mercurianPhaseService.getMercurianPhaseEvents(args);
-  }
-
-  /**
-   * Produces Venusian morning/evening phase events for one minute.
-   */
-  getVenusianPhaseEvents(
-    args: VenusianPhaseEventArguments,
-  ): DetectedCalendarEvent[] {
-    return this.venusianPhaseService.getVenusianPhaseEvents(args);
   }
 }

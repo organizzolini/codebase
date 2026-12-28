@@ -2,10 +2,10 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  useTapTooltip,
 } from "@codebase/presentation";
 
 import { EventCard } from "../../../../../../../event-card/event-card";
-import { useTapTooltip } from "../../hooks/use-tap-tooltip/use-tap-tooltip";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";

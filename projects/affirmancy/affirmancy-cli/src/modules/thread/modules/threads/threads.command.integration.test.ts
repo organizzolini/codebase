@@ -53,8 +53,6 @@ describe("affirmancy-cli threads", () => {
 
     const { failures } = await runCommand(AffirmancyCliModule, [
       "threads",
-      "--kind",
-      "reference",
       "--subject",
       "fehu",
       "--limit",
@@ -62,18 +60,6 @@ describe("affirmancy-cli threads", () => {
     ]);
 
     expect(failures).toStrictEqual([]);
-  });
-
-  it("refuses a kind that is not a thread kind", async () => {
-    const { failures } = await runCommand(AffirmancyCliModule, [
-      "threads",
-      "--kind",
-      "poem",
-    ]);
-
-    expect(failures.map(({ message }) => message)).toStrictEqual([
-      '--kind (or AFFIRMANCY_KIND) must be one of affirmations, reference, not "poem"',
-    ]);
   });
 
   it("refuses a limit that is not a whole number", async () => {
