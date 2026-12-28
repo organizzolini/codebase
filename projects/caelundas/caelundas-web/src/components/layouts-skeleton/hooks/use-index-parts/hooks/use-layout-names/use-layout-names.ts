@@ -1,4 +1,7 @@
-import { layoutNameSchema } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import {
+  layoutNameSchema,
+  TIMELINE_SCALES,
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { getDefaultLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
 import { EVENT_CALENDAR_VIEWS } from "./use-layout-names.constants";
@@ -6,6 +9,8 @@ import { EVENT_CALENDAR_VIEWS } from "./use-layout-names.constants";
 import type {
   GridLayoutName,
   LayoutName,
+  LayoutPick,
+  TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutNamesResult } from "./use-layout-names.types";
 import type { CalendarView } from "@codebase/presentation";
@@ -25,16 +30,27 @@ export function useLayoutNames(): UseLayoutNamesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getDefaultLayout, parseLayoutName, toEventCalendarView };
+  return {
+    getDefaultLayout,
+    readLayoutOption,
+    toEventCalendarView,
+    toLayoutOptionSlug,
+  };
 }
 
 // 🔏 Private Functions
 
 /**
- * Reads a value as a layout, or nothing.
+ * What a row of the Layout menu shows: a layout, the timeline at a scale.
  */
-function parseLayoutName(value: unknown): LayoutName | undefined {
-  return layoutNameSchema.safeParse(value).data;
+function readLayoutOption(slug: string): LayoutPick {
+  for (const scale of TIMELINE_SCALES) {
+    if (slug === toLayoutOptionSlug("timeline", scale)) {
+      return { layout: "timeline", scale };
+    }
+  }
+
+  return { layout: layoutNameSchema.safeParse(slug).data };
 }
 
 /**
@@ -42,4 +58,11 @@ function parseLayoutName(value: unknown): LayoutName | undefined {
  */
 function toEventCalendarView(view: GridLayoutName): CalendarView {
   return EVENT_CALENDAR_VIEWS[view];
+}
+
+/**
+ * The row of the Layout menu ticked for a layout, the timeline's by its scale.
+ */
+function toLayoutOptionSlug(layout: LayoutName, scale: TimelineScale): string {
+  return layout === "timeline" ? `timeline-${scale}` : layout;
 }

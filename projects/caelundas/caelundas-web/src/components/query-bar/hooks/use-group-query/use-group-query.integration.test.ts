@@ -132,7 +132,7 @@ describe("the link's grouping", () => {
         groupedLink("2026-03-04", { levels: ["weekday"] }),
       );
 
-      await pickCalendarLayout("Timeline");
+      await pickCalendarLayout("Timeline-month");
 
       await expect(
         screen.findByTestId("layout-timeline"),

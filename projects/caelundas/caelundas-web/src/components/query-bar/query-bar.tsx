@@ -55,7 +55,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const sky = useSkyRows({ layout });
   const { facets: locked, ...grouping } = useGroupCapabilities(layout, facets);
   const { onChange: onLayoutChange } = useLayoutQuery();
-  const { parseLayoutName } = useLayoutNames();
+  const { readLayoutOption } = useLayoutNames();
   const strips = useQueryStrips({ isPaged: Boolean(page), layout });
   const router = useRouter();
 
@@ -68,7 +68,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     const { pagination = query.pagination, ...rest } = next;
 
     if (next.layout !== value.layout) {
-      onLayoutChange({ layout: parseLayoutName(next.layout) });
+      onLayoutChange(readLayoutOption(next.layout));
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)

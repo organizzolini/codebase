@@ -59,13 +59,16 @@ export class TypescriptProjectService {
 
   // 🌎 Public Methods
 
-  /** Builds one project's program, keeping the host and options alongside it. */
+  /**
+   * Builds one project's program, keeping the host and options alongside it.
+   * Leaves imports unread: their targets are resolved without a program.
+   */
   buildProgram(project: TypescriptProject): TypescriptProjectProgram {
     const parsed = this.parseConfiguration(project);
     const host = ts.createCompilerHost(parsed.options, true);
     const program = ts.createProgram({
       host,
-      options: parsed.options,
+      options: { ...parsed.options, noResolve: true },
       rootNames: parsed.fileNames,
     });
 

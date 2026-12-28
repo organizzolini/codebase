@@ -14,6 +14,8 @@ import {
   facetValue,
   ROOT_ROW,
 } from "../../../testing/calendar/calendar-builders";
+import { findLayoutRow } from "../../../testing/calendar/calendar-page";
+import { periodRule } from "../../../testing/event-filters";
 import {
   createSearchWrapper,
   renderWithSearch,
@@ -465,6 +467,21 @@ describe(QueryBar, () => {
       await waitFor(() => {
         expect(getSearch().layout).toBe("table");
       });
+    });
+
+    it("writes a picked timeline period to the link as its days", async () => {
+      const { getSearch } = await renderBar({ layout: "timeline" }, COMPACT);
+      await openRest();
+      fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
+      fireEvent.click(await findLayoutRow("timeline-week"));
+
+      await waitFor(() => {
+        expect(getSearch().layout).toBe("timeline");
+      });
+
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        periodRule("this-week"),
+      ]);
     });
   });
 });

@@ -1,3 +1,4 @@
+import type { TimelineScale } from "../../layout-names.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 import type { QueryParameters } from "./calendar-search.types";
 import type { LinkDays } from "@codebase/presentation";
@@ -13,6 +14,8 @@ export type LayoutQueryChange = Partial<
     dates: LinkDays;
     /** A day to show the layout's period of. */
     day: string;
+    /** The timeline's period to show, around the days the link holds. */
+    scale: TimelineScale;
   }
 >;
 

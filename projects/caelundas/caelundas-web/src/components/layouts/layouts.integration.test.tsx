@@ -26,6 +26,7 @@ import {
   attributeRowElement,
   BUILDER_WAIT,
   findDayCell,
+  findLayoutRow,
   findToolbar,
   openAttributeRow,
   openStripMenu,
@@ -208,7 +209,7 @@ describe("calendar views", () => {
       ),
     );
     fireEvent.click(await screen.findByRole("button", { name: /^Layout/u }));
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Month/u }));
+    fireEvent.click(await findLayoutRow("calendar-month"));
     fireEvent.click(
       await screen.findByRole("button", { name: /^(Close|Show)/u }),
     );

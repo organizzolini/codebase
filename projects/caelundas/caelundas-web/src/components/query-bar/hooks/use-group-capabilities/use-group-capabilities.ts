@@ -1,16 +1,11 @@
 import { createElement, use, useCallback, useMemo } from "react";
 
-import { readDates } from "@codebase/presentation";
-
 import { AttributeIcon } from "../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { fitScale } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import {
-  DEFAULT_TIMELINE_SCALE,
-  LAYOUT_LABELS,
-} from "../use-layout-parameters/layout-names.constants";
+import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import {
@@ -21,12 +16,9 @@ import {
 
 import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../use-group-query/event-groups.types";
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseGroupCapabilitiesResult } from "./use-group-capabilities.types";
-import type { QueryFacetModel, QueryFilterRule } from "@codebase/presentation";
+import type { QueryFacetModel } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -40,6 +32,7 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
+  const { readTimelineScale } = useCalendarDays();
   const scale = readTimelineScale(linked.filtering?.rules);
 
   // 🏗 Setup
@@ -101,15 +94,4 @@ export function useGroupCapabilities(
     onCollapseAll,
     onExpandAll,
   };
-}
-
-// 🔏 Private Functions
-
-/** The timeline's scale over the link's days. */
-function readTimelineScale(
-  filter: readonly QueryFilterRule[] | undefined,
-): TimelineScale {
-  const dates = readDates(filter);
-
-  return dates === undefined ? DEFAULT_TIMELINE_SCALE : fitScale(dates);
 }
