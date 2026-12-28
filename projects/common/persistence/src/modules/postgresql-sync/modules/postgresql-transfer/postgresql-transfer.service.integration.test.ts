@@ -433,7 +433,7 @@ describe(PostgresqlTransferService, () => {
     cluster.query(
       `SELECT relation.relname, relation.relkind, relation.reloptions,
          relation.relacl::text AS grants, pg_get_viewdef(relation.oid) AS definition,
-         obj_description(relation.oid, 'pg_class') AS comment,
+         (SELECT description FROM pg_description WHERE objoid = relation.oid) AS comment,
          (SELECT array_agg(indexrelid::regclass::text) FROM pg_index WHERE indrelid = relation.oid) AS indexes
        FROM pg_class AS relation
        WHERE relation.relnamespace = 'reports'::regnamespace AND relation.relkind IN ('v', 'm')
