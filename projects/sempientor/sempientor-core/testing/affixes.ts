@@ -1,4 +1,12 @@
+import { clusterAffixSensesInputSchema } from "../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.constants";
+
+import type { ClusterAffixSensesService } from "../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
+import type {
+  AffixClustering,
+  MorphemeReference,
+} from "../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.types";
 import type { DataSource } from "@codebase/sempientor-db";
+import type { z } from "zod";
 
 /** Words spelling `$1` at the `$2` edge, with their stems. */
 const FOUND = `
@@ -36,6 +44,35 @@ const STORE_SPLITS = `
                      where r.language = f.language and r.kind = 'root' and r.form = f.stem) end
     from (${FOUND}) f
    cross join (values (0), (1)) as v(position)`;
+
+/** Plans and writes each affix in turn, the way an induction run does, without defining any sense. */
+export async function clusterAffixSenses(
+  service: ClusterAffixSensesService,
+  {
+    form,
+    ...input
+  }: z.input<typeof clusterAffixSensesInputSchema> & {
+    readonly form?: string;
+  } = {},
+): Promise<AffixClustering[]> {
+  const checked = clusterAffixSensesInputSchema.parse(input);
+  const scope = { form, kind: undefined, language: "en" };
+  const affixes: AffixClustering[] = [];
+  let morpheme: MorphemeReference | undefined = await service.nextMorpheme(
+    scope,
+    undefined,
+  );
+
+  while (morpheme !== undefined) {
+    const plan = await service.planMorpheme(morpheme, checked);
+    const { clustering } = await service.writePlan(plan);
+
+    affixes.push(clustering);
+    morpheme = await service.nextMorpheme(scope, morpheme);
+  }
+
+  return affixes;
+}
 
 /** Writes each affix and the split of every word that spells it, the way discovery would for a larger lexicon. */
 export async function splitWordsByAffix(

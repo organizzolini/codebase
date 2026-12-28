@@ -13,6 +13,7 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { clusterAffixSenses } from "../../../../../../../../../testing/affixes";
 import {
   directionOf,
   vectorOf,
@@ -88,16 +89,13 @@ interface StoredReading {
 }
 
 /** The weighted score the components of a stored reading should sum to. */
-function expectedScore(
-  service: ScoreCoinagesService,
-  reading: StoredReading,
-): number {
-  return service.weightedScore({
-    familiarity: reading.familiarity,
-    judge: reading.judgeRating,
-    productivity: reading.productivity,
-    typicality: reading.typicality,
-  });
+function expectedScore(reading: StoredReading): number {
+  return (
+    SCORE_WEIGHTS.familiarity * reading.familiarity +
+    SCORE_WEIGHTS.judge * reading.judgeRating +
+    SCORE_WEIGHTS.productivity * reading.productivity +
+    SCORE_WEIGHTS.typicality * reading.typicality
+  );
 }
 
 /** An absent reading, failing on missing values, not a crash. */
@@ -197,9 +195,10 @@ describe(ScoreCoinagesService, () => {
         MODEL,
       ],
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: MODEL, minimumWords: 1 });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: MODEL,
+      minimumWords: 1,
+    });
 
     ({ surveyId } = await database.module
       .get(ComposeCoinagesService)
@@ -269,7 +268,7 @@ describe(ScoreCoinagesService, () => {
         expect(value).toBeLessThanOrEqual(1);
       }
 
-      expect(reading.score).toBeCloseTo(expectedScore(service, reading), 9);
+      expect(reading.score).toBeCloseTo(expectedScore(reading), 9);
     }
   });
 
@@ -413,7 +412,7 @@ describe(ScoreCoinagesService, () => {
 
     expect(reading?.judgeRating).toBe(0.5);
     expect(reading?.score).toBeCloseTo(
-      expectedScore(service, reading ?? emptyReading),
+      expectedScore(reading ?? emptyReading),
       9,
     );
   });
@@ -433,7 +432,7 @@ describe(ScoreCoinagesService, () => {
     const stored = await readings();
 
     expect(stored.find(({ id }) => id === readingId)?.score).toBeCloseTo(
-      expectedScore(service, await storedOf(readingId)),
+      expectedScore(await storedOf(readingId)),
       9,
     );
 
@@ -473,7 +472,7 @@ describe(ScoreCoinagesService, () => {
       9,
     );
     expect(afterOne.familiarity).not.toBeCloseTo(beforeOne.familiarity, 6);
-    expect(afterOne.score).toBeCloseTo(expectedScore(service, afterOne), 9);
+    expect(afterOne.score).toBeCloseTo(expectedScore(afterOne), 9);
     expect(afterOne.score).not.toBeCloseTo(beforeOne.score, 6);
     expect(after.map(({ productivity }) => productivity)).toStrictEqual(
       before.map(({ productivity }) => productivity),

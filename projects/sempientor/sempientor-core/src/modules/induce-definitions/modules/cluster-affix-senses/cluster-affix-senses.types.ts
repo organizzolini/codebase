@@ -83,17 +83,6 @@ export interface Choice {
   readonly wordMorphemeId: string;
 }
 
-/** What a clustering run may be told. */
-export type ClusterAffixSensesInput = z.input<
-  typeof clusterAffixSensesInputSchema
->;
-
-/** What a run did, with one entry per affix it clustered. */
-export interface ClusterAffixSensesSummary {
-  /** The affixes in the order they were clustered. */
-  readonly affixes: AffixClustering[];
-}
-
 /** The cosine to join at and the fewest words in a sense. */
 export interface ClusterOptions {
   readonly minimumWords: number;

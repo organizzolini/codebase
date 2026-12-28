@@ -15,7 +15,10 @@ import { TranscriptionsService } from "../learn-phonotactics/modules/transcripti
 import { FLOOR_PROBABILITY } from "./score-wordlikeness.constants";
 import { ScoreWordlikenessService } from "./score-wordlikeness.service";
 
-import type { WordlikenessModel } from "./score-wordlikeness.types";
+import type {
+  WordlikenessModel,
+  WordlikenessScore,
+} from "./score-wordlikeness.types";
 import type { GraphRunsService } from "@codebase/inference";
 
 const PROVIDERS = [TranscriptionsService];
@@ -81,8 +84,19 @@ describe(ScoreWordlikenessService, () => {
     return service.buildWordlikenessModel(segments, biphones);
   }
 
+  /** Scores a transcription, split into syllables by the learner's own parser. */
+  function scoreOf(
+    model: WordlikenessModel,
+    transcription: string,
+  ): WordlikenessScore {
+    return service.scoreSyllables(
+      model,
+      transcriptionsService.parseTranscription(transcription) ?? [],
+    );
+  }
+
   describe("wordlikeness scoring", () => {
-    describe("scoreTranscription", () => {
+    describe("a corpus model", () => {
       let model: WordlikenessModel;
 
       beforeAll(() => {
@@ -98,8 +112,7 @@ describe(ScoreWordlikenessService, () => {
         expect.hasAssertions();
 
         const scores = TIERS.map(
-          (transcription) =>
-            service.scoreTranscription(model, transcription).score,
+          (transcription) => scoreOf(model, transcription).score,
         );
 
         expect(new Set(scores).size).toBe(TIERS.length);
@@ -109,21 +122,16 @@ describe(ScoreWordlikenessService, () => {
       it("counts a cluster the corpus shows, stɹ in extract, as seen", () => {
         expect.hasAssertions();
 
-        const { score, unseen } = service.scoreTranscription(model, "/ˈstɹæt/");
+        const { score, unseen } = scoreOf(model, "/ˈstɹæt/");
 
         expect(unseen).toBe(0);
-        expect(score).toBeGreaterThan(
-          service.scoreTranscription(model, "/ˈlæt/").score,
-        );
+        expect(score).toBeGreaterThan(scoreOf(model, "/ˈlæt/").score);
       });
 
       it("scores an attested word between zero and one on a log scale", () => {
         expect.hasAssertions();
 
-        const { logProbability, score, unseen } = service.scoreTranscription(
-          model,
-          "/ˈkæt/",
-        );
+        const { logProbability, score, unseen } = scoreOf(model, "/ˈkæt/");
 
         expect(unseen).toBe(0);
         expect(logProbability).toBeLessThan(0);
@@ -135,10 +143,10 @@ describe(ScoreWordlikenessService, () => {
       it("lowers the score of an attested word as improbable segments are added", () => {
         expect.hasAssertions();
 
-        const base = service.scoreTranscription(model, "/ˈkæt/").score;
-        const coda = service.scoreTranscription(model, "/ˈkætŋ/").score;
-        const onset = service.scoreTranscription(model, "/ˈŋkæt/").score;
-        const both = service.scoreTranscription(model, "/ˈŋkætŋ/").score;
+        const base = scoreOf(model, "/ˈkæt/").score;
+        const coda = scoreOf(model, "/ˈkætŋ/").score;
+        const onset = scoreOf(model, "/ˈŋkæt/").score;
+        const both = scoreOf(model, "/ˈŋkætŋ/").score;
 
         expect(coda).toBeLessThan(base);
         expect(onset).toBeLessThan(base);
@@ -149,11 +157,8 @@ describe(ScoreWordlikenessService, () => {
       it("does not let length alone move the score", () => {
         expect.hasAssertions();
 
-        const one = service.scoreTranscription(model, "/ˈkæt/").logProbability;
-        const two = service.scoreTranscription(
-          model,
-          "/ˈkæt.kæt/",
-        ).logProbability;
+        const one = scoreOf(model, "/ˈkæt/").logProbability;
+        const two = scoreOf(model, "/ˈkæt.kæt/").logProbability;
 
         expect(two).toBeCloseTo(one, 12);
       });
@@ -161,8 +166,8 @@ describe(ScoreWordlikenessService, () => {
       it("gives a segment the corpus never shows a low, non-zero score", () => {
         expect.hasAssertions();
 
-        const seen = service.scoreTranscription(model, "/ˈkæt/");
-        const unseen = service.scoreTranscription(model, "/ˈŋæŋ/");
+        const seen = scoreOf(model, "/ˈkæt/");
+        const unseen = scoreOf(model, "/ˈŋæŋ/");
 
         expect(unseen.unseen).toBeGreaterThan(0);
         expect(unseen.score).toBeGreaterThan(0);
@@ -173,8 +178,8 @@ describe(ScoreWordlikenessService, () => {
         expect.hasAssertions();
 
         // k opens more of the fixture's syllables than b does.
-        const frequent = service.scoreTranscription(model, "/ˈkæt/");
-        const rarer = service.scoreTranscription(model, "/ˈbæt/");
+        const frequent = scoreOf(model, "/ˈkæt/");
+        const rarer = scoreOf(model, "/ˈbæt/");
 
         expect(frequent.unseen).toBe(0);
         expect(rarer.unseen).toBe(0);
@@ -184,30 +189,8 @@ describe(ScoreWordlikenessService, () => {
       it("is deterministic", () => {
         expect.hasAssertions();
 
-        expect(service.scoreTranscription(model, "/ˈstɹæt/")).toStrictEqual(
-          service.scoreTranscription(model, "/ˈstɹæt/"),
-        );
-      });
-
-      it.each(["", "//", "kæt"])(
-        "rejects %j, which is empty or has no slashes",
-        (bad) => {
-          expect.hasAssertions();
-
-          expect(() => service.scoreTranscription(model, bad)).toThrow(
-            ZodError,
-          );
-        },
-      );
-
-      it("rejects a transcription with no clean syllable structure", () => {
-        expect.hasAssertions();
-
-        expect(() => service.scoreTranscription(model, "/kæt kæt/")).toThrow(
-          RangeError,
-        );
-        expect(() => service.scoreTranscription(model, "/ˈkt/")).toThrow(
-          RangeError,
+        expect(scoreOf(model, "/ˈstɹæt/")).toStrictEqual(
+          scoreOf(model, "/ˈstɹæt/"),
         );
       });
     });
@@ -259,12 +242,12 @@ describe(ScoreWordlikenessService, () => {
         ]);
 
         expect(composedScore.unseen).toBe(0);
-        expect(
-          service.scoreTranscription(handBuilt, `/ˈk${composed}/`),
-        ).toStrictEqual(composedScore);
-        expect(
-          service.scoreTranscription(handBuilt, `/ˈk${decomposed}/`),
-        ).toStrictEqual(composedScore);
+        expect(scoreOf(handBuilt, `/ˈk${composed}/`)).toStrictEqual(
+          composedScore,
+        );
+        expect(scoreOf(handBuilt, `/ˈk${decomposed}/`)).toStrictEqual(
+          composedScore,
+        );
       });
 
       it("rejects no syllables", () => {
@@ -312,8 +295,8 @@ describe(ScoreWordlikenessService, () => {
         expect.hasAssertions();
 
         const rare = modelWith(1e-7);
-        const seen = service.scoreTranscription(rare, "/ˈka/");
-        const unseen = service.scoreTranscription(rare, "/ˈaa/");
+        const seen = scoreOf(rare, "/ˈka/");
+        const unseen = scoreOf(rare, "/ˈaa/");
 
         expect(seen.unseen).toBe(0);
         expect(unseen.unseen).toBeGreaterThan(0);
@@ -324,10 +307,8 @@ describe(ScoreWordlikenessService, () => {
       it("lets a raised floor lift an unseen score", () => {
         expect.hasAssertions();
 
-        expect(
-          service.scoreTranscription(modelWith(0.25, 1e-3), "/ˈaa/").score,
-        ).toBeGreaterThan(
-          service.scoreTranscription(modelWith(0.25), "/ˈaa/").score,
+        expect(scoreOf(modelWith(0.25, 1e-3), "/ˈaa/").score).toBeGreaterThan(
+          scoreOf(modelWith(0.25), "/ˈaa/").score,
         );
       });
 
@@ -369,14 +350,14 @@ describe(ScoreWordlikenessService, () => {
         const frequentK = split(0.75);
         const frequentP = split(0.25);
 
-        expect(service.scoreTranscription(frequentK, "/ˈka/").unseen).toBe(0);
-        expect(service.scoreTranscription(frequentK, "/ˈpa/").unseen).toBe(0);
-        expect(
-          service.scoreTranscription(frequentK, "/ˈka/").score,
-        ).toBeGreaterThan(service.scoreTranscription(frequentK, "/ˈpa/").score);
-        expect(
-          service.scoreTranscription(frequentP, "/ˈpa/").score,
-        ).toBeGreaterThan(service.scoreTranscription(frequentP, "/ˈka/").score);
+        expect(scoreOf(frequentK, "/ˈka/").unseen).toBe(0);
+        expect(scoreOf(frequentK, "/ˈpa/").unseen).toBe(0);
+        expect(scoreOf(frequentK, "/ˈka/").score).toBeGreaterThan(
+          scoreOf(frequentK, "/ˈpa/").score,
+        );
+        expect(scoreOf(frequentP, "/ˈpa/").score).toBeGreaterThan(
+          scoreOf(frequentP, "/ˈka/").score,
+        );
       });
     });
   });

@@ -7,14 +7,13 @@ import { EMBEDDING_COLUMN_WIDTH } from "../../../embed-senses/embed-senses.const
 import {
   CENTROIDS_SQL,
   CLEAR_POSITIONS_SQL,
-  clusterAffixSensesInputSchema,
   EMBEDDINGS_SQL,
   KEPT_DEFINITIONS_SQL,
   KEPT_PARTS_SQL,
-  MORPHEMES_SQL,
   MOVE_TO_SQL,
   NEW_MEMBERS_SQL,
   NEW_SENSES_SQL,
+  NEXT_MORPHEME_SQL,
   OCCURRENCES_SQL,
   REFRESH_WORD_SENSES_SQL,
   SENSES_SQL,
@@ -27,8 +26,6 @@ import type {
   AffixClustering,
   Assignment,
   CheckedClusterAffixSensesInput as Checked,
-  ClusterAffixSensesInput,
-  ClusterAffixSensesSummary,
   DefinedCluster,
   EmbeddedSense,
   MorphemeOccurrence,
@@ -341,36 +338,6 @@ export class ClusterAffixSensesService {
 
   // 🌎 Public Methods
 
-  /** Clusters the named morpheme, or the `limit` with most words after skipping `offset`, a transaction each. */
-  async clusterAffixSenses(
-    input: ClusterAffixSensesInput = {},
-  ): Promise<ClusterAffixSensesSummary> {
-    const checked = clusterAffixSensesInputSchema.parse(input);
-    const morphemes = await this.dataSource.query<MorphemeReference[]>(
-      MORPHEMES_SQL,
-      [
-        checked.language,
-        checked.form ?? null,
-        checked.kind ?? null,
-        checked.limit,
-        checked.offset,
-        null,
-        null,
-      ],
-    );
-    const results: AffixClustering[] = [];
-
-    for (const morpheme of morphemes) {
-      const { clustering } = await this.writePlan(
-        await this.planMorpheme(morpheme, checked),
-      );
-
-      results.push(clustering);
-    }
-
-    return { affixes: results };
-  }
-
   /** The morpheme after the one with `wordCount` words and `id`, the next in order of most words first. */
   async nextMorpheme(
     scope: {
@@ -381,13 +348,11 @@ export class ClusterAffixSensesService {
     after: undefined | { id: string; wordCount: number },
   ): Promise<MorphemeReference | undefined> {
     const [morpheme] = await this.dataSource.query<MorphemeReference[]>(
-      MORPHEMES_SQL,
+      NEXT_MORPHEME_SQL,
       [
         scope.language,
         scope.form ?? null,
         scope.kind ?? null,
-        1,
-        0,
         after?.wordCount ?? null,
         after?.id ?? null,
       ],
