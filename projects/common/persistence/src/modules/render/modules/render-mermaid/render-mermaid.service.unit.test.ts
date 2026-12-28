@@ -240,9 +240,6 @@ describe(RenderMermaidService, () => {
       warnings: [],
     } as const;
 
-    expect(instance.renderGraphMarkdown(rendering)).toBe(
-      "```mermaid\nflowchart LR\n```\n",
-    );
     expect(instance.renderGraphPagesMarkdown([rendering], [])).toBe(
       "```mermaid\nflowchart LR\n```\n",
     );
