@@ -1,6 +1,9 @@
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutSkyfield } from "../skyfield/components/layout-skyfield/layout-skyfield";
 
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
@@ -217,7 +220,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             compact={compact}
             events={loadedEvents}
           />
-        ) : layout === "table" || layout === "timeline" ? (
+        ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
             {...listed}
             className={`flex flex-col ${layoutClassName}`}

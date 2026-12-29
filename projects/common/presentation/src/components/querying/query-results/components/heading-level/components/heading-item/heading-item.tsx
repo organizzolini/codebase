@@ -12,7 +12,7 @@ import { BOX_CLASS_NAME } from "./heading-item.constants";
 
 import type { QueryCatalogOption } from "../../../../../query-bar/query-bar.types";
 import type { QueryHeading } from "../../../../query-results.types";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -20,12 +20,16 @@ import type { ReactNode } from "react";
  * Properties for the HeadingItem component.
  */
 export interface HeadingItemProperties {
+  /** Styles a list's card, such as its tint. */
+  cardStyle?: CSSProperties | undefined;
   className?: string;
   /** How many columns a table has, beside its carets'. */
   columnCount: number;
   /** How many headings this one is under. */
   depth: number;
   heading: QueryHeading;
+  /** Leads the name in a list's card. */
+  icon?: ReactNode;
   isOpen: boolean;
   layout: "list" | "table";
   /** The metrics a metric's slug is named by. */
@@ -46,10 +50,12 @@ export function HeadingItem(
   properties: Readonly<HeadingItemProperties>,
 ): ReactNode {
   const {
+    cardStyle,
     className,
     columnCount,
     depth,
     heading,
+    icon,
     isOpen,
     layout,
     metrics,
@@ -140,6 +146,7 @@ export function HeadingItem(
       <Card
         className="gap-2 py-2"
         size="sm"
+        style={cardStyle}
       >
         <CardHeader className="px-2">
           <button
@@ -150,6 +157,7 @@ export function HeadingItem(
           >
             <span className={BOX_CLASS_NAME}>{caret}</span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              {icon}
               <span className="font-medium">{heading.name}</span> {badges}
             </span>{" "}
             <span className={BOX_CLASS_NAME}>{count}</span>

@@ -68,6 +68,7 @@ export const OFFERED_DISPLAYS: Readonly<
   "calendar-week": CALENDAR_DISPLAYS,
   "calendar-year": CALENDAR_DISPLAYS,
   charts: ["emojis", "colors", "compare", "compact"],
+  list: ["emojis", "colors", "compact"],
   skyfield: ["emojis", "compact"],
   table: ["emojis", "colors", "compact"],
   timeline: ["emojis", "colors", "compact"],

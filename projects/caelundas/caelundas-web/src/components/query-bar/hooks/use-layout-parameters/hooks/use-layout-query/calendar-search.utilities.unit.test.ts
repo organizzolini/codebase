@@ -33,22 +33,22 @@ const KEY_PARAMETERS: readonly {
   {
     change: { display: [] },
     name: "colors",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { selecting: { attributes: ["start"] } },
     name: "select",
-    reads: ["table", ...METRIC_LAYOUTS],
+    reads: ["table", "list", ...METRIC_LAYOUTS],
   },
   {
     change: { pagination: { page: 2, size: 100 } },
     name: "page",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { pagination: { page: 1, size: 250 } },
     name: "size",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { display: ["colors", "compare"] },

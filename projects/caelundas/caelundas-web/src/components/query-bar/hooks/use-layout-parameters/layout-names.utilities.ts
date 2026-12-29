@@ -1,8 +1,12 @@
 import { readWideViewport } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport.utilities";
 
-import { METRIC_LAYOUTS } from "./layout-names.constants";
+import { METRIC_LAYOUTS, PAGED_LAYOUTS } from "./layout-names.constants";
 
-import type { LayoutName, MetricLayoutName } from "./layout-names.types";
+import type {
+  LayoutName,
+  MetricLayoutName,
+  PagedLayoutName,
+} from "./layout-names.types";
 
 // 🌎 Public Functions
 
@@ -12,6 +16,13 @@ import type { LayoutName, MetricLayoutName } from "./layout-names.types";
  */
 export function getDefaultLayout(isWide: boolean): LayoutName {
   return isWide ? "calendar-month" : "table";
+}
+
+/**
+ * Whether a layout is under the menu's Database, which shows 366 days at most.
+ */
+export function isDatabaseLayout(layout: LayoutName | undefined): boolean {
+  return isPagedLayout(layout) || isMetricLayout(layout);
 }
 
 /**
@@ -34,10 +45,15 @@ export function isMetricLayout(
 }
 
 /**
- * Whether a layout shows 366 days at most: the table, Charts and Totals.
+ * Whether a layout lists its events a page at a time: the table and the list.
  */
-export function isYearBounded(layout: LayoutName | undefined): boolean {
-  return layout === "table" || isMetricLayout(layout);
+export function isPagedLayout(
+  layout: LayoutName | undefined,
+): layout is PagedLayoutName {
+  return (
+    layout !== undefined &&
+    (PAGED_LAYOUTS as readonly string[]).includes(layout)
+  );
 }
 
 /**
