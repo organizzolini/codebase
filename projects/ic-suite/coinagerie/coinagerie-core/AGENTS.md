@@ -11,3 +11,13 @@ Coinagerie's analysis: tokenizing source files by language, then discovering, sp
   - `modules/` — `TypescriptService` (compiler syntax tree), `YamlService` (line-by-line key reader), and `lexical-languages` (`LexicalLanguagesService`), which gathers the grammar-driven tokenizers (`CssService`, `HclService`, `JsonService`, `PythonService`, `ShellService`, `SqlService`, `TomlService`) alongside their shared lexical `scanner`.
 - `vocabulary/` — The coinagerie pipeline: from a configuration to the sorted words the code uses (`VocabularyService`).
   - `modules/` — `discovery` lists the files a run scans, `folding` folds a word's surface forms into one headword, and `words` splits names into the words a glossary lists.
+
+## Test
+
+```bash
+nx run coinagerie-core:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.
