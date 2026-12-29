@@ -113,6 +113,8 @@ The `command` option, which named the binary to run, was removed in 0.1.0:
 setting it, in the registration or on a target, fails with
 `The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.`
 
+Every executor prints its report to standard output and logs to standard error.
+
 ## Test
 
 ```bash
