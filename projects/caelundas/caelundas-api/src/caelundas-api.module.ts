@@ -1,12 +1,10 @@
-import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 import compression from "compression";
 
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
-import { CorsModule } from "@codebase/interface";
+import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./caelundas-api.constants";
@@ -19,6 +17,7 @@ import { HealthModule } from "./modules/health/health.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
 
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 
 /**
@@ -32,15 +31,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
       validate: (config: Record<string, unknown>) =>
         environmentSchema.parse(config),
     }),
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      // The site sends the reads it starts together as one request.
-      allowBatchedHttpRequests: true,
-      autoSchemaFile: true,
-      driver: ApolloDriver,
-      playground: false,
-      plugins: [ApolloServerPluginLandingPageLocalDefault()],
-      sortSchema: true,
-    }),
+    GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
     CaelundasDatabaseModule,
     CalendarEventsModule,
     CorsModule,

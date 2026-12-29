@@ -1,14 +1,18 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { CorsModule, CorsService } from "@codebase/interface";
+import {
+  CorsModule,
+  CorsService,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 
 import { environmentSchema } from "./caelundas-api.constants";
 import { HealthModule } from "./modules/health/health.module";
 
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -53,11 +57,7 @@ describe("caelundas-api end-to-end suite", () => {
     beforeAll(async () => {
       const module = await Test.createTestingModule({
         imports: [
-          GraphQLModule.forRoot<ApolloDriverConfig>({
-            autoSchemaFile: true,
-            driver: ApolloDriver,
-            playground: false,
-          }),
+          GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
           CorsModule,
           HealthModule,
         ],
@@ -113,6 +113,21 @@ describe("caelundas-api end-to-end suite", () => {
       expect(healthResponseSchema.parse(await response.json())).toStrictEqual({
         data: { health: true },
       });
+    });
+
+    it("answers each of several queries sent as one request, a bad one alone", async () => {
+      expect.hasAssertions();
+
+      const response = await fetch(url, {
+        body: JSON.stringify([{ query: "{ health }" }, { query: "{ nope }" }]),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      });
+
+      await expect(response.json()).resolves.toStrictEqual([
+        { data: { health: true } },
+        expect.objectContaining({ errors: [expect.anything()] }),
+      ]);
     });
 
     it("withholds the cross-origin headers from an origin that is not allowed", async () => {
