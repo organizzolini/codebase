@@ -117,6 +117,50 @@ const CASES: readonly [string, QuerySqlNode, readonly number[]][] = [
   ],
   ["any link", where("material", "any"), [1, 2, 3, 4, 5, 10]],
   ["any link but one", where("material", "any", "metal"), [1, 2, 5]],
+  // Numbers of a link: wood is 2, oak 4 and metal 7, but cloth has none.
+  ["a link's number is", where("material", "is", "4", "9"), [2, 3, 5]],
+  ["a link's number at least", where("material", "at-least", "7"), [3, 4, 10]],
+  [
+    "a link's number at most",
+    where("material", "at-most", "2"),
+    [1, 2, 3, 5, 10],
+  ],
+  [
+    "a link's number more than",
+    where("material", "greater-than", "4"),
+    [3, 4, 10],
+  ],
+  ["a link's number less than", where("material", "less-than", "2"), []],
+  [
+    "a link's number between",
+    where("material", "between", "3", "5"),
+    [2, 3, 5],
+  ],
+  ["a link's number from", where("material", "between", "7", ""), [3, 4, 10]],
+  // A number held by links, 0 where none is: 2 for tag 1 and 7.5 for tag 9.
+  ["a linked number is", where("hardness", "is", "2"), [1, 5, 10]],
+  [
+    "a linked number is none",
+    where("hardness", "is", "0"),
+    [2, 3, 4, 7, 8, 9, 11, 12],
+  ],
+  ["a linked number is all of", where("hardness", "all-of", "2", "7.5"), []],
+  [
+    "a linked number at least",
+    where("hardness", "at-least", "2"),
+    [1, 5, 6, 10],
+  ],
+  [
+    "a linked number at most",
+    where("hardness", "at-most", "2"),
+    [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12],
+  ],
+  [
+    "any linked number",
+    where("hardness", "any"),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  ],
+  ["any linked number but one", where("hardness", "any", "0"), [1, 5, 6, 10]],
   // Custom.
   ["a project's own filter", where("initial", "is", "a"), [1, 2, 7, 8]],
   // Trees.
@@ -124,6 +168,11 @@ const CASES: readonly [string, QuerySqlNode, readonly number[]][] = [
     "or across attributes",
     { or: [where("color", "is", "blue"), where("rank", "is", "1")] },
     [1, 3, 5],
+  ],
+  [
+    "or across values of links",
+    { or: [where("material", "is", "oak"), where("material", "is", "metal")] },
+    [2, 3, 4, 5, 10],
   ],
   [
     "and across attributes",
@@ -163,8 +212,9 @@ describe(QuerySqlFilterService, () => {
       condition: Promise<string>,
       binder: QuerySqlBinder,
     ): Promise<number[]> {
+      const where = await condition;
       const rows = await fixture.select<{ id: string }>(
-        `select n."id" as "id" from ${map.items.from} where ${await condition}`,
+        `select n."id" as "id" from ${map.items.from}${binder.joins(map.items.id)} where ${where}`,
         [`"id"`],
         binder.parameters,
       );
@@ -193,6 +243,25 @@ describe(QuerySqlFilterService, () => {
         ).resolves.toStrictEqual(
           QUERY_SQL_IDS.filter((id) => !ids.includes(id)),
         );
+      });
+
+      it("answers more questions of links than a column has bits", async () => {
+        expect.hasAssertions();
+
+        const binder = new QuerySqlBinder();
+        const storage = map.read("material");
+        if (storage?.kind !== "link") throw new Error("Not a link.");
+        const held = Array.from({ length: 70 }, (_, id) =>
+          binder.holds(storage.table, [String(id)]),
+        );
+        const last = binder.holds(storage.table, ["2", "3"]);
+
+        await expect(
+          kept(map, Promise.resolve(String(held[3])), binder),
+        ).resolves.toStrictEqual([3, 4, 10]);
+        await expect(
+          kept(map, Promise.resolve(last), binder),
+        ).resolves.toStrictEqual([2, 3, 4, 5, 10]);
       });
 
       it("keeps everything without a filter", async () => {

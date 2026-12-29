@@ -49,9 +49,15 @@ describe(QuerySqlFilterService, () => {
       [where("name", "means", "a"), "means does not apply to name."],
       [where("color", "contains", "red"), "contains does not apply to color."],
       [
-        where("material", "between", "1", "2"),
-        "between does not apply to material.",
+        where("material", "contains", "oak"),
+        "contains does not apply to material.",
       ],
+      [
+        where("hardness", "contains", "2"),
+        "contains does not apply to hardness.",
+      ],
+      [where("material", "at-least", "oak"), "oak is not a number."],
+      [where("material", "at-least", ""), " is not a number."],
       [where("color", "is", "pink"), "Unknown value pink."],
       [where("rank", "is", "two"), "two is not a bigint value."],
       [where("score", "at-least", ""), " is not a double precision value."],

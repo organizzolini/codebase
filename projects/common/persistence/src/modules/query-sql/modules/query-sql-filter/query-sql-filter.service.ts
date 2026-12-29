@@ -4,6 +4,7 @@ import { QUERY_SQL_OTHER } from "../../query-sql.constants";
 
 import {
   QUERY_SQL_COMPARISONS,
+  QUERY_SQL_NUMBER_TESTS,
   QUERY_SQL_ORDERED_TYPES,
   QUERY_SQL_TEXT_TERMS,
   QUERY_SQL_VALUE_SCHEMAS,
@@ -15,6 +16,7 @@ import type {
   QuerySqlHeading,
   QuerySqlMap,
   QuerySqlNode,
+  QuerySqlStorage,
   QuerySqlType,
 } from "../../query-sql.types";
 import type {
@@ -70,25 +72,42 @@ export class QuerySqlFilterService {
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<string> {
-    const { field, operator } = condition;
-    const storage = map.read(field);
-    if (storage === undefined) throw new RangeError(`Unknown field ${field}.`);
+    const storage = map.read(condition.field);
+    if (storage === undefined)
+      throw new RangeError(`Unknown field ${condition.field}.`);
 
     let sql: string | undefined;
-    if (storage.kind === "custom") {
-      // Destructured: `storage.filter(…)` lints as an array's `filter`.
-      const { filter } = storage;
-      sql = await filter(condition, binder);
-    } else if (storage.kind === "column") {
-      sql =
-        this.columnSql(storage, condition, binder) ??
-        this.rangeSql(storage, condition, binder);
-    } else {
-      const parts = this.valuesParts(condition, storage);
-      sql = parts && this.valuesSql(parts, operator, { binder, map, storage });
+    switch (storage.kind) {
+      case "column": {
+        sql =
+          this.columnSql(storage, condition, binder) ??
+          this.rangeSql(storage, condition, binder);
+
+        break;
+      }
+      case "custom": {
+        // Destructured: `storage.filter(…)` lints as an array's `filter`.
+        const { filter } = storage;
+        sql = await filter(condition, binder);
+
+        break;
+      }
+      case "flags":
+      case "link": {
+        sql = this.heldSql(storage, condition, binder);
+
+        break;
+      }
+      case "number": {
+        sql = this.numberSql(storage, condition, binder);
+
+        break;
+      }
     }
     if (sql === undefined) {
-      throw new RangeError(`${operator} does not apply to ${field}.`);
+      throw new RangeError(
+        `${condition.operator} does not apply to ${condition.field}.`,
+      );
     }
 
     return `coalesce(${sql}, false)`;
@@ -102,9 +121,87 @@ export class QuerySqlFilterService {
     return node.condition ? [node.condition] : [];
   }
 
+  /** A condition on flags or links, or undefined when they do not take it. */
+  private heldSql(
+    storage: ValuesContext["storage"],
+    condition: QuerySqlCondition,
+    binder: QuerySqlBinder,
+  ): string | undefined {
+    const named = this.namedValues(condition, storage);
+    const parts = this.valuesParts(named, storage);
+
+    return parts && this.valuesSql(parts, named.operator, { binder, storage });
+  }
+
+  /** Whether a reader's value is a number. */
+  private isNumber(value: string): boolean {
+    return QUERY_SQL_VALUE_SCHEMAS["double precision"].safeParse(value).success;
+  }
+
   /** The terms joined, `false` for none. */
   private joined(terms: readonly string[], operator: "and" | "or"): string {
     return terms.length === 0 ? "false" : `(${terms.join(` ${operator} `)})`;
+  }
+
+  /**
+   * A condition on the numbers a link's values stand for, as `is` the values
+   * meeting it; else the condition as it is.
+   */
+  private namedValues(
+    condition: QuerySqlCondition,
+    storage: ValuesContext["storage"],
+  ): QuerySqlCondition {
+    const { field, operator, values } = condition;
+    const numbers = storage.kind === "link" ? storage.numbers : undefined;
+    const isNamed =
+      ["all-of", "any"].includes(operator) ||
+      (operator === "is" && !values.every((value) => this.isNumber(value)));
+    const isMet = isNamed || !numbers ? undefined : this.numberTest(condition);
+    if (!numbers || !isMet) return condition;
+    const met = [...numbers].filter(([, number]) => isMet(number));
+
+    return { field, operator: "is", values: met.map(([slug]) => slug) };
+  }
+
+  /** A linked number compared, or undefined when it is not compared so. */
+  private numberSql(
+    { absent, numbers, table }: Extract<QuerySqlStorage, { kind: "number" }>,
+    condition: QuerySqlCondition,
+    binder: QuerySqlBinder,
+  ): string | undefined {
+    const isMet = this.numberTest(condition);
+    if (!isMet) return undefined;
+    // Where holding none meets it, what fails it is asked.
+    const isNegated = isMet(absent);
+    const asked = [...numbers].filter(
+      ([, number]) => isMet(number) !== isNegated,
+    );
+    const held = binder.holds(
+      table,
+      asked.map(([id]) => id),
+    );
+
+    return isNegated ? `not coalesce(${held}, false)` : held;
+  }
+
+  /** The numbers meeting a condition, or undefined when they are not compared so. */
+  private numberTest({
+    operator,
+    values,
+  }: QuerySqlCondition): ((number: number) => boolean) | undefined {
+    const test = QUERY_SQL_NUMBER_TESTS[operator];
+    if (test === undefined) return undefined;
+    const operands = values.map((value) => {
+      // Only `between` may leave an end open.
+      const isOpen = value === "" && operator === "between";
+      if (!isOpen && !this.isNumber(value)) {
+        throw new RangeError(`${value} is not a number.`);
+      }
+
+      return isOpen ? undefined : Number(value);
+    });
+
+    return (number) => test(number, operands);
   }
 
   /** A column within bounds, or undefined when the operator sets none. */
@@ -160,13 +257,18 @@ export class QuerySqlFilterService {
 
   /** What flags or links must hold, or undefined when not comparable so. */
   private valuesParts(
-    { operator, values }: QuerySqlCondition,
+    { field, operator, values }: QuerySqlCondition,
     storage: ValuesContext["storage"],
   ): undefined | ValuesPart[] {
     if (operator === "all-of") {
       return values.map((value) => ({ isNegated: false, slugs: [value] }));
     }
     if (operator === "any") {
+      // Dropped unsaid, a foreign exception would hide less than asked.
+      const foreign = values.find((value) => !storage.values.includes(value));
+      if (foreign !== undefined) {
+        throw new RangeError(`${foreign} is not a value of ${field}.`);
+      }
       const excepted = { isNegated: true, slugs: values };
 
       return [
@@ -191,30 +293,22 @@ export class QuerySqlFilterService {
   private valuesSql(
     parts: readonly ValuesPart[],
     operator: QuerySqlCondition["operator"],
-    { binder, map, storage }: ValuesContext,
+    { binder, storage }: ValuesContext,
   ): string {
-    const terms: string[] = [];
-    for (const part of parts) {
-      const matches = new Set<string>();
-      for (const slug of part.slugs) {
-        if (storage.kind === "flags") {
-          matches.add(storage.columnOf(slug));
-        } else {
-          for (const id of storage.idsOf(slug)) {
-            matches.add(
-              `"linked".${storage.value} = ${binder.bind(id, storage.type)}`,
-            );
-          }
-        }
-      }
-      const any = this.joined([...matches], "or");
-      // `exists`, as `not in` is unsafe with a null.
+    const terms = parts.map(({ isNegated, slugs }) => {
       const held =
-        storage.kind === "link" && matches.size > 0
-          ? `exists (select 1 from ${storage.table} as "linked" where "linked".${storage.item} = ${map.items.id} and ${any})`
-          : any;
-      terms.push(part.isNegated ? `not coalesce(${held}, false)` : held);
-    }
+        storage.kind === "link"
+          ? binder.holds(
+              storage.table,
+              slugs.flatMap((slug) => storage.idsOf(slug)),
+            )
+          : this.joined(
+              [...new Set(slugs.map((slug) => storage.columnOf(slug)))],
+              "or",
+            );
+
+      return isNegated ? `not coalesce(${held}, false)` : held;
+    });
 
     return this.joined(terms, operator === "is" ? "or" : "and");
   }
@@ -237,7 +331,7 @@ export class QuerySqlFilterService {
   }
 
   /**
-   * A filter tree's condition, never null, so `not` keeps records without a value.
+   * A filter tree's condition, never null. The binder's `joins` answers its links.
    * @throws RangeError for an unknown field or operator.
    */
   public async compileFilter(
