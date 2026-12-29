@@ -33,6 +33,6 @@ export const classOf = (module: {
   readonly metatype: Type<unknown>;
 }): Type<unknown> => module.metatype;
 
-/** A factory of this package's own: the shared one starts nothing for a project being loaded. */
+/** This package's own factory; the shared one is inert while projects load. */
 export const createNestFactory = (): typeof NestFactory =>
   Reflect.construct(NestFactory.constructor, []) as typeof NestFactory;

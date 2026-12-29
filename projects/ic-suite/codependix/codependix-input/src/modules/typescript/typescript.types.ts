@@ -3,12 +3,12 @@
 import type { ProjectFolder } from "../project-files/project-files.types";
 import type ts from "typescript";
 
-/** Imports one file by its absolute path, and gives what it exports by name. */
+/** Imports a file by its absolute path, giving its exports by name. */
 export type ImportFile = (
   fileName: string,
 ) => Promise<Readonly<Record<string, unknown>>>;
 
-/** The compiler options of a project's configurations, as its files are loaded with. */
+/** The compiler options a project's configurations load its files with. */
 export interface ProjectOptions {
   /** Those of the first configuration naming each file, by absolute path. */
   readonly byFile: ReadonlyMap<string, ts.CompilerOptions>;
@@ -37,7 +37,7 @@ export interface TypescriptProject extends ProjectFolder {
   readonly tsconfigPath: string;
 }
 
-/** A program for each configuration holding a project's files, each file in one. */
+/** A program per configuration of a project, each file in one. */
 export interface TypescriptProjectProgram {
   readonly programs: readonly TypescriptProgram[];
   readonly project: TypescriptProject;

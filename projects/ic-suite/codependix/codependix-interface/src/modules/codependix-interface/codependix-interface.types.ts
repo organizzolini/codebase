@@ -188,9 +188,7 @@ export interface CodependixProjectConfiguration {
   nxProjects?: CodependixGraphOutput | undefined;
 }
 
-/**
- * How a project is known to be a NestJS or Python one: by its files, or by its Nx tags alone. The tags always count.
- */
+/** How a project is known as NestJS or Python; tags always count. */
 export type CodependixProjectDetection = "contents" | "tags";
 
 /** What delivery does to a destination: `check` or `write`. */

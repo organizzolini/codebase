@@ -10,7 +10,7 @@ const SYMBOLS = new Map<string | symbol, unknown>([
 
 // 🔑 Public Constants
 
-/** The packages that start an application, and the methods that do, by factory. */
+/** The packages that start an application, and the starting methods, by factory. */
 export const FACTORIES: Readonly<
   Record<string, { readonly methods: readonly string[]; readonly name: string }>
 > = {
@@ -29,13 +29,13 @@ export const FACTORIES: Readonly<
   },
 };
 
-/** The name of the package an import names, whichever of its files it leads to. */
+/** The name of the package an import names, whichever file it reaches. */
 export const PACKAGE_NAME = /^(?:@[^/]+\/)?[^/]+/u;
 
-/** How long an import may stay unfinished before a start it waits on goes on, in milliseconds. */
+/** Milliseconds an import may stay unfinished before its awaited start goes on. */
 export const RELEASE_DELAY = 100;
 
-/** An application that does nothing: whatever is read from it or called on it gives itself. */
+/** An application that does nothing: anything read or called gives itself. */
 export const STAND_IN: object = new Proxy(Object, {
   apply: () => STAND_IN,
   construct: () => STAND_IN,

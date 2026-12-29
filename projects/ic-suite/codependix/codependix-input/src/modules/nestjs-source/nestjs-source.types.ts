@@ -20,5 +20,5 @@ export interface ModuleSource extends TypescriptProject {
   readonly sourceFolder: string | undefined;
 }
 
-/** How a manifest lists NestJS: for the code, for development alone, or not. */
+/** How a manifest lists NestJS: for the code, for development, or not. */
 export type NestjsListing = "development" | "none" | "runtime";

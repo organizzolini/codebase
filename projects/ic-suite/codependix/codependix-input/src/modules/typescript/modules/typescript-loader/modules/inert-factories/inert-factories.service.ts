@@ -30,7 +30,7 @@ export class InertFactoriesService {
   /** The import that the running code belongs to, if any. */
   private readonly imports = new AsyncLocalStorage<InertImport>();
 
-  /** Whether rejections are heard of yet; a project's may come long after its import. */
+  /** Whether rejections are heard yet; a project's may outlast its import. */
   private isListening = false;
 
   /** The factories already replaced; a workspace may install several copies. */
@@ -41,8 +41,8 @@ export class InertFactoriesService {
   // 🔏 Private Methods
 
   /**
-   * What a start gives: nothing, ever, so that no code after it runs. An import that awaits it at
-   * its top level would never finish, so that one goes on with a stand-in.
+   * Holds a start forever, so no code after it runs. An import awaiting it at its top level goes on
+   * with a stand-in.
    */
   private async hold({ waiting }: InertImport): Promise<unknown> {
     return new Promise((resolve) => {
@@ -67,8 +67,8 @@ export class InertFactoriesService {
   // 🌎 Public Methods
 
   /**
-   * Makes the factories a folder's code would find inert before any of it runs, since several
-   * versions of Node.js run no hook for what an installed CommonJS file requires.
+   * Makes the factories a folder's code finds inert before any runs: several Node.js versions run
+   * no hook for what installed CommonJS requires.
    */
   public async prepare(folder: string): Promise<void> {
     const { resolve } = createRequire(path.join(folder, "package.json"));

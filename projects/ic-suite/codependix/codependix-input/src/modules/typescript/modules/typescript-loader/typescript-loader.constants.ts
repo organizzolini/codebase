@@ -4,26 +4,23 @@ import type { ProjectLoadFailure } from "./typescript-loader.types";
 
 // 🔑 Public Constants
 
-/** The versions of Node.js that can load a project, as each manifest's `engines` says. */
+/** The Node.js versions that can load a project, matching each manifest's `engines`. */
 export const SUPPORTED_NODE = "22.15 or newer in the 22 line, or 24 or newer";
 
-/** Marks the URL of a file imported anew, once a program has compiled it. */
+/** Marks the URL of a file a program compiled, imported anew. */
 export const PROGRAM_QUERY = "?program";
 
-/** Name of the global function that the first statement of an import calls. */
+/** Name of the global function an import's first statement calls. */
 export const START_LISTENER = "codependixImportStarted";
 
-/**
- * Goes before the source of the first module of an import, on its first line. Dependencies run in
- * order, so this one runs before all others, and only once every one of them is linked.
- */
+/** Precedes an import's first module, so it runs once all are linked. */
 export const describeStart = (count: number): string =>
   `import "data:text/javascript,globalThis.${START_LISTENER}?.()//${String(count)}";`;
 
 /** Code of the error for an import that leads nowhere. */
 export const MODULE_NOT_FOUND = "ERR_MODULE_NOT_FOUND";
 
-/** What the process says when it ends in the middle of loading a project. */
+/** What the process says when it ends while loading a project. */
 export const describeExit = ({
   fileName,
   projectName,

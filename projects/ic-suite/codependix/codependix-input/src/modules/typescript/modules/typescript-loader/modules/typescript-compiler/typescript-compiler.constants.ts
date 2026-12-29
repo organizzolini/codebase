@@ -10,9 +10,7 @@ export const SOURCE_FILE = /(?<!\.d)\.[cm]?[jt]sx?$/u;
 /** Folder of installed packages, whose files Node finds and runs itself. */
 export const INSTALLED_FOLDER = "/node_modules/";
 
-/**
- * What a file is compiled with, whatever its project says: decorators as NestJS reads them, and nothing beside the code.
- */
+/** Compiles every file with decorators as NestJS reads them, emitting code alone. */
 export const LOADED_COMPILER_OPTIONS: Readonly<ts.CompilerOptions> = {
   allowJs: true,
   composite: false,
@@ -32,7 +30,7 @@ export const LOADED_COMPILER_OPTIONS: Readonly<ts.CompilerOptions> = {
   sourceMap: false,
 };
 
-/** How a program compiles ES modules, telling a type from a value without checking either. */
+/** How a program compiles ES modules, telling types from values without checking. */
 export const PROGRAM_COMPILER_OPTIONS: Readonly<ts.CompilerOptions> = {
   isolatedModules: false,
   module: ts.ModuleKind.ESNext,

@@ -92,8 +92,8 @@ export class TypescriptProjectService {
   // 🌎 Public Methods
 
   /**
-   * Builds a program for each of a project's configurations, keeping the host and options alongside.
-   * Files of the projects beneath are left out, whatever a tsconfig includes.
+   * Builds a program for each of a project's configurations, keeping host and options. Files of
+   * projects beneath are left out, whatever a tsconfig includes.
    */
   buildProgram(project: TypescriptProject): TypescriptProjectProgram {
     const { nestedRoots = [] } = project;
@@ -156,8 +156,8 @@ export class TypescriptProjectService {
   }
 
   /**
-   * A project's configuration, or those it references where it names no file, as Nx writes a
-   * `tsconfig.json`. One outside the project's folder belongs to another project.
+   * A project's configuration, or those it references where it names no file, as Nx writes it. One
+   * outside the folder is another project's.
    */
   readConfigurations(project: TypescriptProject): TypescriptConfiguration[] {
     const paths = new Set([project.tsconfigPath]);

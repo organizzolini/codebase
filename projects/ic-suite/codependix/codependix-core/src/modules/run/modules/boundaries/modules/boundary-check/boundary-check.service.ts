@@ -234,8 +234,8 @@ export class BoundaryCheckService {
   }
 
   /**
-   * Judges each build-set project at one level, isolating failures per project so one raise
-   * does not stop the rest. A level no project of the whole workspace has a graph at fails.
+   * Judges each build-set project at one level, isolating each failure. A level at which no project
+   * of the whole workspace has a graph fails.
    */
   private async runProjectLevel<Project extends { name: string }>(
     args: ProjectLevelArguments<Project>,

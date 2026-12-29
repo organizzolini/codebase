@@ -12,8 +12,8 @@ import { createCommandFactoryOptions } from "./codependix-cli.constants";
 import { CodependixCliModule } from "./codependix-cli.module";
 
 /**
- * Bootstraps the CLI. Stdout belongs to the result, so every diagnostic goes to stderr, set before
- * anything logs. It ends the process, which a server that a measured project started would keep alive.
+ * Bootstraps the CLI, logging to stderr since stdout is the result. It ends the process, which a
+ * measured project's server would keep alive.
  */
 async function main(): Promise<void> {
   await CommandFactory.run(CodependixCliModule, createCommandFactoryOptions());

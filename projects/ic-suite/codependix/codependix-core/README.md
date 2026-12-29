@@ -12,7 +12,7 @@ One package holds all of codependix's analysis, in four parts that were once pac
 - Nx projects: `neighborhood/` reads the Nx project graph, and `run/modules/measurement/modules/workspace-graph/` draws it whole.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.
 
-It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later). TypeScript 7 does not work: its package has no JavaScript compiler API.
+It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later). Nx 24 itself needs TypeScript 5.9 or later in its newest releases. TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 Codependix draws graphs at three levels and says nothing about whether their
 shape is allowed. This turns it from a documentation tool into a gate, at all

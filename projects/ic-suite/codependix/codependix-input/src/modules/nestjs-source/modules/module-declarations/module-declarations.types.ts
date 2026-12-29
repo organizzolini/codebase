@@ -20,7 +20,7 @@ export interface DeclaringFile {
   readonly spread: readonly string[];
 }
 
-/** A name another file exports, or this one where no specifier is given. */
+/** A name another file exports, or this one without a specifier. */
 export interface ImportedName {
   readonly name: string;
   readonly specifier: string | undefined;

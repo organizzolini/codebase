@@ -29,7 +29,7 @@ export class Decorated {
 
 const DEPENDENCY = "export class Dependency {}\n";
 
-/** Vitest leaves an installed file to Node, so all it leads to meets the hooks. */
+/** Vitest leaves installed files to Node, so their imports meet the hooks. */
 const ENTRY = "node_modules/entry/index.mjs";
 
 const ENTRY_SOURCE = 'export * from "../../decorated.ts";\n';

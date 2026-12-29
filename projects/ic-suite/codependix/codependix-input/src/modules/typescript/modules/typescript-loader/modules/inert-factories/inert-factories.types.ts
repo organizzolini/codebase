@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-/** One import of a project, and the starts of an application waiting on it. */
+/** One import of a project, and the application starts waiting on it. */
 export interface InertImport {
   /** Told why a promise of the project's code failed that nothing handles. */
   readonly onRejection: OnRejection;

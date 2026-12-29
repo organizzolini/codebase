@@ -55,8 +55,8 @@ export class NestjsSourceService {
   // 🔏 Private Methods
 
   /**
-   * Whether a project is one by its own manifest, or by a manifest above it or its development
-   * dependencies together with an import of NestJS in its source.
+   * Whether a project is one by its own manifest, or by an import of NestJS that a manifest above
+   * or its development dependencies allow.
    */
   private holdsNestjs(
     project: ProjectFolder,

@@ -52,7 +52,7 @@ const CONFIGURATION: NestjsConfiguration = {
   projectTsconfigPath: "tsconfig.json",
 };
 
-/** A real module file of this package, as the source reader tells it. */
+/** A real module file of this package, as the source reader tells. */
 const MODULE_GRAPH_FILE: ModuleFile = {
   fileName: path.join(
     process.cwd(),

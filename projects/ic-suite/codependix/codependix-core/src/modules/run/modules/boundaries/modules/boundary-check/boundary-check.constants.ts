@@ -18,7 +18,7 @@ export const BOUNDARY_LEVEL_ORDER = [
   "python",
 ] as const satisfies readonly CodependixBoundaryLevel[];
 
-/** What no project has, for a level that has rules and nothing to judge, and what `exclude` hides. */
+/** What no project has where rules need it, and what `exclude` hides. */
 export const describeMissingProject = ({
   excludedProjects,
   level,

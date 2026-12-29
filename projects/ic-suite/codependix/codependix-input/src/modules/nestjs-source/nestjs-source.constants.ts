@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** Nx tag that marks a project as a NestJS one, whatever its files. */
+/** Nx tag that marks a project as NestJS, whatever its files. */
 export const NESTJS_PROJECT_TAG = "framework:nestjs";
 
 /** Folder modules are read from where a project has one. */
@@ -28,7 +28,7 @@ export const MODULE_FILE = /\.module\.[cm]?[jt]s$/u;
 export const MODULE_SOURCE_FILE =
   /^(?!.*(?:\.d|[.-](?:spec|test))\.[cm]?[jt]sx?$).*\.[cm]?[jt]sx?$/u;
 
-/** The end of a JavaScript file's name, which a compiler may have written beside its source. */
+/** The end of a JavaScript file's name, which a compiler may write. */
 export const JAVASCRIPT_EXTENSION = /\.([cm]?)js(x?)$/u;
 
 /** The package that declares `@Module`. */
@@ -52,5 +52,5 @@ export const manifestSchema = z.object({
 export const isListed = (names: object): boolean =>
   NESTJS_PACKAGES.some((name) => name in names);
 
-/** The end of a declaration that takes a package it requires, named in full. */
+/** The end of a declaration that takes a package it requires. */
 export const REQUIRED = /=\s*require\(\s*["'`]([^"'`]+)["'`]\s*\)$/u;

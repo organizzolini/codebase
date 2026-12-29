@@ -23,7 +23,7 @@ export type LoadedFile = Readonly<Record<string, unknown>> & {
   readonly default?: Readonly<Record<string, unknown>>;
 };
 
-/** What a project's files are imported with, for as long as it is loaded. */
+/** What a project's files are imported with while it is loaded. */
 export interface LoadingProject extends InertImport {
   readonly absoluteRoot: string;
   /** The file being imported, if any, as told from the project's folder. */

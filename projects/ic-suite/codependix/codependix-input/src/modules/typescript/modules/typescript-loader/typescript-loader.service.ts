@@ -53,22 +53,22 @@ export class TypescriptLoaderService {
 
   // 🔐 Private Fields
 
-  /** The ES modules of every finished import, which a program leaves as they are. */
+  /** The ES modules of every finished import, which a program leaves alone. */
   private readonly finished = new Set<string>();
 
   /** The ES modules compiled for the import under way. */
   private readonly linking = new Set<string>();
 
-  /** How many imports were given a listener, each of which Node must run anew. */
+  /** How many imports had a listener, which Node must run anew. */
   private listenerCount = 0;
 
-  /** What a program compiled each file to, for those that could not be linked without. */
+  /** What a program compiled each file to, where linking needed one. */
   private readonly programFiles = new Map<string, string>();
 
   /** How far the import under way has come. */
   private progress: ImportProgress = { hasLoaded: false, hasStarted: false };
 
-  /** What a program compiled each file to that running code imports, whose URL stays the same. */
+  /** Program output of files running code imports, whose URLs stay the same. */
   private readonly requiredFiles = new Map<string, string>();
 
   // 🔑 Public Fields
@@ -108,8 +108,8 @@ export class TypescriptLoaderService {
   }
 
   /**
-   * Imports one file. ES modules that import a type as if it were a value cannot be linked, so they
-   * are compiled again as a program, which drops it, unless anything has run by then.
+   * Imports one file. ES modules importing a type as a value cannot be linked: a program compiles
+   * them again without it, unless anything ran.
    */
   private async importFile(
     fileName: string,
@@ -276,8 +276,8 @@ export class TypescriptLoaderService {
   }
 
   /**
-   * Where an import leads: to a project's own TypeScript, to what Node finds, or else to the
-   * project's own JavaScript, whose extension an import may leave out.
+   * Where an import leads: the project's own TypeScript, what Node finds, or the project's
+   * JavaScript, whose extension may be left out.
    */
   private resolveImport(
     resolve: () => ResolveFunctionOutput,
@@ -365,9 +365,8 @@ export class TypescriptLoaderService {
   // 🌎 Public Methods
 
   /**
-   * Runs what imports a project's files and builds its container, compiling each file under the
-   * project's compiler options. A failure names the project and the file, and a rejection that
-   * nothing in the project handles is told of.
+   * Runs what loads a project, compiling files under its compiler options. A failure names project
+   * and file; an unhandled rejection is told of.
    */
   public async loadProject<Result>(
     project: TypescriptProject,

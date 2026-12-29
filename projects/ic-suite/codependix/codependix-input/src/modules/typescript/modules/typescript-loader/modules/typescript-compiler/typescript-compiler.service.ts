@@ -77,8 +77,8 @@ export class TypescriptCompilerService {
   }
 
   /**
-   * Compiles ES modules, and those they lead to, as `tsc` does: an import of nothing but types is
-   * dropped, which one file alone cannot tell.
+   * Compiles ES modules, and those they lead to, as `tsc` does: it drops type-only imports, which
+   * one file alone cannot tell.
    */
   public compileProgram(
     fileNames: readonly string[],

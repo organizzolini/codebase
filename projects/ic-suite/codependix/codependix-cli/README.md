@@ -20,7 +20,8 @@ npm install --save-dev @codependix/cli
 It needs Node.js 22.15 or newer in the 22 line, or 24 or newer, and TypeScript 5
 (5.0.2 or later) or 6 (6.0.2 or later). TypeScript 7 does not work: its package
 has no JavaScript compiler API. An Nx workspace needs Nx 23 (23.2.0 or later) or
-24, with `@nx/devkit` at the version of your `nx`.
+24, with `@nx/devkit` at the version of your `nx`, and Nx 24 itself needs
+TypeScript 5.9 or later in its newest releases.
 
 NestJS modules written in TypeScript are imported as they are, decorators included, under the
 project's own tsconfig, in CommonJS and ES module projects alike: no build,
