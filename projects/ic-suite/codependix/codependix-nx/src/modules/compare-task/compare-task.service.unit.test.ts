@@ -121,7 +121,6 @@ describe(CompareTaskService, () => {
 
   // Such as a deleted fixture's `package.json`.
   it("delivers nothing when a deleted folder alone was compared and held no project", async () => {
-    const output = captureOutput();
     affectedProjectsService.list.mockReturnValue({
       base: "main",
       directories: [],
@@ -136,7 +135,6 @@ describe(CompareTaskService, () => {
       options: { configuration: CONFIGURATION },
     });
 
-    expect(output.stdout()).toBe("No affected projects to compare.\n");
     expect(
       comparisonDeliveryService.deliverNothing,
     ).toHaveBeenCalledExactlyOnceWith({

@@ -1,21 +1,21 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
 
-import { WorkspaceProjectService } from "@codebase/processes";
+import {
+  ConfigurationInputsService,
+  WorkspaceProjectService,
+} from "@codebase/processes";
 
 import { TargetsService } from "./modules/targets/targets.service";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import {
-  CODEPENDIX_NX_PLUGIN_NAME,
   DEFAULT_COMPARE_TARGET_NAME,
   DEFAULT_MEASURE_TARGET_NAME,
   EXECUTOR_OPTION_SURFACE,
-  NX_CONFIGURATION_FILENAME,
   OptionRenamedError,
   PLUGIN_OPTION_SURFACE,
   PROJECT_PATH_OPTION_SURFACE,
@@ -31,6 +31,7 @@ import type {
   InferTargetsArguments,
   ResolvePluginOptionsArguments,
 } from "./plugin.types";
+import type { ConfigurationInputs } from "@codebase/processes";
 
 /**
  * Reads this plugin's registration and infers its targets from it. Every option is checked
@@ -41,6 +42,7 @@ export class PluginService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly configurationInputsService: ConfigurationInputsService,
     private readonly configurationService: ConfigurationService,
     private readonly targetsService: TargetsService,
     private readonly toolInputsService: ToolInputsService,
@@ -54,26 +56,38 @@ export class PluginService {
 
   // 🔏 Private Methods
 
-  /** Narrows an untrusted value to an array without widening it to `any`. */
-  private isUnknownArray(value: unknown): value is unknown[] {
-    return Array.isArray(value);
-  }
+  /** What each project's targets read their rules from, warning when git cannot say what it ignores. */
+  private listConfigurationInputs(args: {
+    logger: InferenceLogger;
+    pluginOptions: CodependixPluginOptions;
+    projectRoots: readonly string[];
+    workspaceRoot: string;
+  }): ReadonlyMap<string, ConfigurationInputs> {
+    const { pluginOptions, projectRoots, workspaceRoot } = args;
+    const { problem, projects } = this.configurationInputsService.list({
+      configurations: new Map(
+        projectRoots.map((projectRoot) => [
+          projectRoot,
+          [
+            path.join(workspaceRoot, pluginOptions.configurationPath),
+            path.join(
+              workspaceRoot,
+              projectRoot,
+              pluginOptions.projectConfigurationPath,
+            ),
+          ],
+        ]),
+      ),
+      workspaceRoot,
+    });
 
-  /**
-   * Reads the workspace's `nx.json`, or nothing when it cannot be read. The caller falls back
-   * to the conventional paths.
-   */
-  private readNxConfiguration(workspaceRoot: string): unknown {
-    try {
-      return JSON.parse(
-        readFileSync(
-          path.join(workspaceRoot, NX_CONFIGURATION_FILENAME),
-          "utf8",
-        ),
-      ) as unknown;
-    } catch {
-      return undefined;
+    if (problem !== undefined) {
+      args.logger.warn(
+        `🕸️ Cached no codependix measure, as git could not say which configurations it ignores: ${problem}`,
+      );
     }
+
+    return projects;
   }
 
   /** Reads a non-empty string field from an untrusted record. */
@@ -88,7 +102,7 @@ export class PluginService {
 
   /** Uses caller-supplied cache inputs, or resolves them from the workspace. */
   private resolveCacheInputs(args: {
-    logger?: InferenceLogger | undefined;
+    logger: InferenceLogger;
     toolInputs?: readonly InferredInput[] | undefined;
     workspaceRoot: string;
   }): InferredInput[] {
@@ -97,7 +111,7 @@ export class PluginService {
     }
 
     const resolutionArguments = {
-      logger: args.logger ?? logger,
+      logger: args.logger,
       workspaceRoot: args.workspaceRoot,
     };
 
@@ -155,22 +169,33 @@ export class PluginService {
     const pluginOptions = this.resolvePluginOptions({
       options: args.options,
     });
-    const cacheInputs = this.resolveCacheInputs(args);
+    const inferenceLogger = args.logger ?? logger;
+    const cacheInputs = this.resolveCacheInputs({
+      ...args,
+      logger: inferenceLogger,
+    });
     const { projectRoots, workspaceProject } = this.selectProjects(
       args,
       pluginOptions.configurationPath,
     );
+    const configurationInputs = this.listConfigurationInputs({
+      logger: inferenceLogger,
+      pluginOptions,
+      projectRoots,
+      workspaceRoot: args.workspaceRoot,
+    });
 
     return new Map(
       await Promise.all(
-        projectRoots.map(
-          async (projectRoot) =>
+        [...configurationInputs].map(
+          async ([projectRoot, configurations]) =>
             [
               projectRoot,
               await this.targetsService.buildTargets({
                 cacheInputs,
+                configurations,
                 isWorkspace: projectRoot === workspaceProject,
-                logger: args.logger ?? logger,
+                logger: inferenceLogger,
                 pluginOptions,
                 projectRoot,
                 workspaceRoot: args.workspaceRoot,
@@ -181,44 +206,12 @@ export class PluginService {
     );
   }
 
-  /**
-   * Returns this plugin's options from its `nx.json` entry. Nx passes them only to `createNodes`.
-   */
-  public readRegisteredOptions(nxConfiguration: unknown): unknown {
-    const { plugins } = this.toRecord(nxConfiguration);
-
-    if (!this.isUnknownArray(plugins)) {
-      return undefined;
-    }
-
-    const registration = plugins
-      .map((entry) => this.toRecord(entry))
-      .find(({ plugin }) => plugin === CODEPENDIX_NX_PLUGIN_NAME);
-    const { options } = registration ?? {};
-
-    return options;
-  }
-
-  /**
-   * Resolves the configuration path one run uses: the `configuration` option, else the path
-   * read back from `nx.json`.
-   */
-  public resolveConfigurationPath(args: {
-    configuration?: string | undefined;
-    workspaceRoot: string;
-  }): string {
-    if (args.configuration !== undefined) {
-      return this.configurationService.requireConfigurationPath(
-        args.configuration,
-        EXECUTOR_OPTION_SURFACE,
-      );
-    }
-
-    return this.resolvePluginOptions({
-      options: this.readRegisteredOptions(
-        this.readNxConfiguration(args.workspaceRoot),
-      ),
-    }).configurationPath;
+  /** The `configuration` option one run was given, refusing a run without it. */
+  public resolveConfigurationPath(configuration: string | undefined): string {
+    return this.configurationService.requireConfigurationPath(
+      configuration,
+      EXECUTOR_OPTION_SURFACE,
+    );
   }
 
   /**

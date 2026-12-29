@@ -35,6 +35,7 @@ describe(TargetsService, () => {
   /** The arguments for one project of the fixture. */
   const argumentsFor = (projectRoot: string): BuildTargetsArguments => ({
     cacheInputs: [],
+    configurations: { inputs: [], isTracked: true },
     isWorkspace: false,
     logger: { warn },
     pluginOptions: {

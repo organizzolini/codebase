@@ -17,6 +17,9 @@ import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 /** Long enough for one cold run on a slow CI runner. */
 const RUN_TIMEOUT = 180_000;
 
+/** Where the fixture workspace keeps its one configuration. */
+const CONFIGURATION = "boundaries.config.json";
+
 /**
  * An executor context for one project of the fixture workspace, built literally because
  * `createMock` fabricates every property it is not handed.
@@ -37,29 +40,13 @@ function buildContext(args: {
 }
 
 /**
- * Writes a fixture workspace: `a → b` is forbidden, `c` depends on `a`. The configuration
- * path is named only in `nx.json`.
+ * Writes a fixture workspace: `a → b` is forbidden, `c` depends on `a`.
  */
 function writeFixtureWorkspace(workspaceRoot: string): void {
   const projects = ["a", "b", "c"];
   const edges: Record<string, string[]> = { a: ["b"], b: [], c: ["a"] };
 
   writeFileTree(workspaceRoot, {
-    "boundaries.config.json": JSON.stringify({
-      boundaries: {
-        nxProjects: [
-          {
-            from: { id: ["a"] },
-            kind: "forbid",
-            name: "a-is-a-leaf",
-            to: { id: ["b"] },
-          },
-        ],
-      },
-      projectConfigurationPath: "boundaries.config.json",
-      projectGraph: "codependix-graph.json",
-      projectTsconfigPath: "tsconfig.json",
-    }),
     "codependix-graph.json": JSON.stringify({
       dependencies: Object.fromEntries(
         projects.map((source) => [
@@ -82,17 +69,20 @@ function writeFixtureWorkspace(workspaceRoot: string): void {
         ]),
       ),
     }),
-    "nx.json": JSON.stringify({
-      plugins: [
-        {
-          options: {
-            configurationPath: "boundaries.config.json",
-            projectConfigurationPath: "boundaries.config.json",
-            projectTsconfigPath: "tsconfig.json",
+    [CONFIGURATION]: JSON.stringify({
+      boundaries: {
+        nxProjects: [
+          {
+            from: { id: ["a"] },
+            kind: "forbid",
+            name: "a-is-a-leaf",
+            to: { id: ["b"] },
           },
-          plugin: "@codependix/nx",
-        },
-      ],
+        ],
+      },
+      projectConfigurationPath: CONFIGURATION,
+      projectGraph: "codependix-graph.json",
+      projectTsconfigPath: "tsconfig.json",
     }),
     "tsconfig.json": JSON.stringify({}),
   });
@@ -112,7 +102,7 @@ describe("gate executor against a fixture workspace", () => {
     projectName: string;
   }): Promise<{ success: boolean }> {
     return await measureExecutor(
-      args.options ?? {},
+      { configuration: CONFIGURATION, ...args.options },
       buildContext({ projectName: args.projectName, workspaceRoot }),
     );
   }
@@ -143,7 +133,10 @@ describe("gate executor against a fixture workspace", () => {
     return await measureBatchExecutor(
       taskGraph,
       Object.fromEntries(
-        projectNames.map((project) => [`${project}:codependix-measure`, {}]),
+        projectNames.map((project) => [
+          `${project}:codependix-measure`,
+          { configuration: CONFIGURATION },
+        ]),
       ),
       {},
       buildContext({ projectName: "a", workspaceRoot }),

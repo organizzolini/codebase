@@ -59,6 +59,7 @@ This plugin departs from the other NestJS packages in one way: it has no environ
 
 ```text
 src/index.ts — createNodes → PluginService.inferTargets
+  ├─ ConfigurationInputsService.list             ← the configurations and their imports, of `@codebase/processes`
   ├─ TargetsService.buildTargets                 ← each project's two targets
   ├─ ToolInputsService.resolveToolInputs         ← the run's cache inputs
   └─ TsconfigInputsService.resolveTsconfigInputs ← the hooks' tsconfig chain

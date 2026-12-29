@@ -253,10 +253,9 @@ export class GateService {
 
     return this.buildRunOptions({
       ...selection,
-      configurationPath: this.pluginService.resolveConfigurationPath({
-        configuration: args.options.configuration,
-        workspaceRoot: args.workspaceRoot,
-      }),
+      configurationPath: this.pluginService.resolveConfigurationPath(
+        args.options.configuration,
+      ),
       dependencies: args.options.dependencies !== false,
       workspaceRoot: args.workspaceRoot,
       write: args.options.write === true,

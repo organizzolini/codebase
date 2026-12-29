@@ -115,7 +115,9 @@ describe(measureExecutor, () => {
 
     await expect(
       measureExecutor(OPTIONS, buildContext("alpha")),
-    ).resolves.toStrictEqual({ success: true });
+    ).resolves.toStrictEqual({
+      success: true,
+    });
   });
 
   it("fails the task, printing the finding, when a violation is charged to it", async () => {
@@ -123,7 +125,9 @@ describe(measureExecutor, () => {
 
     await expect(
       measureExecutor(OPTIONS, buildContext("bad-alpha")),
-    ).resolves.toStrictEqual({ success: false });
+    ).resolves.toStrictEqual({
+      success: false,
+    });
     expect(output.stdout()).toContain("a-is-a-leaf");
   });
 
@@ -132,7 +136,9 @@ describe(measureExecutor, () => {
 
     await expect(
       measureExecutor(OPTIONS, buildContext("crash-alpha")),
-    ).resolves.toStrictEqual({ success: false });
+    ).resolves.toStrictEqual({
+      success: false,
+    });
     expect(output.stdout()).toContain("something broke");
   });
 

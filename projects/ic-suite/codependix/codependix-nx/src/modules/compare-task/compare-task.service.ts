@@ -10,7 +10,6 @@ import { ComparisonDeliveryService } from "@codebase/processes";
 
 import { PluginService } from "../plugin/plugin.service";
 
-import { NO_AFFECTED_PROJECTS } from "./modules/affected-projects/affected-projects.constants";
 import { AffectedProjectsService } from "./modules/affected-projects/affected-projects.service";
 
 import type { CompareTaskArguments } from "./compare-task.types";
@@ -45,7 +44,9 @@ export class CompareTaskService {
     const { destination, selection } = args;
     const comparison = await this.compareSelection(selection);
 
-    if (comparison === undefined) return this.deliverNothing(destination);
+    if (comparison === undefined) {
+      return this.comparisonDeliveryService.deliverNothing(destination);
+    }
 
     return this.comparisonDeliveryService.deliver({
       destination,
@@ -75,14 +76,6 @@ export class CompareTaskService {
     }
   }
 
-  /** Says no project is affected, leaving any report file empty. */
-  private async deliverNothing(
-    destination: ComparisonDestination,
-  ): Promise<void> {
-    process.stdout.write(NO_AFFECTED_PROJECTS);
-    await this.comparisonDeliveryService.deliverNothing(destination);
-  }
-
   /**
    * What one run compares: its target's project, or every affected one, or nothing when the branch affects none.
    */
@@ -94,10 +87,9 @@ export class CompareTaskService {
     const base = named === undefined ? undefined : String(named);
     const head = options.head === undefined ? undefined : String(options.head);
     const compared = {
-      configurationPath: this.pluginService.resolveConfigurationPath({
-        configuration: options.configuration,
-        workspaceRoot: context.root,
-      }),
+      configurationPath: this.pluginService.resolveConfigurationPath(
+        options.configuration,
+      ),
       head,
       workingDirectory: context.root,
     };
@@ -138,7 +130,7 @@ export class CompareTaskService {
     const selection = this.selectComparison(args);
 
     await (selection === undefined
-      ? this.deliverNothing(destination)
+      ? this.comparisonDeliveryService.deliverNothing(destination)
       : this.compareAndDeliver({ destination, selection }));
   }
 }

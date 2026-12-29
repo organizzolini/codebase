@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { BoundaryReportModule } from "@codependix/output";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -13,9 +12,8 @@ import { GateService } from "./gate.service";
 
 import type { MeasureRun } from "@codependix/core";
 
-vi.mock("node:fs", () => ({
-  readFileSync: vi.fn<() => string>(() => "{}"),
-}));
+/** The configuration every run is given. */
+const CONFIGURATION = "codependix.config.ts";
 
 /** The testing module a gate service is built in. */
 const MODULE = {
@@ -27,23 +25,6 @@ describe(GateService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(GateService, MODULE));
-  });
-
-  beforeEach(() => {
-    vi.mocked(readFileSync).mockReturnValue(
-      JSON.stringify({
-        plugins: [
-          {
-            options: {
-              configurationPath: "codependix.config.ts",
-              projectConfigurationPath: "codependix.config.ts",
-              projectTsconfigPath: "tsconfig.json",
-            },
-            plugin: "@codependix/nx",
-          },
-        ],
-      }),
-    );
   });
 
   it("resolves with its dependencies", async () => {
@@ -107,7 +88,10 @@ describe(GateService, () => {
 
       expect(
         service.buildRunOptions({ ...base, projects: [], tags: ["a"] }),
-      ).toMatchObject({ projects: undefined, tags: "a" });
+      ).toMatchObject({
+        projects: undefined,
+        tags: "a",
+      });
     });
 
     it("narrows the build to the named set under dependencies false", () => {
@@ -115,7 +99,9 @@ describe(GateService, () => {
 
       expect(
         service.buildRunOptions({ ...base, dependencies: false }),
-      ).toMatchObject({ dependencies: false });
+      ).toMatchObject({
+        dependencies: false,
+      });
     });
   });
 
@@ -424,7 +410,10 @@ describe(GateService, () => {
 
       expect(
         service.resolveSelection({ options: {}, projectName: "alpha" }),
-      ).toStrictEqual({ projects: ["alpha"], tags: [] });
+      ).toStrictEqual({
+        projects: ["alpha"],
+        tags: [],
+      });
     });
 
     it("prefers a named selection over the target's own project", () => {
@@ -470,13 +459,13 @@ describe(GateService, () => {
   });
 
   describe("prepareRun", () => {
-    it("prepares the run of the target's own project, over the registered configuration", () => {
+    it("prepares the run of the target's own project, over the configuration it was given", () => {
       expect.hasAssertions();
 
       expect(
         service.prepareRun({
           cached: false,
-          options: {},
+          options: { configuration: CONFIGURATION },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -512,7 +501,7 @@ describe(GateService, () => {
       expect(() =>
         service.prepareRun({
           cached: true,
-          options: { projects: ["beta"] },
+          options: { configuration: CONFIGURATION, projects: ["beta"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -538,7 +527,7 @@ describe(GateService, () => {
       expect(
         service.prepareRun({
           cached: true,
-          options: { projects: ["alpha"] },
+          options: { configuration: CONFIGURATION, projects: ["alpha"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -551,7 +540,7 @@ describe(GateService, () => {
       expect(
         service.prepareRun({
           cached: false,
-          options: { projects: ["beta"] },
+          options: { configuration: CONFIGURATION, projects: ["beta"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -565,7 +554,7 @@ describe(GateService, () => {
 
       const options = service.prepareRun({
         cached: false,
-        options: { workspace: true, write: true },
+        options: { configuration: CONFIGURATION, workspace: true, write: true },
         projectName: "configuration",
         workspaceRoot: "/workspace",
       });
@@ -582,7 +571,7 @@ describe(GateService, () => {
       expect(
         service.prepareRun({
           cached: false,
-          options: { workspace: true },
+          options: { configuration: CONFIGURATION, workspace: true },
           projectName: "configuration",
           workspaceRoot: "/workspace",
         }),
@@ -594,7 +583,12 @@ describe(GateService, () => {
       expect(
         service.prepareRun({
           cached: false,
-          options: { projects: ["beta"], workspace: true, write: true },
+          options: {
+            configuration: CONFIGURATION,
+            projects: ["beta"],
+            workspace: true,
+            write: true,
+          },
           projectName: "configuration",
           workspaceRoot: "/workspace",
         }),

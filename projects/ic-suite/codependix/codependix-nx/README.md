@@ -25,6 +25,7 @@ npm install --save-dev @codependix/nx @nx/devkit@<version of nx>
 
 It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of
 your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later).
+Nx 24 itself needs TypeScript 5.9 or later in its newest releases.
 TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 It needs Node.js 22.15 or newer in the 22 line, or 24 or newer.
@@ -130,8 +131,15 @@ and its dependencies. A graph that also lists dependents, such as the Nx
 neighborhood, can change without them: publish from the workspace's project,
 which is never cached.
 
-With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
-read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
+Neither is cached when a configuration the project's targets read, or a file it
+imports, is ignored by git or a `.nxignore`, or is outside the workspace, where
+Nx sees no change to it; nor outside a git repository, where nothing says what
+is ignored, which is warned about.
+
+An edited configuration, or file it imports, is read again with the Nx daemon
+and without it, since Nx runs plugins in a new process for each project graph.
+Only JavaScript or JSON it imports, edited within about a second of the last
+graph or with `NX_ISOLATE_PLUGINS=false`, can be missed: run `nx reset`.
 
 ### The gate
 
@@ -157,7 +165,8 @@ fails the dependency's own gate instead.
 
 The target is cached. Its inputs are the project's own sources and its
 dependencies' (`default`, `^default`), the workspace configuration the rules
-live in, the project's own configuration file at `projectConfigurationPath`, its tsconfig at `projectTsconfigPath`, and the codependix run
+live in, the project's own configuration file at `projectConfigurationPath`,
+every file either imports, its tsconfig at `projectTsconfigPath`, and the codependix run
 itself — because no judged project depends on the code that decides its
 verdict, a change to that code would otherwise replay every cached pass:
 
@@ -241,14 +250,13 @@ nx run <workspace project>:codependix-measure --tags=<tag> --dependencies=false
 | `tags`          | Nx project tags, judging every project carrying **any** of them                                                         |
 | `dependencies`  | Build over the judged projects' Nx dependency closure. `true` by default; `false` builds over the judged projects alone |
 | `write`         | Publish the graph files in place of judging. Set by the `write` configuration                                           |
-| `configuration` | Overrides the registered configuration path. Required if the registration names none; a blank value is refused          |
+| `configuration` | Required. The workspace configuration file, which the plugin sets                                                       |
 
-Nx hands plugin options to inference and to nothing else, so a gate given no
-`configuration` reads this plugin's `configurationPath` registration back out of
-`nx.json`, so the file a gate reads is the file its cache inputs named. A gate
-with neither fails, naming the option: no path is assumed. The executor option
-is not Nx's own `--configuration` flag, which selects a target configuration
-such as `check` or `write`.
+The plugin sets `configuration` to the `configurationPath` its registration
+gives, so a workspace may register it more than once, each with target names and
+rules of its own. A target written by hand must set it: none is assumed. It is
+not Nx's own `--configuration` flag, which selects a target configuration such
+as `check` or `write`.
 
 Every executor prints its report to standard output and logs to standard error.
 

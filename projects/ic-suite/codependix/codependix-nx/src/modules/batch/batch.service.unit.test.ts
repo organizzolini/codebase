@@ -218,7 +218,10 @@ describe(BatchService, () => {
 
       expect(
         service.planRuns({ tasks: [], workspaceRoot: "/workspace" }),
-      ).toStrictEqual({ runs: [], settled: {} });
+      ).toStrictEqual({
+        runs: [],
+        settled: {},
+      });
     });
   });
 

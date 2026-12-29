@@ -48,15 +48,15 @@ describe("the codependix plugin installed from a registry", () => {
     );
   }
 
-  /** Makes a repository of a folder, whose one commit is on `main`. */
-  function commitAll(directory: string): void {
+  /** Makes a repository of a folder, with one commit on a branch. */
+  function commitAll(directory: string, branch = "main"): void {
     // Git's own variables, set under a hook, would point at this checkout.
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
 
     for (const args of [
-      ["init", "--quiet", "--initial-branch", "main"],
+      ["init", "--quiet", "--initial-branch", branch],
       ["config", "user.name", "Test"],
       ["config", "user.email", "test@example.com"],
       ["config", "commit.gpgsign", "false"],
@@ -291,11 +291,109 @@ describe("the codependix plugin installed from a registry", () => {
     expect(compared.exitCode).toBe(0);
   });
 
+  it("judges by its own registration's configuration, anew when a file that imports changes", async () => {
+    expect.hasAssertions();
+
+    const twice = await registry.runner.createWorkspace({
+      dependencies: {
+        nx: installedVersion(WORKSPACE_ROOT, "nx"),
+        typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
+      },
+      packages: ["@codependix/nx"],
+    });
+    const { directory } = twice;
+    const cached = "Nx read the output from the cache";
+    const forbidden = (id: string): string =>
+      `export const nxProjects = ${JSON.stringify([
+        {
+          from: { id: ["a"] },
+          kind: "forbid",
+          name: "a-is-a-leaf",
+          to: { id: [id] },
+        },
+      ])};\n`;
+    const configuration = (rules: string): string =>
+      `import { nxProjects } from "./rules/${rules}.mjs";
+export default {
+  boundaries: { nxProjects },
+  projectConfigurationPath: "codependix.config.json",
+  projectTsconfigPath: "tsconfig.json",
+};
+`;
+    const run = async (target: string): Promise<CommandResult> =>
+      twice
+        .command("nx", ["run", target])
+        .withEnvironment({ NX_DAEMON: "false" })
+        .withTimeout(240_000)
+        .run();
+
+    writeFileTree(directory, {
+      ".gitignore": "node_modules\n.nx\n",
+      "first.config.mjs": configuration("first"),
+      // Nx takes comments here, and no executor reads the file.
+      "nx.json": `// Two registrations.\n${JSON.stringify({
+        defaultBase: "trunk",
+        plugins: ["first", "second"].map((name) => ({
+          options: {
+            compareTargetName: `${name}-compare`,
+            configurationPath: `${name}.config.mjs`,
+            measureTargetName: `${name}-measure`,
+            projectConfigurationPath: "codependix.config.json",
+            projectTsconfigPath: "tsconfig.json",
+          },
+          plugin: "@codependix/nx",
+        })),
+      })}`,
+      "packages/a/project.json": JSON.stringify({
+        implicitDependencies: ["b"],
+        name: "a",
+      }),
+      "packages/a/src/second.ts": "export {};\n",
+      "packages/a/tsconfig.json": "{}",
+      "packages/b/project.json": JSON.stringify({ name: "b" }),
+      "packages/c/project.json": JSON.stringify({ name: "c" }),
+      "rules/first.mjs": forbidden("c"),
+      "rules/second.mjs": forbidden("b"),
+      "second.config.mjs": configuration("second"),
+    });
+    commitAll(directory, "trunk");
+
+    await expect(run("a:first-measure")).resolves.toMatchObject({
+      exitCode: 0,
+    });
+    await expect(run("a:first-measure")).resolves.toMatchObject({
+      exitCode: 0,
+      stdout: expect.stringContaining(cached) as string,
+    });
+
+    const second = await run("a:second-measure");
+
+    expect(second.exitCode).not.toBe(0);
+    expect(second.stdout).toContain("a must not depend on b.");
+
+    writeFileTree(directory, { "rules/first.mjs": forbidden("b") });
+    const edited = await run("a:first-measure");
+
+    expect(edited.exitCode).not.toBe(0);
+    expect(edited.stdout).toContain("a must not depend on b.");
+
+    // The base is the workspace's own, there being no `main`.
+    writeFileTree(directory, {
+      "packages/a/src/first.ts": 'import "./second";\n',
+    });
+    const compared = await run("a:first-compare");
+
+    expect(compared).toMatchObject({ exitCode: 0 });
+    expect(compared.stdout).toContain("1 file import");
+  }, 1_200_000);
+
   it("declares every package its published code imports", () => {
     // pnpm links only the plugin at the root; its packages sit in its store.
     const packages = fs.globSync(
       "node_modules/.pnpm/@codependix+*/node_modules/@codependix/*",
-      { cwd: workspace.directory },
+      {
+        cwd: workspace.directory,
+      },
     );
     const undeclared = packages.flatMap((directory) =>
       findUndeclaredImports(path.join(workspace.directory, directory)),

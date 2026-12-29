@@ -22,7 +22,7 @@ export interface DescribeFindingsArguments {
 
 /** Options the measure executor accepts. */
 export interface GateOptions {
-  /** Workspace-relative configuration path; the registration's when omitted. */
+  /** Workspace-relative configuration path; refused when omitted. */
   readonly configuration?: string | undefined;
   /** Build over the named projects' dependency closure. Defaults to true. */
   readonly dependencies?: boolean | undefined;

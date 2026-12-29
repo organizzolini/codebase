@@ -93,7 +93,6 @@ function planBatch(args: {
       options: options[id] ?? overrides,
       pluginService: args.pluginService,
       project: task.target.project,
-      workspaceRoot: context.root,
     });
 
     if ("failure" in resolved) {
@@ -132,16 +131,14 @@ function resolveTask(args: {
   options: GateOptions;
   pluginService: PluginService;
   project: string;
-  workspaceRoot: string;
 }): ResolvedTask {
   try {
     return {
       task: {
         cached: args.cached,
-        configurationPath: args.pluginService.resolveConfigurationPath({
-          configuration: args.options.configuration,
-          workspaceRoot: args.workspaceRoot,
-        }),
+        configurationPath: args.pluginService.resolveConfigurationPath(
+          args.options.configuration,
+        ),
         id: args.id,
         options: args.options,
         project: args.project,
