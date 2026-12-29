@@ -55,13 +55,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quarter**: Suffix in corner keys such as Quarter and ThreeQuarter, naming a partial corner count, and also a quarter turn of a unit.
 - **quotient**: An attribute expression that divides one operand by another, as density divides ink points by points.
-- **railway**: A pattern attribute for ladders and unbroken horizontal lines stacked in separate layers.
+- **railway**: A pattern attribute for unbroken horizontal lines stacked in separate layers, at least one joined by uprights.
 - **rectangle**: A solid block of inked points, which the rectangle submatrix attributes count and measure across each unit.
 - **river**: A pattern attribute for unbroken lines running the length of the band, at least one of them bending.
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
 - **six**: The margin by which a boxes unit's longest one-way turn exceeds its inflections, which one comparison attribute names.
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
-- **spiral**: The family of patterns whose strokes wind three or more turns one way, listed in `SPIRAL_PATTERN_ATTRIBUTES`.
+- **spiral**: The family of patterns whose strokes wind into spirals and hooks, listed in `SPIRAL_PATTERN_ATTRIBUTES`.
 - **sprout**: A pattern attribute for one unbroken line that forks once a repeat, defined by an expression tree.
 - **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the path count tests count.
 - **stair**: A pattern attribute for two or more strokes that step one way and then the other without doubling back.

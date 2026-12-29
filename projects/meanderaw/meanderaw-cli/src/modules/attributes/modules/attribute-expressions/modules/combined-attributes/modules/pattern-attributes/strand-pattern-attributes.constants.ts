@@ -150,7 +150,7 @@ export const STRAND_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether upright bars run beside U-shaped strokes nested one inside the next.",
+        "Whether U-shaped strokes nest one inside the next or around upright bars, filling the band with parallel uprights.",
       key: "isParallel",
       name: "Is Parallel",
     },

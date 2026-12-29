@@ -17,7 +17,7 @@ import type { CombinedAttribute } from "../../../../attribute-expressions.types"
 
 // 🔑 Public Constants
 
-/** The patterns of strokes that wind three or more turns one way. */
+/** The patterns of strokes that wind into spirals and hooks. */
 export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {

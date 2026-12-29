@@ -195,7 +195,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether ladders and unbroken horizontal lines stack in separate layers, at least one of them a ladder.",
+        "Whether unbroken horizontal lines stack in two or more separate layers, at least one of them joined by uprights.",
       key: "isRailway",
       name: "Is Railway",
     },
