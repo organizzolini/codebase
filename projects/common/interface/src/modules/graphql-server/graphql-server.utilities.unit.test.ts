@@ -89,12 +89,14 @@ describe("graphql server utilities suite", () => {
       ["one operation", { query: "{ health }" }],
       ["a list of ten", Array.from({ length: 10 })],
     ])("takes %s", (_name, body) => {
-      expect(createContext({ req: { body } })).toStrictEqual({});
+      expect(createContext({ request: { body }, response: {} })).toStrictEqual(
+        {},
+      );
     });
 
     it("refuses a longer list", () => {
       expect(() =>
-        createContext({ req: { body: Array.from({ length: 11 }) } }),
+        createContext({ request: { body: Array.from({ length: 11 }) } }),
       ).toThrow(
         "One request may list 10 operations. Send the rest in another.",
       );
