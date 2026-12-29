@@ -556,7 +556,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `PERIODS_BY_SLUG` can key (Century, Decade, Year, Month, Week, Day, Weekday and Hour), and skips any
   other. How they are drawn (`DERIVED_PERIOD_ICONS`, `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`,
   `DERIVED_KEY_FORMATS`) is keyed by slug or period. The Group strip leads each with its artwork from
-  `FILE_BY_ATTRIBUTE_NAME`, and Weekday, which has none, with its lucide icon. A decade or century is named by its first year, and
+  `FILE_BY_ATTRIBUTE_NAME`, and Weekday, which has none, with its lucide icon. The Layout strip and the date labels' menu draw Year, Month, Week and Day with the same artwork (`LAYOUT_ICONS`). A decade or century is named by its first year, and
   weeks run Sunday to Saturday, keyed by their Sunday. A layout offers only some (`isOfferedGroup`): no date
   group in Year, Month, Week or Day, which already divide by date, only Start and End Weekday and Hour in
   the timeline, and every one in Table, Charts and Totals. A level the layout does not offer is left out of

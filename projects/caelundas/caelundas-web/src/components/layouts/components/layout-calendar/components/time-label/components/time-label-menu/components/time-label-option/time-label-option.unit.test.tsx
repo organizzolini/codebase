@@ -9,7 +9,7 @@ describe(TimeLabelOption, () => {
     render(
       <TimeLabelOption
         className="time-label-option"
-        Icon={Calendar}
+        icon={<Calendar aria-hidden="true" />}
         label="Open day"
       />,
     );
@@ -22,7 +22,7 @@ describe(TimeLabelOption, () => {
   it("draws its icon, hidden from a screen reader", () => {
     render(
       <TimeLabelOption
-        Icon={Calendar}
+        icon={<Calendar aria-hidden="true" />}
         label="Open day"
       />,
     );
@@ -38,7 +38,7 @@ describe(TimeLabelOption, () => {
   it("names its level beside its icon", () => {
     render(
       <TimeLabelOption
-        Icon={Calendar}
+        icon={<Calendar aria-hidden="true" />}
         label="Open day"
       />,
     );

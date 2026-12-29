@@ -50,7 +50,7 @@ export function useSkyfieldFocus(
     }
 
     if (target === undefined) {
-      return createElement(LAYOUT_ICONS.skyfield, { "aria-hidden": "true" });
+      return LAYOUT_ICONS.skyfield;
     }
 
     return target.kind === "body" || target.kind === "sign"

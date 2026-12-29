@@ -1,21 +1,19 @@
 import {
   Calendar,
-  CalendarDays,
-  CalendarMinus2,
   ChartColumn,
   ChartGantt,
   Database,
   Galaxy,
-  Orbit,
   Sigma,
-  Sunrise,
   Table,
 } from "lucide-react";
 import { createElement } from "react";
 import { z } from "zod";
 
+import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
+
 import type { QueryCatalogOption } from "@codebase/presentation";
-import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
@@ -73,20 +71,28 @@ export const LAYOUT_NOTES: Readonly<
 };
 
 /**
- * The icon each layout carries beside its name.
+ * The icon each layout carries beside its name, a period its glyph.
  */
 export const LAYOUT_ICONS: Readonly<
-  Record<(typeof LAYOUT_NAMES)[number], LucideIcon>
+  Record<(typeof LAYOUT_NAMES)[number], ReactNode>
 > = {
-  "calendar-day": Sunrise,
-  "calendar-month": CalendarDays,
-  "calendar-week": CalendarMinus2,
-  "calendar-year": Orbit,
-  charts: ChartColumn,
-  skyfield: Galaxy,
-  table: Table,
-  timeline: ChartGantt,
-  totals: Sigma,
+  "calendar-day": createElement(AttributeLead, {
+    label: LAYOUT_LABELS["calendar-day"],
+  }),
+  "calendar-month": createElement(AttributeLead, {
+    label: LAYOUT_LABELS["calendar-month"],
+  }),
+  "calendar-week": createElement(AttributeLead, {
+    label: LAYOUT_LABELS["calendar-week"],
+  }),
+  "calendar-year": createElement(AttributeLead, {
+    label: LAYOUT_LABELS["calendar-year"],
+  }),
+  charts: createElement(ChartColumn, { "aria-hidden": "true" }),
+  skyfield: createElement(Galaxy, { "aria-hidden": "true" }),
+  table: createElement(Table, { "aria-hidden": "true" }),
+  timeline: createElement(ChartGantt, { "aria-hidden": "true" }),
+  totals: createElement(Sigma, { "aria-hidden": "true" }),
 };
 
 /**
@@ -111,7 +117,7 @@ export const TIMELINE_NOTES: Readonly<
  */
 export const LAYOUT_MENU = [
   {
-    icon: Calendar,
+    icon: createElement(Calendar, { "aria-hidden": "true" }),
     layouts: [
       "calendar-year",
       "calendar-month",
@@ -130,7 +136,7 @@ export const LAYOUT_MENU = [
     slug: "timeline",
   },
   {
-    icon: Database,
+    icon: createElement(Database, { "aria-hidden": "true" }),
     layouts: ["table", "charts", "totals"],
     name: "Database",
     note: "The events as rows, charts or totals.",
@@ -148,7 +154,7 @@ export const LAYOUT_PLACEHOLDER = "Search layouts...";
 const toLayoutOption = (
   name: (typeof LAYOUT_NAMES)[number],
 ): QueryCatalogOption => ({
-  icon: createElement(LAYOUT_ICONS[name], { "aria-hidden": "true" }),
+  icon: LAYOUT_ICONS[name],
   name: LAYOUT_LABELS[name],
   note: LAYOUT_NOTES[name],
   slug: name,
@@ -160,9 +166,7 @@ const toLayoutOption = (
 const toScaleOption = (
   scale: (typeof TIMELINE_SCALES)[number],
 ): QueryCatalogOption => ({
-  icon: createElement(LAYOUT_ICONS[`calendar-${scale}`], {
-    "aria-hidden": "true",
-  }),
+  icon: LAYOUT_ICONS[`calendar-${scale}`],
   name: LAYOUT_LABELS[`calendar-${scale}`],
   note: TIMELINE_NOTES[scale],
   slug: `timeline-${scale}`,
@@ -182,7 +186,7 @@ export const LAYOUT_OPTIONS: readonly QueryCatalogOption[] = LAYOUT_MENU.map(
               : row.layouts.map((name) => toLayoutOption(name)),
           defaultOpen: true,
           folder: true,
-          icon: createElement(row.icon, { "aria-hidden": "true" }),
+          icon: row.icon,
           name: row.name,
           note: row.note,
           slug: row.slug,

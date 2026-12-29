@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
+import { LAYOUT_OPTIONS } from "../../hooks/use-layout-parameters/layout-names.constants";
 
 import { LayoutStrip } from "./layout-strip";
 
@@ -32,5 +33,32 @@ describe(LayoutStrip, () => {
     );
 
     expect(screen.getByTestId("layout-strip").className).toBe("layout-strip");
+  });
+
+  it.each([
+    ["calendar-year", "years-icon.svg"],
+    ["calendar-month", "months-icon.svg"],
+    ["calendar-week", "weeks-icon.svg"],
+    ["calendar-day", "days-icon.svg"],
+    ["timeline-year", "years-icon.svg"],
+    ["timeline-month", "months-icon.svg"],
+    ["timeline-week", "weeks-icon.svg"],
+    ["timeline-day", "days-icon.svg"],
+  ])("draws %s with its period's glyph", async (layout, iconFile) => {
+    const { wrapper } = await createSearchWrapper();
+
+    render(
+      <LayoutStrip
+        catalog={{ ...CATALOG, layouts: LAYOUT_OPTIONS }}
+        value={{ display: [], layout }}
+      />,
+      { wrapper },
+    );
+
+    expect(
+      screen
+        .getByTestId("layout-strip")
+        .querySelector<HTMLElement>("[data-icon]")?.dataset["icon"],
+    ).toBe(iconFile);
   });
 });
