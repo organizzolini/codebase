@@ -9,6 +9,7 @@ import {
   periodRule,
 } from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
+import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useGroupCapabilities } from "./use-group-capabilities";
@@ -125,6 +126,25 @@ describe(useGroupCapabilities, () => {
       lockedReason: "Set by the Month layout",
     });
     expect(facets?.before?.[0]?.menu).toBeUndefined();
+  });
+
+  it("leads each period with its glyph's name, and its icon to fall back on", async () => {
+    const { facets } = await renderCapabilities("calendar-week");
+
+    expect(facets?.before).toMatchObject([
+      {
+        icon: {
+          props: { icon: "calendar-clock", label: "Week" },
+          type: AttributeLead,
+        },
+      },
+      {
+        icon: {
+          props: { icon: "calendar-1", label: "Day" },
+          type: AttributeLead,
+        },
+      },
+    ]);
   });
 
   it.each([

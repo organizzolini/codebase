@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ExecutionService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
@@ -8,7 +9,6 @@ import { SyntaxService } from "../../../../../syntax/syntax.service";
 import { ItemsService } from "../../../items/items.service";
 import { NamesService } from "../../../items/modules/names/names.service";
 import { ProjectsService } from "../../../projects/projects.service";
-import { SnapshotsService } from "../../../snapshots/snapshots.service";
 import { ContentsService } from "../contents/contents.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
@@ -24,6 +24,7 @@ const MOCKS = {
     HclSyntaxService,
     ScriptSyntaxService,
     ProjectsService,
+    ExecutionService,
     SnapshotsService,
   ],
 };

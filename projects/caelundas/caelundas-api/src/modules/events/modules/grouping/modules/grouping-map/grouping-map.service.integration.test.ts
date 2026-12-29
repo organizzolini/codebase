@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalIngestService,
+  QuerySqlLevelService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -16,13 +19,16 @@ import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import { GroupingService } from "../../grouping.service";
 
-import { GroupingSqlService } from "./grouping-sql.service";
+import { GroupingMapService } from "./grouping-map.service";
 
 import type { EventsApplication } from "../../../../../../../testing/events-application";
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
-import type { EventGroupLevelInput } from "../../grouping.types";
+import type {
+  EventGroupLevel,
+  EventGroupLevelInput,
+} from "../../grouping.types";
 
-describe(GroupingSqlService, { timeout: 60_000 }, () => {
+describe(GroupingMapService, { timeout: 60_000 }, () => {
   let analyticalIngestService: AnalyticalIngestService;
 
   let application: EventsApplication;
@@ -53,6 +59,23 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
+  /** Each level's headings beside `filtering e`, from the shared builder. */
+  function headings(
+    grouping: readonly EventGroupLevel[],
+    binder: EventsBinder,
+  ): { join: string; slug: string }[] {
+    const { module } = application.database;
+    const map = module
+      .get(GroupingMapService, { strict: false })
+      .mapOf(grouping, index, binder);
+
+    return grouping.map(({ field }, at) =>
+      module
+        .get(QuerySqlLevelService, { strict: false })
+        .compileHeadingJoin(field, { alias: `g${String(at)}`, binder, map }),
+    );
+  }
+
   /** The `event|key` pairs each level holds, a line a level. */
   async function pairs(levels: EventGroupLevelInput[]): Promise<string[]> {
     const { dataSource, module } = application.database;
@@ -60,21 +83,20 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const parsed = grouping.parse({
       levels: grouping.sanitize(index, levels).levels,
     });
-    const compiler = module.get(GroupingSqlService, { strict: false });
     const lines: string[] = [];
 
     // One level a statement, so each binds only the parameters it names.
     for (const level of parsed) {
       const binder = new EventsBinder(null);
-      const [relation] = compiler.compile([level], { binder, index });
+      const [heading] = headings([level], binder);
       const rows = await analyticalIngestService.query<{
         group_key: string;
         name: string;
       }>(
         dataSource,
         {
-          sort: ["e.name", "g.group_key"],
-          sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events) select e.name, g.group_key from filtering e join (${String(relation)}) g on g.event_id = e.id`,
+          sort: ["name", "group_key"],
+          sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events) select * from (select e.name, ${String(heading?.slug)} as group_key from filtering e${String(heading?.join)}) g where group_key is not null`,
         },
         [...binder.parameters],
       );
@@ -183,9 +205,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         index,
         binder,
       );
-    const [sign, month] = module
-      .get(GroupingSqlService, { strict: false })
-      .compile(levels, { binder, index });
+    const [sign, month] = headings(levels, binder);
     const rows = await analyticalIngestService.query<{
       count: string;
       month: string;
@@ -194,7 +214,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       dataSource,
       {
         sort: ["sign", "month"],
-        sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events e where ${condition}) select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from filtering e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id group by g0.group_key, g1.group_key`,
+        sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events e where ${condition}) select ${String(sign?.slug)} as sign, ${String(month?.slug)} as month, count(distinct e.id) as count from filtering e${String(sign?.join)}${String(month?.join)} group by 1, 2`,
       },
       [...binder.parameters],
     );

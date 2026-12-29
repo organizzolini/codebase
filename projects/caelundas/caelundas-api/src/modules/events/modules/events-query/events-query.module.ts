@@ -1,9 +1,11 @@
 import { Module } from "@nestjs/common";
 
+import { QuerySqlLevelModule } from "@codebase/persistence";
+
 import { FilteringModule } from "../../../filtering/filtering.module";
 import { MeasuresModule } from "../../../metrics/modules/measures/measures.module";
 import { MeasureSqlModule } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.module";
-import { GroupingSqlModule } from "../grouping/modules/grouping-sql/grouping-sql.module";
+import { GroupingMapModule } from "../grouping/modules/grouping-map/grouping-map.module";
 import { SortingModule } from "../sorting/sorting.module";
 
 import { EventsQueryService } from "./events-query.service";
@@ -21,10 +23,11 @@ import { GroupOrderModule } from "./modules/group-order/group-order.module";
     EventPageModule,
     EventsSpanModule,
     FilteringModule,
-    GroupingSqlModule,
+    GroupingMapModule,
     GroupOrderModule,
     MeasuresModule,
     MeasureSqlModule,
+    QuerySqlLevelModule,
     SortingModule,
   ],
   providers: [EventsQueryService],

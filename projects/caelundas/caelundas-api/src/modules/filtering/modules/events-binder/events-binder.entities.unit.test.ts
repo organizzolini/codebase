@@ -27,16 +27,13 @@ describe(EventsBinder, () => {
     );
   });
 
-  it("gives each link its attribute's place, or the value asked for", () => {
+  it("gives each link its attribute's place", () => {
     expect.hasAssertions();
 
     const binder = new EventsBinder(null);
 
     expect(binder.link(["mars", "moon"])).toContain(
       "(cast('mars' as uuid), 0), (cast('moon' as uuid), 1)",
-    );
-    expect(binder.link(["mars"], (id) => `'${id}'`)).toContain(
-      "(cast('mars' as uuid), 'mars')",
     );
   });
 });

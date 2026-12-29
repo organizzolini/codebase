@@ -66,7 +66,7 @@ export function IndexCalendar(
     query,
     search: layoutHandlers.params,
   });
-  const { findPagePlace } = useLoadedRead();
+  const { findPagePlace, findTotal } = useLoadedRead();
 
   // 🏗 Setup
   const search = layoutHandlers.params;
@@ -116,6 +116,7 @@ export function IndexCalendar(
                 facets={loaded.facets}
                 layout={layout}
                 page={findPagePlace(loaded, layout)}
+                total={findTotal(loaded, layout)}
               />
             )}
             firstPosition={derived.firstPosition}

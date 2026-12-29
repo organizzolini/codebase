@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   QuerySqlFilterService,
+  QuerySqlLevelService,
   QuerySqlPageService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -19,7 +20,7 @@ import { FilteringService } from "../../../filtering/filtering.service";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sql.service";
+import { GroupingMapService } from "../grouping/modules/grouping-map/grouping-map.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import { EventsQueryService } from "./events-query.service";
@@ -34,13 +35,14 @@ import type { QuerySqlMap } from "@codebase/persistence";
 const PROVIDERS = [
   ...ATTRIBUTES_PROVIDERS,
   EventsSpanService,
-  GroupingSqlService,
+  GroupingMapService,
   MeasureSqlService,
   SortingService,
   GroupingService,
   GroupOrderService,
   EventPageService,
   QuerySqlFilterService,
+  QuerySqlLevelService,
   QuerySqlPageService,
   { provide: MeasuresService, useValue: createMeasuresService() },
   {
@@ -192,7 +194,7 @@ describe(EventsQueryService, () => {
       );
       const whole = await service.compile(await query({ metrics }));
 
-      expect(grouped.sql).toContain("coalesce(g0.group_key, '') as k0");
+      expect(grouped.sql).toContain("as text), 1, 7) end::text, '') as k0");
       expect(whole.sql).not.toContain("k0");
       expect(whole.sql).not.toContain("sorting as");
       expect(whole.sql).toContain("select * from metrics");
@@ -225,7 +227,7 @@ describe(EventsQueryService, () => {
           columns: ["name", "start"],
           grouping: [
             { attributes: [], field: "month" },
-            { attributes: [], field: "end_day" },
+            { attributes: [], field: "end-day" },
           ],
           metrics,
           sort: [{ attribute: "body", direction: "asc", kind: "attribute" }],

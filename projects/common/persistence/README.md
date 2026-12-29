@@ -279,7 +279,10 @@ last. In `down`, unschedule it last.
 that are not migrations:
 
 ```ts
-await analyticalIngestService.install(queryRunner, schema, ["event", "event_tag"]);
+await analyticalIngestService.install(queryRunner, schema, [
+  "event",
+  "event_tag",
+]);
 // … CREATE TABLE <schema>_analytical.event (…) USING ducklake, and the rest
 await analyticalIngestService.uninstall(queryRunner, schema); // keeps the tables
 ```
@@ -682,12 +685,12 @@ comparison and always matches its `not`. The `map` says where the records are
 (`items`), what breaks sorting's ties (`ties`), and how each attribute is
 stored (`read`):
 
-| `kind`   | Stored as                               | Operators                                                   |
-| -------- | --------------------------------------- | ----------------------------------------------------------- |
-| `column` | One column of a `type`                  | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
-| `link`   | A link table of each record's value ids | `is`, `all-of`, `any`                                       |
-| `flags`  | A boolean column per value              | `is`, `all-of`, `any`                                       |
-| `custom` | The project's own `filter`              | Whatever `filter` takes                                     |
+| `kind`   | Stored as                                          | Operators                                                   |
+| -------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| `column` | One column of a `type`                             | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
+| `link`   | A link table of each record's value ids, each once | `is`, `all-of`, `any`                                       |
+| `flags`  | A boolean column per value                         | `is`, `all-of`, `any`                                       |
+| `custom` | The project's own `filter`                         | Whatever `filter` takes                                     |
 
 The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
 `other`: holding none of the values. An unknown field, an operator the storage
@@ -699,7 +702,11 @@ condition of one opened heading.
 
 ```ts
 const binder = new QuerySqlBinder();
-const condition = await querySqlFilterService.compileFilter(filtering?.root, map, binder);
+const condition = await querySqlFilterService.compileFilter(
+  filtering?.root,
+  map,
+  binder,
+);
 ```
 
 `QuerySqlLevelService.compileLevel(query, map, binder)` is a page of the headings of `query.field`
@@ -728,8 +735,18 @@ const statement = await querySqlLevelService.compileLevel(
   map,
   binder,
 );
-const rows = await analyticalIngestService.query(dataSource, statement, binder.parameters);
+const rows = await analyticalIngestService.query(
+  dataSource,
+  statement,
+  binder.parameters,
+);
 ```
+
+`QuerySqlLevelService.compileHeadingJoin(field, { alias, binder, map })` is the headings of `field` beside
+each of the map's `items`, for a statement that groups by several levels or its
+own measures: `join` follows the records' `from`, and `slug` and `rank` are the
+terms to group and order by. A record has a row for each heading, or one of
+nulls. A `flags` attribute is refused, as it is grouped by `compileLevel` alone.
 
 `QuerySqlPageService.compilePage(query, map, binder)` is a page of the records `filter` and `path`
 keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,

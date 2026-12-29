@@ -74,6 +74,20 @@ describe(ArrangementSheet, () => {
     });
   });
 
+  it.each<[string, Partial<ArrangementSheetProperties>]>([
+    ["Show 14 results", { total: 14 }],
+    [
+      "Show 14 results",
+      { total: 14, value: { ...EMPTY, grouping: { levels: ["shape"] } } },
+    ],
+    ["Show results", {}],
+  ])("closes by %s, grouped or not", async (label, properties) => {
+    draw(properties);
+    await openRest();
+
+    expect(screen.getByRole("button", { name: label })).toBeDefined();
+  });
+
   it("says a page's hint in the Group list alone", async () => {
     draw({ hint: "The first level only colors." });
     fireEvent.click(screen.getByRole("button", { name: /^Group/u }));

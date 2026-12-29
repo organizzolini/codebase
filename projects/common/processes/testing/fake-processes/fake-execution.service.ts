@@ -11,12 +11,15 @@ import type { FakeExecutionCall } from "./fake-processes.types";
 
 /**
  * Records every command run, with its options, and answers from a script, starting nothing.
- * A command with no script answers `DEFAULT_RESULT`.
+ * A command with no script answers `DEFAULT_RESULT`, or what `respond` says.
  */
 export class FakeExecutionService extends ExecutionService {
   // 🔐 Private Fields
 
   private readonly answers = new Map<string, ExecutionResult>();
+
+  private respondTo: (command: Command) => Partial<ExecutionResult> =
+    () => ({});
 
   // 🔑 Public Fields
 
@@ -38,7 +41,12 @@ export class FakeExecutionService extends ExecutionService {
     this.calls.push({ command, options });
     this.commands.push(line);
 
-    return { ...(this.answers.get(line) ?? DEFAULT_RESULT) };
+    return {
+      ...(this.answers.get(line) ?? {
+        ...DEFAULT_RESULT,
+        ...this.respondTo(command),
+      }),
+    };
   }
 
   // 🌎 Public Methods
@@ -71,6 +79,13 @@ export class FakeExecutionService extends ExecutionService {
     this.requireSuccess(result, this.commandLine(command));
 
     return result;
+  }
+
+  /** Answers unscripted commands as `respondTo` says, which may act as they would. */
+  public respond(
+    respondTo: (command: Command) => Partial<ExecutionResult>,
+  ): void {
+    this.respondTo = respondTo;
   }
 
   /** Answers a command line with the given result, merged over `DEFAULT_RESULT`. */

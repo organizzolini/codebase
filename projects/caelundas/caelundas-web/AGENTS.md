@@ -311,7 +311,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `compact`), `CompactBar` draws presentation's `ArrangementSheet`: Group, Filter and Sort, with the date range
   first in Filter, and the layout, Display's rows, View, Select, Page and the skyfield's controls behind the
   fourth button. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
-  keeps only Filter.
+  keeps only Filter. The closing button reads "Show N results" on every layout: `findTotal` counts the
+  groups of the load's top level, or its events when it read no groups.
 - **Deviations from the query spec (#2755).** `selecting` and `metrics` are sent only for the table layout (`toQueries`), since month, week and timeline need
   names, times and attributes whatever the Select strip says. A metric sort is applied
   only on the metric layouts: `dropMetricSorts` leaves metric sorts out of the
@@ -556,7 +557,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **Date groups.** `toFacets` makes one date group of each grouping step of a `DATE` row whose slug
   `PERIODS_BY_SLUG` can key (Century, Decade, Year, Month, Week, Day, Weekday and Hour), and skips any
   other. How they are drawn (`DERIVED_PERIOD_ICONS`, `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`,
-  `DERIVED_KEY_FORMATS`) is keyed by slug or period. A decade or century is named by its first year, and
+  `DERIVED_KEY_FORMATS`) is keyed by slug or period. The Group strip leads each with its artwork from
+  `FILE_BY_ATTRIBUTE_NAME`, and Weekday, which has none, with its lucide icon. A decade or century is named by its first year, and
   weeks run Sunday to Saturday, keyed by their Sunday. A layout offers only some (`isOfferedGroup`): no date
   group in Year, Month, Week or Day, which already divide by date, only Start and End Weekday and Hour in
   the timeline, and every one in Table, Charts and Totals. A level the layout does not offer is left out of

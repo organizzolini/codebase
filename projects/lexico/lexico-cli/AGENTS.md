@@ -9,11 +9,14 @@ src/lexico-cli.main.ts
   └─ CommandFactory.run(LexicoIngestionModule)
        └─ LexicoIngestionCommand.run()
             ├─ --wikipedia:       WiktionaryCommand.run()
-            ├─ --dictionary:      DictionaryCommand.ingestAll(), then LexemeFrequencyService.refresh()
+            ├─ --dictionary:      DictionaryCommand.run([], {}), manual entries included
             ├─ --library-sources: the perseus, latin-library, CSEL and EDCS commands
-            ├─ --library:         LibraryCommand.loadSources()
-            └─ --literature:      LiteratureCommand.run()
+            ├─ --library:         LibraryCommand.loadSources({ all: true })
+            └─ --literature:      LiteratureCommand.run([], { all: true })
 ```
+
+Every stage runs unless its flag is `false`, and a stage that fails does not stop
+the later ones. The root command must never prompt, so it can run unattended.
 
 Sub-commands: `wiktionary`, `dictionary`, `perseus`, `latin-library`,
 `corpus-scriptorum-ecclesiasticorum-latinorum`,

@@ -1,3 +1,19 @@
+## 0.0.98 (2026-12-29)
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ group events through the shared query builder ([#4290](https://github.com/organizzolini/codebase/pull/4290), [#4279](https://github.com/organizzolini/codebase/issues/4279))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.35
+
+## 0.0.97 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.34
+
 ## 0.0.96 (2026-12-27)
 
 ### 💅 Refactors

@@ -16,7 +16,6 @@ import { LexicoIngestionCommand } from "./lexico-ingestion.command";
 import { ClearModule } from "./modules/clear/clear.module";
 import { DictionaryModule } from "./modules/dictionary/dictionary.module";
 import { EmbeddingsModule } from "./modules/embeddings/embeddings.module";
-import { IngestionOptionsModule } from "./modules/ingestion-options/ingestion-options.module";
 import { LexemeFrequencyModule } from "./modules/lexeme-frequency/lexeme-frequency.module";
 import { LiteratureModule } from "./modules/literature/literature.module";
 import { WiktionaryModule } from "./modules/wiktionary/wiktionary.module";
@@ -34,7 +33,6 @@ import { WiktionaryModule } from "./modules/wiktionary/wiktionary.module";
     DictionaryModule,
     EmbeddingsModule,
     EpigraphikDatenbankClaussSlabyModule,
-    IngestionOptionsModule,
     LatinLibraryModule,
     LexemeFrequencyModule,
     LexicoDatabaseModule,

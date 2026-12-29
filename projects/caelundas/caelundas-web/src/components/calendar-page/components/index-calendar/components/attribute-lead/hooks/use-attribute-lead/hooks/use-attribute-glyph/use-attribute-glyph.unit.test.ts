@@ -94,6 +94,19 @@ describe(useAttributeGlyph, () => {
     expect(file("Year Event", "year-event")).toBeUndefined();
   });
 
+  it.each([
+    ["Hour", "hours-icon.svg"],
+    ["Day", "days-icon.svg"],
+    ["Week", "weeks-icon.svg"],
+    ["Month", "months-icon.svg"],
+    ["Year", "years-icon.svg"],
+    ["Decade", "decades-icon.svg"],
+    ["Century", "centuries-icon.svg"],
+  ])("draws the period %s as its length of time", (period, iconFile) => {
+    expect(file(period)).toBe(iconFile);
+    expect(file(`Start / ${period}`)).toBe(iconFile);
+  });
+
   it("gives the Wheel spans and the light halves their own icons", () => {
     expect(file("Yule to Imbolc", "year-event-yule-to-imbolc")).toBe(
       "yule-to-imbolc-icon.svg",
