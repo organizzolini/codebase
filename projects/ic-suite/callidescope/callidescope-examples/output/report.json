@@ -5532,12 +5532,44 @@
               "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063"
             }
           ],
-          "displayName": "WorkspaceProjectService.listProjects",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4443",
+          "displayName": "WorkspaceProjectService.listCurrentProjects",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4418",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
             "line": 157
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "Promise<string[]>",
+            "text": "(workspaceRoot: string): Promise<string[]>"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "WorkspaceProjectService.loadFromNx",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333"
+            },
+            {
+              "displayName": "WorkspaceProjectService.findProjects",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063"
+            }
+          ],
+          "displayName": "WorkspaceProjectService.listProjects",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#5010",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+            "line": 176
           },
           "signature": {
             "parameters": [
@@ -9573,18 +9605,155 @@
           "entryPointKind": "exported",
           "frames": [
             {
-              "displayName": "WorkspaceProjectService.listProjects",
+              "displayName": "WorkspaceProjectService.listCurrentProjects",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The folder of every project, for a caller Nx hands no files. A plugin's `createNodes` uses its own, as a worker's list is stale.",
+                "summary": "The folder of every project, asked of the daemon when one runs, as a plugin worker's own list is stale.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4443",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4418",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
                 "line": 157
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "Promise<string[]>",
+                "text": "(workspaceRoot: string): Promise<string[]>"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.findProjects",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The folders of the matched manifests that are Nx projects. A target on another, such as a fixture's, would add a project.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 147
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "FindProjectsArguments"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "({ files, workspaceRoot }: FindProjectsArguments): string[]"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.buildProjectCheck",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 45
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "(projectRoot: string) => boolean",
+                "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.loadFromNx",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Nx's own functions, which no version of Nx promises to keep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 87
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "LoadFromNxArguments<Extract<keyof Functions, string>>"
+                  }
+                ],
+                "returnType": "Functions",
+                "text": "<Functions extends object>({ functionNames, module, workspaceRoot, }: LoadFromNxArguments<Extract<keyof Functions, string>>): Functions"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.locate",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2637",
+              "isCycle": false,
+              "location": {
+                "column": 20,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 94
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string",
+                "text": "(file: string): string"
+              }
+            }
+          ],
+          "isLowerBound": true
+        },
+        {
+          "depth": 5,
+          "entryPointKind": "exported",
+          "frames": [
+            {
+              "displayName": "WorkspaceProjectService.listProjects",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The folder of every project, for a caller Nx hands no files. It starts no daemon, and a plugin's `createNodes` needs `listCurrentProjects`.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#5010",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 176
               },
               "signature": {
                 "parameters": [
@@ -12757,14 +12926,14 @@
         }
       ],
       "summary": {
-        "callableCount": 243,
+        "callableCount": 244,
         "cyclicComponentCount": 0,
-        "edgeCount": 268,
-        "entryPointCount": 47,
+        "edgeCount": 270,
+        "entryPointCount": 48,
         "fileCount": 76,
         "maximumDepth": 8,
         "projectCount": 1,
-        "unresolvedCallCount": 32
+        "unresolvedCallCount": 33
       }
     },
     {
@@ -21545,14 +21714,14 @@
     }
   ],
   "summary": {
-    "callableCount": 503,
+    "callableCount": 504,
     "cyclicComponentCount": 3,
-    "edgeCount": 491,
-    "entryPointCount": 197,
+    "edgeCount": 493,
+    "entryPointCount": 198,
     "fileCount": 214,
     "maximumDepth": 8,
     "projectCount": 9,
-    "unresolvedCallCount": 61
+    "unresolvedCallCount": 62
   },
   "wideCallables": [
     {
