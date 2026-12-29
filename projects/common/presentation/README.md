@@ -216,9 +216,9 @@ rows.
 draws on a phone, and with the Compact query controls display. It draws Group,
 Filter, Sort and the rest as buttons that open a sheet: what is picked, then
 every attribute under its root's heading, with values as chips.
-`variant="bottom"` is a phone's floating bar and sheet; `"side"` is buttons and a
-drawer the page stays usable beside. The `date` range is the first row of Filter,
-and `entries` draw the rest.
+`variant="bottom"` is a phone's floating bar and a sheet as tall as its content;
+`"side"` is buttons and a drawer the page stays usable beside. The `date` range is
+the first row of Filter, and `entries` draw the rest.
 
 ### Reading
 

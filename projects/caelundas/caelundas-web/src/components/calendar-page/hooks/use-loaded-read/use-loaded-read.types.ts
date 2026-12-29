@@ -22,4 +22,13 @@ export interface UseLoadedReadResult {
     loaded: Readonly<Pick<CalendarData, "groups" | "layout" | "page">>,
     layout: LayoutName,
   ) => null | PageData;
+  /**
+   * How many results a load read for the layout shown.
+   */
+  findTotal: (
+    loaded: Readonly<
+      Pick<CalendarData, "events" | "groups" | "layout" | "page">
+    >,
+    layout: LayoutName,
+  ) => number | undefined;
 }

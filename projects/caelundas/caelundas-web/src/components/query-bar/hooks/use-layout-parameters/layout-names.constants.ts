@@ -72,9 +72,6 @@ export const TIMELINE_NOTES: Readonly<
   year: "Months across a year.",
 };
 
-/** What the layout search asks for. */
-export const LAYOUT_PLACEHOLDER = "Search layouts...";
-
 /**
  * How an empty notice names the days each layout shows.
  */

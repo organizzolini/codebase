@@ -11,7 +11,7 @@ import type {
   QueryState,
 } from "../../../../../../query-bar.types";
 import type { UseShownViewResult } from "./use-shown-view.types";
-import type { MouseEvent, ReactElement } from "react";
+import type { ComponentProps, MouseEvent, ReactElement } from "react";
 
 // 🧩 Hook
 
@@ -83,16 +83,16 @@ function toFiltering(
 
 /** A row's link: the browser's on a modified click, else only a pick. */
 function toLink(
-  href: string,
+  toHref: () => string,
   isModified: UseMenuKeysResult["isModified"],
 ): ReactElement {
   // The row draws its content inside, so none is written here.
-  return createElement("a", {
-    href,
+  return createElement(ViewLink, {
     onClick: (event: MouseEvent) => {
       // A modified click is the browser's, to open the link elsewhere.
       if (!isModified(event)) event.preventDefault();
     },
+    toHref,
   });
 }
 
@@ -109,7 +109,7 @@ function toLinkedViews(
     isModified: UseMenuKeysResult["isModified"];
     required: ReadonlySet<QueryFilterRule>;
     setSlice: UseQueryCatalogResult["setSlice"];
-    toHref: ((next: QueryState) => string | undefined) | undefined;
+    toHref: ((next: QueryState) => string) | undefined;
   }>,
 ): QueryCatalogNodeOption[] {
   const linked: QueryCatalogNodeOption[] = [];
@@ -127,20 +127,18 @@ function toLinkedViews(
               toHref,
             }),
           };
-    const href = toHref?.(
-      setSlice(toViewed(value, view, required), "viewing", {
-        view: view.slug,
-      }),
-    );
+    const next = setSlice(toViewed(value, view, required), "viewing", {
+      view: view.slug,
+    });
 
     linked.push(
-      href === undefined
+      toHref === undefined
         ? view
         : {
             ...view,
             node: {
               label: view.name,
-              render: toLink(href, isModified),
+              render: toLink(() => toHref(next), isModified),
               value: view.slug,
             },
           },
@@ -234,4 +232,12 @@ function toViewed(
   }
 
   return { ...viewed, filtering: { rules } };
+}
+
+/** A link whose address is worked out as the menu draws it, not before. */
+function ViewLink({
+  toHref,
+  ...link
+}: Readonly<ComponentProps<"a"> & { toHref: () => string }>): ReactElement {
+  return createElement("a", { ...link, href: toHref() });
 }

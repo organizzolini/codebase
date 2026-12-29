@@ -1,9 +1,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { NO_ICONS, STRIP_ICONS } from "../../../../query-bar.constants";
+
 import { SheetButtons } from "./sheet-buttons";
 
 const COUNTS = { filter: 0, group: 2, sort: 0 };
+
+/** How many icons the buttons draw. */
+function countIcons(): number {
+  return screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
+}
 
 describe(SheetButtons, () => {
   beforeEach(() => {
@@ -39,6 +46,29 @@ describe(SheetButtons, () => {
     expect(group.textContent).toBe("Group2");
     expect(group.getAttribute("aria-expanded")).toBe("true");
     expect(onPick).toHaveBeenCalledWith("group", group);
+  });
+
+  it("draws each strip's icon, or none", () => {
+    const { rerender } = render(
+      <SheetButtons
+        counts={COUNTS}
+        current={undefined}
+        icons={STRIP_ICONS}
+        onPick={vi.fn<() => void>()}
+      />,
+    );
+    expect(countIcons()).toBe(3);
+
+    rerender(
+      <SheetButtons
+        counts={COUNTS}
+        current={undefined}
+        icons={NO_ICONS}
+        onPick={vi.fn<() => void>()}
+      />,
+    );
+
+    expect(countIcons()).toBe(0);
   });
 
   it("says which tab is shown", () => {

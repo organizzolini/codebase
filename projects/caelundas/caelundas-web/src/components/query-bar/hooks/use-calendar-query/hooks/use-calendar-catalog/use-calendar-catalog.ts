@@ -7,7 +7,6 @@ import { AttributeIcon } from "../../../../../calendar-page/components/index-cal
 import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
-import { LAYOUT_OPTIONS } from "../../../../components/layout-strip/layout-strip.constants";
 import {
   COMPARE_UNAVAILABLE_NOTE,
   DEFAULT_SORT,
@@ -26,6 +25,7 @@ import { isMetricLayout } from "../../../use-layout-parameters/layout-names.util
 import { listKnownViews } from "../../use-calendar-query.utilities";
 
 import { toLayoutAttributes } from "./calendar-attributes.utilities";
+import { LAYOUT_OPTIONS } from "./calendar-layouts.constants";
 
 import type {
   CalendarCatalogSources,

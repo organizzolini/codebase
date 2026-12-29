@@ -152,7 +152,9 @@ describe("view strip utilities", () => {
       });
 
       expect(linked?.children?.[0]).toMatchObject({
-        node: { render: { props: { href: "?view=overview" } } },
+        node: {
+          render: { props: { toHref: expect.any(Function) as unknown } },
+        },
       });
     });
   });

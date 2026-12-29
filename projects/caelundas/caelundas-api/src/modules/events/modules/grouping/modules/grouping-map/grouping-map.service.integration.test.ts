@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalIngestService,
+  QuerySqlBinder,
+  QuerySqlLevelService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -15,19 +19,16 @@ import { AttributesService } from "../../../../../attributes/attributes.service"
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { GroupingService } from "../../grouping.service";
 
-import { GroupingSqlService } from "./grouping-sql.service";
+import { GroupingMapService } from "./grouping-map.service";
 
 import type { EventsApplication } from "../../../../../../../testing/events-application";
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
-import type { EventGroupLevelInput } from "../../grouping.types";
-import type { GroupingSource } from "./grouping-sql.types";
+import type {
+  EventGroupLevel,
+  EventGroupLevelInput,
+} from "../../grouping.types";
 
-const SOURCE: GroupingSource = {
-  events: "calendar_events",
-  links: "calendar_event_attributes",
-};
-
-describe(GroupingSqlService, { timeout: 60_000 }, () => {
+describe(GroupingMapService, { timeout: 60_000 }, () => {
   let analyticalIngestService: AnalyticalIngestService;
 
   let application: EventsApplication;
@@ -58,6 +59,26 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
+  /** Each level's headings beside `calendar_events e`, from the shared builder. */
+  function headings(
+    grouping: readonly EventGroupLevel[],
+    binder: QuerySqlBinder,
+  ): { join: string; slug: string }[] {
+    const { module } = application.database;
+    const map = module.get(GroupingMapService, { strict: false }).mapOf({
+      events: "calendar_events",
+      grouping,
+      index,
+      links: "calendar_event_attributes",
+    });
+
+    return grouping.map(({ field }, at) =>
+      module
+        .get(QuerySqlLevelService, { strict: false })
+        .compileHeadingJoin(field, { alias: `g${String(at)}`, binder, map }),
+    );
+  }
+
   /** The `event|key` pairs each level holds, a line a level. */
   async function pairs(levels: EventGroupLevelInput[]): Promise<string[]> {
     const { dataSource, module } = application.database;
@@ -65,27 +86,22 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const parsed = grouping.parse({
       levels: grouping.sanitize(index, levels).levels,
     });
-    const compiler = module.get(GroupingSqlService, { strict: false });
     const lines: string[] = [];
 
     // One level a statement, so each binds only the parameters it names.
     for (const level of parsed) {
-      const own: unknown[] = [];
-      const [relation] = compiler.compile([level], {
-        index,
-        parameters: own,
-        source: SOURCE,
-      });
+      const binder = new QuerySqlBinder();
+      const [heading] = headings([level], binder);
       const rows = await analyticalIngestService.query<{
         group_key: string;
         name: string;
       }>(
         dataSource,
         {
-          sort: ["e.name", "g.group_key"],
-          sql: `select e.name, g.group_key from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
+          sort: ["name", "group_key"],
+          sql: `select * from (select e.name, ${String(heading?.slug)} as group_key from calendar_events e${String(heading?.join)}) g where group_key is not null`,
         },
-        own,
+        binder.parameters,
       );
       lines.push(
         rows
@@ -179,7 +195,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         { field: "end-month" },
       ]).levels,
     });
-    const { condition, parameters } = await module
+    const { binder, condition } = await module
       .get(FilteringService, { strict: false })
       .compile(
         {
@@ -191,9 +207,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         },
         { dates: null, index },
       );
-    const [sign, month] = module
-      .get(GroupingSqlService, { strict: false })
-      .compile(levels, { index, parameters, source: SOURCE });
+    const [sign, month] = headings(levels, binder);
     const rows = await analyticalIngestService.query<{
       count: string;
       month: string;
@@ -202,9 +216,9 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       dataSource,
       {
         sort: ["sign", "month"],
-        sql: `select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
+        sql: `select ${String(sign?.slug)} as sign, ${String(month?.slug)} as month, count(distinct e.id) as count from calendar_events e${String(sign?.join)}${String(month?.join)} where ${String(condition)} group by 1, 2`,
       },
-      parameters,
+      binder.parameters,
     );
 
     expect(

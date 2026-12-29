@@ -139,6 +139,14 @@ export function QueryFacet(
       data-strip-item=""
       data-testid="query-facet"
     >
+      {facet.join === undefined ? null : (
+        <span
+          className="bg-background dark:bg-input/30 flex h-7 shrink-0 cursor-default items-center border border-l-0 px-2.5 text-[0.8rem] font-medium uppercase select-none in-data-line-start:border-l"
+          data-slot="query-facet-join"
+        >
+          {facet.join}
+        </span>
+      )}
       {toButton(
         first,
         facet.order === undefined ? null : <Arrow aria-hidden="true" />,

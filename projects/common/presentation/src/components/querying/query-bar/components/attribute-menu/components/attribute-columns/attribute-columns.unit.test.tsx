@@ -11,6 +11,7 @@ import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/
 import { AttributeColumns } from "./attribute-columns";
 
 import type { AttributeView } from "../../attribute-menu.types";
+import type { ReactElement } from "react";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
@@ -37,19 +38,23 @@ const ACTIONS = {
 };
 
 describe(AttributeColumns, () => {
-  it("scrolls to the column just opened", () => {
+  it("starts from the first column, then scrolls to the one just opened", () => {
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(768);
-    render(
+    const draw = (open: readonly string[]): ReactElement =>
       createElement(AttributeColumns, {
         actions: ACTIONS,
         id: "columns",
         label: "Filter by",
         onChange: vi.fn<() => void>(),
-        open: ["look"],
+        open,
         renderValuePanel: renderSampleValuePanel,
         view: VIEW,
-      }),
-    );
+      });
+    const { rerender } = render(draw(["look"]));
+
+    expect(screen.getByTestId("attribute-columns").scrollLeft).toBe(0);
+
+    rerender(draw(["look", "color"]));
 
     expect(screen.getByTestId("attribute-columns").scrollLeft).toBe(768);
   });

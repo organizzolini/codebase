@@ -57,9 +57,6 @@ const SIGNS_SEARCH: ViewSearch = {
 
 // 🔑 Public Constants
 
-/** What the view search asks for. */
-export const VIEW_PLACEHOLDER = "Search views...";
-
 /** The view a bare link opens on, where offered. */
 export const OPENING_VIEW_ID = "signs";
 

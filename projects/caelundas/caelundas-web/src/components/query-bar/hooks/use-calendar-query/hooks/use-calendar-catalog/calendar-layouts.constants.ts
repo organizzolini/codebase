@@ -9,17 +9,17 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
-import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
+import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   LAYOUT_LABELS,
   LAYOUT_NOTES,
   TIMELINE_NOTES,
-} from "../../hooks/use-layout-parameters/layout-names.constants";
+} from "../../../use-layout-parameters/layout-names.constants";
 
 import type {
   LAYOUT_NAMES,
   TIMELINE_SCALES,
-} from "../../hooks/use-layout-parameters/layout-names.constants";
+} from "../../../use-layout-parameters/layout-names.constants";
 import type { QueryCatalogOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 

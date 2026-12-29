@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { renderHook } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -340,6 +340,26 @@ describe(useCalendarCatalog, () => {
   });
 
   describe("its icons", () => {
+    it.each([
+      ["calendar-year", "years-icon.svg"],
+      ["calendar-month", "months-icon.svg"],
+      ["calendar-week", "weeks-icon.svg"],
+      ["calendar-day", "days-icon.svg"],
+      ["timeline-year", "years-icon.svg"],
+      ["timeline-month", "months-icon.svg"],
+      ["timeline-week", "weeks-icon.svg"],
+      ["timeline-day", "days-icon.svg"],
+    ])("draws the layout %s with its period's glyph", (layout, iconFile) => {
+      const option = toCatalog()
+        .layouts.flatMap(({ children = [] }) => children)
+        .find(({ slug }) => slug === layout);
+      const { container } = render(createElement("div", null, option?.icon));
+
+      expect(
+        container.querySelector<HTMLElement>("[data-icon]")?.dataset["icon"],
+      ).toBe(iconFile);
+    });
+
     it("draws a sort's own icon, else the attribute's, and none for a bare root", () => {
       const catalog = toCatalog({ layout: "calendar-month" });
       const attributes = catalog.attributes;

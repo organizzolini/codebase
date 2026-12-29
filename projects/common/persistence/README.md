@@ -731,6 +731,12 @@ const statement = await querySqlLevelService.compileLevel(
 const rows = await analyticalIngestService.query(dataSource, statement, binder.parameters);
 ```
 
+`QuerySqlLevelService.compileHeadingJoin(field, { alias, binder, map })` is the headings of `field` beside
+each of the map's `items`, for a statement that groups by several levels or its
+own measures: `join` follows the records' `from`, and `slug` and `rank` are the
+terms to group and order by. A record has a row for each heading, or one of
+nulls. A `flags` attribute is refused, as it is grouped by `compileLevel` alone.
+
 `QuerySqlPageService.compilePage(query, map, binder)` is a page of the records `filter` and `path`
 keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,
 `id` and one column per entry of `columns`; a page with no record keeps one row,
