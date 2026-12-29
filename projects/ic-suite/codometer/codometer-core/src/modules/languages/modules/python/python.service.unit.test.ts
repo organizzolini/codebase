@@ -37,7 +37,7 @@ const finished = (
   ...answer,
 });
 
-/** The error Node gives with a process it could not finish writing to or reading from. */
+/** The error Node gives when exchanging data with a process fails midway. */
 const spawnError = (code: string): Error =>
   Object.assign(new Error(`spawnSync /bin/sh ${code}`), { code });
 

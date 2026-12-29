@@ -114,7 +114,7 @@ export class WeighedFilesService {
 
   /** Whether two globs start in the same branch of the tree. */
   private overlaps(left: string, right: string): boolean {
-    const [one, other] = [left, right].map((glob) => this.readFolder(glob));
+    const [one, other] = [left, right].map((glob) => this.findGlobFolder(glob));
 
     return (
       one !== undefined &&
@@ -150,6 +150,18 @@ export class WeighedFilesService {
     }
   }
 
+  /** The folder a glob starts from: its segments before the first pattern. */
+  findGlobFolder(glob: string): string {
+    const segments = glob.split("/");
+    const index = segments.findIndex((segment) =>
+      GLOB_CHARACTERS.test(segment),
+    );
+
+    return (
+      (index === -1 ? segments : segments.slice(0, index)).join("/") || "."
+    );
+  }
+
   /** The globs of every input beside the source, from the workspace root. */
   listGlobs({
     inputs,
@@ -166,17 +178,5 @@ export class WeighedFilesService {
           ),
         ),
       );
-  }
-
-  /** The folder a glob starts from: its segments before the first that is no plain name. */
-  readFolder(glob: string): string {
-    const segments = glob.split("/");
-    const index = segments.findIndex((segment) =>
-      GLOB_CHARACTERS.test(segment),
-    );
-
-    return (
-      (index === -1 ? segments : segments.slice(0, index)).join("/") || "."
-    );
   }
 }

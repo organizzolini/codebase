@@ -23,7 +23,7 @@ export const EMPTY_PYTHON_RESULT: PythonResult = {
 /** The most characters of a failed command's output a message repeats. */
 export const MAXIMUM_REASON_LENGTH = 500;
 
-/** Room for the comments of a very large project, against Node's 1 MB. */
+/** Room for a very large project's comments, against Node's 1 MB. */
 export const MAXIMUM_RESULT_BYTES = 64 * 1024 * 1024;
 
 /** Runs the named script, importing nothing from the working directory. */

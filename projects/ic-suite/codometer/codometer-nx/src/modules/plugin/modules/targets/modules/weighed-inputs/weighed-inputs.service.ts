@@ -25,7 +25,7 @@ export class WeighedInputsService {
 
   /** Whether a glob starts from a folder the report is in. */
   private isAbove(glob: string, report: string): boolean {
-    const folder = this.weighedFilesService.readFolder(glob);
+    const folder = this.weighedFilesService.findGlobFolder(glob);
 
     return folder === "." || report.startsWith(`${folder}/`);
   }
@@ -34,7 +34,7 @@ export class WeighedInputsService {
    * A whole folder without the report directly in it. Nx takes no `!` for another task's files, and no glob names one deeper.
    */
   private leaveOut(glob: string, report: string | undefined): string[] {
-    const folder = this.weighedFilesService.readFolder(glob);
+    const folder = this.weighedFilesService.findGlobFolder(glob);
     const isWhole = ["**", "**/*"].some(
       (rest) => path.posix.join(folder, rest) === glob,
     );

@@ -81,9 +81,13 @@ describe("the bundle sizes of a change report", () => {
     const repository = await built();
     const { sizes } = await repository.report();
 
-    expect(sizes.map(({ before, project }) => [project, before])).toStrictEqual(
-      [["alpha", undefined]],
-    );
+    expect(
+      sizes.map(({ before, isBaselineUnknown, project }) => [
+        project,
+        before,
+        isBaselineUnknown,
+      ]),
+    ).toStrictEqual([["alpha", undefined, true]]);
   });
 
   it("reads an absolute baseline folder", async () => {

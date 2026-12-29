@@ -163,12 +163,11 @@ export class BundleSizesService {
     }
 
     const baselineFailures = this.explainBaseline(reports, saved);
-    const targets = this.bytesOf(
-      after,
+    const isUnknown =
       baselineDirectory === undefined ||
-        location.file?.startsWith("../") === true ||
-        baselineFailures.length > 0,
-    );
+      location.file?.startsWith("../") === true ||
+      baselineFailures.length > 0;
+    const targets = this.bytesOf(after, isUnknown);
     const before = saved?.report && {
       failures: [],
       targets: this.bytesOf(saved.report, false),
@@ -185,7 +184,14 @@ export class BundleSizesService {
       ],
       sizes:
         targets.length > 0 || (before?.targets.length ?? 0) > 0
-          ? [{ after: { failures: after.failures, targets }, before, project }]
+          ? [
+              {
+                after: { failures: after.failures, targets },
+                before,
+                isBaselineUnknown: isUnknown,
+                project,
+              },
+            ]
           : [],
     };
   }

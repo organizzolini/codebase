@@ -8,7 +8,7 @@ import {
 
 import type { ReportedRepository } from "../../../../../testing/change-report";
 
-/** A saved report of one bundle, which breaches its limit from 100 bytes on. */
+/** A saved report of one bundle, breaching its limit from 100 bytes. */
 const report = (bytes: number): string =>
   JSON.stringify({
     failures: [],

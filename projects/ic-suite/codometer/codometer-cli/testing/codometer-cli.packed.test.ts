@@ -245,20 +245,22 @@ describe("the packed codometer command", () => {
     expect(result.stderr).toContain("Wrote the JSON report");
   });
 
-  it("compares a branch with origin's default one, starting ./side to measure it", async () => {
+  it("compares a workspace below its repository's root with origin's default branch, starting ./side to measure it", async () => {
     expect.hasAssertions();
 
-    const project = createTemporaryDirectory("codometer-packed-compare");
+    const root = createTemporaryDirectory("codometer-packed-compare");
+    const project = path.join(root, "workspace");
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
     const git = (...args: string[]): void => {
-      execFileSync("git", ["-C", project, ...args], {
+      execFileSync("git", ["-C", root, ...args], {
         env: environment,
         stdio: "pipe",
       });
     };
 
+    fs.mkdirSync(project);
     git("init", "--initial-branch", "trunk");
     git("config", "user.name", "Test");
     git("config", "user.email", "test@example.com");
