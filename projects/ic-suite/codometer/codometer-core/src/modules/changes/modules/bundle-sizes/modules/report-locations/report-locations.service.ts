@@ -60,7 +60,11 @@ export class ReportLocationsService {
     const configurationPath = this.findConfiguration(args);
 
     if (configurationPath === undefined) {
-      return { configurationPath, file: undefined, problem: undefined };
+      return {
+        configurationPath,
+        file: undefined,
+        problem: args.side.problem,
+      };
     }
 
     const relative = (file: string): string =>

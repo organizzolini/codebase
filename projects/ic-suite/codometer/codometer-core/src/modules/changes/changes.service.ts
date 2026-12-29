@@ -80,9 +80,9 @@ export class ChangesService {
       args.baselineDirectory &&
       path.resolve(args.workingDirectory, args.baselineDirectory);
     const reports = await this.projectReports.list({
+      baselineDirectory,
       branch,
       configurationPath,
-      hasBaseline: baselineDirectory !== undefined,
       only: project,
       rootName,
       settings,

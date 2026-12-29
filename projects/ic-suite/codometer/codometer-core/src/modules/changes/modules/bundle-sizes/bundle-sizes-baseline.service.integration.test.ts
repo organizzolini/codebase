@@ -41,12 +41,16 @@ const writing = (path: string): string =>
   projectConfiguration([], { outputs: [{ path, type: "json" }] });
 
 /** What the branch reports of `alpha`, or of what it became. */
-async function reported(repository: ReportedRepository): Promise<{
+async function reported(
+  repository: ReportedRepository,
+  configurationPath = "codometer.config.json",
+): Promise<{
   failures: { reason: string; subject: string }[];
   sizes: [string, number | undefined, number | undefined][];
 }> {
   const { failures, sizes } = await repository.report({
     baselineDirectory: "baseline",
+    configurationPath,
   });
 
   return {
@@ -194,6 +198,68 @@ describe("a baseline report the branch keeps elsewhere", () => {
       failures: [],
       sizes: [["alpha", 200, 50]],
     });
+  });
+
+  /** A repository whose every configuration and report the branch renames. */
+  async function renamed(): Promise<ReportedRepository> {
+    const repository = await saved({
+      "alpha/codometer.config.json": "{}",
+      "alpha/old.config.json": writing("sizes.json"),
+      "codometer.config.json": topConfiguration().replaceAll(
+        "codometer.config.json",
+        "old.config.json",
+      ),
+    });
+    repository.remove("alpha/old.config.json");
+    repository.write({
+      "alpha/new.json": report(200),
+      "alpha/now.config.json": writing("new.json"),
+    });
+
+    return repository;
+  }
+
+  it("is found where the top configuration was renamed too", async () => {
+    expect.hasAssertions();
+
+    const repository = await renamed();
+    repository.git("mv", "codometer.config.json", "top.config.json");
+    repository.write({
+      "top.config.json": topConfiguration().replaceAll(
+        "codometer.config.json",
+        "now.config.json",
+      ),
+    });
+
+    await expect(
+      reported(repository, "top.config.json"),
+    ).resolves.toStrictEqual({ failures: [], sizes: [["alpha", 200, 50]] });
+  });
+
+  it("is said to be unknown where no top configuration before is known", async () => {
+    expect.hasAssertions();
+
+    const repository = await renamed();
+    const top = topConfiguration().replaceAll(
+      "codometer.config.json",
+      "now.config.json",
+    );
+    // Too unlike the old one for git to pair them.
+    repository.remove("codometer.config.json");
+    repository.write({
+      "alpha/new.json": report(50),
+      "top.config.mjs": `${"// another line of its own\n".repeat(400)}export default ${top};\n`,
+    });
+    const { failures, sizes } = await reported(repository, "top.config.mjs");
+
+    expect(sizes).toStrictEqual([]);
+    // Said of the root too, which the top configuration measures.
+    expect(failures).toHaveLength(2);
+    expect(new Set(failures.map(({ reason }) => reason))).toStrictEqual(
+      new Set([
+        "Before the branch: did not say where the projects' reports were, so the baseline's bundle sizes were not found and are not compared.",
+      ]),
+    );
   });
 
   it("is said to be unknown where the configuration before cannot be loaded", async () => {

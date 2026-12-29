@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codometer/input";
@@ -10,6 +10,7 @@ import {
 } from "@codebase/processes";
 
 import { ProjectsService } from "../../../projects/projects.service";
+import { UNKNOWN_PLACES_REASON } from "../report-locations/report-locations.constants";
 import { ReportLocationsService } from "../report-locations/report-locations.service";
 
 import type { ProjectPair } from "../../../projects/projects.types";
@@ -90,34 +91,47 @@ export class ProjectReportsService {
     settings,
   }: ListProjectReportsArguments): Promise<ProjectsSide> {
     const { directory } = branch.before;
-    const place = path.relative(branch.root, realpathSync(configurationPath));
-    const isOutside = place.startsWith("..") || path.isAbsolute(place);
-    const { configuration } = settings.projects;
+    const place = path
+      .relative(branch.root, realpathSync(configurationPath))
+      .split(path.sep)
+      .join("/");
+    const isOutside = place.startsWith("../") || path.isAbsolute(place);
+    // Git may know it by another name there.
+    const subject =
+      branch.files.find(({ after }) => after === place)?.before ?? place;
     const side = {
-      configuration,
       configurationPath: isOutside
         ? configurationPath
-        : path.join(directory, place),
+        : path.join(directory, subject),
       directory,
     };
 
     try {
       this.snapshots.prepare({ branch, workingDirectory: branch.root });
     } catch {
-      // With nothing installed, a configuration that imports no package still loads.
+      // With nothing installed, a configuration that imports no package still loads, and any other is said to fail.
     }
+
+    const unknown = {
+      ...side,
+      configuration: settings.projects.configuration,
+      problem: { reason: UNKNOWN_PLACES_REASON, subject },
+    };
 
     try {
       const { changes } = await this.configurations.loadConfiguration({
         configurationPath: side.configurationPath,
       });
 
-      return {
-        ...side,
-        configuration: changes?.projects.configuration ?? configuration,
-      };
+      return changes === undefined
+        ? unknown
+        : {
+            ...side,
+            configuration: changes.projects.configuration,
+            problem: undefined,
+          };
     } catch {
-      return side;
+      return unknown;
     }
   }
 
@@ -125,11 +139,17 @@ export class ProjectReportsService {
 
   /** Every project's report now, and where it was if the branch moved the report of one it built or touched. */
   async list(args: ListProjectReportsArguments): Promise<ProjectReports[]> {
-    const { branch, configurationPath, hasBaseline, settings, touched } = args;
+    const { baselineDirectory, branch, configurationPath, settings, touched } =
+      args;
+    const hasBaseline =
+      baselineDirectory !== undefined &&
+      existsSync(baselineDirectory) &&
+      readdirSync(baselineDirectory).length > 0;
     const side = {
       configuration: settings.projects.configuration,
       configurationPath,
       directory: branch.root,
+      problem: undefined,
     };
     const found = await Promise.all(
       this.listPairs(args).map(async ({ after: { name, root }, before }) => {

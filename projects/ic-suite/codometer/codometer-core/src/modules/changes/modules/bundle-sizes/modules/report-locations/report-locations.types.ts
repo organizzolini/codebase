@@ -17,6 +17,8 @@ export interface ProjectsSide {
   configurationPath: string;
   /** Absolute. */
   directory: string;
+  /** Why `configuration` may not be the name this side has, if so. */
+  problem: ReportLocation["problem"];
 }
 
 /** Where a project's build leaves its report. */

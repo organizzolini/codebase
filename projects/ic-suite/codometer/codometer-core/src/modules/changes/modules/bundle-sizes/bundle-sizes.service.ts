@@ -4,14 +4,11 @@ import path from "node:path";
 import { ReportsService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
-import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
-
 import {
   explainMissingReport,
   REPORT_NOT_NAMED_REASON,
-  UNKNOWN_BASELINE_REASON,
+  UNKNOWN_BASELINE_REASONS,
 } from "./bundle-sizes.constants";
-import { UNREADABLE_CONFIGURATION_REASON } from "./modules/report-locations/report-locations.constants";
 
 import type {
   SavedReport,
@@ -111,15 +108,11 @@ export class BundleSizesService {
     { problem }: ProjectReports["before"],
     project: string,
   ): ChangeFailure[] {
-    return problem?.reason === UNREADABLE_CONFIGURATION_REASON
-      ? [
-          {
-            project,
-            reason: `${BEFORE_BRANCH_PREFIX}${UNKNOWN_BASELINE_REASON}`,
-            subject: problem.subject,
-          },
-        ]
-      : [];
+    const reason = UNKNOWN_BASELINE_REASONS.get(problem?.reason ?? "");
+
+    return problem === undefined || reason === undefined
+      ? []
+      : [{ project, reason, subject: problem.subject }];
   }
 
   /** The baseline's report of a project, where the project was or where it is now. */

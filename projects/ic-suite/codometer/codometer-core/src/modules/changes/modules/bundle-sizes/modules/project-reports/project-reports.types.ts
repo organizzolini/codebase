@@ -6,11 +6,11 @@ import type { ResolvedCodometerChanges } from "@codometer/input";
 
 /** What `list` reads. */
 export interface ListProjectReportsArguments {
+  /** Absolute; where the reports were matters only if this holds any. */
+  baselineDirectory: string | undefined;
   branch: Branch;
   /** The top configuration's path. */
   configurationPath: string;
-  /** Whether there are reports to compare with, so where they were matters. */
-  hasBaseline: boolean;
   /** The folder of the one project to find; all when undefined. */
   only: string | undefined;
   /** The name of the project at the root. */
