@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { Injectable } from "@nestjs/common";
 
@@ -9,8 +9,7 @@ import { ScoringService } from "../../../scoring/scoring.service";
 
 import {
   DEFAULT_BRIDGE_WEIGHT,
-  PYTHON_BRIDGE_MODULE,
-  PYTHON_EXECUTABLE,
+  PYTHON_BRIDGE_PROGRAM,
   PYTHON_UNAVAILABLE_FIX,
 } from "./python-bridge.constants";
 
@@ -42,15 +41,12 @@ export class PythonBridgeService {
 
   // 🔐 Private Fields
 
-  /** Directory of the `python` package, found from this module. */
-  private readonly pythonRootPath = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
+  /** Directory of the `python` package, which ships beside the built code. */
+  private readonly pythonRootPath = path.join(
+    path.dirname(
+      createRequire(import.meta.url).resolve("@conformetry/core/package.json"),
+    ),
+    "src",
   );
 
   // 🔑 Public Fields
@@ -153,23 +149,27 @@ export class PythonBridgeService {
   public validatePythonSource(
     args: RunPythonBridgeArguments,
   ): DocumentValidationResult {
-    const result = spawnSync(PYTHON_EXECUTABLE, ["-m", PYTHON_BRIDGE_MODULE], {
-      cwd: this.pythonRootPath,
-      encoding: "utf8",
-      // eslint-disable-next-line unicorn/prevent-abbreviations
-      env: { ...process.env, PYTHONPATH: this.pythonRootPath },
-      input: JSON.stringify(args),
-    });
+    const { python, ...document } = args;
+    // Through a shell, since the command may hold arguments of its own.
+    const result = spawnSync(
+      `${python.command} -c "${PYTHON_BRIDGE_PROGRAM}" "${this.pythonRootPath}"`,
+      {
+        cwd: python.workingDirectory,
+        encoding: "utf8",
+        input: JSON.stringify(document),
+        shell: true,
+      },
+    );
 
     if (result.error !== undefined) {
       return this.buildBridgeError(
-        `Could not run ${PYTHON_EXECUTABLE}: ${result.error.message}`,
+        `Could not run ${python.command}: ${result.error.message}`,
       );
     }
 
     if (result.status !== 0) {
       return this.buildBridgeError(
-        `Python validator exited with status ${String(result.status)}: ${result.stderr || result.stdout}`,
+        `Could not check Python with ${python.command}, which exited with status ${String(result.status)}: ${result.stderr || result.stdout}`,
       );
     }
 

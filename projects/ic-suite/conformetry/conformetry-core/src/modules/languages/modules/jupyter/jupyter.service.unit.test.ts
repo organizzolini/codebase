@@ -10,6 +10,7 @@ import { JupyterService } from "./jupyter.service";
 import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
+import type { PythonInterpreter } from "../../languages.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 interface CellSpec {
@@ -48,6 +49,11 @@ const TEMPLATE_CELLS: CellSpec[] = [
   { kind: "code", source: "import os\n\n\ndef run():\n    pass\n" },
 ];
 
+const PYTHON: PythonInterpreter = {
+  command: "python3",
+  workingDirectory: process.cwd(),
+};
+
 describe(JupyterService, () => {
   let service: JupyterService;
 
@@ -57,6 +63,7 @@ describe(JupyterService, () => {
         instance: buildNotebook(instanceCells),
         renderedTemplate: buildNotebook(TEMPLATE_CELLS),
       }),
+      PYTHON,
     ).differences;
   }
 
@@ -147,6 +154,7 @@ describe(JupyterService, () => {
         instance: JSON.stringify({ cells: [], nbformat: 3 }),
         renderedTemplate: JSON.stringify({ cells: [], nbformat: 4 }),
       }),
+      PYTHON,
     ).differences;
 
     expect(differences.some((error) => error.instancePath === "nbformat")).toBe(
@@ -161,6 +169,7 @@ describe(JupyterService, () => {
           instance: JSON.stringify([]),
           renderedTemplate: JSON.stringify([]),
         }),
+        PYTHON,
       );
 
       expect(differences).toStrictEqual([]);
@@ -172,6 +181,7 @@ describe(JupyterService, () => {
       });
       const { differences } = service.validateDocument(
         createDocument({ instance: raw, renderedTemplate: raw }),
+        PYTHON,
       );
 
       expect(differences).toStrictEqual([]);

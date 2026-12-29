@@ -153,7 +153,9 @@ describe(ConfigurationService, () => {
       ),
     );
 
-    expect(configuration.map((generator) => generator.name)).toStrictEqual(
+    expect(
+      configuration.generators.map((generator) => generator.name),
+    ).toStrictEqual(
       expect.arrayContaining([
         "react-component-file",
         "react-component-folder",
@@ -165,7 +167,7 @@ describe(ConfigurationService, () => {
 
   describe("resolveConfigurationPath", () => {
     it("returns an absolute path unchanged", () => {
-      const configurationPath = writeConfiguration([]);
+      const configurationPath = writeConfiguration({ generators: [] });
 
       expect(service.resolveConfigurationPath(configurationPath)).toBe(
         configurationPath,
@@ -188,96 +190,137 @@ describe(ConfigurationService, () => {
   });
 
   it("keeps the configured template path", async () => {
-    const configurationPath = writeConfiguration([
-      { name: "example", templatePath: "custom/templates/example" },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [
+        { name: "example", templatePath: "custom/templates/example" },
+      ],
+    });
 
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.templatePath).toBe("custom/templates/example");
+    expect(configuration.generators[0]?.templatePath).toBe(
+      "custom/templates/example",
+    );
   });
 
   it("keeps a generator's declared threshold", async () => {
-    const configurationPath = writeConfiguration([
-      { name: "example", templatePath: "templates/example", threshold: 0.9 },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [
+        { name: "example", templatePath: "templates/example", threshold: 0.9 },
+      ],
+    });
 
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.threshold).toBe(0.9);
+    expect(configuration.generators[0]?.threshold).toBe(0.9);
   });
 
   it("keeps an instance group's declared threshold", async () => {
-    const configurationPath = writeConfiguration([
-      {
-        instances: [{ patterns: ["src/modules/*"], threshold: 0.75 }],
-        name: "example",
-        templatePath: "templates/example",
-      },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [
+        {
+          instances: [{ patterns: ["src/modules/*"], threshold: 0.75 }],
+          name: "example",
+          templatePath: "templates/example",
+        },
+      ],
+    });
 
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.instances[0]?.threshold).toBe(0.75);
+    expect(configuration.generators[0]?.instances[0]?.threshold).toBe(0.75);
   });
 
   it("leaves an undeclared threshold unset rather than defaulting it", async () => {
-    const configurationPath = writeConfiguration([
-      { name: "example", templatePath: "templates/example" },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [{ name: "example", templatePath: "templates/example" }],
+    });
 
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
     // Stamping every generator with 1 here would make the generator level
     // always beat a run-level `--threshold`, leaving that flag inert.
-    expect(configuration[0]?.threshold).toBeUndefined();
+    expect(configuration.generators[0]?.threshold).toBeUndefined();
   });
 
   it("rejects a threshold outside the 0-to-1 range", async () => {
-    const configurationPath = writeConfiguration([
-      { name: "example", templatePath: "templates/example", threshold: 90 },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [
+        { name: "example", templatePath: "templates/example", threshold: 90 },
+      ],
+    });
 
     await expect(
       service.loadConformetryConfiguration(configurationPath),
     ).rejects.toThrow(/threshold/i);
   });
 
+  describe("the python command", () => {
+    it("keeps the command a configuration sets", async () => {
+      const configurationPath = writeConfiguration({
+        generators: [],
+        python: { command: "uv run python" },
+      });
+
+      await expect(
+        service.loadConformetryConfiguration(configurationPath),
+      ).resolves.toStrictEqual({
+        generators: [],
+        python: { command: "uv run python" },
+      });
+    });
+
+    it("refuses a blank command, and a key it does not know", async () => {
+      await expect(
+        service.loadConformetryConfiguration(
+          writeConfiguration({ generators: [], python: { command: " " } }),
+        ),
+      ).rejects.toThrow("command");
+      await expect(
+        service.loadConformetryConfiguration(
+          writeConfiguration({ generators: [], python: { path: "x" } }),
+        ),
+      ).rejects.toThrow("path");
+    });
+  });
+
   it("defaults inputs and instances to empty", async () => {
-    const configurationPath = writeConfiguration([
-      { name: "example", templatePath: "templates/example" },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [{ name: "example", templatePath: "templates/example" }],
+    });
 
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.inputs).toStrictEqual({});
-    expect(configuration[0]?.instances).toStrictEqual([]);
+    expect(configuration.generators[0]?.inputs).toStrictEqual({});
+    expect(configuration.generators[0]?.instances).toStrictEqual([]);
   });
 
   it("keeps instance globs, substitutions, and tags", async () => {
-    const configurationPath = writeConfiguration([
-      {
-        instances: [
-          {
-            patterns: ["packages/*/src/modules/*"],
-            substitutions: { type: "packages" },
-            tags: ["type:package"],
-          },
-        ],
-        name: "example",
-        templatePath: "templates/example",
-      },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [
+        {
+          instances: [
+            {
+              patterns: ["packages/*/src/modules/*"],
+              substitutions: { type: "packages" },
+              tags: ["type:package"],
+            },
+          ],
+          name: "example",
+          templatePath: "templates/example",
+        },
+      ],
+    });
 
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.instances[0]).toStrictEqual({
+    expect(configuration.generators[0]?.instances[0]).toStrictEqual({
       patterns: ["packages/*/src/modules/*"],
       substitutions: { type: "packages" },
       tags: ["type:package"],
@@ -300,7 +343,7 @@ describe(ConfigurationService, () => {
     }
   });
 
-  it("reads no generators from a module that exports nothing usable", async () => {
+  it("refuses a module that exports nothing usable", async () => {
     const directory = createFileTree(
       { "conformetry.config.mjs": "export default 42;\n" },
       { label: "config" },
@@ -309,14 +352,14 @@ describe(ConfigurationService, () => {
 
     await expect(
       service.loadConformetryConfiguration(configurationPath),
-    ).resolves.toStrictEqual([]);
+    ).rejects.toThrow("expected object");
   });
 
   it("reads a module whose default export holds the generators", async () => {
     const directory = createFileTree(
       {
         "conformetry.config.mjs":
-          'export default [{ name: "example", templatePath: "templates/example" }];\n',
+          'export default { generators: [{ name: "example", templatePath: "templates/example" }] };\n',
       },
       { label: "config" },
     );
@@ -325,7 +368,7 @@ describe(ConfigurationService, () => {
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.name).toBe("example");
+    expect(configuration.generators[0]?.name).toBe("example");
   });
 
   it("unwraps a default export that is itself nested one level deeper", async () => {
@@ -334,7 +377,7 @@ describe(ConfigurationService, () => {
     const directory = createFileTree(
       {
         "conformetry.config.mjs":
-          'export default { default: [{ name: "example", templatePath: "templates/example" }] };\n',
+          'export default { default: { generators: [{ name: "example", templatePath: "templates/example" }] } };\n',
       },
       { label: "config" },
     );
@@ -343,14 +386,14 @@ describe(ConfigurationService, () => {
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.name).toBe("example");
+    expect(configuration.generators[0]?.name).toBe("example");
   });
 
   it("reads a JSONC configuration, comments and all", async () => {
     const directory = createFileTree(
       {
         "conformetry.config.jsonc":
-          '// the workspace generators\n[{ "name": "example", "templatePath": "t" }]\n',
+          '// the workspace generators\n{ "generators": [{ "name": "example", "templatePath": "t" }] }\n',
       },
       { label: "config" },
     );
@@ -359,13 +402,13 @@ describe(ConfigurationService, () => {
     const configuration =
       await service.loadConformetryConfiguration(configurationPath);
 
-    expect(configuration[0]?.templatePath).toBe("t");
+    expect(configuration.generators[0]?.templatePath).toBe("t");
   });
 
   it("rejects a generator missing its name rather than validating nothing", async () => {
-    const configurationPath = writeConfiguration([
-      { templatePath: "templates/example" },
-    ]);
+    const configurationPath = writeConfiguration({
+      generators: [{ templatePath: "templates/example" }],
+    });
 
     await expect(
       service.loadConformetryConfiguration(configurationPath),
@@ -373,7 +416,9 @@ describe(ConfigurationService, () => {
   });
 
   it("rejects a generator missing its template path", async () => {
-    const configurationPath = writeConfiguration([{ name: "example" }]);
+    const configurationPath = writeConfiguration({
+      generators: [{ name: "example" }],
+    });
 
     await expect(
       service.loadConformetryConfiguration(configurationPath),
@@ -383,21 +428,21 @@ describe(ConfigurationService, () => {
   describe("typeScript configuration files", () => {
     it("reads a configuration exported from a module", async () => {
       const configurationPath = writeTypescriptConfiguration(
-        `export default [
+        `export default { generators: [
           {
             inputs: {},
             instances: [{ patterns: ["packages/*"] }],
             name: "widget",
             templatePath: "configuration/templates/widget",
           },
-        ];
+        ] };
 `,
       );
 
       const configuration =
         await service.loadConformetryConfiguration(configurationPath);
 
-      expect(configuration[0]?.name).toBe("widget");
+      expect(configuration.generators[0]?.name).toBe("widget");
     });
   });
 
@@ -407,13 +452,13 @@ describe(ConfigurationService, () => {
       hooks: string,
     ): Promise<ConformetryConfiguration> {
       const configurationPath = writeTypescriptConfiguration(
-        `export default [
+        `export default { generators: [
           {
             hooks: ${hooks},
             name: "widget",
             templatePath: "configuration/templates/widget",
           },
-        ];
+        ] };
 `,
       );
 
@@ -425,15 +470,21 @@ describe(ConfigurationService, () => {
         "{ postGenerate: () => undefined, preGenerate: async () => undefined }",
       );
 
-      expect(configuration[0]?.hooks?.postGenerate).toBeTypeOf("function");
-      expect(configuration[0]?.hooks?.preGenerate).toBeTypeOf("function");
+      expect(configuration.generators[0]?.hooks?.postGenerate).toBeTypeOf(
+        "function",
+      );
+      expect(configuration.generators[0]?.hooks?.preGenerate).toBeTypeOf(
+        "function",
+      );
     });
 
     it("keeps a single hook without inventing the other", async () => {
       const configuration = await loadWithHooks("{ preGenerate: () => {} }");
 
-      expect(configuration[0]?.hooks?.preGenerate).toBeTypeOf("function");
-      expect(configuration[0]?.hooks?.postGenerate).toBeUndefined();
+      expect(configuration.generators[0]?.hooks?.preGenerate).toBeTypeOf(
+        "function",
+      );
+      expect(configuration.generators[0]?.hooks?.postGenerate).toBeUndefined();
     });
 
     it("refuses a hook that is not a function, naming the hook", async () => {
@@ -449,14 +500,14 @@ describe(ConfigurationService, () => {
     });
 
     it("leaves a generator with no hooks without a hooks entry", async () => {
-      const configurationPath = writeConfiguration([
-        { name: "example", templatePath: "templates/example" },
-      ]);
+      const configurationPath = writeConfiguration({
+        generators: [{ name: "example", templatePath: "templates/example" }],
+      });
 
       const configuration =
         await service.loadConformetryConfiguration(configurationPath);
 
-      expect(configuration[0]).not.toHaveProperty("hooks");
+      expect(configuration.generators[0]).not.toHaveProperty("hooks");
     });
   });
 
@@ -508,7 +559,7 @@ describe(ConfigurationService, () => {
     async function load(
       definitions: unknown[],
     ): Promise<ConformetryConfiguration> {
-      const configurationPath = writeConfiguration(definitions);
+      const configurationPath = writeConfiguration({ generators: definitions });
 
       return service.loadConformetryConfiguration(configurationPath);
     }

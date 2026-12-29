@@ -99,7 +99,7 @@ describe("generating under a parent", () => {
             "templates/unit/{{nameKebabCase}}/{{nameKebabCase}}.md":
               "# {{namePascalCase}}\n\n## Usage\n\nSay hello to {{nameKebabCase}}.\n",
           }),
-      "conformetry.config.json": JSON.stringify(generators),
+      "conformetry.config.json": JSON.stringify({ generators }),
       "nx.json": JSON.stringify({
         plugins: [
           {

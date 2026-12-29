@@ -1,7 +1,10 @@
 // 🏷️ Types
 
-/** The loaded config: one entry per generator, as an array. */
-export type ConformetryConfiguration = ConformetryGeneratorDefinition[];
+/** The loaded config: the generators, and what applies to all of them. */
+export interface ConformetryConfiguration {
+  generators: ConformetryGeneratorDefinition[];
+  python?: ConformetryPythonOptions | undefined;
+}
 
 /** A conformance error from any validator, rendered by `ReportingService`. */
 export interface ConformetryDifference {
@@ -114,6 +117,15 @@ export interface ConformetryInstanceGroup {
    * threshold. It lets one directory migrate at a lower bar.
    */
   threshold?: number | undefined;
+}
+
+/** How Python files are checked. */
+export interface ConformetryPythonOptions {
+  /**
+   * Shell command starting the interpreter, run in the working directory, such
+   * as `uv run python`. `python3` when left out.
+   */
+  command?: string | undefined;
 }
 
 /**

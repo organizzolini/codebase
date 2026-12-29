@@ -61,13 +61,15 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
 
   await writeFile(
     path.join(workspaceRoot, "conformetry.config.json"),
-    JSON.stringify([
-      {
-        instances: [{ patterns: ["packages/*/src/*/*"] }],
-        name: "widget",
-        templatePath: "templates/widget",
-      },
-    ]),
+    JSON.stringify({
+      generators: [
+        {
+          instances: [{ patterns: ["packages/*/src/*/*"] }],
+          name: "widget",
+          templatePath: "templates/widget",
+        },
+      ],
+    }),
     "utf8",
   );
 }
@@ -132,15 +134,17 @@ describe(PathsService, () => {
 
       await writeFile(
         scopedPath,
-        JSON.stringify([
-          {
-            instances: [
-              { patterns: ["src/widgets/*"], tags: ["type:package"] },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                { patterns: ["src/widgets/*"], tags: ["type:package"] },
+              ],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -222,15 +226,17 @@ describe(PathsService, () => {
 
       await writeFile(
         nestedPath,
-        JSON.stringify([
-          {
-            instances: [
-              { patterns: ["src/widgets/*"], tags: ["type:package"] },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                { patterns: ["src/widgets/*"], tags: ["type:package"] },
+              ],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
       await mkdir(path.join(nestedRoot, "alpha/widgets/beta"), {
@@ -257,15 +263,17 @@ describe(PathsService, () => {
 
       await writeFile(
         nestedPath,
-        JSON.stringify([
-          {
-            instances: [
-              { patterns: ["src/widgets/*"], tags: ["type:package"] },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                { patterns: ["src/widgets/*"], tags: ["type:package"] },
+              ],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
       await mkdir(path.join(nestedRoot, "alpha"), { recursive: true });
@@ -384,13 +392,15 @@ describe(PathsService, () => {
       directoriesPath = path.join(workspaceRoot, "directories.config.json");
       await writeFile(
         directoriesPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["projects/**/*-web"] }],
-            name: "web",
-            templatePath: "templates/web",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["projects/**/*-web"] }],
+              name: "web",
+              templatePath: "templates/web",
+            },
+          ],
+        }),
         "utf8",
       );
     });
@@ -453,13 +463,15 @@ describe(PathsService, () => {
 
       await writeFile(
         mixedPath,
-        JSON.stringify([
-          {
-            instances: [{}, { patterns: ["projects/**/*-web"] }],
-            name: "web",
-            templatePath: "templates/web",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{}, { patterns: ["projects/**/*-web"] }],
+              name: "web",
+              templatePath: "templates/web",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -481,13 +493,15 @@ describe(PathsService, () => {
 
       await writeFile(
         literalPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["projects/known"] }],
-            name: "known",
-            templatePath: "templates/known",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["projects/known"] }],
+              name: "known",
+              templatePath: "templates/known",
+            },
+          ],
+        }),
         "utf8",
       );
 

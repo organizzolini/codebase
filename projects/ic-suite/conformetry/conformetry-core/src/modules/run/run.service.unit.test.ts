@@ -43,7 +43,9 @@ const WIDGET_DEFINITION: ConformetryGeneratorDefinition = {
   templatePath: "configuration/templates/widget",
 };
 
-const CONFIGURATION: ConformetryConfiguration = [WIDGET_DEFINITION];
+const CONFIGURATION: ConformetryConfiguration = {
+  generators: [WIDGET_DEFINITION],
+};
 
 const INSTANCE: Instance = {
   name: "gears",
@@ -248,8 +250,29 @@ describe(RunService, () => {
       });
       expect(validationService.validate).toHaveBeenCalledWith({
         instances: [INSTANCE],
+        python: { workingDirectory: WORKING_DIRECTORY },
         templates: [TEMPLATE],
       });
+    });
+
+    it("runs Python by the configured command, in the workspace", async () => {
+      vi.mocked(
+        configurationService.loadConformetryConfiguration,
+      ).mockResolvedValue({
+        ...CONFIGURATION,
+        python: { command: "uv run python" },
+      });
+
+      await service.validate(run);
+
+      expect(validationService.validate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          python: {
+            command: "uv run python",
+            workingDirectory: WORKING_DIRECTORY,
+          },
+        }),
+      );
     });
 
     it("reads the configuration path the caller named", async () => {
@@ -331,13 +354,17 @@ describe(RunService, () => {
       expect(validationService.validate).not.toHaveBeenCalled();
     });
 
-    it("validates an empty run whole when no template narrowed it", async () => {
+    it("says nothing was checked when no instance exists at all", async () => {
       vi.mocked(runSelectionService.selectInstances).mockReturnValue([]);
 
-      await expect(service.validate(run)).resolves.toMatchObject({
-        kind: "validated",
+      await service.validate({ ...run, instanceGlobs: ["tools/*"] });
+
+      expect(runSelectionService.describeEmptySelection).toHaveBeenCalledWith({
+        configuration: CONFIGURATION,
+        instanceGlobs: ["tools/*"],
+        selectedTemplates: undefined,
       });
-      expect(validationService.validate).toHaveBeenCalledTimes(1);
+      expect(validationService.validate).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -516,12 +543,14 @@ describe(RunService, () => {
         await mkdir(path.join(directory, "search"), { recursive: true });
         vi.mocked(
           configurationService.loadConformetryConfiguration,
-        ).mockResolvedValue([
-          {
-            ...WIDGET_DEFINITION,
-            instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
-          },
-        ]);
+        ).mockResolvedValue({
+          generators: [
+            {
+              ...WIDGET_DEFINITION,
+              instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
+            },
+          ],
+        });
         await service.generate({ ...run, directory, parent: "search" });
 
         expect(generationService.runGenerator).toHaveBeenCalledWith(
@@ -611,17 +640,19 @@ describe(RunService, () => {
     it("leaves an optional input out of required, and omitting it is valid", async () => {
       vi.mocked(
         configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {
-            name: { type: "string" },
-            parent: { optional: true, type: "string" },
+      ).mockResolvedValue({
+        generators: [
+          {
+            inputs: {
+              name: { type: "string" },
+              parent: { optional: true, type: "string" },
+            },
+            instances: [],
+            name: "widget",
+            templatePath: "configuration/templates/widget",
           },
-          instances: [],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
+        ],
+      });
 
       await service.generate(run);
 
@@ -640,14 +671,16 @@ describe(RunService, () => {
     it("declares nothing required for a generator taking no inputs", async () => {
       vi.mocked(
         configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {},
-          instances: [],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
+      ).mockResolvedValue({
+        generators: [
+          {
+            inputs: {},
+            instances: [],
+            name: "widget",
+            templatePath: "configuration/templates/widget",
+          },
+        ],
+      });
 
       await service.generate(run);
 

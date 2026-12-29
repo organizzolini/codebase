@@ -7,6 +7,7 @@ import type { PreparedValidationDocument } from "../../../template-discovery/tem
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
+  PythonInterpreter,
 } from "../../languages.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -37,10 +38,12 @@ export class PythonService implements ConformetryLanguageValidator {
   /** Reports every declaration and comment the template requires. */
   public validateDocument(
     document: PreparedValidationDocument,
+    python: PythonInterpreter,
   ): DocumentValidationResult {
     return this.pythonBridgeService.validatePythonSource({
       filename: document.filename,
       instance: document.instance,
+      python,
       template: document.renderedTemplate,
     });
   }

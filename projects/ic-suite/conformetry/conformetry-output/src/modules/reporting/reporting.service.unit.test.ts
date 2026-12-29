@@ -64,6 +64,17 @@ describe(ReportingService, () => {
     expect(report).toBe("All checked files conform.");
   });
 
+  it("never calls a run that scored no instance a success", () => {
+    const report = service.formatReport({
+      fileResults: [],
+      scores: [],
+      total: EMPTY_TOTAL,
+      workingDirectory: WORKING_DIRECTORY,
+    });
+
+    expect(report).toBe("No instances were found, so nothing was checked.");
+  });
+
   it("relativizes instance and template paths against the working directory", () => {
     const report = service.formatReport({
       fileResults: [

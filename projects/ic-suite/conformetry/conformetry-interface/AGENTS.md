@@ -4,6 +4,6 @@ The contracts leaf of the conformetry package graph: the configuration and gener
 
 ## Modules
 
-- `conformetry-interface/` — `conformetry-interface.types.ts` declares `ConformetryConfiguration`, `ConformetryGeneratorDefinition`, `ConformetryInstanceGroup`, `ConformetryDifference`, `FileSystemAdapter`, `GeneratorDefinition`, and the inventory types; `src/index.ts` re-exports them.
+- `conformetry-interface/` — `conformetry-interface.types.ts` declares `ConformetryConfiguration`, `ConformetryGeneratorDefinition`, `ConformetryInstanceGroup`, `ConformetryPythonOptions`, `ConformetryDifference`, `FileSystemAdapter`, `GeneratorDefinition`, and the inventory types; `src/index.ts` re-exports them.
 
 `ConformetryInterfaceService` and `ConformetryInterfaceModule` are placeholders, empty on purpose: the package template carries them, and nothing imports them.

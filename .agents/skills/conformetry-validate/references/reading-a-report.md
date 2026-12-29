@@ -1,6 +1,7 @@
 # Reading a report and the kinds of difference
 
-A clean run prints `All checked files conform.` A report with differences opens
+A clean run prints `All checked files conform.` One ending in _"so nothing was
+checked"_ found no instance and is no pass. A report with differences opens
 with a score summary when anything scored below a perfect match, then lists each
 file with its own requirements-met fraction, the instance and template it
 compared, and every difference with a suggested fix:

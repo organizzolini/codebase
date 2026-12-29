@@ -66,7 +66,7 @@ export class InstanceDiscoveryService {
       };
     }
 
-    const groups = args.configuration.flatMap((generator) => {
+    const groups = args.configuration.generators.flatMap((generator) => {
       return this.readWorkspaceGroups(generator.instances);
     });
 
@@ -231,7 +231,7 @@ export class InstanceDiscoveryService {
     const { weighed } = this.takeInventory(args);
     const filtering = args.instancePatterns !== undefined;
 
-    return args.configuration
+    return args.configuration.generators
       .filter(
         (generator) =>
           args.templateNames === undefined ||

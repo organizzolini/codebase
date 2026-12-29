@@ -20,7 +20,8 @@ npm install --save-dev @conformetry/core
 | `validation/` | Matches instances to templates, checks declared files exist, routes each document to the validator that claims its extension, and deduplicates and scores the findings.                                                            |
 
 Python files are compared through the interpreter's own `ast` module, by the
-bridge in `src/python/`.
+bridge in `src/python/`. `python: { command, workingDirectory }` says how the
+interpreter is started: `python3` in the current directory when left out.
 
 ## Usage
 

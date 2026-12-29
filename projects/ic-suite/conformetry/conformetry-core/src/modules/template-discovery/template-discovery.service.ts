@@ -93,7 +93,7 @@ export class TemplateDiscoveryService {
     configuration: ConformetryConfiguration;
     workingDirectory: string;
   }): void {
-    for (const generator of args.configuration) {
+    for (const generator of args.configuration.generators) {
       if (
         !fs.existsSync(
           path.resolve(args.workingDirectory, generator.templatePath),
@@ -139,7 +139,7 @@ export class TemplateDiscoveryService {
     configuration: ConformetryConfiguration;
     workingDirectory: string;
   }): TemplateDefinition[] {
-    return args.configuration.map((generator) => {
+    return args.configuration.generators.map((generator) => {
       return this.collectTemplate({
         name: generator.name,
         templatePath: path.resolve(

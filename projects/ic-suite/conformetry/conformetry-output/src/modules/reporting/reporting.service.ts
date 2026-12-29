@@ -4,6 +4,7 @@ import { DEFAULT_ERROR_WEIGHT, PERFECT_SCORE } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
+  REPORT_EMPTY_MESSAGE,
   REPORT_ERROR_DETAIL_INDENT,
   REPORT_FILE_DETAIL_INDENT,
   REPORT_FILE_INDENT,
@@ -238,7 +239,9 @@ export class ReportingService {
     });
 
     if (args.fileResults.length === 0) {
-      return [...scoreLines, REPORT_SUCCESS_MESSAGE].join("\n");
+      return args.scores?.length === 0
+        ? REPORT_EMPTY_MESSAGE
+        : [...scoreLines, REPORT_SUCCESS_MESSAGE].join("\n");
     }
 
     return [

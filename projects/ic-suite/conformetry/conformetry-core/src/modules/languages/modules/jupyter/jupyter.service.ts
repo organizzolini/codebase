@@ -16,6 +16,7 @@ import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
   JsonValue,
+  PythonInterpreter,
 } from "../../languages.types";
 import type { PairedCells } from "./jupyter.types";
 import type { ConformetryDifference } from "@conformetry/interface";
@@ -110,6 +111,7 @@ export class JupyterService implements ConformetryLanguageValidator {
   private validateCell(args: {
     cell: PairedCells;
     document: PreparedValidationDocument;
+    python: PythonInterpreter;
   }): DocumentValidationResult {
     const { cell } = args;
 
@@ -133,6 +135,7 @@ export class JupyterService implements ConformetryLanguageValidator {
       const result = this.pythonBridgeService.validatePythonSource({
         filename: `${args.document.filename}#cell-${String(cell.index + 1)}.py`,
         instance: cell.instanceSource,
+        python: args.python,
         template: cell.templateSource,
       });
 
@@ -156,10 +159,11 @@ export class JupyterService implements ConformetryLanguageValidator {
   private weighMissingCell(args: {
     cell: PairedCells;
     document: PreparedValidationDocument;
+    python: PythonInterpreter;
   }): number {
     return this.validateCell({
+      ...args,
       cell: { ...args.cell, instanceSource: "" },
-      document: args.document,
     }).totalWeight;
   }
 
@@ -168,6 +172,7 @@ export class JupyterService implements ConformetryLanguageValidator {
   /** Reports every notebook difference: envelope, missing cells, cell contents. */
   public validateDocument(
     document: PreparedValidationDocument,
+    python: PythonInterpreter,
   ): DocumentValidationResult {
     const templateNotebook = this.jupyterNotebookService.parseNotebook(
       document.renderedTemplate,
@@ -187,7 +192,7 @@ export class JupyterService implements ConformetryLanguageValidator {
       templateValue: this.readEnvelope(document.renderedTemplate),
     });
     const missing = missingCells.map((cell) => {
-      const weight = this.weighMissingCell({ cell, document });
+      const weight = this.weighMissingCell({ cell, document, python });
 
       return {
         error: {
@@ -202,7 +207,7 @@ export class JupyterService implements ConformetryLanguageValidator {
       };
     });
     const paired = pairedCells.map((cell) => {
-      return this.validateCell({ cell, document });
+      return this.validateCell({ cell, document, python });
     });
 
     return this.combineFindings({ envelope, missing, paired });

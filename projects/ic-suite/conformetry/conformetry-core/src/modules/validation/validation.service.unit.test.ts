@@ -358,6 +358,16 @@ describe(ValidationService, () => {
       expect(result.ok).toBe(true);
     });
 
+    it("refuses a language that does not exist, which would check no contents", () => {
+      expect(() => {
+        service.validate({
+          instances: [],
+          languageNames: ["javascript"],
+          templates,
+        });
+      }).toThrow('Unknown language "javascript"');
+    });
+
     it("runs every language when the filter is empty", () => {
       const instancePath = createInstance({
         configuration: "{}\n",

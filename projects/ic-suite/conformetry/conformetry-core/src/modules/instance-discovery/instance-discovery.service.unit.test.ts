@@ -42,29 +42,31 @@ function populateWorkspace(workingDirectory: string): void {
 }
 
 /** Both templates, each declaring the one instance glob. */
-const CONFIGURATION: ConformetryConfiguration = [
-  {
-    description: "Generate a widget",
-    inputs: {},
-    instances: [{ patterns: [INSTANCE_PATTERN] }],
-    name: "widget",
-    templatePath: "configuration/templates/widget",
-  },
-  {
-    inputs: {},
-    instances: [{ patterns: [INSTANCE_PATTERN] }],
-    name: "gadget",
-    templatePath: "configuration/templates/gadget",
-  },
-  {
-    // A group declaring no globs of its own: the generator is reachable but
-    // contributes nothing to the default search.
-    inputs: {},
-    instances: [{}],
-    name: "sprocket",
-    templatePath: "configuration/templates/sprocket",
-  },
-];
+const CONFIGURATION: ConformetryConfiguration = {
+  generators: [
+    {
+      description: "Generate a widget",
+      inputs: {},
+      instances: [{ patterns: [INSTANCE_PATTERN] }],
+      name: "widget",
+      templatePath: "configuration/templates/widget",
+    },
+    {
+      inputs: {},
+      instances: [{ patterns: [INSTANCE_PATTERN] }],
+      name: "gadget",
+      templatePath: "configuration/templates/gadget",
+    },
+    {
+      // A group declaring no globs of its own: the generator is reachable but
+      // contributes nothing to the default search.
+      inputs: {},
+      instances: [{}],
+      name: "sprocket",
+      templatePath: "configuration/templates/sprocket",
+    },
+  ],
+};
 
 describe(InstanceDiscoveryService, () => {
   let service: InstanceDiscoveryService;
@@ -276,16 +278,18 @@ describe(InstanceDiscoveryService, () => {
     it("ignores a group whose globs are scoped by project tags", () => {
       expect(
         service.takeInventory({
-          configuration: [
-            {
-              inputs: {},
-              instances: [
-                { patterns: ["packages/*/src/modules/*"], tags: ["nestjs"] },
-              ],
-              name: "widget",
-              templatePath: "configuration/templates/widget",
-            },
-          ],
+          configuration: {
+            generators: [
+              {
+                inputs: {},
+                instances: [
+                  { patterns: ["packages/*/src/modules/*"], tags: ["nestjs"] },
+                ],
+                name: "widget",
+                templatePath: "configuration/templates/widget",
+              },
+            ],
+          },
           workingDirectory,
         }).weighed,
       ).toStrictEqual([]);
@@ -296,14 +300,16 @@ describe(InstanceDiscoveryService, () => {
     it("still honours the caller's own globs alongside a tagged group", () => {
       expect(
         service.takeInventory({
-          configuration: [
-            {
-              inputs: {},
-              instances: [{ patterns: ["src/modules/*"], tags: ["nestjs"] }],
-              name: "widget",
-              templatePath: "configuration/templates/widget",
-            },
-          ],
+          configuration: {
+            generators: [
+              {
+                inputs: {},
+                instances: [{ patterns: ["src/modules/*"], tags: ["nestjs"] }],
+                name: "widget",
+                templatePath: "configuration/templates/widget",
+              },
+            ],
+          },
           instancePatterns: [INSTANCE_PATTERN],
           workingDirectory,
         }).weighed,

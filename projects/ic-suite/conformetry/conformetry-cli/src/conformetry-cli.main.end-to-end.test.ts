@@ -47,15 +47,17 @@ describe("main end-to-end suite", () => {
       );
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            description: "A hook folder",
-            inputs: { name: { description: "Name", type: "string" } },
-            instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
-            name: "react-hook-folder",
-            templatePath,
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              description: "A hook folder",
+              inputs: { name: { description: "Name", type: "string" } },
+              instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
+              name: "react-hook-folder",
+              templatePath,
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -193,19 +195,21 @@ describe("main end-to-end suite", () => {
       );
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            description: "A unit folder, nested or not",
-            inputs: { name: { description: "Name", type: "string" } },
-            instances: [
-              {
-                patterns: [`${fixtureRoot}/src/components/**/components/*`],
-              },
-            ],
-            name: "unit",
-            templatePath,
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              description: "A unit folder, nested or not",
+              inputs: { name: { description: "Name", type: "string" } },
+              instances: [
+                {
+                  patterns: [`${fixtureRoot}/src/components/**/components/*`],
+                },
+              ],
+              name: "unit",
+              templatePath,
+            },
+          ],
+        }),
         "utf8",
       );
 

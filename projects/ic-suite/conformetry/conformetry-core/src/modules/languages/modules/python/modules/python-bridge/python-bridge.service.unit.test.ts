@@ -1,7 +1,10 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DifferencesModule } from "../../../differences/differences.module";
@@ -9,6 +12,7 @@ import { ScoringModule } from "../../../scoring/scoring.module";
 
 import { PythonBridgeService } from "./python-bridge.service";
 
+import type { PythonInterpreter } from "../../../../languages.types";
 import type * as Testing from "@codebase/testing";
 import type { ConformetryDifference } from "@conformetry/interface";
 import type childProcess from "node:child_process";
@@ -23,6 +27,11 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 
 const spawnSyncMock = vi.mocked(spawnSync);
+
+const PYTHON: PythonInterpreter = {
+  command: "python3",
+  workingDirectory: process.cwd(),
+};
 
 describe(PythonBridgeService, () => {
   let service: PythonBridgeService;
@@ -49,6 +58,7 @@ describe(PythonBridgeService, () => {
         service.validatePythonSource({
           filename: "alpha.py",
           instance: "import os\n\n\ndef alpha():\n    return os\n",
+          python: PYTHON,
           template: "import os\n",
         }).differences,
       ).toStrictEqual([]);
@@ -58,6 +68,7 @@ describe(PythonBridgeService, () => {
       const { differences } = service.validatePythonSource({
         filename: "alpha.py",
         instance: "def alpha():\n    return 1\n",
+        python: PYTHON,
         template: "import os\n",
       });
 
@@ -70,9 +81,52 @@ describe(PythonBridgeService, () => {
         service.validatePythonSource({
           filename: "alpha.py",
           instance: "import os\nimport sys\n",
+          python: PYTHON,
           template: "import os\n",
         }).differences,
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("the configured command", () => {
+    const readWorkspace = useTemporaryDirectory("python-command");
+
+    /** Checks a file that lacks an import, through the given command. */
+    function check(command: string): ConformetryDifference[] {
+      return service.validatePythonSource({
+        filename: "alpha.py",
+        instance: "",
+        python: { command, workingDirectory: readWorkspace() },
+        template: "import os\n",
+      }).differences;
+    }
+
+    it("runs a command with arguments, found from the working directory", () => {
+      writeFileTree(readWorkspace(), {
+        "tools/run.sh": 'shift\ntouch started\nexec python3 "$@"\n',
+      });
+
+      expect(check("sh tools/run.sh run")[0]?.message).toContain("Import");
+      expect(existsSync(path.join(readWorkspace(), "started"))).toBe(true);
+    });
+
+    it("lets no file of the workspace stand in for a module it loads", () => {
+      const broken = 'raise RuntimeError("shadowed")\n';
+
+      writeFileTree(readWorkspace(), {
+        "ast.py": broken,
+        "json.py": broken,
+        "python/__init__.py": broken,
+      });
+
+      expect(check("python3")[0]?.message).toContain("Import");
+    });
+
+    it("names the option that sets a command which is missing", () => {
+      const [difference] = check("no-such-python");
+
+      expect(difference?.message).toContain("no-such-python");
+      expect(difference?.fix).toContain("python: { command }");
     });
   });
 
@@ -86,6 +140,7 @@ describe(PythonBridgeService, () => {
       return service.validatePythonSource({
         filename: "alpha.py",
         instance: "import os\n",
+        python: PYTHON,
         template: "import os\n",
       }).differences;
     }
@@ -94,6 +149,7 @@ describe(PythonBridgeService, () => {
       return service.validatePythonSource({
         filename: "alpha.py",
         instance: "import os\n",
+        python: PYTHON,
         template: "import os\n",
       }).totalWeight;
     }

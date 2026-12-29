@@ -137,11 +137,11 @@ export class RunService {
     templateName: string,
   ): ConformetryGeneratorDefinition | RejectedRun {
     return (
-      configuration.find((generator) => {
+      configuration.generators.find((generator) => {
         return generator.name === templateName;
       }) ??
       rejectUnknownTemplate({
-        availableTemplateNames: configuration.map((generator) => {
+        availableTemplateNames: configuration.generators.map((generator) => {
           return generator.name;
         }),
         templateName,
@@ -391,7 +391,7 @@ export class RunService {
   /**
    * Narrows the run to the selected templates and instances, then validates.
    *
-   * A narrowing that matches nothing is reported as such rather than as a pass.
+   * A run that finds no instance is reported as such rather than as a pass.
    */
   public async validate(args: ValidateRunArguments): Promise<ValidateOutcome> {
     const configuration = await this.readConfiguration(args.configurationPath);
@@ -416,8 +416,12 @@ export class RunService {
       workingDirectory: args.workingDirectory,
     });
 
-    if (selectedTemplates !== undefined && instances.length === 0) {
-      return this.runSelectionService.describeEmptySelection(selectedTemplates);
+    if (instances.length === 0) {
+      return this.runSelectionService.describeEmptySelection({
+        configuration,
+        instanceGlobs: args.instanceGlobs,
+        selectedTemplates,
+      });
     }
 
     return this.validateInstances({
@@ -440,6 +444,10 @@ export class RunService {
       ...(args.languageNames === undefined
         ? {}
         : { languageNames: args.languageNames }),
+      python: {
+        ...args.configuration.python,
+        workingDirectory: args.workingDirectory,
+      },
       templates: this.templateDiscoveryService.collectTemplates({
         configuration: args.configuration,
         workingDirectory: args.workingDirectory,

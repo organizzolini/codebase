@@ -180,7 +180,7 @@ export class PluginService {
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
       );
-    const definition = configuration.find((generator) => {
+    const definition = configuration.generators.find((generator) => {
       return generator.name === args.generatorName;
     });
 
@@ -189,7 +189,7 @@ export class PluginService {
         generator: args.generatorName,
       });
       throw new Error(
-        `Unknown conformetry generator: ${args.generatorName}. Configured generators: ${configuration.map((generator) => generator.name).join(", ")}.`,
+        `Unknown conformetry generator: ${args.generatorName}. Configured generators: ${configuration.generators.map((generator) => generator.name).join(", ")}.`,
       );
     }
 
@@ -240,7 +240,9 @@ export class PluginService {
         args.configurationPath,
       );
     const templatePaths = [
-      ...new Set(configuration.map((generator) => generator.templatePath)),
+      ...new Set(
+        configuration.generators.map((generator) => generator.templatePath),
+      ),
     ];
 
     return [
@@ -400,7 +402,7 @@ export class PluginService {
     return generatedFilePaths;
   }
 
-  /** Validates one project's instances and renders the report. */
+  /** Validates one project's instances and renders the report, or says there were none. */
   public async runValidation(
     args: RunValidationArguments,
   ): Promise<RunValidationResult> {
@@ -421,16 +423,29 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
+    const instances = await this.instancesService.findProjectInstances({
+      configurationPath,
+      project: args.project,
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    if (instances.length === 0) {
+      this.logger.info("🫙 Validated nothing", undefined, {
+        project: args.project.name,
+      });
+
+      return {
+        ok: true,
+        report: `No instances belong to ${args.project.name}, so nothing was checked.`,
+      };
+    }
+
     const result = this.runService.validateInstances({
       configuration:
         await this.configurationService.loadConformetryConfiguration(
           configurationPath,
         ),
-      instances: await this.instancesService.findProjectInstances({
-        configurationPath,
-        project: args.project,
-        workspaceRoot: args.workspaceRoot,
-      }),
+      instances,
       languageNames: args.languageNames,
       threshold: args.threshold,
       workingDirectory: args.workspaceRoot,

@@ -46,17 +46,19 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
 
   await writeFile(
     path.join(workspaceRoot, "conformetry.config.json"),
-    JSON.stringify([
-      {
-        instances: [
-          // A tagged group's globs are read inside each selected project.
-          { patterns: ["src/modules/*"], tags: ["type:package"] },
-          { patterns: ["nowhere/*"], tags: ["type:application"] },
-        ],
-        name: "widget",
-        templatePath: "templates/widget",
-      },
-    ]),
+    JSON.stringify({
+      generators: [
+        {
+          instances: [
+            // A tagged group's globs are read inside each selected project.
+            { patterns: ["src/modules/*"], tags: ["type:package"] },
+            { patterns: ["nowhere/*"], tags: ["type:application"] },
+          ],
+          name: "widget",
+          templatePath: "templates/widget",
+        },
+      ],
+    }),
     "utf8",
   );
 }
@@ -98,15 +100,17 @@ describe(InstancesService, () => {
 
         await writeFile(
           configurationPath,
-          JSON.stringify([
-            {
-              instances: [
-                { ...group, exclude: ["packages/widgets/src/modules/*"] },
-              ],
-              name: "widget",
-              templatePath: "templates/widget",
-            },
-          ]),
+          JSON.stringify({
+            generators: [
+              {
+                instances: [
+                  { ...group, exclude: ["packages/widgets/src/modules/*"] },
+                ],
+                name: "widget",
+                templatePath: "templates/widget",
+              },
+            ],
+          }),
           "utf8",
         );
 
@@ -137,13 +141,15 @@ describe(InstancesService, () => {
       // kept only where it lands inside the project being validated.
       await writeFile(
         path.join(workspaceRoot, "workspace.config.json"),
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["packages/*/src/modules/*"] }],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -160,19 +166,21 @@ describe(InstancesService, () => {
     it("carries an instance group's threshold onto the instances it locates", async () => {
       await writeFile(
         path.join(workspaceRoot, "threshold.config.json"),
-        JSON.stringify([
-          {
-            instances: [
-              {
-                patterns: ["src/modules/*"],
-                tags: ["type:package"],
-                threshold: 0.75,
-              },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                {
+                  patterns: ["src/modules/*"],
+                  tags: ["type:package"],
+                  threshold: 0.75,
+                },
+              ],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -205,28 +213,30 @@ describe(InstancesService, () => {
       await writeFile(path.join(modulePath, "orders.resolver.ts"), "", "utf8");
       await writeFile(
         path.join(root, "conformetry.config.json"),
-        JSON.stringify([
-          {
-            instances: [
-              {
-                patterns: ["src/modules/*/*.service.ts"],
-                tags: ["type:package"],
-              },
-            ],
-            name: "service-file",
-            templatePath: "templates/service-file",
-          },
-          {
-            instances: [
-              {
-                patterns: ["src/modules/*/*.resolver.ts"],
-                tags: ["type:package"],
-              },
-            ],
-            name: "resolver-file",
-            templatePath: "templates/resolver-file",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                {
+                  patterns: ["src/modules/*/*.service.ts"],
+                  tags: ["type:package"],
+                },
+              ],
+              name: "service-file",
+              templatePath: "templates/service-file",
+            },
+            {
+              instances: [
+                {
+                  patterns: ["src/modules/*/*.resolver.ts"],
+                  tags: ["type:package"],
+                },
+              ],
+              name: "resolver-file",
+              templatePath: "templates/resolver-file",
+            },
+          ],
+        }),
         "utf8",
       );
 

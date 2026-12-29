@@ -20,24 +20,26 @@ async function createConfigurationPath(workspaceRoot: string): Promise<string> {
 
   await writeFile(
     configurationPath,
-    JSON.stringify([
-      // Declared out of order so the emitted manifest proves it sorts, and
-      // without a description, which is optional.
-      {
-        inputs: { name: { type: "string" } },
-        name: "react-component-folder",
-        templatePath: "templates/react-component-folder",
-      },
-      {
-        description: "Generate a NestJS service module",
-        inputs: {
-          name: { type: "string" },
-          parent: { optional: true, type: "string" },
+    JSON.stringify({
+      generators: [
+        // Declared out of order so the emitted manifest proves it sorts, and
+        // without a description, which is optional.
+        {
+          inputs: { name: { type: "string" } },
+          name: "react-component-folder",
+          templatePath: "templates/react-component-folder",
         },
-        name: "nestjs-service-module",
-        templatePath: "templates/nestjs-service-module",
-      },
-    ]),
+        {
+          description: "Generate a NestJS service module",
+          inputs: {
+            name: { type: "string" },
+            parent: { optional: true, type: "string" },
+          },
+          name: "nestjs-service-module",
+          templatePath: "templates/nestjs-service-module",
+        },
+      ],
+    }),
     "utf8",
   );
 
@@ -132,13 +134,15 @@ describe(GeneratorService, () => {
 
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            inputs: { name: { type: "string" } },
-            name: "__proto__",
-            templatePath: "templates/prototype",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              inputs: { name: { type: "string" } },
+              name: "__proto__",
+              templatePath: "templates/prototype",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -220,16 +224,18 @@ describe(GeneratorService, () => {
 
       await writeFile(
         scopedPath,
-        JSON.stringify([
-          {
-            inputs: { project: { type: "string" } },
-            instances: [
-              { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
-            ],
-            name: "nestjs-service-module",
-            templatePath: "templates/module",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              inputs: { project: { type: "string" } },
+              instances: [
+                { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
+              ],
+              name: "nestjs-service-module",
+              templatePath: "templates/module",
+            },
+          ],
+        }),
         "utf8",
       );
 

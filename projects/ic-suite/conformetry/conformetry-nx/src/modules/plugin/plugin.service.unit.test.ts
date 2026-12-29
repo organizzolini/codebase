@@ -111,18 +111,20 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
   );
   await writeFile(
     path.join(workspaceRoot, "conformetry.config.json"),
-    JSON.stringify([
-      {
-        instances: [
-          {
-            patterns: ["packages/*/src/modules/*"],
-            substitutions: { type: "packages" },
-          },
-        ],
-        name: "widget",
-        templatePath: "templates/widget",
-      },
-    ]),
+    JSON.stringify({
+      generators: [
+        {
+          instances: [
+            {
+              patterns: ["packages/*/src/modules/*"],
+              substitutions: { type: "packages" },
+            },
+          ],
+          name: "widget",
+          templatePath: "templates/widget",
+        },
+      ],
+    }),
     "utf8",
   );
 }
@@ -140,7 +142,7 @@ async function writeHooksConfiguration(workspaceRoot: string): Promise<string> {
     [
       'import path from "node:path";',
       "",
-      "export default [",
+      "export default { generators: [",
       "  {",
       "    hooks: {",
       "      postGenerate: async (context) => {",
@@ -168,7 +170,7 @@ async function writeHooksConfiguration(workspaceRoot: string): Promise<string> {
       '    name: "widget",',
       '    templatePath: "templates/widget",',
       "  },",
-      "];",
+      "] };",
       "",
     ].join("\n"),
     "utf8",
@@ -360,19 +362,20 @@ describe(PluginService, () => {
       );
     });
 
-    it("passes a project with nothing to validate", async () => {
+    it("says a project with no instance had nothing checked", async () => {
       const result = await service.runValidation({
         options,
         project: EMPTY,
         workspaceRoot,
       });
 
-      expect(result.ok).toBe(true);
-      expect(infoSpy).toHaveBeenCalledWith(
-        "👔 Validated conformetry instances",
-        undefined,
-        { ok: true },
-      );
+      expect(result).toStrictEqual({
+        ok: true,
+        report: `No instances belong to ${EMPTY.name}, so nothing was checked.`,
+      });
+      expect(infoSpy).toHaveBeenCalledWith("🫙 Validated nothing", undefined, {
+        project: EMPTY.name,
+      });
     });
   });
 
@@ -615,13 +618,15 @@ describe(PluginService, () => {
 
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/not-there",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["packages/*/src/modules/*"] }],
+              name: "widget",
+              templatePath: "templates/not-there",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -665,13 +670,15 @@ describe(PluginService, () => {
 
       await writeFile(
         registeredPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/also-not-there",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["packages/*/src/modules/*"] }],
+              name: "widget",
+              templatePath: "templates/also-not-there",
+            },
+          ],
+        }),
         "utf8",
       );
       // Nx hands an inferred target's executor no plugin options, so without
@@ -703,13 +710,15 @@ describe(PluginService, () => {
 
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/not-there",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["packages/*/src/modules/*"] }],
+              name: "widget",
+              templatePath: "templates/not-there",
+            },
+          ],
+        }),
         "utf8",
       );
 

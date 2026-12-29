@@ -55,8 +55,10 @@ pnpm add --save-dev @conformetry/cli
 ```
 
 Node.js 20 or newer. Validating Python or Jupyter instances additionally needs
-`python3` on `PATH` — the Python validator compares through the interpreter's
-own `ast` module rather than reimplementing a parser.
+Python 3 — the Python validator compares through the interpreter's own `ast`
+module rather than reimplementing a parser. It runs `python3` unless the
+configuration sets another command, such as
+`python: { command: "uv run python" }`.
 
 ## Commands
 
@@ -229,7 +231,7 @@ unaffected. `all` is reserved: a configuration cannot declare a template of
 that name.
 
 **A template whose instances are scoped by project tags cannot be located by
-this host**, and a narrowed run says so rather than reporting nothing found. A
+this host**, and a run that finds nothing says so rather than reporting nothing found. A
 group carrying `tags` reads its globs _inside each project the tags select_, so
 `src/modules/*` has no meaning until a project root is joined to it — which
 only a host with a project graph can do. Such a group is left out rather than
@@ -239,9 +241,13 @@ projects. Run those through [`@conformetry/nx`](../conformetry-nx/README.md),
 or pass `--instances` with the paths to check.
 
 Naming a template that does not exist is **refused**, listing the real names,
-rather than silently narrowing to nothing. A selection that matches no
-instances is reported as _"no instances belong to …"_ rather than as a clean
-report, so "nothing to check" can be told apart from "everything checks out".
+rather than silently narrowing to nothing, and so is a `--languages` name that
+does not exist. A run that finds no instance, whether narrowed or not, ends with
+_"… so nothing was checked."_ rather than as a clean report, so "nothing to
+check" can be told apart from "everything checks out". It exits 0.
+
+The report goes to standard output and log lines go to standard error, so the
+output of any command can be piped.
 
 ## Scoring
 
@@ -335,17 +341,19 @@ it renders, the inputs it takes, and the paths its output already occupies.
 ```ts
 import { type ConformetryConfiguration } from "@conformetry/interface";
 
-const conformetryConfiguration: ConformetryConfiguration = [
-  {
-    description: "Generate a NestJS service module",
-    inputs: {
-      name: { description: "Module name in kebab-case", type: "string" },
+const conformetryConfiguration: ConformetryConfiguration = {
+  generators: [
+    {
+      description: "Generate a NestJS service module",
+      inputs: {
+        name: { description: "Module name in kebab-case", type: "string" },
+      },
+      instances: [{ patterns: ["packages/*/src/modules/*"] }],
+      name: "nestjs-service-module",
+      templatePath: "templates/nestjs-service-module",
     },
-    instances: [{ patterns: ["packages/*/src/modules/*"] }],
-    name: "nestjs-service-module",
-    templatePath: "templates/nestjs-service-module",
-  },
-];
+  ],
+};
 
 export default conformetryConfiguration;
 ```

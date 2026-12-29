@@ -144,45 +144,53 @@ export const assertNoCollisions = (
   }
 };
 
-/** Generator list from a config file; undeclared keys are reported. */
+/** A config file's contents; undeclared keys are reported. */
 export const conformetryConfigurationSchema: z.ZodType<ConformetryConfiguration> =
-  z
-    .array(
-      z.strictObject({
-        description: z.string().optional(),
-        // Strict for the same reason the generator is: a misspelt hook name
-        // would otherwise be stripped and the hook silently never run.
-        hooks: z
-          .strictObject({
-            postGenerate: generatorHookSchema("postGenerate").optional(),
-            preGenerate: generatorHookSchema("preGenerate").optional(),
-          })
-          .optional(),
-        // Each input is a JSON Schema fragment, so it must be an object; its own
-        // fields may hold any JSON value.
-        inputs: z
-          .record(z.string(), z.record(z.string(), jsonSchemaDefinitionSchema))
-          .default({}),
-        instances: z
-          .array(
-            z.object({
-              exclude: z.array(z.string()).optional(),
-              // Optional because a group naming only `tags` is meaningful to a
-              // host that resolves them: it names where a generator may be run
-              // without claiming anything there is an instance yet.
-              patterns: z.array(z.string()).optional(),
-              substitutions: z.record(z.string(), z.string()).optional(),
-              tags: z.array(z.string()).optional(),
-              threshold: z.number().min(0).max(1).optional(),
-            }),
-          )
-          .default([]),
-        name: z.string(),
-        templatePath: z.string(),
-        threshold: z.number().min(0).max(1).optional(),
-      }),
-    )
-    .superRefine(assertNoCollisions);
+  z.strictObject({
+    generators: z
+      .array(
+        z.strictObject({
+          description: z.string().optional(),
+          // Strict for the same reason the generator is: a misspelt hook name
+          // would otherwise be stripped and the hook silently never run.
+          hooks: z
+            .strictObject({
+              postGenerate: generatorHookSchema("postGenerate").optional(),
+              preGenerate: generatorHookSchema("preGenerate").optional(),
+            })
+            .optional(),
+          // Each input is a JSON Schema fragment, so it must be an object; its own
+          // fields may hold any JSON value.
+          inputs: z
+            .record(
+              z.string(),
+              z.record(z.string(), jsonSchemaDefinitionSchema),
+            )
+            .default({}),
+          instances: z
+            .array(
+              z.object({
+                exclude: z.array(z.string()).optional(),
+                // Optional because a group naming only `tags` is meaningful to a
+                // host that resolves them: it names where a generator may be run
+                // without claiming anything there is an instance yet.
+                patterns: z.array(z.string()).optional(),
+                substitutions: z.record(z.string(), z.string()).optional(),
+                tags: z.array(z.string()).optional(),
+                threshold: z.number().min(0).max(1).optional(),
+              }),
+            )
+            .default([]),
+          name: z.string(),
+          templatePath: z.string(),
+          threshold: z.number().min(0).max(1).optional(),
+        }),
+      )
+      .superRefine(assertNoCollisions),
+    python: z
+      .strictObject({ command: z.string().trim().min(1).optional() })
+      .optional(),
+  });
 
 /** `validate --templates` value for every template; none may use it. */
 export const ALL_TEMPLATES_SELECTION = "all";

@@ -40,6 +40,11 @@ export interface RunValidationArguments {
    * language runs when this is absent or empty.
    */
   readonly languageNames?: string[];
+  /** How Python is started: `python3` in the current directory when absent. */
+  readonly python?: {
+    readonly command?: string | undefined;
+    readonly workingDirectory?: string | undefined;
+  };
   /**
    * Templates instances are matched against. Supplied, not read from a root,
    * since each template's location belongs to its generator.

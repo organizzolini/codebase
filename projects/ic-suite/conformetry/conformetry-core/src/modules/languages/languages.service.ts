@@ -1,3 +1,4 @@
+import { InputError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import { JsonService } from "./modules/json/json.service";
@@ -71,11 +72,31 @@ export class LanguagesService {
           ...unclaimedExtensions,
         ],
       },
-      validateDocument: (document) => fallback.validateDocument(document),
+      validateDocument: fallback.validateDocument.bind(fallback),
     };
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Refuses a filter naming no Language, which would leave contents unchecked.
+   *
+   * The names are those of the descriptors, whatever files the run holds.
+   */
+  public assertLanguagesExist(languageNames: string[]): void {
+    const knownNames = [...this.claimingLanguages(), this.textService].map(
+      (language) => language.descriptor.name,
+    );
+    const unknownNames = languageNames.filter((name) => {
+      return !knownNames.includes(name);
+    });
+
+    if (unknownNames.length > 0) {
+      throw new InputError(
+        `Unknown language "${unknownNames.join('", "')}". Available: ${knownNames.join(", ")}`,
+      );
+    }
+  }
 
   /**
    * Resolves a validator for every extension in play.

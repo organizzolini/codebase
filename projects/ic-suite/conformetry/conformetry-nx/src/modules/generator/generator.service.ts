@@ -200,7 +200,7 @@ export class GeneratorService {
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
       );
-    const definitions = configuration.toSorted((left, right) => {
+    const definitions = configuration.generators.toSorted((left, right) => {
       return left.name.localeCompare(right.name);
     });
 

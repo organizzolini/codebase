@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { LanguagesService } from "../languages/languages.service";
+import { DEFAULT_PYTHON_COMMAND } from "../languages/modules/python/python.constants";
 
 import { FilesService } from "./modules/files/files.service";
 import { RunnerService } from "./modules/runner/runner.service";
@@ -15,7 +16,10 @@ import type {
   MatchedInstance,
   UnmatchedInstance,
 } from "../instance-discovery/instance-discovery.types";
-import type { ConformetryLanguageValidator } from "../languages/languages.types";
+import type {
+  ConformetryLanguageValidator,
+  PythonInterpreter,
+} from "../languages/languages.types";
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 import type {
   InstanceFileResults,
@@ -91,6 +95,7 @@ export class ValidationService {
    */
   private compareInstance(args: {
     instance: MatchedInstance;
+    python: PythonInterpreter;
     validators: ConformetryLanguageValidator[];
   }): InstanceFileResults {
     const [prepared] = this.instanceDiscoveryService.prepareDocuments({
@@ -104,6 +109,7 @@ export class ValidationService {
       return this.runnerService.runValidator({
         checkedPaths: [args.instance.instance.path],
         documents: prepared?.documents ?? [],
+        python: args.python,
         validator,
       });
     });
@@ -130,6 +136,7 @@ export class ValidationService {
    */
   private inferPlaceholders(args: {
     instance: MatchedInstance;
+    python: PythonInterpreter;
     validators: ConformetryLanguageValidator[];
   }): PlaceholderInference {
     const placeholderValues = Object.entries(
@@ -146,6 +153,7 @@ export class ValidationService {
     });
     const captures = this.runnerService.captureDocuments({
       documents: prepared?.documents ?? [],
+      python: args.python,
       validators: args.validators,
     });
     const inferred = Object.fromEntries(
@@ -200,8 +208,8 @@ export class ValidationService {
       return args.validators;
     }
 
-    // Bound to a local so the narrowing above survives into the closure,
-    // which otherwise needs a fallback for a case that cannot happen.
+    this.languagesService.assertLanguagesExist(languageNames);
+
     return args.validators.filter((validator) => {
       return languageNames.includes(validator.descriptor.name);
     });
@@ -227,12 +235,21 @@ export class ValidationService {
         extensions: this.readTemplateExtensions(matched),
       }),
     });
+    const python = {
+      command: args.python?.command ?? DEFAULT_PYTHON_COMMAND,
+      workingDirectory: args.python?.workingDirectory ?? process.cwd(),
+    };
     const groups: InstanceFileResults[] = matched.map((instance) => {
-      const inference = this.inferPlaceholders({ instance, validators });
+      const inference = this.inferPlaceholders({
+        instance,
+        python,
+        validators,
+      });
 
       return this.validationFindingsService.reportMissingPlaceholders({
         group: this.compareInstance({
           instance: inference.instance,
+          python,
           validators,
         }),
         missing: inference.missing,

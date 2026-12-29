@@ -36,9 +36,9 @@ conformetry validate --config configuration/ic-suite/conformetry.config.ts --tem
 
 `--templates` and `--instances` narrow opposite halves of the pairing and the
 run is their intersection — neither overrides the other. Naming a template that
-does not exist is refused with the real names listed, and a selection matching
-no instances is reported as _"no instances belong to …"_ rather than as a clean
-report, so a typo cannot read as a pass.
+or a language that does not exist is refused with the real names listed, and a
+run that finds no instance, narrowed or not, ends with _"so nothing was
+checked"_ rather than as a clean report. It exits 0, so read the line.
 
 **A template whose instance groups carry `tags` cannot be located by the
 command-line host**, so it can report nothing to check while

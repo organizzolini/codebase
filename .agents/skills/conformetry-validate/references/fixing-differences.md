@@ -8,7 +8,8 @@ satisfied, requirements unique to a larger template surface. Iterate until clean
 rather than treating the second report as a regression.
 
 **A missing Python interpreter is reported as a difference, not a crash.** Install
-`python3`; do not change the template.
+`python3`, or name another command in the configuration's `python: { command }`;
+do not change the template.
 
 **Nothing is fixed automatically.** There is no autofix; `--threshold` only
 changes what passes. Remediation is editing the instance by hand or regenerating

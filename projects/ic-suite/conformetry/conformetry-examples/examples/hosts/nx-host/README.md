@@ -14,7 +14,8 @@ pnpm exec nx run conformetry-examples:nx-host
 
 ```text
 No instances were found. Check the instance globs in the configuration.
-All checked files conform.
+No instances were found, so nothing was checked.
+nx-module locates instances by project tag, which this host cannot resolve. Run validation through @conformetry/nx, or pass --instances with the paths to check.
 No instances belong to nx-module, so nothing was checked.
 nx-module locates instances by project tag, which this host cannot resolve. Run validation through @conformetry/nx, or pass --instances with the paths to check.
 ```
@@ -32,26 +33,27 @@ would match whatever sits there and measure it against a template scoped to
 entirely different projects. The group is not addressed to this host, so it is
 not read by it.
 
-The third command is what that looks like when you ask for the template by
-name. A run with no template filter has a whole workspace to report on and says the
-ordinary thing; a run narrowed to `nx-module` alone would otherwise render an empty
-findings list as a clean report, so it says which template it could not locate
-and which host can.
+The last two commands validate, without a template filter and then narrowed to
+`nx-module`. Neither finds an instance, and an empty findings list would read as
+a clean report. So each says that nothing was checked, which template it could
+not locate, and which host can.
 
 ## The configuration
 
 ```ts
 import { type ConformetryNxConfiguration } from "@conformetry/nx";
 
-const conformetryConfiguration: ConformetryNxConfiguration = [
-  {
-    // …
-    instances: [
-      { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
-      { tags: ["framework:react"] },
-    ],
-  },
-];
+const conformetryConfiguration: ConformetryNxConfiguration = {
+  generators: [
+    {
+      // …
+      instances: [
+        { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
+        { tags: ["framework:react"] },
+      ],
+    },
+  ],
+};
 ```
 
 Two things differ from every other example here:
@@ -143,10 +145,10 @@ pnpm exec nx run-many --target=conformetry-validate --all
 pnpm exec nx affected --target=conformetry-validate --base=main
 ```
 
-| Executor option | Purpose |
-| --------------- | ------- |
+| Executor option | Purpose                                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `configuration` | Configuration file, workspace-root relative. Taken from the `configurationPath` plugin option in `nx.json` when omitted; one of the two is required |
-| `languages` | Restrict the run to named validators; all run when omitted |
+| `languages`     | Restrict the run to named validators; all run when omitted                                                                                          |
 
 ### Generators by name
 

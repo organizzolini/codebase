@@ -15,7 +15,7 @@ import type {
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
-const CONFIGURATION = `export default [
+const CONFIGURATION = `export default { generators: [
   {
     description: "One template file",
     inputs: { name: { description: "Greeting name", type: "string" } },
@@ -23,7 +23,7 @@ const CONFIGURATION = `export default [
     name: "hello",
     templatePath: "templates/hello",
   },
-];
+] };
 `;
 
 describe("the conformetry plugin installed from a registry", () => {

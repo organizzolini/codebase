@@ -9,6 +9,7 @@ import { PythonBridgeService } from "./modules/python-bridge/python-bridge.servi
 import { PythonService } from "./python.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
+import type { PythonInterpreter } from "../../languages.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 const TEMPLATE = [
@@ -34,12 +35,18 @@ function createDocument(args: {
   };
 }
 
+const PYTHON: PythonInterpreter = {
+  command: "python3",
+  workingDirectory: process.cwd(),
+};
+
 describe(PythonService, () => {
   let service: PythonService;
 
   function validate(instance: string): ConformetryDifference[] {
     return service.validateDocument(
       createDocument({ instance, renderedTemplate: TEMPLATE }),
+      PYTHON,
     ).differences;
   }
 

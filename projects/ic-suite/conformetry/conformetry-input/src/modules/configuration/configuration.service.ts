@@ -60,7 +60,7 @@ export class ConfigurationService {
     });
 
     if (typeof importedModule !== "object" || importedModule === null) {
-      return [];
+      return importedModule;
     }
 
     const defaultExport = (importedModule as { default?: unknown }).default;

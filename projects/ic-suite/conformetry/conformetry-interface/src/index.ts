@@ -18,6 +18,7 @@ export type {
   ConformetryGeneratorDefinition,
   ConformetryGeneratorInputDefinition,
   ConformetryInstanceGroup,
+  ConformetryPythonOptions,
   DirectoryEntry,
   FileSystemAdapter,
   GeneratorDefinition,

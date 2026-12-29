@@ -48,7 +48,7 @@ export class InstancesService {
 
     return this.instanceDiscoveryService.findGroupInstances({
       cache: args.discoveryCache,
-      groups: configuration
+      groups: configuration.generators
         .flatMap((generator) => generator.instances)
         .flatMap((group) => {
           // A tagged group is read inside the project; an untagged one is the

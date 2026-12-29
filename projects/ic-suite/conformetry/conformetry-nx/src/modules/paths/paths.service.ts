@@ -135,7 +135,7 @@ export class PathsService {
         args.configurationPath,
       );
     const patterns = (
-      configuration.find((generator) => {
+      configuration.generators.find((generator) => {
         return generator.name === args.generatorName;
       })?.instances ?? []
     )
@@ -398,7 +398,7 @@ export class PathsService {
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
       );
-    const definition = configuration.find((generator) => {
+    const definition = configuration.generators.find((generator) => {
       return generator.name === args.generatorName;
     });
 
