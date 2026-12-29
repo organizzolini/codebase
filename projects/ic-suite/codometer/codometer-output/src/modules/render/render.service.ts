@@ -39,7 +39,7 @@ export class RenderService {
     report,
     types,
   }: RenderChangesArguments): RenderedChanges {
-    const { items, metrics, sizes, unlisted, unreadTypes } = report;
+    const { items, metrics, sizes, unlisted, unreadTypes, unweighed } = report;
     const { table, unnamedTable } = this.table.renderTable({
       items,
       pullRequestUrl,
@@ -47,9 +47,9 @@ export class RenderService {
     });
 
     const parts = {
+      ...this.metricTables.renderSizes({ baselineUrl, sizes, unweighed }),
       fold: this.metricTables.renderFold(metrics),
       problems: this.problems.renderProblems(report),
-      sizes: this.metricTables.renderSizes({ baselineUrl, sizes }),
       table,
       unchanged: this.table.renderUnchanged({ items, types, unreadTypes }),
       unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
@@ -62,7 +62,7 @@ export class RenderService {
         unlistedCount: unlisted.length,
         unnamedTable,
       }),
-      // The table and the fold of unchanged types say nothing without items.
+      // The table and the fold of unchanged types say nothing without items, and what no build weighed did not change.
       isUnchanged:
         items.length +
           parts.fold.length +

@@ -1,18 +1,22 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@codometer/input";
+import { ConfigurationService, DEFAULT_INPUT_NAME } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
 import { DestinationsService } from "../../../../../run/modules/destinations/destinations.service";
 
-import { UNREADABLE_CONFIGURATION_REASON } from "./report-locations.constants";
+import {
+  MISSING_JSON_OUTPUT_REASON,
+  UNREADABLE_CONFIGURATION_REASON,
+} from "./report-locations.constants";
 
 import type { Project } from "../../../projects/projects.types";
 import type {
   ListReportLocationsArguments,
   ReportLocations,
 } from "./report-locations.types";
+import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
 /**
  * Finds where builds leave their reports, by the JSON output each project's configuration names.
@@ -46,6 +50,17 @@ export class ReportLocationsService {
       return { failures: [], locations: [] };
     }
 
+    const fail = (reason: string): ReportLocations => ({
+      failures: [
+        {
+          project,
+          reason,
+          subject: path.relative(args.root, configurationPath),
+        },
+      ],
+      locations: [],
+    });
+
     try {
       const configuration = await this.configurations.loadConfiguration({
         configurationPath,
@@ -56,32 +71,29 @@ export class ReportLocationsService {
         workingDirectory,
       }).destinations;
 
+      if (json === undefined) {
+        return this.weighsOutput(configuration)
+          ? fail(MISSING_JSON_OUTPUT_REASON)
+          : { failures: [], locations: [] };
+      }
+
+      const file = path.relative(args.root, json.path);
+
       return {
         failures: [],
-        locations: json
-          ? [
-              {
-                file: path
-                  .relative(args.root, json.path)
-                  .split(path.sep)
-                  .join("/"),
-                project,
-              },
-            ]
-          : [],
+        locations: [{ file: file.split(path.sep).join("/"), project, root }],
       };
     } catch {
-      return {
-        failures: [
-          {
-            project,
-            reason: UNREADABLE_CONFIGURATION_REASON,
-            subject: path.relative(args.root, configurationPath),
-          },
-        ],
-        locations: [],
-      };
+      return fail(UNREADABLE_CONFIGURATION_REASON);
     }
+  }
+
+  /** Whether a configuration sizes files beside its source, which a build leaves. */
+  private weighsOutput({ inputs }: ResolvedCodometerConfiguration): boolean {
+    return inputs.some(
+      ({ analyses, name }) =>
+        name !== DEFAULT_INPUT_NAME && analyses.includes("size"),
+    );
   }
 
   // 🌎 Public Methods

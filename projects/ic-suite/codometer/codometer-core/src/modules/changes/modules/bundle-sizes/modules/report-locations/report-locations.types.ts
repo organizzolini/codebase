@@ -24,6 +24,8 @@ export interface ReportLocation {
   /** Relative to the repository, which may not hold it. */
   file: string;
   project: string;
+  /** The project's folder. */
+  root: string;
 }
 
 /** The reports projects configure, and the configurations nobody could read. */

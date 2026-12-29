@@ -30,6 +30,7 @@ const PARTS: SectionParts = {
   table: ["| Type | What |", "| --- | --- |", row("first"), row("second")],
   unchanged: ["<details>", "u".repeat(200), "</details>"],
   unlisted: [`**Also changed:** ${"a/long/path.sh, ".repeat(10)}`],
+  unweighed: ["<details>", "`shop`", "</details>"],
 };
 
 const UNNAMED = [
@@ -41,7 +42,7 @@ const UNNAMED = [
 
 /** The document holding these parts, in order, the absent ones left out. */
 function compose(parts: Partial<SectionParts> = {}): string {
-  const { fold, problems, sizes, table, unchanged, unlisted } = {
+  const { fold, problems, sizes, table, unchanged, unlisted, unweighed } = {
     ...PARTS,
     ...parts,
   };
@@ -53,6 +54,7 @@ function compose(parts: Partial<SectionParts> = {}): string {
     unlisted,
     unchanged,
     sizes,
+    unweighed,
     fold,
     [FOOTER],
   ]

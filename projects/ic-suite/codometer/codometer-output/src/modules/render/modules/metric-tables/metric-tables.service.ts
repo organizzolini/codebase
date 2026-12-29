@@ -5,7 +5,10 @@ import { METRIC_TABLE_HEADER } from "../../render.constants";
 
 import { ComparisonService } from "./modules/comparison/comparison.service";
 
-import type { RenderSizesArguments } from "./metric-tables.types";
+import type {
+  RenderedSizes,
+  RenderSizesArguments,
+} from "./metric-tables.types";
 import type { MetricRow } from "./modules/comparison/comparison.types";
 import type { ProjectMetrics } from "@codometer/interface";
 
@@ -118,6 +121,23 @@ export class MetricTablesService {
     return `| ${cells.map((cell) => this.formatService.formatCell(cell)).join(" | ")} |`;
   }
 
+  /** One closed fold naming the projects that only the baseline has sizes of. */
+  private renderUnweighed(unweighed: readonly string[]): string[] {
+    if (unweighed.length === 0) return [];
+
+    const projects = unweighed.length === 1 ? "project" : "projects";
+
+    return [
+      "<details>",
+      `<summary>No bundle size for ${unweighed.length} untouched ${projects}, not built here</summary>`,
+      "",
+      unweighed
+        .map((project) => this.formatService.formatCode(project))
+        .join(", "),
+      "</details>",
+    ];
+  }
+
   /**
    * Whether a size is new, or changed by enough to show as other than zero. A breach it leaves is under Problems.
    */
@@ -161,8 +181,12 @@ export class MetricTablesService {
         ];
   }
 
-  /** The bundle sizes that changed, compared with the latest `main`. */
-  public renderSizes({ baselineUrl, sizes }: RenderSizesArguments): string[] {
+  /** The bundle sizes that changed, compared with the latest `main`, and the projects with none to compare. */
+  public renderSizes({
+    baselineUrl,
+    sizes,
+    unweighed,
+  }: RenderSizesArguments): RenderedSizes {
     // With no baseline at all, nothing is new or changed: there is only now.
     const hasBaseline =
       baselineUrl !== undefined ||
@@ -173,8 +197,16 @@ export class MetricTablesService {
     const main =
       baselineUrl === undefined ? "`main`" : `[\`main\`](${baselineUrl})`;
 
-    return lines.length === 0
-      ? []
-      : [`**Bundle sizes**, compared with the latest ${main}:`, "", ...lines];
+    return {
+      sizes:
+        lines.length === 0
+          ? []
+          : [
+              `**Bundle sizes**, compared with the latest ${main}:`,
+              "",
+              ...lines,
+            ],
+      unweighed: this.renderUnweighed(unweighed),
+    };
   }
 }

@@ -1,5 +1,9 @@
 // 🔐 Private Constants
 
+/** Says what makes a folder a project. */
+const describeMarker = (marker: string): string =>
+  `A project is a folder with a file matching "${marker}", which the configuration's \`changes.projects.marker\` says.`;
+
 // 🔑 Public Constants
 
 /** Opens the reason of a failure only the before side has. */
@@ -22,8 +26,10 @@ export class MissingChangesError extends Error {
 
 /** Raised when the one project a report is asked for is on neither side. */
 export class MissingComparedProjectError extends Error {
-  constructor(project: string) {
-    super(`neither side holds a project at ${project}`);
+  constructor(project: string, marker: string) {
+    super(
+      `neither side holds a project at ${project}, so nothing was measured. ${describeMarker(marker)}`,
+    );
     this.name = "MissingComparedProjectError";
   }
 }
@@ -32,7 +38,7 @@ export class MissingComparedProjectError extends Error {
 export class NothingComparedError extends Error {
   constructor(marker: string) {
     super(
-      `neither side holds a project to compare, so nothing was measured. A project is a folder with a file matching "${marker}", which the configuration's \`changes.projects.marker\` says.`,
+      `neither side holds a project to compare, so nothing was measured. ${describeMarker(marker)}`,
     );
     this.name = "NothingComparedError";
   }

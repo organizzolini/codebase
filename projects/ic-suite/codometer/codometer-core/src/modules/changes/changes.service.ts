@@ -90,6 +90,7 @@ export class ChangesService {
         path.resolve(args.workingDirectory, args.baselineDirectory),
       locations: reports.locations,
       root: branch.root,
+      touched: new Set(outcomes.map(({ target }) => target.root)),
     });
 
     return {
@@ -108,6 +109,7 @@ export class ChangesService {
       sizes: weighed.sizes,
       unlisted: classified.unlisted,
       unreadTypes: classified.unreadTypes,
+      unweighed: weighed.unweighed,
     };
   }
 
@@ -173,24 +175,22 @@ export class ChangesService {
     return { branch, configurationPath, settings };
   }
 
-  /** Refuses two sides with no project, or with nothing in the folder of the one asked for. */
+  /** Refuses two sides with no project, or with none in the folder asked for. */
   private refuseNothing(
     { after, before }: Branch,
     marker: string,
     project: string | undefined,
   ): void {
-    const paths = [...after.paths, ...before.paths];
+    const folders = [...after.paths, ...before.paths]
+      .filter((file) => path.matchesGlob(file, marker))
+      .map((file) => path.posix.dirname(file));
 
-    if (!paths.some((file) => path.matchesGlob(file, marker))) {
+    if (folders.length === 0) {
       throw new NothingComparedError(marker);
     }
 
-    if (
-      project !== undefined &&
-      project !== "." &&
-      !paths.some((file) => file.startsWith(`${project}/`))
-    ) {
-      throw new MissingComparedProjectError(project);
+    if (project !== undefined && !folders.includes(project)) {
+      throw new MissingComparedProjectError(project, marker);
     }
   }
 

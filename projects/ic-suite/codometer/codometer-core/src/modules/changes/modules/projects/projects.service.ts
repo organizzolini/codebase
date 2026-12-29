@@ -50,23 +50,16 @@ export class ProjectsService {
     root,
   }: HoldsFileArguments): (file: FilePaths) => boolean {
     const { after, before } = branch;
-    const own = { name: root, root };
     const search = { marker, rootName: this.nameRoot(branch) };
     const listed = {
       after: this.list(after, search),
       before: this.list(before, search),
     };
-    const roots = {
-      after: new Set(listed.after.map((project) => project.root)),
-      before: new Set(listed.before.map((project) => project.root)),
-    };
-    // A folder the marker matches on neither side is still the project asked for.
+    // A project the branch deleted is on the before side alone.
+    const isHere = listed.after.some((project) => project.root === root);
     const sides = {
-      after: roots.after.has(root) ? listed.after : [...listed.after, own],
-      before:
-        roots.before.has(root) || roots.after.has(root)
-          ? listed.before
-          : [...listed.before, own],
+      after: isHere ? listed.after : [...listed.after, { name: root, root }],
+      before: listed.before,
     };
     const rootBefore = this.pair({ branch, marker, sides }).find(
       (each) => each.after.root === root,

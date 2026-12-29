@@ -33,6 +33,11 @@ const report = (bytes: number, breached: boolean): string =>
     ],
   });
 
+/** What makes a configuration weigh built output. */
+const WEIGHED = {
+  inputs: [{ analyses: ["size"], include: ["dist/**"], name: "bundle" }],
+};
+
 /** A repository whose projects were built, and whose branch changed nothing. */
 const built = async (): ReturnType<typeof reportedRepository> => {
   const repository = await reportedRepository({
@@ -92,6 +97,44 @@ describe("the bundle sizes of a change report", () => {
     expect(sizes).toHaveLength(2);
   });
 
+  it("fails a touched project the baseline weighed and nobody built, and names an untouched one", async () => {
+    expect.hasAssertions();
+
+    const repository = await built();
+    repository.remove("alpha/codometer-report.json");
+    repository.remove("beta/codometer-report.json");
+    repository.write({ "alpha/src/one.ts": "export const one = 2;\n" });
+    const { failures, sizes, unweighed } = await repository.report({
+      baselineDirectory: "baseline",
+    });
+
+    expect(failures).toStrictEqual([
+      {
+        project: "alpha",
+        reason:
+          "is missing though the baseline has it, so the project's bundle sizes are not shown. Build and measure the project first.",
+        subject: "alpha/codometer-report.json",
+      },
+    ]);
+    expect(sizes).toStrictEqual([]);
+    expect(unweighed).toStrictEqual(["beta"]);
+  });
+
+  it("names no project whose baseline report weighed nothing", async () => {
+    expect.hasAssertions();
+
+    const repository = await built();
+    repository.remove("beta/codometer-report.json");
+    repository.write({
+      "baseline/beta/codometer-report.json": '{"failures":[],"targets":[]}',
+    });
+    const { unweighed } = await repository.report({
+      baselineDirectory: "baseline",
+    });
+
+    expect(unweighed).toStrictEqual([]);
+  });
+
   it("says a report it cannot read", async () => {
     expect.hasAssertions();
 
@@ -140,10 +183,14 @@ describe("the bundle sizes of a change report", () => {
     async function named(
       outputs: object[],
       reports: Record<string, string>,
+      extra: object = {},
     ): ReturnType<typeof reportedRepository> {
       const repository = await reportedRepository({
         ".gitignore": "*report.json\nbaseline/\n",
-        "alpha/codometer.config.json": projectConfiguration([], { outputs }),
+        "alpha/codometer.config.json": projectConfiguration([], {
+          outputs,
+          ...extra,
+        }),
         "alpha/project.json": "{}",
         "codometer.config.json": topConfiguration({
           outputs: [{ path: "root-report.json", type: "json" }],
@@ -184,7 +231,7 @@ describe("the bundle sizes of a change report", () => {
       ]);
     });
 
-    it("looks for no report where the configuration writes none", async () => {
+    it("looks for no report where the configuration weighs nothing", async () => {
       expect.hasAssertions();
 
       const repository = await named([], {
@@ -193,6 +240,24 @@ describe("the bundle sizes of a change report", () => {
 
       await expect(repository.report()).resolves.toMatchObject({
         failures: [],
+        sizes: [],
+      });
+    });
+
+    it("says a configuration that weighs output and writes no report", async () => {
+      expect.hasAssertions();
+
+      const repository = await named([], {}, WEIGHED);
+
+      await expect(repository.report()).resolves.toMatchObject({
+        failures: [
+          {
+            project: "alpha",
+            reason:
+              'weighs built output but writes no JSON report, so the project\'s bundle sizes are not shown. Add `{ type: "json", path }` to its `outputs`.',
+            subject: "alpha/codometer.config.json",
+          },
+        ],
         sizes: [],
       });
     });

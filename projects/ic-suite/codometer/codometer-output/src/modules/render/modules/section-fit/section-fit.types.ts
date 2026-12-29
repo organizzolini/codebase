@@ -19,6 +19,7 @@ export interface SectionParts {
   table: readonly string[];
   unchanged: readonly string[];
   unlisted: readonly string[];
+  unweighed: readonly string[];
 }
 
 /** One stretch of the section, and what it says when cut. */

@@ -48,37 +48,51 @@ export class BundleSizesService {
     });
   }
 
+  /** What to say of a project with no report to read: a failure, unless nobody had to build it. */
+  private explainMissing(
+    { root, touched }: WeighProjectsArguments,
+    { file: subject, project, root: folder }: ReportLocation,
+    saved: CodometerReport | undefined,
+  ): WeighedProjects {
+    const isUnreadable = existsSync(path.resolve(root, subject));
+
+    if (!isUnreadable && !(saved && this.bytesOf(saved, false).length > 0)) {
+      return { failures: [], sizes: [], unweighed: [] };
+    }
+
+    if (!isUnreadable && !touched.has(folder)) {
+      return { failures: [], sizes: [], unweighed: [project] };
+    }
+
+    const reason = isUnreadable
+      ? "is not a codometer report, so its sizes are not shown."
+      : "is missing though the baseline has it, so the project's bundle sizes are not shown. Build and measure the project first.";
+
+    return {
+      failures: [{ project, reason, subject }],
+      sizes: [],
+      unweighed: [],
+    };
+  }
+
   /** The bytes one project's build reported, beside what the baseline's did. */
   private weighProject(
     args: WeighProjectsArguments,
-    { file: relative, project }: ReportLocation,
+    location: ReportLocation,
   ): WeighedProjects {
-    const location = path.resolve(args.root, relative);
-    const after = this.savedReports.read(location);
-
-    // A project nothing built has no report, which is no failure.
-    if (after === undefined) {
-      return {
-        failures: existsSync(location)
-          ? [
-              {
-                project,
-                reason:
-                  "is not a codometer report, so its sizes are not shown.",
-                subject: relative,
-              },
-            ]
-          : [],
-        sizes: [],
-      };
-    }
-
+    const { file: relative, project } = location;
+    const after = this.savedReports.read(path.resolve(args.root, relative));
     // One kept outside the repository has no place in a baseline.
     const baseline =
       args.baselineDirectory && !relative.startsWith("../")
         ? path.join(args.baselineDirectory, relative)
         : undefined;
     const saved = baseline ? this.savedReports.read(baseline) : undefined;
+
+    if (after === undefined) {
+      return this.explainMissing(args, location, saved);
+    }
+
     // Compared with nothing, so said, or the bundle would read as new.
     const unreadable =
       saved === undefined && baseline !== undefined && existsSync(baseline)
@@ -114,6 +128,7 @@ export class BundleSizesService {
         })),
       ],
       sizes,
+      unweighed: [],
     };
   }
 
@@ -128,6 +143,7 @@ export class BundleSizesService {
     return {
       failures: weighed.flatMap(({ failures }) => failures),
       sizes: weighed.flatMap(({ sizes }) => sizes),
+      unweighed: weighed.flatMap(({ unweighed }) => unweighed),
     };
   }
 }

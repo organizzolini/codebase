@@ -73,14 +73,23 @@ describe("the projects of a change report", PROCESSES, () => {
     expect(items.map(({ change }) => change)).toStrictEqual(["deleted"]);
   });
 
-  it("refuses a project neither side holds a file of", async () => {
+  it.each([
+    ["a folder neither side holds", "gone"],
+    ["a folder with files and no marker", "loose"],
+    ["a folder that only holds projects", "packages"],
+    ["a root that is no project", "."],
+  ])("refuses %s, naming the marker", async (_case, project) => {
     expect.hasAssertions();
 
-    const repository = await reportedRepository();
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "loose/a.ts": "export const a = 1;\n",
+      "packages/one/project.json": "{}",
+    });
     repository.write(ROOT_MODULE);
 
-    await expect(repository.report({ project: "gone" })).rejects.toThrow(
-      "neither side holds a project at gone",
+    await expect(repository.report({ project })).rejects.toThrow(
+      `neither side holds a project at ${project}, so nothing was measured. A project is a folder with a file matching "**/project.json"`,
     );
   });
 });

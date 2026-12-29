@@ -7,6 +7,7 @@ import { RenderFormatService } from "../../../render-format/render-format.servic
 import { MetricTablesService } from "./metric-tables.service";
 import { ComparisonService } from "./modules/comparison/comparison.service";
 
+import type { RenderSizesArguments } from "./metric-tables.types";
 import type { MetricRow } from "./modules/comparison/comparison.types";
 import type { ProjectMetrics, ReportTarget } from "@codometer/interface";
 
@@ -99,6 +100,13 @@ describe(MetricTablesService, () => {
 
     service = instance;
   });
+
+  /** The changed sizes alone. */
+  function renderSizes(
+    args: Omit<RenderSizesArguments, "unweighed">,
+  ): readonly string[] {
+    return service.renderSizes({ ...args, unweighed: [] }).sizes;
+  }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MetricTablesService, {
@@ -274,7 +282,7 @@ describe(MetricTablesService, () => {
   describe("renderSizes", () => {
     it("lists new, gone and changed sizes, naming the metric of a project with several", () => {
       expect(
-        service.renderSizes({
+        renderSizes({
           baselineUrl: undefined,
           sizes: [
             {
@@ -312,7 +320,7 @@ describe(MetricTablesService, () => {
       "leaves out a size that %s by too little to show",
       (_case, before, after) => {
         expect(
-          service.renderSizes({
+          renderSizes({
             baselineUrl: undefined,
             sizes: [buildChange(before, after, { breach: "fail" })],
           }),
@@ -322,7 +330,7 @@ describe(MetricTablesService, () => {
 
     it("keeps the smallest change that shows", () => {
       expect(
-        service.renderSizes({
+        renderSizes({
           baselineUrl: undefined,
           sizes: [buildChange(1000, 1010)],
         }),
@@ -331,7 +339,7 @@ describe(MetricTablesService, () => {
 
     it("says nothing with nothing to compare with", () => {
       expect(
-        service.renderSizes({
+        renderSizes({
           baselineUrl: undefined,
           sizes: [
             {
@@ -346,7 +354,7 @@ describe(MetricTablesService, () => {
 
     it("does not call a size gone when its measurement failed", () => {
       expect(
-        service.renderSizes({
+        renderSizes({
           baselineUrl: "https://example.test/runs/1",
           sizes: [
             {
@@ -379,7 +387,7 @@ describe(MetricTablesService, () => {
 
   it("leaves an empty label out of a size line", () => {
     expect(
-      service.renderSizes({
+      renderSizes({
         baselineUrl: "https://example.test/runs/1",
         sizes: [
           {

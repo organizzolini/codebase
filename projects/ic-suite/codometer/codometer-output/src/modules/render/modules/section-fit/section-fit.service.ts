@@ -74,6 +74,7 @@ export class SectionFitService {
       unlisted,
       unchanged,
       this.readPieces(parts.sizes),
+      this.readPieces(parts.unweighed),
       fold,
       this.readPieces([FOOTER]),
     ]
