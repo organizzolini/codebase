@@ -912,7 +912,7 @@
             "summary": "Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7929",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7915",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -951,7 +951,7 @@
             "summary": "Logs an informational message at the `info` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7538",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -990,7 +990,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1017,7 +1017,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1044,7 +1044,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1071,7 +1071,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1280,7 +1280,7 @@
             "summary": "Logs a debug message at the `debug` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6611",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6597",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1319,7 +1319,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1346,7 +1346,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1373,7 +1373,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1400,7 +1400,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1437,7 +1437,7 @@
             "summary": "Logs at the `error` level. The second argument is a stack, the third a context string or structured data.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6994",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6980",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1476,7 +1476,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1503,7 +1503,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1530,7 +1530,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1557,7 +1557,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1594,7 +1594,7 @@
             "summary": "Logs an informational message at the `info` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7538",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1633,7 +1633,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1660,7 +1660,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1687,7 +1687,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1714,7 +1714,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1751,7 +1751,7 @@
             "summary": "Logs a verbose message at the `trace` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8312",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8298",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1790,7 +1790,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1817,7 +1817,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1844,7 +1844,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1871,7 +1871,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1908,7 +1908,7 @@
             "summary": "Logs a warning message at the `warn` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8622",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8608",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1947,7 +1947,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1974,7 +1974,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -2001,7 +2001,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -2028,7 +2028,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -2245,15 +2245,15 @@
           "callees": [
             {
               "displayName": "LoggerService.shouldSkipConventionalMessageValidation",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5740"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5726"
             },
             {
               "displayName": "LoggerService.getConventionalMessageViolation",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288"
             }
           ],
           "displayName": "LoggerService.assertConventionalMessage",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2277,15 +2277,15 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5344"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721"
             }
           ],
           "displayName": "LoggerService.debug",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6611",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6597",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2321,15 +2321,15 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5344"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721"
             }
           ],
           "displayName": "LoggerService.error",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6994",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6980",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2365,15 +2365,15 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5344"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721"
             }
           ],
           "displayName": "LoggerService.info",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7538",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2409,15 +2409,15 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5344"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721"
             }
           ],
           "displayName": "LoggerService.verbose",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8312",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8298",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2453,15 +2453,15 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5344"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721"
             }
           ],
           "displayName": "LoggerService.warn",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8622",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8608",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2525,11 +2525,11 @@
           "callees": [
             {
               "displayName": "LoggerService.assertConventionalMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251"
             }
           ],
           "displayName": "LoggerService.buildBindings",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2553,11 +2553,11 @@
           "callees": [
             {
               "displayName": "LoggerService.isConventionalVerb",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038"
             }
           ],
           "displayName": "LoggerService.getConventionalMessageViolation",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2585,7 +2585,7 @@
             }
           ],
           "displayName": "LoggerService.get root",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5982",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5968",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2602,11 +2602,11 @@
           "callees": [
             {
               "displayName": "LoggerService.info",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7538"
             }
           ],
           "displayName": "LoggerService.log",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7929",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7915",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2651,7 +2651,7 @@
                 "summary": "Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7929",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7915",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2690,7 +2690,7 @@
                 "summary": "Logs an informational message at the `info` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7538",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2729,7 +2729,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2756,7 +2756,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2783,7 +2783,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2810,7 +2810,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2844,7 +2844,7 @@
                 "summary": "Logs a debug message at the `debug` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6611",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6597",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2883,7 +2883,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2910,7 +2910,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2937,7 +2937,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2964,7 +2964,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2998,7 +2998,7 @@
                 "summary": "Logs at the `error` level. The second argument is a stack, the third a context string or structured data.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6994",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6980",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3037,7 +3037,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3064,7 +3064,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3091,7 +3091,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3118,7 +3118,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3152,7 +3152,7 @@
                 "summary": "Logs an informational message at the `info` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7538",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3191,7 +3191,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3218,7 +3218,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3245,7 +3245,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3272,7 +3272,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3306,7 +3306,7 @@
                 "summary": "Logs a verbose message at the `trace` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8312",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8298",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3345,7 +3345,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3372,7 +3372,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3399,7 +3399,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3426,7 +3426,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3460,7 +3460,7 @@
                 "summary": "Logs a warning message at the `warn` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8622",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8608",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3499,7 +3499,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3721",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3526,7 +3526,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3251",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3553,7 +3553,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4288",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3580,7 +3580,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5038",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3724,7 +3724,7 @@
                 "summary": "The pino instance every logger's child is taken from.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5982",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5968",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -4009,31 +4009,31 @@
             },
             {
               "displayName": "SidesService.withoutFolder",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#6292"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#6305"
             },
             {
               "displayName": "SidesService.writeRequests",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#6473"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#6486"
             },
             {
               "displayName": "SidesService.spawn",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5707"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5720"
             },
             {
               "displayName": "SidesService.startOf",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7563"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7576"
             },
             {
               "displayName": "SidesService.settle",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4937"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4950"
             },
             {
               "displayName": "SidesService.readOutputs",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#3996"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4009"
             }
           ],
           "displayName": "SidesService.exchange",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7089",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7102",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -4153,7 +4153,7 @@
           "callees": [
             {
               "displayName": "SnapshotsService.resolve",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9835"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9884"
             },
             {
               "displayName": "ScratchService.create",
@@ -4161,23 +4161,23 @@
             },
             {
               "displayName": "SnapshotsService.writeWorkingTree",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6829"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6878"
             },
             {
               "displayName": "SnapshotsService.diff",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#2618"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#2667"
             },
             {
               "displayName": "SnapshotsService.flatMap(…)",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#8547"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#8596"
             },
             {
               "displayName": "SnapshotsService.writeSnapshot",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6029"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6078"
             }
           ],
           "displayName": "SnapshotsService.open",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#8064",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#8113",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -4201,31 +4201,31 @@
           "callees": [
             {
               "displayName": "SnapshotsService.findRoot",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3658"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3707"
             },
             {
               "displayName": "SnapshotsService.resolveBase",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4243"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4292"
             },
             {
               "displayName": "SnapshotsService.resolveCommit",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4883"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4932"
             },
             {
               "displayName": "UnknownRevisionError.constructor",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#2507"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#2139"
             },
             {
               "displayName": "SnapshotsService.findCommit",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3242"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3291"
             },
             {
               "displayName": "NoSharedCommitError.constructor",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#1897"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#1529"
             }
           ],
           "displayName": "SnapshotsService.resolve",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9835",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9884",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -4380,6 +4380,46 @@
           "breadth": 4,
           "callees": [
             {
+              "displayName": "ConfigurationInputsService.map(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1135"
+            },
+            {
+              "displayName": "TaskOutputsService.listIgnored",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826"
+            },
+            {
+              "displayName": "ConfigurationInputsService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1589"
+            },
+            {
+              "displayName": "ConfigurationInputsService.map(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1775"
+            }
+          ],
+          "displayName": "ConfigurationInputsService.list",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#942",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+            "line": 34
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "ListConfigurationInputsArguments<Project>"
+              }
+            ],
+            "returnType": "ListedConfigurationInputs<Project>",
+            "text": "<Project>({ configurations, workspaceRoot, }: ListConfigurationInputsArguments<Project>): ListedConfigurationInputs<Project>"
+          }
+        },
+        {
+          "breadth": 4,
+          "callees": [
+            {
               "displayName": "NxExecutorService.groupTasks",
               "id": "projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts#2994"
             },
@@ -4513,11 +4553,11 @@
           "callees": [
             {
               "displayName": "SnapshotsService.resolve",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9835"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9884"
             },
             {
               "displayName": "SnapshotsService.git",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806"
             },
             {
               "displayName": "HeadNotCheckedOutError.constructor",
@@ -4688,6 +4728,84 @@
           "breadth": 3,
           "callees": [
             {
+              "displayName": "ExecutionService.execute",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#5496"
+            },
+            {
+              "displayName": "ExecutionService.readEnvironmentWithout",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#10952"
+            },
+            {
+              "displayName": "TaskOutputsService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2217"
+            }
+          ],
+          "displayName": "TaskOutputsService.listIgnoredByGit",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 61
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "files",
+                "type": "readonly string[]"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "IgnoredFiles",
+            "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+          }
+        },
+        {
+          "breadth": 3,
+          "callees": [
+            {
+              "displayName": "ConfigurationInputsService.map(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1325"
+            },
+            {
+              "displayName": "ConfigurationInputsService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1257"
+            },
+            {
+              "displayName": "ConfigurationInputsService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1212"
+            }
+          ],
+          "displayName": "ConfigurationInputsService.map(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1135",
+          "location": {
+            "column": 46,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+            "line": 38
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "[Project, readonly string[]]"
+              }
+            ],
+            "returnType": "{ project: Project; sources: (TaskOutput | undefined)[]; }",
+            "text": "([project, files]: [Project, readonly string[]]): { project: Project; sources: (TaskOutput | undefined)[]; }"
+          }
+        },
+        {
+          "breadth": 3,
+          "callees": [
+            {
               "displayName": "NxExecutorService.run",
               "id": "projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts#5751"
             },
@@ -4730,48 +4848,6 @@
             ],
             "returnType": "Promise<{ success: boolean; }>",
             "text": "<Options>(tool: NxTool<Options>, options: Options, context: NxExecutorContext): Promise<{ success: boolean; }>"
-          }
-        },
-        {
-          "breadth": 3,
-          "callees": [
-            {
-              "displayName": "ExecutionService.execute",
-              "id": "projects/common/processes/src/modules/execution/execution.service.ts#5496"
-            },
-            {
-              "displayName": "ExecutionService.readEnvironmentWithout",
-              "id": "projects/common/processes/src/modules/execution/execution.service.ts#10952"
-            },
-            {
-              "displayName": "TaskOutputsService.filter(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2217"
-            }
-          ],
-          "displayName": "TaskOutputsService.listIgnoredByGit",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 61
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "files",
-                "type": "readonly string[]"
-              },
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "workspaceRoot",
-                "type": "string"
-              }
-            ],
-            "returnType": "IgnoredFiles",
-            "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
           }
         },
         {
@@ -5007,19 +5083,19 @@
           "callees": [
             {
               "displayName": "SnapshotsService.git",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806"
             },
             {
               "displayName": "SnapshotsService.addFile",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#1442"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#1491"
             },
             {
               "displayName": "SnapshotsService.countEdits",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#1973"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#2022"
             }
           ],
           "displayName": "SnapshotsService.diff",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#2618",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#2667",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5055,11 +5131,11 @@
           "callees": [
             {
               "displayName": "SnapshotsService.run",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286"
             },
             {
               "displayName": "NotARepositoryError.constructor",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#2232"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#1864"
             },
             {
               "displayName": "ExecutionService.requireSuccess",
@@ -5067,7 +5143,7 @@
             }
           ],
           "displayName": "SnapshotsService.findRoot",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3658",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3707",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5091,19 +5167,19 @@
           "callees": [
             {
               "displayName": "SnapshotsService.git",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806"
             },
             {
               "displayName": "SnapshotsService.map(…)",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6609"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6658"
             },
             {
               "displayName": "SnapshotsService.filter(…)",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6536"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6585"
             }
           ],
           "displayName": "SnapshotsService.writeSnapshot",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6029",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6078",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5181,11 +5257,11 @@
           "callees": [
             {
               "displayName": "SidesService.forEachSide(…)",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4241"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4254"
             },
             {
               "displayName": "SidesService.forEachSide",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2882"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2895"
             },
             {
               "displayName": "SideOutputError.constructor",
@@ -5193,7 +5269,7 @@
             }
           ],
           "displayName": "SidesService.readOutputs",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#3996",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4009",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -5217,11 +5293,11 @@
           "callees": [
             {
               "displayName": "SidesService.forEachSide(…)",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8795"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8808"
             },
             {
               "displayName": "SidesService.forEachSide",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2882"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2895"
             },
             {
               "displayName": "UnmeasuredSideError.constructor",
@@ -5229,7 +5305,7 @@
             }
           ],
           "displayName": "SidesService.readSides",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8553",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8566",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -5284,6 +5360,76 @@
             ],
             "returnType": "ExecutionResult",
             "text": "({ body, ...wanted }: UpsertCommentArguments): ExecutionResult"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.listIgnoredByGit",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651"
+            },
+            {
+              "displayName": "TaskOutputsService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3112"
+            }
+          ],
+          "displayName": "TaskOutputsService.listIgnored",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 101
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "files",
+                "type": "readonly string[]"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "IgnoredFiles",
+            "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "ConfigurationInputsService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1914"
+            },
+            {
+              "displayName": "TaskOutputsService.canRestore",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2534"
+            }
+          ],
+          "displayName": "ConfigurationInputsService.map(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1775",
+          "location": {
+            "column": 22,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+            "line": 61
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "{ project: Project; sources: (TaskOutput | undefined)[]; }"
+              }
+            ],
+            "returnType": "[Project, { inputs: string[]; isTracked: boolean; }]",
+            "text": "({ project, sources }: { project: Project; sources: (TaskOutput | undefined)[]; }): [Project, { inputs: string[]; isTracked: boolean; }]"
           }
         },
         {
@@ -5454,44 +5600,6 @@
           "breadth": 2,
           "callees": [
             {
-              "displayName": "TaskOutputsService.listIgnoredByGit",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651"
-            },
-            {
-              "displayName": "TaskOutputsService.filter(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3112"
-            }
-          ],
-          "displayName": "TaskOutputsService.listIgnored",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 101
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "files",
-                "type": "readonly string[]"
-              },
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "workspaceRoot",
-                "type": "string"
-              }
-            ],
-            "returnType": "IgnoredFiles",
-            "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
-          }
-        },
-        {
-          "breadth": 2,
-          "callees": [
-            {
               "displayName": "WorkspaceProjectService.map(…)",
               "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4175"
             },
@@ -5627,19 +5735,19 @@
           "callees": [
             {
               "displayName": "ComparisonDeliveryService.refuseReportOverLimit",
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1563"
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1590"
             },
             {
               "displayName": "ComparisonDeliveryService.write",
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1981"
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2008"
             }
           ],
           "displayName": "ComparisonDeliveryService.deliver",
-          "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2308",
+          "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2335",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-            "line": 88
+            "line": 91
           },
           "signature": {
             "parameters": [
@@ -5659,19 +5767,19 @@
           "callees": [
             {
               "displayName": "ComparisonDeliveryService.refuseMissingOutputFolder",
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1131"
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1158"
             },
             {
               "displayName": "ComparisonDeliveryService.readMaximumCharacters",
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#704"
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#731"
             }
           ],
           "displayName": "ComparisonDeliveryService.readDestination",
-          "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#3035",
+          "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#3092",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-            "line": 107
+            "line": 111
           },
           "signature": {
             "parameters": [
@@ -5723,7 +5831,7 @@
           "callees": [
             {
               "displayName": "SnapshotsService.run",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286"
             },
             {
               "displayName": "ExecutionService.requireSuccess",
@@ -5731,7 +5839,7 @@
             }
           ],
           "displayName": "SnapshotsService.findCommit",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3242",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3291",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5761,15 +5869,15 @@
           "callees": [
             {
               "displayName": "SnapshotsService.resolveCommit",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4883"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4932"
             },
             {
               "displayName": "UnknownRevisionError.constructor",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#2507"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.constants.ts#2139"
             }
           ],
           "displayName": "SnapshotsService.resolveBase",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4243",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4292",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5807,7 +5915,7 @@
             }
           ],
           "displayName": "SnapshotsService.run",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5835,11 +5943,11 @@
             },
             {
               "displayName": "SnapshotsService.run",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286"
             }
           ],
           "displayName": "SnapshotsService.git",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -5863,7 +5971,7 @@
           "callees": [
             {
               "displayName": "SnapshotsService.git",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806"
             },
             {
               "displayName": "LinksService.link",
@@ -5871,7 +5979,7 @@
             }
           ],
           "displayName": "SnapshotsService.prepare",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9191",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9240",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -6067,15 +6175,15 @@
           "callees": [
             {
               "displayName": "SidesService.replaceAll(…)",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2202"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2215"
             },
             {
               "displayName": "SidesService.heapFlag",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#3132"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#3145"
             }
           ],
           "displayName": "SidesService.childFlags",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#1528",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#1541",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -6099,7 +6207,7 @@
           "callees": [
             {
               "displayName": "SidesService.leftOut",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#3495"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#3508"
             },
             {
               "displayName": "SidesFailedError.constructor",
@@ -6107,7 +6215,7 @@
             }
           ],
           "displayName": "SidesService.settle",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4937",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4950",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -6141,11 +6249,11 @@
             },
             {
               "displayName": "SidesService.commandFor",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2549"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2562"
             }
           ],
           "displayName": "SidesService.startOf",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7563",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7576",
           "location": {
             "column": 21,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -6484,6 +6592,214 @@
           "breadth": 1,
           "callees": [
             {
+              "displayName": "TaskOutputsService.some(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1171"
+            }
+          ],
+          "displayName": "TaskOutputsService.isIgnoredByNx",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1037",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 39
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "text": "(file: string, workspaceRoot: string): boolean"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.every(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2677"
+            }
+          ],
+          "displayName": "TaskOutputsService.canRestore",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2534",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 91
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "outputs",
+                "type": "readonly (TaskOutput | undefined)[]"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "ignored",
+                "type": "ReadonlySet<string>"
+              }
+            ],
+            "returnType": "boolean",
+            "text": "(outputs: readonly (TaskOutput | undefined)[], ignored: ReadonlySet<string>): boolean"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.isIgnoredByNx",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1037"
+            }
+          ],
+          "displayName": "TaskOutputsService.filter(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3112",
+          "location": {
+            "column": 11,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 109
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "text": "(file: string): boolean"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.from",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3513"
+            }
+          ],
+          "displayName": "TaskOutputsService.toOutput",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3383",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+            "line": 118
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "DescribeOutputArguments"
+              }
+            ],
+            "returnType": "TaskOutput | undefined",
+            "text": "({ file, projectRoot, workspaceRoot, }: DescribeOutputArguments): TaskOutput | undefined"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ConfigurationSourcesService.list",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1621"
+            }
+          ],
+          "displayName": "ConfigurationInputsService.flatMap(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1257",
+          "location": {
+            "column": 18,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+            "line": 42
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "string[]",
+            "text": "(this: undefined, file: string): string[]"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "TaskOutputsService.toOutput",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3383"
+            }
+          ],
+          "displayName": "ConfigurationInputsService.map(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1325",
+          "location": {
+            "column": 14,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+            "line": 43
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "TaskOutput | undefined",
+            "text": "(file: string): TaskOutput | undefined"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ConfigurationInputsService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1630"
+            }
+          ],
+          "displayName": "ConfigurationInputsService.flatMap(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1589",
+          "location": {
+            "column": 24,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+            "line": 52
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "{ project: Project; sources: (TaskOutput | undefined)[]; }"
+              }
+            ],
+            "returnType": "string[]",
+            "text": "(this: undefined, { sources }: { project: Project; sources: (TaskOutput | undefined)[]; }): string[]"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
               "displayName": "NxExecutorService.map(…)",
               "id": "projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts#1047"
             }
@@ -6620,130 +6936,6 @@
           "breadth": 1,
           "callees": [
             {
-              "displayName": "TaskOutputsService.some(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1171"
-            }
-          ],
-          "displayName": "TaskOutputsService.isIgnoredByNx",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1037",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 39
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "file",
-                "type": "string"
-              },
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "workspaceRoot",
-                "type": "string"
-              }
-            ],
-            "returnType": "boolean",
-            "text": "(file: string, workspaceRoot: string): boolean"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
-              "displayName": "TaskOutputsService.every(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2677"
-            }
-          ],
-          "displayName": "TaskOutputsService.canRestore",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2534",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 91
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "outputs",
-                "type": "readonly (TaskOutput | undefined)[]"
-              },
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "ignored",
-                "type": "ReadonlySet<string>"
-              }
-            ],
-            "returnType": "boolean",
-            "text": "(outputs: readonly (TaskOutput | undefined)[], ignored: ReadonlySet<string>): boolean"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
-              "displayName": "TaskOutputsService.isIgnoredByNx",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1037"
-            }
-          ],
-          "displayName": "TaskOutputsService.filter(…)",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3112",
-          "location": {
-            "column": 11,
-            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 109
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "file",
-                "type": "string"
-              }
-            ],
-            "returnType": "boolean",
-            "text": "(file: string): boolean"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
-              "displayName": "TaskOutputsService.from",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3513"
-            }
-          ],
-          "displayName": "TaskOutputsService.toOutput",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3383",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 118
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "__0",
-                "type": "DescribeOutputArguments"
-              }
-            ],
-            "returnType": "TaskOutput | undefined",
-            "text": "({ file, projectRoot, workspaceRoot, }: DescribeOutputArguments): TaskOutput | undefined"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
               "displayName": "WorkspaceProjectService.loadFromNx",
               "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333"
             }
@@ -6773,15 +6965,15 @@
           "callees": [
             {
               "displayName": "ComparisonDeliveryService.write",
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1981"
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2008"
             }
           ],
           "displayName": "ComparisonDeliveryService.deliverNothing",
-          "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2812",
+          "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2821",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-            "line": 100
+            "line": 103
           },
           "signature": {
             "parameters": [
@@ -7235,11 +7427,11 @@
           "callees": [
             {
               "displayName": "SnapshotsService.findCommit",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3242"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3291"
             }
           ],
           "displayName": "SnapshotsService.resolveCommit",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4883",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4932",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -7269,11 +7461,11 @@
           "callees": [
             {
               "displayName": "SnapshotsService.git",
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757"
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806"
             }
           ],
           "displayName": "SnapshotsService.writeWorkingTree",
-          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6829",
+          "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#6878",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/snapshots.service.ts",
@@ -7579,11 +7771,11 @@
           "callees": [
             {
               "displayName": "SidesService.childFlags",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#1528"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#1541"
             }
           ],
           "displayName": "SidesService.commandFor",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2549",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#2562",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -7607,11 +7799,11 @@
           "callees": [
             {
               "displayName": "SidesService.run",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5821"
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5834"
             }
           ],
           "displayName": "SidesService.spawn",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5707",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5720",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -7639,7 +7831,7 @@
             }
           ],
           "displayName": "SidesService.run",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5821",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#5834",
           "location": {
             "column": 17,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -7667,7 +7859,7 @@
             }
           ],
           "displayName": "SidesService.writeRequests",
-          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#6473",
+          "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#6486",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts",
@@ -7790,7 +7982,7 @@
                 "summary": "Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller gives back to `remove`.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#8064",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#8113",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -7817,7 +8009,7 @@
                 "summary": "The commits to compare: the head's, and where it left the base.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9835",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9884",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -7844,7 +8036,7 @@
                 "summary": "The base's name and commit: the one named, or origin's of that name.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4243",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4292",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -7877,7 +8069,7 @@
                 "summary": "The commit a ref names, if any. A leading `-` would read as an option.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4883",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4932",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -7910,7 +8102,7 @@
                 "summary": "The commit git answers with, if any.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3242",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3291",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -7943,7 +8135,7 @@
                 "summary": "Runs git with an argument list, never a shell. Never throws.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8053,7 +8245,7 @@
                 "summary": "The commits to compare: the head's, and where it left the base.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9835",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9884",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8080,7 +8272,7 @@
                 "summary": "The base's name and commit: the one named, or origin's of that name.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4243",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4292",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8113,7 +8305,7 @@
                 "summary": "The commit a ref names, if any. A leading `-` would read as an option.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4883",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4932",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8146,7 +8338,7 @@
                 "summary": "The commit git answers with, if any.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3242",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3291",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8179,7 +8371,7 @@
                 "summary": "Runs git with an argument list, never a shell. Never throws.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8250,6 +8442,182 @@
             }
           ],
           "isLowerBound": true
+        },
+        {
+          "depth": 7,
+          "entryPointKind": "exported",
+          "frames": [
+            {
+              "displayName": "ConfigurationInputsService.list",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Each project's configurations and every file they import, however far.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#942",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+                "line": 34
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "ListConfigurationInputsArguments<Project>"
+                  }
+                ],
+                "returnType": "ListedConfigurationInputs<Project>",
+                "text": "<Project>({ configurations, workspaceRoot, }: ListConfigurationInputsArguments<Project>): ListedConfigurationInputs<Project>"
+              }
+            },
+            {
+              "displayName": "ConfigurationInputsService.map(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1135",
+              "isCycle": false,
+              "location": {
+                "column": 46,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+                "line": 38
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "[Project, readonly string[]]"
+                  }
+                ],
+                "returnType": "{ project: Project; sources: (TaskOutput | undefined)[]; }",
+                "text": "([project, files]: [Project, readonly string[]]): { project: Project; sources: (TaskOutput | undefined)[]; }"
+              }
+            },
+            {
+              "displayName": "ConfigurationInputsService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts#1257",
+              "isCycle": false,
+              "location": {
+                "column": 18,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts",
+                "line": 42
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(this: undefined, file: string): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.list",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The configuration and every file it imports, however far, by absolute path.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1621",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 59
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "configurationPath",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(configurationPath: string): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.readImports",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The files one file imports, leaving out types and installed packages.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#795",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 32
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(file: string): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1019",
+              "isCycle": false,
+              "location": {
+                "column": 58,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 37
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "RegExpExecArray"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(this: undefined, { groups }: RegExpExecArray): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1413",
+              "isCycle": false,
+              "location": {
+                "column": 13,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 50
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "real",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "boolean",
+                "text": "(real: string): boolean"
+              }
+            }
+          ],
+          "isLowerBound": false
         },
         {
           "depth": 7,
@@ -8506,7 +8874,7 @@
                 "summary": "Makes both sides ready to run: each a repository of its own, so its tools ignore the checkout around it, then the installed links.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9191",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9240",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8704,7 +9072,7 @@
                 "summary": "The commits to compare: the head's, and where it left the base.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9835",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#9884",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8731,7 +9099,7 @@
                 "summary": "The base's name and commit: the one named, or origin's of that name.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4243",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4292",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8764,7 +9132,7 @@
                 "summary": "The commit a ref names, if any. A leading `-` would read as an option.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4883",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#4932",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8797,7 +9165,7 @@
                 "summary": "The commit git answers with, if any.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3242",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#3291",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -8830,7 +9198,7 @@
                 "summary": "Runs git with an argument list, never a shell. Never throws.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -9446,7 +9814,7 @@
                   "throws"
                 ]
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7089",
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#7102",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -9473,7 +9841,7 @@
                 "summary": "Passes both sides' logs on, then throws if either failed.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4937",
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#4950",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -9984,6 +10352,128 @@
           "entryPointKind": "exported",
           "frames": [
             {
+              "displayName": "TaskOutputsService.listIgnored",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The files git or Nx ignores, all told from the workspace root.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+                "line": 101
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "files",
+                    "type": "readonly string[]"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "IgnoredFiles",
+                "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+              }
+            },
+            {
+              "displayName": "TaskOutputsService.listIgnoredByGit",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The files git ignores, asked at once: every one when it cannot say, as outside a repository, where Nx still heeds a `.gitignore`.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
+                "line": 61
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "files",
+                    "type": "readonly string[]"
+                  },
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "IgnoredFiles",
+                "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
+              }
+            },
+            {
+              "displayName": "ExecutionService.readEnvironmentWithout",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "This process's environment, less the variables named.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#10952",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 383
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "names",
+                    "type": "ReadonlySet<string>"
+                  }
+                ],
+                "returnType": "NodeJS.ProcessEnv",
+                "text": "(names: ReadonlySet<string>): NodeJS.ProcessEnv"
+              }
+            },
+            {
+              "displayName": "ExecutionService.filter(…)",
+              "id": "projects/common/processes/src/modules/execution/execution.service.ts#11103",
+              "isCycle": false,
+              "location": {
+                "column": 42,
+                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
+                "line": 385
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "[string, string | undefined]"
+                  }
+                ],
+                "returnType": "boolean",
+                "text": "([name]: [string, string | undefined]): boolean"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 4,
+          "entryPointKind": "exported",
+          "frames": [
+            {
               "displayName": "NxExecutorService.runProject",
               "documentation": {
                 "isDeprecated": false,
@@ -10129,128 +10619,6 @@
             }
           ],
           "isLowerBound": true
-        },
-        {
-          "depth": 4,
-          "entryPointKind": "exported",
-          "frames": [
-            {
-              "displayName": "TaskOutputsService.listIgnored",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "The files git or Nx ignores, all told from the workspace root.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 101
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "files",
-                    "type": "readonly string[]"
-                  },
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "IgnoredFiles",
-                "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
-              }
-            },
-            {
-              "displayName": "TaskOutputsService.listIgnoredByGit",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "The files git ignores, asked at once: every one when it cannot say, as outside a repository, where Nx still heeds a `.gitignore`.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 61
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "files",
-                    "type": "readonly string[]"
-                  },
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "IgnoredFiles",
-                "text": "(files: readonly string[], workspaceRoot: string): IgnoredFiles"
-              }
-            },
-            {
-              "displayName": "ExecutionService.readEnvironmentWithout",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "This process's environment, less the variables named.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/execution/execution.service.ts#10952",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
-                "line": 383
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "names",
-                    "type": "ReadonlySet<string>"
-                  }
-                ],
-                "returnType": "NodeJS.ProcessEnv",
-                "text": "(names: ReadonlySet<string>): NodeJS.ProcessEnv"
-              }
-            },
-            {
-              "displayName": "ExecutionService.filter(…)",
-              "id": "projects/common/processes/src/modules/execution/execution.service.ts#11103",
-              "isCycle": false,
-              "location": {
-                "column": 42,
-                "filePath": "projects/common/processes/src/modules/execution/execution.service.ts",
-                "line": 385
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "__0",
-                    "type": "[string, string | undefined]"
-                  }
-                ],
-                "returnType": "boolean",
-                "text": "([name]: [string, string | undefined]): boolean"
-              }
-            }
-          ],
-          "isLowerBound": false
         },
         {
           "depth": 4,
@@ -10483,7 +10851,7 @@
                 "summary": "Runs git and returns what it printed, throwing unless it exits 0.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7757",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#7806",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -10510,7 +10878,7 @@
                 "summary": "Runs git with an argument list, never a shell. Never throws.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5237",
+              "id": "projects/common/processes/src/modules/snapshots/snapshots.service.ts#5286",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -12409,12 +12777,12 @@
                 "summary": "Writes or prints what changed, saying so when nothing did.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2308",
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2335",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-                "line": 88
+                "line": 91
               },
               "signature": {
                 "parameters": [
@@ -12436,12 +12804,12 @@
                 "summary": "The text to publish: the renderer gives none when the limit holds none of it.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1563",
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1590",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-                "line": 60
+                "line": 63
               },
               "signature": {
                 "parameters": [
@@ -12473,15 +12841,15 @@
               "displayName": "ComparisonDeliveryService.deliverNothing",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "Leaves an empty report where a file was asked for, when nothing was compared.",
+                "summary": "Says no project is affected, leaving any report file empty.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2812",
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2821",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-                "line": 100
+                "line": 103
               },
               "signature": {
                 "parameters": [
@@ -12503,12 +12871,12 @@
                 "summary": "Writes a report to the output file, or else prints it.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1981",
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#2008",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-                "line": 74
+                "line": 77
               },
               "signature": {
                 "parameters": [
@@ -12543,12 +12911,12 @@
                 "summary": "Checks a destination, so that a run fails before it compares anything.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#3035",
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#3092",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-                "line": 107
+                "line": 111
               },
               "signature": {
                 "parameters": [
@@ -12570,12 +12938,12 @@
                 "summary": "Refuses a report file in a folder that does not exist, before comparing.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1131",
+              "id": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts#1158",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts",
-                "line": 46
+                "line": 49
               },
               "signature": {
                 "parameters": [
@@ -12744,7 +13112,7 @@
                 "summary": "What each side measured, or one error naming every side that could not.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8553",
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8566",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -12772,7 +13140,7 @@
             },
             {
               "displayName": "SidesService.forEachSide(…)",
-              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8795",
+              "id": "projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts#8808",
               "isCycle": false,
               "location": {
                 "column": 48,
@@ -12926,11 +13294,11 @@
         }
       ],
       "summary": {
-        "callableCount": 244,
+        "callableCount": 254,
         "cyclicComponentCount": 0,
-        "edgeCount": 270,
-        "entryPointCount": 48,
-        "fileCount": 76,
+        "edgeCount": 282,
+        "entryPointCount": 49,
+        "fileCount": 79,
         "maximumDepth": 8,
         "projectCount": 1,
         "unresolvedCallCount": 33
@@ -15558,7 +15926,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 252
+                "line": 253
               },
               "signature": {
                 "parameters": [
@@ -15577,7 +15945,7 @@
               "displayName": "ConfigurationFileService.resolveDefaultExclude",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced. The one for hidden folders bars no file, so it is told apart.",
+                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced. The hidden-folder one bars no file, so it is told apart.",
                 "tags": []
               },
               "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3599",
@@ -15585,7 +15953,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 118
+                "line": 119
               },
               "signature": {
                 "parameters": [
@@ -16927,7 +17295,7 @@
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 252
+            "line": 253
           },
           "signature": {
             "parameters": [
@@ -16967,7 +17335,7 @@
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 224
+            "line": 225
           },
           "signature": {
             "parameters": [
@@ -17912,11 +18280,11 @@
             }
           ],
           "displayName": "flatMap(…)",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5649",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5518",
           "location": {
             "column": 5,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts",
-            "line": 174
+            "line": 170
           },
           "signature": {
             "parameters": [
@@ -18000,7 +18368,7 @@
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 212
+            "line": 213
           },
           "signature": {
             "parameters": [
@@ -19164,7 +19532,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 224
+                "line": 225
               },
               "signature": {
                 "parameters": [
@@ -19567,7 +19935,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 224
+                "line": 225
               },
               "signature": {
                 "parameters": [
@@ -20098,7 +20466,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 205
+                "line": 206
               },
               "signature": {
                 "parameters": [
@@ -20433,7 +20801,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 224
+                "line": 225
               },
               "signature": {
                 "parameters": [
@@ -20631,7 +20999,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 212
+                "line": 213
               },
               "signature": {
                 "parameters": [
@@ -20658,7 +21026,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 224
+                "line": 225
               },
               "signature": {
                 "parameters": [
@@ -21151,7 +21519,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 252
+                "line": 253
               },
               "signature": {
                 "parameters": [
@@ -21170,7 +21538,7 @@
               "displayName": "ConfigurationFileService.resolveDefaultExclude",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced. The one for hidden folders bars no file, so it is told apart.",
+                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced. The hidden-folder one bars no file, so it is told apart.",
                 "tags": []
               },
               "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3599",
@@ -21178,7 +21546,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 118
+                "line": 119
               },
               "signature": {
                 "parameters": [
@@ -21202,12 +21570,12 @@
           "frames": [
             {
               "displayName": "flatMap(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5649",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5518",
               "isCycle": false,
               "location": {
                 "column": 5,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts",
-                "line": 174
+                "line": 170
               },
               "signature": {
                 "parameters": [
@@ -21451,7 +21819,7 @@
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 205
+                "line": 206
               },
               "signature": {
                 "parameters": [
@@ -21714,11 +22082,11 @@
     }
   ],
   "summary": {
-    "callableCount": 504,
+    "callableCount": 514,
     "cyclicComponentCount": 3,
-    "edgeCount": 493,
-    "entryPointCount": 198,
-    "fileCount": 214,
+    "edgeCount": 505,
+    "entryPointCount": 200,
+    "fileCount": 217,
     "maximumDepth": 8,
     "projectCount": 9,
     "unresolvedCallCount": 62
