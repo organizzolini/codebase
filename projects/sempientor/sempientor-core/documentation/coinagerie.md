@@ -150,7 +150,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sing**: A fixture verb that composition tests join to the suffix er to spell singer, used to test adjoin and the ordering of repeated roots.
 - **singe**: A fixture verb that is the root of the word singer, matched in the morpheme matching test as the root farthest from the description.
 - **singer**: A fixture word of the suffix er in its agent sense, built on the verb singe, whose etymology states singe and er.
-- **sole**: Describes the one embedding model, width and version an affix's senses must share for the affix to be clustered without an explicit model.
 - **solo**: A test candidate with fewer parts than its twin of the same spelling, which ranks first on the tie.
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **spend**: To use up the daily request quota, after which the embedding run stops.

@@ -53,7 +53,7 @@ export async function clusterAffixSenses(
     ...input
   }: z.input<typeof clusterAffixSensesInputSchema> & {
     readonly form?: string;
-  } = {},
+  },
 ): Promise<AffixClustering[]> {
   const checked = clusterAffixSensesInputSchema.parse(input);
   const scope = { form, kind: undefined, language: "en" };

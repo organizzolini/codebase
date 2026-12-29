@@ -17,8 +17,8 @@ export interface AffixClustering {
   /** Clusters dropped for holding too few words. */
   readonly droppedForWords: number;
 
-  /** The model whose embeddings were compared, null if none exists. */
-  readonly embeddingModel: null | string;
+  /** The model whose embeddings were compared. */
+  readonly embeddingModel: string;
 
   /** The affix's spelling, without hyphens. */
   readonly form: string;
@@ -39,7 +39,7 @@ export interface AffixClustering {
   readonly skipped: boolean;
 
   /** Why the affix was skipped, null if it was not. */
-  readonly skipReason: "mixed-embeddings" | "no-embedded-senses" | null;
+  readonly skipReason: "no-embedded-senses" | null;
 
   /** Occurrences left out: no embedded sense, or no kept cluster. */
   readonly unassignedWords: number;

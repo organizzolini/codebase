@@ -19,9 +19,9 @@ export const SELECTED_SHARE = 0.25;
 /** Most embedded senses of one affix a run clusters. */
 export const DEFAULT_MAXIMUM_SENSES = 2000;
 
-/** What a clustering run is told; each field defaults. */
+/** What a clustering run is told; the model, and limits that default. */
 export const clusterAffixSensesInputSchema = z.strictObject({
-  embeddingModel: z.string().min(1).optional(),
+  embeddingModel: z.string().min(1),
   maximumSenses: z.int().min(1).default(DEFAULT_MAXIMUM_SENSES),
   minimumWords: z.int().min(1).default(2),
   threshold: z.number().min(-1).max(1).default(0.7),
@@ -63,15 +63,6 @@ export const SENSES_SQL = `
                    order by md5(t.id::text), t.id
                    limit $4)
    order by s.id`;
-
-/** Up to two distinct embeddings among a morpheme's split senses. */
-export const EMBEDDINGS_SQL = `
-  select distinct s.embedding_model as model, s.embedding_dimensions as dimensions,
-         s.embedding_version as version
-    from senses s
-   where s.embedding is not null
-     and s.word_id in (select m.word_id from word_morphemes m where m.morpheme_id = $1)
-   limit 2`;
 
 // $1 is the morpheme, $2 and $3 the model and dimensions the member senses must carry.
 /** Sets each induced sense to its members' normalized mean embedding. */
