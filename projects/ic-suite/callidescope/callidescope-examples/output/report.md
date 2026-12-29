@@ -4,13 +4,13 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 493 |
+| Callables | 498 |
 | Files | 211 |
-| Calls traced | 482 |
-| Call stacks | 193 |
+| Calls traced | 490 |
+| Call stacks | 195 |
 | Deepest stack | 8 |
 | Stacks through recursion | 3 |
-| Unfollowable calls | 59 |
+| Unfollowable calls | 61 |
 
 ## Projects
 
