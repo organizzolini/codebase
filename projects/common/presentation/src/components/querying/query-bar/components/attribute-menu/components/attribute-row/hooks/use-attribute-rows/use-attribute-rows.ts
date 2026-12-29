@@ -40,6 +40,22 @@ function boxState(
   return count === covered?.length ? "on" : "partial";
 }
 
+/** Rows with a heading on each value that starts a section. */
+function headSections(rows: readonly AttributeRowModel[]): AttributeRowModel[] {
+  // An attribute's section is its root, and a search's trail says a value's.
+  const sections = rows.map(({ attribute, path, trail }) =>
+    path.length > 2 && trail === undefined
+      ? (attribute.section ?? undefined)
+      : undefined,
+  );
+
+  return rows.map((row, at) =>
+    sections[at] === undefined || sections[at] === sections[at - 1]
+      ? row
+      : { ...row, heading: sections[at] },
+  );
+}
+
 /** How many are picked beneath, ranges and typed filters too, or that an input has one. */
 function toBeneath(
   { either, index, picked, query, strip }: AttributeView,
@@ -165,7 +181,6 @@ function toRows(
   // Only Filter lists values, so elsewhere only a root opens.
   const depth = view.strip === "filter" ? 2 : 1;
   const rows: AttributeRowModel[] = [];
-  let listed: string | undefined;
 
   for (const { path, trail } of nodes) {
     const slug = path.at(-1) ?? "";
@@ -187,14 +202,6 @@ function toRows(
       view.picked,
     );
     const box = toBox(view, slug, { isDisabled, isShown, state });
-    // An attribute's section is its root, and a search's trail says a value's.
-    const section =
-      path.length > 2 && trail === undefined
-        ? (attribute.section ?? undefined)
-        : undefined;
-    const heading = section === listed ? undefined : section;
-
-    listed = section;
 
     rows.push({
       attribute,
@@ -204,7 +211,6 @@ function toRows(
           ? undefined
           : (waiting ?? toStandingReason(view, slug)),
       box,
-      heading,
       isDisabled,
       isExpanded: opens ? open[path.length - 1] === slug : undefined,
       path,
@@ -213,7 +219,7 @@ function toRows(
     });
   }
 
-  return rows;
+  return headSections(rows);
 }
 
 /** Why a box standing for the default sort alone cannot be cleared. */

@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { Fragment, useCallback, useState } from "react";
 
 import { AttributeRow } from "../attribute-row/attribute-row";
+import { ValueHeading } from "../value-heading/value-heading";
 
 import type {
   Attribute,
@@ -140,15 +141,7 @@ export function AttributeTree(
 
         return (
           <Fragment key={key}>
-            {row.heading === undefined ? null : (
-              <div
-                className="text-muted-foreground px-2 pt-2 pb-1 text-xs font-medium"
-                data-testid="value-section"
-                role="presentation"
-              >
-                {row.heading}
-              </div>
-            )}
+            <ValueHeading row={row} />
             <AttributeRow
               end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
               highlighted={highlighted === position}

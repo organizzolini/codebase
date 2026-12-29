@@ -6,6 +6,7 @@ import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
 import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
 import { useAttributeRows } from "../../../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
+import { ValueHeading } from "../../../../../../../attribute-menu/components/value-heading/value-heading";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 import { SheetChip } from "../sheet-chip/sheet-chip";
 
@@ -103,14 +104,10 @@ export function AttributeValues(
         >
           {values.map((value) => (
             <Fragment key={value.attribute.slug}>
-              {value.heading === undefined ? null : (
-                <div
-                  className="text-muted-foreground w-full pt-1 text-xs font-medium"
-                  data-testid="value-section"
-                >
-                  {value.heading}
-                </div>
-              )}
+              <ValueHeading
+                className="w-full pt-1"
+                row={value}
+              />
               <AttributeRow
                 row={value}
                 view={view}

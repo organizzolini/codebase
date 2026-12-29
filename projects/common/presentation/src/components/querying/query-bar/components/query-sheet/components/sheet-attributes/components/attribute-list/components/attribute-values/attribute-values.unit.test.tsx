@@ -101,7 +101,7 @@ describe(AttributeValues, () => {
   it("heads the values of a section", () => {
     show("color");
 
-    expect(screen.getByTestId("value-section").textContent).toBe("Metals");
+    expect(screen.getByTestId("value-heading").textContent).toBe("Metals");
   });
 
   it("draws a typed attribute's inputs", () => {
