@@ -81,9 +81,9 @@ describe("query string", () => {
     });
 
     describe(defaultGroup, () => {
-      it("opens on Event Subtype alone", () => {
+      it("opens on Event Type alone", () => {
         expect(defaultGroup(fields)).toStrictEqual({
-          levels: ["event-subtype"],
+          levels: ["event-type"],
         });
       });
 

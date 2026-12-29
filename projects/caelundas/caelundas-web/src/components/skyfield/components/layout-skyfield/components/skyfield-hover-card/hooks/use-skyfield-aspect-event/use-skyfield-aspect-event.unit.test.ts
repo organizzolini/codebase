@@ -229,10 +229,10 @@ describe(useSkyfieldAspectEvent, () => {
         attributes: [
           {
             depth: 2,
-            id: "eclipse-solar-eclipse",
+            id: "eclipse-type-total-solar",
             name: "Solar Eclipse",
             names: ["Eclipse", "Solar Eclipse"],
-            path: "eclipse_solar-eclipse",
+            path: "eclipse-type_total-solar",
           },
         ],
         color: null,
@@ -368,16 +368,16 @@ describe(useSkyfieldAspectEvent, () => {
 
     serveCalendarApi({
       attributes: [
-        { id: "eclipse", name: "Eclipse", parentId: null },
+        { id: "eclipse-type", name: "Eclipse Type", parentId: null },
         {
-          id: "eclipse-solar-eclipse",
-          name: "Solar Eclipse",
-          parentId: "eclipse",
+          id: "eclipse-type-total-solar",
+          name: "Total Solar",
+          parentId: "eclipse-type",
         },
       ],
       events: [
         {
-          attributeIds: ["eclipse-solar-eclipse"],
+          attributeIds: ["eclipse-type-total-solar"],
           end: "2026-08-13T18:00:00.000Z",
           id: "ev-ecl-api",
           name: "Solar Eclipse",
@@ -411,10 +411,10 @@ describe(useSkyfieldAspectEvent, () => {
         attributes: [
           {
             depth: 2,
-            id: "eclipse-lunar-eclipse",
+            id: "eclipse-type-total-lunar",
             name: "Lunar",
             names: ["Eclipse", "Lunar", "Partial"],
-            path: "eclipse_lunar-eclipse",
+            path: "eclipse-type_total-lunar",
           },
         ],
         color: null,

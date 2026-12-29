@@ -7,4 +7,5 @@ export interface EventColorRule {
   color: string;
   label: string;
   path: string;
+  without?: string;
 }

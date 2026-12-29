@@ -101,9 +101,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dubhe**: The bright star of Ursa Major that hover tests point at.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
-- **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.
+- **earth**: Earth-centered reference in the Eclipse Viewpoint filter, and the element name of earth signs in the Element filter.
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
-- **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered in the Eclipse Frame filter.
+- **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
 - **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the value and icon that group them.
 - **either**:
@@ -188,8 +188,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **makemake**: The event glyph for the trans-Neptunian dwarf planet Makemake, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **malefic**:
 - **mantissa**:
-- **martian**: Marker value of Mars's synodic cycle, drawn with the Mars glyph.
-- **mercurian**: Marker value of Mercury's synodic cycle, drawn with the Mercury glyph.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
 - **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
@@ -239,7 +237,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pinch**: Two fingers on the skyfield moving apart or together to zoom about the view's center, keeping the focus (`useSkyfieldPinch` in `use-skyfield-pinch.ts`).
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
 - **planet**:
-- **planetary**: Of the planets: the menu heading over Direction, Station and the synodic fields, which `EVENT_COLOR_RULES` colors by kind, and the groups of their orbits' nodes, apsides and foci.
+- **planetary**: Of the planets: the menu heading over Direction and Synodic Phase, which `EVENT_COLOR_RULES` colors by kind, and the groups of their orbits' nodes, apsides and foci.
 - **play**:
 - **playback**:
 - **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars the Skyfield layout tints and outlines, from `PLEIADES`.
@@ -294,6 +292,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **shapley**: The Shapley Attractor, the supercluster of galaxies beyond the Great Attractor, named for the astronomer Harlow Shapley.
 - **sidereal**: Local sidereal time as an angle, which turns the sky; `computePolarView` and `computeBackdropView` take it.
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
+- **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
 - **sizer**:
 - **sky**: The night-sky backdrop behind the calendar, also the old spelling of the skyfield link keys, which links still read.
 - **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top, skyfield.lat and skyfield.lon.
@@ -323,6 +322,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **taxonomy**: The roots, attributes and values `caelundas-cli` declares; a site test reads its listing to check the keys the site writes.
+- **terrestrial**: Event type for the days of the Sun and the Moon, and for twilight, as seen from the Earth.
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the value and icon for bodies past Neptune.
 - **transit**: Sign Transit, the Event Type of a body moving through a sign, a decan or a half, which the Signs view filters by.
@@ -345,10 +345,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unselected**: A constellation the query does not choose, whose borders are not drawn.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **vega**:
-- **venusian**: Marker value of Venus's synodic cycle, drawn with the Venus glyph.
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.
 - **vernal**: Names the March equinox in the Yearly cycle values, when the Sun crosses the celestial equator northward.
 - **vesta**: Asteroid body whose glyph maps to its own SVG icon in the event glyph set.
+- **viewpoint**: Where an eclipse is seen from, held by the Eclipse Viewpoint attribute: the Earth's center or the observer's place.
 - **vigintile**: A 18-degree aspect, a twentieth-harmonic division, which no code in this project uses.
 - **virgo**: Zodiac sign of the maiden, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **visibility**: Eclipse filter field saying whether an eclipse is measured from Earth center or the observer.
