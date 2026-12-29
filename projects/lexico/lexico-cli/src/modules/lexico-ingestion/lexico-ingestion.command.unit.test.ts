@@ -2,10 +2,8 @@ import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { mockStandardInputTerminal } from "../../../testing/mocks";
 import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { LibraryCommand } from "../library/library.command";
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command";
@@ -15,14 +13,12 @@ import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { LexicoIngestionCommand } from "./lexico-ingestion.command";
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
-import { IngestionOptionsService } from "./modules/ingestion-options/ingestion-options.service";
-import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
 
-import type { LexicoIngestionCommandOptions } from "./lexico-ingestion.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
+import type { Mock } from "vitest";
 
 describe(LexicoIngestionCommand, () => {
   let command: LexicoIngestionCommand;
@@ -31,16 +27,12 @@ describe(LexicoIngestionCommand, () => {
   let dictionaryCommand: DeepMocked<DictionaryCommand>;
   let epigraphikDatenbankClaussSlabyCommand: DeepMocked<EpigraphikDatenbankClaussSlabyCommand>;
   let latinLibraryCommand: DeepMocked<LatinLibraryCommand>;
-  let lexemeFrequencyService: DeepMocked<LexemeFrequencyService>;
   let libraryCommand: DeepMocked<LibraryCommand>;
   let literatureCommand: DeepMocked<LiteratureCommand>;
   let perseusCommand: DeepMocked<PerseusCommand>;
   let wiktionaryCommand: DeepMocked<WiktionaryCommand>;
 
-  const setStandardInputTerminal = mockStandardInputTerminal();
-
   const createProviders = (): Provider[] => [
-    IngestionOptionsService,
     IngestionRunService,
     {
       provide: CorpusScriptorumEcclesiasticorumLatinorumCommand,
@@ -53,10 +45,6 @@ describe(LexicoIngestionCommand, () => {
     {
       provide: EpigraphikDatenbankClaussSlabyCommand,
       useValue: createMock<EpigraphikDatenbankClaussSlabyCommand>(),
-    },
-    {
-      provide: LexemeFrequencyService,
-      useValue: createMock<LexemeFrequencyService>(),
     },
     {
       provide: LatinLibraryCommand,
@@ -75,8 +63,6 @@ describe(LexicoIngestionCommand, () => {
   ];
 
   beforeAll(async () => {
-    promptsMock.mockResolvedValue({ value: true });
-
     const built = await buildTestingModule(LexicoIngestionCommand, {
       providers: createProviders(),
     });
@@ -91,7 +77,6 @@ describe(LexicoIngestionCommand, () => {
       EpigraphikDatenbankClaussSlabyCommand,
     );
     latinLibraryCommand = built.module.get(LatinLibraryCommand);
-    lexemeFrequencyService = built.module.get(LexemeFrequencyService);
     libraryCommand = built.module.get(LibraryCommand);
     literatureCommand = built.module.get(LiteratureCommand);
     perseusCommand = built.module.get(PerseusCommand);
@@ -101,8 +86,6 @@ describe(LexicoIngestionCommand, () => {
   beforeEach(() => {
     libraryCommand.loadSources.mockResolvedValue([]);
     vi.clearAllMocks();
-    promptsMock.mockResolvedValue({ value: true });
-    setStandardInputTerminal(true);
   });
 
   it("resolves with its dependencies", async () => {
@@ -139,143 +122,124 @@ describe(LexicoIngestionCommand, () => {
     expect(command.parseLiterature("0")).toBe(false);
   });
 
-  it("should return provided prompt option values without prompting", async () => {
-    const result = await (
-      command as unknown as {
-        promptOption: (
-          currentValue: boolean | undefined,
-          message: string,
-          name: string,
-        ) => Promise<boolean>;
-      }
-    ).promptOption(true, "message", "name");
+  /** The commands the library sources stage runs, in order. */
+  const sourceCommands = (): { run: Mock }[] => [
+    perseusCommand,
+    latinLibraryCommand,
+    corpusScriptorumEcclesiasticorumLatinorumCommand,
+    epigraphikDatenbankClaussSlabyCommand,
+  ];
 
-    expect(result).toBe(true);
-    expect(promptsMock).not.toHaveBeenCalled();
-  });
+  it("runs every stage in order over everything when given no flag", async () => {
+    await command.run([], {});
 
-  it("should prompt when option value is missing", async () => {
-    promptsMock.mockResolvedValue({ wikipedia: false });
+    const stages = [
+      wiktionaryCommand.run,
+      dictionaryCommand.run,
+      ...sourceCommands().map(({ run }) => run),
+      libraryCommand.loadSources,
+      literatureCommand.run,
+    ];
+    const order = stages.map((stage) => stage.mock.invocationCallOrder);
 
-    const result = await (
-      command as unknown as {
-        promptOption: (
-          currentValue: boolean | undefined,
-          message: string,
-          name: string,
-        ) => Promise<boolean>;
-      }
-    ).promptOption(undefined, "Run wikipedia?", "wikipedia");
-
-    expect(result).toBe(false);
-    expect(promptsMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("should run selected stages in order", async () => {
-    const options: LexicoIngestionCommandOptions = {
-      dictionary: true,
-      library: true,
-      librarySources: true,
-      literature: true,
-      wikipedia: true,
-    };
-
-    const promptForMissingOptionsSpy = vi
-      .spyOn(
-        command as unknown as {
-          promptForMissingOptions: (
-            optionsToPrompt: LexicoIngestionCommandOptions,
-          ) => Promise<void>;
-        },
-        "promptForMissingOptions",
-      )
-      .mockResolvedValue(undefined);
-
-    await command.run([], options);
-
-    expect(promptForMissingOptionsSpy).toHaveBeenCalledWith(options);
-    expect(wiktionaryCommand.run).toHaveBeenCalledTimes(1);
-    expect(dictionaryCommand.ingestAll).toHaveBeenCalledTimes(1);
-    expect(lexemeFrequencyService.refresh).toHaveBeenCalledExactlyOnceWith();
-    expect(dictionaryCommand.ingestAll).toHaveBeenCalledBefore(
-      lexemeFrequencyService.refresh,
+    expect(order.every((calls) => calls.length === 1)).toBe(true);
+    expect(order.flat()).toStrictEqual(
+      order.flat().toSorted((left, right) => left - right),
     );
+    // The whole command, so the manual entries are applied too.
+    expect(dictionaryCommand.run).toHaveBeenCalledWith([], {});
+    expect(libraryCommand.loadSources).toHaveBeenCalledWith({ all: true });
+    expect(literatureCommand.run).toHaveBeenCalledWith([], { all: true });
+    expect(logger.info).toHaveBeenCalledWith(
+      "🎉 Completed the full ingestion pipeline",
+      undefined,
+      { durationSeconds: expect.any(String) as string },
+    );
+  });
+
+  it("skips only the stages turned off, and numbers the rest", async () => {
+    await command.run([], { library: false, wikipedia: false });
+
+    expect(wiktionaryCommand.run).not.toHaveBeenCalled();
+    expect(libraryCommand.loadSources).not.toHaveBeenCalled();
+    expect(dictionaryCommand.run).toHaveBeenCalledTimes(1);
     expect(perseusCommand.run).toHaveBeenCalledTimes(1);
-    expect(latinLibraryCommand.run).toHaveBeenCalledTimes(1);
-    expect(
-      corpusScriptorumEcclesiasticorumLatinorumCommand.run,
-    ).toHaveBeenCalledTimes(1);
-    expect(epigraphikDatenbankClaussSlabyCommand.run).toHaveBeenCalledTimes(1);
-    expect(libraryCommand.loadSources).toHaveBeenCalledWith({});
-    expect(literatureCommand.run).toHaveBeenCalledWith([], {});
-
-    const completionCall = logger.info.mock.calls.find(
-      (call) => call[0] === "🎉 Completed the full ingestion pipeline",
-    ) as [string, undefined, { durationSeconds: string }] | undefined;
-
-    expect(completionCall).toBeDefined();
-    expect(typeof completionCall?.[2].durationSeconds).toBe("string");
+    expect(literatureCommand.run).toHaveBeenCalledTimes(1);
+    expect(logger.info).toHaveBeenCalledWith(
+      "📖 Processing dictionary lexemes",
+      undefined,
+      {
+        step: 1,
+      },
+    );
+    expect(logger.info).toHaveBeenCalledWith(
+      "📜 Ingesting literature texts",
+      undefined,
+      {
+        step: 3,
+      },
+    );
   });
 
-  it("does not refresh lemma frequencies when the dictionary stage fails", async () => {
-    dictionaryCommand.ingestAll.mockRejectedValueOnce(new Error("boom"));
+  it("runs nothing when every stage is turned off", async () => {
+    await command.run([], {
+      dictionary: false,
+      library: false,
+      librarySources: false,
+      literature: false,
+      wikipedia: false,
+    });
 
-    await expect(
-      command.run([], {
-        dictionary: true,
-        library: false,
-        librarySources: false,
-        literature: false,
-        wikipedia: false,
-      }),
-    ).rejects.toThrow("boom");
-
-    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
+    expect(wiktionaryCommand.run).not.toHaveBeenCalled();
+    expect(dictionaryCommand.run).not.toHaveBeenCalled();
+    expect(perseusCommand.run).not.toHaveBeenCalled();
+    expect(libraryCommand.loadSources).not.toHaveBeenCalled();
+    expect(literatureCommand.run).not.toHaveBeenCalled();
   });
 
-  it("runs literature past a source that fails to load, then fails naming each", async () => {
-    perseusCommand.run.mockRejectedValueOnce(new Error("HTTP 500"));
-    libraryCommand.loadSources.mockResolvedValueOnce(["thelatinlibrary"]);
-
-    await expect(
-      command.run([], {
-        dictionary: false,
-        library: true,
-        librarySources: true,
-        literature: true,
-        wikipedia: false,
-      }),
-    ).rejects.toThrow(
-      "Failed downloading the library sources: perseus; failed loading the library sources: thelatinlibrary",
+  it("runs the later stages past a failed one, then fails naming it", async () => {
+    wiktionaryCommand.run.mockRejectedValueOnce(
+      new Error("HTTP 429", { cause: new Error("rate limited") }),
     );
 
-    expect(literatureCommand.run).toHaveBeenCalledWith([], {});
+    await expect(command.run([], {})).rejects.toThrow(
+      /^Failed ingestion stages: wikipedia$/u,
+    );
+
+    expect(dictionaryCommand.run).toHaveBeenCalledTimes(1);
+    expect(perseusCommand.run).toHaveBeenCalledTimes(1);
+    expect(libraryCommand.loadSources).toHaveBeenCalledTimes(1);
+    expect(literatureCommand.run).toHaveBeenCalledTimes(1);
+    expect(logger.error).toHaveBeenCalledWith(
+      "🚧 Failed running a stage",
+      expect.stringMatching(
+        /HTTP 429[\s\S]+Caused by: Error: rate limited/u,
+      ) as string,
+      { stage: "wikipedia" },
+    );
+    expect(logger.info).not.toHaveBeenCalledWith(
+      "🎉 Completed the full ingestion pipeline",
+      expect.anything(),
+      expect.anything(),
+    );
   });
 
-  it("runs the other sources and stages past a failed source, then fails naming each", async () => {
+  it("goes past failed sources, then fails naming every stage and source", async () => {
     perseusCommand.run.mockRejectedValueOnce(new Error("HTTP 500"));
     epigraphikDatenbankClaussSlabyCommand.run.mockRejectedValueOnce(
       new Error("HTTP 403", { cause: new Error("socket hang up") }),
     );
+    libraryCommand.loadSources.mockResolvedValueOnce(["thelatinlibrary"]);
+    literatureCommand.run.mockRejectedValueOnce(new Error("boom"));
 
-    await expect(
-      command.run([], {
-        dictionary: false,
-        library: true,
-        librarySources: true,
-        literature: true,
-        wikipedia: false,
-      }),
-    ).rejects.toThrow(
-      "Failed downloading the library sources: perseus, epigraphik-datenbank-clauss-slaby",
+    await expect(command.run([], {})).rejects.toThrow(
+      "Failed ingestion stages: library-sources (perseus, epigraphik-datenbank-clauss-slaby), library (thelatinlibrary), literature",
     );
 
-    expect(latinLibraryCommand.run).toHaveBeenCalledTimes(1);
-    expect(
-      corpusScriptorumEcclesiasticorumLatinorumCommand.run,
-    ).toHaveBeenCalledTimes(1);
-    expect(libraryCommand.loadSources).toHaveBeenCalledWith({});
-    expect(literatureCommand.run).toHaveBeenCalledWith([], {});
+    for (const { run } of sourceCommands()) {
+      expect(run).toHaveBeenCalledTimes(1);
+    }
+
     expect(logger.error).toHaveBeenCalledWith(
       "📥 Failed downloading a library source",
       expect.stringMatching(
@@ -283,105 +247,5 @@ describe(LexicoIngestionCommand, () => {
       ) as string,
       { source: "epigraphik-datenbank-clauss-slaby" },
     );
-  });
-
-  it("should skip disabled stages", async () => {
-    const options: LexicoIngestionCommandOptions = {
-      dictionary: false,
-      library: false,
-      librarySources: false,
-      literature: false,
-      wikipedia: false,
-    };
-
-    const promptForMissingOptionsSpy = vi
-      .spyOn(
-        command as unknown as {
-          promptForMissingOptions: (
-            optionsToPrompt: LexicoIngestionCommandOptions,
-          ) => Promise<void>;
-        },
-        "promptForMissingOptions",
-      )
-      .mockResolvedValue(undefined);
-
-    await command.run([], options);
-
-    expect(promptForMissingOptionsSpy).toHaveBeenCalledWith(options);
-    expect(wiktionaryCommand.run).not.toHaveBeenCalled();
-    expect(dictionaryCommand.ingestAll).not.toHaveBeenCalled();
-    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
-    expect(perseusCommand.run).not.toHaveBeenCalled();
-    expect(libraryCommand.loadSources).not.toHaveBeenCalled();
-    expect(literatureCommand.run).not.toHaveBeenCalled();
-  });
-
-  it("should prompt for missing options and run only prompted stages", async () => {
-    vi.restoreAllMocks();
-    promptsMock.mockResolvedValue({
-      dictionary: false,
-      library: false,
-      librarySources: true,
-      literature: true,
-      wikipedia: false,
-    });
-
-    await command.run([], {});
-
-    expect(promptsMock).toHaveBeenCalledTimes(5);
-    expect(wiktionaryCommand.run).not.toHaveBeenCalled();
-    expect(dictionaryCommand.ingestAll).not.toHaveBeenCalled();
-    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
-    expect(perseusCommand.run).toHaveBeenCalledTimes(1);
-    expect(latinLibraryCommand.run).toHaveBeenCalledTimes(1);
-    expect(
-      corpusScriptorumEcclesiasticorumLatinorumCommand.run,
-    ).toHaveBeenCalledTimes(1);
-    expect(epigraphikDatenbankClaussSlabyCommand.run).toHaveBeenCalledTimes(1);
-    expect(libraryCommand.loadSources).not.toHaveBeenCalled();
-    expect(literatureCommand.run).toHaveBeenCalledWith([], {});
-  });
-
-  it("fails without a terminal, naming the flags left out, before any stage", async () => {
-    setStandardInputTerminal(false);
-
-    await expect(
-      command.run([], { dictionary: true, literature: true }),
-    ).rejects.toThrow(
-      "No terminal to ask on: pass --wikipedia, --library-sources, --library",
-    );
-
-    expect(promptsMock).not.toHaveBeenCalled();
-    expect(dictionaryCommand.ingestAll).not.toHaveBeenCalled();
-    expect(literatureCommand.run).not.toHaveBeenCalled();
-  });
-
-  it("runs without a terminal when every stage flag is given", async () => {
-    setStandardInputTerminal(false);
-
-    await command.run([], {
-      dictionary: false,
-      library: false,
-      librarySources: false,
-      literature: true,
-      wikipedia: false,
-    });
-
-    expect(literatureCommand.run).toHaveBeenCalledExactlyOnceWith([], {});
-  });
-
-  it("should run only library sources stage helper", async () => {
-    await (
-      command as unknown as {
-        runLibrarySourcesStage: () => Promise<void>;
-      }
-    ).runLibrarySourcesStage();
-
-    expect(perseusCommand.run).toHaveBeenCalledTimes(1);
-    expect(latinLibraryCommand.run).toHaveBeenCalledTimes(1);
-    expect(
-      corpusScriptorumEcclesiasticorumLatinorumCommand.run,
-    ).toHaveBeenCalledTimes(1);
-    expect(epigraphikDatenbankClaussSlabyCommand.run).toHaveBeenCalledTimes(1);
   });
 });
