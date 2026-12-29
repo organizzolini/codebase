@@ -61,34 +61,6 @@ export class EventsQueryService {
 
   // 🔏 Private Methods
 
-  /** What the sort and the measures read of each event's links, as columns. */
-  private compileLinkColumns(
-    { index, sort }: EventsQuery,
-    measures: readonly CatalogMeasure[],
-    binder: EventsBinder,
-  ): { columns: string[]; places: ReadonlyMap<string, string> } {
-    const placed = [...this.sortingService.placesOf(sort, index)].map(
-      ([attribute, places], at) => ({
-        attribute,
-        name: `place${String(at)}`,
-        places,
-      }),
-    );
-
-    return {
-      columns: [
-        ...(measures.some(({ progressiveOnly }) => progressiveOnly)
-          ? [this.measureSqlService.compileProgressive(index, binder)]
-          : []),
-        ...placed.map(
-          ({ name, places }) =>
-            `${binder.least(binder.links, places)} as ${name}`,
-        ),
-      ],
-      places: new Map(placed.map(({ attribute, name }) => [attribute, name])),
-    };
-  }
-
   /** `filtering`: the events meeting the filter, each with the columns. */
   private async compileFiltering(
     { filter, index }: Pick<EventsQuery, "filter" | "index">,
@@ -178,6 +150,34 @@ export class EventsQueryService {
     });
 
     return { sort: sorted.sort, sql: `${clauses.join(", ")}, ${sorted.sql}` };
+  }
+
+  /** What the sort and the measures read of each event's links, as columns. */
+  private compileLinkColumns(
+    { index, sort }: EventsQuery,
+    measures: readonly CatalogMeasure[],
+    binder: EventsBinder,
+  ): { columns: string[]; places: ReadonlyMap<string, string> } {
+    const placed = [...this.sortingService.placesOf(sort, index)].map(
+      ([attribute, places], at) => ({
+        attribute,
+        name: `place${String(at)}`,
+        places,
+      }),
+    );
+
+    return {
+      columns: [
+        ...(measures.some(({ progressiveOnly }) => progressiveOnly)
+          ? [this.measureSqlService.compileProgressive(index, binder)]
+          : []),
+        ...placed.map(
+          ({ name, places }) =>
+            `${binder.least(binder.links, places)} as ${name}`,
+        ),
+      ],
+      places: new Map(placed.map(({ attribute, name }) => [attribute, name])),
+    };
   }
 
   /** `measures`: each group of `grouping`, measured. */
