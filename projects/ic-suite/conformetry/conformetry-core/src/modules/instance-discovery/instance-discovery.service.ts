@@ -111,6 +111,32 @@ export class InstanceDiscoveryService {
     return this.instanceDiscoveryMatchingService.buildSubstitutions(instance);
   }
 
+  /**
+   * Finds the instances' files that any template describes, once each.
+   *
+   * A validation reads no others.
+   */
+  public findDescribedFiles(args: {
+    instances: readonly Instance[];
+    templates: readonly TemplateDefinition[];
+  }): string[] {
+    const tree = this.templateDiscoveryService.buildTemplateTree(
+      args.templates,
+    );
+
+    return [
+      ...new Set(
+        args.instances.flatMap((instance) =>
+          this.templateDiscoveryService.findDescribedFiles({
+            instancePath: instance.path,
+            substitutions: this.buildSubstitutions(instance),
+            tree,
+          }),
+        ),
+      ),
+    ];
+  }
+
   /** Expands instance groups into the instances inside one folder. */
   public findGroupInstances(args: FindGroupInstancesArguments): Instance[] {
     return this.instanceDiscoveryLocatingService.findGroupInstances(args);

@@ -10,6 +10,7 @@ import type { Substitutions } from "../rendering/rendering.types";
 import type {
   PreparedValidationDocument,
   TemplateDefinition,
+  TemplateTree,
 } from "./template-discovery.types";
 import type { ConformetryConfiguration } from "@conformetry/interface";
 
@@ -82,6 +83,41 @@ export class TemplateDiscoveryService {
     ];
   }
 
+  /**
+   * Finds a template tree's files in a folder, where every placeholder is supplied.
+   *
+   * A missing folder ends its branch, so most templates cost one look.
+   */
+  private walkTemplateTree(args: {
+    folder: string;
+    substitutions: Substitutions;
+    tree: TemplateTree;
+  }): string[] {
+    return [...args.tree].flatMap(([templateName, subtree]) => {
+      const isSupplied = this.renderingService
+        .collectInterpolatedNames(templateName)
+        .every((name) => Object.hasOwn(args.substitutions, name));
+
+      if (!isSupplied) return [];
+
+      const entry = path.join(
+        args.folder,
+        this.renderingService.renderPath({
+          substitutions: args.substitutions,
+          templatePath: templateName,
+        }),
+      );
+
+      const found = fs.statSync(entry, { throwIfNoEntry: false });
+
+      if (found?.isFile() === true) return [entry];
+
+      return found === undefined
+        ? []
+        : this.walkTemplateTree({ ...args, folder: entry, tree: subtree });
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -105,6 +141,30 @@ export class TemplateDiscoveryService {
         });
       }
     }
+  }
+
+  /** Merges the paths of the templates into one tree, so a name they share is looked for once. */
+  public buildTemplateTree(
+    templates: readonly TemplateDefinition[],
+  ): TemplateTree {
+    const tree: TemplateTree = new Map();
+
+    for (const { directoryPath, filePaths } of templates) {
+      for (const filePath of filePaths) {
+        let branch = tree;
+
+        for (const name of path
+          .relative(directoryPath, filePath)
+          .split(path.sep)) {
+          const next: TemplateTree = branch.get(name) ?? new Map();
+
+          branch.set(name, next);
+          branch = next;
+        }
+      }
+    }
+
+    return tree;
   }
 
   /**
@@ -179,6 +239,19 @@ export class TemplateDiscoveryService {
 
       return fs.existsSync(instanceFilePath);
     }).length;
+  }
+
+  /** The files an instance has that any template of the tree describes, the only ones a validation reads. */
+  public findDescribedFiles(args: {
+    instancePath: string;
+    substitutions: Substitutions;
+    tree: TemplateTree;
+  }): string[] {
+    return this.walkTemplateTree({
+      folder: args.instancePath,
+      substitutions: args.substitutions,
+      tree: args.tree,
+    });
   }
 
   /**
