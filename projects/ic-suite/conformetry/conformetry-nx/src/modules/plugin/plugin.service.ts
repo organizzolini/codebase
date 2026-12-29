@@ -34,11 +34,9 @@ import type {
   ProjectScope,
 } from "../instances/instances.types";
 import type { ConformetryPluginOptions } from "../options/options.types";
-import type { InferredInput } from "./modules/cache-inputs/cache-inputs.types";
 import type {
   InferredTargets,
   InferTargetsArguments,
-  ListInputsArguments,
   RunGeneratorArguments,
   RunValidationArguments,
   RunValidationResult,
@@ -88,10 +86,10 @@ export class PluginService {
     configurationPath: string;
     workspaceRoot: string;
   }): Promise<void> {
-    const emittedFiles = await this.emitExpectedPlugin(
-      args.configurationPath,
-      this.projectsService.listWorkspaceProjects(args.workspaceRoot),
-    );
+    const emittedFiles = await this.emitExpectedPlugin({
+      ...args,
+      projects: this.projectsService.listWorkspaceProjects(args.workspaceRoot),
+    });
 
     for (const emittedFile of emittedFiles) {
       const absolutePath = path.resolve(
@@ -156,58 +154,38 @@ export class PluginService {
     }
   }
 
-  /** The generator plugin these projects should have on disk. */
-  private async emitExpectedPlugin(
-    configurationPath: string,
-    projects: ProjectScope[],
-  ): Promise<EmittedFile[]> {
-    return this.generatorService.emitPlugin({
-      configurationPath,
-      outputPath: DEFAULT_OUTPUT_PATH,
-      packageName: DEFAULT_PACKAGE_NAME,
-      projects,
-    });
+  /** The files `nx sync` emits from a configuration: none unless its registration is the first. */
+  private async emitExpectedPlugin(args: {
+    configurationPath: string;
+    projects: ProjectScope[];
+    workspaceRoot: string;
+  }): Promise<EmittedFile[]> {
+    const { configurationPath, projects, workspaceRoot } = args;
+    const emitted = this.readRegisteredPath(workspaceRoot);
+
+    return emitted === undefined ||
+      path.resolve(workspaceRoot, emitted) === configurationPath
+      ? this.generatorService.emitPlugin({
+          configurationPath,
+          outputPath: DEFAULT_OUTPUT_PATH,
+          packageName: DEFAULT_PACKAGE_NAME,
+          projects,
+        })
+      : [];
   }
 
-  /** What the validation of each project with instances reads. */
-  private async listInputs({
-    configuration,
-    configurationPath,
-    instances,
-    matched: { excludedProjects, projectRoots, projects },
-    workspaceRoot,
-  }: ListInputsArguments): Promise<Map<string, InferredInput[]>> {
-    const shared = this.cacheInputsService.list({
-      configuration,
-      configurationPath,
-      expectedPlugin: await this.emitExpectedPlugin(configurationPath, [
-        ...projects,
-        ...excludedProjects,
-      ]),
-      workspaceRoot,
-    });
-    const own = this.cacheInputsService.listOfInstances({
-      configuration,
-      instances,
-      projectRoots,
-      workspaceRoot,
-    });
-
-    return new Map(
-      [...own].map(([root, inputs]) => [root, [...shared, ...inputs]]),
-    );
-  }
-
-  /** Reads the workspace's `nx.json`, or nothing when there is none. */
-  private readNxConfiguration(workspaceRoot: string): unknown {
+  /** The configuration that `nx.json` registers this plugin with first, if any. */
+  private readRegisteredPath(workspaceRoot: string): string | undefined {
     const nxConfigurationPath = path.resolve(
       workspaceRoot,
       NX_CONFIGURATION_FILENAME,
     );
 
-    return existsSync(nxConfigurationPath)
-      ? readJsonFile(nxConfigurationPath)
-      : undefined;
+    return this.optionsService.readRegisteredConfigurationPath(
+      existsSync(nxConfigurationPath)
+        ? readJsonFile(nxConfigurationPath)
+        : undefined,
+    );
   }
 
   /** Finds a configured generator by name, or refuses naming the real ones. */
@@ -238,15 +216,13 @@ export class PluginService {
   /**
    * Resolves this plugin's options against the workspace's registration.
    *
-   * Nx passes options to `createNodes` but not to a generator, so `nx.json` supplies the path.
+   * Nx passes no options to a generator, so `nx.json` supplies the path.
    */
   private resolveOptions(args: {
     options: unknown;
     workspaceRoot: string;
   }): ConformetryPluginOptions {
-    const registered = this.optionsService.readRegisteredConfigurationPath(
-      this.readNxConfiguration(args.workspaceRoot),
-    );
+    const registered = this.readRegisteredPath(args.workspaceRoot);
     const passed: Record<string, unknown> =
       typeof args.options === "object" && args.options !== null
         ? { ...args.options }
@@ -312,11 +288,15 @@ export class PluginService {
 
     this.warnOfUncheckedInstances(search);
 
-    const inputsByProject = await this.listInputs({
+    const inputsByProject = this.cacheInputsService.list({
       configuration,
       configurationPath,
+      expectedPlugin: await this.emitExpectedPlugin({
+        configurationPath,
+        projects: [...matched.projects, ...matched.excludedProjects],
+        workspaceRoot: args.workspaceRoot,
+      }),
       instances: this.instancesService.findInstancesByProject(search),
-      matched,
       workspaceRoot: args.workspaceRoot,
     });
 
@@ -328,7 +308,8 @@ export class PluginService {
             cache: true,
             executor: `${CONFORMETRY_NX_PLUGIN_NAME}:validate`,
             inputs,
-            options: {},
+            // The registration's own, as `nx.json` may hold several.
+            options: { configurationPath: pluginOptions.configurationPath },
           },
         },
       ]),
@@ -417,20 +398,25 @@ export class PluginService {
       await this.configurationService.loadConformetryConfiguration(
         configurationPath,
       );
+    // As inference read it, so both find the instances whose files are hashed.
+    const project = this.projectsService.readProject({
+      root: args.projectRoot,
+      workspaceRoot: args.workspaceRoot,
+    });
     const instances = this.instancesService.findProjectInstances({
       configuration,
-      project: args.project,
+      project,
       workspaceRoot: args.workspaceRoot,
     });
 
     if (instances.length === 0) {
       this.logger.info("🫙 Validated nothing", undefined, {
-        project: args.project.name,
+        project: project.name,
       });
 
       return {
         ok: true,
-        report: `No instances belong to ${args.project.name}, so nothing was checked.`,
+        report: `No instances belong to ${project.name}, so nothing was checked.`,
       };
     }
 

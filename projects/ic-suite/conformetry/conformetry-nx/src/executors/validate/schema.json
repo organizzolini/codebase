@@ -3,6 +3,10 @@
   "additionalProperties": false,
   "description": "Validate a project's conformetry instances against their templates.",
   "properties": {
+    "configurationPath": {
+      "description": "Path to the conformetry configuration, workspace-root relative. The target sets it from the plugin's registration in nx.json, and a run cannot change it.",
+      "type": "string"
+    },
     "languages": {
       "description": "Language names to restrict the run to. Every language runs when omitted.",
       "items": { "type": "string" },

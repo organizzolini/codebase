@@ -24,7 +24,6 @@ export default [
             "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
-            "ignore",
             "jiti",
             "pino",
             "pino-pretty",

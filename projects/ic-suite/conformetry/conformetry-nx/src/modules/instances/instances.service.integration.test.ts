@@ -9,7 +9,6 @@ import {
 } from "../../plugin-context.utilities";
 
 import type { RunValidationResult } from "../plugin/plugin.types";
-import type { ProjectScope } from "./instances.types";
 
 /** One template of a folder, and one of a file. */
 const TEMPLATES = {
@@ -17,8 +16,6 @@ const TEMPLATES = {
   "templates/folder/{{nameKebabCase}}/{{nameKebabCase}}.md":
     "# {{namePascalCase}}\n\n## Usage\n",
 };
-
-const ROOT: ProjectScope = { name: "whole", root: ".", tags: [] };
 
 describe("the project answering for an instance", () => {
   /** Writes a workspace with a root project, and emits its generators. */
@@ -71,11 +68,15 @@ describe("the project answering for an instance", () => {
 
   async function validate(
     workspaceRoot: string,
-    project: ProjectScope,
+    projectRoot: string,
   ): Promise<RunValidationResult> {
     const pluginService = await resolvePluginService();
 
-    return pluginService.runValidation({ options: {}, project, workspaceRoot });
+    return pluginService.runValidation({
+      options: {},
+      projectRoot,
+      workspaceRoot,
+    });
   }
 
   beforeAll(() => {
@@ -102,11 +103,7 @@ describe("the project answering for an instance", () => {
       infer(workspaceRoot, ["packages/a/project.json"]),
     ).resolves.toStrictEqual(["packages/a"]);
 
-    const { ok, report } = await validate(workspaceRoot, {
-      name: "a",
-      root: "packages/a",
-      tags: [],
-    });
+    const { ok, report } = await validate(workspaceRoot, "packages/a");
 
     expect(report).toContain('Missing markdown heading: "Usage"');
     expect(ok).toBe(false);
@@ -126,7 +123,7 @@ describe("the project answering for an instance", () => {
       infer(workspaceRoot, ["notes/gears/project.json", "project.json"]),
     ).resolves.toStrictEqual(["."]);
 
-    const { ok, report } = await validate(workspaceRoot, ROOT);
+    const { ok, report } = await validate(workspaceRoot, ".");
 
     expect(report).toContain('Missing markdown heading: "Usage"');
     expect(ok).toBe(false);
@@ -174,7 +171,7 @@ describe("the project answering for an instance", () => {
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/1 instance .*packages\/b\/instances\/gears/u),
     );
-    await expect(validate(workspaceRoot, ROOT)).resolves.toMatchObject({
+    await expect(validate(workspaceRoot, ".")).resolves.toMatchObject({
       report: expect.stringContaining("nothing was checked") as string,
     });
   });

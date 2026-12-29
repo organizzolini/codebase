@@ -49,42 +49,6 @@ export class ProjectsService {
     return existsSync(filePath) ? readJsonFile(filePath) : undefined;
   }
 
-  /**
-   * Reads one project's name and tags, merging its manifests as Nx does.
-   *
-   * The first name wins; tags add up, with the `npm:` ones Nx derives.
-   */
-  private readProject(args: ReadProjectArguments): ProjectScope {
-    const packageManifest = this.readManifest({
-      ...args,
-      filename: PACKAGE_JSON_FILENAME,
-    });
-    const packageJson = packageJsonSchema.parse(packageManifest);
-    const projectJson = projectJsonSchema.parse(
-      this.readManifest({ ...args, filename: PROJECT_JSON_FILENAME }),
-    );
-    const packageTags =
-      packageManifest === undefined
-        ? []
-        : [packageJson.private ? "private" : "public", ...packageJson.keywords];
-
-    return {
-      name:
-        projectJson.name ??
-        packageJson.nx.name ??
-        packageJson.name ??
-        path.posix.basename(args.root).toLowerCase(),
-      root: args.root,
-      tags: [
-        ...new Set([
-          ...packageTags.map((tag) => `npm:${tag}`),
-          ...packageJson.nx.tags,
-          ...projectJson.tags,
-        ]),
-      ],
-    };
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -116,6 +80,42 @@ export class ProjectsService {
       .listProjects(workspaceRoot)
       .map((root) => this.readProject({ root, workspaceRoot }))
       .toSorted((left, right) => left.name.localeCompare(right.name));
+  }
+
+  /**
+   * Reads one project's name and tags, merging its manifests as Nx does.
+   *
+   * The first name wins; tags add up, with the `npm:` ones Nx derives.
+   */
+  public readProject(args: ReadProjectArguments): ProjectScope {
+    const packageManifest = this.readManifest({
+      ...args,
+      filename: PACKAGE_JSON_FILENAME,
+    });
+    const packageJson = packageJsonSchema.parse(packageManifest);
+    const projectJson = projectJsonSchema.parse(
+      this.readManifest({ ...args, filename: PROJECT_JSON_FILENAME }),
+    );
+    const packageTags =
+      packageManifest === undefined
+        ? []
+        : [packageJson.private ? "private" : "public", ...packageJson.keywords];
+
+    return {
+      name:
+        projectJson.name ??
+        packageJson.nx.name ??
+        packageJson.name ??
+        path.posix.basename(args.root).toLowerCase(),
+      root: args.root,
+      tags: [
+        ...new Set([
+          ...packageTags.map((tag) => `npm:${tag}`),
+          ...packageJson.nx.tags,
+          ...projectJson.tags,
+        ]),
+      ],
+    };
   }
 
   /**

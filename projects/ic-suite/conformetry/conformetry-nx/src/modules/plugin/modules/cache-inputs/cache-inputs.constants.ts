@@ -3,7 +3,7 @@
 // 🔑 Public Constants
 
 /** How many files one command hashes, as Windows takes 8191 characters. */
-export const FILES_PER_COMMAND = 40;
+export const FILES_PER_COMMAND = 200;
 
 /** Hashes a seed with files, and folders recursively in name order. */
 export const CONTENT_HASH_SOURCE = String.raw`

@@ -232,7 +232,7 @@ describe("generating under a parent", () => {
     const pluginService = await resolvePluginService();
     const result = await pluginService.runValidation({
       options: {},
-      project: { name: "app", root: "app", tags: ["type:application"] },
+      projectRoot: "app",
       workspaceRoot,
     });
 
@@ -247,7 +247,7 @@ describe("generating under a parent", () => {
 
     const drifted = await pluginService.runValidation({
       options: {},
-      project: { name: "app", root: "app", tags: ["type:application"] },
+      projectRoot: "app",
       workspaceRoot,
     });
 

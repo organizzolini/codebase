@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 
 import {
   InstanceDiscoveryService,
@@ -7,10 +8,7 @@ import {
 } from "@conformetry/core";
 import { Injectable } from "@nestjs/common";
 
-import {
-  ConfigurationSourcesService,
-  TaskOutputsService,
-} from "@codebase/processes";
+import { ConfigurationSourcesService } from "@codebase/processes";
 
 import { DEFAULT_OUTPUT_PATH } from "../../../generator/generator.constants";
 
@@ -22,13 +20,12 @@ import {
 import type {
   InferredInput,
   ListCacheInputsArguments,
-  ListInstanceInputsArguments,
 } from "./cache-inputs.types";
 
 /**
  * Lists what must change for a validation to run again: everything the executor reads.
  *
- * A file input is what `nx affected` follows. Nx hashes no file that is ignored or outside the workspace as one, so a command's output hashes those.
+ * File inputs are what `nx affected` follows, yet Nx leaves some files out of them, such as ignored ones. So a command's output hashes every file again, none left out.
  */
 @Injectable()
 export class CacheInputsService {
@@ -37,7 +34,6 @@ export class CacheInputsService {
   constructor(
     private readonly configurationSourcesService: ConfigurationSourcesService,
     private readonly instanceDiscoveryService: InstanceDiscoveryService,
-    private readonly taskOutputsService: TaskOutputsService,
     private readonly templateDiscoveryService: TemplateDiscoveryService,
   ) {}
 
@@ -56,39 +52,16 @@ export class CacheInputsService {
     const program = CONTENT_HASH_SOURCE.replace("LOCATIONS", () =>
       JSON.stringify(locations),
     ).replace("SEED", () => JSON.stringify(seed));
-    const encoded = Buffer.from(program).toString("base64");
+    const encoded = gzipSync(program).toString("base64");
 
-    return `node -e 'eval(Buffer.from("${encoded}","base64").toString())'`;
+    return `node -e 'eval(require("zlib").unzipSync(Buffer.from("${encoded}","base64")).toString())'`;
   }
 
-  /** Whether the file is in a project beneath the one, which Nx then hashes it for instead. */
-  private isInNestedProject(
-    file: string,
-    projectRoot: string,
-    projectRoots: readonly string[],
-  ): boolean {
-    return projectRoots.some(
-      (root) =>
-        root !== projectRoot &&
-        file.startsWith(`${root}/`) &&
-        (projectRoot === "." || root.startsWith(`${projectRoot}/`)),
-    );
-  }
-
-  // 🌎 Public Methods
-
-  /**
-   * What any project's validation reads, but for instances outside its own files.
-   *
-   * Never the `default` input, which a workspace may narrow.
-   */
-  public list(args: ListCacheInputsArguments): InferredInput[] {
+  /** What every project's validation reads, and the project's own files. */
+  private listShared(args: ListCacheInputsArguments): InferredInput[] {
     const sources = this.configurationSourcesService
       .list(args.configurationPath)
-      // Relative, so that machines sharing a cache name the same files.
-      .map((file) =>
-        path.relative(args.workspaceRoot, file).replaceAll("\\", "/"),
-      );
+      .map((file) => this.readWorkspacePath(file, args.workspaceRoot));
     const folders = [
       DEFAULT_OUTPUT_PATH,
       ...new Set(
@@ -97,6 +70,7 @@ export class CacheInputsService {
     ];
 
     return [
+      // Never the `default` input, which a workspace may narrow.
       "{projectRoot}/**/*",
       ...sources
         .filter((file) => !file.startsWith("../"))
@@ -113,52 +87,42 @@ export class CacheInputsService {
     ];
   }
 
-  /**
-   * Each project's instance files that Nx does not hash for it.
-   *
-   * Asked for all projects at once, since each question starts git.
-   */
-  public listOfInstances(
-    args: ListInstanceInputsArguments,
-  ): Map<string, InferredInput[]> {
+  /** A path from the workspace root, so that machines sharing a cache name the same files. */
+  private readWorkspacePath(file: string, workspaceRoot: string): string {
+    return path.relative(workspaceRoot, file).replaceAll("\\", "/");
+  }
+
+  // 🌎 Public Methods
+
+  /** The inputs of each project's validation, by the project's folder. */
+  public list(args: ListCacheInputsArguments): Map<string, InferredInput[]> {
+    const shared = this.listShared(args);
     const templates = this.templateDiscoveryService.collectTemplates({
       configuration: args.configuration,
       workingDirectory: args.workspaceRoot,
     });
-    const filesByProject = [...args.instances].map(
-      ([projectRoot, instances]) => ({
-        files: this.instanceDiscoveryService
-          .findDescribedFiles({ instances, templates })
-          .map((file) =>
-            path.relative(args.workspaceRoot, file).replaceAll("\\", "/"),
-          ),
-        projectRoot,
-      }),
-    );
-    const ignored = this.taskOutputsService.listIgnored(
-      filesByProject.flatMap(({ files }) => files),
-      args.workspaceRoot,
-    );
 
     return new Map(
-      filesByProject.map(({ files, projectRoot }) => {
-        const remaining = files.filter(
-          (file) =>
-            ignored.files.has(file) ||
-            this.isInNestedProject(file, projectRoot, args.projectRoots),
-        );
-        const commandCount = Math.ceil(remaining.length / FILES_PER_COMMAND);
+      [...args.instances].map(([projectRoot, instances]) => {
+        const files = this.instanceDiscoveryService
+          .findDescribedFiles({ instances, templates })
+          .map((file) => this.readWorkspacePath(file, args.workspaceRoot));
 
         return [
           projectRoot,
-          Array.from({ length: commandCount }, (_command, index) => ({
-            runtime: this.buildHashCommand(
-              remaining.slice(
-                index * FILES_PER_COMMAND,
-                (index + 1) * FILES_PER_COMMAND,
-              ),
-            ),
-          })),
+          [
+            ...shared,
+            ...files
+              .filter((_file, index) => index % FILES_PER_COMMAND === 0)
+              .map((_file, index) => ({
+                runtime: this.buildHashCommand(
+                  files.slice(
+                    index * FILES_PER_COMMAND,
+                    (index + 1) * FILES_PER_COMMAND,
+                  ),
+                ),
+              })),
+          ],
         ];
       }),
     );

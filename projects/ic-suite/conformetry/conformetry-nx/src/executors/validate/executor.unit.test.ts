@@ -23,7 +23,7 @@ const runValidation = vi.fn<PluginService["runValidation"]>();
 function createContext(
   args: {
     projectName?: string;
-    projects?: Record<string, { root: string; tags?: string[] }>;
+    projects?: Record<string, { root: string }>;
   } = {},
 ): ExecutorContext {
   return {
@@ -78,11 +78,7 @@ describe(validateExecutor, () => {
 
     expect(runValidation).toHaveBeenCalledWith(
       expect.objectContaining({
-        project: {
-          name: "widgets",
-          root: "packages/widgets",
-          tags: [],
-        },
+        projectRoot: "packages/widgets",
         workspaceRoot: "/w",
       }),
     );
@@ -90,26 +86,48 @@ describe(validateExecutor, () => {
     expect(result).toStrictEqual({ success: true });
   });
 
-  it("carries the project's own tags through", async () => {
-    await validateExecutor(
-      {},
-      createContext({
-        projectName: "widgets",
-        projects: {
-          widgets: { root: "packages/widgets", tags: ["type:package"] },
-        },
-      }),
-    );
+  it("checks against the configuration of its target alone", async () => {
+    const context = {
+      ...createContext({ projectName: "widgets" }),
+      target: { options: { configurationPath: "a.json" } },
+    };
+
+    await validateExecutor({ configurationPath: "a.json" }, context);
 
     expect(runValidation).toHaveBeenCalledWith(
-      expect.objectContaining({
-        project: {
-          name: "widgets",
-          root: "packages/widgets",
-          tags: ["type:package"],
-        },
-      }),
+      expect.objectContaining({ options: { configurationPath: "a.json" } }),
     );
+    await expect(
+      validateExecutor({ configurationPath: "b.json" }, context),
+    ).rejects.toThrow("so b.json was not read. Register @conformetry/nx once");
+  });
+
+  it.each([
+    ["a.json", undefined],
+    ["a.json", ["{projectRoot}/**/*", "{workspaceRoot}/a.json"]],
+    ["./a.json", ["{workspaceRoot}/a.json"]],
+    // Nx takes no input outside the workspace, so a command hashes that one.
+    ["../a.json", ["{projectRoot}/**/*"]],
+  ])("checks against %s where the inputs are %j", async (file, inputs) => {
+    const options = { configurationPath: file };
+
+    await expect(
+      validateExecutor(options, {
+        ...createContext({ projectName: "widgets" }),
+        target: { options, ...(inputs === undefined ? {} : { inputs }) },
+      }),
+    ).resolves.toStrictEqual({ success: true });
+  });
+
+  it("refuses a configuration a project puts on a target inferred from another", async () => {
+    const options = { configurationPath: "b.json" };
+
+    await expect(
+      validateExecutor(options, {
+        ...createContext({ projectName: "widgets" }),
+        target: { inputs: ["{workspaceRoot}/a.json"], options },
+      }),
+    ).rejects.toThrow("so b.json was not read");
   });
 
   it("passes a language filter through when the caller set one", async () => {

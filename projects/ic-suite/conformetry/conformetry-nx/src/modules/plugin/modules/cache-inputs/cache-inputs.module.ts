@@ -4,10 +4,7 @@ import {
 } from "@conformetry/core";
 import { Module } from "@nestjs/common";
 
-import {
-  ConfigurationSourcesModule,
-  TaskOutputsModule,
-} from "@codebase/processes";
+import { ConfigurationSourcesModule } from "@codebase/processes";
 
 import { CacheInputsService } from "./cache-inputs.service";
 
@@ -18,7 +15,6 @@ import { CacheInputsService } from "./cache-inputs.service";
   imports: [
     ConfigurationSourcesModule,
     InstanceDiscoveryModule,
-    TaskOutputsModule,
     TemplateDiscoveryModule,
   ],
   providers: [CacheInputsService],

@@ -22,6 +22,11 @@ Under Nx, a run also refuses while the emitted plugin is stale (fix: `nx sync`)
 or a generator's template folder does not exist. A warning that an instance is
 left unchecked means no target checks it: declare a project around it, or stop
 the plugin's registration in `nx.json` from excluding the project it is in.
+While the Nx daemon runs, that warning is in the daemon's log only.
+
+Each target checks against the `configurationPath` of its own registration, and
+refuses a run that names another. For a second configuration, register the
+plugin again with its own `configurationPath` and `validateTargetName`.
 
 A cached pass depends on every file it read, ignored ones included. Only a new
 ignored file goes unseen, while the Nx daemon runs: `nx reset` finds it.

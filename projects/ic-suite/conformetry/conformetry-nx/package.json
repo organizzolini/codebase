@@ -13,7 +13,6 @@
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
-    "ignore": "catalog:",
     "jiti": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",

@@ -125,26 +125,34 @@ holds nothing: its instances belong to the project above it. One that the
 plugin's `exclude` in `nx.json` matches still holds its instances, so no target
 checks them, the root's included, and the same warning names them.
 
+While the Nx daemon runs, that warning goes to the daemon's log rather than the
+terminal. With `NX_DAEMON=false` the terminal shows it.
+
 A cached result is reused only while everything the validation reads stays as it
 was: the project's files, its instances, the configuration, all it imports, the
-template folders and the emitted plugin, even where git or Nx ignores one or it
-is outside the workspace, and the projects that shape the emitted plugin. What a
-workspace leaves out of its `default` input still counts. Two things do not:
+template folders, the emitted plugin, and the projects that shape it. The
+contents of each count even where git or Nx ignores the file, a link leads to
+it, another project holds it, it is outside the workspace, or the `default`
+input leaves it out. Two things do not:
 
 - A new file that git or Nx ignores, while the Nx daemon runs, as the daemon
-  watches no ignored file. `nx reset` has it look again. An edit to one, or its
-  removal, always counts.
+  watches no ignored file. `nx reset` has it look again. An edit to one it has
+  seen, or its removal, always counts.
 - The Python interpreter, for which `--skip-nx-cache` checks again.
 
 The report goes to standard output and log lines go to standard error.
 
-| Executor option | Purpose                                                                                                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `languages`     | Restrict the run to named validators; all run when omitted                                                                                     |
-| `threshold`     | Lowest score an instance may have, from 0 to 1, where neither its group nor its generator sets one; `1` when omitted. A blank value is refused |
+| Executor option     | Purpose                                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath` | The configuration to check against. Each target has the one of its registration in `nx.json`; a run that names another is refused, as a cached result depends on the target's |
+| `languages`         | Restrict the run to named validators; all run when omitted                                                                                                                    |
+| `threshold`         | Lowest score an instance may have, from 0 to 1, where neither its group nor its generator sets one; `1` when omitted. A blank value is refused                                |
 
-The configuration is always the one `configurationPath` in `nx.json` names, since
-a cached result depends on it. An option the executor does not have is refused.
+An option the executor does not have is refused.
+
+To check against a second configuration, register the plugin again in `nx.json`,
+with its own `configurationPath` and `validateTargetName`. Generators are emitted
+from the first registration alone.
 
 ## Tag-scoped instances
 

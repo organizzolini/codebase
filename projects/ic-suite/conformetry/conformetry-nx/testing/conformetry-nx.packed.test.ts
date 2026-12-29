@@ -397,7 +397,12 @@ describe("the conformetry plugin installed from a registry", () => {
 
       const conforming = "# Fix\n\n## Usage\n";
       const instances = {
+        // Inside a project that only another plugin of Nx declares.
+        "elsewhere-declared":
+          "packages/elsewhere-declared/inner/instances/fix/fix.md",
         "git-ignored": "packages/git-ignored/instances/fix/fix.md",
+        // A link to a file no project holds.
+        linked: "packages/linked/instances/fix/fix.md",
         "not-an-input": "packages/not-an-input/instances/fix/fix.md",
         "nx-ignored": "packages/nx-ignored/fixtures/f/instances/fix/fix.md",
       };
@@ -424,13 +429,25 @@ describe("the conformetry plugin installed from a registry", () => {
                 options: { configurationPath: "conformetry.config.json" },
                 plugin: "@conformetry/nx",
               },
+              "./tools/marked-projects.js",
             ],
           }),
+          "packages/elsewhere-declared/inner/marked.json": "{}",
           "packages/nx-ignored/fixtures/f/package.json": '{"name":"f"}',
+          "tools/marked-projects.js": `const path = require("node:path");
+module.exports.createNodesV2 = ["**/marked.json", (files) => files.map((file) => {
+  const root = path.posix.dirname(file);
+  return [file, { projects: { [root]: { name: "inner", root } } }];
+})];
+`,
         },
         { patterns: ["packages/**/instances/*"] },
       );
 
+      const link = path.join(consumer.directory, instances.linked);
+
+      fs.renameSync(link, path.join(consumer.directory, "templates/linked.md"));
+      fs.symlinkSync("../../../../templates/linked.md", link);
       execFileSync("git", ["init", "--quiet", consumer.directory]);
 
       const validate = async (): Promise<CommandResult> =>
@@ -444,13 +461,13 @@ describe("the conformetry plugin installed from a registry", () => {
         const passed = await validate();
 
         expect(passed.stdout + passed.stderr).toContain(
-          "target conformetry-validate for 3 projects",
+          "target conformetry-validate for 5 projects",
         );
         expect(passed.exitCode).toBe(0);
 
         const repeated = await validate();
 
-        expect(repeated.stdout).toContain("for 3 out of 3 tasks");
+        expect(repeated.stdout).toContain("for 5 out of 5 tasks");
 
         for (const [name, file] of Object.entries(instances)) {
           writeFileTree(consumer.directory, { [file]: "# Fix\n" });
@@ -468,7 +485,7 @@ describe("the conformetry plugin installed from a registry", () => {
 
         const restored = await validate();
 
-        expect(restored.stdout).toContain("for 3 out of 3 tasks");
+        expect(restored.stdout).toContain("for 5 out of 5 tasks");
 
         writeFileTree(consumer.directory, {
           "packages/git-ignored/instances/new/new.md": "# New\n",
@@ -549,6 +566,86 @@ describe("the conformetry plugin installed from a registry", () => {
       "'configuration' is not found in schema",
     );
     expect(refused.exitCode).not.toBe(0);
+  }, 900_000);
+
+  it("validates each target against the configuration of its own registration", async () => {
+    expect.hasAssertions();
+
+    const second = (threshold: number): string =>
+      JSON.stringify({
+        generators: [
+          {
+            inputs: { name: { type: "string" } },
+            instances: [{ patterns: ["**/others/*"], threshold }],
+            name: "other",
+            templatePath: "templates/hello",
+          },
+        ],
+      });
+    const consumer = await createCommentedWorkspace(
+      {
+        "nx.json": JSON.stringify({
+          plugins: ["conformetry", "second"].map((name) => ({
+            options: {
+              configurationPath: `${name}.config.json`,
+              validateTargetName: `${name}-validate`,
+            },
+            plugin: "@conformetry/nx",
+          })),
+        }),
+        "packages/docs/instances/gears/gears.md": "# Gears\n\n## Usage\n",
+        "packages/docs/others/wheels/wheels.md": "# Wheels\n",
+        "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+        "second.config.json": second(0.1),
+      },
+      { patterns: ["**/instances/*"] },
+    );
+    const first = await nx(["run", "docs:conformetry-validate"], consumer);
+
+    expect(first.stdout).toContain("All checked files conform.");
+    expect(first.exitCode).toBe(0);
+
+    const lenient = await nx(["run", "docs:second-validate"], consumer);
+
+    expect(lenient.stdout).toContain("packages/docs/others/wheels");
+    expect(lenient.exitCode).toBe(0);
+
+    writeFileTree(consumer.directory, { "second.config.json": second(1) });
+    const drifted = await nx(["run", "docs:second-validate"], consumer);
+
+    expect(drifted.stdout).toContain('Missing markdown heading: "Usage"');
+    expect(drifted.exitCode).not.toBe(0);
+
+    // Its file would be no input of the target, so a cached pass would outlive it.
+    const other = await nx(
+      [
+        "run",
+        "docs:conformetry-validate",
+        "--configurationPath=second.config.json",
+      ],
+      consumer,
+    );
+
+    expect(other.stdout + other.stderr).toContain(
+      "Register @conformetry/nx once more",
+    );
+    expect(other.exitCode).not.toBe(0);
+
+    writeFileTree(consumer.directory, {
+      "packages/docs/project.json": JSON.stringify({
+        targets: {
+          "conformetry-validate": {
+            options: { configurationPath: "second.config.json" },
+          },
+        },
+      }),
+    });
+    const swapped = await nx(["run", "docs:conformetry-validate"], consumer);
+
+    expect(swapped.stdout + swapped.stderr).toContain(
+      "Register @conformetry/nx once more",
+    );
+    expect(swapped.exitCode).not.toBe(0);
   }, 900_000);
 
   it.each(["false", "true"])(
