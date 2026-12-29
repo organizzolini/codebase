@@ -5,6 +5,7 @@ import { GitModule } from "./modules/git/git.module";
 import { GithubModule } from "./modules/github/github.module";
 import { HelmModule } from "./modules/helm/helm.module";
 import { LocatorModule } from "./modules/locator/locator.module";
+import { ConfigurationInputsModule } from "./modules/nx/modules/configuration-inputs/configuration-inputs.module";
 import { ConfigurationSourcesModule } from "./modules/nx/modules/configuration-sources/configuration-sources.module";
 import { NxExecutorModule } from "./modules/nx/modules/nx-executor/nx-executor.module";
 import { TaskOutputsModule } from "./modules/nx/modules/task-outputs/task-outputs.module";
@@ -31,6 +32,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     SupervisorModule,
     LocatorModule,
     NxModule,
+    ConfigurationInputsModule,
     ConfigurationSourcesModule,
     NxExecutorModule,
     TaskOutputsModule,
@@ -53,6 +55,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     SupervisorModule,
     LocatorModule,
     NxModule,
+    ConfigurationInputsModule,
     ConfigurationSourcesModule,
     NxExecutorModule,
     TaskOutputsModule,

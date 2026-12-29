@@ -54,9 +54,11 @@ const { after, before } = await sidesService.exchange({
 });
 ```
 
-`ComparisonDeliveryService` delivers a comparison's report: `readDestination` checks the `--output` file and `--maximum-characters` limit before anything is compared, and `deliver` writes or prints the report, or the caller's `nothingChanged` sentence.
+`ComparisonDeliveryService` delivers a comparison's report: `readDestination` checks the `--output` file and `--maximum-characters` limit before anything is compared, and `deliver` writes or prints the report, or the caller's `nothingChanged` sentence. `deliverNothing` says that no project is affected, and leaves the file empty.
 
 `WorkspaceProjectService.find({ configurationPath, workspaceRoot })` finds the deepest project holding a configuration, for an Nx plugin whose target there covers the workspace. It returns `undefined` when none does, and throws, naming the path, when the path names no file. `findProjects({ files, workspaceRoot })` keeps the folders of the manifests a plugin matched that Nx itself takes for projects: those with a `project.json`, those whose `package.json` the workspace's package globs match, and the root when its `package.json` has an `nx` key. A target on any other folder would add a project or break the graph. `listProjects(workspaceRoot)` finds the same folders where Nx hands over no files, such as an install script, by listing the workspace's files as Nx does, without those `.gitignore` and `.nxignore` leave out.
+
+`ConfigurationInputsService.list({ configurations, workspaceRoot })` takes the configurations each project's tasks read and gives them, with every file they import, as Nx inputs. `isTracked` is false where Nx sees no change to one, being ignored or outside the workspace: such a task must not be cached.
 
 `ConfigurationSourcesService.list(configurationPath)` names a configuration and every file it imports, however far, by absolute path, so that a plugin can make each an input. Types and installed packages are left out. It reads the imports without running them, so one whose name is built at run time is missed.
 
@@ -72,4 +74,4 @@ nx run processes:vitest
 
 ## 👔 Conformetry
 
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+This project was generated from the [nestjs-service-project](../../../configuration/ic-suite/conformetry-templates/nestjs-service-project) conformetry template.

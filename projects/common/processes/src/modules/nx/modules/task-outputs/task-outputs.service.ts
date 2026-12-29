@@ -4,8 +4,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import ignore from "ignore";
 
+import { GIT_LOCATION_VARIABLES } from "../../../execution/execution.constants";
 import { ExecutionService } from "../../../execution/execution.service";
-import { GIT_LOCATION_VARIABLES } from "../../../snapshots/snapshots.constants";
 
 import {
   CHECK_IGNORE_ARGUMENTS,

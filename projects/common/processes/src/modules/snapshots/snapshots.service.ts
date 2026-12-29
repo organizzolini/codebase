@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { GIT_LOCATION_VARIABLES } from "../execution/execution.constants";
 import { ExecutionService } from "../execution/execution.service";
 
 import { LinksService } from "./modules/links/links.service";
@@ -10,7 +11,6 @@ import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
   DIFF_ARGUMENTS,
-  GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
   INDEX_COMMANDS,
   MAXIMUM_OUTPUT_BYTES,

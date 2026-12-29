@@ -1,3 +1,4 @@
+export { GIT_LOCATION_VARIABLES } from "./modules/execution/execution.constants";
 export { ExecutionModule } from "./modules/execution/execution.module";
 export { ExecutionService } from "./modules/execution/execution.service";
 export type {
@@ -20,6 +21,13 @@ export { HelmModule } from "./modules/helm/helm.module";
 export { HelmService } from "./modules/helm/helm.service";
 export { LocatorModule } from "./modules/locator/locator.module";
 export { LocatorService } from "./modules/locator/locator.service";
+export { ConfigurationInputsModule } from "./modules/nx/modules/configuration-inputs/configuration-inputs.module";
+export { ConfigurationInputsService } from "./modules/nx/modules/configuration-inputs/configuration-inputs.service";
+export type {
+  ConfigurationInputs,
+  ListConfigurationInputsArguments,
+  ListedConfigurationInputs,
+} from "./modules/nx/modules/configuration-inputs/configuration-inputs.types";
 export { ConfigurationSourcesModule } from "./modules/nx/modules/configuration-sources/configuration-sources.module";
 export { ConfigurationSourcesService } from "./modules/nx/modules/configuration-sources/configuration-sources.service";
 export { NxExecutorModule } from "./modules/nx/modules/nx-executor/nx-executor.module";
@@ -86,7 +94,6 @@ export type {
   Side,
 } from "./modules/snapshots/modules/sides/sides.types";
 export {
-  GIT_LOCATION_VARIABLES,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,

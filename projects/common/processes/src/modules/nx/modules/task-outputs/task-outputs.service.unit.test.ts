@@ -5,8 +5,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GIT_LOCATION_VARIABLES } from "../../../execution/execution.constants";
 import { ExecutionService } from "../../../execution/execution.service";
-import { GIT_LOCATION_VARIABLES } from "../../../snapshots/snapshots.constants";
 
 import { TaskOutputsService } from "./task-outputs.service";
 

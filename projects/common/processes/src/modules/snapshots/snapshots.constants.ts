@@ -36,22 +36,6 @@ export const DIFF_ARGUMENTS = [
   "--no-textconv",
 ];
 
-/** Variables that redirect git, which hooks set. */
-export const GIT_LOCATION_VARIABLES = new Set([
-  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-  "GIT_ATTR_SOURCE",
-  "GIT_COMMON_DIR",
-  "GIT_DIR",
-  "GIT_GRAFT_FILE",
-  "GIT_IMPLICIT_WORK_TREE",
-  "GIT_INDEX_FILE",
-  "GIT_NAMESPACE",
-  "GIT_OBJECT_DIRECTORY",
-  "GIT_PREFIX",
-  "GIT_SHALLOW_FILE",
-  "GIT_WORK_TREE",
-]);
-
 /** Run no user hook or monitor, write no shared index. */
 export const GIT_SETTINGS = [
   "-c",

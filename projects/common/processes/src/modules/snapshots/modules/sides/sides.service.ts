@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { GIT_LOCATION_VARIABLES } from "../../../execution/execution.constants";
 import { ExecutionService } from "../../../execution/execution.service";
-import { GIT_LOCATION_VARIABLES } from "../../snapshots.constants";
 import { ScratchService } from "../scratch/scratch.service";
 
 import {
