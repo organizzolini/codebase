@@ -4,7 +4,6 @@ import {
   RECURRING_PERIODS,
 } from "./event-groups.constants";
 
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions
@@ -75,21 +74,6 @@ export function isOfferedGroup(slug: string, layout: LayoutName): boolean {
   }
 
   return !DATED_LAYOUTS.has(layout);
-}
-
-/** The grouping without the date groups a layout cannot draw; none when nothing is left. */
-export function toOfferedGrouping(
-  { levels }: LevelsGrouping,
-  layout: LayoutName,
-): LevelsGrouping | undefined {
-  const offered: string[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const slug of levels) {
-    if (isOfferedGroup(slug, layout)) offered.push(slug);
-  }
-
-  return offered.length === 0 ? undefined : { levels: offered };
 }
 
 // 🔏 Private Functions

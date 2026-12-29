@@ -6,7 +6,6 @@ import {
   readDates,
   readRules,
 } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
-import { parseLayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { useConstellationName } from "../../../use-constellation-name/use-constellation-name";
 import { useSkyfieldOverrides } from "../../../use-skyfield-overrides/use-skyfield-overrides";
 import { useSkyfieldFraming } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
@@ -155,7 +154,7 @@ function toSkyfieldOptions(
   } = overrides;
 
   // In the Skyfield layout the camera alone reads pan, zoom and longitude, so moving it changes no option.
-  if (parseLayoutName(search["layout"]) === "skyfield") {
+  if (search["layout"] === "skyfield") {
     const rules = filteringSchema.safeParse(search["filtering"]).data?.rules;
     const skyDate = readDates(rules)?.[0];
     const filter = readRules(rules);

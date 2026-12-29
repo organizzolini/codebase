@@ -61,7 +61,8 @@ export class TypescriptProjectService {
   // 🌎 Public Methods
 
   /**
-   * Builds one project's program, keeping the host and options alongside it. Files of the projects beneath are left out, whatever its tsconfig includes.
+   * Builds one project's program with its host and options, reading neither
+   * imports, which are resolved without it, nor files of projects beneath.
    */
   buildProgram(project: TypescriptProject): TypescriptProjectProgram {
     const parsed = this.parseConfiguration(project);
@@ -69,7 +70,7 @@ export class TypescriptProjectService {
     const host = ts.createCompilerHost(parsed.options, true);
     const program = ts.createProgram({
       host,
-      options: parsed.options,
+      options: { ...parsed.options, noResolve: true },
       rootNames: parsed.fileNames.filter(
         (fileName) =>
           !nestedRoots.some((root) =>

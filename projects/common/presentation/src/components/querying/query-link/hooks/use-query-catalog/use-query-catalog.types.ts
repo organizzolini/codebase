@@ -41,6 +41,10 @@ export interface UseQueryCatalogResult {
     strip: AttributeStrip,
   ) => { maximum: number | undefined; reach: number | undefined };
   toFilterLimitReason: (maximum: number) => string;
+  toFirstPage: <TSize extends number>(
+    pagination: undefined | { page: number; size: TSize },
+    standard?: TSize,
+  ) => undefined | { page: number; size: TSize };
   toOverReason: (
     options: {
       index: AttributeIndex;
@@ -54,4 +58,8 @@ export interface UseQueryCatalogResult {
     counts: readonly [number, number],
   ) => string | undefined;
   toRankedQuery: (next: QueryState) => QueryState;
+  toStatedLevels: <TLevel>(
+    levels?: readonly TLevel[],
+    standard?: readonly TLevel[],
+  ) => undefined | { levels: TLevel[] };
 }

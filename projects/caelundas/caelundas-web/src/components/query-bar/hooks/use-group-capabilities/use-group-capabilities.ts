@@ -4,7 +4,7 @@ import { AttributeIcon } from "../../../calendar-page/components/index-calendar/
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { readTimelineScale } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
 import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
 
@@ -32,6 +32,7 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
+  const { readTimelineScale } = useDateRules();
   const scale = readTimelineScale(linked.filtering?.rules);
 
   // 🏗 Setup

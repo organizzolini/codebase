@@ -2,8 +2,6 @@ import { useCalendarDays } from "../../../../../calendar-page/components/index-c
 import { layoutNameSchema } from "../../layout-names.constants";
 import { useLayoutQuery } from "../use-layout-query/use-layout-query";
 
-import { snapLinkDays } from "./date-rules.utilities";
-
 import type { UseLayoutResult } from "./use-layout.types";
 
 // 🧩 Hook
@@ -14,7 +12,7 @@ import type { UseLayoutResult } from "./use-layout.types";
 export function useLayout(timeZone: string): UseLayoutResult {
   // 🪝 Hooks
   const { onChange: write } = useLayoutQuery();
-  const { formatCalendarDate } = useCalendarDays();
+  const { formatCalendarDate, snapLinkDays } = useCalendarDays();
 
   // 🏗 Setup
 

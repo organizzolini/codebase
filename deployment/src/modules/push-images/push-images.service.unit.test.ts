@@ -15,18 +15,18 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  scriptCommands,
-  streamedLines,
-  TEMPORARY_ROOT,
-} from "../../../testing/mocks";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
 
 import { ImageInputsService } from "./modules/image-inputs/image-inputs.service";
 import { IMAGE_PROJECT_TAG, VALUES_GLOB } from "./push-images.constants";
 import { PushImagesService } from "./push-images.service";
 
-import type { CommandCall, ScriptedCommand } from "../../../testing/mocks";
+import type {
+  CommandCall,
+  ProcessesFake,
+  ScriptedCommand,
+} from "../../../testing/mocks";
 
 vi.mock("node:timers/promises", () => ({
   setTimeout: vi.fn<() => Promise<void>>(),
@@ -152,8 +152,10 @@ describe(PushImagesService, () => {
     inWorkflow?: boolean;
     /** Whether a newer commit reached `main` during the run. */
     mainMoved?: boolean;
-    /** Exit codes of the streamed pushes, by command line. */
+    /** Exit codes of the pushes, by command line. */
     pushes?: Record<string, number>;
+    /** What pushing the CLI image prints. */
+    pushOutput?: string;
     /** Image references whose version has its release tag; every one by default. */
     released?: string[];
   }
@@ -168,6 +170,7 @@ describe(PushImagesService, () => {
     inWorkflow = false,
     mainMoved = false,
     pushes = {},
+    pushOutput = "",
     released = Object.values(REFERENCES),
   }: BuildOptions = {}): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
@@ -189,6 +192,7 @@ describe(PushImagesService, () => {
       },
     );
 
+    ({ execution } = fake);
     runs = scriptCommands(fake, {
       "git rev-parse FETCH_HEAD": succeeded(mainMoved ? "newer\n" : "base\n"),
       "git rev-parse HEAD": succeeded("base\n"),
@@ -207,6 +211,7 @@ describe(PushImagesService, () => {
       ),
       [compare]: succeeded(inputsChanged ? `${DOCKERFILE}\0` : "README.md\0"),
       "git ls-files -z": succeeded(`${DOCKERFILE}\0`),
+      [push("caelundas-cli")]: succeeded(pushOutput),
       [readDigest(REFERENCES.cli)]: cliDigest,
       [readRevision(DEPLOYED)]: deployedRevision,
       ...Object.fromEntries(
@@ -221,6 +226,13 @@ describe(PushImagesService, () => {
   const read = (file: string): string =>
     fs.readFileSync(path.join(workspace, file), "utf8");
 
+  /** The image pushes run, in the order they started. */
+  const pushedLines = (): string[] =>
+    runs
+      .map(({ line }) => line)
+      .filter((line) => line.endsWith(":docker:push"));
+
+  let execution: ProcessesFake["execution"];
   let runs: CommandCall[];
   let workspace: string;
 
@@ -384,7 +396,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
+    expect(pushedLines()).toStrictEqual([push("persistence")]);
     expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
   });
 
@@ -396,7 +408,7 @@ describe(PushImagesService, () => {
     const service = await buildService();
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toHaveLength(0);
+    expect(pushedLines()).toHaveLength(0);
     expect(read(EXTENSION_VALUES)).toBe(values);
     expect(console.info).toHaveBeenCalledWith(
       `⏭️ ${DEPLOYED} was built from the same inputs; keeping its tag`,
@@ -413,7 +425,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toHaveLength(0);
+    expect(pushedLines()).toHaveLength(0);
     expect(read(EXTENSION_VALUES)).toBe(values);
     expect(runs.map(({ line }) => line)).not.toContain(
       readDigest(REFERENCES.extension),
@@ -430,7 +442,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
+    expect(pushedLines()).toStrictEqual([push("persistence")]);
     expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
   });
 
@@ -449,7 +461,7 @@ describe(PushImagesService, () => {
       });
 
       await expect(service.run()).resolves.toBe(0);
-      expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
+      expect(pushedLines()).toStrictEqual([push("persistence")]);
       expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
     },
   );
@@ -505,7 +517,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toStrictEqual([
+    expect(pushedLines()).toStrictEqual([
       "pnpm exec nx run caelundas-cli:docker:push",
     ]);
     expect(read(CLI_VALUES)).toContain("tag: 1.2.3\n");
@@ -520,7 +532,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toStrictEqual([push("caelundas-api")]);
+    expect(pushedLines()).toStrictEqual([push("caelundas-api")]);
     expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
 
@@ -534,7 +546,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toHaveLength(0);
+    expect(pushedLines()).toHaveLength(0);
     expect(read("github-env")).toBe("RELEASE_SUPERSEDED=true\n");
     expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
     expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
@@ -547,7 +559,7 @@ describe(PushImagesService, () => {
 
     await service.run();
 
-    expect(streamedLines(runs)).toHaveLength(0);
+    expect(pushedLines()).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
       `⏭️ ${REFERENCES.cli} is already pushed`,
     );
@@ -590,7 +602,7 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(0);
-    expect(streamedLines(runs)).toHaveLength(2);
+    expect(pushedLines()).toHaveLength(2);
   });
 
   it("prints what it would push and write on a dry run, changing nothing", async () => {
@@ -605,7 +617,7 @@ describe(PushImagesService, () => {
 
     await service.run();
 
-    expect(streamedLines(runs)).toHaveLength(0);
+    expect(pushedLines()).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
       `🌵 Dry run, would push ${REFERENCES.cli}`,
     );
@@ -616,7 +628,7 @@ describe(PushImagesService, () => {
     expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
   });
 
-  it("stops at a failed push, tags nothing, and still records the images already pushed", async () => {
+  it("starts no push after a failed one, tags nothing, and records what the others pushed", async () => {
     expect.hasAssertions();
 
     const service = await buildService({
@@ -626,11 +638,75 @@ describe(PushImagesService, () => {
     });
 
     await expect(service.run()).resolves.toBe(3);
-    expect(streamedLines(runs)).toHaveLength(2);
+    expect(pushedLines()).toStrictEqual([
+      push("caelundas-api"),
+      push("caelundas-cli"),
+      push("caelundas-web"),
+    ]);
     expect(read("image-attestation-subjects.txt")).toBe(
-      `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n`,
+      `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n${digestOf(REFERENCES.web)}  ghcr.io/organizzolini/caelundas-web\n`,
     );
     expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
+  });
+
+  it("records what the others pushed when one image's digest cannot be read", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      cliDigest: failed("ERROR: 502 Bad Gateway\n"),
+      held: [REFERENCES.extension],
+      inWorkflow: true,
+    });
+
+    await expect(service.run()).rejects.toThrow("Cannot read the digest");
+    expect(read("image-attestation-subjects.txt")).toBe(
+      `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n${digestOf(REFERENCES.web)}  ghcr.io/organizzolini/caelundas-web\n`,
+    );
+  });
+
+  it("pushes three images at once, and the next when one is done", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({ held: [] });
+    const finish: (() => void)[] = [];
+    vi.spyOn(execution, "executeAsync").mockImplementation(async (command) => {
+      runs.push({ line: command.join(" "), options: {} });
+      await new Promise<void>((resolve) => {
+        finish.push(resolve);
+      });
+
+      return { status: 0, stderr: "", stdout: "", timedOut: false };
+    });
+
+    const running = service.run();
+
+    await vi.waitFor(() => {
+      expect(pushedLines()).toHaveLength(3);
+    });
+
+    finish[0]?.();
+
+    await vi.waitFor(() => {
+      expect(pushedLines()).toHaveLength(4);
+    });
+
+    for (const resolve of finish) resolve();
+
+    await expect(running).resolves.toBe(0);
+  });
+
+  it("prints a push's output after it ends", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.web, REFERENCES.extension],
+      pushOutput: "#1 building\n",
+    });
+
+    await service.run();
+
+    expect(console.info).toHaveBeenCalledWith(`🐳 Pushing ${REFERENCES.cli}`);
+    expect(console.info).toHaveBeenCalledWith("#1 building\n");
   });
 
   it("reads a digest again after a failed read, and records it", async () => {
