@@ -140,6 +140,76 @@ describe(WorkspaceProjectService, () => {
     ).toStrictEqual(expected);
   });
 
+  it("finds the deepest project holding each folder", () => {
+    const workspaceRoot = createWorkspace({
+      "package.json": '{"name":"acme","workspaces":["tools/suite"],"nx":{}}',
+      "packages/alpha/project.json": "{}",
+      "tools/suite/package.json": "{}",
+    });
+
+    expect(
+      service.findHolders({
+        folders: [
+          "packages/alpha",
+          "packages/alpha/src/modules/widget",
+          "src/modules/widget",
+          "tools/suite/src",
+          "tools",
+        ],
+        workspaceRoot,
+      }),
+    ).toStrictEqual(
+      new Map([
+        ["packages/alpha", "packages/alpha"],
+        ["packages/alpha/src/modules/widget", "packages/alpha"],
+        ["src/modules/widget", "."],
+        ["tools", "."],
+        ["tools/suite/src", "tools/suite"],
+      ]),
+    );
+  });
+
+  it("finds no holder for a folder outside every project", () => {
+    expect(
+      service.findHolders({
+        folders: ["tools/suite"],
+        workspaceRoot: createWorkspace({}),
+      }),
+    ).toStrictEqual(new Map());
+  });
+
+  it("lists the projects of the files Nx reads", () => {
+    const workspaceRoot = createWorkspace({
+      ".gitignore": "generated\n",
+      ".nxignore": "templates/**/project.json\n",
+      "fixtures/package.json": "{}",
+      "generated/project.json": "{}",
+      "node_modules/some-package/project.json": "{}",
+      "package.json": '{"name":"acme","workspaces":["tools"],"nx":{}}',
+      "packages/alpha/package.json": "{}",
+      "packages/alpha/project.json": "{}",
+      "templates/widget/{{name}}/project.json": "{}",
+      "tools/package.json": "{}",
+    });
+
+    expect(service.listProjects(workspaceRoot).toSorted()).toStrictEqual([
+      ".",
+      "packages/alpha",
+      "tools",
+    ]);
+  });
+
+  it("names the installed Nx when it cannot list files", () => {
+    const workspaceRoot = createWorkspace({
+      "node_modules/nx/package.json": '{"name":"nx","version":"99.1.2"}',
+      "node_modules/nx/src/utils/workspace-context.js": "",
+    });
+
+    expect(() => service.listProjects(workspaceRoot)).toThrow(
+      "needs globWithWorkspaceContextSync from nx/src/utils/workspace-context to tell which folders are projects, and the installed Nx 99.1.2 does not provide them",
+    );
+  });
+
   it.each([
     [
       "lacks one of its functions",

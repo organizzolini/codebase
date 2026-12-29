@@ -7,16 +7,21 @@ import { Injectable } from "@nestjs/common";
 import {
   ConfigurationFileMissingError,
   NX_MANIFEST,
+  NxFunctionsMissingError,
   PACKAGE_JSON_FILENAME,
   PACKAGE_JSON_PLUGIN,
-  PackageJsonPluginMissingError,
   PROJECT_JSON_FILENAME,
+  PROJECT_MANIFEST_GLOB,
+  WORKSPACE_CONTEXT,
 } from "./workspace-project.constants";
 
 import type {
+  FindHoldersArguments,
   FindProjectsArguments,
   FindWorkspaceProjectArguments,
+  LoadFromNxArguments,
   PackageJsonPlugin,
+  WorkspaceContext,
 } from "./workspace-project.types";
 
 /**
@@ -42,7 +47,14 @@ export class WorkspaceProjectService {
     workspaceRoot: string,
   ): (projectRoot: string) => boolean {
     const { buildPackageJsonPatterns, buildPackageJsonWorkspacesMatcher } =
-      this.loadPackageJsonPlugin(workspaceRoot);
+      this.loadFromNx<PackageJsonPlugin>({
+        functionNames: [
+          "buildPackageJsonPatterns",
+          "buildPackageJsonWorkspacesMatcher",
+        ],
+        module: PACKAGE_JSON_PLUGIN,
+        workspaceRoot,
+      });
     const isWorkspacePackage = buildPackageJsonWorkspacesMatcher(
       buildPackageJsonPatterns(workspaceRoot),
     );
@@ -60,8 +72,24 @@ export class WorkspaceProjectService {
     };
   }
 
-  /** Nx's own reader of package globs, which no version of Nx promises to keep. */
-  private loadPackageJsonPlugin(workspaceRoot: string): PackageJsonPlugin {
+  /** Climbs from a folder of the workspace to the first that is a project. */
+  private climbToProject(
+    folder: string,
+    isProject: (projectRoot: string) => boolean,
+  ): string | undefined {
+    if (isProject(folder)) return folder;
+
+    return folder === "."
+      ? undefined
+      : this.climbToProject(path.posix.dirname(folder), isProject);
+  }
+
+  /** Nx's own functions, which no version of Nx promises to keep. */
+  private loadFromNx<Functions extends object>({
+    functionNames,
+    module,
+    workspaceRoot,
+  }: LoadFromNxArguments<Extract<keyof Functions, string>>): Functions {
     const require = createRequire(import.meta.url);
     // From the workspace's Nx, else the one beside this code.
     const locate = (file: string): string =>
@@ -69,12 +97,9 @@ export class WorkspaceProjectService {
     let cause: unknown;
 
     try {
-      const { buildPackageJsonPatterns, buildPackageJsonWorkspacesMatcher } =
-        require(locate(PACKAGE_JSON_PLUGIN)) as Partial<PackageJsonPlugin>;
+      const loaded = require(locate(module)) as Functions;
 
-      if (buildPackageJsonPatterns && buildPackageJsonWorkspacesMatcher) {
-        return { buildPackageJsonPatterns, buildPackageJsonWorkspacesMatcher };
-      }
+      if (functionNames.every((name) => name in loaded)) return loaded;
     } catch (error: unknown) {
       cause = error;
     }
@@ -83,7 +108,12 @@ export class WorkspaceProjectService {
       version: string;
     };
 
-    throw new PackageJsonPluginMissingError({ cause, version });
+    throw new NxFunctionsMissingError({
+      cause,
+      functionNames,
+      module,
+      version,
+    });
   }
 
   // 🌎 Public Methods
@@ -96,24 +126,38 @@ export class WorkspaceProjectService {
     workspaceRoot,
   }: FindWorkspaceProjectArguments): string | undefined {
     const location = path.resolve(workspaceRoot, configurationPath);
-    let folder = path.relative(workspaceRoot, location).replaceAll("\\", "/");
+    const file = path.relative(workspaceRoot, location).replaceAll("\\", "/");
 
     if (
-      folder.startsWith("../") ||
+      file.startsWith("../") ||
       !statSync(location, { throwIfNoEntry: false })?.isFile()
     ) {
       throw new ConfigurationFileMissingError(configurationPath);
     }
 
+    return this.climbToProject(
+      path.posix.dirname(file),
+      this.buildProjectCheck(workspaceRoot),
+    );
+  }
+
+  /**
+   * The deepest project holding each folder, itself included, keyed by the folder. One no
+   * project holds is left out.
+   */
+  findHolders({
+    folders,
+    workspaceRoot,
+  }: FindHoldersArguments): Map<string, string> {
     const isProject = this.buildProjectCheck(workspaceRoot);
 
-    do {
-      folder = path.posix.dirname(folder);
+    return new Map(
+      folders.flatMap((folder) => {
+        const holder = this.climbToProject(folder, isProject);
 
-      if (isProject(folder)) return folder;
-    } while (folder !== ".");
-
-    return undefined;
+        return holder === undefined ? [] : [[folder, holder] as const];
+      }),
+    );
   }
 
   /**
@@ -124,5 +168,24 @@ export class WorkspaceProjectService {
     const folders = new Set(files.map((file) => path.posix.dirname(file)));
 
     return [...folders].filter(this.buildProjectCheck(workspaceRoot));
+  }
+
+  /**
+   * The folder of every project, for a caller Nx hands no files. A plugin's `createNodes`
+   * uses its own, as a worker's list is stale.
+   */
+  listProjects(workspaceRoot: string): string[] {
+    const { globWithWorkspaceContextSync } = this.loadFromNx<WorkspaceContext>({
+      functionNames: ["globWithWorkspaceContextSync"],
+      module: WORKSPACE_CONTEXT,
+      workspaceRoot,
+    });
+
+    return this.findProjects({
+      files: globWithWorkspaceContextSync(workspaceRoot, [
+        PROJECT_MANIFEST_GLOB,
+      ]),
+      workspaceRoot,
+    });
   }
 }
