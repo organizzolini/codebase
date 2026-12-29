@@ -335,6 +335,8 @@ the task and names the workspace's actual vocabulary. Narrowing the run instead
 would let it pass while measuring less than it was asked to — and a report of
 what a run did cover cannot show you what it did not.
 
+Every executor prints its report to standard output and logs to standard error.
+
 ## As a library
 
 The Nx-graph reading is a NestJS provider, for a host that would rather import
