@@ -449,6 +449,7 @@ const MODULE_BOUNDARIES = {
         "name:codependix-input",
         "name:codependix-interface",
         "name:codependix-output",
+        "name:observability",
         "name:processes",
         "name:testing",
       ],

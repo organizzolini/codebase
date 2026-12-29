@@ -497,6 +497,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-output",
+            "name:observability",
             "name:processes",
             "name:testing",
           ],
