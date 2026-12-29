@@ -222,6 +222,89 @@ describe(AttributeMenu, () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  describe("what it opens on", () => {
+    const trees = (): (null | string)[] =>
+      screen
+        .getAllByRole("tree")
+        .map((tree) => tree.getAttribute("aria-label"));
+    const rule = { operator: "IS", values: ["north"] } as const;
+
+    it("shows every column over the first root and attribute", () => {
+      const onOpen = vi.fn<(slug: string) => void>();
+      open({ onOpen });
+
+      expect(trees()).toStrictEqual(["Filter by", "look", "color"]);
+      expect(onOpen.mock.calls).toStrictEqual([["color"]]);
+    });
+
+    it.each([
+      ["group" as const, "Group by"],
+      ["sort" as const, "Sort by"],
+    ])("shows both columns in %s", (strip, label) => {
+      open({ strip });
+
+      expect(trees()).toStrictEqual([label, "look"]);
+    });
+
+    it.each([
+      [
+        "filter" as const,
+        { filtering: { rules: [{ ...rule, field: "place" }] } },
+        ["Filter by", "origin", "place"],
+      ],
+      [
+        "group" as const,
+        { grouping: { levels: ["place", "color"] } },
+        ["Group by", "origin"],
+      ],
+      [
+        "sort" as const,
+        {
+          sorting: {
+            levels: [{ field: "origin", order: "ASCENDING" as const }],
+          },
+        },
+        ["Sort by", "origin"],
+      ],
+    ])("starts from the first pick in %s", (strip, picked, expected) => {
+      open({ query: { ...EMPTY, ...picked }, strip });
+
+      expect(trees()).toStrictEqual(expected);
+    });
+
+    it("starts from its own or's filter, not another's", () => {
+      open({
+        either: "a",
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [
+              { field: "color", operator: "IS", values: ["red"] },
+              { ...rule, either: "a", field: "place" },
+            ],
+          },
+        },
+      });
+
+      expect(trees()).toStrictEqual(["Filter by", "origin", "place"]);
+    });
+
+    it("starts from the first root when the pick is not offered", () => {
+      open({
+        query: { ...EMPTY, grouping: { levels: ["gone"] } },
+        strip: "group",
+      });
+
+      expect(trees()).toStrictEqual(["Group by", "look"]);
+    });
+
+    it("draws nothing beside no attributes", () => {
+      open({ attributes: [] });
+
+      expect(trees()).toStrictEqual(["Filter by"]);
+    });
+  });
+
   it("opens on the attribute asked for", () => {
     const onOpen = vi.fn<(slug: string) => void>();
     open({ onOpen, opensOn: "color" });

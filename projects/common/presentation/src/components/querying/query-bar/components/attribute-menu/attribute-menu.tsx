@@ -15,6 +15,7 @@ import { useMenuNavigation } from "./hooks/use-menu-navigation/use-menu-navigati
 import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
 import type {
   Attribute,
+  AttributeIndex,
   AttributeRowActions,
   AttributeStrip,
   RenderValuePanel,
@@ -38,7 +39,7 @@ export interface AttributeMenuProperties {
   onClose?: (() => void) | undefined;
   /** Told of an attribute opened in Filter, to read its values. */
   onOpen?: ((slug: string) => void) | undefined;
-  /** The attribute, or root, open at first. */
+  /** The attribute, or root, open at first; else the first picked or offered. */
   opensOn?: string | undefined;
   /** With its view's own filters filled in. */
   query: QueryState;
@@ -85,7 +86,7 @@ export function AttributeMenu(
     index,
     onClose: properties.onClose,
     onOpen,
-    opensOn: properties.opensOn,
+    opensOn: properties.opensOn ?? toFirst(index, query, strip, either),
     strip,
   });
 
@@ -184,4 +185,37 @@ export function AttributeMenu(
       }}
     </AttributeState>
   );
+}
+
+// 🔏 Private Functions
+
+/** What shows every column: the first pick's, else the first root's. */
+function toFirst(
+  index: AttributeIndex,
+  { filtering, grouping, sorting }: QueryState,
+  strip: AttributeStrip,
+  either: string | undefined,
+): string | undefined {
+  const picked = {
+    filter: filtering?.rules.find((rule) => rule.either === either)?.field,
+    group: grouping?.levels[0],
+    sort: sorting?.levels[0]?.field,
+  }[strip];
+  // A step's filter is picked on its attribute.
+  const own = index.ranged.get(picked ?? "") ?? picked ?? "";
+
+  // A group level may be a step, which the menu finds the attribute of.
+  if (index.steps.has(own) || index.attributes.get(own)?.parents.length) {
+    return own;
+  }
+
+  const root = index.attributes.has(own)
+    ? own
+    : index.roots.find(({ slug }) => index.offered[strip].has(slug))?.slug;
+
+  if (strip !== "filter") return root;
+
+  const children = index.children.get(root ?? "");
+
+  return children?.find(({ slug }) => index.offered.filter.has(slug))?.slug;
 }
