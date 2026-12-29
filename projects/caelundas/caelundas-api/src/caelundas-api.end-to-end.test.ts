@@ -130,6 +130,23 @@ describe("caelundas-api end-to-end suite", () => {
       ]);
     });
 
+    it.each([
+      [10, 200],
+      [11, 400],
+    ])("answers a list of %i with status %i", async (length, status) => {
+      expect.hasAssertions();
+
+      const response = await fetch(url, {
+        body: JSON.stringify(
+          Array.from({ length }, () => ({ query: "{ health }" })),
+        ),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(status);
+    });
+
     it("withholds the cross-origin headers from an origin that is not allowed", async () => {
       expect.hasAssertions();
 
