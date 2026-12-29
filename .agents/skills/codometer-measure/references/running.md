@@ -129,7 +129,9 @@ It prints one markdown section, in this order:
    them at the paths named before the branch; without it only a breached size is
    reported, under Problems. Problems also names a configuration that weighs
    output and writes no JSON report, and a touched project whose sizes only the
-   baseline has: build it, or name its report again.
+   baseline has: build it, or name its report again. One problem naming the
+   `--config` file means that it did not say, before the branch, what projects'
+   configurations were called, so a baseline report may be missed.
 6. The source metrics that changed, in the projects the branch touched.
 
 On a stacked branch, give the parent branch as `--base`. `codometer compare

@@ -711,7 +711,10 @@ The section holds, in this order:
    is a configuration that weighs built output and names no JSON report, and a
    project the branch touched whose sizes only the baseline has: nobody built
    it, or its configuration names no report any more. An untouched project that
-   was not built is left out, as its sizes cannot have moved.
+   was not built is left out, as its sizes cannot have moved. Where the
+   `--config` file was absent, unreadable or without `changes` before the
+   branch, projects' configurations are looked for by the name they have now,
+   and one problem says so if a baseline report is not found.
 6. **All metrics**, a closed fold of the source metrics that changed, for the
    projects the branch touched. Both sides are measured with the configuration
    in the working tree.

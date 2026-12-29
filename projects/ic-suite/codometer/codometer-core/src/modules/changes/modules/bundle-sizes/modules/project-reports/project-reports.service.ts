@@ -10,8 +10,12 @@ import {
 } from "@codebase/processes";
 
 import { ProjectsService } from "../../../projects/projects.service";
-import { UNKNOWN_PLACES_REASON } from "../report-locations/report-locations.constants";
 import { ReportLocationsService } from "../report-locations/report-locations.service";
+
+import {
+  explainUnknownNames,
+  TOP_CONFIGURATION_STATES,
+} from "./project-reports.constants";
 
 import type { ProjectPair } from "../../../projects/projects.types";
 import type {
@@ -88,6 +92,7 @@ export class ProjectReportsService {
   private async openBefore({
     branch,
     configurationPath,
+    rootName,
     settings,
   }: ListProjectReportsArguments): Promise<ProjectsSide> {
     const { directory } = branch.before;
@@ -112,26 +117,44 @@ export class ProjectReportsService {
       // With nothing installed, a configuration that imports no package still loads, and any other is said to fail.
     }
 
-    const unknown = {
+    const named = await this.readConfigurationName(side.configurationPath);
+
+    if ("configuration" in named) {
+      return { ...side, ...named, problem: undefined };
+    }
+
+    const { configuration, marker } = settings.projects;
+    const projects = this.projects.list(branch.after, { marker, rootName });
+
+    return {
       ...side,
-      configuration: settings.projects.configuration,
-      problem: { reason: UNKNOWN_PLACES_REASON, subject },
+      configuration,
+      problem: {
+        project: this.projects.locate(projects, place)?.name ?? rootName,
+        reason: explainUnknownNames(named.state, configuration),
+        subject,
+      },
     };
+  }
+
+  /** What names the projects' configurations by a top one, or what is wrong with that. */
+  private async readConfigurationName(
+    configurationPath: string,
+  ): Promise<{ configuration: string } | { state: string }> {
+    if (!existsSync(configurationPath)) {
+      return { state: TOP_CONFIGURATION_STATES.absent };
+    }
 
     try {
       const { changes } = await this.configurations.loadConfiguration({
-        configurationPath: side.configurationPath,
+        configurationPath,
       });
 
       return changes === undefined
-        ? unknown
-        : {
-            ...side,
-            configuration: changes.projects.configuration,
-            problem: undefined,
-          };
+        ? { state: TOP_CONFIGURATION_STATES.withoutChanges }
+        : { configuration: changes.projects.configuration };
     } catch {
-      return unknown;
+      return { state: TOP_CONFIGURATION_STATES.unreadable };
     }
   }
 

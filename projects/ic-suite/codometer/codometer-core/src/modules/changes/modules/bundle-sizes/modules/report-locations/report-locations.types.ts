@@ -1,4 +1,4 @@
-import type { ReportFailure } from "@codometer/interface";
+import type { ChangeFailure, ReportFailure } from "@codometer/interface";
 
 // 🏷️ Types
 
@@ -18,7 +18,7 @@ export interface ProjectsSide {
   /** Absolute. */
   directory: string;
   /** Why `configuration` may not be the name this side has, if so. */
-  problem: ReportLocation["problem"];
+  problem: ChangeFailure | undefined;
 }
 
 /** Where a project's build leaves its report. */
@@ -27,6 +27,9 @@ export interface ReportLocation {
   configurationPath: string | undefined;
   /** Relative to the tree, which may not hold it; undefined when unnamed. */
   file: string | undefined;
-  /** Why a configuration that should name a report does not. */
-  problem: Pick<ReportFailure, "reason" | "subject"> | undefined;
+  /** Why no report is named; with a `project` when the side's problem. */
+  problem:
+    | (Partial<Pick<ChangeFailure, "project">> &
+        Pick<ReportFailure, "reason" | "subject">)
+    | undefined;
 }

@@ -95,7 +95,12 @@ export class ReportLocationsService {
         problem: undefined,
       };
     } catch {
-      return fail(UNREADABLE_CONFIGURATION_REASON);
+      const { configurationPath: top, problem } = args.side;
+
+      // The side already says why its top configuration tells nothing.
+      return problem !== undefined && configurationPath === top
+        ? { configurationPath, file: undefined, problem }
+        : fail(UNREADABLE_CONFIGURATION_REASON);
     }
   }
 }

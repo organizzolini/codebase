@@ -7,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { SnapshotsService } from "@codebase/processes";
 
 import {
+  BEFORE_BRANCH_PREFIX,
   MissingChangesError,
   MissingComparedProjectError,
   NothingComparedError,
@@ -101,9 +102,10 @@ export class ChangesService {
       failures: this.unique([
         ...this.attribute(branch, search, classified.failures),
         ...measured.failures,
-        // Measuring the project already said why.
+        // Measuring the project already said why, but of the configuration now alone.
         ...weighed.failures.filter(
-          ({ subject }) =>
+          ({ reason, subject }) =>
+            reason.startsWith(BEFORE_BRANCH_PREFIX) ||
             !measured.failures.some((failure) => failure.subject === subject),
         ),
       ]),
