@@ -118,7 +118,7 @@ describe(QueryBar, () => {
       },
     );
 
-    expect(screen.getAllByTestId("query-bar")[0]?.className).toBe("query-bar");
+    expect(screen.getByTestId("query-bar").className).toBe("query-bar");
   });
 
   it("draws the shared strips in the shared order in the timeline", async () => {

@@ -93,7 +93,7 @@ describe(useCalendarQuery, () => {
     expect(getSearch()).toStrictEqual({ sorting: { levels } });
   });
 
-  it("changes a look or the days in place, a filter or sort as a new history entry", async () => {
+  it("changes a look in place, a filter or sort as a new history entry", async () => {
     const { getHistoryLength, wrapper } = await createSearchWrapper({
       layout: "charts",
     });
@@ -117,16 +117,11 @@ describe(useCalendarQuery, () => {
     await write({ display: ["colors", "compare"] });
     await write({});
 
-    await write({ filtering: { rules: [periodRule("this-week")] } });
-
     expect(getHistoryLength()).toBe(before);
 
     await write({
       filtering: {
-        rules: [
-          periodRule("this-week"),
-          { field: "text", operator: "CONTAINS", values: ["moon"] },
-        ],
+        rules: [{ field: "text", operator: "CONTAINS", values: ["moon"] }],
       },
     });
 

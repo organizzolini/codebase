@@ -4,7 +4,7 @@ import { createElement, useMemo } from "react";
 
 import { useLayoutNames } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { DATE_FIELD, PAGE_SIZES } from "../../query-string.constants";
+import { PAGE_SIZES } from "../../query-string.constants";
 import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
@@ -20,7 +20,7 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Reads the link as the shared strips' state and writes their changes, all but the days and display as history entries.
+ * Reads the link as the shared strips' state and writes their changes, all but the display as history entries.
  */
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
@@ -59,7 +59,7 @@ export function useCalendarQuery(
 
   // 💪 Handlers
   // A new view, selection, filter, grouping or sort is a history entry; a look
-  // or the days are not.
+  // is not.
   const onChange: UseCalendarQueryResult["onChange"] = (next, edit) => {
     void navigate({
       replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
@@ -139,9 +139,7 @@ function toEntry({
   sorting,
   viewing,
 }: QueryState): unknown[] {
-  const filters = filtering?.rules.filter(({ field }) => field !== DATE_FIELD);
-
-  return [filters ?? [], grouping, selecting, sorting, viewing];
+  return [filtering?.rules ?? [], grouping, selecting, sorting, viewing];
 }
 
 /** The Display strip's one facet: which symbols are drawn, a press switching them. */

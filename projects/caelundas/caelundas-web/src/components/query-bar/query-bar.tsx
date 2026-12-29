@@ -1,4 +1,4 @@
-import { defaultStringifySearch, useSearch } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Orbit } from "lucide-react";
 
 import { QueryBar as SharedQueryBar } from "@codebase/presentation";
@@ -55,10 +55,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   });
   const { hidden } = useHiddenStrips(layout, page);
   const sky = useSkyRows({ layout });
-  const { facets: locked, ...grouping } = useGroupCapabilities(layout, facets);
+  const grouping = useGroupCapabilities(layout, facets);
   const { onChange: onLayoutChange } = useLayoutQuery();
   const { readLayoutOption } = useLayoutNames();
-  const previous = useSearch({ from: "/" });
+  const router = useRouter();
 
   // 🏗 Setup
   const value = { ...query.value, pagination: query.pagination };
@@ -81,6 +81,14 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     }
   };
 
+  // Asked as the View menu opens, so a sky change need not draw the bar again.
+  const toHref = (next: QueryState): string =>
+    router.buildLocation({
+      from: "/",
+      search: (previous) => query.toSearch(next, previous),
+      to: "/",
+    }).href;
+
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -95,6 +103,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         {...grouping}
         catalog={catalog}
         className="contents"
+        data-testid="shared-query-bar"
         date={date}
         displayRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
         entries={
@@ -112,12 +121,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             : []
         }
         hidden={hidden}
-        locked={locked}
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
-        toHref={(next) =>
-          `/${defaultStringifySearch(query.toSearch(next, previous))}`
-        }
+        toHref={toHref}
         total={hidden.includes("page") ? undefined : page?.total}
         value={value}
       />

@@ -280,9 +280,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   are only what the site adds, through the shared bar's properties: the days, the sky's rows,
   the symbols facet, the layout's locked levels, the strips a layout has no use for
   (`useHiddenStrips`) and `SkyfieldStrips`. What a strip lacks is added there, not here.
-- **History.** Through the bar, a new view, selection, filter, grouping, sort or page is a history
-  entry and `display` is written in place. The date facet writes the days itself, not
-  through `useCalendarQuery`.
+- **History.** Through the bar, a new layout, view, selection, filter, grouping, sort, page or range of
+  days is a history entry, and `display` is written in place. The View menu's links are built as it opens
+  (`toHref`), so the bar never subscribes to the sky's keys.
 - **The Display strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
@@ -606,7 +606,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Group, Sort and Filter strips are presentation's `AttributeQueryStrip` over `useCalendarCatalog`, with
+- The Group, Sort and Filter strips are the shared bar's over `useCalendarCatalog`, with
   the date range first in Filter. A rule with no value yet is kept in the link and not sent. Hour, Weekday
   and Text are rows of `attributes` only Filter takes.
 - The View strip's views (`calendar-views.constants.ts`: Aspects,
@@ -664,10 +664,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   changes or the days are edited (`useCalendarDays`' `snapDates`); the table, Charts, Totals, timeline and
   skyfield keep the range. The table, Charts and Totals take at most 366 days
   (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
-  link. No click may write a link the schema refuses, so every control writes through the
-  strips' one `onChange`, never a writer of its own. The timeline's
+  link. No click may write a link the schema refuses, so no control writes days without that
+  cap. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows: presentation's `useDateFacet`. `calendarEvents` and `attributes` receive the visible
+  strip, holds the picker and the arrows: the shared bar's, from `date`. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` condition first in `filtering`.
   The date rule's `values` may instead be one word (`this-week`, `this-month`,
   `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the
