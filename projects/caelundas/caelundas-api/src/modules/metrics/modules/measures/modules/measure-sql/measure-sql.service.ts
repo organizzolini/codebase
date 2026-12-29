@@ -13,6 +13,7 @@ import type {
   Column,
   MeasureSqlOptions,
   MeasureSqlRelation,
+  PlainAggregateKind,
 } from "./measure-sql.types";
 
 /**
@@ -33,7 +34,7 @@ export class MeasureSqlService {
 
   /** One measure over a group's events, as an aggregate of its rows. */
   private compileAggregate(
-    kind: AggregateKind,
+    kind: PlainAggregateKind,
     measure: CatalogMeasure,
     spanLength: string,
   ): string {
@@ -44,7 +45,7 @@ export class MeasureSqlService {
     const lasting = "case when e.lasting then e.minutes end";
     const read = measure.read ?? "1";
     const clipped = only("greatest(0, least(e.t, e.se) - greatest(e.f, e.ss))");
-    const aggregates: Readonly<Partial<Record<AggregateKind, string>>> = {
+    const aggregates: Readonly<Record<PlainAggregateKind, string>> = {
       "clipped-sum": `sum(${clipped}) / 60000`,
       // An open edge's day is infinite: no day.
       "count-distinct": `count(distinct case when isfinite(${read}) then ${read} end)`,
@@ -59,7 +60,7 @@ export class MeasureSqlService {
       sum: `sum(${only(read)})`,
     };
 
-    return `cast(${aggregates[kind] ?? "0"} as double precision)`;
+    return `cast(${aggregates[kind]} as double precision)`;
   }
 
   /** What each group reads beside its measures: size, counts, sort columns. */

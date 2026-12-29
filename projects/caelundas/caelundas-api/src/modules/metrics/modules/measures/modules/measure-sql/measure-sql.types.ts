@@ -1,6 +1,6 @@
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
-import type { CatalogMeasure } from "../../measures.types";
+import type { AggregateKind, CatalogMeasure } from "../../measures.types";
 
 // 🏷️ Types
 
@@ -33,3 +33,9 @@ export interface MeasureSqlRelation {
   carried: readonly string[];
   sql: string;
 }
+
+/** The kinds one aggregate of the group's rows gives; the others join a subquery. */
+export type PlainAggregateKind = Exclude<
+  AggregateKind,
+  "clipped-union" | "distinct-attributes" | "union"
+>;
