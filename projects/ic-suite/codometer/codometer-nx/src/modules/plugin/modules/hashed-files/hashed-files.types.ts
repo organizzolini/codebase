@@ -3,10 +3,16 @@
 import type { PluginInput } from "../../../options/options.types";
 import type { NamedInputs } from "../../plugin.types";
 
-/** Arguments for asking whether a target hashes a file. */
-export interface IsHashedArguments {
-  /** From the workspace root. */
-  readonly file: string;
+/** One input as a glob from the workspace root. */
+export interface InputPattern {
+  readonly glob: string;
+  readonly isExcluded: boolean;
+  /** Whether it matches any project's files, not only its own. */
+  readonly isWorkspace: boolean;
+}
+
+/** Arguments for asking which files a target does not hash. */
+export interface ListMissingArguments {
   /** Every input of the target. */
   readonly inputs: readonly PluginInput[];
   /** Those of `nx.json`. */

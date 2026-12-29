@@ -122,11 +122,13 @@ export class OptionsService {
     });
 
     return {
-      buildTargetName: this.readString({
-        fallback: DEFAULT_BUILD_TARGET_NAME,
-        key: "buildTargetName",
-        options: record,
-      }),
+      buildTargetName:
+        record["buildTargetName"] !== false &&
+        this.readString({
+          fallback: DEFAULT_BUILD_TARGET_NAME,
+          key: "buildTargetName",
+          options: record,
+        }),
       compareTargetName: this.readString({
         fallback: DEFAULT_COMPARE_TARGET_NAME,
         key: "compareTargetName",

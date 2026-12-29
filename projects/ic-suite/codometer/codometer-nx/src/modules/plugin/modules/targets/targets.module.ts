@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { HashedFilesModule } from "../hashed-files/hashed-files.module";
-import { WrittenFilesModule } from "../written-files/written-files.module";
+import { MeasurementFilesModule } from "../measurement-files/measurement-files.module";
 
 import { TargetsService } from "./targets.service";
 
@@ -9,7 +9,7 @@ import { TargetsService } from "./targets.service";
 @Module({
   controllers: [],
   exports: [TargetsService],
-  imports: [HashedFilesModule, WrittenFilesModule],
+  imports: [HashedFilesModule, MeasurementFilesModule],
   providers: [TargetsService],
 })
 export class TargetsModule {}

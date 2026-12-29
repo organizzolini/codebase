@@ -1,3 +1,4 @@
+import { InputsModule } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -10,10 +11,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../testing/fake-workspace";
 import { OptionsService } from "../options/options.service";
+import { WeighedFilesService } from "../weighed-files/weighed-files.service";
 
+import { ComparedProjectsService } from "./modules/compared-projects/compared-projects.service";
 import { HashedFilesService } from "./modules/hashed-files/hashed-files.service";
+import { MeasurementFilesService } from "./modules/measurement-files/measurement-files.service";
 import { TargetsService } from "./modules/targets/targets.service";
-import { WrittenFilesService } from "./modules/written-files/written-files.service";
 import { PluginService } from "./plugin.service";
 
 import type { FakeWorkspace } from "../../../testing/fake-workspace";
@@ -22,15 +25,17 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the PluginService is built with. */
 const DEPENDENCIES = {
-  imports: [ConfigurationModule],
+  imports: [ConfigurationModule, InputsModule],
   providers: [
+    ComparedProjectsService,
     ExecutionService,
     HashedFilesService,
     OptionsService,
     TargetsService,
     TaskOutputsService,
+    WeighedFilesService,
     WorkspaceProjectService,
-    WrittenFilesService,
+    MeasurementFilesService,
   ],
 } satisfies TestingModuleOptions;
 
@@ -354,6 +359,21 @@ describe(PluginService, () => {
         expect([...targets.keys()]).toStrictEqual(["tools"]);
       },
     );
+
+    it("gets no compare target when it declares no change to report", async () => {
+      expect.hasAssertions();
+
+      const targets = await infer(
+        {
+          "tools/project.json": "{}",
+          "tools/shared/codometer.workspace.ts":
+            'export default { format: "json" };',
+        },
+        ["tools/project.json"],
+      );
+
+      expect(targets.size).toBe(0);
+    });
 
     it("reads a configuration path written with a leading ./", async () => {
       expect.hasAssertions();

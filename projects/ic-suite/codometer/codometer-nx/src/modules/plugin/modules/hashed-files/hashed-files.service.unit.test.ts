@@ -5,21 +5,23 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HashedFilesService } from "./hashed-files.service";
 
-import type { IsHashedArguments } from "./hashed-files.types";
+import type { ListMissingArguments } from "./hashed-files.types";
 
 describe(HashedFilesService, () => {
   let service: HashedFilesService;
 
   /** Asks of one file of `packages/app`, whose target hashes `source`. */
   function isHashed(
-    args: Partial<IsHashedArguments>,
+    {
+      file = "packages/app/README.md",
+      ...args
+    }: Partial<ListMissingArguments> & { file?: string },
     manifests: Record<string, string> = {},
   ): boolean {
     const workspaceRoot = createTemporaryDirectory("hashed-files");
     writeFileTree(workspaceRoot, manifests);
 
-    return service.isHashed({
-      file: "packages/app/README.md",
+    const missing = service.listMissing([file], {
       inputs: ["source", "^source"],
       namedInputs: { source: ["default"] },
       projectRoot: "packages/app",
@@ -27,6 +29,8 @@ describe(HashedFilesService, () => {
       workspaceRoot,
       ...args,
     });
+
+    return missing.length === 0;
   }
 
   beforeAll(async () => {
@@ -39,7 +43,7 @@ describe(HashedFilesService, () => {
     expect(instance).toBeInstanceOf(HashedFilesService);
   });
 
-  it.each<[string, boolean, Partial<IsHashedArguments>]>([
+  it.each<[string, boolean, Parameters<typeof isHashed>[0]]>([
     ["an input naming every file", true, {}],
     ["Nx's own default", true, { inputs: ["default"], namedInputs: {} }],
     [
@@ -72,6 +76,19 @@ describe(HashedFilesService, () => {
     ],
     ["a deeper project's file", false, { projectRoot: "." }],
     ["another project's file", false, { file: "packages/application/a.md" }],
+    [
+      "a workspace input naming another project's file",
+      true,
+      {
+        file: "tools/limits.mjs",
+        inputs: ["source", "{workspaceRoot}/tools/*.mjs"],
+      },
+    ],
+    [
+      "a workspace input leaving the file out, which Nx does not heed",
+      true,
+      { inputs: ["source", "!{workspaceRoot}/packages/app/README.md"] },
+    ],
     ["an input Nx cannot expand", false, { inputs: [{ input: "missing" }] }],
   ])("given %s, answers %s", (_case, expected, args) => {
     expect(isHashed(args)).toBe(expected);

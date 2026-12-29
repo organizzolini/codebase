@@ -107,6 +107,17 @@ describe(OptionsService, () => {
       });
     });
 
+    it("takes false for no build target at all", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.resolvePluginOptions({
+          buildTargetName: false,
+          projectConfigurationPath: PATH,
+        }).buildTargetName,
+      ).toBe(false);
+    });
+
     it("overrides one option without disturbing the others", () => {
       expect.hasAssertions();
 

@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { InputsModule } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
 import { logger } from "@nx/devkit";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -9,32 +10,34 @@ import { ExecutionService, TaskOutputsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
+import { WeighedFilesService } from "../../../weighed-files/weighed-files.service";
 
-import { WrittenFilesService } from "./written-files.service";
+import { MeasurementFilesService } from "./measurement-files.service";
 
 import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
-import type { WrittenFiles } from "./written-files.types";
+import type { MeasurementFiles } from "./measurement-files.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
-/** What the WrittenFilesService is built with. */
+/** What the MeasurementFilesService is built with. */
 const DEPENDENCIES = {
-  imports: [ConfigurationModule],
-  providers: [ExecutionService, TaskOutputsService],
+  imports: [ConfigurationModule, InputsModule],
+  providers: [ExecutionService, TaskOutputsService, WeighedFilesService],
 } satisfies TestingModuleOptions;
 
-describe(WrittenFilesService, () => {
-  let service: WrittenFilesService;
+describe(MeasurementFilesService, () => {
+  let service: MeasurementFilesService;
   let workspace: FakeWorkspace | undefined;
 
-  /** What `packages/app` writes, its configuration's outputs written as source. */
+  /** What `packages/app` reads and writes, its configuration's outputs written as source. */
   async function list(
     outputs: string,
     files: Record<string, string> = {},
-  ): Promise<undefined | WrittenFiles> {
+    { imports = "", inputs = "[]" } = {},
+  ): Promise<MeasurementFiles | undefined> {
     workspace?.remove();
     workspace = createFakeWorkspace({
       ...files,
-      "packages/app/codometer.config.mjs": `export default { format: "json", outputs: ${outputs} };`,
+      "packages/app/codometer.config.mjs": `${imports}export default { format: "json", inputs: ${inputs}, outputs: ${outputs} };`,
     });
     const [written] = await service.list({
       projectConfigurationPath: "codometer.config.mjs",
@@ -47,7 +50,7 @@ describe(WrittenFilesService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
-      WrittenFilesService,
+      MeasurementFilesService,
       DEPENDENCIES,
     ));
   });
@@ -60,11 +63,11 @@ describe(WrittenFilesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
-      WrittenFilesService,
+      MeasurementFilesService,
       DEPENDENCIES,
     );
 
-    expect(instance).toBeInstanceOf(WrittenFilesService);
+    expect(instance).toBeInstanceOf(MeasurementFilesService);
   });
 
   it("reads both files, from the project's folder", async () => {
@@ -74,6 +77,7 @@ describe(WrittenFilesService, () => {
       ),
     ).resolves.toStrictEqual({
       isRestorable: true,
+      isTracked: true,
       json: {
         output: {
           output: "{workspaceRoot}/reports/app.json",
@@ -87,6 +91,8 @@ describe(WrittenFilesService, () => {
         },
       },
       projectRoot: "packages/app",
+      sources: ["packages/app/codometer.config.mjs"],
+      weighed: [],
     });
   });
 
@@ -105,9 +111,12 @@ describe(WrittenFilesService, () => {
   it("finds nothing where nothing is configured", async () => {
     await expect(list("[]")).resolves.toStrictEqual({
       isRestorable: true,
+      isTracked: true,
       json: undefined,
       markdown: undefined,
       projectRoot: "packages/app",
+      sources: ["packages/app/codometer.config.mjs"],
+      weighed: [],
     });
   });
 
@@ -140,6 +149,43 @@ describe(WrittenFilesService, () => {
     ).resolves.toHaveProperty("isRestorable", true);
   });
 
+  it("lists what the configuration imports, and what it weighs", async () => {
+    await expect(
+      list(
+        "[]",
+        { "shared/limits.mjs": "export const limits = [];" },
+        {
+          imports: 'import "../../shared/limits.mjs";',
+          inputs:
+            '[{ analyses: ["size"], directory: "../../dist", include: ["app/**"], name: "Out" }]',
+        },
+      ),
+    ).resolves.toMatchObject({
+      isRestorable: true,
+      isTracked: true,
+      sources: ["packages/app/codometer.config.mjs", "shared/limits.mjs"],
+      weighed: ["dist/app/**"],
+    });
+  });
+
+  it("trusts no source git ignores, nor what is weighed outside the workspace", async () => {
+    await expect(
+      list(
+        "[]",
+        { ".gitignore": "shared", "shared/limits.mjs": "" },
+        {
+          imports: 'import "../../shared/limits.mjs";',
+          inputs:
+            '[{ analyses: ["size"], directory: "../../..", include: ["a/**"], name: "Out" }]',
+        },
+      ),
+    ).resolves.toMatchObject({
+      isRestorable: false,
+      isTracked: false,
+      weighed: [],
+    });
+  });
+
   it("sees an edited configuration in the same process", async () => {
     const outputs = '[{ path: "before.json", type: "json" }]';
     await list(outputs);
@@ -163,9 +209,12 @@ describe(WrittenFilesService, () => {
 
     await expect(list("7")).resolves.toStrictEqual({
       isRestorable: false,
+      isTracked: false,
       json: { output: undefined },
       markdown: { output: undefined },
       projectRoot: "packages/app",
+      sources: [],
+      weighed: [],
     });
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("packages/app"),

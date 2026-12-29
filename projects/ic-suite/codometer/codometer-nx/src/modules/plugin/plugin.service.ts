@@ -4,9 +4,11 @@ import { WorkspaceProjectService } from "@codebase/processes";
 
 import { OptionsService } from "../options/options.service";
 
+import { ComparedProjectsService } from "./modules/compared-projects/compared-projects.service";
 import { TargetsService } from "./modules/targets/targets.service";
 
 import type { CodometerPluginOptions } from "../options/options.types";
+import type { BuildTargetsArguments } from "./modules/targets/targets.types";
 import type {
   InferredTargets,
   InferTargetsArguments,
@@ -25,6 +27,7 @@ export class PluginService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly comparedProjectsService: ComparedProjectsService,
     private readonly optionsService: OptionsService,
     private readonly targetsService: TargetsService,
     private readonly workspaceProjectService: WorkspaceProjectService,
@@ -58,6 +61,39 @@ export class PluginService {
     });
   }
 
+  /** Builds every target, comparing only the projects a change report can be made of. */
+  private async buildTargets(
+    args: Omit<BuildTargetsArguments, "compared">,
+  ): Promise<Map<string, InferredTargets>> {
+    const { pluginOptions, projectRoots, workspaceRoot } = args;
+    const { configurationPath, projectConfigurationPath } = pluginOptions;
+
+    if (configurationPath === undefined) {
+      return this.targetsService.buildTargets({ ...args, compared: new Set() });
+    }
+
+    const compared = await this.comparedProjectsService.find({
+      configurationPath,
+      projectConfigurationPath,
+      projectRoots,
+      workspaceRoot,
+    });
+    const targetsByProjectRoot = await this.targetsService.buildTargets({
+      ...args,
+      compared: compared ?? new Set(),
+    });
+
+    if (compared !== undefined) {
+      this.addWorkspaceTarget(
+        targetsByProjectRoot,
+        { configurationPath, workspaceRoot },
+        pluginOptions,
+      );
+    }
+
+    return targetsByProjectRoot;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -70,27 +106,16 @@ export class PluginService {
     const pluginOptions = this.optionsService.resolvePluginOptions(
       args.options,
     );
-    const { configurationPath } = pluginOptions;
     const { namedInputs = {}, workspaceRoot } = args;
-    const projectRoots = this.workspaceProjectService.findProjects({
-      files: args.projectFiles,
-      workspaceRoot,
-    });
-    const targetsByProjectRoot = await this.targetsService.buildTargets({
+
+    return this.buildTargets({
       namedInputs,
       pluginOptions,
-      projectRoots,
+      projectRoots: this.workspaceProjectService.findProjects({
+        files: args.projectFiles,
+        workspaceRoot,
+      }),
       workspaceRoot,
     });
-
-    if (configurationPath !== undefined) {
-      this.addWorkspaceTarget(
-        targetsByProjectRoot,
-        { configurationPath, workspaceRoot },
-        pluginOptions,
-      );
-    }
-
-    return targetsByProjectRoot;
   }
 }

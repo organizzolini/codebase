@@ -16,7 +16,7 @@ import type {
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
 /**
- * A workspace with other names throughout: projects declared by `package.json` alone, the root among them, no `production` input, and a build called `compile`.
+ * A workspace with other names throughout: projects declared by `package.json` alone, the root among them, a source input that names `src` alone, and a build called `compile`.
  */
 describe("the codometer plugin in a workspace laid out another way", () => {
   const registry = usePackedRegistry({
@@ -90,7 +90,14 @@ describe("the codometer plugin in a workspace laid out another way", () => {
       { path: "sizes.json", type: "json" },
       { path: "README.md", type: "markdown" },
     ];
-    const inputs = [{ analyses: ["size"], include: ["out/**"], name: "Out" }];
+    const inputs = [
+      {
+        analyses: ["size"],
+        compression: "none",
+        include: ["out/**"],
+        name: "Out",
+      },
+    ];
     const configuration = { format: "markdown", inputs, outputs };
     const changes = {
       projects: {
@@ -106,31 +113,50 @@ describe("the codometer plugin in a workspace laid out another way", () => {
         },
       ],
     };
-    const compile =
-      "node -e \"fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/a.js','1')\"";
+    // Built from a file no measure hashes.
+    const compileTo = (folder: string): string =>
+      `node -e "fs.mkdirSync('${folder}',{recursive:true});fs.copyFileSync('code.txt','${folder}/a.js')"`;
+    // As this repository's bundles are: built outside their own project.
+    const plain = {
+      ...configuration,
+      inputs: inputs.map((input) => ({
+        ...input,
+        directory: "../../dist/plain",
+        include: ["**"],
+      })),
+    };
 
     write({
-      ".gitignore": "node_modules/\n.nx/\nout/\n",
+      ".gitignore": "node_modules/\n.nx/\nout/\ndist/\n",
+      "code.txt": "1",
       "nx.json": {
         ...(JSON.parse(read("nx.json")) as object),
         defaultBase: "main",
-        // Common elsewhere: documentation is no source.
-        namedInputs: { source: ["default", "!{projectRoot}/**/*.md"] },
+        namedInputs: { source: ["{projectRoot}/src/**/*"] },
+        targetDefaults: { compile: { outputs: ["{projectRoot}/out"] } },
       },
       "package.json": {
         ...(JSON.parse(read("package.json")) as object),
         name: "@shop/everything",
         nx: {},
-        scripts: { compile },
+        scripts: { compile: compileTo("out") },
       },
+      "packages/loose/out/a.js": "1",
+      "packages/loose/package.json": { name: "loose" },
+      "packages/loose/sizes.config.mjs": `export default ${JSON.stringify(configuration)};\n`,
+      "packages/plain/code.txt": "1",
       "packages/plain/package.json": {
         name: "plain",
-        scripts: { compile },
+        nx: {
+          targets: { compile: { outputs: ["{workspaceRoot}/dist/plain"] } },
+        },
+        scripts: { compile: compileTo("../../dist/plain") },
       },
       "packages/plain/README.md": "# Plain\n",
-      "packages/plain/sizes.config.mjs": `export default ${JSON.stringify(configuration)};\n`,
+      "packages/plain/sizes.config.mjs": `import { limits } from "../../shared/limits.mjs";\nexport default { ...${JSON.stringify(plain)}, limits };\n`,
       "pnpm-workspace.yaml": `${read("pnpm-workspace.yaml")}packages:\n  - packages/*\n`,
       "README.md": "# Everything\n",
+      "shared/limits.mjs": "export const limits = [];\n",
       "sizes.config.mjs": `export default ${JSON.stringify({ ...configuration, changes })};\n`,
     });
     await git("init", "--initial-branch=main");
@@ -179,6 +205,94 @@ describe("the codometer plugin in a workspace laid out another way", () => {
     },
     900_000,
   );
+
+  it.each([
+    ["outside its project", "plain", "packages/plain"],
+    ["within its project", "@shop/everything", "."],
+  ])(
+    "measures anew when a build %s writes more",
+    async (_place, name, root) => {
+      expect.hasAssertions();
+
+      const target = `${name}:codometer-measure-build`;
+      const cached = "Nx read the output from the cache";
+
+      await runTarget(target);
+
+      await expect(runTarget(target)).resolves.toMatchObject({
+        stdout: expect.stringContaining(cached) as string,
+      });
+
+      // The build runs again, while every source stays as it was.
+      write({ [path.join(root, "code.txt")]: "12345678901234567890" });
+      const grown = await runTarget(target);
+
+      expect(grown.stdout).not.toContain(cached);
+      expect(read(path.join(root, "sizes.json"))).toContain('"value": 20');
+    },
+    900_000,
+  );
+
+  it("measures anew when a limit it imports changes, or its own configuration does", async () => {
+    expect.hasAssertions();
+
+    const target = "plain:codometer-measure-build";
+    const limit = (value: number): string =>
+      `[{ metric: "Out.size", value: ${value} }]`;
+
+    await expect(runTarget(target)).resolves.toMatchObject({ exitCode: 0 });
+
+    write({ "shared/limits.mjs": `export const limits = ${limit(10)};\n` });
+    const imported = await runTarget(target);
+
+    expect(imported.exitCode).not.toBe(0);
+
+    write({ "shared/limits.mjs": "export const limits = [];\n" });
+
+    await expect(runTarget(target)).resolves.toMatchObject({ exitCode: 0 });
+
+    const configuration = read("packages/plain/sizes.config.mjs");
+    write({
+      "packages/plain/sizes.config.mjs": configuration.replace(
+        "limits }",
+        `limits: ${limit(10)} }`,
+      ),
+    });
+    const own = await runTarget(target);
+
+    expect(own.exitCode).not.toBe(0);
+
+    write({ "packages/plain/sizes.config.mjs": configuration });
+  }, 900_000);
+
+  it("measures the source of the root anew when a project inside it changes", async () => {
+    expect.hasAssertions();
+
+    const target = "@shop/everything:codometer-measure";
+    const cached = "Nx read the output from the cache";
+
+    await runTarget(target);
+
+    await expect(runTarget(target)).resolves.toMatchObject({
+      exitCode: 0,
+      stdout: expect.stringContaining(cached) as string,
+    });
+
+    write({ "packages/plain/notes.ts": "export const note = 1;\n" });
+    const changed = await runTarget(target);
+
+    expect(changed).toMatchObject({ exitCode: 0 });
+    expect(changed.stdout).not.toContain(cached);
+  }, 900_000);
+
+  it("fails a project that weighs what no target builds, naming the option", async () => {
+    expect.hasAssertions();
+
+    const result = await runTarget("loose:codometer-measure-build");
+
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout + result.stderr).toContain("buildTargetName");
+  }, 900_000);
 
   it("names the root in a change report as its manifest does, and finds each saved report", async () => {
     expect.hasAssertions();

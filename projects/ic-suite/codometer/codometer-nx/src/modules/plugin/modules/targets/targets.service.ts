@@ -3,14 +3,12 @@ import { Injectable } from "@nestjs/common";
 import { CODOMETER_NX_PLUGIN_NAME } from "../../../options/options.constants";
 import { MEASURE_INPUT, PRODUCTION_INPUT } from "../../plugin.constants";
 import { HashedFilesService } from "../hashed-files/hashed-files.service";
-import { WrittenFilesService } from "../written-files/written-files.service";
+import { MeasurementFilesService } from "../measurement-files/measurement-files.service";
 
-import type {
-  CodometerPluginOptions,
-  PluginInput,
-} from "../../../options/options.types";
+import type { PluginInput } from "../../../options/options.types";
 import type { InferredTarget, InferredTargets } from "../../plugin.types";
-import type { WrittenFiles } from "../written-files/written-files.types";
+import type { ListMissingArguments } from "../hashed-files/hashed-files.types";
+import type { MeasurementFiles } from "../measurement-files/measurement-files.types";
 import type { BuildTargetsArguments } from "./targets.types";
 
 /**
@@ -22,7 +20,7 @@ export class TargetsService {
 
   constructor(
     private readonly hashedFilesService: HashedFilesService,
-    private readonly writtenFilesService: WrittenFilesService,
+    private readonly measurementFilesService: MeasurementFilesService,
   ) {}
 
   // 🔐 Private Fields
@@ -31,19 +29,35 @@ export class TargetsService {
 
   // 🔏 Private Methods
 
+  /** The inputs, and each of these files that none of them matches. */
+  private addMissing(
+    files: readonly string[],
+    inputs: readonly PluginInput[],
+    args: Omit<ListMissingArguments, "inputs">,
+  ): PluginInput[] {
+    const missing = this.hashedFilesService.listMissing(files, {
+      ...args,
+      inputs,
+    });
+
+    return [...inputs, ...missing.map((file) => `{workspaceRoot}/${file}`)];
+  }
+
   /**
    * The build gate: `--check weigh` waits for the build, since sizes are read from its output. Its `write` updates the markdown too.
    */
   private buildMeasureBuildTarget(
-    files: WrittenFiles,
+    files: MeasurementFiles,
     args: BuildTargetsArguments,
   ): InferredTarget {
     const { buildTargetName, projectConfigurationPath } = args.pluginOptions;
-    const { isRestorable, json, markdown } = files;
+    const { isRestorable, isTracked, json, markdown } = files;
+    // Whatever is there is weighed, which Nx has no task to hash after.
+    const needsNoBuild = buildTargetName === false;
     const isWritten = json !== undefined || markdown !== undefined;
 
     return {
-      cache: isRestorable,
+      cache: isTracked && isRestorable && !needsNoBuild,
       configurations: {
         check: { check: "weigh" },
         ...(isWritten && {
@@ -51,10 +65,11 @@ export class TargetsService {
         }),
       },
       defaultConfiguration: "check",
-      dependsOn: [buildTargetName],
+      ...(!needsNoBuild && { dependsOn: [buildTargetName] }),
       executor: `${CODOMETER_NX_PLUGIN_NAME}:measure`,
       inputs: this.listBuildInputs(files, args),
       options: {
+        ...(needsNoBuild && { skipBuildCheck: true }),
         config: projectConfigurationPath,
         ...(json !== undefined && { outputJson: true }),
       },
@@ -65,42 +80,61 @@ export class TargetsService {
   /**
    * The source gate: `--check limits` measures the source alone, needing no build.
    */
-  private buildMeasureTarget({
-    inputs,
-    projectConfigurationPath,
-  }: CodometerPluginOptions): InferredTarget {
+  private buildMeasureTarget(
+    { isTracked, projectRoot, sources }: MeasurementFiles,
+    args: BuildTargetsArguments,
+  ): InferredTarget {
+    const { inputs, projectConfigurationPath } = args.pluginOptions;
+    const folder = projectRoot === "." ? "" : `${projectRoot}/`;
+    // A folder is measured whole, though Nx keeps the projects in it apart.
+    const isShared = args.projectRoots.some(
+      (root) => root !== projectRoot && root.startsWith(folder),
+    );
+
     return {
-      cache: true,
+      cache: isTracked,
       configurations: { check: {} },
       defaultConfiguration: "check",
       executor: `${CODOMETER_NX_PLUGIN_NAME}:measure`,
-      inputs: [MEASURE_INPUT, ...inputs],
+      inputs: this.addMissing(
+        sources,
+        [
+          MEASURE_INPUT,
+          ...(isShared ? [`{workspaceRoot}/${folder}**/*`] : []),
+          ...inputs,
+        ],
+        { ...args, projectRoot },
+      ),
       options: { check: "limits", config: projectConfigurationPath },
       outputs: [],
     };
   }
 
   /**
-   * What the build measure hashes: never the report it writes whole, always the markdown it edits.
+   * What the build measure hashes: what it weighs, as built or as source, and the markdown it edits, never the report it writes whole.
    */
   private listBuildInputs(
-    { json, markdown, projectRoot }: WrittenFiles,
+    { json, markdown, projectRoot, sources, weighed }: MeasurementFiles,
     args: BuildTargetsArguments,
   ): PluginInput[] {
     const sourceInput = this.selectSourceInput(args);
     const report = json?.output?.output;
-    const inputs = [
-      sourceInput,
-      `^${sourceInput}`,
-      ...(report?.startsWith("{projectRoot}/") ? [`!${report}`] : []),
-      ...args.pluginOptions.inputs,
-    ];
-    const file = markdown?.output?.path;
+    const written = markdown?.output?.path;
 
-    return file === undefined ||
-      this.hashedFilesService.isHashed({ ...args, file, inputs, projectRoot })
-      ? inputs
-      : [...inputs, `{workspaceRoot}/${file}`];
+    return this.addMissing(
+      [...(written === undefined ? [] : [written]), ...sources],
+      [
+        sourceInput,
+        `^${sourceInput}`,
+        ...(report?.startsWith("{projectRoot}/") ? [`!${report}`] : []),
+        ...args.pluginOptions.inputs,
+        ...weighed.flatMap((glob): PluginInput[] => [
+          { dependentTasksOutputFiles: glob, transitive: true },
+          `{workspaceRoot}/${glob}`,
+        ]),
+      ],
+      { ...args, projectRoot },
+    );
   }
 
   /** The source input a registration names, else the workspace's `production`, else every file. */
@@ -138,10 +172,10 @@ export class TargetsService {
   async buildTargets(
     args: BuildTargetsArguments,
   ): Promise<Map<string, InferredTargets>> {
-    const { pluginOptions, projectRoots, workspaceRoot } = args;
+    const { compared, pluginOptions, projectRoots, workspaceRoot } = args;
     const { compareTargetName, configurationPath, projectConfigurationPath } =
       pluginOptions;
-    const written = await this.writtenFilesService.list({
+    const written = await this.measurementFilesService.list({
       projectConfigurationPath,
       projectRoots,
       workspaceRoot,
@@ -155,14 +189,17 @@ export class TargetsService {
             files,
             args,
           ),
-          [pluginOptions.measureTargetName]:
-            this.buildMeasureTarget(pluginOptions),
-          ...(configurationPath !== undefined && {
-            [compareTargetName]: this.buildCompareTarget(
-              configurationPath,
-              files.projectRoot,
-            ),
-          }),
+          [pluginOptions.measureTargetName]: this.buildMeasureTarget(
+            files,
+            args,
+          ),
+          ...(configurationPath !== undefined &&
+            compared.has(files.projectRoot) && {
+              [compareTargetName]: this.buildCompareTarget(
+                configurationPath,
+                files.projectRoot,
+              ),
+            }),
         },
       ]),
     );

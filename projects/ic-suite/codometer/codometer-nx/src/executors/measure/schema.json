@@ -22,6 +22,10 @@
     "outputMarkdown": {
       "description": "Write the markdown badge block where the configuration says.",
       "type": "boolean"
+    },
+    "skipBuildCheck": {
+      "description": "Weigh whatever files are there, though no target before this one writes them. Set by buildTargetName: false, and only safe on a target that is not cached.",
+      "type": "boolean"
     }
   },
   "required": ["config"],

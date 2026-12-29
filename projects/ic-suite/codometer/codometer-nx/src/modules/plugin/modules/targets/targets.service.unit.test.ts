@@ -5,15 +5,15 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../../../options/options.service";
 import { HashedFilesService } from "../hashed-files/hashed-files.service";
-import { WrittenFilesService } from "../written-files/written-files.service";
+import { MeasurementFilesService } from "../measurement-files/measurement-files.service";
 
 import { TargetsService } from "./targets.service";
 
 import type { InferredTarget } from "../../plugin.types";
 import type {
+  MeasurementFiles,
   WrittenFile,
-  WrittenFiles,
-} from "../written-files/written-files.types";
+} from "../measurement-files/measurement-files.types";
 import type { BuildTargetsArguments } from "./targets.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
@@ -25,30 +25,34 @@ const README: WrittenFile = {
   output: { output: "{projectRoot}/README.md", path: "app/README.md" },
 };
 
-/** What a project writing both files writes. */
-const BOTH: WrittenFiles = {
+/** A project weighing its build and writing both files. */
+const BOTH: MeasurementFiles = {
   isRestorable: true,
+  isTracked: true,
   json: REPORT,
   markdown: README,
   projectRoot: "app",
+  sources: ["app/codometer.config.ts"],
+  weighed: ["dist/app/**"],
 };
 
 describe(TargetsService, () => {
   let service: TargetsService;
   let hashedFilesService: DeepMocked<HashedFilesService>;
-  let writtenFilesService: DeepMocked<WrittenFilesService>;
+  let measurementFilesService: DeepMocked<MeasurementFilesService>;
 
   /** The measure targets of `app`, which writes `files`. */
   async function build(
-    files: Partial<WrittenFiles> = {},
+    files: Partial<MeasurementFiles> = {},
     options: Record<string, unknown> = {},
     args: Partial<BuildTargetsArguments> = {},
   ): Promise<{
     measure: InferredTarget | undefined;
     measureBuild: InferredTarget | undefined;
   }> {
-    writtenFilesService.list.mockResolvedValue([{ ...BOTH, ...files }]);
+    measurementFilesService.list.mockResolvedValue([{ ...BOTH, ...files }]);
     const targets = await service.buildTargets({
+      compared: new Set(),
       namedInputs: { production: ["default"] },
       pluginOptions: new OptionsService().resolvePluginOptions({
         projectConfigurationPath: "codometer.config.ts",
@@ -67,23 +71,29 @@ describe(TargetsService, () => {
 
   beforeEach(async () => {
     hashedFilesService = createMock<HashedFilesService>();
-    hashedFilesService.isHashed.mockReturnValue(true);
-    writtenFilesService = createMock<WrittenFilesService>();
+    hashedFilesService.listMissing.mockReturnValue([]);
+    measurementFilesService = createMock<MeasurementFilesService>();
     ({ instance: service } = await buildTestingModule(TargetsService, {
       providers: [
         { provide: HashedFilesService, useValue: hashedFilesService },
-        { provide: WrittenFilesService, useValue: writtenFilesService },
+        { provide: MeasurementFilesService, useValue: measurementFilesService },
       ],
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TargetsService, {
-      mocks: [HashedFilesService, WrittenFilesService],
+      mocks: [HashedFilesService, MeasurementFilesService],
     });
 
     expect(instance).toBeInstanceOf(TargetsService);
   });
+
+  /** What hashes the build a project weighs, built or committed. */
+  const WEIGHED = [
+    { dependentTasksOutputFiles: "dist/app/**", transitive: true },
+    "{workspaceRoot}/dist/app/**",
+  ];
 
   it("builds a source-only measure target that checks, needs no build and writes nothing", async () => {
     const { measure } = await build();
@@ -111,7 +121,12 @@ describe(TargetsService, () => {
       defaultConfiguration: "check",
       dependsOn: ["build"],
       executor: "@codometer/nx:measure",
-      inputs: ["production", "^production", "!{projectRoot}/report.json"],
+      inputs: [
+        "production",
+        "^production",
+        "!{projectRoot}/report.json",
+        ...WEIGHED,
+      ],
       options: { config: "codometer.config.ts", outputJson: true },
       outputs: ["{projectRoot}/report.json", "{projectRoot}/README.md"],
     });
@@ -135,18 +150,93 @@ describe(TargetsService, () => {
     ]);
   });
 
-  it("hashes markdown its other inputs leave out", async () => {
-    hashedFilesService.isHashed.mockReturnValue(false);
+  it("hashes the markdown it edits, and the configuration with what it imports, where its other inputs leave them out", async () => {
+    hashedFilesService.listMissing.mockImplementation((files) => [...files]);
 
-    const { measureBuild } = await build({}, { inputs: ["extra"] });
+    const sources = ["app/codometer.config.ts", "shared/limits.ts"];
+    const { measure, measureBuild } = await build(
+      { sources },
+      { inputs: ["extra"] },
+    );
 
+    expect(measure?.inputs).toStrictEqual([
+      "default",
+      "extra",
+      "{workspaceRoot}/app/codometer.config.ts",
+      "{workspaceRoot}/shared/limits.ts",
+    ]);
     expect(measureBuild?.inputs).toStrictEqual([
       "production",
       "^production",
       "!{projectRoot}/report.json",
       "extra",
+      ...WEIGHED,
       "{workspaceRoot}/app/README.md",
+      "{workspaceRoot}/app/codometer.config.ts",
+      "{workspaceRoot}/shared/limits.ts",
     ]);
+  });
+
+  it("caches neither measure of a configuration Nx cannot see whole", async () => {
+    const { measure, measureBuild } = await build({ isTracked: false });
+
+    expect(measure?.cache).toBe(false);
+    expect(measureBuild?.cache).toBe(false);
+  });
+
+  it.each([
+    ["app", "{workspaceRoot}/app/**/*"],
+    [".", "{workspaceRoot}/**/*"],
+  ])(
+    "hashes the projects within %s, which it measures too",
+    async (projectRoot, input) => {
+      measurementFilesService.list.mockResolvedValue([
+        { ...BOTH, projectRoot },
+      ]);
+      const targets = await service.buildTargets({
+        compared: new Set(),
+        namedInputs: {},
+        pluginOptions: new OptionsService().resolvePluginOptions({
+          projectConfigurationPath: "codometer.config.ts",
+        }),
+        projectRoots: [projectRoot, "app/nested"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(
+        targets.get(projectRoot)?.["codometer-measure"]?.inputs,
+      ).toStrictEqual(["default", input]);
+    },
+  );
+
+  it("weighs whatever is there, uncached and waiting for nothing, where a registration names no build", async () => {
+    const { measureBuild } = await build({}, { buildTargetName: false });
+
+    expect(measureBuild).toMatchObject({
+      cache: false,
+      options: { config: "codometer.config.ts", skipBuildCheck: true },
+    });
+    expect(measureBuild).not.toHaveProperty("dependsOn");
+  });
+
+  it("adds a compare target only to a project a report can be made of", async () => {
+    measurementFilesService.list.mockResolvedValue([
+      BOTH,
+      { ...BOTH, projectRoot: "loose" },
+    ]);
+    const targets = await service.buildTargets({
+      compared: new Set(["app"]),
+      namedInputs: {},
+      pluginOptions: new OptionsService().resolvePluginOptions({
+        configurationPath: "codometer.workspace.ts",
+        projectConfigurationPath: "codometer.config.ts",
+      }),
+      projectRoots: ["app", "loose"],
+      workspaceRoot: "/workspace",
+    });
+
+    expect(targets.get("app")).toHaveProperty("codometer-compare");
+    expect(targets.get("loose")).not.toHaveProperty("codometer-compare");
   });
 
   it("excludes no report kept outside the project, which it never hashes", async () => {
@@ -156,7 +246,11 @@ describe(TargetsService, () => {
       },
     });
 
-    expect(measureBuild?.inputs).toStrictEqual(["production", "^production"]);
+    expect(measureBuild?.inputs).toStrictEqual([
+      "production",
+      "^production",
+      ...WEIGHED,
+    ]);
     expect(measureBuild?.outputs?.[0]).toBe("{workspaceRoot}/reports/a.json");
   });
 

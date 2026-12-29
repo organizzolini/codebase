@@ -4,8 +4,8 @@ import type { TargetConfiguration } from "@nx/devkit";
 
 /** Options accepted from this plugin's `nx.json` registration. */
 export interface CodometerPluginOptions {
-  /** Name of the target whose output is weighed, run before it. */
-  readonly buildTargetName: string;
+  /** Target whose output is weighed; false weighs whatever is there. */
+  readonly buildTargetName: false | string;
   /** Name of the inferred change report target. */
   readonly compareTargetName: string;
   /** The configuration declaring `changes`, workspace-root relative. No compare target without it. */

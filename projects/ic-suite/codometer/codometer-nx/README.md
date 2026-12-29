@@ -80,26 +80,43 @@ drop them. `codometer-measure-build:write` alone writes it. A project whose
 configuration has no markdown output writes its JSON there, and one with no
 output at all has no `write`.
 
+A project whose configuration weighs a build must have that build run first. The
+executor looks at every task `codometer-measure-build` waits for, `build` and
+any other its `dependsOn` adds, and fails when a weighed file is in none of
+their declared `outputs`, since such a file may be old. Name the target that
+builds it in `buildTargetName`, and declare the `outputs` of one that has none,
+such as a `package.json` script. Files that git holds need no build, nor does a
+project that weighs nothing. To weigh what Nx does not build, set
+`"buildTargetName": false`: `codometer-measure-build` then waits for nothing,
+weighs whatever is there, and is never cached.
+
 Nx caches both measure targets. The files `codometer-measure-build` writes are
 read from the `outputs` of each project's configuration, so a cached run
-restores them wherever they are in the workspace. It is left uncached where
-restoring could go wrong:
+restores them wherever they are in the workspace. Neither target is cached when
+its configuration cannot be read, which is warned about, or when that or a file
+it imports is ignored by git or a `.nxignore`, or is outside the workspace,
+where Nx sees no change to it. `codometer-measure-build` is left uncached also
+where:
 
+- what it weighs is outside the workspace;
 - an output is outside the workspace, where Nx restores nothing;
 - the markdown is ignored by git or a `.nxignore`, or placed by a `write`
   function with no `path`, so Nx would restore an old copy over edits it never
-  saw;
-- the configuration cannot be read, which is warned about.
+  saw.
 
-A running Nx daemon sees an edit to a configuration, and to the TypeScript it
-imports. After an edit to JavaScript it imports, run `nx reset`.
+An edited configuration, or file it imports, is read again with the Nx daemon
+and without it, since Nx runs plugins in a new process for each project graph.
+Only JavaScript or JSON it imports, edited within about a second of the last
+graph or with `NX_ISOLATE_PLUGINS=false`, can be missed: run `nx reset`.
 
 `codometer-compare` reports what the branch changed, as `codometer compare`
 does, and is never cached, since it reads git history. It takes the command
 line's `--base`, `--head`, `--output`, `--markdown`, `--baseline`,
 `--baselineUrl`, `--pullRequestUrl` and `--maximumCharacters`. On a project it
 reports only that project, with the files and declarations that moved into or out
-of it. The project holding `configurationPath`, the deepest if several do,
+of it. Only a project that `changes.projects.marker` matches gets one, since a
+report on any other would fail; a warning names those left out, and says so when
+the configuration declares no `changes`. The project holding `configurationPath`, the deepest if several do,
 reports the whole repository, deleted projects included, and needs no
 configuration of its own. A path that names no file fails the graph, naming the
 path. Without `configurationPath`, there is no compare target.
@@ -122,7 +139,7 @@ changed, `--output` writes an empty file.
 | -------------------------- | ------------------------- | ---------------------------------------------------------------- |
 | `projectConfigurationPath` | required                  | Each project's configuration, relative to its root               |
 | `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root   |
-| `buildTargetName`          | `build`                   | Target that `codometer-measure-build` waits for, in each project |
+| `buildTargetName`          | `build`                   | Target that `codometer-measure-build` waits for, or `false`      |
 | `sourceInput`              | `production` or `default` | Source that `codometer-measure-build` hashes (below)             |
 | `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                   |
 | `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                 |
@@ -133,12 +150,14 @@ The `limitTargetName` and `weighTargetName` options were renamed to
 `measureTargetName` and `measureBuildTargetName`; setting an old one fails,
 naming the new one.
 
-Every project file is a cache input of `codometer-measure`. For
+Every project file is a cache input of `codometer-measure`, those of the projects
+inside its folder included. For
 `codometer-measure-build` it is `sourceInput`, a named input or a fileset, of
 the project and of its dependencies. Without the option that is `production`
 where `nx.json` defines it, else Nx's own `default`, every file. The markdown it
-writes is always an input too, and its JSON never is. A file the project does not hold but its
-configuration reads, such as a shared configuration or an ignore file, goes in
+writes is always an input too, as is the output it weighs, and its JSON never
+is. Both targets hash the configuration and every file it imports, wherever in
+the workspace those are, except what an installed package holds. Any other file a configuration reads, such as an ignore file, goes in
 `inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
 also makes `nx affected` select every project that declares it.
 
