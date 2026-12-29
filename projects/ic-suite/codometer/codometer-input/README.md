@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@codometer/input?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/input)
 
-**The configuration reference for [Codometer](../codometer-cli/README.md).**
+**The configuration reference for [Codometer](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-cli/README.md).**
 
 `@codometer/input` reads a repository's `codometer.config.ts` and hands
 back a fully defaulted configuration object. It is the only package that knows
@@ -35,7 +35,7 @@ const codometerConfiguration: CodometerConfiguration = {
   // .nx), matched against repository-relative paths with `path.matchesGlob`.
   exclude: ["notepads/**", "**/templates/**"],
   // Ignore files in gitignore syntax, whose patterns exclude as well.
-  excludeFrom: ["configuration/ic-suite/.codometerignore"],
+  excludeFrom: [".codometerignore"],
   // Named sets of files measured alongside the codebase itself. The built-in
   // `codebase` whole-tree scan is always present unless one of these entries
   // replaces it by name.
@@ -105,9 +105,9 @@ than the index — a file that exists and is not ignored counts, whether or not 
 has been committed yet. What the two exclusion options are for is the opposite
 case: files that are kept but that nobody wrote.
 
-| Option | Syntax | Use it for |
-| ------ | ------ | ---------- |
-| `exclude` | Globs, matched with `path.matchesGlob` | A handful of paths named inline, appended to the built-in defaults |
+| Option        | Syntax                                     | Use it for                                                                                               |
+| ------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `exclude`     | Globs, matched with `path.matchesGlob`     | A handful of paths named inline, appended to the built-in defaults                                       |
 | `excludeFrom` | Paths to ignore files, in gitignore syntax | Lockfiles, vendored bundles, generated documentation — the list a repository would rather keep in a file |
 
 `excludeFrom` files are read as gitignore syntax and matched natively, so
@@ -144,14 +144,14 @@ inputs: [
 ],
 ```
 
-| Field | Required | Default | Meaning |
-| ----- | -------- | ------- | ------- |
-| `name` | yes | — | What the input is called. Two inputs may not share one |
-| `include` | yes | — | Globs that add files. At least one must add rather than remove |
-| `exclude` | no | none | Globs that remove files |
-| `analyses` | yes | — | `language`, `size`, or both. At least one |
-| `compression` | no | `gzip` | `gzip`, `brotli`, or `none` for the bytes on disk |
-| `directory` | no | `.` | Where the input's globs start, relative to the process's working directory |
+| Field         | Required | Default | Meaning                                                                    |
+| ------------- | -------- | ------- | -------------------------------------------------------------------------- |
+| `name`        | yes      | —       | What the input is called. Two inputs may not share one                     |
+| `include`     | yes      | —       | Globs that add files. At least one must add rather than remove             |
+| `exclude`     | no       | none    | Globs that remove files                                                    |
+| `analyses`    | yes      | —       | `language`, `size`, or both. At least one                                  |
+| `compression` | no       | `gzip`  | `gzip`, `brotli`, or `none` for the bytes on disk                          |
+| `directory`   | no       | `.`     | Where the input's globs start, relative to the process's working directory |
 
 `language` runs the same analyzers the codebase gets. `size` compresses each
 matched file **on its own** and sums the results — never all of them together,
@@ -208,12 +208,12 @@ limits: [
 ],
 ```
 
-| Field | Required | Default | Meaning |
-| ----- | -------- | ------- | ------- |
-| `metric` | yes | — | Dotted path of the metric this limits |
-| `value` | yes | — | How high the metric may go, as a number or a string with a unit |
-| `severity` | no | `fail` | `fail` stops the run on a breach; `warn` reports it |
-| `label` | no | the path | What to call the limit in a report |
+| Field      | Required | Default  | Meaning                                                         |
+| ---------- | -------- | -------- | --------------------------------------------------------------- |
+| `metric`   | yes      | —        | Dotted path of the metric this limits                           |
+| `value`    | yes      | —        | How high the metric may go, as a number or a string with a unit |
+| `severity` | no       | `fail`   | `fail` stops the run on a breach; `warn` reports it             |
+| `label`    | no       | the path | What to call the limit in a report                              |
 
 A metric is addressed by the input's name followed by its path within that
 input — `codebase.typescript.interfaces`, `codebase.markdown.files`,
@@ -338,14 +338,14 @@ custom: [
 ],
 ```
 
-| Field | Required | Default | Meaning |
-| ----- | -------- | ------- | ------- |
-| `language` | no | every language with comments | Narrows the budget to one of `css`, `hcl`, `python`, `shell`, `sql`, `toml`, `typescript`, `yaml` |
-| `kind` | no | a plain comment block | Narrows to a documented declaration's JSDoc-style comment for this declaration kind |
-| `maximumCharacters` | no | — | How many characters a block may hold, markers and newlines and all |
-| `maximumLines` | no | — | How many lines a block may span |
-| `maximumWords` | no | — | How many words of prose a block may hold, once markers are stripped |
-| `severity` | no | `fail` | `fail` stops the run on a breach; `warn` reports it |
+| Field               | Required | Default                      | Meaning                                                                                           |
+| ------------------- | -------- | ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `language`          | no       | every language with comments | Narrows the budget to one of `css`, `hcl`, `python`, `shell`, `sql`, `toml`, `typescript`, `yaml` |
+| `kind`              | no       | a plain comment block        | Narrows to a documented declaration's JSDoc-style comment for this declaration kind               |
+| `maximumCharacters` | no       | —                            | How many characters a block may hold, markers and newlines and all                                |
+| `maximumLines`      | no       | —                            | How many lines a block may span                                                                   |
+| `maximumWords`      | no       | —                            | How many words of prose a block may hold, once markers are stripped                               |
+| `severity`          | no       | `fail`                       | `fail` stops the run on a breach; `warn` reports it                                               |
 
 Its `value` is a count — how many blocks broke the selector's own
 `maximumCharacters`/`maximumLines`/`maximumWords` — and its `instances` names
@@ -365,12 +365,12 @@ custom: [
 limits: [{ metric: "custom.Directory Breadth", value: 0 }],
 ```
 
-| Field | Required | Default | Meaning |
-| ----- | -------- | ------- | ------- |
-| `maximumBreadth` | one of the two | — | Entries one directory may hold directly, files and folders counted alike |
-| `maximumDepth` | one of the two | — | Folders deep a directory may sit, the measured root being depth `0` |
-| `exclude` | no | none | Directory globs exempt from the ceiling, their descendants included |
-| `exempt` | no | none | Directory globs whose own entries are not judged, their descendants still are; `.` names the measured root; breadth only |
+| Field            | Required       | Default | Meaning                                                                                                                  |
+| ---------------- | -------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `maximumBreadth` | one of the two | —       | Entries one directory may hold directly, files and folders counted alike                                                 |
+| `maximumDepth`   | one of the two | —       | Folders deep a directory may sit, the measured root being depth `0`                                                      |
+| `exclude`        | no             | none    | Directory globs exempt from the ceiling, their descendants included                                                      |
+| `exempt`         | no             | none    | Directory globs whose own entries are not judged, their descendants still are; `.` names the measured root; breadth only |
 
 A selector names exactly one of the two ceilings; one naming both, or
 neither, is rejected. The tree is rebuilt from the discovered files, so an
@@ -434,20 +434,20 @@ separate `render` and `write` callbacks:
 }
 ```
 
-| Argument | Meaning |
-| -------- | ------- |
-| `description` | The configured description, for a writer that wants to place it itself |
+| Argument         | Meaning                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `description`    | The configured description, for a writer that wants to place it itself                                        |
 | `renderBadges()` | The built-in badge rendering of these same statistics — call it to build the default content, or to add to it |
-| `statistics` | The measured statistics |
-| `check` | True when nothing may be written and the file is only being inspected |
-| `path` | The configured path, resolved against the process's working directory |
-| `anchors` | The marker mechanics, so choosing a different file does not mean reimplementing the splice |
+| `statistics`     | The measured statistics                                                                                       |
+| `check`          | True when nothing may be written and the file is only being inspected                                         |
+| `path`           | The configured path, resolved against the process's working directory                                         |
+| `anchors`        | The marker mechanics, so choosing a different file does not mean reimplementing the splice                    |
 
-| Anchor helper | Does |
-| ------------- | ---- |
+| Anchor helper                                    | Does                                                                                                                                                                                                 |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `anchors.syncAnchoredBlock({ content?, path? })` | Splices the block into a file, appending when the markers are absent and creating the file when it is missing. In check mode it compares instead of writing and returns whether the file is current. |
-| `anchors.wrapInAnchors(content?)` | Returns the content wrapped in the markers, for a writer placing it somewhere itself. |
-| `anchors.startMarker` / `anchors.endMarker` | The configured markers. |
+| `anchors.wrapInAnchors(content?)`                | Returns the content wrapped in the markers, for a writer placing it somewhere itself.                                                                                                                |
+| `anchors.startMarker` / `anchors.endMarker`      | The configured markers.                                                                                                                                                                              |
 
 Leaving `write` unset keeps the built-in rendering and writing. A `write`
 function returns `false` to report its destination as stale, which is what
@@ -457,7 +457,7 @@ fails a `--check` run; anything else counts as up to date.
 
 `changes` says what `codometer compare` lists. A run without it is
 refused. The
-[changes example](../codometer-examples/examples/changes/README.md) runs one.
+[changes example](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-examples/examples/changes/README.md) runs one.
 
 ```ts
 changes: {
@@ -478,29 +478,29 @@ changes: {
 Globs are matched against repository paths. `**` does not enter folders that
 start with a dot, so name such a folder, as in `.github/**/*.yml`.
 
-| Field | Meaning |
-| ----- | ------- |
-| `ignore` | Files never counted or listed |
-| `projects.marker` | Required. A folder holding a file this matches is a project, named after the folder; the root, after its manifest |
+| Field                    | Meaning                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `ignore`                 | Files never counted or listed                                                                                                   |
+| `projects.marker`        | Required. A folder holding a file this matches is a project, named after the folder; the root, after its manifest               |
 | `projects.configuration` | Required. The file name of each project's configuration, which measures it. Without one, the root's `--config` covers its files |
-| `types` | Required. What to list, in report order. Each needs its own `label`, a `plural`, and an `emoji` |
+| `types`                  | Required. What to list, in report order. Each needs its own `label`, a `plural`, and an `emoji`                                 |
 
 `ignore` is optional. Each type requires `label`, `plural`, `emoji`, and exactly
 one of `files` and `folders`. The rest is optional:
 
-| Field | Default | Meaning |
-| ----- | ------- | ------- |
-| `files` | — | Globs of the files holding items |
-| `folders` | — | Globs of folders, each one item owning all it holds. A `files` type lists nothing inside one |
-| `selector` | none | An [esquery](https://github.com/estools/esquery) selector finding items inside a TypeScript, JavaScript or HCL file. Not with `folders` |
-| `extent` | `declaration` with a `selector`, else `file` | Which edits count ([declarations first](#which-item-gets-a-file)): the item's `declaration`, its `file`, its `folder`, or its `stem` (the file, and the files beside it starting with its name). Not with `folders` |
-| `exclude` | none | Globs taken back out of `files` or `folders` |
-| `changes` | all four | Which of `created`, `updated`, `deleted` and `moved` get a row. Never empty. A file whose change is left out goes to "Also changed" |
-| `countsIgnored` | `false` | Whether files on `ignore` count for this type |
-| `name.from` | `folder` for `folders`, `declaration` with a `selector`, else `file` | `declaration` (needs a `selector`), `file` (the file name, extension included) or `folder` (the folder's name) |
-| `name.selectors` | none | Selectors tried first, taking the first value inside the item. Not with `folders` |
-| `name.trimSuffix` | none | An ending to drop from the name |
-| `name.prefix` | none | A selector whose value goes in front, with a dot: from the item's class, else from the file. Not with `folders` |
+| Field             | Default                                                              | Meaning                                                                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `files`           | —                                                                    | Globs of the files holding items                                                                                                                                                                                    |
+| `folders`         | —                                                                    | Globs of folders, each one item owning all it holds. A `files` type lists nothing inside one                                                                                                                        |
+| `selector`        | none                                                                 | An [esquery](https://github.com/estools/esquery) selector finding items inside a TypeScript, JavaScript or HCL file. Not with `folders`                                                                             |
+| `extent`          | `declaration` with a `selector`, else `file`                         | Which edits count ([declarations first](#which-item-gets-a-file)): the item's `declaration`, its `file`, its `folder`, or its `stem` (the file, and the files beside it starting with its name). Not with `folders` |
+| `exclude`         | none                                                                 | Globs taken back out of `files` or `folders`                                                                                                                                                                        |
+| `changes`         | all four                                                             | Which of `created`, `updated`, `deleted` and `moved` get a row. Never empty. A file whose change is left out goes to "Also changed"                                                                                 |
+| `countsIgnored`   | `false`                                                              | Whether files on `ignore` count for this type                                                                                                                                                                       |
+| `name.from`       | `folder` for `folders`, `declaration` with a `selector`, else `file` | `declaration` (needs a `selector`), `file` (the file name, extension included) or `folder` (the folder's name)                                                                                                      |
+| `name.selectors`  | none                                                                 | Selectors tried first, taking the first value inside the item. Not with `folders`                                                                                                                                   |
+| `name.trimSuffix` | none                                                                 | An ending to drop from the name                                                                                                                                                                                     |
+| `name.prefix`     | none                                                                 | A selector whose value goes in front, with a dot: from the item's class, else from the file. Not with `folders`                                                                                                     |
 
 An edit of imports alone, in an item that stayed where it was, reads as moved.
 A type whose `changes` leaves out `updated` gives it no row, and its files go to
@@ -528,11 +528,11 @@ A selector searches the syntax tree. TypeScript and JavaScript trees are those
 of [`oxc-parser`](https://github.com/oxc-project/oxc), decorators included. An
 HCL file (`.tf`, `.tfvars`, `.hcl`) has these nodes:
 
-| Node | Fields |
-| ---- | ------ |
-| `File` | `body` |
-| `Block` | `kind`, `labels`, `body` |
-| `Attribute` | `name` |
+| Node        | Fields                   |
+| ----------- | ------------------------ |
+| `File`      | `body`                   |
+| `Block`     | `kind`, `labels`, `body` |
+| `Attribute` | `name`                   |
 
 So `Block[kind='resource']` finds every Terraform resource.
 
@@ -550,16 +550,6 @@ its file name.
 `CodometerConfiguration` type you author your config as and the resolved shapes
 the CLI reads.
 
-## Test
-
-```bash
-nx run codometer-input:vitest
-```
-
 ## License
 
-MIT — see [LICENSE](../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).
