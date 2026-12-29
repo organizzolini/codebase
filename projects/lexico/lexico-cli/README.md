@@ -16,22 +16,30 @@ Every command applies the pending
 [migrations](../lexico-db/README.md#migrations) as it starts, `--help` included,
 so back up a database that holds data before running a newer version against it.
 
-The default command is the root pipeline, which runs the selected stages in
-order. In a terminal it asks about each stage flag it was not given. Without one,
-as in a Job or a pipe, it fails before any stage starts and names the flags left
-out, so give all five, as `false` to skip a stage.
+The default command is the root pipeline. It runs all five stages over
+everything, in the order below, and asks nothing, so it can be left alone. Give
+a stage's flag as `false` to skip it:
 
 ```bash
-nx run lexico-cli:start -- --wikipedia=false --dictionary --library-sources=false --library=false --literature
+nx run lexico-cli:start -- --wikipedia=false --library-sources=false
+```
+
+A stage or library source that fails is logged, and the later ones still run
+over what is already stored. The run then exits with an error naming each one,
+to run again [by itself](#individual-stages). A full run takes hours, so keep a Mac
+awake through it, plugged in with its lid open:
+
+```bash
+caffeinate -i pnpm exec nx run lexico-cli:start
 ```
 
 | Stage flag          | Ingests                                    |
 | ------------------- | ------------------------------------------ |
-| `--dictionary`      | Dictionary entries, forms, and inflections |
-| `--library`         | The library of works                       |
-| `--library-sources` | The upstream sources each work came from   |
-| `--literature`      | Lines and tokens of each text              |
 | `--wikipedia`       | Wiktionary pages                           |
+| `--dictionary`      | Dictionary entries, forms, and inflections |
+| `--library-sources` | The upstream sources each work came from   |
+| `--library`         | The library of works                       |
+| `--literature`      | Lines and tokens of each text              |
 
 No command writes files, so each runs from a read-only disk. Failures go to the
 log, each naming the item, with the error's stack and causes where there are any.
@@ -98,10 +106,6 @@ that counts the pages under the listing, as the listing pages are stored first. 
 `--end`, ends included, and log each position in that form.
 Paths are compared byte by byte, and a bound need not name one.
 
-In the full `lexico-ingestion` run, a source that fails to download or load is
-logged, and the other sources and later stages still run on what is stored. The
-run then fails, naming each source that failed.
-
 | Command                                        | Position                                                                        |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
 | `perseus`                                      | A file's path in its repository, such as `data/phi0474/phi013/…`                |
@@ -154,7 +158,8 @@ no longer produces at all: only a run without `--author` does.
 `--provider` on `library`, and every filter on `literature`, is validated: an
 unknown value fails the run. `--author` and `--text` on `library` are taken as
 given. An omitted `--provider`, `--author` or `--text` on either command is asked
-for only when standard input is a terminal; otherwise it is "All". A cancelled
+for only when standard input is a terminal; otherwise, and under `--all`, it is
+"All". A cancelled
 prompt, like any error a command throws, exits non-zero. `clear` likewise needs
 `--dictionary` or `--literature` without a terminal.
 

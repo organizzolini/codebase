@@ -1,3 +1,9 @@
+## 0.0.10 (2026-12-29)
+
+### 💅 Refactors
+
+- **caelundas,presentation,meanderaw:** ♻️ share the query link's logic and move it into hooks ([#4250](https://github.com/organizzolini/codebase/pull/4250), [#4249](https://github.com/organizzolini/codebase/issues/4249))
+
 ## 0.0.9 (2026-12-27)
 
 ### 💅 Refactors

@@ -5,6 +5,7 @@ import { toMinutesSql } from "../../../../../filtering/filtering.constants";
 import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
+import type { QuerySqlBinder } from "@codebase/persistence";
 
 /**
  * Compiles the span events are measured over: the read's days.
@@ -20,18 +21,6 @@ export class EventsSpanService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** A date as a parameter, or what stands in for it when none is given. */
-  private bindDay(
-    day: string | undefined,
-    fallback: string,
-    parameters: unknown[],
-  ): string {
-    return day === undefined
-      ? fallback
-      : // DuckDB types a selected parameter only through a cast from text.
-        `cast($${String(parameters.push(day))}::text as date)`;
-  }
 
   /** An instant in epoch milliseconds, as SQL; none for an open edge. */
   private toEpoch(instant: string): string {
@@ -52,10 +41,12 @@ export class EventsSpanService {
   public compileDays(
     dates: DateRange | null,
     events: string,
-    parameters: unknown[],
+    binder: QuerySqlBinder,
   ): string {
-    const first = this.bindDay(dates?.[0], FIRST_DAY_SQL, parameters);
-    const last = this.bindDay(dates?.[1], LAST_DAY_SQL, parameters);
+    const [first, last] =
+      dates === null
+        ? [FIRST_DAY_SQL, LAST_DAY_SQL]
+        : dates.map((day) => binder.bind(day, "date"));
     const from = dates === null ? ` from ${events} m` : "";
 
     return `(select ${first} as first_day, ${last} as last_day${from})`;

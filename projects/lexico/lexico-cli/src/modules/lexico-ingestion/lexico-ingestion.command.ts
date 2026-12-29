@@ -1,6 +1,5 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
-import prompts from "prompts";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -13,16 +12,18 @@ import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sour
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
-import { IngestionOptionsService } from "./modules/ingestion-options/ingestion-options.service";
-import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
 
-import type { LexicoIngestionCommandOptions } from "./lexico-ingestion.types";
+import type {
+  LexicoIngestionCommandOptions,
+  LexicoIngestionStage,
+} from "./lexico-ingestion.types";
 
 /**
- * Root CLI pipeline command that prompts for missing stage flags and runs the
- * selected ingestion stages in sequence.
+ * Root CLI pipeline command: runs every ingestion stage in order, but those a
+ * flag turns off. It asks nothing and goes past a stage that fails, so it can be
+ * left alone.
  */
 @Command({
   description: "Run the lexico-ingestion command",
@@ -39,13 +40,10 @@ export class LexicoIngestionCommand extends CommandRunner {
     private readonly dictionaryCommand: DictionaryCommand,
     private readonly epigraphikDatenbankClaussSlabyCommand: EpigraphikDatenbankClaussSlabyCommand,
     private readonly latinLibraryCommand: LatinLibraryCommand,
-    private readonly lexemeFrequencyService: LexemeFrequencyService,
     private readonly libraryCommand: LibraryCommand,
     private readonly literatureCommand: LiteratureCommand,
     private readonly perseusCommand: PerseusCommand,
     private readonly wiktionaryCommand: WiktionaryCommand,
-    @Inject(IngestionOptionsService)
-    private readonly optionsService: IngestionOptionsService,
   ) {
     super();
     this.logger.setContext(LexicoIngestionCommand.name);
@@ -60,127 +58,59 @@ export class LexicoIngestionCommand extends CommandRunner {
   /**
    * Fails the run once its stages are done.
    *
-   * @throws Naming the library sources that failed to download.
+   * @throws Naming each failure.
    */
-  private assertNoFailedSources(downloads: string[], loads: string[]): void {
-    const failures = [
-      { names: downloads, step: "downloading" },
-      { names: loads, step: "loading" },
-    ]
-      .filter(({ names }) => names.length > 0)
-      .map(
-        ({ names, step }) => `${step} the library sources: ${names.join(", ")}`,
-      );
+  private assertNoFailures(failures: string[]): void {
     if (failures.length > 0) {
-      throw new Error(`Failed ${failures.join("; failed ")}`);
+      throw new Error(`Failed ingestion stages: ${failures.join(", ")}`);
     }
   }
 
-  /**
-   * Processes one workflow step for root ingestion pipeline execution.
-   */
-  private async executeStages(
+  /** The stages in order, each resolving to what it went past, if anything. */
+  private buildStages(
     options: LexicoIngestionCommandOptions,
-  ): Promise<void> {
-    let step = 1;
-
-    if (options.wikipedia) {
-      this.logger.info("🌐 Ingesting Wikipedia (Wiktionary) pages", undefined, {
-        step: step++,
-      });
-      await this.wiktionaryCommand.run();
-    }
-
-    if (options.dictionary) {
-      this.logger.info("📖 Processing dictionary lexemes", undefined, {
-        step: step++,
-      });
-      await this.dictionaryCommand.ingestAll();
-      await this.lexemeFrequencyService.refresh();
-    }
-
-    const failedSources = options.librarySources
-      ? await this.runLibrarySourcesStage(step++)
-      : [];
-
-    if (options.library) {
-      this.logger.info("📝 Parsing library into markdown", undefined, {
-        step: step++,
-      });
-    }
-    const failedLoads = options.library
-      ? await this.libraryCommand.loadSources({})
-      : [];
-
-    if (options.literature) {
-      this.logger.info("📜 Ingesting literature texts", undefined, { step });
-      await this.literatureCommand.run([], {});
-    }
-
-    this.assertNoFailedSources(failedSources, failedLoads);
-  }
-
-  /**
-   * Prompts for missing CLI options used by root ingestion pipeline execution.
-   */
-  private async promptForMissingOptions(
-    options: LexicoIngestionCommandOptions,
-  ): Promise<void> {
-    const flags: [flag: string, value: boolean | undefined][] = [
-      ["--wikipedia", options.wikipedia],
-      ["--dictionary", options.dictionary],
-      ["--library-sources", options.librarySources],
-      ["--library", options.library],
-      ["--literature", options.literature],
+  ): LexicoIngestionStage[] {
+    return [
+      {
+        ingest: async () => {
+          await this.wiktionaryCommand.run();
+          return [];
+        },
+        isEnabled: options.wikipedia ?? true,
+        message: "🌐 Ingesting Wikipedia (Wiktionary) pages",
+        name: "wikipedia",
+      },
+      {
+        ingest: async () => {
+          await this.dictionaryCommand.run([], {});
+          return [];
+        },
+        isEnabled: options.dictionary ?? true,
+        message: "📖 Processing dictionary lexemes",
+        name: "dictionary",
+      },
+      {
+        ingest: async () => this.downloadLibrarySources(),
+        isEnabled: options.librarySources ?? true,
+        message: "📥 Downloading library sources",
+        name: "library-sources",
+      },
+      {
+        ingest: async () => this.libraryCommand.loadSources({ all: true }),
+        isEnabled: options.library ?? true,
+        message: "📝 Parsing library into markdown",
+        name: "library",
+      },
+      {
+        ingest: async () => {
+          await this.literatureCommand.run([], { all: true });
+          return [];
+        },
+        isEnabled: options.literature ?? true,
+        message: "📜 Ingesting literature texts",
+        name: "literature",
+      },
     ];
-    this.optionsService.requireTerminal(
-      flags.flatMap(([flag, value]) => (value === undefined ? [flag] : [])),
-    );
-    options.wikipedia = await this.promptOption(
-      options.wikipedia,
-      "Run the Wikipedia (Wiktionary) stage?",
-      "wikipedia",
-    );
-    options.dictionary = await this.promptOption(
-      options.dictionary,
-      "Run the dictionary stage?",
-      "dictionary",
-    );
-    options.librarySources = await this.promptOption(
-      options.librarySources,
-      "Run the library sources stage?",
-      "librarySources",
-    );
-    options.library = await this.promptOption(
-      options.library,
-      "Run the library stage?",
-      "library",
-    );
-    options.literature = await this.promptOption(
-      options.literature,
-      "Run the literature stage?",
-      "literature",
-    );
-  }
-
-  // 🌎 Public Methods
-
-  /**
-   * Prompts for missing CLI options used by root ingestion pipeline execution.
-   */
-  private async promptOption(
-    currentValue: boolean | undefined,
-    message: string,
-    name: string,
-  ): Promise<boolean> {
-    if (currentValue !== undefined) return currentValue;
-    const response = await prompts({
-      initial: true,
-      message,
-      name,
-      type: "confirm",
-    });
-    return response[name] as boolean;
   }
 
   /**
@@ -188,8 +118,7 @@ export class LexicoIngestionCommand extends CommandRunner {
    *
    * @returns The names of the sources that failed.
    */
-  private async runLibrarySourcesStage(step: number): Promise<string[]> {
-    this.logger.info("📥 Downloading library sources", undefined, { step });
+  private async downloadLibrarySources(): Promise<string[]> {
     const commands = [
       { command: this.perseusCommand, source: LIBRARY_SOURCES.perseus },
       {
@@ -222,10 +151,38 @@ export class LexicoIngestionCommand extends CommandRunner {
   }
 
   /**
+   * Runs the enabled stages in order, going past one that fails.
+   *
+   * @returns The stages that failed, each with its failed sources.
+   */
+  private async runStages(stages: LexicoIngestionStage[]): Promise<string[]> {
+    const failures: string[] = [];
+    const enabled = stages.filter(({ isEnabled }) => isEnabled);
+    for (const [index, { ingest, message, name }] of enabled.entries()) {
+      this.logger.info(message, undefined, { step: index + 1 });
+      try {
+        const sources = await ingest();
+        if (sources.length > 0)
+          failures.push(`${name} (${sources.join(", ")})`);
+      } catch (error: unknown) {
+        this.logger.error(
+          "🚧 Failed running a stage",
+          this.ingestionRunService.describeError(error),
+          { stage: name },
+        );
+        failures.push(name);
+      }
+    }
+    return failures;
+  }
+
+  // 🌎 Public Methods
+
+  /**
    * Parses `--dictionary` as a boolean toggle (`false`/`0` disable the stage).
    */
   @Option({
-    description: "Activate/deactivate the dictionary stage",
+    description: "Run the dictionary stage; on unless given false",
     flags: "--dictionary [boolean]",
   })
   parseDictionary(value: string | undefined): boolean {
@@ -237,7 +194,7 @@ export class LexicoIngestionCommand extends CommandRunner {
    * Parses `--library` as a boolean toggle (`false`/`0` disable the stage).
    */
   @Option({
-    description: "Activate/deactivate the library stage",
+    description: "Run the library stage; on unless given false",
     flags: "--library [boolean]",
   })
   parseLibrary(value: string | undefined): boolean {
@@ -249,7 +206,7 @@ export class LexicoIngestionCommand extends CommandRunner {
    * Parses `--library-sources` as a boolean toggle (`false`/`0` disable the stage).
    */
   @Option({
-    description: "Activate/deactivate the library sources stage",
+    description: "Run the library sources stage; on unless given false",
     flags: "--library-sources [boolean]",
   })
   parseLibrarySources(value: string | undefined): boolean {
@@ -261,7 +218,7 @@ export class LexicoIngestionCommand extends CommandRunner {
    * Parses `--literature` as a boolean toggle (`false`/`0` disable the stage).
    */
   @Option({
-    description: "Activate/deactivate the literature stage",
+    description: "Run the literature stage; on unless given false",
     flags: "--literature [boolean]",
   })
   parseLiterature(value: string | undefined): boolean {
@@ -273,7 +230,7 @@ export class LexicoIngestionCommand extends CommandRunner {
    * Parses `--wikipedia` as a boolean toggle (`false`/`0` disable the stage).
    */
   @Option({
-    description: "Activate/deactivate the Wikipedia (Wiktionary) stage",
+    description: "Run the Wikipedia (Wiktionary) stage; on unless given false",
     flags: "--wikipedia [boolean]",
   })
   parseWikipedia(value: string | undefined): boolean {
@@ -282,19 +239,20 @@ export class LexicoIngestionCommand extends CommandRunner {
   }
 
   /**
-   * Executes the selected stage sequence after prompting for any unspecified toggles.
+   * Runs every stage but those turned off.
+   *
+   * @throws After the last stage, naming each stage and source that failed.
    */
   async run(
     _passedParameters: string[],
     options: LexicoIngestionCommandOptions,
   ): Promise<void> {
-    await this.promptForMissingOptions(options);
-
     this.logger.info("🚀 Starting full ingestion pipeline");
     this.logger.info("⚙️ Parsed command options", undefined, { options });
     const startTime = performance.now();
 
-    await this.executeStages(options);
+    const failures = await this.runStages(this.buildStages(options));
+    this.assertNoFailures(failures);
 
     const endTime = performance.now();
     const durationSeconds = ((endTime - startTime) / 1000).toFixed(2);

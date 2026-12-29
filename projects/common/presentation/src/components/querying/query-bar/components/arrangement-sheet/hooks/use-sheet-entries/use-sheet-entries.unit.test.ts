@@ -51,16 +51,13 @@ function listed(
 
 describe("arrangement-sheet utilities", () => {
   describe(toCloseLabel, () => {
-    it.each<[string | undefined, Partial<QueryState>, number | undefined]>([
-      ["Show 1,234 results", {}, 1234],
-      ["Show 1 result", {}, 1],
-      ["Show 14 groups", { grouping: { levels: ["shape"] } }, 14],
-      ["Show 1 group", { grouping: { levels: ["shape"] } }, 1],
-      // A view may group by levels only its page knows.
-      ["Show results", { viewing: { view: "recent" } }, 14],
-      [undefined, {}, undefined],
-    ])("says %s", (label, slices, total) => {
-      expect(toCloseLabel({ ...EMPTY, ...slices }, total)).toBe(label);
+    it.each([
+      ["Show 1,234 results", 1234],
+      ["Show 1 result", 1],
+      ["Show 0 results", 0],
+      ["Show results", undefined],
+    ])("says %s", (label, total) => {
+      expect(toCloseLabel(total)).toBe(label);
     });
   });
 

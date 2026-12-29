@@ -14,10 +14,7 @@ import type { ReactNode } from "react";
 
 /** The sheet's closing words and rows. */
 export interface UseSheetEntriesResult {
-  toCloseLabel: (
-    options: QueryState,
-    total: number | undefined,
-  ) => string | undefined;
+  toCloseLabel: (total: number | undefined) => string;
   toSheetEntries: (
     options: Readonly<{
       catalog: QueryCatalog;

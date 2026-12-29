@@ -152,7 +152,8 @@ never sends), draws `QuerySheet` in the strips' place; only the search box stays
 Compact's buttons are where the strips were, and a phone's bar follows the
 results. Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
-sheet's closing button.
+sheet's closing button, which calls groups and rows alike "results". The sheet sets no
+height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
 
 A page adds to the bar rather than building its own: `date` (the days shown,
 first in Filter), `displayRows` (its own rows and facets of Display), `locked`

@@ -51,7 +51,7 @@ export interface ArrangementSheetProperties extends Pick<
   locked?: QuerySheetProperties["locked"];
   /** How the listed strips' menus search and open. */
   menus?: QueryMenuOptions | undefined;
-  /** How many rows there are, which the closing button says. */
+  /** How many results, or groups of them, the closing button says. */
   total?: number | undefined;
   /** A phone's bar, or buttons beside a drawer. */
   variant: "bottom" | "side";
@@ -108,7 +108,7 @@ export function ArrangementSheet(
       canExpand={properties.canExpand}
       catalog={catalog}
       className={className}
-      closeLabel={toCloseLabel(value, total)}
+      closeLabel={toCloseLabel(total)}
       date={properties.date}
       entries={[...listed, ...(properties.entries ?? [])]}
       failedAttributes={properties.failedAttributes}

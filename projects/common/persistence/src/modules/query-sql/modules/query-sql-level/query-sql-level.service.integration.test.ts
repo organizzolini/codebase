@@ -379,6 +379,37 @@ describe(QuerySqlLevelService, () => {
         },
       );
 
+      it.each(FIELDS.filter((field) => map.read(field)?.kind !== "flags"))(
+        "joins to each record the %s headings its level lists",
+        async (field) => {
+          expect.hasAssertions();
+
+          const binder = new QuerySqlBinder();
+          const { join, slug } = service.compileHeadingJoin(field, {
+            alias: `"g"`,
+            binder,
+            map,
+          });
+          // By the bare slug, as a record may itself be named `other`.
+          const joined = await fixture.select<Pick<Row, "count" | "slug">>(
+            `select coalesce("slug", 'other') as "slug", "count" from (select ${slug} as "slug", count(*)::integer as "count" from ${map.items.from}${join} group by 1) as s`,
+            [`"slug"`, `"count"`],
+            binder.parameters,
+          );
+          const listed = await level(map, { field });
+
+          expect(
+            joined
+              .map((row) => `${String(row.slug)} ${String(row.count)}`)
+              .toSorted(),
+          ).toStrictEqual(
+            listed
+              .map((row) => `${String(row.slug)} ${String(row.count)}`)
+              .toSorted(),
+          );
+        },
+      );
+
       it.each([...FIELDS])(
         "gives %s one row of no heading when nothing is kept",
         async (field) => {

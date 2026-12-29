@@ -113,16 +113,20 @@ export class EventPageService {
       (page.page - 1) * page.size,
       Number.MAX_SAFE_INTEGER,
     );
-    const { built, parameters } = await this.filteringService.build(
+    const { binder, built } = await this.filteringService.build(
       { dates, index },
-      async (map, binder) =>
+      async (map, binding) =>
         this.querySqlPageService.compilePage(
           { filter, page: { limit: page.size, offset }, sorting },
           this.toMap(map, source),
-          binder,
+          binding,
         ),
     );
 
-    return { parameters, sort: built.sort, sql: built.sql };
+    return {
+      parameters: [...binder.parameters],
+      sort: built.sort,
+      sql: built.sql,
+    };
   }
 }

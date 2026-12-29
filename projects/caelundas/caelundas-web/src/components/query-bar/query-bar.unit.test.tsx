@@ -337,6 +337,18 @@ describe(QueryBar, () => {
       ]);
     });
 
+    it.each(["timeline", "table", "skyfield"] as const)(
+      "counts the results on the button that closes the %s's sheet",
+      async (layout) => {
+        await renderBar({ layout, total: 14 }, compact);
+        await openRest();
+
+        expect(
+          screen.getByRole("button", { name: "Show 14 results" }),
+        ).toBeDefined();
+      },
+    );
+
     it("leaves the skyfield Filter, its controls behind the fourth button", async () => {
       await renderBar({ layout: "skyfield" }, compact);
 

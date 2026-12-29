@@ -35,13 +35,16 @@ export interface QueryBarProperties {
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
+  /** How many results the layout draws, which the sheet's closing button says. */
+  total?: number | undefined;
 }
 
 // 🧩 Component
 
 /** Renders the shared query bar over the calendar's link, with the sky's own rows and strips. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { attributes, className, date, facets, layout, page } = properties;
+  const { attributes, className, date, facets, layout, page, total } =
+    properties;
 
   // 🪝 Hooks
   const query = useCalendarQuery({ attributes, facets, layout });
@@ -124,7 +127,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
         toHref={toHref}
-        total={hidden.includes("page") ? undefined : page?.total}
+        total={total}
         value={value}
       />
     </div>
