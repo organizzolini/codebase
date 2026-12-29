@@ -72,6 +72,18 @@ export class LandCommitService {
     return true;
   }
 
+  /** Whether a rebase stopped on files both sides changed. */
+  private hasConflicts(): boolean {
+    const listed = this.execution.execute([
+      "git",
+      "diff",
+      "--name-only",
+      "--diff-filter=U",
+    ]);
+
+    return listed.stdout.trim() !== "";
+  }
+
   /**
    * Whether the tip's release is unfinished, or not listed yet though its
    * message did not skip it.
@@ -103,7 +115,9 @@ export class LandCommitService {
   /** Moves the commit onto `tip` and pushes it. */
   private landOn(tip: string): LandOutcome {
     if (!this.succeeds(["env", "HUSKY=0", "git", "rebase", "--quiet", tip])) {
-      return "conflicted";
+      if (this.hasConflicts()) return "conflicted";
+
+      throw new Error(`❌ git rebase ${tip} failed`);
     }
 
     if (

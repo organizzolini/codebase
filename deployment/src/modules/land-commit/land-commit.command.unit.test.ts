@@ -226,6 +226,7 @@ describe(LandCommitCommand, () => {
 
     const lines = await runCommand({
       ...FREE,
+      "git diff --name-only --diff-filter=U": succeeded("package.json\n"),
       [rebaseLine("tip")]: { status: 1 },
     });
 
@@ -234,6 +235,19 @@ describe(LandCommitCommand, () => {
       "⏭️ A newer merge changed the same files, and its own run writes them instead",
     ]);
     expect(process.exitCode).toBe(0);
+  });
+
+  it("fails when the commit cannot be moved for another reason", async () => {
+    expect.hasAssertions();
+
+    const lines = await runCommand({
+      ...FREE,
+      [rebaseLine("tip")]: { status: 1 },
+    });
+
+    expect(lines).not.toContain(PUSH);
+    expect(reportLines).toStrictEqual(["❌ git rebase tip failed"]);
+    expect(process.exitCode).toBe(1);
   });
 
   it("fails when the push is rejected though main has not moved", async () => {
