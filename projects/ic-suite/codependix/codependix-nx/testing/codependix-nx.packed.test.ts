@@ -384,7 +384,7 @@ export default {
     const compared = await run("a:first-compare");
 
     expect(compared).toMatchObject({ exitCode: 0 });
-    expect(compared.stdout).toContain("1 file import");
+    expect(compared.stdout).toContain("added <code>second.ts</code>");
   }, 1_200_000);
 
   it("declares every package its published code imports", () => {
