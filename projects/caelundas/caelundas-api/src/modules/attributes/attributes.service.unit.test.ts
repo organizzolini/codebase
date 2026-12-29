@@ -35,21 +35,29 @@ const SECRET: AttributeSpec = {
 };
 const LUNAR: AttributeSpec = {
   children: [
-    { id: "lunar-advancing", key: "lunar-apsis_advancing", name: "Advancing" },
+    {
+      id: "lunar-advancing",
+      key: "lunar-apsides_advancing",
+      name: "Advancing",
+    },
   ],
-  id: "lunar-apsis",
-  name: "Lunar Apsis",
+  id: "lunar-apsides",
+  name: "Lunar Apsides",
   rank: 4,
-  slug: "lunar-apsis",
+  slug: "lunar-apsides",
 };
 const SOLAR: AttributeSpec = {
   children: [
-    { id: "solar-advancing", key: "solar-apsis_advancing", name: "Advancing" },
+    {
+      id: "solar-advancing",
+      key: "solar-apsides_advancing",
+      name: "Advancing",
+    },
   ],
-  id: "solar-apsis",
-  name: "Solar Apsis",
+  id: "solar-apsides",
+  name: "Solar Apsides",
   rank: 5,
-  slug: "solar-apsis",
+  slug: "solar-apsides",
 };
 const TWILIGHT: AttributeSpec = {
   children: [{ id: "civil", key: "twilight_civil", name: "Twilight" }],
@@ -121,9 +129,11 @@ describe(AttributesService, () => {
     expect(
       [...index.idByKey.keys()].filter((key) => key.includes("_")),
     ).toStrictEqual([]);
-    expect(index.idByKey.get("lunar-apsis-advancing")).toBe("lunar-advancing");
+    expect(index.idByKey.get("lunar-apsides-advancing")).toBe(
+      "lunar-advancing",
+    );
     expect(index.nodes.get("lunar-advancing")?.key).toBe(
-      "lunar-apsis-advancing",
+      "lunar-apsides-advancing",
     );
   });
 
@@ -159,8 +169,8 @@ describe(AttributesService, () => {
         (id) => index.nodes.get(id)?.label,
       ),
     ).toStrictEqual([
-      "Lunar Apsis Advancing",
-      "Solar Apsis Advancing",
+      "Lunar Apsides Advancing",
+      "Solar Apsides Advancing",
       "Twilight",
       "Twilight",
     ]);
