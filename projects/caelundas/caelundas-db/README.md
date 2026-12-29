@@ -167,7 +167,7 @@ graph walked once, refreshed first by `refreshViews`), and an event's attributes
 
 ### What the reads query
 
-The API reads events, their attributes and the `attribute_trees` view, and the analytical copies
+The API reads events and their attributes, and the analytical copies
 hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
 sets view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
 [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
