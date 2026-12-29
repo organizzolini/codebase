@@ -6,18 +6,18 @@ import { ArrangementSheet } from "./components/arrangement-sheet/arrangement-she
 import { useCompactFocus } from "./components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
 import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
-import { AttributeQueryStrip } from "./components/bar-strips/components/attribute-query-strip/attribute-query-strip";
-import { useOptionRequests } from "./components/bar-strips/components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
-import { PageStrip } from "./components/bar-strips/components/presentation-strips/components/page-strip/page-strip";
-import { PresentationStrips } from "./components/bar-strips/components/presentation-strips/presentation-strips";
-import { useBarStrips } from "./components/bar-strips/hooks/use-bar-strips/use-bar-strips";
+import { AttributeQueryStrip } from "./components/attribute-query-strip/attribute-query-strip";
+import { useOptionRequests } from "./components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
+import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
+import { useBarStrips } from "./components/presentation-strips/hooks/use-bar-strips/use-bar-strips";
+import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
 import { BAR_STRIPS } from "./query-bar.constants";
 
 import type { ArrangementSheetProperties } from "./components/arrangement-sheet/arrangement-sheet";
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
-import type { PresentationStripsProperties } from "./components/bar-strips/components/presentation-strips/presentation-strips";
-import type { BarStripsOptions } from "./components/bar-strips/hooks/use-bar-strips/use-bar-strips.types";
+import type { BarStripsOptions } from "./components/presentation-strips/hooks/use-bar-strips/use-bar-strips.types";
+import type { PresentationStripsProperties } from "./components/presentation-strips/presentation-strips";
 import type {
   QueryBarIcons,
   QueryBarStripName,

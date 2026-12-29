@@ -7,7 +7,7 @@ import {
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
-import type { SelectChoices } from "../../../bar-strips/components/presentation-strips/components/select-strip/select-strip.types";
+import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "../../arrangement-sheet.types";
 import type { UseSheetEntriesResult } from "./use-sheet-entries.types";

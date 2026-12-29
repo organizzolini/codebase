@@ -14,11 +14,11 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fixtures";
-import { DisplayStrip } from "./components/bar-strips/components/presentation-strips/components/display-strip/display-strip";
-import { LayoutStrip } from "./components/bar-strips/components/presentation-strips/components/layout-strip/layout-strip";
-import { PageStrip } from "./components/bar-strips/components/presentation-strips/components/page-strip/page-strip";
-import { SelectStrip } from "./components/bar-strips/components/presentation-strips/components/select-strip/select-strip";
-import { ViewStrip } from "./components/bar-strips/components/presentation-strips/components/view-strip/view-strip";
+import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
+import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
+import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
+import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
+import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import { BARE_ATTRIBUTE } from "./query-bar.constants";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
