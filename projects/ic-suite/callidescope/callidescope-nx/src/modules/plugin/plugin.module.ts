@@ -4,6 +4,7 @@ import { ReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ConfigurationInputsModule } from "@codebase/processes";
 
 import { OptionsModule } from "../options/options.module";
 import { ProjectsModule } from "../projects/projects.module";
@@ -21,6 +22,7 @@ import { PluginService } from "./plugin.service";
   exports: [PluginService],
   imports: [
     CallidescopeModule,
+    ConfigurationInputsModule,
     ConfigurationModule,
     InferredProjectsModule,
     LoggerModule,

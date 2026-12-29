@@ -7,7 +7,6 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ComparisonDeliveryService } from "@codebase/processes";
-import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
@@ -150,7 +149,6 @@ describe(CompareTaskService, () => {
   ])(
     "delivers nothing when $title",
     async ({ compares, optionalDirectories }) => {
-      const output = captureOutput();
       affectedProjectsService.list.mockResolvedValue({
         base: "main",
         directories: [],
@@ -167,7 +165,6 @@ describe(CompareTaskService, () => {
         }),
       ).resolves.toStrictEqual({ success: true });
 
-      expect(output.stdout()).toBe("No affected projects to compare.\n");
       expect(
         comparisonDeliveryService.deliverNothing,
       ).toHaveBeenCalledExactlyOnceWith({

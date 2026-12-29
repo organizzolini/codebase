@@ -9,7 +9,6 @@ import { Injectable } from "@nestjs/common";
 import { ComparisonDeliveryService } from "@codebase/processes";
 
 import { OptionsService } from "../options/options.service";
-import { NO_AFFECTED_PROJECTS } from "../plugin/plugin.constants";
 
 import { AffectedProjectsService } from "./modules/affected-projects/affected-projects.service";
 
@@ -115,19 +114,16 @@ export class CompareTaskService {
       args.context.root,
     );
 
-    if (comparison === undefined) {
-      process.stdout.write(NO_AFFECTED_PROJECTS);
-      await this.comparisonDeliveryService.deliverNothing(destination);
-    } else {
-      await this.comparisonDeliveryService.deliver({
-        destination,
-        markdown: this.comparisonReportService.render({
-          comparison,
-          maximumCharacters: destination.maximumCharacters,
-        }),
-        nothingChanged: NOTHING_CHANGED,
-      });
-    }
+    await (comparison === undefined
+      ? this.comparisonDeliveryService.deliverNothing(destination)
+      : this.comparisonDeliveryService.deliver({
+          destination,
+          markdown: this.comparisonReportService.render({
+            comparison,
+            maximumCharacters: destination.maximumCharacters,
+          }),
+          nothingChanged: NOTHING_CHANGED,
+        }));
 
     return { success: true };
   }

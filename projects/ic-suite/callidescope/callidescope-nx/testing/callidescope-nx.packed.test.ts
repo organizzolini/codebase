@@ -463,6 +463,69 @@ describe("the callidescope plugin installed from a registry", () => {
     expect(result.stdout).toContain("**Call stacks:** 1 deeper");
   }, 900_000);
 
+  it("measures anew when a limit it imports changes, or an ignore file does", async () => {
+    expect.hasAssertions();
+
+    const imported = await createWorkspace("callidescope.workspace.mjs");
+    const { directory } = imported;
+    const limit = (depth: number): string => `export const depth = ${depth};\n`;
+    const measure = async (): Promise<CommandResult> =>
+      imported
+        .command("nx", ["run", "one:callidescope-measure"])
+        .withEnvironment({ NX_DAEMON: "false" })
+        .withTimeout(240_000)
+        .run();
+
+    writeProject(
+      "packages/one",
+      6,
+      { "project.json": JSON.stringify({ name: "one" }) },
+      directory,
+    );
+    writeFileTree(directory, {
+      "callidescope.workspace.mjs": `import { depth } from "./shared/limits.mjs";
+export default {
+  excludeFrom: ["shared/ignored"],
+  limits: { maximumCallableDepth: depth },
+  projectConfigurationPath: "callidescope.config.js",
+  projectTsconfigPath: "tsconfig.json",
+};
+`,
+      "packages/one/callidescope.config.js": `import { depth } from "../../shared/limits.mjs";
+${projectConfiguration(6).replace("maximumCallableDepth: 6", "maximumCallableDepth: depth")}`,
+      "packages/one/src/deep.ts": CHAIN.replace(
+        "third(): void {}",
+        "third(): void {\n  fourth();\n}\n\nfunction fourth(): void {}",
+      ),
+      "shared/ignored": "deep.ts\n",
+      "shared/limits.mjs": limit(3),
+    });
+    await commitRelease(directory);
+
+    await expect(measure()).resolves.toMatchObject({ exitCode: 0 });
+    await expect(measure()).resolves.toMatchObject({
+      exitCode: 0,
+      stdout: expect.stringContaining(
+        "Nx read the output from the cache",
+      ) as string,
+    });
+
+    writeFileTree(directory, { "shared/limits.mjs": limit(1) });
+    const lowered = await measure();
+
+    expect(lowered.exitCode).not.toBe(0);
+
+    writeFileTree(directory, { "shared/limits.mjs": limit(3) });
+
+    await expect(measure()).resolves.toMatchObject({ exitCode: 0 });
+
+    writeFileTree(directory, { "shared/ignored": "" });
+    const unignored = await measure();
+
+    expect(unignored.exitCode).not.toBe(0);
+    expect(unignored.stdout + unignored.stderr).toContain("deep.ts");
+  }, 1_200_000);
+
   it("declares every package its published code imports", () => {
     // pnpm links only the plugin at the root; its packages sit in its store.
     const packages = fs.globSync(

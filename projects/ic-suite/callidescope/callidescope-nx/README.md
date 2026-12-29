@@ -26,6 +26,7 @@ npm install --save-dev @callidescope/nx @nx/devkit@<version of nx>
 
 It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of
 your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later).
+Nx 24 itself needs TypeScript 5.9 or later in its newest releases.
 TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 Register it in `nx.json`:
@@ -267,11 +268,18 @@ workspace configuration, so editing one project's limits re-runs that project's
 check and no other project's. A dependency's sources are covered by `^default`,
 because a run measures its dependencies even though it does not judge them.
 
-Nx does not read the workspace file, so name each file its `excludeFrom` lists
-in the registration's `inputs`. An edit to one left out replays a cached pass.
+It names every file either configuration imports too, and each file the
+workspace's `excludeFrom` lists, for all four targets. One the configuration of a
+dependency imports from outside that dependency is not followed: name it in the
+registration's `inputs`. No target is cached when a file so named is ignored by
+git or a `.nxignore`, or is outside the workspace, where Nx sees no change to it;
+nor outside a git repository, where nothing says what is ignored, which is
+warned about.
 
-With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
-read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
+An edited configuration, or file it imports, is read again with the Nx daemon
+and without it, since Nx runs plugins in a new process for each project graph.
+Only JavaScript or JSON it imports, edited within about a second of the last
+graph or with `NX_ISOLATE_PLUGINS=false`, can be missed: run `nx reset`.
 
 A project is what **Nx itself** takes for one: a folder with a `project.json`, or
 with a `package.json` the workspace's package globs match. Any other manifest,

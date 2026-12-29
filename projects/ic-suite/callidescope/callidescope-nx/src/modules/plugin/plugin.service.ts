@@ -9,6 +9,7 @@ import { MarkdownReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ConfigurationInputsService } from "@codebase/processes";
 
 import { WORKSPACE_PROJECT_ROOT } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
@@ -19,7 +20,9 @@ import { ReportOutputsService } from "./modules/report-outputs/report-outputs.se
 import { TargetsService } from "./modules/targets/targets.service";
 import { VerdictService } from "./modules/verdict/verdict.service";
 
+import type { CallidescopePluginOptions } from "../options/options.types";
 import type {
+  InferredProject,
   InferredTargets,
   InferTargetsArguments,
   ResolvedTraceScope,
@@ -33,6 +36,7 @@ import type {
   MeasureArguments,
 } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ConfigurationInputs } from "@codebase/processes";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -47,6 +51,7 @@ export class PluginService {
 
   constructor(
     private readonly callidescopeService: CallidescopeService,
+    private readonly configurationInputsService: ConfigurationInputsService,
     private readonly configurationService: ConfigurationService,
     private readonly inferredProjectsService: InferredProjectsService,
     private readonly markdownReportService: MarkdownReportService,
@@ -66,6 +71,39 @@ export class PluginService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** What each project's targets read their limits from, warning when git cannot say what it ignores. */
+  private listConfigurationInputs(args: {
+    excludeFrom: readonly string[];
+    pluginOptions: CallidescopePluginOptions;
+    projects: readonly InferredProject[];
+    workspaceRoot: string;
+  }): ReadonlyMap<InferredProject, ConfigurationInputs> {
+    const { pluginOptions, workspaceRoot } = args;
+    const shared = [pluginOptions.configurationPath, ...args.excludeFrom];
+    const { problem, projects } = this.configurationInputsService.list({
+      configurations: new Map(
+        args.projects.map((project) => [
+          project,
+          [
+            ...shared,
+            path.join(project.root, pluginOptions.projectConfigurationPath),
+          ].map((file) => path.resolve(workspaceRoot, file)),
+        ]),
+      ),
+      workspaceRoot,
+    });
+
+    if (problem !== undefined) {
+      this.logger.warn(
+        "🔬 Cached no callidescope target, as git could not say which configurations it ignores",
+        undefined,
+        { problem },
+      );
+    }
+
+    return projects;
+  }
 
   /** Loads the workspace configuration, or `undefined` when it cannot be read. */
   private async loadWorkspaceConfiguration(
@@ -188,15 +226,26 @@ export class PluginService {
       workspaceRoot,
     });
 
+    const configurationInputs = this.listConfigurationInputs({
+      excludeFrom: configuration?.excludeFrom ?? [],
+      pluginOptions,
+      projects,
+      workspaceRoot,
+    });
+
     return new Map(
-      projects.map((project) => [
+      [...configurationInputs].map(([project, configurations]) => [
         project.root,
         {
           ...(project.holdsProgram
-            ? this.targetsService.buildLookupTargets(pluginOptions)
+            ? this.targetsService.buildLookupTargets(
+                pluginOptions,
+                configurations,
+              )
             : {}),
           ...(project.isCovered || project.isWorkspace
             ? this.targetsService.buildCallStackTargets({
+                configurations,
                 pluginOptions,
                 project,
                 reports: reports.get(project.root) ?? {},
