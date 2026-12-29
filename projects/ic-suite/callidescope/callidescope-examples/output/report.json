@@ -4745,15 +4745,15 @@
             },
             {
               "displayName": "TaskOutputsService.filter(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2249"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2217"
             }
           ],
           "displayName": "TaskOutputsService.listIgnoredByGit",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1634",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 62
+            "line": 61
           },
           "signature": {
             "parameters": [
@@ -5455,19 +5455,19 @@
           "callees": [
             {
               "displayName": "TaskOutputsService.listIgnoredByGit",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1634"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651"
             },
             {
               "displayName": "TaskOutputsService.filter(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3244"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3112"
             }
           ],
           "displayName": "TaskOutputsService.listIgnored",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2958",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 107
+            "line": 101
           },
           "signature": {
             "parameters": [
@@ -6589,15 +6589,15 @@
           "callees": [
             {
               "displayName": "TaskOutputsService.some(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1188"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1171"
             }
           ],
           "displayName": "TaskOutputsService.isIgnoredByNx",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1054",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1037",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 40
+            "line": 39
           },
           "signature": {
             "parameters": [
@@ -6623,15 +6623,15 @@
           "callees": [
             {
               "displayName": "TaskOutputsService.every(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2809"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2677"
             }
           ],
           "displayName": "TaskOutputsService.canRestore",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2666",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2534",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 97
+            "line": 91
           },
           "signature": {
             "parameters": [
@@ -6657,15 +6657,15 @@
           "callees": [
             {
               "displayName": "TaskOutputsService.isIgnoredByNx",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1054"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1037"
             }
           ],
           "displayName": "TaskOutputsService.filter(…)",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3244",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3112",
           "location": {
             "column": 11,
             "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 115
+            "line": 109
           },
           "signature": {
             "parameters": [
@@ -6685,15 +6685,15 @@
           "callees": [
             {
               "displayName": "TaskOutputsService.from",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3645"
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3513"
             }
           ],
           "displayName": "TaskOutputsService.toOutput",
-          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3515",
+          "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3383",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-            "line": 124
+            "line": 118
           },
           "signature": {
             "parameters": [
@@ -9972,12 +9972,12 @@
                 "summary": "The files git or Nx ignores, all told from the workspace root.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2958",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2826",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 107
+                "line": 101
               },
               "signature": {
                 "parameters": [
@@ -10002,15 +10002,15 @@
               "displayName": "TaskOutputsService.listIgnoredByGit",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The files git ignores, asked at once. None outside a repository; every one when git cannot say.",
+                "summary": "The files git ignores, asked at once: every one when it cannot say, as outside a repository, where Nx still heeds a `.gitignore`.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1634",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#1651",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 62
+                "line": 61
               },
               "signature": {
                 "parameters": [
@@ -11915,12 +11915,12 @@
                 "summary": "Whether Nx can cache a task writing these: it sees every one, so it restores none over a newer copy.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2666",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2534",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 97
+                "line": 91
               },
               "signature": {
                 "parameters": [
@@ -11943,12 +11943,12 @@
             },
             {
               "displayName": "TaskOutputsService.every(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2809",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#2677",
               "isCycle": false,
               "location": {
                 "column": 7,
                 "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 102
+                "line": 96
               },
               "signature": {
                 "parameters": [
@@ -11977,12 +11977,12 @@
                 "summary": "A file as an output of its project, else of the workspace; undefined outside both, where Nx restores nothing.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3515",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3383",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 124
+                "line": 118
               },
               "signature": {
                 "parameters": [
@@ -11999,12 +11999,12 @@
             },
             {
               "displayName": "TaskOutputsService.from",
-              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3645",
+              "id": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts#3513",
               "isCycle": false,
               "location": {
                 "column": 18,
                 "filePath": "projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts",
-                "line": 129
+                "line": 123
               },
               "signature": {
                 "parameters": [
