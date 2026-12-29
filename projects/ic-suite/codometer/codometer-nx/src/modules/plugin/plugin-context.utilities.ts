@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
+import { LoggerService } from "@codebase/observability";
+
 import { MainModule } from "../../codometer-nx.module";
 
 import {
@@ -16,6 +18,9 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 /** Boots a context for a run, apart from the cached one. Its caller closes it. */
 export async function openRunContext(): Promise<INestApplicationContext> {
+  // An executor prints its report to standard output, so log lines go elsewhere.
+  LoggerService.logToStandardError();
+
   return await NestFactory.createApplicationContext(
     MainModule,
     PLUGIN_CONTEXT_OPTIONS,
@@ -38,8 +43,7 @@ export async function resolvePluginService(): Promise<PluginService> {
 async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
 
-  globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
-    NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);
+  globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??= openRunContext();
 
   return await globalScope[PLUGIN_CONTEXT_GLOBAL_KEY];
 }

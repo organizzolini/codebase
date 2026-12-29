@@ -135,16 +135,16 @@ and both use the packages installed in the checkout now, so a branch that change
 dependencies has its base measured against the new versions. When nothing
 changed, `--output` writes an empty file.
 
-| Option                     | Default                   | Meaning                                                          |
-| -------------------------- | ------------------------- | ---------------------------------------------------------------- |
-| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root               |
-| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root   |
-| `buildTargetName`          | `build`                   | Target that `codometer-measure-build` waits for, or `false`      |
-| `sourceInput`              | `production` or `default` | Source that `codometer-measure-build` hashes (below)             |
-| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                   |
-| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                 |
-| `compareTargetName`        | `codometer-compare`       | Name of the change report target                                 |
-| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)         |
+| Option                     | Default                   | Meaning                                                        |
+| -------------------------- | ------------------------- | -------------------------------------------------------------- |
+| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root             |
+| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root |
+| `buildTargetName`          | `build`                   | Target that `codometer-measure-build` waits for, or `false`    |
+| `sourceInput`              | `production` or `default` | Source that `codometer-measure-build` hashes (below)           |
+| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                 |
+| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                               |
+| `compareTargetName`        | `codometer-compare`       | Name of the change report target                               |
+| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)       |
 
 The `limitTargetName` and `weighTargetName` options were renamed to
 `measureTargetName` and `measureBuildTargetName`; setting an old one fails,
@@ -177,6 +177,8 @@ The `command` option, which named the binary to run, was removed in 0.1.0:
 setting it, in the registration or on a target (the executor schema still
 declares it so this message, not Nx's schema error, is what you see), fails with
 `The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.`
+
+Every executor prints its report to standard output and logs to standard error.
 
 ## Test
 
