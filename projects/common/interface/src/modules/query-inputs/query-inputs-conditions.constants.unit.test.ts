@@ -255,9 +255,14 @@ describe("queryInputSchema conditions and attributes", () => {
             values: values(count),
           },
         });
-        // The root, two conditions and 61 values make 64 nodes.
-        expect(parsesRoot({ or: [condition(30), condition(31)] })).toBe(true);
-        expect(parsesRoot({ or: [condition(31), condition(31)] })).toBe(false);
+        // Beside the values, the root and two conditions are nodes.
+        const most = FILTER_MAXIMUM_NODES - 3;
+        expect(parsesRoot({ or: [condition(30), condition(most - 30)] })).toBe(
+          true,
+        );
+        expect(parsesRoot({ or: [condition(31), condition(most - 30)] })).toBe(
+          false,
+        );
       });
 
       it("counts a range as one node, whatever its values", () => {
