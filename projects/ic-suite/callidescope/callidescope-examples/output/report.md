@@ -4,10 +4,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 500 |
-| Files | 211 |
+| Callables | 503 |
+| Files | 214 |
 | Calls traced | 491 |
-| Call stacks | 196 |
+| Call stacks | 197 |
 | Deepest stack | 8 |
 | Stacks through recursion | 3 |
 | Unfollowable calls | 61 |
@@ -127,17 +127,17 @@
 **5. `LoggerService.log`** — depth 6 · exported
 
 ```text
-🚀 LoggerService.log(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:252]
+🚀 LoggerService.log(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:261]
    ↳ Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.
-  └─> LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:240]
+  └─> LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:249]
      ↳ Logs an informational message at the `info` level.
-    └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
+    └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:126]
        ↳ Assembles the object pino merges into the line.
-      └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:102]
+      └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:107]
          ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
-        └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:140]
+        └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:145]
            ↳ Returns a human-readable explanation when the message format is invalid.
-          └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:163]
+          └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:168]
              ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
@@ -161,75 +161,75 @@
 **7. `LoggerService.debug`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.debug(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:208]
+🚀 LoggerService.debug(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:217]
    ↳ Logs a debug message at the `debug` level.
-  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
+  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:126]
      ↳ Assembles the object pino merges into the line.
-    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:102]
+    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:107]
        ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
-      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:140]
+      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:145]
          ↳ Returns a human-readable explanation when the message format is invalid.
-        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:163]
+        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:168]
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
 **8. `LoggerService.error`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.error(…): void [projects/common/observability/src/modules/logger/logger.service.ts:220]
+🚀 LoggerService.error(…): void [projects/common/observability/src/modules/logger/logger.service.ts:229]
    ↳ Logs at the `error` level. The second argument is a stack, the third a context string or structured data.
-  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
+  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:126]
      ↳ Assembles the object pino merges into the line.
-    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:102]
+    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:107]
        ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
-      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:140]
+      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:145]
          ↳ Returns a human-readable explanation when the message format is invalid.
-        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:163]
+        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:168]
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
 **9. `LoggerService.info`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:240]
+🚀 LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:249]
    ↳ Logs an informational message at the `info` level.
-  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
+  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:126]
      ↳ Assembles the object pino merges into the line.
-    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:102]
+    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:107]
        ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
-      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:140]
+      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:145]
          ↳ Returns a human-readable explanation when the message format is invalid.
-        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:163]
+        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:168]
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
 **10. `LoggerService.verbose`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.verbose(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:263]
+🚀 LoggerService.verbose(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:272]
    ↳ Logs a verbose message at the `trace` level.
-  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
+  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:126]
      ↳ Assembles the object pino merges into the line.
-    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:102]
+    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:107]
        ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
-      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:140]
+      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:145]
          ↳ Returns a human-readable explanation when the message format is invalid.
-        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:163]
+        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:168]
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
 **11. `LoggerService.warn`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.warn(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:272]
+🚀 LoggerService.warn(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:281]
    ↳ Logs a warning message at the `warn` level.
-  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
+  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:126]
      ↳ Assembles the object pino merges into the line.
-    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:102]
+    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:107]
        ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
-      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:140]
+      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:145]
          ↳ Returns a human-readable explanation when the message format is invalid.
-        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:163]
+        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:168]
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 

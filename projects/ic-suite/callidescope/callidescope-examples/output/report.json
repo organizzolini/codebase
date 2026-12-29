@@ -912,12 +912,12 @@
             "summary": "Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7609",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7929",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 252
+            "line": 261
           },
           "signature": {
             "parameters": [
@@ -951,12 +951,12 @@
             "summary": "Logs an informational message at the `info` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 240
+            "line": 249
           },
           "signature": {
             "parameters": [
@@ -990,12 +990,12 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
+            "line": 126
           },
           "signature": {
             "parameters": [
@@ -1017,12 +1017,12 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
+            "line": 107
           },
           "signature": {
             "parameters": [
@@ -1044,12 +1044,12 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
+            "line": 145
           },
           "signature": {
             "parameters": [
@@ -1071,12 +1071,12 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 163
+            "line": 168
           },
           "signature": {
             "parameters": [
@@ -1280,12 +1280,12 @@
             "summary": "Logs a debug message at the `debug` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6291",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6611",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 208
+            "line": 217
           },
           "signature": {
             "parameters": [
@@ -1319,12 +1319,12 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
+            "line": 126
           },
           "signature": {
             "parameters": [
@@ -1346,12 +1346,12 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
+            "line": 107
           },
           "signature": {
             "parameters": [
@@ -1373,12 +1373,12 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
+            "line": 145
           },
           "signature": {
             "parameters": [
@@ -1400,12 +1400,12 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 163
+            "line": 168
           },
           "signature": {
             "parameters": [
@@ -1437,12 +1437,12 @@
             "summary": "Logs at the `error` level. The second argument is a stack, the third a context string or structured data.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6674",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6994",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 220
+            "line": 229
           },
           "signature": {
             "parameters": [
@@ -1476,12 +1476,12 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
+            "line": 126
           },
           "signature": {
             "parameters": [
@@ -1503,12 +1503,12 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
+            "line": 107
           },
           "signature": {
             "parameters": [
@@ -1530,12 +1530,12 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
+            "line": 145
           },
           "signature": {
             "parameters": [
@@ -1557,12 +1557,12 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 163
+            "line": 168
           },
           "signature": {
             "parameters": [
@@ -1594,12 +1594,12 @@
             "summary": "Logs an informational message at the `info` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 240
+            "line": 249
           },
           "signature": {
             "parameters": [
@@ -1633,12 +1633,12 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
+            "line": 126
           },
           "signature": {
             "parameters": [
@@ -1660,12 +1660,12 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
+            "line": 107
           },
           "signature": {
             "parameters": [
@@ -1687,12 +1687,12 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
+            "line": 145
           },
           "signature": {
             "parameters": [
@@ -1714,12 +1714,12 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 163
+            "line": 168
           },
           "signature": {
             "parameters": [
@@ -1751,164 +1751,7 @@
             "summary": "Logs a verbose message at the `trace` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7992",
-          "isCycle": false,
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 263
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "message",
-                "type": "unknown"
-              },
-              {
-                "isOptional": true,
-                "isRest": false,
-                "name": "context",
-                "type": "string | undefined"
-              },
-              {
-                "isOptional": true,
-                "isRest": false,
-                "name": "data",
-                "type": "LogData | undefined"
-              }
-            ],
-            "returnType": "void",
-            "text": "(message: unknown, context?: string, data?: LogData): void"
-          }
-        },
-        {
-          "displayName": "LoggerService.buildBindings",
-          "documentation": {
-            "isDeprecated": false,
-            "summary": "Assembles the object pino merges into the line.",
-            "tags": []
-          },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
-          "isCycle": false,
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "args",
-                "type": "{ context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }"
-              }
-            ],
-            "returnType": "Record<string, unknown>",
-            "text": "(args: { context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }): Record<string, unknown>"
-          }
-        },
-        {
-          "displayName": "LoggerService.assertConventionalMessage",
-          "documentation": {
-            "isDeprecated": false,
-            "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
-            "tags": []
-          },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
-          "isCycle": false,
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "args",
-                "type": "{ context: string | undefined; parsed: ParsedLogMessage; }"
-              }
-            ],
-            "returnType": "void",
-            "text": "(args: { context: string | undefined; parsed: ParsedLogMessage; }): void"
-          }
-        },
-        {
-          "displayName": "LoggerService.getConventionalMessageViolation",
-          "documentation": {
-            "isDeprecated": false,
-            "summary": "Returns a human-readable explanation when the message format is invalid.",
-            "tags": []
-          },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
-          "isCycle": false,
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "parsed",
-                "type": "ParsedLogMessage"
-              }
-            ],
-            "returnType": "string | undefined",
-            "text": "(parsed: ParsedLogMessage): string | undefined"
-          }
-        },
-        {
-          "displayName": "LoggerService.isConventionalVerb",
-          "documentation": {
-            "isDeprecated": false,
-            "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
-            "tags": []
-          },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
-          "isCycle": false,
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 163
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "word",
-                "type": "string"
-              }
-            ],
-            "returnType": "boolean",
-            "text": "(word: string): boolean"
-          }
-        }
-      ],
-      "isLowerBound": false,
-      "limit": 4,
-      "metric": "depth",
-      "value": 5
-    },
-    {
-      "depth": 5,
-      "entryPointKind": "exported",
-      "frames": [
-        {
-          "displayName": "LoggerService.warn",
-          "documentation": {
-            "isDeprecated": false,
-            "summary": "Logs a warning message at the `warn` level.",
-            "tags": []
-          },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8312",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1947,12 +1790,12 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
+            "line": 126
           },
           "signature": {
             "parameters": [
@@ -1974,12 +1817,12 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
+            "line": 107
           },
           "signature": {
             "parameters": [
@@ -2001,12 +1844,12 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
+            "line": 145
           },
           "signature": {
             "parameters": [
@@ -2028,12 +1871,169 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 163
+            "line": 168
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "word",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "text": "(word: string): boolean"
+          }
+        }
+      ],
+      "isLowerBound": false,
+      "limit": 4,
+      "metric": "depth",
+      "value": 5
+    },
+    {
+      "depth": 5,
+      "entryPointKind": "exported",
+      "frames": [
+        {
+          "displayName": "LoggerService.warn",
+          "documentation": {
+            "isDeprecated": false,
+            "summary": "Logs a warning message at the `warn` level.",
+            "tags": []
+          },
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8622",
+          "isCycle": false,
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+            "line": 281
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "message",
+                "type": "unknown"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "context",
+                "type": "string | undefined"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "data",
+                "type": "LogData | undefined"
+              }
+            ],
+            "returnType": "void",
+            "text": "(message: unknown, context?: string, data?: LogData): void"
+          }
+        },
+        {
+          "displayName": "LoggerService.buildBindings",
+          "documentation": {
+            "isDeprecated": false,
+            "summary": "Assembles the object pino merges into the line.",
+            "tags": []
+          },
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+          "isCycle": false,
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+            "line": 126
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "args",
+                "type": "{ context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }"
+              }
+            ],
+            "returnType": "Record<string, unknown>",
+            "text": "(args: { context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }): Record<string, unknown>"
+          }
+        },
+        {
+          "displayName": "LoggerService.assertConventionalMessage",
+          "documentation": {
+            "isDeprecated": false,
+            "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
+            "tags": []
+          },
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+          "isCycle": false,
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+            "line": 107
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "args",
+                "type": "{ context: string | undefined; parsed: ParsedLogMessage; }"
+              }
+            ],
+            "returnType": "void",
+            "text": "(args: { context: string | undefined; parsed: ParsedLogMessage; }): void"
+          }
+        },
+        {
+          "displayName": "LoggerService.getConventionalMessageViolation",
+          "documentation": {
+            "isDeprecated": false,
+            "summary": "Returns a human-readable explanation when the message format is invalid.",
+            "tags": []
+          },
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+          "isCycle": false,
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+            "line": 145
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "parsed",
+                "type": "ParsedLogMessage"
+              }
+            ],
+            "returnType": "string | undefined",
+            "text": "(parsed: ParsedLogMessage): string | undefined"
+          }
+        },
+        {
+          "displayName": "LoggerService.isConventionalVerb",
+          "documentation": {
+            "isDeprecated": false,
+            "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
+            "tags": []
+          },
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+          "isCycle": false,
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+            "line": 168
           },
           "signature": {
             "parameters": [
@@ -2245,19 +2245,19 @@
           "callees": [
             {
               "displayName": "LoggerService.shouldSkipConventionalMessageValidation",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5569"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5740"
             },
             {
               "displayName": "LoggerService.getConventionalMessageViolation",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302"
             }
           ],
           "displayName": "LoggerService.assertConventionalMessage",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 102
+            "line": 107
           },
           "signature": {
             "parameters": [
@@ -2277,19 +2277,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
             }
           ],
           "displayName": "LoggerService.debug",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6291",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6611",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 208
+            "line": 217
           },
           "signature": {
             "parameters": [
@@ -2321,19 +2321,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
             }
           ],
           "displayName": "LoggerService.error",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6674",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6994",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 220
+            "line": 229
           },
           "signature": {
             "parameters": [
@@ -2365,19 +2365,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
             }
           ],
           "displayName": "LoggerService.info",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 240
+            "line": 249
           },
           "signature": {
             "parameters": [
@@ -2409,63 +2409,63 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
             }
           ],
           "displayName": "LoggerService.verbose",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7992",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 263
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "message",
-                "type": "unknown"
-              },
-              {
-                "isOptional": true,
-                "isRest": false,
-                "name": "context",
-                "type": "string | undefined"
-              },
-              {
-                "isOptional": true,
-                "isRest": false,
-                "name": "data",
-                "type": "LogData | undefined"
-              }
-            ],
-            "returnType": "void",
-            "text": "(message: unknown, context?: string, data?: LogData): void"
-          }
-        },
-        {
-          "breadth": 2,
-          "callees": [
-            {
-              "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
-            },
-            {
-              "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
-            }
-          ],
-          "displayName": "LoggerService.warn",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8302",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8312",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
             "line": 272
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "message",
+                "type": "unknown"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "context",
+                "type": "string | undefined"
+              },
+              {
+                "isOptional": true,
+                "isRest": false,
+                "name": "data",
+                "type": "LogData | undefined"
+              }
+            ],
+            "returnType": "void",
+            "text": "(message: unknown, context?: string, data?: LogData): void"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "LoggerService.parseMessage",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5358"
+            },
+            {
+              "displayName": "LoggerService.buildBindings",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735"
+            }
+          ],
+          "displayName": "LoggerService.warn",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8622",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+            "line": 281
           },
           "signature": {
             "parameters": [
@@ -2525,15 +2525,15 @@
           "callees": [
             {
               "displayName": "LoggerService.assertConventionalMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265"
             }
           ],
           "displayName": "LoggerService.buildBindings",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 121
+            "line": 126
           },
           "signature": {
             "parameters": [
@@ -2553,15 +2553,15 @@
           "callees": [
             {
               "displayName": "LoggerService.isConventionalVerb",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052"
             }
           ],
           "displayName": "LoggerService.getConventionalMessageViolation",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 140
+            "line": 145
           },
           "signature": {
             "parameters": [
@@ -2581,15 +2581,15 @@
           "callees": [
             {
               "displayName": "LoggerService.createRootLogger",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1373"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1486"
             }
           ],
           "displayName": "LoggerService.get root",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5811",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5982",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 192
+            "line": 197
           },
           "signature": {
             "parameters": [],
@@ -2602,15 +2602,15 @@
           "callees": [
             {
               "displayName": "LoggerService.info",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552"
             }
           ],
           "displayName": "LoggerService.log",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7609",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7929",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 252
+            "line": 261
           },
           "signature": {
             "parameters": [
@@ -2651,12 +2651,12 @@
                 "summary": "Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7609",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7929",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 252
+                "line": 261
               },
               "signature": {
                 "parameters": [
@@ -2690,12 +2690,12 @@
                 "summary": "Logs an informational message at the `info` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 240
+                "line": 249
               },
               "signature": {
                 "parameters": [
@@ -2729,12 +2729,12 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 121
+                "line": 126
               },
               "signature": {
                 "parameters": [
@@ -2756,12 +2756,12 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 102
+                "line": 107
               },
               "signature": {
                 "parameters": [
@@ -2783,12 +2783,12 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 140
+                "line": 145
               },
               "signature": {
                 "parameters": [
@@ -2810,12 +2810,12 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 163
+                "line": 168
               },
               "signature": {
                 "parameters": [
@@ -2844,12 +2844,12 @@
                 "summary": "Logs a debug message at the `debug` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6291",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6611",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 208
+                "line": 217
               },
               "signature": {
                 "parameters": [
@@ -2883,12 +2883,12 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 121
+                "line": 126
               },
               "signature": {
                 "parameters": [
@@ -2910,12 +2910,12 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 102
+                "line": 107
               },
               "signature": {
                 "parameters": [
@@ -2937,12 +2937,12 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 140
+                "line": 145
               },
               "signature": {
                 "parameters": [
@@ -2964,12 +2964,12 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 163
+                "line": 168
               },
               "signature": {
                 "parameters": [
@@ -2998,12 +2998,12 @@
                 "summary": "Logs at the `error` level. The second argument is a stack, the third a context string or structured data.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6674",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6994",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 220
+                "line": 229
               },
               "signature": {
                 "parameters": [
@@ -3037,12 +3037,12 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 121
+                "line": 126
               },
               "signature": {
                 "parameters": [
@@ -3064,12 +3064,12 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 102
+                "line": 107
               },
               "signature": {
                 "parameters": [
@@ -3091,12 +3091,12 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 140
+                "line": 145
               },
               "signature": {
                 "parameters": [
@@ -3118,12 +3118,12 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 163
+                "line": 168
               },
               "signature": {
                 "parameters": [
@@ -3152,12 +3152,12 @@
                 "summary": "Logs an informational message at the `info` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7552",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 240
+                "line": 249
               },
               "signature": {
                 "parameters": [
@@ -3191,12 +3191,12 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 121
+                "line": 126
               },
               "signature": {
                 "parameters": [
@@ -3218,12 +3218,12 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 102
+                "line": 107
               },
               "signature": {
                 "parameters": [
@@ -3245,12 +3245,12 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 140
+                "line": 145
               },
               "signature": {
                 "parameters": [
@@ -3272,12 +3272,12 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 163
+                "line": 168
               },
               "signature": {
                 "parameters": [
@@ -3306,161 +3306,7 @@
                 "summary": "Logs a verbose message at the `trace` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7992",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 263
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "message",
-                    "type": "unknown"
-                  },
-                  {
-                    "isOptional": true,
-                    "isRest": false,
-                    "name": "context",
-                    "type": "string | undefined"
-                  },
-                  {
-                    "isOptional": true,
-                    "isRest": false,
-                    "name": "data",
-                    "type": "LogData | undefined"
-                  }
-                ],
-                "returnType": "void",
-                "text": "(message: unknown, context?: string, data?: LogData): void"
-              }
-            },
-            {
-              "displayName": "LoggerService.buildBindings",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Assembles the object pino merges into the line.",
-                "tags": []
-              },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 121
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "{ context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }"
-                  }
-                ],
-                "returnType": "Record<string, unknown>",
-                "text": "(args: { context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }): Record<string, unknown>"
-              }
-            },
-            {
-              "displayName": "LoggerService.assertConventionalMessage",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
-                "tags": []
-              },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 102
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "{ context: string | undefined; parsed: ParsedLogMessage; }"
-                  }
-                ],
-                "returnType": "void",
-                "text": "(args: { context: string | undefined; parsed: ParsedLogMessage; }): void"
-              }
-            },
-            {
-              "displayName": "LoggerService.getConventionalMessageViolation",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Returns a human-readable explanation when the message format is invalid.",
-                "tags": []
-              },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 140
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "parsed",
-                    "type": "ParsedLogMessage"
-                  }
-                ],
-                "returnType": "string | undefined",
-                "text": "(parsed: ParsedLogMessage): string | undefined"
-              }
-            },
-            {
-              "displayName": "LoggerService.isConventionalVerb",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
-                "tags": []
-              },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 163
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "word",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "boolean",
-                "text": "(word: string): boolean"
-              }
-            }
-          ],
-          "isLowerBound": false
-        },
-        {
-          "depth": 5,
-          "entryPointKind": "exported",
-          "frames": [
-            {
-              "displayName": "LoggerService.warn",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Logs a warning message at the `warn` level.",
-                "tags": []
-              },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8302",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8312",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3499,12 +3345,12 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 121
+                "line": 126
               },
               "signature": {
                 "parameters": [
@@ -3526,12 +3372,12 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 102
+                "line": 107
               },
               "signature": {
                 "parameters": [
@@ -3553,12 +3399,12 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 140
+                "line": 145
               },
               "signature": {
                 "parameters": [
@@ -3580,12 +3426,166 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 163
+                "line": 168
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "word",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "boolean",
+                "text": "(word: string): boolean"
+              }
+            }
+          ],
+          "isLowerBound": false
+        },
+        {
+          "depth": 5,
+          "entryPointKind": "exported",
+          "frames": [
+            {
+              "displayName": "LoggerService.warn",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Logs a warning message at the `warn` level.",
+                "tags": []
+              },
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8622",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+                "line": 281
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "message",
+                    "type": "unknown"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "context",
+                    "type": "string | undefined"
+                  },
+                  {
+                    "isOptional": true,
+                    "isRest": false,
+                    "name": "data",
+                    "type": "LogData | undefined"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(message: unknown, context?: string, data?: LogData): void"
+              }
+            },
+            {
+              "displayName": "LoggerService.buildBindings",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Assembles the object pino merges into the line.",
+                "tags": []
+              },
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3735",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+                "line": 126
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "{ context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }"
+                  }
+                ],
+                "returnType": "Record<string, unknown>",
+                "text": "(args: { context: string | undefined; data: LogData | undefined; parsed: ParsedLogMessage; }): Record<string, unknown>"
+              }
+            },
+            {
+              "displayName": "LoggerService.assertConventionalMessage",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
+                "tags": []
+              },
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3265",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+                "line": 107
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "args",
+                    "type": "{ context: string | undefined; parsed: ParsedLogMessage; }"
+                  }
+                ],
+                "returnType": "void",
+                "text": "(args: { context: string | undefined; parsed: ParsedLogMessage; }): void"
+              }
+            },
+            {
+              "displayName": "LoggerService.getConventionalMessageViolation",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Returns a human-readable explanation when the message format is invalid.",
+                "tags": []
+              },
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4302",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+                "line": 145
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "parsed",
+                    "type": "ParsedLogMessage"
+                  }
+                ],
+                "returnType": "string | undefined",
+                "text": "(parsed: ParsedLogMessage): string | undefined"
+              }
+            },
+            {
+              "displayName": "LoggerService.isConventionalVerb",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
+                "tags": []
+              },
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5052",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
+                "line": 168
               },
               "signature": {
                 "parameters": [
@@ -3724,12 +3724,12 @@
                 "summary": "The pino instance every logger's child is taken from.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5811",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5982",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 192
+                "line": 197
               },
               "signature": {
                 "parameters": [],
@@ -3744,12 +3744,12 @@
                 "summary": "Build the pino instance for production or local development output.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1373",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1486",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 53
+                "line": 56
               },
               "signature": {
                 "parameters": [],
@@ -4779,11 +4779,11 @@
           "callees": [
             {
               "displayName": "WorkspaceProjectService.locate",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2661"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2637"
             },
             {
               "displayName": "WorkspaceProjectService.every(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2890"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2866"
             },
             {
               "displayName": "NxFunctionsMissingError.constructor",
@@ -4791,11 +4791,11 @@
             }
           ],
           "displayName": "WorkspaceProjectService.loadFromNx",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 88
+            "line": 87
           },
           "signature": {
             "parameters": [
@@ -4819,19 +4819,19 @@
             },
             {
               "displayName": "WorkspaceProjectService.climbToProject",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2006"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1982"
             },
             {
               "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029"
             }
           ],
           "displayName": "WorkspaceProjectService.find",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3379",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3355",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 124
+            "line": 123
           },
           "signature": {
             "parameters": [
@@ -5492,52 +5492,20 @@
           "breadth": 2,
           "callees": [
             {
-              "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053"
-            },
-            {
-              "displayName": "WorkspaceProjectService.flatMap(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4278"
-            }
-          ],
-          "displayName": "WorkspaceProjectService.findHolders",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4078",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 148
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "__0",
-                "type": "FindHoldersArguments"
-              }
-            ],
-            "returnType": "Map<string, string>",
-            "text": "({ folders, workspaceRoot, }: FindHoldersArguments): Map<string, string>"
-          }
-        },
-        {
-          "breadth": 2,
-          "callees": [
-            {
               "displayName": "WorkspaceProjectService.map(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4708"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4175"
             },
             {
               "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029"
             }
           ],
           "displayName": "WorkspaceProjectService.findProjects",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4596",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 167
+            "line": 147
           },
           "signature": {
             "parameters": [
@@ -5557,19 +5525,19 @@
           "callees": [
             {
               "displayName": "WorkspaceProjectService.loadFromNx",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333"
             },
             {
               "displayName": "WorkspaceProjectService.findProjects",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4596"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063"
             }
           ],
           "displayName": "WorkspaceProjectService.listProjects",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4976",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4443",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 177
+            "line": 157
           },
           "signature": {
             "parameters": [
@@ -6400,6 +6368,90 @@
           "breadth": 1,
           "callees": [
             {
+              "displayName": "ConfigurationSourcesService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1019"
+            }
+          ],
+          "displayName": "ConfigurationSourcesService.readImports",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#795",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+            "line": 32
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "file",
+                "type": "string"
+              }
+            ],
+            "returnType": "string[]",
+            "text": "(file: string): string[]"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ConfigurationSourcesService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1413"
+            }
+          ],
+          "displayName": "ConfigurationSourcesService.flatMap(…)",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1019",
+          "location": {
+            "column": 58,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+            "line": 37
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "__0",
+                "type": "RegExpExecArray"
+              }
+            ],
+            "returnType": "string[]",
+            "text": "(this: undefined, { groups }: RegExpExecArray): string[]"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
+              "displayName": "ConfigurationSourcesService.readImports",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#795"
+            }
+          ],
+          "displayName": "ConfigurationSourcesService.list",
+          "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1621",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+            "line": 59
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "configurationPath",
+                "type": "string"
+              }
+            ],
+            "returnType": "string[]",
+            "text": "(configurationPath: string): string[]"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
               "displayName": "NxExecutorService.map(…)",
               "id": "projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts#1047"
             }
@@ -6661,15 +6713,15 @@
           "callees": [
             {
               "displayName": "WorkspaceProjectService.loadFromNx",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333"
             }
           ],
           "displayName": "WorkspaceProjectService.buildProjectCheck",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 46
+            "line": 45
           },
           "signature": {
             "parameters": [
@@ -6682,34 +6734,6 @@
             ],
             "returnType": "(projectRoot: string) => boolean",
             "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
-              "displayName": "WorkspaceProjectService.climbToProject",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2006"
-            }
-          ],
-          "displayName": "WorkspaceProjectService.flatMap(…)",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4278",
-          "location": {
-            "column": 23,
-            "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 155
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "folder",
-                "type": "string"
-              }
-            ],
-            "returnType": "[] | [readonly [string, string]]",
-            "text": "(this: undefined, folder: string): [] | [readonly [string, string]]"
           }
         },
         {
@@ -9555,12 +9579,12 @@
                 "summary": "The folder of every project, for a caller Nx hands no files. A plugin's `createNodes` uses its own, as a worker's list is stale.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4976",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4443",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 177
+                "line": 157
               },
               "signature": {
                 "parameters": [
@@ -9582,12 +9606,12 @@
                 "summary": "The folders of the matched manifests that are Nx projects. A target on another, such as a fixture's, would add a project.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4596",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 167
+                "line": 147
               },
               "signature": {
                 "parameters": [
@@ -9609,12 +9633,12 @@
                 "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 46
+                "line": 45
               },
               "signature": {
                 "parameters": [
@@ -9636,12 +9660,12 @@
                 "summary": "Nx's own functions, which no version of Nx promises to keep.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 88
+                "line": 87
               },
               "signature": {
                 "parameters": [
@@ -9658,12 +9682,12 @@
             },
             {
               "displayName": "WorkspaceProjectService.locate",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2661",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2637",
               "isCycle": false,
               "location": {
                 "column": 20,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 95
+                "line": 94
               },
               "signature": {
                 "parameters": [
@@ -9680,6 +9704,111 @@
             }
           ],
           "isLowerBound": true
+        },
+        {
+          "depth": 4,
+          "entryPointKind": "exported",
+          "frames": [
+            {
+              "displayName": "ConfigurationSourcesService.list",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The configuration and every file it imports, however far, by absolute path.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1621",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 59
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "configurationPath",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(configurationPath: string): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.readImports",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The files one file imports, leaving out types and installed packages.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#795",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 32
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(file: string): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.flatMap(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1019",
+              "isCycle": false,
+              "location": {
+                "column": 58,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 37
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "RegExpExecArray"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "(this: undefined, { groups }: RegExpExecArray): string[]"
+              }
+            },
+            {
+              "displayName": "ConfigurationSourcesService.filter(…)",
+              "id": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts#1413",
+              "isCycle": false,
+              "location": {
+                "column": 13,
+                "filePath": "projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts",
+                "line": 50
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "real",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "boolean",
+                "text": "(real: string): boolean"
+              }
+            }
+          ],
+          "isLowerBound": false
         },
         {
           "depth": 4,
@@ -9965,12 +10094,12 @@
                 "summary": "The deepest project holding the workspace configuration, `.` for the root's, if one does. Asks the disk, as Nx may name only some projects.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3379",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3355",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 124
+                "line": 123
               },
               "signature": {
                 "parameters": [
@@ -9992,12 +10121,12 @@
                 "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 46
+                "line": 45
               },
               "signature": {
                 "parameters": [
@@ -10019,12 +10148,12 @@
                 "summary": "Nx's own functions, which no version of Nx promises to keep.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 88
+                "line": 87
               },
               "signature": {
                 "parameters": [
@@ -10041,122 +10170,12 @@
             },
             {
               "displayName": "WorkspaceProjectService.locate",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2661",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2637",
               "isCycle": false,
               "location": {
                 "column": 20,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 95
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "file",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "string",
-                "text": "(file: string): string"
-              }
-            }
-          ],
-          "isLowerBound": true
-        },
-        {
-          "depth": 4,
-          "entryPointKind": "exported",
-          "frames": [
-            {
-              "displayName": "WorkspaceProjectService.findHolders",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "The deepest project holding each folder, itself included, keyed by the folder. One no project holds is left out.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4078",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 148
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "__0",
-                    "type": "FindHoldersArguments"
-                  }
-                ],
-                "returnType": "Map<string, string>",
-                "text": "({ folders, workspaceRoot, }: FindHoldersArguments): Map<string, string>"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 46
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "(projectRoot: string) => boolean",
-                "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.loadFromNx",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Nx's own functions, which no version of Nx promises to keep.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 88
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "__0",
-                    "type": "LoadFromNxArguments<Extract<keyof Functions, string>>"
-                  }
-                ],
-                "returnType": "Functions",
-                "text": "<Functions extends object>({ functionNames, module, workspaceRoot, }: LoadFromNxArguments<Extract<keyof Functions, string>>): Functions"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.locate",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2661",
-              "isCycle": false,
-              "location": {
-                "column": 20,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 95
+                "line": 94
               },
               "signature": {
                 "parameters": [
@@ -10185,12 +10204,12 @@
                 "summary": "The folders of the matched manifests that are Nx projects. A target on another, such as a fixture's, would add a project.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4596",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#4063",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 167
+                "line": 147
               },
               "signature": {
                 "parameters": [
@@ -10212,12 +10231,12 @@
                 "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1053",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1029",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 46
+                "line": 45
               },
               "signature": {
                 "parameters": [
@@ -10239,12 +10258,12 @@
                 "summary": "Nx's own functions, which no version of Nx promises to keep.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2357",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2333",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 88
+                "line": 87
               },
               "signature": {
                 "parameters": [
@@ -10261,12 +10280,12 @@
             },
             {
               "displayName": "WorkspaceProjectService.locate",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2661",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2637",
               "isCycle": false,
               "location": {
                 "column": 20,
                 "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 95
+                "line": 94
               },
               "signature": {
                 "parameters": [
@@ -12738,11 +12757,11 @@
         }
       ],
       "summary": {
-        "callableCount": 240,
+        "callableCount": 243,
         "cyclicComponentCount": 0,
         "edgeCount": 268,
         "entryPointCount": 47,
-        "fileCount": 73,
+        "fileCount": 76,
         "maximumDepth": 8,
         "projectCount": 1,
         "unresolvedCallCount": 32
@@ -21526,11 +21545,11 @@
     }
   ],
   "summary": {
-    "callableCount": 500,
+    "callableCount": 503,
     "cyclicComponentCount": 3,
     "edgeCount": 491,
-    "entryPointCount": 196,
-    "fileCount": 211,
+    "entryPointCount": 197,
+    "fileCount": 214,
     "maximumDepth": 8,
     "projectCount": 9,
     "unresolvedCallCount": 61
