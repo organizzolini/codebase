@@ -11,3 +11,13 @@ Configuration reader, glob resolution, and boundary constraint definitions for C
 - `project-files/` — Lists a project's files and joins the imports between them into a graph, whatever their language (`ProjectFilesService`). Only the project at the workspace root (`.`) has `nestedRoots`, the folders of every other project: their files are never its own.
 - `python/` — Discovers the workspace's Python projects, by tag or by what they contain, and lists each one's source files (`PythonProjectService`).
 - `typescript/` — Discovers the workspace's TypeScript projects and builds a `ts.Program` for each one (`TypescriptProjectService`).
+
+## Test
+
+```bash
+nx run codependix-input:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

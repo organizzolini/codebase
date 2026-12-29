@@ -4,12 +4,4 @@
 
 **Configuration reader, glob resolution, and boundary constraint definitions for Codependix.**
 
-## Test
-
-```bash
-nx run codependix-input:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+It needs TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later). TypeScript 7 does not work: its package has no JavaScript compiler API.
