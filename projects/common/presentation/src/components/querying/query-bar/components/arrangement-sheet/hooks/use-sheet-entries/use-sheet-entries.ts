@@ -33,21 +33,11 @@ export function useSheetEntries(): UseSheetEntriesResult {
 
 // 🔏 Private Functions
 
-/** The words of the button that closes the sheet: how much there is to see. */
-function toCloseLabel(
-  { grouping, viewing }: QueryState,
-  total: number | undefined,
-): string | undefined {
-  if (total === undefined) return undefined;
+/** The words of the button that closes the sheet: how much there is to see, groups being results too. */
+function toCloseLabel(total: number | undefined): string {
+  if (total === undefined) return "Show results";
 
-  const isGrouped = (grouping?.levels ?? []).length > 0;
-
-  // A view may group by levels only its page knows, so its total goes unnamed.
-  if (viewing !== undefined && !isGrouped) return "Show results";
-
-  const noun = isGrouped ? "group" : "result";
-
-  return `Show ${COUNT_FORMAT.format(total)} ${noun}${total === 1 ? "" : "s"}`;
+  return `Show ${COUNT_FORMAT.format(total)} result${total === 1 ? "" : "s"}`;
 }
 
 /**

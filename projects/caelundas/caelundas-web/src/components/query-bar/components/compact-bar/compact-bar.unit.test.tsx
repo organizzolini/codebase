@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { SAMPLE_ROWS } from "../../../../../testing/calendar/calendar-builders";
 import { findLayoutRow } from "../../../../../testing/calendar/calendar-page";
 import { periodRule } from "../../../../../testing/event-filters";
@@ -53,6 +54,10 @@ async function openRest(): Promise<string[]> {
 }
 
 describe(CompactBar, () => {
+  beforeEach(() => {
+    serveCalendarApi();
+  });
+
   it("applies its class name", async () => {
     const { wrapper } = await createSearchWrapper();
 
@@ -74,6 +79,24 @@ describe(CompactBar, () => {
     expect(screen.getByRole("button", { name: /^Sort/u })).toBeDefined();
     await expect(openRest()).resolves.toStrictEqual(["Layout"]);
   });
+
+  it.each(["timeline", "table", "skyfield"] as const)(
+    "counts the results on the button that closes the %s's sheet",
+    async (layout) => {
+      await renderWithSearch(
+        <CompactBar
+          {...PROPERTIES}
+          layout={layout}
+          total={14}
+        />,
+      );
+      await openRest();
+
+      expect(
+        screen.getByRole("button", { name: "Show 14 results" }),
+      ).toBeDefined();
+    },
+  );
 
   it("says the layout's hint in the Group list", async () => {
     await renderWithSearch(

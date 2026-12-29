@@ -39,13 +39,16 @@ export interface QueryBarProperties {
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
+  /** How many results the layout draws, which the sheet's closing button says. */
+  total?: number | undefined;
 }
 
 // 🧩 Component
 
 /** Renders the calendar's query strips, or a sheet on phones and in Compact. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { attributes, className, date, facets, layout, page } = properties;
+  const { attributes, className, date, facets, layout, page, total } =
+    properties;
 
   // 🪝 Hooks
   const query = useCalendarQuery({ attributes, facets, layout });
@@ -96,6 +99,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
           page={page}
           query={query}
           sky={sky}
+          total={total}
           variant={sheet.variant}
         />
       ) : (
