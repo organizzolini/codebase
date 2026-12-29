@@ -1,4 +1,4 @@
-import { LAYOUT_ICONS } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { LAYOUT_ICONS } from "../../../../../../../../../query-bar/components/layout-strip/layout-strip.constants";
 
 // 🔐 Private Constants
 

@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
-import { LAYOUT_OPTIONS } from "../../hooks/use-layout-parameters/layout-names.constants";
 
 import { LayoutStrip } from "./layout-strip";
+import { LAYOUT_OPTIONS } from "./layout-strip.constants";
 
 import type { QueryCatalog } from "@codebase/presentation";
 

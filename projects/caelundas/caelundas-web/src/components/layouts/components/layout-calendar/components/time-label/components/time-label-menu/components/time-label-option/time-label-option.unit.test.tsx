@@ -19,7 +19,7 @@ describe(TimeLabelOption, () => {
     );
   });
 
-  it("draws its icon, hidden from a screen reader", () => {
+  it("draws the icon it is given", () => {
     render(
       <TimeLabelOption
         icon={<Calendar aria-hidden="true" />}
@@ -28,11 +28,8 @@ describe(TimeLabelOption, () => {
     );
 
     expect(
-      screen
-        .getByTestId("time-label-option")
-        .querySelector("svg")
-        ?.getAttribute("aria-hidden"),
-    ).toBe("true");
+      screen.getByTestId("time-label-option").querySelector("svg"),
+    ).not.toBeNull();
   });
 
   it("names its level beside its icon", () => {

@@ -9,7 +9,7 @@ import {
   renderWithSearch,
 } from "../../../../../testing/render-with-search";
 import { toLayoutAttributes } from "../../hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
-import { LAYOUT_OPTIONS } from "../../hooks/use-layout-parameters/layout-names.constants";
+import { LAYOUT_OPTIONS } from "../layout-strip/layout-strip.constants";
 
 import { CompactBar } from "./compact-bar";
 

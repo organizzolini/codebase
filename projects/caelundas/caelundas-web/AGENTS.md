@@ -229,6 +229,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   layout is added or cut there. A map keyed by layout then fails to compile until it has the new one, but a
   list or a comparison (`layout === "calendar-month"`) misses it in silence, so search for a similar layout's
   name and decide each place. The `layout` search parameter holds the one picked.
+  Their icons and the menu's rows are in the Layout strip's `layout-strip.constants.ts`: Year, Month, Week
+  and Day draw their period's artwork, in the Layout strip and the date labels' menu alike.
   The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.
@@ -556,7 +558,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `PERIODS_BY_SLUG` can key (Century, Decade, Year, Month, Week, Day, Weekday and Hour), and skips any
   other. How they are drawn (`DERIVED_PERIOD_ICONS`, `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`,
   `DERIVED_KEY_FORMATS`) is keyed by slug or period. The Group strip leads each with its artwork from
-  `FILE_BY_ATTRIBUTE_NAME`, and Weekday, which has none, with its lucide icon. The Layout strip and the date labels' menu draw Year, Month, Week and Day with the same artwork (`LAYOUT_ICONS`). A decade or century is named by its first year, and
+  `FILE_BY_ATTRIBUTE_NAME`, and Weekday, which has none, with its lucide icon. A decade or century is named by its first year, and
   weeks run Sunday to Saturday, keyed by their Sunday. A layout offers only some (`isOfferedGroup`): no date
   group in Year, Month, Week or Day, which already divide by date, only Start and End Weekday and Hour in
   the timeline, and every one in Table, Charts and Totals. A level the layout does not offer is left out of

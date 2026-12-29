@@ -1,19 +1,4 @@
-import {
-  Calendar,
-  ChartColumn,
-  ChartGantt,
-  Database,
-  Galaxy,
-  Sigma,
-  Table,
-} from "lucide-react";
-import { createElement } from "react";
 import { z } from "zod";
-
-import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
-
-import type { QueryCatalogOption } from "@codebase/presentation";
-import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
@@ -71,31 +56,6 @@ export const LAYOUT_NOTES: Readonly<
 };
 
 /**
- * The icon each layout carries beside its name, a period its glyph.
- */
-export const LAYOUT_ICONS: Readonly<
-  Record<(typeof LAYOUT_NAMES)[number], ReactNode>
-> = {
-  "calendar-day": createElement(AttributeLead, {
-    label: LAYOUT_LABELS["calendar-day"],
-  }),
-  "calendar-month": createElement(AttributeLead, {
-    label: LAYOUT_LABELS["calendar-month"],
-  }),
-  "calendar-week": createElement(AttributeLead, {
-    label: LAYOUT_LABELS["calendar-week"],
-  }),
-  "calendar-year": createElement(AttributeLead, {
-    label: LAYOUT_LABELS["calendar-year"],
-  }),
-  charts: createElement(ChartColumn, { "aria-hidden": "true" }),
-  skyfield: createElement(Galaxy, { "aria-hidden": "true" }),
-  table: createElement(Table, { "aria-hidden": "true" }),
-  timeline: createElement(ChartGantt, { "aria-hidden": "true" }),
-  totals: createElement(Sigma, { "aria-hidden": "true" }),
-};
-
-/**
  * Timeline spans, finest to coarsest.
  */
 export const TIMELINE_SCALES = ["day", "week", "month", "year"] as const;
@@ -112,86 +72,8 @@ export const TIMELINE_NOTES: Readonly<
   year: "Months across a year.",
 };
 
-/**
- * The layout menu's rows: layouts and branches.
- */
-export const LAYOUT_MENU = [
-  {
-    icon: createElement(Calendar, { "aria-hidden": "true" }),
-    layouts: [
-      "calendar-year",
-      "calendar-month",
-      "calendar-week",
-      "calendar-day",
-    ],
-    name: "Calendar",
-    note: "Days in a grid or by the hour.",
-    slug: "calendar",
-  },
-  {
-    icon: LAYOUT_ICONS.timeline,
-    name: LAYOUT_LABELS.timeline,
-    note: LAYOUT_NOTES.timeline,
-    scales: ["year", "month", "week", "day"],
-    slug: "timeline",
-  },
-  {
-    icon: createElement(Database, { "aria-hidden": "true" }),
-    layouts: ["table", "charts", "totals"],
-    name: "Database",
-    note: "The events as rows, charts or totals.",
-    slug: "database",
-  },
-  "skyfield",
-] as const;
-
 /** What the layout search asks for. */
 export const LAYOUT_PLACEHOLDER = "Search layouts...";
-
-/**
- * A layout as a row of the Layout menu.
- */
-const toLayoutOption = (
-  name: (typeof LAYOUT_NAMES)[number],
-): QueryCatalogOption => ({
-  icon: LAYOUT_ICONS[name],
-  name: LAYOUT_LABELS[name],
-  note: LAYOUT_NOTES[name],
-  slug: name,
-});
-
-/**
- * A timeline scale as a row of the Layout menu.
- */
-const toScaleOption = (
-  scale: (typeof TIMELINE_SCALES)[number],
-): QueryCatalogOption => ({
-  icon: LAYOUT_ICONS[`calendar-${scale}`],
-  name: LAYOUT_LABELS[`calendar-${scale}`],
-  note: TIMELINE_NOTES[scale],
-  slug: `timeline-${scale}`,
-});
-
-/**
- * The Layout menu's rows, the same for every link.
- */
-export const LAYOUT_OPTIONS: readonly QueryCatalogOption[] = LAYOUT_MENU.map(
-  (row) =>
-    typeof row === "string"
-      ? toLayoutOption(row)
-      : {
-          children:
-            "scales" in row
-              ? row.scales.map((scale) => toScaleOption(scale))
-              : row.layouts.map((name) => toLayoutOption(name)),
-          defaultOpen: true,
-          folder: true,
-          icon: row.icon,
-          name: row.name,
-          note: row.note,
-          slug: row.slug,
-        },
-);
 
 /**
  * How an empty notice names the days each layout shows.
