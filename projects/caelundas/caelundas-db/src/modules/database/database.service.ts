@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { PostgresqlConnectionService } from "@codebase/persistence";
 
@@ -15,6 +15,7 @@ export class DatabaseService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(PostgresqlConnectionService)
     private readonly postgresqlConnectionService: PostgresqlConnectionService,
   ) {}
 
