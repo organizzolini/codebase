@@ -11,3 +11,13 @@ Nx plugin that infers codometer-measure and codometer-measure-build targets for 
 - `weighed-files/` — Says what a configuration weighs beside its source, and refuses a run that weighs what no task before it wrote (`WeighedFilesService`), which the measure executor and target inference share.
 - `executors/compare/` — The `compare` executor, which opens a context for `CompareTaskService` and closes it after the run.
 - `executors/measure/` — The `measure` executor and its batch form, each opening a context for `MeasureTaskService` and closing it after the run, even a failed one.
+
+## Test
+
+```bash
+nx run codometer-nx:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

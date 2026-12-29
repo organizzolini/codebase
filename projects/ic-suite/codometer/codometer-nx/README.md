@@ -5,8 +5,12 @@
 An Nx plugin that infers two measurement targets for every project that holds a codometer configuration at a configured path, and a change report target once a workspace configuration is named.
 
 ```bash
-npm install --save-dev @codometer/nx
+npm install --save-dev @codometer/nx @nx/devkit@<version of nx>
 ```
+
+It needs Nx 23 (23.2.0 or later) or 24, and `@nx/devkit` at the version of
+your `nx`. It brings its own TypeScript, so the one your workspace has does not
+matter.
 
 ## Usage
 
@@ -177,9 +181,9 @@ also makes `nx affected` select every project that declares it.
 The measure targets run codometer in this process, as `codometer measure` does. The
 measurement also depends on the analysis itself: to re-run every measurement
 when it changes, declare it as an input, for example
-`{ "externalDependencies": ["@codometer/core"] }`. This workspace links
+`{ "externalDependencies": ["@codometer/core"] }`. A workspace that links
 `@codometer/core` rather than installing it, which Nx refuses as an external
-dependency, so its registration lists core's source files instead.
+dependency, lists core's source files instead.
 
 The measure executor, `@codometer/nx:measure`, is batched: Nx hands it every project of a
 run, and it measures them in one process and one context, judging each project
@@ -192,13 +196,3 @@ declares it so this message, not Nx's schema error, is what you see), fails with
 `The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.`
 
 Every executor prints its report to standard output and logs to standard error.
-
-## Test
-
-```bash
-nx run codometer-nx:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
