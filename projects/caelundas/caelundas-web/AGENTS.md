@@ -67,7 +67,7 @@ The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no 
 it in the router context and provides it to the tree. It never reads an answer twice
 while it keeps it (30 minutes unused; a reload of the page reads again), shares
 identical reads in flight, keeps no failed read, and sends again, at most twice, after
-a network failure or an HTTP 5xx, never after an error the API reports. `events-api.utilities.ts`
+a network failure, an HTTP 5xx or an `INTERNAL_SERVER_ERROR`, never what the API refuses. `events-api.utilities.ts`
 holds the `queryOptions` factories (`calendarEventsOptions`, `metricCatalogOptions`,
 and the facets'), each passing its `signal` to `fetch` in `queryApi`. A function that
 reads takes the client and calls `readShared`, through which an aborted caller leaves
