@@ -1,28 +1,31 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { useQueryCatalog } from "@codebase/presentation";
+
 import {
   fitScale,
-  periodDates,
+  framedDay,
+  parseCalendarDate,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { dropMetricSorts } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { useSkyfieldTargetLinks } from "../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
-import { toAllDayDisplay } from "../../../../query-string.utilities";
-import { toOfferedGrouping } from "../../../use-group-query/event-group-layouts.utilities";
+import { isOfferedGroup } from "../../../use-group-query/event-group-layouts.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
-import {
-  readDates,
-  readLinkDays,
-  snapLinkDays,
-  toDatesSearch,
-  toFirstPage,
-} from "../use-layout/date-rules.utilities";
+import { useDisplayLink } from "../use-displaying/hooks/use-display-link/use-display-link";
+import { readDates } from "../use-layout/date-rules.utilities";
+import { useDateRules } from "../use-layout/hooks/use-date-rules/use-date-rules";
 
+import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { LayoutName } from "../../layout-names.types";
+import type { LayoutName, TimelineScale } from "../../layout-names.types";
+import type { UseDateRulesResult } from "../use-layout/hooks/use-date-rules/use-date-rules.types";
 import type { LinkDays } from "../use-layout/use-layout.types";
 import type { CalendarSearch, QueryParameters } from "./calendar-search.types";
 import type {
@@ -41,6 +44,10 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const navigate = useNavigate({ from: "/" });
   const { catalog } = useMetricCatalog();
   const { toLayoutViewSearch } = useSkyfieldTargetLinks();
+  const { toFirstPage } = useQueryCatalog();
+  const { readLinkDays, toDatesSearch } = useDateRules();
+  const { periodDates, snapLinkDays } = useCalendarDays();
+  const { toAllDayDisplay } = useDisplayLink();
   const value = useSearch({
     from: "/",
     select: ({ display, filtering, layout }) =>
@@ -52,13 +59,19 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 
   // 💪 Handlers
   const onChange = (edit: LayoutQueryChange, replace = false): void => {
-    const { dates, day, ...change } = edit;
+    const { dates, day, scale, ...change } = edit;
 
     void navigate({
       replace,
       search: (previous) => ({
-        ...toDaysSearch(previous, { dates, day, layout: change.layout }),
-        pagination: toFirstPage(previous.pagination),
+        ...(scale === undefined
+          ? toDaysSearch(
+              previous,
+              { dates, day, layout: change.layout },
+              { periodDates, readLinkDays, snapLinkDays, toDatesSearch },
+            )
+          : toScaleSearch(previous, scale, { periodDates, toDatesSearch })),
+        pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
         // A layout opens with its all-day rows as they come.
         ...("layout" in change
           ? { display: toAllDayDisplay(previous.display, "grouped") }
@@ -94,13 +107,28 @@ function toDaysSearch(
     day: string | undefined;
     layout: LayoutName | undefined;
   }>,
+  {
+    periodDates,
+    readLinkDays,
+    snapLinkDays,
+    toDatesSearch,
+  }: Readonly<
+    Pick<UseCalendarDaysResult, "periodDates" | "snapLinkDays"> &
+      Pick<UseDateRulesResult, "readLinkDays" | "toDatesSearch">
+  >,
 ): CalendarSearch {
   const { dates, day, layout } = change;
   const linked = readLinkDays(previous.filtering?.rules);
 
   if (dates !== undefined) return toDatesSearch(previous, dates);
 
-  if (day !== undefined) return toPeriodSearch(previous, day, layout);
+  if (day !== undefined) {
+    return toPeriodSearch(previous, day, {
+      layout,
+      periodDates,
+      toDatesSearch,
+    });
+  }
 
   if (linked === undefined || layout === undefined) return previous;
 
@@ -144,11 +172,35 @@ function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
   };
 }
 
+/** The grouping without the date groups a layout cannot draw; none when nothing is left. */
+function toOfferedGrouping(
+  { levels }: LevelsGrouping,
+  layout: LayoutName,
+): LevelsGrouping | undefined {
+  const offered: string[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const slug of levels) {
+    if (isOfferedGroup(slug, layout)) offered.push(slug);
+  }
+
+  return offered.length === 0 ? undefined : { levels: offered };
+}
+
 /** The link showing the period of a day that the layout, else the one shown, takes. */
 function toPeriodSearch(
   previous: CalendarSearch,
   day: string,
-  layout: LayoutName | undefined,
+  {
+    layout,
+    periodDates,
+    toDatesSearch,
+  }: Readonly<
+    Pick<UseCalendarDaysResult, "periodDates"> &
+      Pick<UseDateRulesResult, "toDatesSearch"> & {
+        layout: LayoutName | undefined;
+      }
+  >,
 ): CalendarSearch {
   const shown = layout ?? readOpeningLayout(previous.layout);
   const linked = readDates(previous.filtering?.rules);
@@ -158,4 +210,34 @@ function toPeriodSearch(
     previous,
     periodDates(shown ?? "calendar-month", day, scale),
   );
+}
+
+/** The link showing the timeline's period around its days, or around today when it names none. */
+function toScaleSearch(
+  previous: CalendarSearch,
+  scale: TimelineScale,
+  {
+    periodDates,
+    toDatesSearch,
+  }: Readonly<
+    Pick<UseCalendarDaysResult, "periodDates"> &
+      Pick<UseDateRulesResult, "toDatesSearch">
+  >,
+): CalendarSearch {
+  const linked = readDates(previous.filtering?.rules);
+
+  if (linked === undefined && scale !== "day") {
+    return toDatesSearch(previous, [`this-${scale}`]);
+  }
+
+  const day =
+    linked === undefined
+      ? parseCalendarDate(undefined, new Date()).toISOString().slice(0, 10)
+      : framedDay(linked);
+  const dates = periodDates("timeline", day, scale);
+
+  // Days already drawn are no edit, so a word stays.
+  return dates.join(",") === linked?.join(",")
+    ? previous
+    : toDatesSearch(previous, dates);
 }

@@ -1,14 +1,33 @@
 import { useCallback } from "react";
 
-import { OFFSET_FORMATS } from "./calendar-days.constants";
-import { formatCalendarDate } from "./calendar-days.utilities";
+import { toRelativeRange } from "@codebase/presentation";
 
+import { CALENDAR_PERIODS } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.constants";
+import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
+
+import { OFFSET_FORMATS, WEEK_DAYS } from "./calendar-days.constants";
+import {
+  addCalendarDays,
+  formatCalendarDate,
+  framedDay,
+  getTimelineDays,
+  getVisibleDays,
+  toDays,
+} from "./calendar-days.utilities";
+
+import type { DateSpan } from "../../../../../calendar-frame/events-api.types";
+import type { LinkDays } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.types";
+import type {
+  LayoutName,
+  TimelineScale,
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
 
 // 🧩 Hook
 
 /**
- * Writes zoned midnights and tells a whole month.
+ * Writes zoned midnights, tells a whole month, and frames the dates a layout shows.
  */
 export function useCalendarDays(): UseCalendarDaysResult {
   // 🪝 Hooks
@@ -63,5 +82,84 @@ export function useCalendarDays(): UseCalendarDaysResult {
     formatCalendarDate,
     getZonedMidnight,
     isWholeMonth,
+    periodDates,
+    snapDates,
+    snapLinkDays,
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The weeks a month's grid draws, from UTC midnight to UTC midnight.
+ */
+function getGridDays(anchor: Date): DateSpan {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const first = new Date(Date.UTC(year, month, 1));
+  const last = new Date(Date.UTC(year, month + 1, 0));
+
+  return {
+    end: new Date(Date.UTC(year, month + 1, WEEK_DAYS - last.getUTCDay())),
+    start: new Date(Date.UTC(year, month, 1 - first.getUTCDay())),
+  };
+}
+
+/**
+ * The days a layout shows by default around a day: its period, else the month.
+ */
+function periodDates(
+  layout: LayoutName,
+  day: string,
+  scale: TimelineScale = "month",
+): readonly [string, string] {
+  if (layout === "calendar-day") return [day, day];
+
+  // The day is given, so this reads it as `parseCalendarDate` does, at noon UTC.
+  const anchor = new Date(`${day}T12:00:00Z`);
+
+  const span =
+    layout === "calendar-month"
+      ? getGridDays(anchor)
+      : layout === "calendar-week" || layout === "calendar-year"
+        ? getVisibleDays(layout, anchor)
+        : getTimelineDays(layout === "timeline" ? scale : "month", anchor);
+
+  return toDays(span);
+}
+
+/**
+ * The dates a layout shows of a range: a calendar's period, else the range itself, the table's, Charts' and Totals' at most 366 days.
+ */
+function snapDates(
+  layout: LayoutName,
+  dates: readonly [string, string],
+): readonly [string, string] {
+  if (
+    layout === "calendar-day" ||
+    layout === "calendar-week" ||
+    layout === "calendar-month" ||
+    layout === "calendar-year"
+  ) {
+    return periodDates(layout, framedDay(dates));
+  }
+
+  const [first, last] = dates;
+  const limit = addCalendarDays(first, MAXIMUM_DAYS - 1);
+
+  return isYearBounded(layout) && last > limit ? [first, limit] : dates;
+}
+
+/** A link's days as a layout draws them: a word kept where it draws that period. */
+function snapLinkDays(layout: LayoutName, days: LinkDays): LinkDays {
+  if (days.length === 2) return snapDates(layout, days);
+
+  const [period] = days;
+  const drawn = CALENDAR_PERIODS[layout];
+
+  if (drawn === undefined || drawn === period) return days;
+
+  const { from, to } = toRelativeRange(period, new Date());
+
+  return snapDates(layout, [from, to]);
 }

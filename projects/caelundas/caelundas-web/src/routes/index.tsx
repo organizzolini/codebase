@@ -9,12 +9,12 @@ import {
   primeCalendarPage,
   readOpeningView,
 } from "../components/calendar-page/calendar-page-query.utilities";
+import { useLinkError } from "../components/calendar-page/components/layout-error/hooks/use-link-error/use-link-error";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import { MetricCatalogContext } from "../components/layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.constants";
 import {
-  describeLinkError,
   readCalendarSearch,
   validateCalendarSearch,
 } from "../components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -86,7 +86,8 @@ function IndexError(
 ): ReactNode {
   const { error, reset } = properties;
 
-  const fault = describeLinkError(error);
+  // 🪝 Hooks
+  const { fault } = useLinkError(error);
 
   if (fault !== undefined) return <LayoutError error={fault} />;
 

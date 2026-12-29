@@ -4,8 +4,8 @@
 export interface LinkContext {
   /** The organization the storage records belong to. */
   owner: string;
-  /** Every `<name>@<version>` the publish step put on npm in this run. */
-  published: ReadonlySet<string>;
+  /** The integrity of each `<name>@<version>` this run put on npm. */
+  published: ReadonlyMap<string, string>;
   /** The npm registry each storage record names, with a trailing slash. */
   registryUrl: string;
   /** Whether this run rehearses against another registry, recording nothing. */

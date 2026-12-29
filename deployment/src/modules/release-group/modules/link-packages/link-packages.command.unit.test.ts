@@ -50,6 +50,10 @@ const tarballUrlOf = (
 const checksumOf = (project: string): string =>
   hash("sha256", tarballOf(project));
 
+/** The integrity pnpm reports for the given package's published tarball. */
+const integrityOf = (project: string): string =>
+  `sha512-${hash("sha512", tarballOf(project), "base64")}`;
+
 /** The command line that asks for a digest's storage records. */
 const recordsLine = (project: string): string =>
   `gh api orgs/owner/artifacts/sha256:${checksumOf(project)}/metadata/storage-records`;
@@ -85,6 +89,7 @@ describe(LinkPackagesCommand, () => {
     [nxCommandLine("graph *")]: succeeded(),
     [nxCommandLine("show projects --projects projects/ic-suite/*/* --json")]:
       succeeded(JSON.stringify(Object.keys(PACKAGES))),
+    "pnpm --dir projects/ic-suite/tool/cli pack --out *": succeeded(),
     [recordsLine("cli")]: { status: 1, stderr: "HTTP 404", stdout: "{}" },
     [recordsLine("core")]: succeeded(
       JSON.stringify({
@@ -134,6 +139,9 @@ describe(LinkPackagesCommand, () => {
           }),
         );
       },
+      "pnpm --dir projects/ic-suite/tool/cli pack --out *": (command): void => {
+        fs.writeFileSync(String(command.at(-1)), tarballOf("cli"));
+      },
     });
     const subject = await module.resolve(LinkPackagesCommand);
 
@@ -152,7 +160,7 @@ describe(LinkPackagesCommand, () => {
     fs.writeFileSync(outputFile, "");
     fs.writeFileSync(
       path.join(runnerTemp, "newly-published.txt"),
-      "@tool/cli@1.0.0\n",
+      `@tool/cli@1.0.0 ${integrityOf("cli")}\n`,
     );
     vi.spyOn(process, "cwd").mockReturnValue(workspace);
     writeFileTree(workspace, {
@@ -221,13 +229,15 @@ describe(LinkPackagesCommand, () => {
     expect(fs.readFileSync(outputFile, "utf8")).toBe("attest=true\n");
     expect(
       calls.some(({ line }) => line.startsWith("npm view @tool/cli@1.0.0")),
-    ).toBe(true);
+    ).toBe(false);
 
-    const curl = calls.find(({ line }) => line.startsWith("curl"))?.line ?? "";
+    const curls = calls
+      .map(({ line }) => line)
+      .filter((line) => line.startsWith("curl"));
 
-    expect(curl).toBe(
-      `curl --silent --show-error --fail --location --retry 48 --retry-all-errors --retry-delay 10 --retry-max-time 480 --output ${curl.split(" ").at(-2)} ${tarballUrlOf("cli", "1.0.0", "https://registry.npmjs.org/")}`,
-    );
+    expect(curls).toStrictEqual([
+      `curl --silent --show-error --fail --location --retry 48 --retry-all-errors --retry-delay 10 --retry-max-time 480 --output ${curls[0]?.split(" ").at(-2)} ${tarballUrlOf("core", "2.0.0", "https://registry.npmjs.org/")}`,
+    ]);
     expect(recordBodies).toStrictEqual([
       {
         artifact_url: "https://www.npmjs.com/package/@tool/cli/v/1.0.0",
@@ -283,6 +293,47 @@ describe(LinkPackagesCommand, () => {
     expect(process.exitCode).toBe(1);
   });
 
+  it.each([
+    {
+      answers: {},
+      published: "sha512-other",
+      reason: "packs to other bytes than were published",
+    },
+    {
+      answers: {
+        "pnpm --dir projects/ic-suite/tool/cli pack --out *": failed("broken"),
+      },
+      published: integrityOf("cli"),
+      reason: "cannot be packed",
+    },
+  ])(
+    "hashes npm's copy of a new package that $reason",
+    async ({ answers, published }) => {
+      expect.hasAssertions();
+
+      fs.writeFileSync(
+        path.join(runnerTemp, "newly-published.txt"),
+        `@tool/cli@1.0.0 ${published}\n`,
+      );
+      const calls = await runCommand({ ...script(), ...answers });
+
+      expect(
+        calls.some(({ line }) =>
+          line.endsWith(
+            tarballUrlOf("cli", "1.0.0", "https://registry.npmjs.org/"),
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        fs.readFileSync(
+          path.join(runnerTemp, "attestation-subjects.txt"),
+          "utf8",
+        ),
+      ).toBe(`${checksumOf("cli")}  @tool/cli@1.0.0\n`);
+      expect(process.exitCode).toBe(0);
+    },
+  );
+
   it("fails a package whose tarball cannot be downloaded", async () => {
     expect.hasAssertions();
 
@@ -292,10 +343,10 @@ describe(LinkPackagesCommand, () => {
     });
 
     expect(reportLines).toStrictEqual([
-      "❌ @tool/cli@1.0.0: curl: (22) 404",
+      "🔗 Linking @tool/cli@1.0.0 to owner/codebase",
       "❌ @tool/core@2.0.0: curl: (22) 404",
     ]);
-    expect(fs.readFileSync(outputFile, "utf8")).toBe("");
+    expect(fs.readFileSync(outputFile, "utf8")).toBe("attest=true\n");
     expect(process.exitCode).toBe(1);
   });
 
@@ -304,15 +355,13 @@ describe(LinkPackagesCommand, () => {
 
     const calls = await runCommand({
       ...script(),
-      "npm view @tool/cli@1.0.0 dist.tarball --registry https://registry.npmjs.org/":
-        succeeded("\n"),
       "npm view @tool/core@2.0.0 dist.tarball --registry https://registry.npmjs.org/":
         succeeded("\n"),
     });
 
     expect(
       calls.some(({ line }) =>
-        line.endsWith("https://registry.npmjs.org/@tool/cli/-/cli-1.0.0.tgz"),
+        line.endsWith("https://registry.npmjs.org/@tool/core/-/core-2.0.0.tgz"),
       ),
     ).toBe(true);
     expect(process.exitCode).toBe(0);
@@ -324,10 +373,6 @@ describe(LinkPackagesCommand, () => {
     vi.stubEnv("NPM_REGISTRY", "http://localhost:4873");
     const calls = await runCommand({
       ...script(),
-      "npm view @tool/cli@1.0.0 dist.tarball --registry http://localhost:4873/":
-        succeeded(
-          `${tarballUrlOf("cli", "1.0.0", "http://localhost:4873/")}\n`,
-        ),
       "npm view @tool/core@2.0.0 version --registry http://localhost:4873":
         failed(),
       "npm view @tool/fresh@0.1.0 version --registry http://localhost:4873":
@@ -335,11 +380,6 @@ describe(LinkPackagesCommand, () => {
     });
 
     expect(calls.some(({ line }) => line.startsWith("gh "))).toBe(false);
-    expect(
-      calls.some(({ line }) =>
-        line.endsWith("http://localhost:4873/@tool/cli/-/cli-1.0.0.tgz"),
-      ),
-    ).toBe(true);
     expect(reportLines).toStrictEqual([
       "🧪 @tool/cli@1.0.0 is not recorded on GitHub in a rehearsal",
     ]);

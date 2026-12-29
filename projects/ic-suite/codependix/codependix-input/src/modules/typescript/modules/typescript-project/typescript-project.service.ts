@@ -92,8 +92,8 @@ export class TypescriptProjectService {
   // 🌎 Public Methods
 
   /**
-   * Builds a program for each of a project's configurations, keeping host and options. Files of
-   * projects beneath are left out, whatever a tsconfig includes.
+   * Builds a program for each of a project's configurations, reading neither imports, which are
+   * resolved without it, nor files of projects beneath.
    */
   buildProgram(project: TypescriptProject): TypescriptProjectProgram {
     const { nestedRoots = [] } = project;
@@ -119,7 +119,11 @@ export class TypescriptProjectService {
         return {
           host,
           options,
-          program: ts.createProgram({ host, options, rootNames }),
+          program: ts.createProgram({
+            host,
+            options: { ...options, noResolve: true },
+            rootNames,
+          }),
         };
       },
     );

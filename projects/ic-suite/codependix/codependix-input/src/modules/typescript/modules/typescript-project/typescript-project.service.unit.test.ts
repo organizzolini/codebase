@@ -216,6 +216,25 @@ describe(TypescriptProjectService, () => {
     expect(listRootFiles(project)).toStrictEqual([[]]);
   });
 
+  it("leaves a file the project only imports out of the program", async () => {
+    const project = await buildProject({
+      name: "importer",
+      sources: {
+        "outside.ts": "export const outside = 1;\n",
+        "src/index.ts":
+          'import { outside } from "../outside";\nexport const inside = outside;\n',
+      },
+    });
+
+    const { programs } = service.buildProgram(project);
+
+    expect(
+      programs.map(({ program }) =>
+        program.getSourceFiles().map((file) => path.basename(file.fileName)),
+      ),
+    ).toStrictEqual([["index.ts"]]);
+  });
+
   it("throws when a tsconfig cannot be read", async () => {
     const project = await buildProject({
       configuration: "{ not valid json",
