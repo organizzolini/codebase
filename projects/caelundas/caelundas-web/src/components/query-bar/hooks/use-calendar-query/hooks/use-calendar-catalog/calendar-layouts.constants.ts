@@ -4,6 +4,7 @@ import {
   ChartGantt,
   Database,
   Galaxy,
+  LayoutList,
   Sigma,
   Table,
 } from "lucide-react";
@@ -46,6 +47,7 @@ export const LAYOUT_ICONS: Readonly<
     label: LAYOUT_LABELS["calendar-year"],
   }),
   charts: createElement(ChartColumn, { "aria-hidden": "true" }),
+  list: createElement(LayoutList, { "aria-hidden": "true" }),
   skyfield: createElement(Galaxy, { "aria-hidden": "true" }),
   table: createElement(Table, { "aria-hidden": "true" }),
   timeline: createElement(ChartGantt, { "aria-hidden": "true" }),
@@ -77,9 +79,9 @@ export const LAYOUT_MENU = [
   },
   {
     icon: createElement(Database, { "aria-hidden": "true" }),
-    layouts: ["table", "charts", "totals"],
+    layouts: ["table", "list", "charts", "totals"],
     name: "Database",
-    note: "The events as rows, charts or totals.",
+    note: "The events as rows, cards, charts or totals.",
     slug: "database",
   },
   "skyfield",

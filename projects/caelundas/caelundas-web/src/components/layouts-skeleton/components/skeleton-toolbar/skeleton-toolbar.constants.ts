@@ -13,6 +13,7 @@ export const TOOLBAR_HEIGHTS: Readonly<Record<LayoutName, string>> = {
   "calendar-week": "md:h-29",
   "calendar-year": "md:h-29",
   charts: "md:h-38",
+  list: "md:h-38",
   skyfield: "md:h-12",
   table: "md:h-38",
   timeline: "md:h-29",

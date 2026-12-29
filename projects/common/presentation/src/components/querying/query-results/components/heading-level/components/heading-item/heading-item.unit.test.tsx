@@ -138,6 +138,30 @@ describe(HeadingItem, () => {
     expect(caret?.className).toContain("rounded-xl");
   });
 
+  it("leads its name with its icon in a card, tinted by its style", () => {
+    render(
+      <HeadingItem
+        cardStyle={{ background: "red" }}
+        columnCount={1}
+        depth={0}
+        heading={heading}
+        icon={<svg data-testid="lead" />}
+        isOpen={false}
+        layout="list"
+        metrics={[]}
+        onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+        renderOpen={() => null}
+      />,
+    );
+
+    const lead = screen.getByTestId("lead");
+
+    expect(lead.nextElementSibling?.textContent).toBe("Red");
+    expect(
+      lead.closest<HTMLElement>("[data-slot=card]")?.style.background,
+    ).toBe("red");
+  });
+
   it("opens a table's heading once by a press on its caret or its row", () => {
     const onOpenChange = vi.fn<(isOpen: boolean) => void>();
 

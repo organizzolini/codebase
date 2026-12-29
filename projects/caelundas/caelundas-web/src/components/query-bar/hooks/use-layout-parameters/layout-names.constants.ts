@@ -14,6 +14,7 @@ export const LAYOUT_NAMES = [
   "calendar-day",
   "timeline",
   "table",
+  "list",
   "charts",
   "totals",
   "skyfield",
@@ -30,6 +31,7 @@ export const LAYOUT_LABELS: Readonly<
   "calendar-week": "Week",
   "calendar-year": "Year",
   charts: "Charts",
+  list: "List",
   skyfield: "Skyfield",
   table: "Table",
   timeline: "Timeline",
@@ -49,6 +51,7 @@ export const LAYOUT_NOTES: Readonly<
   "calendar-year":
     "Every month of the year in a grid, with its events as pills.",
   charts: "Bar charts of metrics over the groups, stacked by subgroup.",
+  list: "Events as cards nested under the cards of their groups.",
   skyfield: "Explore the skyfield directly, with controls to pan and zoom.",
   table: "Events as rows nested under their groups, with the columns you pick.",
   timeline: "Events along a time axis, in rows by group.",
@@ -83,6 +86,7 @@ export const LAYOUT_PERIODS: Readonly<
   "calendar-week": "this week",
   "calendar-year": "this year",
   charts: "in these days",
+  list: "in these days",
   skyfield: "in these days",
   table: "in these days",
   timeline: "in this period",
@@ -93,6 +97,11 @@ export const LAYOUT_PERIODS: Readonly<
  * The layouts that measure the table's days instead of listing them.
  */
 export const METRIC_LAYOUTS = ["charts", "totals"] as const;
+
+/**
+ * The layouts listing events a page at a time, with picked columns.
+ */
+export const PAGED_LAYOUTS = ["table", "list"] as const;
 
 /**
  * The span a timeline link naming none shows.

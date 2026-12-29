@@ -21,7 +21,10 @@ import {
 import { defaultGroup } from "../../../../query-string.utilities";
 import { isComparable } from "../../../use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../../../use-layout-parameters/layout-names.utilities";
 import { listKnownViews } from "../../use-calendar-query.utilities";
 
 import { toLayoutAttributes } from "./calendar-attributes.utilities";
@@ -280,7 +283,7 @@ function toStandingSorts(
 
   for (const { field } of sorting) sorted.add(field);
   // The table's name is a column, and its metric layouts count nothing apart.
-  if (layout === "table") unoffered.add(NAME_COLUMN.slug);
+  if (isPagedLayout(layout)) unoffered.add(NAME_COLUMN.slug);
   if (isMetric) unoffered.add("count");
 
   for (const { icon, name, note, slug } of SORT_OPTIONS) {
