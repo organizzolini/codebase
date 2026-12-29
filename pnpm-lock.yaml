@@ -3617,6 +3617,9 @@ importers:
       ignore:
         specifier: 'catalog:'
         version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
       mdast:
         specifier: 'catalog:'
         version: 3.0.0
