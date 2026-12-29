@@ -9,7 +9,7 @@ import {
   SYNODIC_STAGE_BY_PHASE,
 } from "../../../attribute-paths/attribute-values.constants";
 
-import { PHASE_NOTES, STAGE_NOTES } from "./attribute-metadata-notes.constants";
+import { PHASE_NOTES } from "./attribute-metadata-notes.constants";
 import {
   byLastWord,
   family,
@@ -24,19 +24,19 @@ import type {
 
 // 🔐 Private Constants
 
-/** Each synodic stage with its icon, in the order a cycle reaches it. */
-const SYNODIC_STAGES: readonly (readonly [string, string])[] = [
-  ["Conjunction", "merge"],
-  ["Rise and Set", "sun-moon"],
-  ["Visibility", "eye"],
-  ["Widening", "unfold-horizontal"],
-  ["Elongation", "move-horizontal"],
-  ["Brightest", "sparkles"],
-  ["Opposition", "refresh-cw"],
-  ["Closing", "fold-horizontal"],
-];
+/** The headings of the synodic phases, in the order a cycle reaches them. */
+const SYNODIC_STAGES = [
+  "Conjunction",
+  "Rise and Set",
+  "Visibility",
+  "Widening",
+  "Elongation",
+  "Brightest",
+  "Opposition",
+  "Closing",
+] as const;
 
-const MOON_PHASE_NOTES: readonly (readonly [string, string])[] = [
+const LUNAR_PHASE_NOTES: readonly (readonly [string, string])[] = [
   ["New", "The Moon is between the Earth and the Sun, dark."],
   ["Waxing Crescent", "A thin crescent, growing from new."],
   ["First Quarter", "Half the Moon is lit, waxing."],
@@ -129,7 +129,7 @@ const YEAR_EVENTS: readonly AttributeDefinition[] = [
       name,
       `The span from ${name.replace(" to ", " to the point of ")}.`,
     ]),
-    "Wheel Eighths",
+    "Eighths",
   ),
   ...family(
     "grid-2x2",
@@ -138,7 +138,7 @@ const YEAR_EVENTS: readonly AttributeDefinition[] = [
       `${name} Hexadecan`,
       `The point ${String(sixteenths)}/16 of the way round the year.`,
     ]),
-    "Hexadecans",
+    "Sixteenths",
   ),
   ...family(
     "ruler",
@@ -149,12 +149,12 @@ const YEAR_EVENTS: readonly AttributeDefinition[] = [
         ? `From ${name.slice(5)} to the hexadecan after it.`
         : `From the hexadecan before ${name.slice(4)} to it.`,
     ]),
-    "Wheel Sixteenths",
+    "Sixteenths",
   ),
 ];
 
 const SYNODIC_PHASES: readonly AttributeDefinition[] = SYNODIC_STAGES.flatMap(
-  ([stage]) =>
+  (stage) =>
     family(
       byLastWord({
         Brightest: "sparkles",
@@ -239,23 +239,17 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
       [
         "Quarters",
         "calendar-clock",
-        "The four turning points of the year: the solstices and equinoxes.",
+        "The four turning points of the year, the solstices and equinoxes, and the seasons between them.",
       ],
       [
         "Eighths",
         "calendar-check",
-        "The four days midway between a solstice and an equinox.",
+        "The four days midway between a solstice and an equinox, and the eight spans between the year's named points.",
       ],
       [
-        "Wheel Eighths",
-        "ship-wheel",
-        "The eight spans between neighboring named points of the year.",
-      ],
-      ["Hexadecans", "grid-2x2", "The sixteen divisions of the year."],
-      [
-        "Wheel Sixteenths",
-        "ruler",
-        "The sixteen spans between the year's points, each after a named point or before the next.",
+        "Sixteenths",
+        "grid-2x2",
+        "The eight hexadecans, midway between the year's named points, and the sixteen spans they bound.",
       ],
     ]),
   ),
@@ -268,7 +262,7 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
   field(
     "Solar",
     [
-      "Solar Apsis",
+      "Solar Apsides",
       "sun-dim",
       "The Earth's distance from the Sun: its nearest and farthest points, and the spans between.",
     ],
@@ -285,19 +279,19 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
   ),
   field(
     "Lunar",
-    ["Moon Phase", "moon-star", "The Moon's phases through the month."],
+    ["Lunar Phase", "moon-star", "The Moon's phases through the month."],
     family(
       (name) =>
         ({ "First Quarter": "contrast", Full: "circle", New: "circle-dot" })[
           name
         ] ?? "moon-star",
-      MOON_PHASE_NOTES,
+      LUNAR_PHASE_NOTES,
     ),
   ),
   field(
     "Lunar",
     [
-      "Lunar Apsis",
+      "Lunar Apsides",
       "orbit",
       "The Moon's nearest and farthest points from the Earth.",
     ],
@@ -320,7 +314,11 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
       ["Solar Zenith", "arrow-up-to-line", "The Sun's highest point."],
       ["Sunset", "sunset", "The Sun crosses the horizon downward."],
       ["Solar Nadir", "arrow-down-to-line", "The Sun's lowest point."],
-      ["Daylight", "sun", "The Sun is above the horizon."],
+      [
+        "Daylight",
+        "sun",
+        "From civil dawn to civil dusk: the Sun is up, or no more than 6° below the horizon.",
+      ],
       ["Night", "moon", "The Sun is more than 18° below the horizon."],
     ]),
   ),
@@ -395,54 +393,20 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
     [
       "Direction",
       "compass",
-      "A planet's apparent direction against the stars.",
-    ],
-    rows([
-      ["Retrograde", "rotate-ccw", "The span a planet moves backward."],
-      ["Prograde", "rotate-cw", "The span a planet moves forward."],
-    ]),
-  ),
-  field(
-    "Planetary",
-    [
-      "Station",
-      "circle-dot",
-      "The instant a planet turns from one direction to the other.",
+      "The way a planet moves against the stars, or turns to move at a station.",
     ],
     rows([
       [
-        "Stations Retrograde",
+        "Retrograde",
         "rotate-ccw",
-        "The planet turns to move backward.",
+        "The planet moves backward, or turns backward at a station.",
       ],
-      ["Stations Prograde", "rotate-cw", "The planet turns to move forward."],
+      [
+        "Prograde",
+        "rotate-cw",
+        "The planet moves forward, or turns forward at a station.",
+      ],
     ]),
-  ),
-  field(
-    "Planetary",
-    [
-      "Synodic Cycle",
-      "refresh-cw",
-      "Whose cycle of visibility with the Sun a phase belongs to.",
-    ],
-    family("refresh-cw", [
-      ["Mercurian", "Mercury's cycle of visibility with the Sun."],
-      ["Venusian", "Venus's cycle of visibility with the Sun."],
-      ["Martian", "Mars's cycle of visibility with the Sun."],
-    ]),
-  ),
-  field(
-    "Planetary",
-    [
-      "Synodic Stage",
-      "milestone",
-      "The stage of a planet's cycle with the Sun.",
-    ],
-    rows(
-      SYNODIC_STAGES.map(
-        ([stage, icon]) => [stage, icon, STAGE_NOTES[stage] ?? ""] as const,
-      ),
-    ),
   ),
   field(
     "Planetary",
@@ -451,38 +415,54 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
   ),
   field(
     "Eclipse",
-    ["Eclipse", "eclipse", "Solar and lunar eclipses."],
-    rows([
-      ["Solar Eclipse", "sun", "The Moon covers the Sun."],
-      ["Lunar Eclipse", "moon", "The Earth's shadow falls on the Moon."],
-    ]),
+    [
+      "Eclipse Type",
+      "blend",
+      "Whether the Sun or the Moon is eclipsed, and how much of it.",
+    ],
+    [
+      ...rows(
+        [
+          ["Total Solar", "circle", "The Moon covers the whole Sun."],
+          [
+            "Annular Solar",
+            "sun",
+            "The Moon is too far to cover the Sun, leaving a ring.",
+          ],
+          [
+            "Hybrid Solar",
+            "sun",
+            "The eclipse shifts between annular and total along its path.",
+          ],
+          ["Partial Solar", "contrast", "The Moon covers part of the Sun."],
+        ],
+        "Solar",
+      ),
+      ...rows(
+        [
+          [
+            "Total Lunar",
+            "circle",
+            "The Earth's shadow covers the whole Moon.",
+          ],
+          [
+            "Partial Lunar",
+            "contrast",
+            "The Earth's shadow covers part of the Moon.",
+          ],
+          [
+            "Penumbral Lunar",
+            "moon",
+            "The Moon passes through the outer edge of the Earth's shadow.",
+          ],
+        ],
+        "Lunar",
+      ),
+    ],
   ),
   field(
     "Eclipse",
-    ["Eclipse Type", "blend", "How much of the Sun or Moon is covered."],
-    rows([
-      ["Total", "circle", "The whole Sun or Moon is covered."],
-      [
-        "Annular",
-        "sun",
-        "The Moon is too far to cover the Sun, leaving a ring.",
-      ],
-      [
-        "Hybrid",
-        "sun",
-        "The eclipse shifts between annular and total along its path.",
-      ],
-      ["Partial", "contrast", "Only part of the Sun or Moon is covered."],
-      [
-        "Penumbral",
-        "moon",
-        "The Moon passes through the outer edge of the Earth's shadow.",
-      ],
-    ]),
-  ),
-  field(
-    "Eclipse",
-    ["Eclipse Frame", "scan", "What an eclipse is measured from."],
+    ["Eclipse Viewpoint", "scan", "Where an eclipse is seen from."],
     rows([
       ["Geocentric", "globe", "From the Earth's center."],
       ["Topocentric", "map-pin", "From the observer's place."],

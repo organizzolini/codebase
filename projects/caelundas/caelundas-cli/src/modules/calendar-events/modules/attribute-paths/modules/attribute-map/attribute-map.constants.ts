@@ -1,6 +1,6 @@
 import { eclipseTypeLabelByType } from "../../../../../perfective/modules/eclipses/eclipses.constants";
 
-import { eventSubtype, named, none, renamed } from "./attribute-map.utilities";
+import { eventType, named, none, renamed } from "./attribute-map.utilities";
 
 import type { AttributePath } from "../../../attributes/attributes.types";
 
@@ -28,7 +28,7 @@ export const SHARED_ATTRIBUTE_MAP: Readonly<
 /** Raw tags whose meaning depends on event kind, by the raw tag naming that kind; the maps built from bodies, aspects and the solar year are added by `AttributeMapService`. */
 export const CONTEXT_ATTRIBUTE_MAPS = {
   "Daily Lunar Cycle": {
-    ...eventSubtype({ "Daily Lunar Cycle": "Lunar Day" }),
+    ...eventType("Daily Lunar Cycle", "Terrestrial"),
     ...named("Lunar Day", [
       "Lunar Nadir",
       "Lunar Zenith",
@@ -39,72 +39,55 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
     ]),
   },
   "Daily Solar Cycle": {
-    ...eventSubtype({ "Daily Solar Cycle": "Solar Day" }),
+    ...eventType("Daily Solar Cycle", "Terrestrial"),
     ...named("Solar Day", ["Solar Nadir", "Solar Zenith", "Sunrise", "Sunset"]),
   },
   Direction: {
-    ...eventSubtype({ Direction: "Direction" }),
-    ...renamed("Station", {
-      Direct: "Stations Prograde",
-      Retrograde: "Stations Retrograde",
-    }),
+    ...eventType("Direction", "Planetary"),
+    // The direction a station turns to; its Temporality tells it from the span.
+    ...renamed("Direction", { Direct: "Prograde", Retrograde: "Retrograde" }),
   },
   Directs: {
     Directs: [
-      ["Event Subtype", "Direction"],
+      ["Event Type", "Planetary"],
       ["Direction", "Prograde"],
     ],
   },
   Eclipse: {
-    ...eventSubtype({ Eclipse: "Eclipse" }),
-    ...renamed("Eclipse", { Lunar: "Lunar Eclipse", Solar: "Solar Eclipse" }),
-    ...named("Eclipse Type", ECLIPSE_TYPE_NAMES),
+    ...eventType("Eclipse", "Eclipse"),
+    // `AttributePathsService` joins these with Solar or Lunar.
+    ...none(ECLIPSE_TYPE_NAMES),
     ...named("Eclipse Stage", ["Beginning", "Ending", "Maximum"]),
-    ...renamed("Eclipse Frame", {
+    ...renamed("Eclipse Viewpoint", {
       Geocentric: "Geocentric",
       "Topocentric Visibility": "Topocentric",
     }),
   },
-  Ingress: eventSubtype({ Ingress: "Sign Transit" }),
+  Ingress: eventType("Ingress", "Sign"),
   "Lunar Apsides": {
-    ...eventSubtype({ "Lunar Apsides": "Lunar Apsis" }),
-    ...named("Lunar Apsis", ["Advancing", "Apogee", "Perigee", "Retreating"]),
+    ...eventType("Lunar Apsides", "Lunar"),
+    ...named("Lunar Apsides", ["Advancing", "Apogee", "Perigee", "Retreating"]),
   },
-  "Planetary Phase": eventSubtype({ "Planetary Phase": "Synodic Phase" }),
+  "Planetary Phase": eventType("Planetary Phase", "Planetary"),
   Retrogrades: {
     Retrogrades: [
-      ["Event Subtype", "Direction"],
+      ["Event Type", "Planetary"],
       ["Direction", "Retrograde"],
     ],
   },
   Twilight: {
-    ...none(["Evening", "Morning", "Twilight"]),
-    ...Object.fromEntries(
-      ["Daylight", "Night"].map((name): [string, readonly AttributePath[]] => [
-        name,
-        [
-          ["Event Subtype", "Solar Day"],
-          ["Solar Day", name],
-        ],
-      ]),
-    ),
-    ...Object.fromEntries(
-      [
-        "Astronomical Dawn",
-        "Astronomical Dusk",
-        "Astronomical Twilight",
-        "Civil Dawn",
-        "Civil Dusk",
-        "Nautical Dawn",
-        "Nautical Dusk",
-        "Nautical Twilight",
-      ].map((name): [string, readonly AttributePath[]] => [
-        name,
-        [
-          ["Event Subtype", "Twilight"],
-          ["Twilight", name],
-        ],
-      ]),
-    ),
+    ...none(["Evening", "Morning"]),
+    ...eventType("Twilight", "Terrestrial"),
+    ...named("Solar Day", ["Daylight", "Night"]),
+    ...named("Twilight", [
+      "Astronomical Dawn",
+      "Astronomical Dusk",
+      "Astronomical Twilight",
+      "Civil Dawn",
+      "Civil Dusk",
+      "Nautical Dawn",
+      "Nautical Dusk",
+      "Nautical Twilight",
+    ]),
   },
 } satisfies Record<string, Record<string, readonly AttributePath[]>>;

@@ -70,7 +70,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dipole**: The cosmic microwave background's dipole, whose apex and repeller are deep-sky points.
 - **disc**: Apparent circular face of the Sun or Moon as seen from the observer, whose radius decides eclipse overlap geometry.
 - **divide**:
-- **division**: A named cut of something: the Sun's year, from Halves to Wheel Sixteenths (Year Division), or a sign, into Whole Sign, Decans and Halves (Sign Division).
+- **division**: A named cut of the Sun's year, from Halves to Sixteenths (Year Division).
 - **dubhe**: Alpha Ursae Majoris, a bright catalog star that skyfield unit tests use as a fixture.
 - **duodecuple**: Stellium of twelve bodies in conjunction, labeled duodecuple stellium and assigned its own symbol in the stellium constants.
 - **dusk**: Evening twilight moment when the Sun sinks through a depression angle, closing civil, nautical, or astronomical evening light.
@@ -119,7 +119,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hygiea**: The main-belt minor planet Hygiea, tracked as a body in the ephemeris and the attribute tree.
 - **illumination**: Fraction of a body's disc that is lit, computed as an ephemeris series but deliberately not used to time Moon phases.
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
-- **imply**: To settle one attribute value from another, as `impliedPaths` takes the Event Type from a subtype and the Sign Division from a portion.
 - **inferior**: Conjunction of Mercury or Venus passing between the Earth and the Sun, as the planet crosses from east of the Sun to west.
 - **infix**:
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
