@@ -10,20 +10,18 @@ import type {
   NumberedPage,
 } from "./graphql-server.types";
 
-// 🔐 Private Constants
-
-/** The most operations one request may list; they start together. */
-const MAXIMUM_LISTED_OPERATIONS = 10;
-
 // 🌎 Public Functions
 
 /** Makes the context a request's operations share, refusing too long a list of them. */
 export function createContext({
   req,
 }: Readonly<{ req: { body?: object | unknown[] } }>): object {
-  if (Array.isArray(req.body) && req.body.length > MAXIMUM_LISTED_OPERATIONS) {
+  // A list's operations all start together.
+  const maximum = 10;
+
+  if (Array.isArray(req.body) && req.body.length > maximum) {
     throw new GraphQLError(
-      `One request may list ${MAXIMUM_LISTED_OPERATIONS} operations. Send the rest in another.`,
+      `One request may list ${maximum} operations. Send the rest in another.`,
       { extensions: { code: "BAD_REQUEST", http: { status: 400 } } },
     );
   }
