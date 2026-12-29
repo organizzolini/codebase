@@ -7,19 +7,10 @@ import { describe, expect, it } from "vitest";
 import { useTemporaryDirectory } from "@codebase/testing";
 import { runSourceCommand } from "@codebase/testing/end-to-end";
 
-import { environmentSchema } from "./conformetry-cli.constants";
-
 /** The workspace root, where the source entry and its swc tsconfig resolve. */
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
 describe("main end-to-end suite", () => {
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
-
   describe("generate under a parent", () => {
     const readFixtureRoot = useTemporaryDirectory("conformetry-cli-parent");
 

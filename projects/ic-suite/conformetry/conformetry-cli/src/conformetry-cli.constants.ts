@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import { LoggerService } from "@codebase/observability";
 
 import type { RunRejection } from "@conformetry/core";
@@ -48,6 +46,3 @@ export const reportRejection = (
 
 /** The `--config` flag's name, as refusals print it. */
 export const CONFIGURATION_FLAG_SURFACE = "the --config flag";
-
-// 🌱 Add environment schema fields here
-export const environmentSchema = z.object({});
