@@ -13,6 +13,7 @@ import type { CommandFactory } from "nest-commander";
 export const createCommandFactoryOptions = (): Readonly<
   Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
 > => {
+  LoggerService.logToStandardError();
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 

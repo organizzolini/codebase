@@ -228,8 +228,9 @@ describe("main end-to-end suite", () => {
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain("All checked files conform.");
+      expect(result.stdout).not.toContain('"level"');
       // One instance found: the nested one, and no unmatched path.
-      expect(result.stdout).toContain(
+      expect(result.stderr).toContain(
         '"count":1,"failedCount":0,"unmatchedCount":0',
       );
     }, 120_000);
