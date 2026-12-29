@@ -84,7 +84,7 @@ export class PythonBridgeService {
   /**
    * Says how a run ended without a result.
    *
-   * Leaving input unread gives an error too, so only the status and signal tell whether it started.
+   * Unread input gives an error too, so only status and signal tell whether it started.
    */
   private buildRunError(
     command: string,
