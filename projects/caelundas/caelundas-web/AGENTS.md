@@ -281,7 +281,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   the symbols facet, the layout's locked levels, the strips a layout has no use for
   (`useHiddenStrips`) and `SkyfieldStrips`. What a strip lacks is added there, not here.
 - **History.** Through the bar, a new view, selection, filter, grouping, sort or page is a history
-  entry; the days and `display` are written in place.
+  entry and `display` is written in place. The date facet writes the days itself, not
+  through `useCalendarQuery`.
 - **The Display strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
