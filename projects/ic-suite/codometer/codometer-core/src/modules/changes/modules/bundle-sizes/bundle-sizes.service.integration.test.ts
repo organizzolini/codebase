@@ -97,14 +97,14 @@ describe("the bundle sizes of a change report", () => {
     expect(sizes).toHaveLength(2);
   });
 
-  it("fails a touched project the baseline weighed and nobody built, and names an untouched one", async () => {
+  it("fails a touched project the baseline weighed and nobody built, and says nothing of an untouched one", async () => {
     expect.hasAssertions();
 
     const repository = await built();
     repository.remove("alpha/codometer-report.json");
     repository.remove("beta/codometer-report.json");
     repository.write({ "alpha/src/one.ts": "export const one = 2;\n" });
-    const { failures, sizes, unweighed } = await repository.report({
+    const { failures, sizes } = await repository.report({
       baselineDirectory: "baseline",
     });
 
@@ -117,7 +117,6 @@ describe("the bundle sizes of a change report", () => {
       },
     ]);
     expect(sizes).toStrictEqual([]);
-    expect(unweighed).toStrictEqual(["beta"]);
   });
 
   it("names no project whose baseline report weighed nothing", async () => {
@@ -127,12 +126,13 @@ describe("the bundle sizes of a change report", () => {
     repository.remove("beta/codometer-report.json");
     repository.write({
       "baseline/beta/codometer-report.json": '{"failures":[],"targets":[]}',
+      "beta/src/two.ts": "export const two = 3;\n",
     });
-    const { unweighed } = await repository.report({
+    const { failures } = await repository.report({
       baselineDirectory: "baseline",
     });
 
-    expect(unweighed).toStrictEqual([]);
+    expect(failures).toStrictEqual([]);
   });
 
   it("says a report it cannot read", async () => {

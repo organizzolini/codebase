@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -6,7 +6,14 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { EMPTY_PYTHON_RESULT, PythonAnalysisError } from "./python.constants";
+import {
+  EMPTY_PYTHON_RESULT,
+  MAXIMUM_RESULT_BYTES,
+  NOT_STARTED_STATUSES,
+  PYTHON_PROGRAM,
+  PYTHON_SCRIPT_VARIABLE,
+  PythonAnalysisError,
+} from "./python.constants";
 
 import type {
   AnalyzePythonArguments,
@@ -39,12 +46,52 @@ export class PythonService {
 
   // 🔏 Private Methods
 
-  /** Why a run failed: the last line it wrote, else what stopped it. */
-  private readReason(error: unknown): string {
-    const written =
-      error instanceof Error && "stderr" in error ? String(error.stderr) : "";
+  /** Starts the script, and gives what it wrote or throws why it could not. */
+  private execute(command: string, cwd: string, input: string): string {
+    // Through a shell, since the command may hold arguments of its own.
+    const { error, signal, status, stderr, stdout } = spawnSync(
+      `${command} -c "${PYTHON_PROGRAM}"`,
+      {
+        cwd,
+        encoding: "utf8",
+        env: { ...process.env, [PYTHON_SCRIPT_VARIABLE]: this.scriptPath },
+        input,
+        maxBuffer: MAXIMUM_RESULT_BYTES,
+        shell: true,
+      },
+    );
 
-    return written.trim().split("\n").at(-1) || String(error);
+    if (error !== undefined) {
+      const isStarted = "code" in error && error.code === "ENOBUFS";
+
+      throw new PythonAnalysisError(command, error.message, isStarted);
+    }
+
+    if (status !== 0) {
+      const stopped =
+        status === null
+          ? `it was stopped by ${String(signal)}`
+          : `it exited with status ${status}`;
+
+      throw new PythonAnalysisError(
+        command,
+        stderr.trim().split("\n").at(-1) || stopped,
+        status === null || !NOT_STARTED_STATUSES.has(status),
+      );
+    }
+
+    return stdout;
+  }
+
+  /** Reads what the script wrote. */
+  private readResult(command: string, output: string): PythonResult {
+    try {
+      return JSON.parse(output) as PythonResult;
+    } catch (error: unknown) {
+      const reason = error instanceof Error ? error.message : String(error);
+
+      throw new PythonAnalysisError(command, reason, true);
+    }
   }
 
   /**
@@ -60,13 +107,12 @@ export class PythonService {
         file,
       ]),
     );
-    const output = execSync(`${args.command} "${this.scriptPath}"`, {
-      cwd: commandDirectory ?? workingDirectory,
-      encoding: "utf8",
-      input: [...given.keys()].join("\n"),
-      stdio: "pipe",
-    });
-    const result = JSON.parse(output.trim()) as PythonResult;
+    const output = this.execute(
+      args.command,
+      commandDirectory ?? workingDirectory,
+      [...given.keys()].join("\n"),
+    );
+    const result = this.readResult(args.command, output);
 
     return commandDirectory === undefined
       ? result
@@ -89,11 +135,7 @@ export class PythonService {
       return { ...EMPTY_PYTHON_RESULT, commentTokens: [] };
     }
 
-    try {
-      return this.runScript(args);
-    } catch (error: unknown) {
-      throw new PythonAnalysisError(args.command, this.readReason(error));
-    }
+    return this.runScript(args);
   }
 
   /**

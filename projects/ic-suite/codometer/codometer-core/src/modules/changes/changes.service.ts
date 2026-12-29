@@ -14,7 +14,7 @@ import {
 } from "./changes.constants";
 import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
-import { ReportLocationsService } from "./modules/bundle-sizes/modules/report-locations/report-locations.service";
+import { ProjectReportsService } from "./modules/bundle-sizes/modules/project-reports/project-reports.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
@@ -52,7 +52,7 @@ export class ChangesService {
     private readonly items: ItemsService,
     private readonly metrics: ProjectMetricsService,
     private readonly projects: ProjectsService,
-    private readonly reportLocations: ReportLocationsService,
+    private readonly projectReports: ProjectReportsService,
     private readonly snapshots: SnapshotsService,
   ) {}
 
@@ -73,24 +73,28 @@ export class ChangesService {
     rootName,
     settings,
   }: AssembleReportArguments): Promise<CodometerChangeReport> {
-    const { configuration, marker } = settings.projects;
+    const { marker } = settings.projects;
     const search = { marker, rootName };
     const measured = this.metrics.collectMetrics(branch, outcomes);
-    const reports = await this.reportLocations.list({
-      configuration,
+    const baselineDirectory =
+      args.baselineDirectory &&
+      path.resolve(args.workingDirectory, args.baselineDirectory);
+    const reports = await this.projectReports.list({
+      branch,
       configurationPath,
+      hasBaseline: baselineDirectory !== undefined,
       only: project,
-      projects: this.projects.list(branch.after, search),
-      root: branch.root,
       rootName,
+      settings,
+      touched: new Set([
+        ...outcomes.map(({ target }) => target.root),
+        ...this.projects.findTouched({ ...search, branch }),
+      ]),
     });
     const weighed = this.bundleSizes.weigh({
-      baselineDirectory:
-        args.baselineDirectory &&
-        path.resolve(args.workingDirectory, args.baselineDirectory),
-      locations: reports.locations,
+      baselineDirectory,
+      reports,
       root: branch.root,
-      touched: new Set(outcomes.map(({ target }) => target.root)),
     });
 
     return {
@@ -98,18 +102,16 @@ export class ChangesService {
         ...this.attribute(branch, search, classified.failures),
         ...measured.failures,
         // Measuring the project already said why.
-        ...reports.failures.filter(
+        ...weighed.failures.filter(
           ({ subject }) =>
             !measured.failures.some((failure) => failure.subject === subject),
         ),
-        ...weighed.failures,
       ]),
       items: classified.items,
       metrics: measured.metrics,
       sizes: weighed.sizes,
       unlisted: classified.unlisted,
       unreadTypes: classified.unreadTypes,
-      unweighed: weighed.unweighed,
     };
   }
 

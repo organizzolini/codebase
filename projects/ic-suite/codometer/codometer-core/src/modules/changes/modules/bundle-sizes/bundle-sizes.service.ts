@@ -4,14 +4,24 @@ import path from "node:path";
 import { ReportsService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
+import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
+
+import {
+  explainMissingReport,
+  REPORT_NOT_NAMED_REASON,
+  UNKNOWN_BASELINE_REASON,
+} from "./bundle-sizes.constants";
+import { UNREADABLE_CONFIGURATION_REASON } from "./modules/report-locations/report-locations.constants";
+
 import type {
+  SavedReport,
   WeighedProjects,
   WeighProjectsArguments,
 } from "./bundle-sizes.types";
-import type { ReportLocation } from "./modules/report-locations/report-locations.types";
+import type { ProjectReports } from "./modules/project-reports/project-reports.types";
 import type {
+  ChangeFailure,
   CodometerReport,
-  ProjectMetrics,
   ReportTarget,
 } from "@codometer/interface";
 
@@ -48,87 +58,134 @@ export class BundleSizesService {
     });
   }
 
-  /** What to say of a project with no report to read: a failure, unless nobody had to build it. */
+  /** Why a report has nothing to compare with, which would otherwise read as new. */
+  private explainBaseline(
+    { before, project }: ProjectReports,
+    saved: SavedReport | undefined,
+  ): ChangeFailure[] {
+    if (saved === undefined) return this.explainUnknown(before, project);
+
+    const reason =
+      "the baseline report is not a codometer report, so sizes are not compared.";
+
+    return saved.report ? [] : [{ project, reason, subject: saved.file }];
+  }
+
+  /** Why a project with no report to read has none, unless it had no sizes or nobody had to build it. */
   private explainMissing(
-    { root, touched }: WeighProjectsArguments,
-    { file: subject, project, root: folder }: ReportLocation,
-    saved: CodometerReport | undefined,
-  ): WeighedProjects {
-    const isUnreadable = existsSync(path.resolve(root, subject));
+    root: string,
+    { after, before, isTouched, project }: ProjectReports,
+    saved: SavedReport | undefined,
+  ): ChangeFailure[] {
+    const { file, problem } = after;
 
-    if (!isUnreadable && !(saved && this.bytesOf(saved, false).length > 0)) {
-      return { failures: [], sizes: [], unweighed: [] };
+    if (problem !== undefined) return [{ project, ...problem }];
+
+    if (file !== undefined && existsSync(path.resolve(root, file))) {
+      const reason = "is not a codometer report, so its sizes are not shown.";
+
+      return [{ project, reason, subject: file }];
     }
 
-    if (!isUnreadable && !touched.has(folder)) {
-      return { failures: [], sizes: [], unweighed: [project] };
+    if (!isTouched) return [];
+
+    if (!(saved?.report && this.bytesOf(saved.report, false).length > 0)) {
+      return this.explainUnknown(before, project);
     }
 
-    const reason = isUnreadable
-      ? "is not a codometer report, so its sizes are not shown."
-      : "is missing though the baseline has it, so the project's bundle sizes are not shown. Build and measure the project first.";
+    return [
+      file === undefined
+        ? { project, reason: REPORT_NOT_NAMED_REASON, subject: saved.file }
+        : {
+            project,
+            reason: explainMissingReport(
+              saved.file === file ? undefined : saved.file,
+            ),
+            subject: file,
+          },
+    ];
+  }
 
-    return {
-      failures: [{ project, reason, subject }],
-      sizes: [],
-      unweighed: [],
-    };
+  /** Says a configuration before the branch that could not tell where the baseline's report is. */
+  private explainUnknown(
+    { problem }: ProjectReports["before"],
+    project: string,
+  ): ChangeFailure[] {
+    return problem?.reason === UNREADABLE_CONFIGURATION_REASON
+      ? [
+          {
+            project,
+            reason: `${BEFORE_BRANCH_PREFIX}${UNKNOWN_BASELINE_REASON}`,
+            subject: problem.subject,
+          },
+        ]
+      : [];
+  }
+
+  /** The baseline's report of a project, where the project was or where it is now. */
+  private readSaved(
+    baselineDirectory: string | undefined,
+    { after, before }: ProjectReports,
+  ): SavedReport | undefined {
+    if (baselineDirectory === undefined) return undefined;
+
+    // One kept outside the repository has no place in a baseline.
+    const file = [before.file, after.file].find(
+      (each) =>
+        each !== undefined &&
+        !each.startsWith("../") &&
+        existsSync(path.join(baselineDirectory, each)),
+    );
+
+    return file === undefined
+      ? undefined
+      : {
+          file,
+          report: this.savedReports.read(path.join(baselineDirectory, file)),
+        };
   }
 
   /** The bytes one project's build reported, beside what the baseline's did. */
   private weighProject(
-    args: WeighProjectsArguments,
-    location: ReportLocation,
+    { baselineDirectory, root }: WeighProjectsArguments,
+    reports: ProjectReports,
   ): WeighedProjects {
-    const { file: relative, project } = location;
-    const after = this.savedReports.read(path.resolve(args.root, relative));
-    // One kept outside the repository has no place in a baseline.
-    const baseline =
-      args.baselineDirectory && !relative.startsWith("../")
-        ? path.join(args.baselineDirectory, relative)
-        : undefined;
-    const saved = baseline ? this.savedReports.read(baseline) : undefined;
+    const { after: location, project } = reports;
+    const saved = this.readSaved(baselineDirectory, reports);
+    const after =
+      location.file === undefined
+        ? undefined
+        : this.savedReports.read(path.resolve(root, location.file));
 
     if (after === undefined) {
-      return this.explainMissing(args, location, saved);
+      return { failures: this.explainMissing(root, reports, saved), sizes: [] };
     }
 
-    // Compared with nothing, so said, or the bundle would read as new.
-    const unreadable =
-      saved === undefined && baseline !== undefined && existsSync(baseline)
-        ? [
-            {
-              project,
-              reason:
-                "the baseline report is not a codometer report, so sizes are not compared.",
-              subject: relative,
-            },
-          ]
-        : [];
+    const baselineFailures = this.explainBaseline(reports, saved);
     const targets = this.bytesOf(
       after,
-      baseline === undefined || unreadable.length > 0,
+      baselineDirectory === undefined ||
+        location.file?.startsWith("../") === true ||
+        baselineFailures.length > 0,
     );
-    const before = saved && {
+    const before = saved?.report && {
       failures: [],
-      targets: this.bytesOf(saved, false),
+      targets: this.bytesOf(saved.report, false),
     };
-    const sizes: ProjectMetrics[] =
-      targets.length > 0 || (before?.targets.length ?? 0) > 0
-        ? [{ after: { failures: after.failures, targets }, before, project }]
-        : [];
 
     return {
       failures: [
-        ...unreadable,
+        ...baselineFailures,
         ...after.failures.map(({ reason, subject }) => ({
           project,
           reason,
           subject,
         })),
       ],
-      sizes,
-      unweighed: [],
+      sizes:
+        targets.length > 0 || (before?.targets.length ?? 0) > 0
+          ? [{ after: { failures: after.failures, targets }, before, project }]
+          : [],
     };
   }
 
@@ -136,14 +193,13 @@ export class BundleSizesService {
 
   /** Reads the bundle sizes of each project, from the reports builds left. */
   weigh(args: WeighProjectsArguments): WeighedProjects {
-    const weighed = args.locations.map((location) =>
-      this.weighProject(args, location),
+    const weighed = args.reports.map((reports) =>
+      this.weighProject(args, reports),
     );
 
     return {
       failures: weighed.flatMap(({ failures }) => failures),
       sizes: weighed.flatMap(({ sizes }) => sizes),
-      unweighed: weighed.flatMap(({ unweighed }) => unweighed),
     };
   }
 }

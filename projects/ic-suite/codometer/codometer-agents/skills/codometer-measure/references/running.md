@@ -125,10 +125,11 @@ It prints one markdown section, in this order:
 4. No changes: a closed fold of the types with no row, when there is a row. A
    type is left out while a file it reads is under Problems.
 5. Bundle sizes that changed. They need the JSON report each project's
-   configuration names in `outputs`, from a build, and `--baseline`, holding the
-   same paths; without it only a breached size is reported, under Problems.
-   Problems also names a configuration that weighs output and writes no JSON
-   report, and a touched project nobody built; a fold names untouched ones.
+   configuration names in `outputs`, from a build, and `--baseline`, holding
+   them at the paths named before the branch; without it only a breached size is
+   reported, under Problems. Problems also names a configuration that weighs
+   output and writes no JSON report, and a touched project whose sizes only the
+   baseline has: build it, or name its report again.
 6. The source metrics that changed, in the projects the branch touched.
 
 On a stacked branch, give the parent branch as `--base`. `codometer compare

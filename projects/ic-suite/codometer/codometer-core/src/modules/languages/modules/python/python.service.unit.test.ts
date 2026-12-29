@@ -1,14 +1,19 @@
-import { execSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EMPTY_PYTHON_RESULT, PythonAnalysisError } from "./python.constants";
+import {
+  EMPTY_PYTHON_RESULT,
+  PYTHON_SCRIPT_VARIABLE,
+  PythonAnalysisError,
+} from "./python.constants";
 import { PythonService } from "./python.service";
 
 import type * as Testing from "@codebase/testing";
+import type { SpawnSyncReturns } from "node:child_process";
 
 vi.mock("node:child_process", async (importOriginal) => {
   const { mockChildProcess } =
@@ -17,7 +22,20 @@ vi.mock("node:child_process", async (importOriginal) => {
   return mockChildProcess(await importOriginal());
 });
 
-const execSyncMock = vi.mocked(execSync);
+const spawnSyncMock = vi.mocked(spawnSync);
+
+/** What a finished process answers, changed by `answer`. */
+const finished = (
+  answer: Partial<SpawnSyncReturns<string>>,
+): SpawnSyncReturns<string> => ({
+  output: [],
+  pid: 1,
+  signal: null,
+  status: 0,
+  stderr: "",
+  stdout: JSON.stringify(EMPTY_PYTHON_RESULT),
+  ...answer,
+});
 
 describe(PythonService, () => {
   let service: PythonService;
@@ -45,12 +63,12 @@ describe(PythonService, () => {
       workingDirectory: "/repo",
     });
 
-    expect(execSyncMock).not.toHaveBeenCalled();
+    expect(spawnSyncMock).not.toHaveBeenCalled();
     expect(result.files).toBe(0);
   });
 
   it("passes the discovered file list to the script over stdin", () => {
-    execSyncMock.mockReturnValue(JSON.stringify(EMPTY_PYTHON_RESULT));
+    spawnSyncMock.mockReturnValue(finished({}));
 
     service.analyze({
       command: "uv run python",
@@ -58,25 +76,27 @@ describe(PythonService, () => {
       workingDirectory: "/repo",
     });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
+    expect(spawnSyncMock).toHaveBeenCalledWith(
       expect.stringContaining("uv run python"),
       expect.objectContaining({ input: "src/app.py\nsrc/other.py" }),
     );
   });
 
   it("runs from the command directory with absolute paths, and answers in its own", () => {
-    execSyncMock.mockReturnValue(
-      JSON.stringify({
-        ...EMPTY_PYTHON_RESULT,
-        commentTokens: [
-          {
-            file: "/snapshot/src/app.py",
-            line: 1,
-            ownLine: true,
-            prose: "one",
-            source: "# one",
-          },
-        ],
+    spawnSyncMock.mockReturnValue(
+      finished({
+        stdout: JSON.stringify({
+          ...EMPTY_PYTHON_RESULT,
+          commentTokens: [
+            {
+              file: "/snapshot/src/app.py",
+              line: 1,
+              ownLine: true,
+              prose: "one",
+              source: "# one",
+            },
+          ],
+        }),
       }),
     );
 
@@ -87,14 +107,14 @@ describe(PythonService, () => {
       workingDirectory: "/snapshot",
     });
 
-    expect(execSyncMock).toHaveBeenCalledExactlyOnceWith(
+    expect(spawnSyncMock).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("uv run python"),
-      {
+      expect.objectContaining({
         cwd: "/repo",
         encoding: "utf8",
         input: "/snapshot/src/app.py",
-        stdio: "pipe",
-      },
+        shell: true,
+      }),
     );
     expect(result.commentTokens.map(({ file }) => file)).toStrictEqual([
       "src/app.py",
@@ -102,20 +122,22 @@ describe(PythonService, () => {
   });
 
   it("returns parsed python metrics when script execution succeeds", () => {
-    execSyncMock.mockReturnValue(
-      JSON.stringify({
-        classes: 1,
-        commentLines: 3,
-        comments: 2,
-        constants: 4,
-        decorators: 5,
-        docstringLines: 7,
-        docstrings: 6,
-        files: 8,
-        functions: 9,
-        imports: 10,
-        lines: 11,
-        protocols: 12,
+    spawnSyncMock.mockReturnValue(
+      finished({
+        stdout: JSON.stringify({
+          classes: 1,
+          commentLines: 3,
+          comments: 2,
+          constants: 4,
+          decorators: 5,
+          docstringLines: 7,
+          docstrings: 6,
+          files: 8,
+          functions: 9,
+          imports: 10,
+          lines: 11,
+          protocols: 12,
+        }),
       }),
     );
 
@@ -125,14 +147,14 @@ describe(PythonService, () => {
       workingDirectory: "/repo",
     });
 
-    expect(execSyncMock).toHaveBeenCalledExactlyOnceWith(
+    expect(spawnSyncMock).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("uv run python"),
-      {
+      expect.objectContaining({
         cwd: "/repo",
         encoding: "utf8",
         input: "src/app.py",
-        stdio: "pipe",
-      },
+        shell: true,
+      }),
     );
     expect(result).toStrictEqual({
       classes: 1,
@@ -150,25 +172,88 @@ describe(PythonService, () => {
     });
   });
 
-  it.each([
+  it("keeps the folder it is installed in out of the shell", () => {
+    spawnSyncMock.mockReturnValue(finished({}));
+
+    service.analyze({
+      command: "python3",
+      pythonFiles: ["src/app.py"],
+      workingDirectory: "/repo",
+    });
+
+    const [command, options] = spawnSyncMock.mock.calls[0] ?? [];
+
+    expect(command).not.toContain("python.service.py");
+    expect(command).not.toContain("$");
+    expect(options).toMatchObject({
+      env: {
+        [PYTHON_SCRIPT_VARIABLE]: expect.stringMatching(
+          /python\.service\.py$/u,
+        ) as string,
+      },
+    });
+  });
+
+  it.each<[string, Partial<SpawnSyncReturns<string>>, string]>([
     [
-      "says why the interpreter failed, by its last line",
-      Object.assign(new Error("Command failed: uv run python"), {
-        stderr: "Traceback\nuv: not found\n",
+      "is not found",
+      { status: 127, stderr: "sh: 1: python9: not found\n" },
+      "sh: 1: python9: not found",
+    ],
+    [
+      "may not be run",
+      { status: 126, stderr: "sh: 1: python9: Permission denied\n" },
+      "sh: 1: python9: Permission denied",
+    ],
+    [
+      "has no shell to start it",
+      {
+        error: Object.assign(new Error("spawnSync /bin/sh ENOENT"), {
+          code: "ENOENT",
+        }),
+        status: null,
+      },
+      "spawnSync /bin/sh ENOENT",
+    ],
+  ])("says what to set when the command %s", (_case, answer, reason) => {
+    spawnSyncMock.mockReturnValue(finished(answer));
+
+    expect(() =>
+      service.analyze({
+        command: "python9",
+        pythonFiles: ["src/app.py"],
+        workingDirectory: "/repo",
       }),
-      "uv: not found",
+    ).toThrow(
+      `could not measure Python with \`python9\`: ${reason}. Install Python 3, or set \`python: { command }\``,
+    );
+  });
+
+  it.each<[string, Partial<SpawnSyncReturns<string>>, string]>([
+    ["fails", { status: 1, stderr: "Traceback\nMemoryError\n" }, "MemoryError"],
+    ["fails in silence", { status: 3 }, "it exited with status 3"],
+    [
+      "is stopped",
+      { signal: "SIGKILL", status: null },
+      "it was stopped by SIGKILL",
     ],
     [
-      "says why nothing ran",
-      new Error("spawnSync ENOENT"),
-      "Error: spawnSync ENOENT",
+      "writes too much",
+      {
+        error: Object.assign(new Error("spawnSync /bin/sh ENOBUFS"), {
+          code: "ENOBUFS",
+        }),
+        status: null,
+      },
+      "spawnSync /bin/sh ENOBUFS",
     ],
+    ["writes no result", { stdout: "" }, "Unexpected end of JSON input"],
   ])(
-    "%s, and what to set, rather than counting zero",
-    (_case, thrown, reason) => {
-      execSyncMock.mockImplementation(() => {
-        throw thrown;
-      });
+    "says why, and nothing of installing Python, when a command that started %s",
+    (_case, answer, reason) => {
+      spawnSyncMock.mockReturnValue(finished(answer));
+
+      const expected = new PythonAnalysisError("uv run python", reason, true);
 
       expect(() =>
         service.analyze({
@@ -176,10 +261,10 @@ describe(PythonService, () => {
           pythonFiles: ["src/app.py"],
           workingDirectory: "/repo",
         }),
-      ).toThrow(new PythonAnalysisError("uv run python", reason));
-      expect(
-        new PythonAnalysisError("uv run python", reason).message,
-      ).toContain("set `python: { command }`");
+      ).toThrow(expected);
+      expect(expected.message).toBe(
+        `could not measure Python with \`uv run python\`: ${reason}.`,
+      );
     },
   );
 
@@ -190,14 +275,14 @@ describe(PythonService, () => {
       workingDirectory: "/repo",
     });
 
-    expect(execSyncMock).not.toHaveBeenCalled();
+    expect(spawnSyncMock).not.toHaveBeenCalled();
     expect(result.files).toBe(0);
   });
 
   it("stages source text as files and analyzes it from the measured directory", () => {
     let workingDirectory = "";
     let stagedPaths: string[] = [];
-    execSyncMock.mockImplementation((_command: string, options?: object) => {
+    spawnSyncMock.mockImplementation((_command: string, options?: object) => {
       // Narrowed rather than asserted: the mock declares the options as a bare
       // object, and `in` is what turns that into the two fields read here.
       if (options !== undefined && "cwd" in options && "input" in options) {
@@ -205,7 +290,9 @@ describe(PythonService, () => {
         stagedPaths = String(options.input).split("\n");
       }
 
-      return JSON.stringify({ ...EMPTY_PYTHON_RESULT, functions: 2 });
+      return finished({
+        stdout: JSON.stringify({ ...EMPTY_PYTHON_RESULT, functions: 2 }),
+      });
     });
 
     const result = service.analyzeContents({

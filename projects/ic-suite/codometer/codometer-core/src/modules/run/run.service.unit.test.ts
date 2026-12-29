@@ -954,7 +954,6 @@ describe(RunService, () => {
         (_, index) => `src/loose-${index}.ts`,
       ),
       unreadTypes: [],
-      unweighed: [],
     };
 
     /** Emits to a fresh file, and returns what it holds. */

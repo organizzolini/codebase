@@ -64,8 +64,6 @@ export interface CodometerChangeReport {
   unlisted: string[];
   /** Labels of types a failed file may hold items of. */
   unreadTypes: string[];
-  /** Untouched projects the baseline weighed and this side did not. */
-  unweighed: string[];
 }
 
 /** Language a `comment` selector narrows to; JSDoc goes by `kind`. */

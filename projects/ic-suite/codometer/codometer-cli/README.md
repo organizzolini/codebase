@@ -700,12 +700,15 @@ The section holds, in this order:
    it reads is under Problems. The fold is left out when there are no rows.
 5. **Bundle sizes** that changed, compared with the latest `main`. They need
    each project built, so it has the JSON report its configuration's `outputs`
-   names, and `--baseline`, a folder holding such reports at the same paths. The
-   repository root's is named by its own configuration, else by `--config`.
+   names, and `--baseline`, a folder holding such reports at the paths the
+   configurations named before the branch, so one the branch renames is still
+   compared. The repository root's is named by its own configuration, else by
+   `--config`.
    Without `--baseline`, only a breached size is reported, under Problems. So
    is a configuration that weighs built output and names no JSON report, and a
-   project the branch touched whose report only the baseline has. An untouched
-   one, which nobody had to build, is named in a closed fold below the sizes.
+   project the branch touched whose sizes only the baseline has: nobody built
+   it, or its configuration names no report any more. An untouched project that
+   was not built is left out, as its sizes cannot have moved.
 6. **All metrics**, a closed fold of the source metrics that changed, for the
    projects the branch touched. Both sides are measured with the configuration
    in the working tree.

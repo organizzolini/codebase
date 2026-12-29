@@ -122,7 +122,6 @@ describe(RenderService, () => {
       sizes: [],
       unlisted: [],
       unreadTypes: [],
-      unweighed: [],
     };
 
     it.each([
@@ -132,7 +131,6 @@ describe(RenderService, () => {
       ["a failure to measure", { failures: buildReport().failures }, false],
       ["a changed metric", { metrics: buildReport().metrics }, false],
       ["a changed size", { sizes: buildReport().sizes }, false],
-      ["a project nobody built", { unweighed: ["shop"] }, true],
     ] satisfies [string, Partial<CodometerChangeReport>, boolean][])(
       "says whether there is nothing to report: %s",
       async (_case, parts, isUnchanged) => {
@@ -141,29 +139,6 @@ describe(RenderService, () => {
         const rendered = await renderChanges({ ...NOTHING, ...parts });
 
         expect(rendered.isUnchanged).toBe(isUnchanged);
-      },
-    );
-
-    it.each([
-      [["shop"], "1 untouched project", "`shop`"],
-      [["shop", "web"], "2 untouched projects", "`shop`, `web`"],
-    ])(
-      "folds away the projects nobody built: %s",
-      async (unweighed, count, names) => {
-        expect.hasAssertions();
-
-        const document = await render({ ...buildReport(), unweighed });
-
-        expect(document).toContain(`- \`web\`: 1.20 MB (+100.00 kB)
-
-<details>
-<summary>No bundle size for ${count}, not built here</summary>
-
-${names}
-</details>
-
-<details>
-<summary>📈 All metrics</summary>`);
       },
     );
 
@@ -178,7 +153,6 @@ ${names}
           sizes: [],
           unlisted: [],
           unreadTypes: [],
-          unweighed: [],
         }),
       ).resolves.toBe(`## ⏲️ Codometer
 

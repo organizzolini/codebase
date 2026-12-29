@@ -23,6 +23,14 @@ export interface ListProjectsArguments {
   rootName: string;
 }
 
+/** What `pairAll` and `findTouched` read. */
+export interface PairAllArguments {
+  branch: Branch;
+  marker: string;
+  /** What `nameRoot` says. */
+  rootName: string;
+}
+
 /** What `pair` reads. */
 export interface PairArguments {
   branch: Branch;

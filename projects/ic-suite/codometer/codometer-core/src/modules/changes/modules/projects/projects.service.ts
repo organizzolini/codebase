@@ -8,6 +8,7 @@ import type {
   FilePaths,
   HoldsFileArguments,
   ListProjectsArguments,
+  PairAllArguments,
   PairArguments,
   Project,
   ProjectPair,
@@ -37,6 +38,18 @@ export class ProjectsService {
         path.matchesGlob(file, marker) ? path.posix.dirname(file) : undefined,
       workingDirectory: branch.root,
     });
+  }
+
+  /** Every project of either side. */
+  private listSides({
+    branch,
+    marker,
+    rootName,
+  }: PairAllArguments): PairArguments["sides"] {
+    return {
+      after: this.list(branch.after, { marker, rootName }),
+      before: this.list(branch.before, { marker, rootName }),
+    };
   }
 
   // 🌎 Public Methods
@@ -85,6 +98,30 @@ export class ProjectsService {
       : (this.listMoves(branch, marker).get(root) ?? root);
   }
 
+  /** The folders of the projects holding a changed file, now or before; the root holds what no project does. */
+  findTouched(args: PairAllArguments): Set<string> {
+    const { branch } = args;
+    const sides = this.listSides(args);
+    const pairs = this.pair({ ...args, sides });
+    const touched = new Set<string>();
+
+    for (const { after, before } of branch.files) {
+      if (after !== undefined) {
+        touched.add(this.locate(sides.after, after)?.root ?? ".");
+      }
+
+      if (before !== undefined) {
+        const holder = this.locate(sides.before, before)?.root ?? ".";
+
+        touched.add(
+          pairs.find((pair) => pair.before === holder)?.after.root ?? ".",
+        );
+      }
+    }
+
+    return touched;
+  }
+
   /** A project for each folder holding a file the marker matches. */
   list(
     { paths }: Snapshot,
@@ -129,5 +166,10 @@ export class ProjectsService {
         before: before !== undefined && held.has(before) ? before : undefined,
       };
     });
+  }
+
+  /** Pairs every project of the after side with its folder before. */
+  pairAll(args: PairAllArguments): ProjectPair[] {
+    return this.pair({ ...args, sides: this.listSides(args) });
   }
 }

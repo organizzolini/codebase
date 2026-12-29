@@ -1,35 +1,30 @@
-import type { Project } from "../../../projects/projects.types";
-import type { ChangeFailure } from "@codometer/interface";
+import type { ReportFailure } from "@codometer/interface";
 
 // 🏷️ Types
 
-/** What `list` reads. */
-export interface ListReportLocationsArguments {
+/** What `locate` reads. */
+export interface LocateReportArguments {
+  /** The project's folder. */
+  root: string;
+  side: ProjectsSide;
+}
+
+/** One side's tree, and how its projects are configured. */
+export interface ProjectsSide {
   /** Each project's configuration, relative to its folder. */
   configuration: string;
   /** The top configuration's path, for a root without its own. */
   configurationPath: string;
-  /** The folder of the one project to find; all when undefined. */
-  only: string | undefined;
-  /** The projects of the after side. */
-  projects: Project[];
-  /** The real repository. */
-  root: string;
-  /** The name of the project at the root. */
-  rootName: string;
+  /** Absolute. */
+  directory: string;
 }
 
 /** Where a project's build leaves its report. */
 export interface ReportLocation {
-  /** Relative to the repository, which may not hold it. */
-  file: string;
-  project: string;
-  /** The project's folder. */
-  root: string;
-}
-
-/** The reports projects configure, and the configurations nobody could read. */
-export interface ReportLocations {
-  failures: ChangeFailure[];
-  locations: ReportLocation[];
+  /** What names the report, absolute; undefined for an unconfigured project. */
+  configurationPath: string | undefined;
+  /** Relative to the tree, which may not hold it; undefined when unnamed. */
+  file: string | undefined;
+  /** Why a configuration that should name a report does not. */
+  problem: Pick<ReportFailure, "reason" | "subject"> | undefined;
 }
