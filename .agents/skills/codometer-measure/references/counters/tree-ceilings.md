@@ -1,7 +1,7 @@
 # Codometer tree ceilings
 
 `tree` holds every directory to one ceiling and counts the directories that
-broke it. This workspace declares two statistics, each gated by a limit of `0`:
+broke it. Declare two statistics, each gated by a limit of `0`:
 
 ```ts
 custom: [
@@ -14,8 +14,8 @@ limits: [
 ],
 ```
 
-- **Directory Breadth** caps every folder in this workspace at 8 entries, with
-  no per-project override: narrow a broad folder by nesting each part under the
+- **Directory Breadth** caps every folder at 8 entries here: narrow a broad
+  folder by nesting each part under the
   unit that uses it, never in a topic folder, and never raise the ceiling.
 - **Directory Depth** may rise in the commit that lowers a folder's breadth,
   because nesting a part adds a level, so its ceiling sits above the deepest
@@ -28,10 +28,9 @@ other. `exclude` exempts directory globs and their descendants, though an
 excluded directory still counts as one entry in its parent. `exempt` skips a
 directory's own entries but still judges everything beneath it (`.` names the
 measured root, so the project root is never judged); it applies to breadth only,
-since depth is where a folder sits. The workspace also excludes the project root's own
-`configuration` (a nested `configuration` module is still judged),
-`**/assets`, `**/migrations`, `**/screenshots`, and the vendored `**/components/ui` and
-`**/components/reui`. The tree is rebuilt from discovered files, so ignored
+since depth is where a folder sits. Folders worth
+excluding are those a tool fills, such as `**/assets`, `**/migrations`, and
+vendored components. The tree is rebuilt from discovered files, so ignored
 files are never entries. A depth breach names the shallowest directory past the
 ceiling once. The measured root is named `.`. Never raise the ceiling to pass.
 
