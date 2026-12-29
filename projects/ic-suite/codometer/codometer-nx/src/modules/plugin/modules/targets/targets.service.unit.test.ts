@@ -4,11 +4,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../../../options/options.service";
+import { WeighedFilesModule } from "../../../weighed-files/weighed-files.module";
 import { HashedFilesService } from "../hashed-files/hashed-files.service";
 import { MeasurementFilesService } from "../measurement-files/measurement-files.service";
 
+import { WeighedInputsService } from "./modules/weighed-inputs/weighed-inputs.service";
 import { TargetsService } from "./targets.service";
 
+import type { PluginInput } from "../../../options/options.types";
 import type { InferredTarget } from "../../plugin.types";
 import type {
   MeasurementFiles,
@@ -35,6 +38,12 @@ const BOTH: MeasurementFiles = {
   sources: ["app/codometer.config.ts"],
   weighed: ["dist/app/**"],
 };
+
+/** What hashes the files of a build before this one. */
+const built = (glob: string): PluginInput => ({
+  dependentTasksOutputFiles: glob,
+  transitive: true,
+});
 
 describe(TargetsService, () => {
   let service: TargetsService;
@@ -74,7 +83,9 @@ describe(TargetsService, () => {
     hashedFilesService.listMissing.mockReturnValue([]);
     measurementFilesService = createMock<MeasurementFilesService>();
     ({ instance: service } = await buildTestingModule(TargetsService, {
+      imports: [WeighedFilesModule],
       providers: [
+        WeighedInputsService,
         { provide: HashedFilesService, useValue: hashedFilesService },
         { provide: MeasurementFilesService, useValue: measurementFilesService },
       ],
@@ -83,7 +94,11 @@ describe(TargetsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TargetsService, {
-      mocks: [HashedFilesService, MeasurementFilesService],
+      mocks: [
+        HashedFilesService,
+        MeasurementFilesService,
+        WeighedInputsService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(TargetsService);
@@ -209,6 +224,21 @@ describe(TargetsService, () => {
     },
   );
 
+  it("hashes the projects within one whose report counts their source, once each", async () => {
+    const { measureBuild } = await build(
+      { weighed: [] },
+      {},
+      { projectRoots: ["app", "app/nested", "app/nested/deeper", "apple"] },
+    );
+
+    expect(measureBuild?.inputs).toStrictEqual([
+      "production",
+      "^production",
+      "!{projectRoot}/report.json",
+      "{workspaceRoot}/app/nested/**/*",
+    ]);
+  });
+
   it("weighs whatever is there, uncached and waiting for nothing, where a registration names no build", async () => {
     const { measureBuild } = await build({}, { buildTargetName: false });
 
@@ -242,7 +272,10 @@ describe(TargetsService, () => {
   it("excludes no report kept outside the project, which it never hashes", async () => {
     const { measureBuild } = await build({
       json: {
-        output: { output: "{workspaceRoot}/reports/a.json", path: "" },
+        output: {
+          output: "{workspaceRoot}/reports/a.json",
+          path: "reports/a.json",
+        },
       },
     });
 
@@ -253,6 +286,63 @@ describe(TargetsService, () => {
     ]);
     expect(measureBuild?.outputs?.[0]).toBe("{workspaceRoot}/reports/a.json");
   });
+
+  it.each<[string, string, string, PluginInput[]]>([
+    [
+      "in a folder it weighs",
+      "dist/app/**",
+      "dist/app/a/report.json",
+      [
+        built("dist/app/!(a)"),
+        built("dist/app/!(a)/**/*"),
+        built("dist/app/a/!(report.json)"),
+        built("dist/app/a/!(report.json)/**/*"),
+        "{workspaceRoot}/dist/app/**",
+        "!{workspaceRoot}/dist/app/a/report.json",
+      ],
+    ],
+    [
+      "in a workspace it weighs whole",
+      "**/*",
+      "report.json",
+      [
+        built("!(report.json)"),
+        built("!(report.json)/**/*"),
+        "{workspaceRoot}/**/*",
+        "!{workspaceRoot}/report.json",
+      ],
+    ],
+    [
+      "that a narrower glob matches",
+      "dist/app/*.json",
+      "dist/app/report.json",
+      [
+        built("dist/app/*.json"),
+        "{workspaceRoot}/dist/app/*.json",
+        "!{workspaceRoot}/dist/app/report.json",
+      ],
+    ],
+    [
+      "whose name reads as a glob",
+      "dist/app/**",
+      "dist/app/[report].json",
+      [
+        built("dist/app/**"),
+        "{workspaceRoot}/dist/app/**",
+        "!{workspaceRoot}/dist/app/[report].json",
+      ],
+    ],
+  ])(
+    "never hashes the report it writes %s",
+    async (_case, glob, file, expected) => {
+      const { measureBuild } = await build({
+        json: { output: { output: `{workspaceRoot}/${file}`, path: file } },
+        weighed: [glob],
+      });
+
+      expect(measureBuild?.inputs?.slice(2)).toStrictEqual(expected);
+    },
+  );
 
   it("caches nothing that cannot be restored", async () => {
     const { measureBuild } = await build({

@@ -118,6 +118,19 @@ describe(OptionsService, () => {
       ).toBe(false);
     });
 
+    it("refuses true, which names no build target", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.resolvePluginOptions({
+          buildTargetName: true,
+          projectConfigurationPath: PATH,
+        }),
+      ).toThrow(
+        'The "buildTargetName" option of @codometer/nx takes the name of a target, or false for none, not true.',
+      );
+    });
+
     it("overrides one option without disturbing the others", () => {
       expect.hasAssertions();
 

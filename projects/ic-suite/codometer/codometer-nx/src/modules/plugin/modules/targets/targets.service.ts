@@ -5,6 +5,8 @@ import { MEASURE_INPUT, PRODUCTION_INPUT } from "../../plugin.constants";
 import { HashedFilesService } from "../hashed-files/hashed-files.service";
 import { MeasurementFilesService } from "../measurement-files/measurement-files.service";
 
+import { WeighedInputsService } from "./modules/weighed-inputs/weighed-inputs.service";
+
 import type { PluginInput } from "../../../options/options.types";
 import type { InferredTarget, InferredTargets } from "../../plugin.types";
 import type { ListMissingArguments } from "../hashed-files/hashed-files.types";
@@ -21,6 +23,7 @@ export class TargetsService {
   constructor(
     private readonly hashedFilesService: HashedFilesService,
     private readonly measurementFilesService: MeasurementFilesService,
+    private readonly weighedInputsService: WeighedInputsService,
   ) {}
 
   // 🔐 Private Fields
@@ -86,10 +89,7 @@ export class TargetsService {
   ): InferredTarget {
     const { inputs, projectConfigurationPath } = args.pluginOptions;
     const folder = projectRoot === "." ? "" : `${projectRoot}/`;
-    // A folder is measured whole, though Nx keeps the projects in it apart.
-    const isShared = args.projectRoots.some(
-      (root) => root !== projectRoot && root.startsWith(folder),
-    );
+    const isShared = this.listNested(projectRoot, args).length > 0;
 
     return {
       cache: isTracked,
@@ -110,8 +110,13 @@ export class TargetsService {
     };
   }
 
+  /** Whether a project is in the folder of another. */
+  private isIn(root: string, folder: string): boolean {
+    return root !== folder && (folder === "." || root.startsWith(`${folder}/`));
+  }
+
   /**
-   * What the build measure hashes: what it weighs, as built or as source, and the markdown it edits, never the report it writes whole.
+   * What the build measure hashes: its source and that of projects within, what it weighs, and the markdown it edits, never its report.
    */
   private listBuildInputs(
     { json, markdown, projectRoot, sources, weighed }: MeasurementFiles,
@@ -128,12 +133,25 @@ export class TargetsService {
         `^${sourceInput}`,
         ...(report?.startsWith("{projectRoot}/") ? [`!${report}`] : []),
         ...args.pluginOptions.inputs,
-        ...weighed.flatMap((glob): PluginInput[] => [
-          { dependentTasksOutputFiles: glob, transitive: true },
-          `{workspaceRoot}/${glob}`,
-        ]),
+        ...this.weighedInputsService.list({
+          globs: weighed,
+          nested: this.listNested(projectRoot, args),
+          report: json?.output?.path,
+        }),
       ],
       { ...args, projectRoot },
+    );
+  }
+
+  /** The outermost projects in a project's folder, which is measured whole though Nx keeps them apart. */
+  private listNested(
+    projectRoot: string,
+    { projectRoots }: BuildTargetsArguments,
+  ): string[] {
+    const nested = projectRoots.filter((root) => this.isIn(root, projectRoot));
+
+    return nested.filter(
+      (root) => !nested.some((other) => this.isIn(root, other)),
     );
   }
 

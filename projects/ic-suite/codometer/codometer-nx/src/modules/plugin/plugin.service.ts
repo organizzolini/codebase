@@ -7,13 +7,8 @@ import { OptionsService } from "../options/options.service";
 import { ComparedProjectsService } from "./modules/compared-projects/compared-projects.service";
 import { TargetsService } from "./modules/targets/targets.service";
 
-import type { CodometerPluginOptions } from "../options/options.types";
 import type { BuildTargetsArguments } from "./modules/targets/targets.types";
-import type {
-  InferredTargets,
-  InferTargetsArguments,
-  WorkspaceTargetArguments,
-} from "./plugin.types";
+import type { InferredTargets, InferTargetsArguments } from "./plugin.types";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -39,29 +34,7 @@ export class PluginService {
 
   // 🔏 Private Methods
 
-  /** Puts the whole repository's compare target on the project holding its configuration. */
-  private addWorkspaceTarget(
-    targetsByProjectRoot: Map<string, InferredTargets>,
-    { configurationPath, workspaceRoot }: WorkspaceTargetArguments,
-    { compareTargetName }: CodometerPluginOptions,
-  ): void {
-    const workspaceProject = this.workspaceProjectService.find({
-      configurationPath,
-      workspaceRoot,
-    });
-
-    if (workspaceProject === undefined) {
-      return;
-    }
-
-    targetsByProjectRoot.set(workspaceProject, {
-      ...targetsByProjectRoot.get(workspaceProject),
-      [compareTargetName]:
-        this.targetsService.buildCompareTarget(configurationPath),
-    });
-  }
-
-  /** Builds every target, comparing only the projects a change report can be made of. */
+  /** Builds every target, comparing only the projects a change report can be made of, and the whole repository on the one holding its configuration. */
   private async buildTargets(
     args: Omit<BuildTargetsArguments, "compared">,
   ): Promise<Map<string, InferredTargets>> {
@@ -72,10 +45,15 @@ export class PluginService {
       return this.targetsService.buildTargets({ ...args, compared: new Set() });
     }
 
+    const workspaceProject = this.workspaceProjectService.find({
+      configurationPath,
+      workspaceRoot,
+    });
     const compared = await this.comparedProjectsService.find({
       configurationPath,
       projectConfigurationPath,
       projectRoots,
+      workspaceProject,
       workspaceRoot,
     });
     const targetsByProjectRoot = await this.targetsService.buildTargets({
@@ -83,12 +61,12 @@ export class PluginService {
       compared: compared ?? new Set(),
     });
 
-    if (compared !== undefined) {
-      this.addWorkspaceTarget(
-        targetsByProjectRoot,
-        { configurationPath, workspaceRoot },
-        pluginOptions,
-      );
+    if (compared !== undefined && workspaceProject !== undefined) {
+      targetsByProjectRoot.set(workspaceProject, {
+        ...targetsByProjectRoot.get(workspaceProject),
+        [pluginOptions.compareTargetName]:
+          this.targetsService.buildCompareTarget(configurationPath),
+      });
     }
 
     return targetsByProjectRoot;

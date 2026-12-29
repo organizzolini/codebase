@@ -31,7 +31,10 @@ describe(ComparedProjectsService, () => {
   let workspace: FakeWorkspace | undefined;
 
   /** Asks which of four projects a workspace configuration compares. */
-  async function find(configuration: string): Promise<string[] | undefined> {
+  async function find(
+    configuration: string,
+    workspaceProject?: string,
+  ): Promise<string[] | undefined> {
     workspace = createFakeWorkspace({
       "codometer.config.json": "{}",
       "package.json": "{}",
@@ -46,6 +49,7 @@ describe(ComparedProjectsService, () => {
       configurationPath: "workspace.config.json",
       projectConfigurationPath: "codometer.config.json",
       projectRoots: [".", "packages/a", "packages/b", "packages/other"],
+      workspaceProject,
       workspaceRoot: workspace.root,
     });
 
@@ -103,6 +107,15 @@ describe(ComparedProjectsService, () => {
       expect.stringContaining(
         'of ., packages/b: no file there matches "**/project.json"',
       ),
+    );
+  });
+
+  it("says nothing of the project whose report is of the whole repository", async () => {
+    await expect(find(marking("**/project.json"), ".")).resolves.toStrictEqual([
+      "packages/a",
+    ]);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("target of packages/b: no file there"),
     );
   });
 

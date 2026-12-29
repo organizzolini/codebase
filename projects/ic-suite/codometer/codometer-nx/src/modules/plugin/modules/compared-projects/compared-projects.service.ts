@@ -39,6 +39,7 @@ export class ComparedProjectsService {
     const left = projectRoots.filter(
       (root) =>
         !matched.has(root) &&
+        root !== args.workspaceProject &&
         existsSync(
           path.join(workspaceRoot, root, args.projectConfigurationPath),
         ),

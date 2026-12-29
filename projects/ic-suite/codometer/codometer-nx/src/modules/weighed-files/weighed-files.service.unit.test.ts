@@ -102,6 +102,24 @@ describe(WeighedFilesService, () => {
     await expect(check(include, outputs, files)).resolves.toBeUndefined();
   });
 
+  it("passes an input that weighs nothing, whatever its files", async () => {
+    const inputs = ["src/**/*.sql", "out/**"].map((include) => ({
+      analyses: ["language"],
+      include: [include],
+      name: include,
+    }));
+
+    await expect(
+      check(undefined, [], {
+        "packages/app/codometer.config.json": JSON.stringify({
+          format: "json",
+          inputs,
+        }),
+        "packages/app/out/a.js": "1",
+      }),
+    ).resolves.toBeUndefined();
+  });
+
   it.each<[string, string, string[], Record<string, string>, string]>([
     [
       "what no task wrote",

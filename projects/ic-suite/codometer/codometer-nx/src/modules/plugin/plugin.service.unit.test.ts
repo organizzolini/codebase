@@ -17,6 +17,7 @@ import { WeighedFilesService } from "../weighed-files/weighed-files.service";
 import { ComparedProjectsService } from "./modules/compared-projects/compared-projects.service";
 import { HashedFilesService } from "./modules/hashed-files/hashed-files.service";
 import { MeasurementFilesService } from "./modules/measurement-files/measurement-files.service";
+import { WeighedInputsService } from "./modules/targets/modules/weighed-inputs/weighed-inputs.service";
 import { TargetsService } from "./modules/targets/targets.service";
 import { PluginService } from "./plugin.service";
 
@@ -35,6 +36,7 @@ const DEPENDENCIES = {
     TargetsService,
     TaskOutputsService,
     WeighedFilesService,
+    WeighedInputsService,
     WorkspaceProjectService,
     MeasurementFilesService,
   ],

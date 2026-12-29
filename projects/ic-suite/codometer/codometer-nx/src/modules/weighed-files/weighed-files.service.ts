@@ -115,18 +115,6 @@ export class WeighedFilesService {
     );
   }
 
-  /** The folder a glob starts from: its segments before the first that is no plain name. */
-  private readFolder(glob: string): string {
-    const segments = glob.split("/");
-    const index = segments.findIndex((segment) =>
-      GLOB_CHARACTERS.test(segment),
-    );
-
-    return (
-      (index === -1 ? segments : segments.slice(0, index)).join("/") || "."
-    );
-  }
-
   // 🌎 Public Methods
 
   /** Refuses a configuration that weighs what no task before this one wrote. */
@@ -143,10 +131,12 @@ export class WeighedFilesService {
     );
 
     for (const input of inputs) {
-      const notBuilt =
-        input.name === DEFAULT_INPUT_NAME
-          ? undefined
-          : this.findNotBuilt(input, written, args);
+      // The rest are counted, and matching no file fails only a limit of theirs.
+      const isWeighed =
+        input.name !== DEFAULT_INPUT_NAME && input.analyses.includes("size");
+      const notBuilt = isWeighed
+        ? this.findNotBuilt(input, written, args)
+        : undefined;
 
       if (notBuilt !== undefined) {
         throw new InputNotBuiltError(input.name, notBuilt);
@@ -170,5 +160,17 @@ export class WeighedFilesService {
           ),
         ),
       );
+  }
+
+  /** The folder a glob starts from: its segments before the first that is no plain name. */
+  readFolder(glob: string): string {
+    const segments = glob.split("/");
+    const index = segments.findIndex((segment) =>
+      GLOB_CHARACTERS.test(segment),
+    );
+
+    return (
+      (index === -1 ? segments : segments.slice(0, index)).join("/") || "."
+    );
   }
 }

@@ -42,10 +42,3 @@ export type NamedInputs = NonNullable<NxJsonConfiguration["namedInputs"]>;
 export type PluginContextGlobal = typeof globalThis & {
   [PLUGIN_CONTEXT_GLOBAL_KEY]?: Promise<INestApplicationContext>;
 };
-
-/** What putting the whole repository's compare target needs. */
-export interface WorkspaceTargetArguments {
-  /** Workspace-root relative. */
-  readonly configurationPath: string;
-  readonly workspaceRoot: string;
-}

@@ -82,11 +82,12 @@ output at all has no `write`.
 
 A project whose configuration weighs a build must have that build run first. The
 executor looks at every task `codometer-measure-build` waits for, `build` and
-any other its `dependsOn` adds, and fails when a weighed file is in none of
-their declared `outputs`, since such a file may be old. Name the target that
+any other its `dependsOn` adds, and fails when a file an input with the `size`
+analysis weighs is in none of their declared `outputs`, or there is none, since
+such a file may be old. An input without that analysis is not looked at. Name the target that
 builds it in `buildTargetName`, and declare the `outputs` of one that has none,
 such as a `package.json` script. Files that git holds need no build, nor does a
-project that weighs nothing. To weigh what Nx does not build, set
+project that weighs nothing; outside a git repository, every weighed file does. To weigh what Nx does not build, set
 `"buildTargetName": false`: `codometer-measure-build` then waits for nothing,
 weighs whatever is there, and is never cached.
 
@@ -95,7 +96,8 @@ read from the `outputs` of each project's configuration, so a cached run
 restores them wherever they are in the workspace. Neither target is cached when
 its configuration cannot be read, which is warned about, or when that or a file
 it imports is ignored by git or a `.nxignore`, or is outside the workspace,
-where Nx sees no change to it. `codometer-measure-build` is left uncached also
+where Nx sees no change to it. Nor is either outside a git repository, where
+nothing says what is ignored, which is warned about. `codometer-measure-build` is left uncached also
 where:
 
 - what it weighs is outside the workspace;
@@ -146,6 +148,8 @@ changed, `--output` writes an empty file.
 | `compareTargetName`        | `codometer-compare`       | Name of the change report target                               |
 | `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)       |
 
+A `buildTargetName` of `true` names no target, and fails.
+
 The `limitTargetName` and `weighTargetName` options were renamed to
 `measureTargetName` and `measureBuildTargetName`; setting an old one fails,
 naming the new one.
@@ -155,8 +159,11 @@ inside its folder included. For
 `codometer-measure-build` it is `sourceInput`, a named input or a fileset, of
 the project and of its dependencies. Without the option that is `production`
 where `nx.json` defines it, else Nx's own `default`, every file. The markdown it
-writes is always an input too, as is the output it weighs, and its JSON never
-is. Both targets hash the configuration and every file it imports, wherever in
+writes is always an input too, as are the output it weighs and every file of the
+projects inside its folder, whose source its report counts. Its JSON is not one,
+even in a folder it weighs. Only where a build declares the JSON's folder as its
+own output, and a glob narrower than the folder weighs the JSON, does writing it
+re-run the measurement once. Both targets hash the configuration and every file it imports, wherever in
 the workspace those are, except what an installed package holds. Any other file a configuration reads, such as an ignore file, goes in
 `inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
 also makes `nx affected` select every project that declares it.

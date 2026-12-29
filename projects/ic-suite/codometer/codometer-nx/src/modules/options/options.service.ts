@@ -4,6 +4,7 @@ import { ConfigurationPathRequiredError } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
+  BuildTargetNameError,
   CommandOptionRemovedError,
   DEFAULT_BUILD_TARGET_NAME,
   DEFAULT_COMPARE_TARGET_NAME,
@@ -78,10 +79,14 @@ export class OptionsService {
       : args.fallback;
   }
 
-  /** Stops a registration still setting `command` or a renamed option. */
-  private refuseRemovedOptions(record: Record<string, unknown>): void {
+  /** Stops a registration setting `command`, a renamed option, or `true` for the build target. */
+  private refuseBadOptions(record: Record<string, unknown>): void {
     if (record["command"] !== undefined) {
       throw new CommandOptionRemovedError();
+    }
+
+    if (record["buildTargetName"] === true) {
+      throw new BuildTargetNameError();
     }
 
     for (const [removed, replacement] of RENAMED_OPTIONS) {
@@ -95,13 +100,13 @@ export class OptionsService {
 
   /**
    * Resolves the options from an untrusted value, throwing for a missing
-   * `projectConfigurationPath` or a removed option.
+   * `projectConfigurationPath`, a build target of `true` or a removed option.
    */
   public resolvePluginOptions(options: unknown): CodometerPluginOptions {
     const record: Record<string, unknown> =
       typeof options === "object" && options !== null ? { ...options } : {};
 
-    this.refuseRemovedOptions(record);
+    this.refuseBadOptions(record);
 
     const projectConfigurationPath = this.readString({
       fallback: undefined,

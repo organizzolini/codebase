@@ -144,6 +144,21 @@ describe("the codometer plugin in a workspace laid out another way", () => {
       "packages/loose/out/a.js": "1",
       "packages/loose/package.json": { name: "loose" },
       "packages/loose/sizes.config.mjs": `export default ${JSON.stringify(configuration)};\n`,
+      "packages/own/code.txt": "1",
+      "packages/own/package.json": {
+        name: "own",
+        nx: {},
+        scripts: { compile: compileTo("out") },
+      },
+      // Writes its report into the build it weighs, and one source has no file.
+      "packages/own/sizes.config.mjs": `export default ${JSON.stringify({
+        ...configuration,
+        inputs: [
+          ...inputs,
+          { analyses: ["language"], include: ["src/**/*.sql"], name: "SQL" },
+        ],
+        outputs: [{ path: "out/sizes.json", type: "json" }],
+      })};\n`,
       "packages/plain/code.txt": "1",
       "packages/plain/package.json": {
         name: "plain",
@@ -285,6 +300,48 @@ describe("the codometer plugin in a workspace laid out another way", () => {
     expect(changed.stdout).not.toContain(cached);
   }, 900_000);
 
+  it("reads the build measure of the root anew when the source of a project inside it changes", async () => {
+    expect.hasAssertions();
+
+    const target = "@shop/everything:codometer-measure-build";
+    const cached = "Nx read the output from the cache";
+
+    await runTarget(target);
+
+    await expect(runTarget(target)).resolves.toMatchObject({
+      exitCode: 0,
+      stdout: expect.stringContaining(cached) as string,
+    });
+
+    write({ "packages/plain/more.ts": "export const more = 1;\n" });
+    const changed = await runTarget(target);
+
+    expect(changed).toMatchObject({ exitCode: 0 });
+    expect(changed.stdout).not.toContain(cached);
+  }, 900_000);
+
+  it("takes no report of its own for a change, though it writes it into the build it weighs", async () => {
+    expect.hasAssertions();
+
+    const target = "own:codometer-measure-build";
+    const cached = "Nx read the output from the cache";
+    const report = "packages/own/out/sizes.json";
+
+    await expect(runTarget(target)).resolves.toMatchObject({ exitCode: 0 });
+
+    expect(read(report)).toContain("Out");
+
+    await expect(runTarget(target)).resolves.toMatchObject({
+      stdout: expect.stringContaining(cached) as string,
+    });
+
+    write({ "packages/own/code.txt": "12345678901234567890" });
+    const grown = await runTarget(target);
+
+    expect(grown.stdout).not.toContain(cached);
+    expect(read(report)).toContain('"value": 20');
+  }, 900_000);
+
   it("fails a project that weighs what no target builds, naming the option", async () => {
     expect.hasAssertions();
 
@@ -307,6 +364,25 @@ describe("the codometer plugin in a workspace laid out another way", () => {
     expect(result.stdout).toContain("@shop/everything");
     expect(result.stdout).toContain("`plain`");
     expect(result.stdout).not.toContain("codebase`");
+  }, 900_000);
+
+  it("caches no measure where there is no repository to say what is ignored", async () => {
+    expect.hasAssertions();
+
+    const target = "plain:codometer-measure";
+    const aside = locate("node_modules/.git-aside");
+    fs.renameSync(locate(".git"), aside);
+
+    try {
+      await runTarget(target);
+      const second = await runTarget(target);
+
+      expect(second).toMatchObject({ exitCode: 0 });
+      expect(second.stdout).not.toContain("Nx read the output from the cache");
+      expect(second.stderr).toContain("not a git repository");
+    } finally {
+      fs.renameSync(aside, locate(".git"));
+    }
   }, 900_000);
 
   it("fails a change report whose marker finds no project", async () => {

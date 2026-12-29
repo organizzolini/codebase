@@ -8,5 +8,7 @@ export interface FindComparedArguments {
   readonly projectConfigurationPath: string;
   /** Every project, from the workspace root. */
   readonly projectRoots: readonly string[];
+  /** The project that compares the whole repository, if one holds `configurationPath`. */
+  readonly workspaceProject: string | undefined;
   readonly workspaceRoot: string;
 }

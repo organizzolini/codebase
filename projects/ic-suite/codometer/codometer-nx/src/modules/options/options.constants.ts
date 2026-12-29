@@ -25,6 +25,16 @@ export const RENAMED_OPTIONS: readonly (readonly [string, string])[] = [
 
 // 🚨 Errors
 
+/** Raised when `buildTargetName` is true, which names no target. */
+export class BuildTargetNameError extends Error {
+  constructor() {
+    super(
+      'The "buildTargetName" option of @codometer/nx takes the name of a target, or false for none, not true.',
+    );
+    this.name = "BuildTargetNameError";
+  }
+}
+
 /**
  * Raised when a registration or a target still sets `command`, which ran the
  * `codometer` binary before this plugin ran codometer in-process.
