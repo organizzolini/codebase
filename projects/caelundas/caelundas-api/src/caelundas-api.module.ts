@@ -31,7 +31,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
       validate: (config: Record<string, unknown>) =>
         environmentSchema.parse(config),
     }),
-    GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
+    GraphQLModule.forRoot<ApolloDriverConfig>({ ...GRAPHQL_SERVER_OPTIONS }),
     CaelundasDatabaseModule,
     CalendarEventsModule,
     CorsModule,
