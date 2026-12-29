@@ -31,7 +31,11 @@ const show = (
     SAMPLE_ATTRIBUTES.filter(({ slug: held }) => held !== "matte").map(
       (attribute) =>
         attribute.slug === "gold"
-          ? { ...attribute, parents: [{ order: 1, slug: "color" }] }
+          ? {
+              ...attribute,
+              parents: [{ order: 1, slug: "color" }],
+              section: "Metals",
+            }
           : attribute,
     ),
   );
@@ -92,6 +96,12 @@ describe(AttributeValues, () => {
     expect(screen.getByTestId("attribute-values").className).toBe(
       "attribute-values",
     );
+  });
+
+  it("heads the values of a section", () => {
+    show("color");
+
+    expect(screen.getByTestId("value-heading").textContent).toBe("Metals");
   });
 
   it("draws a typed attribute's inputs", () => {

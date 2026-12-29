@@ -41,7 +41,9 @@ function groupedLink(date: string, grouping: LevelsGrouping): string {
  * The Group strip's button names: its button, then one facet per level of the grouping and each period the layout sets.
  */
 async function readGrouping(): Promise<string> {
-  const strip = await within(await findToolbar()).findByTestId("group-strip");
+  const strip = await within(await findToolbar()).findByRole("group", {
+    name: "Group",
+  });
 
   return within(strip)
     .getAllByRole("button")
@@ -51,12 +53,12 @@ async function readGrouping(): Promise<string> {
 
 describe("the link's grouping", () => {
   describe("event grouping", () => {
-    it("starts the table grouped by Event Subtype unless told otherwise", async () => {
+    it("starts the table grouped by Event Type unless told otherwise", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupEvent Subtype");
+      await expect(readGrouping()).resolves.toBe("GroupEvent Type");
     });
 
     it("starts the table with one row per event type", async () => {
@@ -67,12 +69,12 @@ describe("the link's grouping", () => {
 
       await waitFor(() => {
         expect(api.requests.calendarEvents.at(-1)?.grouping).toStrictEqual([
-          ["event-subtype"],
+          ["event-type"],
         ]);
       });
 
       await expect(
-        screen.findByRole("button", { name: "Sign Transit" }),
+        screen.findByRole("button", { name: "Sign" }),
       ).resolves.toBeDefined();
     });
 
@@ -108,7 +110,7 @@ describe("the link's grouping", () => {
       await expect(readGrouping()).resolves.toBe("GroupBodySimple Aspect");
     });
 
-    it("returns to Event Subtype when the last level is removed from the link", async () => {
+    it("returns to Event Type when the last level is removed from the link", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
       );
@@ -121,7 +123,7 @@ describe("the link's grouping", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(async () => {
-        await expect(readGrouping()).resolves.toBe("GroupEvent Subtype");
+        await expect(readGrouping()).resolves.toBe("GroupEvent Type");
       }, BUILDER_WAIT);
     });
 
@@ -148,7 +150,7 @@ describe("the link's grouping", () => {
 
         // Nothing is open at first, so the group is opened and closed.
         const group = await screen.findByRole("button", {
-          name: "Sign Transit",
+          name: "Sign",
         });
 
         fireEvent.click(group);
@@ -165,21 +167,19 @@ describe("the link's grouping", () => {
         await pickCalendarLayout("Table");
 
         const back = await screen.findByRole("button", {
-          name: "Sign Transit",
+          name: "Sign",
         });
 
         expect(back.getAttribute("aria-expanded")).toBe("false");
       },
     );
 
-    it("colors the month by the first group, shown as Event Subtype", async () => {
+    it("colors the month by the first group, shown as Event Type", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe(
-        "GroupMonthWeekDayEvent Subtype",
-      );
+      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayEvent Type");
     });
   });
 

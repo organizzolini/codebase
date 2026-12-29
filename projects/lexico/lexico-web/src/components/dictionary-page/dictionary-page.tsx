@@ -62,7 +62,6 @@ export function DictionaryPage(
     >
       <QueryBar
         catalog={catalog}
-        icons={false}
         onChange={handleChange}
         onCollapseAll={query.collapseAll}
         onExpandAll={query.expandAll}

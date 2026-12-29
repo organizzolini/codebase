@@ -15,6 +15,13 @@ export function allOf(
   return operation("and", operands);
 }
 
+/** At least one operand holds. */
+export function anyOf(
+  ...operands: readonly AttributeOperand[]
+): ExpressionTree {
+  return atLeast(sum(...operands), 1);
+}
+
 /** Whether `left` is `right` or more. */
 export function atLeast(
   left: AttributeOperand,
@@ -58,6 +65,22 @@ export function equals(
 /** Whether the operand does not hold. */
 export function negation(operand: AttributeOperand): ExpressionTree {
   return operation("not", [operand]);
+}
+
+/** A named pattern: a yes-or-no value of the `pattern` field. */
+export function pattern(
+  metadata: Pick<AttributeMetadata<boolean>, "description" | "key" | "name">,
+  expression: AttributeOperand,
+): CombinedAttribute {
+  return combined(
+    {
+      ...metadata,
+      category: "compound",
+      field: "pattern",
+      valueType: "boolean",
+    },
+    expression,
+  );
 }
 
 /** The operands multiplied together. */

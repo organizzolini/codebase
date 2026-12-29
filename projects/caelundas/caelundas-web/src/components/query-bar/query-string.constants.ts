@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { SortLevelInput } from "../../graphql/generated/operations";
-import type { EventFieldLook } from "./components/select-strip/select-strip.types";
+import type { EventFieldLook } from "./hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
 // 🔐 Private Constants
@@ -68,6 +68,7 @@ export const OFFERED_DISPLAYS: Readonly<
   "calendar-week": CALENDAR_DISPLAYS,
   "calendar-year": CALENDAR_DISPLAYS,
   charts: ["emojis", "colors", "compare", "compact"],
+  list: ["emojis", "colors", "compact"],
   skyfield: ["emojis", "compact"],
   table: ["emojis", "colors", "compact"],
   timeline: ["emojis", "colors", "compact"],
@@ -109,24 +110,10 @@ export const DISPLAY_OPTIONS = [
   },
 ] as const;
 
-/** How the Display menu searches. */
-export const DISPLAY_MENUS = {
-  noteBranches: true,
-  pickOnEnter: true,
-  placeholder: "Search displays...",
-} as const;
-
 /** How the skyfield's menus take picks. */
 export const SKYFIELD_MENUS = {
   noteBranches: true,
   pickOnEnter: true,
-} as const;
-
-/** How the Select, Group and Sort menus take and show picks. */
-export const PICKER_MENUS = {
-  noteBranches: true,
-  pickOnEnter: true,
-  revealPicks: true,
 } as const;
 
 /** Why the comparison cannot be ticked while grouped by dates. */

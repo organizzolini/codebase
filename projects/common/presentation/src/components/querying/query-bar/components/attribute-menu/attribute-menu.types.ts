@@ -40,6 +40,8 @@ export interface Attribute {
   operators?: readonly string[] | undefined;
   /** Its place under each parent. */
   parents: readonly { order: number; slug: string }[];
+  /** The heading a value is listed under. */
+  section?: null | string | undefined;
   slug: string;
   valueType?:
     | "CATEGORY"
@@ -136,6 +138,8 @@ export interface AttributeRowModel {
   blocked: string | undefined;
   /** Its box; none draws none. */
   box: BoxState | undefined;
+  /** The heading drawn above it, where a value starts a section. */
+  heading?: string | undefined;
   isDisabled: boolean;
   /** Whether it is open; undefined for a row that does not open. */
   isExpanded: boolean | undefined;

@@ -81,6 +81,30 @@ describe(AttributeTree, () => {
     expect(actions.onOpen).not.toHaveBeenCalled();
   });
 
+  it("draws a row's heading above it, outside the rows", () => {
+    render(
+      createElement(AttributeTree, {
+        actions: {
+          onBack: vi.fn<() => void>(),
+          onLost: vi.fn<() => void>(),
+          onOpen: vi.fn<() => void>(),
+          onTick: vi.fn<() => void>(),
+        },
+        label: "Portions",
+        level: 2,
+        rows: [toRow("whole"), { ...toRow("first"), heading: "Thirds" }],
+        view: VIEW,
+      }),
+    );
+
+    const heading = screen.getByTestId("value-heading");
+
+    expect(heading.textContent).toBe("Thirds");
+    expect(heading.nextElementSibling).toBe(
+      screen.getAllByRole("treeitem").at(1),
+    );
+  });
+
   it("retries from the row that stands for none, or goes back", () => {
     const actions: AttributeRowActions = {
       onBack: vi.fn<() => void>(),

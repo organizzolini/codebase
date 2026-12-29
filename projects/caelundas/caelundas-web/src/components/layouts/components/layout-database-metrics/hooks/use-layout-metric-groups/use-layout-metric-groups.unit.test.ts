@@ -515,7 +515,7 @@ describe(useLayoutMetricGroups, () => {
       // Were it a metric, the sort by events behind it would turn the two.
       expect(
         readSorted(PAIR, [
-          { field: "event-subtype", order: "ASCENDING" },
+          { field: "event-type", order: "ASCENDING" },
           { field: "events", order: "ASCENDING" },
         ]),
       ).toStrictEqual(["/0:Alpha", "/0:Beta"]);

@@ -1,4 +1,4 @@
-import type { AttributeQueryStripProperties } from "@codebase/presentation";
+import type { QueryBarProperties } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -6,11 +6,11 @@ import type { AttributeQueryStripProperties } from "@codebase/presentation";
  * The layout's say in the Group strip.
  */
 export interface UseGroupCapabilitiesResult {
-  canCollapse: AttributeQueryStripProperties["canCollapse"];
-  canExpand: AttributeQueryStripProperties["canExpand"];
-  facets: AttributeQueryStripProperties["facets"];
-  hint: AttributeQueryStripProperties["hint"];
-  onCollapseAll: AttributeQueryStripProperties["onCollapseAll"];
-  onExpandAll: AttributeQueryStripProperties["onExpandAll"];
+  canCollapse: QueryBarProperties["canCollapse"];
+  canExpand: QueryBarProperties["canExpand"];
+  hint: QueryBarProperties["hint"];
+  locked: QueryBarProperties["locked"];
+  onCollapseAll: QueryBarProperties["onCollapseAll"];
+  onExpandAll: QueryBarProperties["onExpandAll"];
   // TODO: Declare what the hook returns.
 }

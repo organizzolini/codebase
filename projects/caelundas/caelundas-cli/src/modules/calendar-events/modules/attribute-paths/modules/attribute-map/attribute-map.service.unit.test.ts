@@ -30,12 +30,12 @@ describe(AttributeMapService, () => {
     });
   });
 
-  it("gives an aspect its rank, nature and harmonic", () => {
+  it("gives an aspect its type, nature and harmonic", () => {
     expect(
       subject.contextAttributeMaps["Simple Aspect"]?.["Square"],
     ).toStrictEqual([
       ["Simple Aspect", "Square"],
-      ["Aspect Rank", "Major"],
+      ["Aspect Type", "Major"],
       ["Aspect Nature", "Hard"],
       ["Harmonic", "Harmonic 4"],
     ]);
@@ -44,14 +44,13 @@ describe(AttributeMapService, () => {
   it("gives a raw tag the meaning of its event kind", () => {
     expect(
       subject.contextAttributeMaps["Direction"]?.["Retrograde"],
-    ).toStrictEqual([["Station", "Stations Retrograde"]]);
+    ).toStrictEqual([["Direction", "Retrograde"]]);
     expect(
       subject.contextAttributeMaps["Lunar Apsides"]?.["Apogee"],
-    ).toStrictEqual([["Lunar Apsis", "Apogee"]]);
-    expect(subject.contextAttributeMaps["Martian"]?.["Martian"]).toStrictEqual([
-      ["Synodic Cycle", "Martian"],
-      ...subject.bodyPaths("mars"),
-    ]);
+    ).toStrictEqual([["Lunar Apsides", "Apogee"]]);
+    expect(subject.contextAttributeMaps["Martian"]?.["Martian"]).toStrictEqual(
+      subject.bodyPaths("mars"),
+    );
   });
 
   it.each([

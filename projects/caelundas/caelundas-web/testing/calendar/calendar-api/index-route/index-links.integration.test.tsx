@@ -246,11 +246,11 @@ describe("index", () => {
       // The month's groups are read under the new filter before any is opened, since opening one writes the link and would race the filter's own write.
       await waitFor(() => {
         expect(
-          screen.queryAllByRole("button", { name: /^Direction, / }).length,
+          screen.queryAllByRole("button", { name: /^Planetary, / }).length,
         ).toBeGreaterThan(0);
-        // Mercury has no simple aspect, which the unfiltered month's groups held.
+        // Mercury has no aspect, which the unfiltered month's groups held.
         expect(
-          screen.queryAllByRole("button", { name: /^Simple Aspect, / }),
+          screen.queryAllByRole("button", { name: /^Aspect, / }),
         ).toHaveLength(0);
       }, BUILDER_WAIT);
 
@@ -275,7 +275,11 @@ describe("index", () => {
         ]),
       );
 
-      const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
+      const pills = await screen.findByRole(
+        "group",
+        { name: "Filter" },
+        BUILDER_WAIT,
+      );
 
       await within(pills).findByText("Body", {}, BUILDER_WAIT);
 
@@ -290,11 +294,7 @@ describe("index", () => {
 
       // The month's groups are read under the looser filter before any is opened, since opening one writes the link and would race the filter's own write.
       await expect(
-        screen.findAllByRole(
-          "button",
-          { name: /^Simple Aspect, / },
-          BUILDER_WAIT,
-        ),
+        screen.findAllByRole("button", { name: /^Aspect, / }, BUILDER_WAIT),
       ).resolves.not.toHaveLength(0);
 
       // Read afresh, since a slow reload may have drawn a new toolbar.
@@ -408,7 +408,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(
-        within(screen.getByTestId("group-strip")).getByText("Sign"),
+        within(screen.getByRole("group", { name: "Group" })).getByText("Sign"),
       ).toBeDefined();
     }, BUILDER_WAIT);
     observer.disconnect();
@@ -425,7 +425,11 @@ describe("index", () => {
       `/?${monthParameter("2026-03-04")}&layout=table&grouping=${group}`,
     );
 
-    const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    const strip = await screen.findByRole(
+      "group",
+      { name: "Group" },
+      BUILDER_WAIT,
+    );
 
     await within(strip).findByRole("button", { name: "Start" }, BUILDER_WAIT);
 
@@ -439,7 +443,7 @@ describe("index", () => {
     await renderCalendarRoute("/?layout=table");
     const router = getRenderedRouter();
 
-    await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    await screen.findByRole("group", { name: "Group" }, BUILDER_WAIT);
     await runPageClock(500);
 
     expect(router.state.location.search).toMatchObject({ layout: "table" });

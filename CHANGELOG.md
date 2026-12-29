@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.21.0](https://github.com/organizzolini/codebase/compare/v8.20.0...v8.21.0) (2026-12-29)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ add a list layout of nested cards ([#4304](https://github.com/organizzolini/codebase/issues/4304)) ([19a2db0](https://github.com/organizzolini/codebase/commit/19a2db0aef65a0500e97dd2e4f6e83fb28e2c821)), closes [#4298](https://github.com/organizzolini/codebase/issues/4298)
+* **caelundas,presentation:** ✨ say each thing about an event once ([#4300](https://github.com/organizzolini/codebase/issues/4300)) ([c2d30ac](https://github.com/organizzolini/codebase/commit/c2d30acc8c68c282045df12a5fbc52e0389f707e)), closes [#4282](https://github.com/organizzolini/codebase/issues/4282)
+* **meanderaw:** ✨ sort meanders into specific, well named patterns ([#4293](https://github.com/organizzolini/codebase/issues/4293)) ([5b0b85a](https://github.com/organizzolini/codebase/commit/5b0b85ae7fb502546cb7bca6b3731dd67fcd2d44)), closes [#4284](https://github.com/organizzolini/codebase/issues/4284)
+* **presentation,caelundas:** ✨ share one query bar and its controls across every site ([#4303](https://github.com/organizzolini/codebase/issues/4303)) ([b81fda7](https://github.com/organizzolini/codebase/commit/b81fda7e80f9b5240f361cb7f423b8abdb9d7d71)), closes [#4286](https://github.com/organizzolini/codebase/issues/4286), references [#4297](https://github.com/organizzolini/codebase/issues/4297) [#4274](https://github.com/organizzolini/codebase/issues/4274)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 pan and zoom the skyfield by touch on a phone ([#4305](https://github.com/organizzolini/codebase/issues/4305)) ([c9e7217](https://github.com/organizzolini/codebase/commit/c9e72174bf2abc519f96ab9e74fe4dcd690646ad)), closes [#4302](https://github.com/organizzolini/codebase/issues/4302), references [#4205](https://github.com/organizzolini/codebase/issues/4205)
+* **caelundas:** 💄 draw the Layout strip's periods with their own glyphs ([#4299](https://github.com/organizzolini/codebase/issues/4299)) ([d2c19f6](https://github.com/organizzolini/codebase/commit/d2c19f6f87270d0469d906a20a2d48a653639dc6)), closes [#4292](https://github.com/organizzolini/codebase/issues/4292), references [#4303](https://github.com/organizzolini/codebase/issues/4303) [#4285](https://github.com/organizzolini/codebase/issues/4285)
+* **persistence,caelundas,enumerrans:** 🐛 replace tables that views read ([#4287](https://github.com/organizzolini/codebase/issues/4287)) ([dfe1f28](https://github.com/organizzolini/codebase/commit/dfe1f28438fe97cc7e843229c4199d9ee9f5ab48)), closes [#4280](https://github.com/organizzolini/codebase/issues/4280)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from fitting the phone sheets ([#4307](https://github.com/organizzolini/codebase/issues/4307)) ([8b2fc1f](https://github.com/organizzolini/codebase/commit/8b2fc1f26d3c561098b20a3335385ed28e64c073)), closes [#4306](https://github.com/organizzolini/codebase/issues/4306), references [#4297](https://github.com/organizzolini/codebase/issues/4297)
+
 ## [8.20.0](https://github.com/organizzolini/codebase/compare/v8.19.0...v8.20.0) (2026-12-29)
 
 ### ✨ Features

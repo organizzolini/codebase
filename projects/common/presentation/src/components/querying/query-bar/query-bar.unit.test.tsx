@@ -66,6 +66,11 @@ async function choose(
   fireEvent.click(screen.getByRole("menuitem", { name: option }));
 }
 
+/** How many icons the sheet's buttons draw. */
+function countIcons(): number {
+  return screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
+}
+
 /** The bar over a query it keeps, as a caller does. */
 function Kept(
   properties: Readonly<{ catalog?: QueryCatalog; initial: QueryState }>,
@@ -212,6 +217,30 @@ describe(QueryBar, () => {
 
     it("draws one in every opener by default", () => {
       expect(drawnWith()).toStrictEqual(STRIP_TITLES);
+    });
+
+    it("draws the same one for each strip in every site", () => {
+      drawnWith();
+      const icons = STRIP_TITLES.map((name) =>
+        screen
+          .getByRole("button", { name })
+          .querySelector("svg")
+          ?.getAttribute("class")
+          ?.replace(/^lucide lucide-/u, "")
+          .split(" ")
+          .at(0),
+      );
+
+      expect(icons).toStrictEqual([
+        "layout-dashboard",
+        "sliders-horizontal",
+        "eye",
+        "mouse-pointer-2",
+        "list-tree",
+        "arrow-up-down",
+        "funnel",
+        "layers",
+      ]);
     });
 
     it("draws none when told so", () => {
@@ -398,7 +427,6 @@ describe(QueryBar, () => {
     const onChange = renderBar(FULL_QUERY);
     const tree = await openMenu("Select");
 
-    press(tree, /^Tags/);
     press(tree, "Square");
 
     expect(changed(onChange)).toStrictEqual({
@@ -411,7 +439,6 @@ describe(QueryBar, () => {
     const onChange = renderBar(FULL_QUERY);
     const tree = await openFacet("Select", "Digits");
 
-    press(tree, /^Fields/);
     press(tree, /^Parity/);
 
     expect(changed(onChange)).toStrictEqual({
@@ -426,8 +453,11 @@ describe(QueryBar, () => {
     });
     const other = await openFacet("Select", "Digits");
 
-    press(other, /^Fields/);
-
+    expect(
+      within(other)
+        .getByRole("treeitem", { name: /^Fields/ })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
     expect(
       within(other).queryByRole("treeitem", { name: /^Parity/ }),
     ).toBeNull();
@@ -710,7 +740,6 @@ describe(QueryBar, () => {
     button.focus();
     fireEvent.click(button);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Replace…" }));
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Fields/u }));
     const item = await screen.findByRole("treeitem", { name: /^Parity/u });
     item.focus();
     fireEvent.click(item);
@@ -852,6 +881,29 @@ describe(QueryBar, () => {
   });
 
   describe("how its menus search", () => {
+    it.each([
+      ["Layout", "Search layouts…"],
+      ["Display", "Search displays…"],
+      ["View", "Search views…"],
+      ["Select", "Select…"],
+    ])(
+      "words %s's search box, and marks its first match",
+      async (title, words) => {
+        renderBar(EMPTY_QUERY);
+        await openMenu(title);
+        const search = screen.getByRole("combobox");
+        const [first] = screen.getAllByRole("treeitem");
+
+        expect(search.getAttribute("placeholder")).toBe(words);
+
+        fireEvent.change(search, {
+          target: { value: first?.dataset["name"] ?? "a" },
+        });
+
+        expect(search.getAttribute("aria-activedescendant")).toMatch(/./u);
+      },
+    );
+
     // Two sizes share each name, so a match says nothing without its branch.
     it("hands every strip's menu the options it is given", async () => {
       const layouts = [0, 1].map((index) => ({
@@ -864,7 +916,7 @@ describe(QueryBar, () => {
       render(
         <QueryBar
           catalog={{ ...CATALOG, layouts }}
-          menus={{ noteBranches: true }}
+          menus={{ noteBranches: false, placeholder: "Find a width" }}
           onChange={vi.fn<(next: QueryState) => void>()}
           value={EMPTY_QUERY}
         />,
@@ -876,10 +928,10 @@ describe(QueryBar, () => {
 
       const rows = await screen.findAllByRole("treeitem");
 
-      expect(rows.map((row) => row.textContent)).toStrictEqual([
-        "1Width 0",
-        "1Width 1",
-      ]);
+      expect(rows.map((row) => row.textContent)).toStrictEqual(["1", "1"]);
+      expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe(
+        "Find a width",
+      );
     });
   });
 
@@ -1017,6 +1069,121 @@ describe(QueryBar, () => {
 
     afterEach(() => {
       vi.unstubAllGlobals();
+    });
+
+    describe("what a page adds or leaves out", () => {
+      const own = {
+        canCollapse: () => false,
+        date: {
+          navigation: {
+            isToday: true,
+            next: vi.fn<() => void>(),
+            prev: vi.fn<() => void>(),
+            title: "December 2026",
+            today: vi.fn<() => void>(),
+          },
+        },
+        displayRows: {
+          facets: { after: [{ key: "symbols", label: "Glyphs" }] },
+          items: [{ label: "Stars", value: "stars" }],
+          onPick: vi.fn<(slugs: readonly string[]) => void>(),
+          picked: [],
+        },
+        entries: [{ label: "Sky", render: () => <p>Every star</p> }],
+        hidden: ["sort", "page", "select"],
+        hint: "Weeks come first",
+        locked: {
+          before: [
+            { key: "week", label: "Week", lockedReason: "The layout's" },
+          ],
+        },
+        ownStrips: <p>Zoom</p>,
+      } satisfies Partial<QueryBarProperties>;
+      const grouped: QueryState = {
+        ...empty,
+        filtering: {
+          rules: [{ field: "color", operator: "IS", values: ["red"] }],
+        },
+        grouping: { levels: ["color"] },
+      };
+
+      it("draws them among the strips", async () => {
+        render(
+          <Page
+            {...own}
+            initial={grouped}
+            onCollapseAll={vi.fn<() => void>()}
+            toHref={({ viewing }) => `/${viewing?.view ?? ""}`}
+          />,
+        );
+        const strip = (name: string): null | string =>
+          screen.getByRole("group", { name }).textContent;
+
+        expect(
+          screen
+            .getAllByTestId("query-strip")
+            .map((drawn) => drawn.getAttribute("aria-label")),
+        ).toStrictEqual(["Layout", "Display", "View", "Group", "Filter"]);
+        expect(strip("Display")).toBe("DisplayGlyphs");
+        expect(strip("Group")).toMatch(/^GroupWeek.*color/u);
+        expect(strip("Filter")).toMatch(/^Filter.*December 2026.*and.*color/u);
+        expect(
+          screen.getByRole("button", { name: "Group" }).getAttribute("title"),
+        ).toBe("Weeks come first");
+        expect(screen.getByText("Zoom")).toBeDefined();
+
+        await openMenu("Display");
+        fireEvent.click(screen.getByRole("treeitem", { name: /^Stars/ }));
+
+        expect(own.displayRows.onPick).toHaveBeenCalledWith(["stars"]);
+
+        fireEvent.keyDown(document.activeElement ?? document.body, {
+          key: "Escape",
+        });
+        await openMenu("View");
+
+        expect(
+          screen
+            .getByRole("treeitem", { name: /^Recent/ })
+            .querySelector("a")
+            ?.getAttribute("href"),
+        ).toBe("/recent");
+      });
+
+      it("draws them in the sheet", async () => {
+        render(
+          <Page
+            {...own}
+            initial={{ ...grouped, display: ["compact"] }}
+          />,
+        );
+
+        expect(screen.queryByText("Zoom")).toBeNull();
+        expect(screen.queryByRole("button", { name: /^Sort/ })).toBeNull();
+
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: "4 more: Layout, Display, View, Sky",
+          }),
+        );
+        fireEvent.click(await screen.findByRole("button", { name: /^Sky/ }));
+
+        expect(screen.getByText("Every star")).toBeDefined();
+      });
+    });
+
+    it("draws a phone's buttons with the strips' icons, or none", () => {
+      const { rerender } = render(<Page initial={compact} />);
+      expect(countIcons()).toBe(3);
+
+      rerender(
+        <Page
+          icons={false}
+          initial={compact}
+        />,
+      );
+
+      expect(countIcons()).toBe(0);
     });
 
     it("swaps the strips for the buttons, and back", async () => {

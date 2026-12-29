@@ -18,7 +18,7 @@ export const DEFAULT_LAYOUT = "list";
 
 /** The layouts the results can be drawn in. */
 export const LAYOUTS: readonly QueryCatalogOption[] = [
-  { name: "Cards", slug: "list" },
+  { name: "List", slug: "list" },
   { name: "Table", slug: "table" },
 ];
 

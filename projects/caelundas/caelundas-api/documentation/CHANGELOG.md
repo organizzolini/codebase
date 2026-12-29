@@ -1,3 +1,13 @@
+## 0.0.99 (2026-12-29)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ say each thing about an event once ([#4300](https://github.com/organizzolini/codebase/pull/4300), [#4282](https://github.com/organizzolini/codebase/issues/4282))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.36
+
 ## 0.0.98 (2026-12-29)
 
 ### 💅 Refactors

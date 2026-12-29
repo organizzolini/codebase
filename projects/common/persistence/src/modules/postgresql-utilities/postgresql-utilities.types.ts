@@ -18,8 +18,17 @@ export interface PostgresClientOutput {
   readonly stdout: string;
 }
 
+/** One run of a client tool. */
+export interface PostgresClientRun {
+  readonly args: readonly string[];
+
+  /** The database it connects to, if any. */
+  readonly connection?: PostgresUriConnection;
+  readonly tool: PostgresClientTool;
+}
+
 /** A PostgreSQL client binary this module runs. */
-export type PostgresClientTool = "pg_dump" | "pg_restore";
+export type PostgresClientTool = "pg_dump" | "pg_restore" | "psql";
 
 /** Table parts to move; at least one must be true. */
 export interface PostgresContent {
@@ -82,6 +91,15 @@ export type PostgresQuery = (
   sql: string,
   parameters?: readonly unknown[],
 ) => Promise<unknown[]>;
+
+/** A view that reads a table being replaced. */
+export interface PostgresReadingView {
+  /** The statement that drops it, without cascading. */
+  readonly drop: string;
+
+  /** Schema-qualified, and quoted where its name needs it. */
+  readonly name: string;
+}
 
 /**
  * What `PostgresqlUtilitiesService.restore` is given.

@@ -64,6 +64,7 @@ const toFacetOrder = (strip: "filter" | "group", query: QueryState): number[] =>
   toFacets({
     catalog: CATALOG,
     editedAt: -1,
+    isFollowing: false,
     names: [],
     onValues: () => undefined,
     query,
