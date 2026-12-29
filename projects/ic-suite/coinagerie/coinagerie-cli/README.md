@@ -8,6 +8,8 @@
 npm install --save-dev @coinagerie/cli
 ```
 
+It brings its own TypeScript, so the one your workspace has does not matter.
+
 ```bash
 npx @coinagerie/cli measure --config coinagerie.config.ts
 ```
@@ -135,19 +137,3 @@ Both refs are measured at once, each with a heap of 30% of the memory there is,
 a container's limit included. What other programs already use is not counted, so
 on a busy machine set a smaller one, which each gets:
 `NODE_OPTIONS=--max-old-space-size=<megabytes>`.
-
-## Start
-
-```bash
-nx run coinagerie-cli:start
-```
-
-## Test
-
-```bash
-nx run coinagerie-cli:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../configuration/conformetry-templates/nestjs-command-project) conformetry template.
