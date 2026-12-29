@@ -141,3 +141,13 @@ resolves bare specifiers by climbing parent directories, so a consumer under
 - [src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts](src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts): Tsconfig inputs
 - [executors.json](executors.json): Executor and schema
 - [project.json](project.json): Nx targets
+
+## Test
+
+```bash
+nx run codependix-nx:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

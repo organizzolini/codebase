@@ -20,8 +20,12 @@ shell. This package is the one place in the toolchain that depends on
 ## Install
 
 ```bash
-npm install --save-dev @codependix/nx
+npm install --save-dev @codependix/nx @nx/devkit@<version of nx>
 ```
+
+It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of
+your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later).
+TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 It needs Node.js 22.15 or newer in the 22 line, or 24 or newer.
 
@@ -33,7 +37,7 @@ Register it in `nx.json`:
     {
       "plugin": "@codependix/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/codependix.config.ts",
+        "configurationPath": "codependix.config.ts",
         "measureTargetName": "codependix-measure",
         "projectConfigurationPath": "codependix.config.ts",
         "projectTsconfigPath": "tsconfig.json"
@@ -83,10 +87,10 @@ line does.
 | `codependix-compare` | How the project's dependencies changed since a base ref. Never cached, and passes whatever changed                                                  |
 
 ```bash
-nx run lexico-db:codependix-measure                      # one project
+nx run <project>:codependix-measure                      # one project
 nx affected -t codependix-measure                        # only what changed
-nx run lexico-db:codependix-measure:write                # its graph files
-nx run lexico-db:codependix-compare --base=origin/main   # what the branch changed
+nx run <project>:codependix-measure:write                # its graph files
+nx run <project>:codependix-compare --base=origin/main   # what the branch changed
 ```
 
 `codependix-measure` holds a `write`, which Nx forwards down `dependsOn`, so
@@ -139,7 +143,7 @@ context afterwards, a failed run included. No child process is spawned and
 parsed output, and the task passes only when none is charged to its project.
 
 A project with no graph at a level passes that level's rules, and its gate says
-so: `Judged nothing at python, where there is no graph for lexico-db.` When no
+so: `Judged nothing at python, where there is no graph for orders.` When no
 project of the workspace has one, every gate fails, since the rules would
 otherwise never be judged. That looks beyond a gate's own cache inputs, so a
 cached pass can outlive the last project that had such a graph: `nx reset`, or
@@ -224,11 +228,11 @@ stays cached.
 ### Executor options
 
 A selection other than the target's own project needs a `cache: false` target,
-such as this repository's workspace one:
+such as the one of the workspace's own project:
 
 ```bash
-nx run configuration:codependix-measure --projects=lexico-db,lexico-api
-nx run configuration:codependix-measure --tags=type:package --dependencies=false
+nx run <workspace project>:codependix-measure --projects=orders,billing
+nx run <workspace project>:codependix-measure --tags=<tag> --dependencies=false
 ```
 
 | Option          | Meaning                                                                                                                 |
@@ -250,30 +254,14 @@ Every executor prints its report to standard output and logs to standard error.
 
 ## Packages
 
-| Package                                                      | Role                                                                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| [`@codependix/nx`](.)                                        | Nx plugin: per-project `measure` and `compare` targets                                                                    |
-| [`@codependix/core`](../codependix-core/README.md)           | Runs the analysis: builds each level's graph, judges it against the declared rules, and charges each finding to a project |
-| [`@codependix/input`](../codependix-input/README.md)         | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                              |
-| [`@codependix/interface`](../codependix-interface/README.md) | The command-line options the run takes                                                                                    |
-| [`@codependix/output`](../codependix-output/README.md)       | Renders findings and reports the boundary outcome                                                                         |
-
-## Test
-
-```bash
-nx run codependix-nx:vitest
-```
-
-## Contributing
-
-```bash
-nx run codependix-nx:lint-code --configuration=check
-```
+| Package                                                                                                                                    | Role                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| [`@codependix/nx`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-nx)                         | Nx plugin: per-project `measure` and `compare` targets                                                                    |
+| [`@codependix/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codependix/codependix-core/README.md)           | Runs the analysis: builds each level's graph, judges it against the declared rules, and charges each finding to a project |
+| [`@codependix/input`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codependix/codependix-input/README.md)         | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                              |
+| [`@codependix/interface`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codependix/codependix-interface/README.md) | The command-line options the run takes                                                                                    |
+| [`@codependix/output`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codependix/codependix-output/README.md)       | Renders findings and reports the boundary outcome                                                                         |
 
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).
