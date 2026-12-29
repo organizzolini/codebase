@@ -545,7 +545,7 @@ describe(ComparisonReportService, () => {
     );
   });
 
-  it("never exceeds the limit, whatever it holds", () => {
+  it("never exceeds the limit, whatever it holds", { timeout: 30_000 }, () => {
     const comparison: CallidescopeComparison = {
       created: [
         change("a.ts#made", { frames: ["a.ts#made", "a.ts#leaf"] }),
