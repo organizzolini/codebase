@@ -169,6 +169,22 @@ describe(PythonBridgeService, () => {
       },
     );
 
+    it("names the option when no process could be started for the command", () => {
+      // The real answer has no output at all.
+      const [difference] = service.validatePythonSource({
+        filename: "alpha.py",
+        instance: "",
+        python: { command: "python3", workingDirectory: "/no/such/folder" },
+        template: "import os\n",
+      }).differences;
+
+      expect(difference?.differenceType).toBe("unchecked");
+      expect(difference?.message).toMatch(
+        /^Could not run python3: spawnSync \S+ ENOENT$/u,
+      );
+      expect(difference?.fix).toContain("python: { command }");
+    });
+
     it("reads a result over the megabyte Node allows by default", () => {
       const count = 8000;
       const template = Array.from(
@@ -257,23 +273,6 @@ describe(PythonBridgeService, () => {
         template: "import os\n",
       }).totalWeight;
     }
-
-    it("reports a python3 that could not be started", () => {
-      spawnSyncMock.mockReturnValue({
-        error: new Error("spawn python3 ENOENT"),
-        output: [],
-        pid: 0,
-        signal: null,
-        status: null,
-        stderr: "",
-        stdout: "",
-      });
-
-      expect(runBridge()[0]).toMatchObject({
-        differenceType: "unchecked",
-        message: expect.stringContaining("spawn python3 ENOENT") as string,
-      });
-    });
 
     it("reports a non-zero exit with whatever the bridge printed", () => {
       spawnSyncMock.mockReturnValue({
