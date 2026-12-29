@@ -219,9 +219,9 @@ describe(AttributeDefinitionsService, () => {
       definitions.filter(({ parentSlug }) => parentSlug === slug).length;
 
     expect(under("comparison")).toBe(20);
-    expect(under("pattern")).toBe(18);
+    expect(under("pattern")).toBe(58);
     expect(under("trait")).toBe(
-      catalog.filter(({ valueType }) => valueType === "boolean").length - 38,
+      catalog.filter(({ valueType }) => valueType === "boolean").length - 78,
     );
     expect(bySlug.get("arcade")?.name).toBe("Arcade");
     expect(bySlug.get("reducible")?.parentSlug).toBe("trait");
@@ -332,6 +332,6 @@ describe(AttributeDefinitionsService, () => {
     expect(bySlug.get("unit-columns")?.expression).toBeNull();
     expect(
       definitions.filter(({ expression }) => expression !== null),
-    ).toHaveLength(44);
+    ).toHaveLength(84);
   });
 });

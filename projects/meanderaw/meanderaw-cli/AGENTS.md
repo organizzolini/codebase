@@ -71,7 +71,7 @@ points is one in `POINT_COUNTS`, and a count read by following the ink is one in
 `RectangleUtilitiesService`, lists its own `evaluators`, and any other attribute has its own service. A tree reads the
 repeating unit's width as `unitColumns`, a measured attribute of its own, since a meander's
 `columns` is the width it is filed at. A _pattern attribute_ is a combined boolean such as
-`isWhirl`, whose metadata says `field: "pattern"`. A meander can hold several patterns or
+`isWhirl`, whose metadata says `field: "pattern"`. A meander holds one pattern or
 none; `draw-run.service.integration.test.ts` records how many meanders each holds. Adding one means adding its tree and its key, never a motif service or a stored
 column. Links are written only by a draw, so a changed definition needs a redraw.
 

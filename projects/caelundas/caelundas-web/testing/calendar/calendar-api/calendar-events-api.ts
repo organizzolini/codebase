@@ -256,7 +256,7 @@ export function toFlags(attribute: FixtureAttribute): {
 
   return {
     isDefaultGroup:
-      attribute.id === "event-subtype" && !hidden.includes("default"),
+      attribute.id === "event-type" && !hidden.includes("default"),
     isFilterable: !hidden.includes("filter"),
     isGroupable: isField && !hidden.includes("group"),
     isSelectable: isField && !hidden.includes("select"),

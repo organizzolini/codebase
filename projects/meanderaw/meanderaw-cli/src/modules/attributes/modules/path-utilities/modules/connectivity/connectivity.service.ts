@@ -155,6 +155,20 @@ export class ConnectivityService {
     return point.east || eastward.west;
   }
 
+  /**
+   * How many components run the length of the band, each joined to its own copy
+   * in the next repeat. Two repeats side by side hold such a component once and
+   * any other twice.
+   */
+  runningPieces(matrix: Matrix): number {
+    const twoRepeats = matrix.map((row) => [...row, ...row]);
+
+    return (
+      2 * this.connectivity(matrix).components -
+      this.connectivity(twoRepeats).components
+    );
+  }
+
   /** How many components the tile boundary merges: those of the lone tile, less those of the band. */
   tileCrossingComponentDelta(matrix: Matrix): number {
     return (

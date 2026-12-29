@@ -63,17 +63,17 @@ const EVERY_EVENT = [
 
 /** The attributes of the test root, in its order, which is by name. */
 const TEST_ATTRIBUTES = [
-  "aspect-rank",
   "aspect-stage",
+  "aspect-type",
   "body",
   "body-type",
   "direction",
   "harmonic",
-  "lunar-apsis",
+  "lunar-apsides",
   "sign",
   "sign-portion",
   "simple-aspect",
-  "solar-apsis",
+  "solar-apsides",
 ];
 
 const eventsSchema = z.object({

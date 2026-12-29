@@ -353,7 +353,7 @@ describe(QuerySheet, () => {
       ).toContain("descending");
     });
 
-    it("draws the parts of an or together, with or between them", async () => {
+    it("draws the parts of an or together, the word joining each filter", async () => {
       show({ query: PICKED });
       await openTab("Filter");
 
@@ -363,9 +363,16 @@ describe(QuerySheet, () => {
 
       expect(items).toStrictEqual([
         ["status", "is any of", "open"].join(""),
-        ["shape", "is any of", "round", "or", "color", "is any of", "red"].join(
-          "",
-        ),
+        [
+          "and",
+          "shape",
+          "is any of",
+          "round",
+          "or",
+          "color",
+          "is any of",
+          "red",
+        ].join(""),
       ]);
     });
 

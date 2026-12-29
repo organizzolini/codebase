@@ -127,6 +127,42 @@ describe("toRows", () => {
     ]);
   });
 
+  it("heads each section of an attribute's values once, and no search result", () => {
+    const toValue = (
+      slug: string,
+      section?: string,
+    ): (typeof SAMPLE_ATTRIBUTES)[number] => ({
+      ...BARE_ATTRIBUTE,
+      isFilterable: true,
+      name: slug,
+      parents: [{ order: 1, slug: "color" }],
+      section,
+      slug,
+    });
+    const values = [
+      toValue("plain"),
+      toValue("rose", "Warm"),
+      toValue("amber", "Warm"),
+      toValue("teal", "Cool"),
+    ];
+    const view = {
+      ...VIEW,
+      index: indexAttributes([...SAMPLE_ATTRIBUTES, ...values]),
+    };
+    const headings = (trail?: string): (string | undefined)[] =>
+      toRows(
+        view,
+        values.map(({ slug }) => ({
+          path: ["look", "color", slug],
+          ...(trail !== undefined && { trail }),
+        })),
+        [],
+      ).map((row) => row.heading);
+
+    expect(headings()).toStrictEqual([undefined, "Warm", undefined, "Cool"]);
+    expect(headings("Look, Color")).toStrictEqual(values.map(() => undefined));
+  });
+
   describe("boxState", () => {
     const boxState = (
       covered: readonly string[] | undefined,

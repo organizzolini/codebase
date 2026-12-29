@@ -146,7 +146,7 @@ describe(useLayoutQuery, () => {
       sorting: {
         levels: [
           { field: "unique-names", order: "ASCENDING" },
-          { field: "event-subtype", order: "ASCENDING" },
+          { field: "event-type", order: "ASCENDING" },
         ],
       },
     });
@@ -157,7 +157,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch().sorting?.levels).toStrictEqual([
-      { field: "event-subtype", order: "ASCENDING" },
+      { field: "event-type", order: "ASCENDING" },
     ]);
   });
 

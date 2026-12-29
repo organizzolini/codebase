@@ -108,7 +108,7 @@ describe("calendar reads", () => {
             "sign",
             "hidden_select",
             "unknown",
-            "event-subtype",
+            "event-type",
           ],
         },
         sorting: {
@@ -117,7 +117,7 @@ describe("calendar reads", () => {
             { field: "sign-portion-whole", order: "ASCENDING" },
             { field: "unknown", order: "ASCENDING" },
             { field: "count", order: "DESCENDING" },
-            { field: "event-subtype", order: "ASCENDING" },
+            { field: "event-type", order: "ASCENDING" },
           ],
         },
       };
@@ -165,7 +165,7 @@ describe("calendar reads", () => {
       });
       expect(queries.selected.sort).toStrictEqual(search.sorting?.levels);
       expect(queries.selected.select).toStrictEqual({
-        attributes: ["sign", "hidden_select", "unknown", "event-subtype"],
+        attributes: ["sign", "hidden_select", "unknown", "event-type"],
         columns: ["name"],
       });
       expect(inputs.sort).toStrictEqual(search.sorting?.levels);

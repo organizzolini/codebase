@@ -67,7 +67,7 @@ export interface EventsApplication {
 /** The attributes {@link seedFilterAttributes} adds, by name. */
 export interface FilterAttributes {
   readonly aries: Attribute;
-  readonly aspectRank: Attribute;
+  readonly aspectType: Attribute;
   readonly bodyType: Attribute;
   readonly harmonic: Attribute;
   readonly harmonic2: Attribute;
@@ -262,8 +262,8 @@ export async function seedFilterAttributes(
   const bodyType = await field("Body Type", "body-type");
   const luminary = await value(bodyType, "Luminary", "luminary");
   const planet = await value(bodyType, "Planet", "planet");
-  const aspectRank = await field("Aspect Rank", "aspect-rank");
-  const major = await value(aspectRank, "Major", "major");
+  const aspectType = await field("Aspect Type", "aspect-type");
+  const major = await value(aspectType, "Major", "major");
   const sign = await field("Sign", "sign");
   const aries = await value(sign, "Aries", "aries");
   const taurus = await value(sign, "Taurus", "taurus");
@@ -277,8 +277,8 @@ export async function seedFilterAttributes(
   const harmonic12 = await value(harmonic, "Harmonic 12", "harmonic-12");
   // Two fields whose values share a name.
   for (const [name, slug] of [
-    ["Lunar Apsis", "lunar-apsis"],
-    ["Solar Apsis", "solar-apsis"],
+    ["Lunar Apsides", "lunar-apsides"],
+    ["Solar Apsides", "solar-apsides"],
   ] as const) {
     await value(await field(name, slug), "Advancing", "advancing");
   }
@@ -298,7 +298,7 @@ export async function seedFilterAttributes(
 
   return {
     aries,
-    aspectRank,
+    aspectType,
     bodyType,
     harmonic,
     harmonic2,

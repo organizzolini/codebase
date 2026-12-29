@@ -17,7 +17,7 @@ import { useGroupCapabilities } from "./use-group-capabilities";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseGroupCapabilitiesResult } from "./use-group-capabilities.types";
 
-function labelsOf(facets: UseGroupCapabilitiesResult["facets"]): {
+function labelsOf(facets: UseGroupCapabilitiesResult["locked"]): {
   after: (string | undefined)[];
   before: (string | undefined)[];
 } {
@@ -63,8 +63,8 @@ describe(useGroupCapabilities, () => {
     expect(result.current).toStrictEqual({
       canCollapse: expect.any(Function),
       canExpand: expect.any(Function),
-      facets: { after: [], before: [] },
       hint: undefined,
+      locked: { after: [], before: [] },
       onCollapseAll: expect.any(Function),
       onExpandAll: expect.any(Function),
     });
@@ -80,9 +80,9 @@ describe(useGroupCapabilities, () => {
   ] as const)(
     "puts the $layout layout's periods before the user's groups",
     async ({ after, before, layout }) => {
-      const { facets } = await renderCapabilities(layout);
+      const { locked } = await renderCapabilities(layout);
 
-      expect(labelsOf(facets)).toStrictEqual({ after, before });
+      expect(labelsOf(locked)).toStrictEqual({ after, before });
     },
   );
 
@@ -102,7 +102,7 @@ describe(useGroupCapabilities, () => {
   ] as const)(
     "puts the timeline's periods at scale $scale after the user's groups",
     async ({ after, scale }) => {
-      const { facets } = await renderCapabilities(
+      const { locked } = await renderCapabilities(
         "timeline",
         scale === undefined
           ? {}
@@ -113,25 +113,25 @@ describe(useGroupCapabilities, () => {
             },
       );
 
-      expect(labelsOf(facets)).toStrictEqual({ after, before: [] });
+      expect(labelsOf(locked)).toStrictEqual({ after, before: [] });
     },
   );
 
   it("gives each facet the layout's reason, a key and no menu", async () => {
-    const { facets } = await renderCapabilities("calendar-month");
+    const { locked } = await renderCapabilities("calendar-month");
 
-    expect(facets?.before?.[0]).toMatchObject({
+    expect(locked?.before?.[0]).toMatchObject({
       key: "locked-month",
       label: "Month",
       lockedReason: "Set by the Month layout",
     });
-    expect(facets?.before?.[0]?.menu).toBeUndefined();
+    expect(locked?.before?.[0]?.menu).toBeUndefined();
   });
 
   it("leads each period with its glyph's name, and its icon to fall back on", async () => {
-    const { facets } = await renderCapabilities("calendar-week");
+    const { locked } = await renderCapabilities("calendar-week");
 
-    expect(facets?.before).toMatchObject([
+    expect(locked?.before).toMatchObject([
       {
         icon: {
           props: { icon: "calendar-clock", label: "Week" },
@@ -199,11 +199,11 @@ describe(useGroupCapabilities, () => {
 
   it("fits the link's days, the month with none", async () => {
     const scaleOf = async (rule: object): Promise<unknown> => {
-      const { facets } = await renderCapabilities("timeline", {
+      const { locked } = await renderCapabilities("timeline", {
         filtering: { rules: [rule] },
       });
 
-      return labelsOf(facets).after;
+      return labelsOf(locked).after;
     };
 
     await expect(scaleOf(periodRule("this-year"))).resolves.toStrictEqual([

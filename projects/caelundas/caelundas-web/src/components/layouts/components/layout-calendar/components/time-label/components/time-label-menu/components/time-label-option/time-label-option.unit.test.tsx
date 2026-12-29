@@ -9,7 +9,7 @@ describe(TimeLabelOption, () => {
     render(
       <TimeLabelOption
         className="time-label-option"
-        Icon={Calendar}
+        icon={<Calendar aria-hidden="true" />}
         label="Open day"
       />,
     );
@@ -19,26 +19,23 @@ describe(TimeLabelOption, () => {
     );
   });
 
-  it("draws its icon, hidden from a screen reader", () => {
+  it("draws the icon it is given", () => {
     render(
       <TimeLabelOption
-        Icon={Calendar}
+        icon={<Calendar aria-hidden="true" />}
         label="Open day"
       />,
     );
 
     expect(
-      screen
-        .getByTestId("time-label-option")
-        .querySelector("svg")
-        ?.getAttribute("aria-hidden"),
-    ).toBe("true");
+      screen.getByTestId("time-label-option").querySelector("svg"),
+    ).not.toBeNull();
   });
 
   it("names its level beside its icon", () => {
     render(
       <TimeLabelOption
-        Icon={Calendar}
+        icon={<Calendar aria-hidden="true" />}
         label="Open day"
       />,
     );

@@ -7,7 +7,7 @@ export function createRecord(
   id: string,
   start: string,
   end: string = start,
-  types: readonly string[] = ["Simple Aspect"],
+  types: readonly string[] = ["Aspect"],
 ): CalendarEventRecord {
   const from = new Date(start);
   const to = new Date(end);
@@ -18,10 +18,10 @@ export function createRecord(
 
       return {
         depth: 1,
-        id: `event-subtype-${slug}`,
+        id: `event-type-${slug}`,
         name,
-        names: ["Event Subtype", name],
-        path: `event-subtype_${slug}`,
+        names: ["Event Type", name],
+        path: `event-type_${slug}`,
       };
     }),
     color: null,

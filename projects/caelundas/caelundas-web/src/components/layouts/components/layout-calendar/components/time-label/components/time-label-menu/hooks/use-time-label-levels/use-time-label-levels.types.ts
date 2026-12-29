@@ -1,5 +1,5 @@
 import type { TIME_LABEL_LEVELS } from "./use-time-label-levels.constants";
-import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 // 🏷️ Types
 
@@ -12,7 +12,7 @@ export type TimeLabelLevel = (typeof TIME_LABEL_LEVELS)[number];
  * A time label menu's item: a level, its icon, and whether current.
  */
 export interface TimeLabelLevelItem {
-  Icon: LucideIcon;
+  icon: ReactNode;
   isCurrent: boolean;
   label: string;
   level: TimeLabelLevel;

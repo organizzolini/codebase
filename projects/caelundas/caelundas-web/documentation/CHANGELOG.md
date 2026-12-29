@@ -1,3 +1,16 @@
+## 0.0.107 (2026-12-29)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ say each thing about an event once ([#4300](https://github.com/organizzolini/codebase/pull/4300), [#4282](https://github.com/organizzolini/codebase/issues/4282))
+- **caelundas,presentation:** ✨ add a list layout of nested cards ([#4304](https://github.com/organizzolini/codebase/pull/4304), [#4298](https://github.com/organizzolini/codebase/issues/4298))
+- **presentation,caelundas:** ✨ share one query bar and its controls across every site ([#4303](https://github.com/organizzolini/codebase/pull/4303), [#4286](https://github.com/organizzolini/codebase/issues/4286))
+
+### 🩹 Fixes
+
+- **caelundas:** 💄 draw the Layout strip's periods with their own glyphs ([#4299](https://github.com/organizzolini/codebase/pull/4299), [#4292](https://github.com/organizzolini/codebase/issues/4292))
+- **caelundas:** 🐛 pan and zoom the skyfield by touch on a phone ([#4305](https://github.com/organizzolini/codebase/pull/4305), [#4302](https://github.com/organizzolini/codebase/issues/4302))
+
 ## 0.0.106 (2026-12-29)
 
 ### 🩹 Fixes

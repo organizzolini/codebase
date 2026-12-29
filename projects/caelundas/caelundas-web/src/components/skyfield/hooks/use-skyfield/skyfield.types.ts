@@ -255,9 +255,9 @@ export interface SkyfieldPlaybackState {
 /** How one synodic stage looks and reads. */
 export interface SkyfieldSynodicStyle {
   name: string;
+  phases: readonly string[];
   points: string;
   reason: string;
-  slug: string;
 }
 
 /** Static listing for one tropical zodiac sign along the ecliptic. */

@@ -34,6 +34,8 @@ export interface FacetsContext {
   catalog: Pick<QueryCatalog, "limits" | "toIcon">;
   /** The place of the filter whose values are open. */
   editedAt: number;
+  /** Whether a page's own facet, such as the days, comes first. */
+  isFollowing: boolean;
   /** Each facet's words, by its place in the query. */
   names: readonly FacetName[];
   /** Told a filter's values should open, or close. */

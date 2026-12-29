@@ -47,43 +47,7 @@ const ZODIAC: readonly Sign[] = [
   "pisces",
 ];
 
-const EVENT_SUBTYPES = rows([
-  [
-    "Sign Transit",
-    "route",
-    "A body moving through a sign, a decan, or a half, as an instant or a span.",
-  ],
-  ["Simple Aspect", "triangle", "Aspects between two bodies."],
-  [
-    "Compound Aspect",
-    "hexagon",
-    "Patterns of three or more bodies linked by aspects.",
-  ],
-  ["Direction", "compass", "A planet's apparent direction against the stars."],
-  [
-    "Synodic Phase",
-    "refresh-cw",
-    "The phases of Mercury, Venus and Mars in their cycles with the Sun.",
-  ],
-  ["Solar Year", "sun", "The Sun's year."],
-  [
-    "Solar Apsis",
-    "sun-dim",
-    "The Earth's distance from the Sun: its nearest and farthest points, and the spans between.",
-  ],
-  ["Lunar Phase", "moon-star", "The Moon's phases through the month."],
-  [
-    "Lunar Apsis",
-    "orbit",
-    "The Moon's nearest and farthest points from the Earth.",
-  ],
-  ["Solar Day", "sun", "The Sun's day: rise, zenith, set and nadir."],
-  ["Lunar Day", "moon", "The Moon's day: rise, zenith, set and nadir."],
-  ["Twilight", "cloud-sun", "The stages between day and night."],
-  ["Eclipse", "eclipse", "Solar and lunar eclipses."],
-]);
-
-const ASPECT_RANKS = [
+const ASPECT_TYPES = [
   [
     "Major",
     "star",
@@ -148,8 +112,8 @@ const ASPECT_FIELDS: readonly AttributeFieldDefinition[] = [
     "Aspect",
     ["Simple Aspect", "triangle", "Aspects between two bodies."],
     [
-      ...ASPECT_RANKS.flatMap(([rank, icon, , names]) =>
-        family(icon, noted(names, ASPECT_NOTES), rank),
+      ...ASPECT_TYPES.flatMap(([type, icon, , names]) =>
+        family(icon, noted(names, ASPECT_NOTES), type),
       ),
       ...family(
         DECLINATION[1],
@@ -161,13 +125,18 @@ const ASPECT_FIELDS: readonly AttributeFieldDefinition[] = [
   field(
     "Aspect",
     [
-      "Aspect Rank",
+      "Aspect Type",
       "medal",
-      "How much weight tradition gives a simple aspect.",
+      "Whether an aspect is major, minor, specialty, of declination or compound.",
     ],
     rows([
-      ...ASPECT_RANKS.map(([rank, icon, note]) => [rank, icon, note] as const),
+      ...ASPECT_TYPES.map(([type, icon, note]) => [type, icon, note] as const),
       DECLINATION,
+      [
+        "Compound",
+        "hexagon",
+        "Patterns of three or more bodies linked by aspects.",
+      ],
     ]),
   ),
   field(
@@ -255,15 +224,6 @@ export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
     "Event",
     ["Event Type", "tags", "What kind of event it is."],
     EVENT_TYPES,
-  ),
-  field(
-    "Event",
-    [
-      "Event Subtype",
-      "tag",
-      "The finer kind of an event, such as a sign transit or a lunar phase.",
-    ],
-    EVENT_SUBTYPES,
   ),
   ...EVENT_TIME_FIELDS,
   field("Body", ["Body", "globe", "The bodies an event involves."], []),
@@ -451,23 +411,6 @@ export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
         "compass",
         "The planet holds no dignity or debility in the sign.",
       ],
-    ]),
-  ),
-  field(
-    "Sign",
-    [
-      "Sign Division",
-      "columns-3",
-      "How a sign is divided: not at all, into decans or into halves.",
-    ],
-    rows([
-      [
-        "Whole Sign",
-        "log-in",
-        "A body entering a whole sign or staying in it.",
-      ],
-      ["Decans", "layers", "The thirds of a sign, ten degrees each."],
-      ["Halves", "split", "The halves of a sign, fifteen degrees each."],
     ]),
   ),
   field(

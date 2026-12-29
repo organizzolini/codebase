@@ -27,7 +27,10 @@ import {
   readRules,
 } from "../../../use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { useDateRules } from "../../../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
-import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../../../use-layout-parameters/layout-names.utilities";
 import { listKnownViews } from "../../use-calendar-query.utilities";
 import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.utilities";
 
@@ -274,7 +277,7 @@ function toSelecting(
 ): QueryState["selecting"] {
   if (isMetricLayout(layout)) return { attributes: [], metrics: [...measured] };
 
-  if (layout !== "table") return undefined;
+  if (!isPagedLayout(layout)) return undefined;
 
   return {
     attributes: [...(readSelectedColumns(selecting) ?? DEFAULT_COLUMN_IDS)],

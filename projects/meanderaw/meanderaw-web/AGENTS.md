@@ -1,6 +1,6 @@
 # meanderaw-web
 
-**Purpose**: A gallery of the meanders `meanderaw-api` serves, read through the querying strips of `@codebase/presentation`: cards or a table, filtered, grouped, sorted and paged, with the whole query in the link. Reads the API at `VITE_MEANDERAW_API_URL` (default `http://localhost:8367/graphql`).
+**Purpose**: A gallery of the meanders `meanderaw-api` serves, read through the querying strips of `@codebase/presentation`: a list or a table, filtered, grouped, sorted and paged, with the whole query in the link. Reads the API at `VITE_MEANDERAW_API_URL` (default `http://localhost:8367/graphql`).
 
 `pnpm exec nx run meanderaw-web:start` starts the API and waits for its health
 check; the API starts local Postgres first. Migrations and ingestion are separate.
