@@ -104,6 +104,13 @@ export class InstanceDiscoveryService {
 
   // 🌎 Public Methods
 
+  /** Builds the substitutions an instance's template is rendered with. */
+  public buildSubstitutions(
+    instance: Instance,
+  ): ReturnType<InstanceDiscoveryMatchingService["buildSubstitutions"]> {
+    return this.instanceDiscoveryMatchingService.buildSubstitutions(instance);
+  }
+
   /** Expands instance groups into the instances inside one folder. */
   public findGroupInstances(args: FindGroupInstancesArguments): Instance[] {
     return this.instanceDiscoveryLocatingService.findGroupInstances(args);
@@ -120,6 +127,13 @@ export class InstanceDiscoveryService {
     templates: TemplateDefinition[];
   }): ResolvedInstances {
     return this.instanceDiscoveryMatchingService.matchInstances(args);
+  }
+
+  /** Ranks every template that shares a file with one instance, best first. */
+  public matchTemplates(
+    args: Parameters<InstanceDiscoveryMatchingService["matchTemplates"]>[0],
+  ): ReturnType<InstanceDiscoveryMatchingService["matchTemplates"]> {
+    return this.instanceDiscoveryMatchingService.matchTemplates(args);
   }
 
   /**

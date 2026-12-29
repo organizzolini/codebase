@@ -112,6 +112,49 @@ describe(InstanceDiscoveryService, () => {
     });
   });
 
+  describe("buildSubstitutions", () => {
+    it("derives every name variant from the instance's own name", () => {
+      const [instance] = service.findInstances({
+        patterns: [INSTANCE_PATTERN],
+        workingDirectory,
+      });
+
+      expect(instance).toBeDefined();
+      expect(
+        service.buildSubstitutions({
+          name: "gears",
+          path: instance?.path ?? "",
+        }),
+      ).toMatchObject({ nameKebabCase: "gears" });
+    });
+  });
+
+  describe("matchTemplates", () => {
+    it("ranks every template sharing a file with the instance, best first", () => {
+      const { templates } = service.takeInventory(inventoryArguments());
+      const [instance] = service.findInstances({
+        patterns: [INSTANCE_PATTERN],
+        workingDirectory,
+      });
+
+      expect(instance).toBeDefined();
+
+      if (instance === undefined) {
+        return;
+      }
+
+      expect(
+        service
+          .matchTemplates({
+            instance,
+            substitutions: service.buildSubstitutions(instance),
+            templates,
+          })
+          .map((match) => match.template.name),
+      ).toStrictEqual(["widget", "gadget"]);
+    });
+  });
+
   describe("matchInstances", () => {
     it("resolves the instance to the template that explains it best", () => {
       const { templates } = service.takeInventory(inventoryArguments());
