@@ -1,4 +1,6 @@
-import { periodDates } from "../src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { renderHook } from "@testing-library/react";
+
+import { useCalendarDays } from "../src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import {
   OPENING_VIEW_ID,
   VIEWS,
@@ -10,6 +12,9 @@ import type {
   QueryOperator,
   RelativePeriod,
 } from "@codebase/presentation";
+
+// The app's own framing of a period, so a test's link names the days it draws.
+const { periodDates } = renderHook(() => useCalendarDays()).result.current;
 
 /** The metrics the tests' links name. */
 const METRIC_NAMES: ReadonlySet<string> = new Set([

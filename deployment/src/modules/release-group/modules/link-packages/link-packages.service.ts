@@ -145,6 +145,42 @@ export class LinkPackagesService {
     }
   }
 
+  /**
+   * Returns the `sha256:` digest of a tarball this run published by packing it
+   * again, or `undefined` unless the bytes match the integrity pnpm published.
+   */
+  private async packedDigest(
+    root: string,
+    integrity: string,
+    context: LinkContext,
+  ): Promise<string | undefined> {
+    const directory = fs.mkdtempSync(
+      path.join(context.scratchDirectory, "packed-"),
+    );
+    const tarball = path.join(directory, "package.tgz");
+
+    try {
+      const packed = await this.execution.executeAsync([
+        "pnpm",
+        "--dir",
+        root,
+        "pack",
+        "--out",
+        tarball,
+      ]);
+
+      if (packed.status !== 0) return undefined;
+
+      const bytes = fs.readFileSync(tarball);
+
+      return `sha512-${hash("sha512", bytes, "base64")}` === integrity
+        ? `sha256:${hash("sha256", bytes)}`
+        : undefined;
+    } finally {
+      fs.rmSync(directory, { force: true, recursive: true });
+    }
+  }
+
   /** Reads every input the step needs, failing on the first one unset. */
   private readInputs(): LinkInputs {
     const read = (name: keyof Environment): string =>
@@ -159,6 +195,21 @@ export class LinkPackagesService {
       repository: read("GITHUB_REPOSITORY"),
       scratchDirectory: read("RUNNER_TEMP"),
     };
+  }
+
+  /** Reads each version this run published, with its tarball's integrity. */
+  private readNewlyPublished(file: string): Map<string, string> {
+    return new Map(
+      fs
+        .readFileSync(file, "utf8")
+        .split("\n")
+        .filter((line) => line !== "")
+        .map((line): [string, string] => {
+          const [specifier = "", integrity = ""] = line.split(" ");
+
+          return [specifier, integrity];
+        }),
+    );
   }
 
   /**
@@ -232,12 +283,7 @@ export class LinkPackagesService {
     fs.appendFileSync(publishedFile, "");
     const context: LinkContext = {
       owner: inputs.owner,
-      published: new Set(
-        fs
-          .readFileSync(publishedFile, "utf8")
-          .split("\n")
-          .filter((line) => line !== ""),
-      ),
+      published: this.readNewlyPublished(publishedFile),
       registryUrl: `${this.releaseGroupService.npmRegistry()}/`,
       rehearsal: this.releaseGroupService.isRehearsal(),
       repository: inputs.repository,
@@ -249,10 +295,13 @@ export class LinkPackagesService {
       roots,
       async (root): Promise<ParallelOutcome> => {
         const specifier = this.releaseGroupService.specifier(root);
+        const integrity = context.published.get(specifier);
         let digest: string;
 
-        if (context.published.has(specifier)) {
-          digest = await this.tarballDigest(specifier, context);
+        if (integrity !== undefined) {
+          digest =
+            (await this.packedDigest(root, integrity, context)) ??
+            (await this.tarballDigest(specifier, context));
           fs.appendFileSync(
             subjects,
             `${digest.replace("sha256:", "")}  ${specifier}\n`,

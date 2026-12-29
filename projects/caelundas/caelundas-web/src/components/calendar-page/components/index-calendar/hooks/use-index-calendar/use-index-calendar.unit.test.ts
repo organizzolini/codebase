@@ -1,10 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ROWS } from "../../../../../../../testing/calendar/calendar-builders";
 import {
   dateRule,
   filterRule,
+  periodRule,
 } from "../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query";
@@ -13,7 +14,23 @@ import { useIndexCalendar } from "./use-index-calendar";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { QueryFilterRule } from "@codebase/presentation";
+
+/** What the writer is handed for the rules an event menu gives back. */
+function editRules(rules: QueryFilterRule[]): undefined | unknown[] {
+  const onChange = vi.fn<UseCalendarQueryResult["onChange"]>();
+  const query = {
+    onChange,
+    value: { display: [], layout: "table" },
+  } as unknown as UseCalendarQueryResult;
+  const { result } = renderHook(() => useIndexCalendar({ query }));
+
+  result.current.handleFilterChange(rules);
+
+  return onChange.mock.calls[0];
+}
 
 /** The event menu's handlers on a layout, writing through the strips' writer. */
 function useEventMenuHandlers(
@@ -281,5 +298,30 @@ describe(useIndexCalendar, () => {
       { field: "duration", order: "ASCENDING" },
       { field: "body", order: "DESCENDING" },
     ]);
+  });
+
+  it("takes the days out of the rules, null where there are none", () => {
+    const hour = filterRule("hour", "GREATER_THAN", [2]);
+    const days = dateRule("2026-03-01", "2026-03-31");
+    const rules = [{ field: "hour", operator: "GREATER_THAN", values: ["2"] }];
+
+    expect(
+      editRules([filterRule("hour", "GREATER_THAN", ["2"]), days]),
+    ).toStrictEqual([
+      { display: [], filtering: { rules }, layout: "table" },
+      { dates: ["2026-03-01", "2026-03-31"] },
+    ]);
+    expect(editRules([hour])?.[1]).toStrictEqual({ dates: null });
+  });
+
+  it("stays where the strips take the days it stands for", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-25T12:00:00Z"));
+
+    expect(editRules([periodRule("this-week")])?.[1]).toStrictEqual({
+      dates: ["2026-12-20", "2026-12-26"],
+    });
+
+    vi.useRealTimers();
   });
 });

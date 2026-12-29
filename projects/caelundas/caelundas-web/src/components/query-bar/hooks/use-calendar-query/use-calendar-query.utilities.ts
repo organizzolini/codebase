@@ -1,34 +1,10 @@
-import { Shapes, Smile } from "lucide-react";
-import { createElement } from "react";
-
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
 import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
-import type {
-  ViewLink,
-  ViewSearch,
-} from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
-import type { UseCalendarQueryResult } from "./use-calendar-query.types";
-import type { QueryFacetModel, QueryFilterRule } from "@codebase/presentation";
+import type { ViewLink } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
-
-/** The first view filtering, grouping and sorting as the link does. */
-export function findViewSlug({
-  filtering,
-  grouping,
-  sorting,
-  views,
-}: Readonly<ViewSearch & { views: readonly ViewLink[] }>): string | undefined {
-  const key = toViewKey({ filtering, grouping, sorting });
-
-  // A loop rather than a finding callback keeps the call stacks shallow.
-  for (const { id, search } of views) {
-    if (toViewKey(search) === key) return id;
-  }
-
-  return undefined;
-}
 
 /** The key of every attribute there is: each field and each of its values. */
 export function listAttributeKeys(
@@ -54,42 +30,32 @@ export function listAttributeKeys(
 /**
  * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
  */
-export function listKnownViews(known: ReadonlySet<string>): ViewLink[] {
+export function listKnownViews(
+  facets: Parameters<typeof listAttributeKeys>[0],
+): ViewLink[] {
+  const known = listAttributeKeys(facets);
   const views: ViewLink[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const view of VIEWS) {
-    const search = toKnownSearch(view.search, known);
+    const { filtering, grouping, sorting } = view.search;
+    const rules = toKnownRules(filtering?.rules ?? [], known);
 
-    if (search !== undefined) views.push({ ...view, search });
+    if (rules === undefined) continue;
+
+    const sorts = sorting?.levels.filter(({ field }) => known.has(field)) ?? [];
+
+    views.push({
+      ...view,
+      search: {
+        filtering: { rules },
+        grouping: toKnownGrouping(grouping, known),
+        sorting: sorts.length === 0 ? undefined : { levels: sorts },
+      },
+    });
   }
 
   return views;
-}
-
-/** The Display strip's one facet: which symbols are drawn, a press switching them. */
-export function toSymbolsFacet({
-  onChange,
-  value,
-}: Readonly<
-  Pick<UseCalendarQueryResult, "onChange" | "value">
->): QueryFacetModel {
-  const isEmojis = value.display.includes("emojis");
-
-  return {
-    icon: createElement(isEmojis ? Smile : Shapes, { "aria-hidden": "true" }),
-    key: "symbols",
-    label: isEmojis ? "Emojis" : "Glyphs",
-    onPress: () => {
-      onChange({
-        ...value,
-        display: isEmojis
-          ? value.display.filter((slug) => slug !== "emojis")
-          : [...value.display, "emojis"],
-      });
-    },
-    title: isEmojis ? "Emojis, switch to glyphs" : "Glyphs, switch to emojis",
-  };
 }
 
 // 🔏 Private Functions
@@ -131,46 +97,4 @@ function toKnownRules(
   }
 
   return kept;
-}
-
-/** A view's link naming only known attributes; none when it would show nothing. */
-function toKnownSearch(
-  { filtering, grouping, sorting }: Readonly<ViewSearch>,
-  known: ReadonlySet<string>,
-): undefined | ViewSearch {
-  const rules = toKnownRules(filtering?.rules ?? [], known);
-
-  if (rules === undefined) return undefined;
-
-  const sorts = sorting?.levels.filter(({ field }) => known.has(field)) ?? [];
-
-  return {
-    filtering: { rules },
-    grouping: toKnownGrouping(grouping, known),
-    sorting: sorts.length === 0 ? undefined : { levels: sorts },
-  };
-}
-
-/** Each rule's parts in one order, `negated: false` reading as none. */
-function toRuleKeys(rules: readonly QueryFilterRule[] = []): unknown[] {
-  const keys: unknown[] = [];
-
-  for (const { either, field, negated, operator, values } of rules) {
-    keys.push([either, field, negated === true, operator, values]);
-  }
-
-  return keys;
-}
-
-/** What a view is matched by, however its parts are spelled: absent reads as empty. */
-function toViewKey({
-  filtering,
-  grouping,
-  sorting,
-}: Readonly<ViewSearch>): string {
-  return JSON.stringify([
-    toRuleKeys(filtering?.rules),
-    grouping?.levels ?? [],
-    sorting?.levels.map(({ field, order }) => [field, order]) ?? [],
-  ]);
 }

@@ -21,6 +21,7 @@ import type {
 
 const { findRequired } = renderHook(() => useQuerySlices()).result.current;
 const {
+  findMatchingView,
   toLinkedViews: toLinkedViewsWith,
   toShownView: toShownViewWith,
   toViewed,
@@ -109,6 +110,21 @@ describe("view strip utilities", () => {
         toShownView([{ name: "Plain", slug: "overview" }], FULL_QUERY, NONE),
       ).toBe("overview");
       expect(toShownView([VIEW], EMPTY_QUERY, NONE)).toBeUndefined();
+    });
+  });
+
+  describe("findMatchingView", () => {
+    it("finds the first view the query draws, whether or not it was picked", () => {
+      const { viewing: _viewing, ...drawn } = VIEWED;
+      const copy = { ...VIEW, slug: "copy" };
+
+      expect(findMatchingView([EVENS, VIEW, copy], drawn)).toBe("overview");
+    });
+
+    it("finds none for another query, or a view that sets nothing", () => {
+      const plain = { name: "Plain", slug: "plain" };
+
+      expect(findMatchingView([plain, EVENS], VIEWED)).toBeUndefined();
     });
   });
 

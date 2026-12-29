@@ -1,7 +1,10 @@
 import { createElement, useCallback } from "react";
 
-import { listSortOptions } from "../../../../../../../query-bar/components/select-strip/select-strip.utilities";
-import { defaultSort } from "../../../../../../../query-bar/query-string.utilities";
+import {
+  DEFAULT_SORT,
+  SORT_LOOKS,
+  SORT_OPTIONS,
+} from "../../../../../../../query-bar/query-string.constants";
 import { useEventFormat } from "../../../../hooks/use-event-format/use-event-format";
 import { AttributeIcon } from "../../../attribute-icon/attribute-icon";
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
@@ -9,6 +12,11 @@ import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu"
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  EventFieldLook,
+  EventFieldOption,
+} from "../../../../../../../query-bar/components/select-strip/select-strip.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryAttribute,
   EventQueryItem,
@@ -39,13 +47,13 @@ export function useEventQuerySort(): UseEventQuerySortResult {
     ): EventQuerySections => {
       const sorts =
         query.sort === undefined || query.sort.length === 0
-          ? defaultSort()
+          ? DEFAULT_SORT
           : query.sort;
       const tokens = sorts.map((sort) => sort.field);
       const choice: SortChoice = {
         select: (token: string) => (): void => {
           query.onSortChange(token, (held) => {
-            const levels = held.length === 0 ? defaultSort() : held;
+            const levels = held.length === 0 ? DEFAULT_SORT : held;
             const index = levels.findIndex(({ field }) => field === token);
 
             return index === -1
@@ -152,4 +160,39 @@ function isAttributeSortable(
   return attribute.value === undefined
     ? attribute.field.menus.isSortable
     : attribute.value.isSortable;
+}
+
+/**
+ * The event fields a menu offers, by the answer's names: only those the site draws and so can read.
+ */
+function listEventFieldOptions(
+  fields: readonly EventGroupField[],
+  looks: readonly EventFieldLook[],
+  flag: "isSelectable" | "isSortable",
+): EventFieldOption[] {
+  const names = new Map<string, string>();
+
+  for (const { eventField } of fields) {
+    if (eventField?.[flag]) names.set(eventField.slug, eventField.name);
+  }
+
+  const options: EventFieldOption[] = [];
+
+  for (const [slug, look] of looks) {
+    const name = names.get(slug);
+
+    if (name !== undefined) options.push({ ...look, name, slug });
+  }
+
+  return options;
+}
+
+/** What groups can be ordered by: the order of the answer, name and count, then each event field. */
+function listSortOptions(
+  fields: readonly EventGroupField[],
+): EventFieldOption[] {
+  return [
+    ...SORT_OPTIONS,
+    ...listEventFieldOptions(fields, SORT_LOOKS, "isSortable"),
+  ];
 }
