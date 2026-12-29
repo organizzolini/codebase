@@ -18,7 +18,7 @@ A release run takes long enough that another pull request often merges while it 
 
 Its `land-commit` step commits what changed as `chore(documentation): 📝 write the code reports [skip ci]`, which releases nothing and starts no workflow. A commit on `main` restarts every group in the merge queue and makes a running release step aside, so it first waits for the queue to empty and for the release of `main`'s tip to finish, looking every 30 seconds for an hour. It then moves the commit onto that tip and pushes it, and waits again when `main` moved first. A newer merge that changed the same files leaves them to its own run.
 
-A failed release can be run again only while its commit is `main`'s tip. Once a reports commit sits on top, start Continuous Deployment by hand on `main` instead.
+A failed release can be run again only while its commit is `main`'s tip, so after one the reports are left to the next merge's run.
 
 ## Versions
 

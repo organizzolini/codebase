@@ -48,7 +48,7 @@ of those charts. They are the renderings and lint the
 ### Release Steps
 
 The release job of `.github/workflows/continuous-deployment.yml` runs the
-release commands in the table's order, with semantic-release (`tag-codebase`)
+release commands, `version-packages` to `link-packages`, in the table's order, with semantic-release (`tag-codebase`)
 between versioning and tagging: its release commit carries both the codebase's
 version and the packages' versions, so a release adds one commit to `main`.
 [`documentation/release-process.md`](documentation/release-process.md) describes each step.
