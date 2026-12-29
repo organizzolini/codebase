@@ -11,7 +11,7 @@ const { colorEvents, getEventColor } = renderHook(() => useEventColors()).result
   .current;
 
 /**
- * The key of a value the CLI gives events, by its color rule's label.
+ * The key of an example value, by its color rule's label.
  */
 const ATTRIBUTE_BY_LABEL: Readonly<Record<string, string>> = {
   "Annual solar cycle": "year-event_beltane",

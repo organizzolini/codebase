@@ -5,7 +5,7 @@ import type { EventColorRule } from "./calendar-colors.types";
 // 🔑 Public Constants
 
 /**
- * Literal colors by kind; a later rule wins over an earlier one. A path names a value, or an attribute with any of its values.
+ * Literal colors by kind; a later rule wins over an earlier one.
  */
 export const EVENT_COLOR_RULES: readonly EventColorRule[] = [
   { color: "#f43f5e", label: "Major aspects", path: "aspect-type-major" },
