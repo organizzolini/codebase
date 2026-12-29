@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
@@ -29,7 +31,7 @@ import { toMoment } from "./calendar-event-rows";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication } from "@nestjs/common";
-import type { Server } from "node:http";
+import type { IncomingMessage, Server } from "node:http";
 
 /** Starting Postgres and running the migration takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
@@ -37,6 +39,12 @@ export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 /** The pg_cron job that copies the test database's rows every minute. */
 const ANALYTICAL_INGEST_JOB =
   "ingest_analytical_data/caelundas_testing/caelundas";
+
+/** The header a request's read is named in. */
+const READ_HEADER = "x-read";
+
+/** The name of the read being answered, to tell concurrent ones apart. */
+export const CURRENT_READ = new AsyncLocalStorage<string>();
 
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
@@ -50,6 +58,8 @@ export interface EventsApplication {
   readonly query: (
     document: string,
     variables?: Record<string, unknown>,
+    /** The name {@link CURRENT_READ} holds while it is answered. */
+    read?: string,
   ) => Promise<GraphqlResponse>;
   readonly stop: () => Promise<void>;
 }
@@ -341,15 +351,24 @@ export async function startEventsApplication(
     const application =
       database.module.createNestApplication<INestApplication<Server>>();
 
+    application.use(
+      (request: IncomingMessage, _response: unknown, next: () => void) => {
+        CURRENT_READ.run(String(request.headers[READ_HEADER]), next);
+      },
+    );
     await application.listen(0, "127.0.0.1");
     const endpoint = `${await application.getUrl()}/graphql`;
 
     return {
       database,
-      query: async (document, variables): Promise<GraphqlResponse> => {
+      query: async (
+        document,
+        variables,
+        read = "",
+      ): Promise<GraphqlResponse> => {
         const response = await fetch(endpoint, {
           body: JSON.stringify({ query: document, variables }),
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", [READ_HEADER]: read },
           method: "POST",
         });
 

@@ -6,8 +6,9 @@ import {
 
 import { NumberEntry } from "./components/number-entry/number-entry";
 import { NumbersQueryBar } from "./components/numbers-query-bar/numbers-query-bar";
+import { useNumbersFailure } from "./hooks/use-numbers-failure/use-numbers-failure";
 import { useNumbersQuery } from "./hooks/use-numbers-query/use-numbers-query";
-import { describeFailure, readLevel, readRows } from "./numbers-page.utilities";
+import { useNumbersReads } from "./hooks/use-numbers-reads/use-numbers-reads";
 
 import type { NumbersCatalog } from "./numbers-page.types";
 import type {
@@ -39,6 +40,8 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { describeFailure } = useNumbersFailure();
+  const { readLevel, readRows } = useNumbersReads();
   const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup
@@ -64,51 +67,52 @@ export function NumbersPage(
         onExpandAll={query.expandAll}
         total={query.total}
         value={shown}
-      />
-      <OpenNoticeRegion notice={query.notice} />
-      {unknownError ? (
-        <QueryFailure
-          className="mt-4"
-          error={unknownError}
-          {...describeFailure(unknownError)}
-        />
-      ) : (
-        <QueryResults
-          catalog={catalog}
-          className="mt-4"
-          columns={query.headers}
-          depth={query.depth}
-          describeFailure={describeFailure}
-          noun="numbers"
-          onChange={handleChange}
-          onTotal={query.onTotal}
-          readLevel={async (read, path, options) =>
-            readLevel(catalog.views, { path, query: read }, options)
-          }
-          readRows={async (read, path, options) =>
-            readRows(catalog.views, { path, query: read }, options)
-          }
-          renderCard={(row) => (
-            <NumberEntry
-              attributes={catalog.attributes}
-              columns={columns}
-              layout="list"
-              row={row}
-            />
-          )}
-          renderCells={(row) => (
-            <NumberEntry
-              attributes={catalog.attributes}
-              columns={columns}
-              layout="table"
-              row={row}
-            />
-          )}
-          results={query.results}
-          rowKey={(row) => String(row.value)}
-          value={shown}
-        />
-      )}
+      >
+        <OpenNoticeRegion notice={query.notice} />
+        {unknownError ? (
+          <QueryFailure
+            className="mt-4"
+            error={unknownError}
+            {...describeFailure(unknownError)}
+          />
+        ) : (
+          <QueryResults
+            catalog={catalog}
+            className="mt-4"
+            columns={query.headers}
+            depth={query.depth}
+            describeFailure={describeFailure}
+            noun="numbers"
+            onChange={handleChange}
+            onTotal={query.onTotal}
+            readLevel={async (read, path, options) =>
+              readLevel(catalog.views, { path, query: read }, options)
+            }
+            readRows={async (read, path, options) =>
+              readRows(catalog.views, { path, query: read }, options)
+            }
+            renderCard={(row) => (
+              <NumberEntry
+                attributes={catalog.attributes}
+                columns={columns}
+                layout="list"
+                row={row}
+              />
+            )}
+            renderCells={(row) => (
+              <NumberEntry
+                attributes={catalog.attributes}
+                columns={columns}
+                layout="table"
+                row={row}
+              />
+            )}
+            results={query.results}
+            rowKey={(row) => String(row.value)}
+            value={shown}
+          />
+        )}
+      </NumbersQueryBar>
     </div>
   );
 }

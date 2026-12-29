@@ -2,24 +2,30 @@ import { Injectable } from "@nestjs/common";
 
 import { AttributeValueType } from "@codebase/interface/attributes";
 
+import { TRAILING_NUMBER_PATTERN } from "../../attributes.constants";
+
 import {
   CATEGORY_OPERATORS,
-  DISCRETE_VALUE_TYPE,
+  COMPARISON_OPERATORS,
+  DERIVED_ROOT_KEY,
+  DERIVED_ROWS,
+  DURATION_FACTS,
   DURATION_FLAGS,
   DURATION_KEY,
   EVENT_TIME_ROWS,
   EVENT_TIMES_AFTER_KEY,
   ROW_DEFAULTS,
   SINGLE_VALUED_KEYS,
-  STRIP_FLAGS,
+  WEEKDAY_VALUES,
 } from "./attribute-rows.constants";
 
 import type { AttributeNode } from "../../attributes.types";
 import type {
   AttributeRowsOptions,
+  DerivedRow,
   EventTimeRow,
 } from "./attribute-rows.types";
-import type { GraphQLData } from "@codebase/interface";
+import type { ConditionOperator, GraphQLData } from "@codebase/interface";
 import type { Attribute } from "@codebase/interface/attributes";
 
 /**
@@ -41,12 +47,7 @@ export class AttributeRowsService {
   /** The fields in menu order, the start and end of each event among them. */
   private listFields({ index }: AttributeRowsOptions): EventTimeRow[] {
     const fields = this.rank(this.toNodes(index, index.roots)).map((node) => ({
-      groupingSteps:
-        node.key === DURATION_KEY
-          ? this.toNodes(index, index.children.get(node.id) ?? []).map(
-              ({ key, label }) => ({ name: label, slug: key }),
-            )
-          : [],
+      groupingSteps: [],
       node,
     }));
     const after = fields.findIndex(
@@ -55,6 +56,36 @@ export class AttributeRowsService {
     const at = after === -1 ? fields.length : after + 1;
 
     return [...fields.slice(0, at), ...EVENT_TIME_ROWS, ...fields.slice(at)];
+  }
+
+  /** The filters read off an event's columns, and weekday's values. */
+  private toDerivedRows(
+    after: number,
+  ): Record<"attributes" | "values", GraphQLData<Attribute>[]> {
+    const toDerived = (
+      row: DerivedRow,
+      parent: string,
+      order: number,
+    ): GraphQLData<Attribute> => ({
+      ...ROW_DEFAULTS,
+      ...row,
+      isFilterable: true,
+      isGroupable: false,
+      isGroupingDefault: false,
+      isSelectable: false,
+      isSortable: false,
+      parents: [{ order, slug: parent }],
+      section: "Event",
+    });
+
+    return {
+      attributes: DERIVED_ROWS.map((row, at) =>
+        toDerived(row, DERIVED_ROOT_KEY, after + at + 1),
+      ),
+      values: WEEKDAY_VALUES.map((row, at) =>
+        toDerived(row, "weekday", at + 1),
+      ),
+    };
   }
 
   /** Each attribute's row, ordered among those of its root. */
@@ -70,17 +101,29 @@ export class AttributeRowsService {
       orders.set(heading, order);
       const isTime = EVENT_TIME_ROWS.some(({ node: time }) => time === node);
 
+      const facts = {
+        parents: [{ order, slug: heading }],
+        section: index.nodes.get(node.id)?.section ?? node.section,
+      };
+
+      if (isTime) {
+        return this.toRow(node, {
+          ...facts,
+          groupingSteps,
+          isMultivalued: false,
+          isSelectingDefault: true,
+          valueType: AttributeValueType.DATE,
+        });
+      }
+
       const isDuration = node.key === DURATION_KEY;
 
       return this.toRow(isDuration ? { ...node, ...DURATION_FLAGS } : node, {
-        groupingSteps: groupingSteps.length === 0 ? null : groupingSteps,
-        isMultivalued: !isTime && !SINGLE_VALUED_KEYS.has(node.key),
-        isSelectingDefault: isTime,
-        parents: [{ order, slug: heading }],
-        section: index.nodes.get(node.id)?.section ?? node.section,
-        valueType: isTime
-          ? AttributeValueType.DATE
-          : AttributeValueType.CATEGORY,
+        ...facts,
+        isMultivalued: !SINGLE_VALUED_KEYS.has(node.key),
+        operators: this.toOperators(node, index),
+        valueType: AttributeValueType.CATEGORY,
+        ...(isDuration && DURATION_FACTS),
       });
     });
   }
@@ -93,38 +136,45 @@ export class AttributeRowsService {
     return ids.flatMap((id) => index.nodes.get(id) ?? []);
   }
 
-  /** What a node says of itself, and the strips its flags offer it to. */
+  /**
+   * The comparisons a filter on a field takes: its values', and numbers' where
+   * a name ends in one or it compares minutes.
+   */
+  private toOperators(
+    node: AttributeNode,
+    index: AttributeRowsOptions["index"],
+  ): ConditionOperator[] {
+    if (!node.isFilterable) return [];
+
+    const named = [
+      node,
+      ...this.toNodes(index, index.children.get(node.id) ?? []),
+    ];
+    const isNumbered =
+      node.key === DURATION_KEY ||
+      named.some(({ name }) => TRAILING_NUMBER_PATTERN.test(name));
+
+    return [...CATEGORY_OPERATORS, ...(isNumbered ? COMPARISON_OPERATORS : [])];
+  }
+
+  /** What a node says of itself, over what every row holds. */
   private toRow(
     node: AttributeNode,
     facts: Partial<GraphQLData<Attribute>>,
   ): GraphQLData<Attribute> {
-    const valueType = facts.valueType ?? null;
-    const isFilterable = facts.isFilterable ?? node.isFilterable;
-    const flags = {
-      ...node,
-      isGroupable: facts.isGroupable ?? node.isGroupable,
-    };
-
     return {
       ...ROW_DEFAULTS,
       icon: node.icon,
-      isDiscrete: valueType === DISCRETE_VALUE_TYPE,
-      isFilterable,
-      isGroupable: flags.isGroupable,
+      isFilterable: node.isFilterable,
+      isGroupable: node.isGroupable,
       isGroupingDefault: node.isDefaultGroup,
       isSelectable: node.isSelectable,
       isSortable: node.isSortable,
       name: node.label,
       note: node.note ?? "",
-      operators:
-        valueType === AttributeValueType.CATEGORY && isFilterable
-          ? [...CATEGORY_OPERATORS]
-          : [],
+      operators: [],
       slug: node.key,
-      strips: STRIP_FLAGS.flatMap(([strip, flag]) =>
-        flags[flag] ? [strip] : [],
-      ),
-      valueType,
+      valueType: null,
       ...facts,
     };
   }
@@ -136,14 +186,17 @@ export class AttributeRowsService {
   ): GraphQLData<Attribute>[] {
     return fields.flatMap(({ node: field }) =>
       this.toNodes(index, index.children.get(field.id) ?? []).map((value, at) =>
-        this.toRow(value, {
-          count: counts?.get(value.id) ?? 0,
-          // Only an attribute is a level; its values are headings of one.
-          isGroupable: false,
-          parent: field.key,
-          parents: [{ order: at + 1, slug: field.key }],
-          section: value.section,
-        }),
+        // Nor is a value a sort.
+        this.toRow(
+          { ...value, isSortable: false },
+          {
+            count: counts?.get(value.id) ?? 0,
+            // Only an attribute is a level; its values are headings of one.
+            isGroupable: false,
+            parents: [{ order: at + 1, slug: field.key }],
+            section: value.section,
+          },
+        ),
       ),
     );
   }
@@ -160,16 +213,30 @@ export class AttributeRowsService {
     );
   }
 
-  /** Every root, attribute and value, one row each, in menu order. */
+  /**
+   * Every root, attribute and value, one row each, in menu order. A root only
+   * heads its attributes, so nothing is done with one itself.
+   */
   public toRows(options: AttributeRowsOptions): GraphQLData<Attribute>[] {
     const fields = this.listFields(options);
+    const derived = this.toDerivedRows(fields.length);
 
     return [
       ...this.rank(options.index.headings).map((heading) =>
-        this.toRow(heading, {}),
+        this.toRow(
+          {
+            ...heading,
+            isFilterable: false,
+            isSelectable: false,
+            isSortable: false,
+          },
+          { isGroupable: false },
+        ),
       ),
       ...this.toFieldRows(fields, options),
+      ...derived.attributes,
       ...this.toValueRows(fields, options),
+      ...derived.values,
     ];
   }
 }

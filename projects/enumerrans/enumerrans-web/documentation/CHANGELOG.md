@@ -1,3 +1,25 @@
+## 0.0.30 (2026-12-27)
+
+### 💅 Refactors
+
+- **presentation,lexico,enumerrans:** ♻️ move the utilities only hooks call into hooks ([#4252](https://github.com/organizzolini/codebase/pull/4252), [#4251](https://github.com/organizzolini/codebase/issues/4251))
+
+## 0.0.29 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,caelundas,interface:** ✨ draw every site's query menus from its attributes alone ([#4205](https://github.com/organizzolini/codebase/pull/4205), [#3998](https://github.com/organizzolini/codebase/issues/3998), [#4045](https://github.com/organizzolini/codebase/issues/4045))
+
+## 0.0.28 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,lexico,meanderaw:** ✨ use the new query menus on three sites ([#4176](https://github.com/organizzolini/codebase/pull/4176), [#4039](https://github.com/organizzolini/codebase/issues/4039), [#4040](https://github.com/organizzolini/codebase/issues/4040), [#4041](https://github.com/organizzolini/codebase/issues/4041), [#4042](https://github.com/organizzolini/codebase/issues/4042))
+
+## 0.0.27 (2026-12-26)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.26 (2026-12-26)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

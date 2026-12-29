@@ -9,51 +9,72 @@ import { createElement } from "react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
-  DERIVED_FACETS,
-  facet,
-  facetValue,
+  attributeRow,
+  DERIVED_ATTRIBUTE_ROWS,
+  ROOT_ROW,
 } from "../../../../../testing/calendar/calendar-builders";
+import {
+  openAttributeRow,
+  openStripMenu,
+  tickAttributeRow,
+} from "../../../../../testing/calendar/calendar-page";
 import { renderWithSearch } from "../../../../../testing/render-with-search";
+import { toFacets } from "../../../calendar-frame/events-api.utilities";
 import { QueryBar } from "../../query-bar";
 
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
 
-const FACETS = [
-  ...DERIVED_FACETS,
-  facet({
-    id: "type",
+/** A value of an attribute. */
+const value = (
+  parent: string,
+  slug: string,
+  name: string,
+): ReturnType<typeof attributeRow> =>
+  attributeRow({
+    isGroupable: false,
+    isSelectable: false,
+    isSortable: false,
+    name,
+    operators: [],
+    parents: [{ order: 1, slug: parent }],
+    slug,
+    valueType: null,
+  });
+
+const ROWS = [
+  ROOT_ROW,
+  { ...ROOT_ROW, name: "Kind", slug: "root-kind" },
+  { ...ROOT_ROW, name: "Sky", slug: "root-sky" },
+  attributeRow({
+    isGroupingDefault: true,
     name: "Type",
-    section: "Kind",
-    values: [facetValue({ count: 1, id: "type_aspect", name: "Aspect" })],
+    parents: [{ order: 1, slug: "root-kind" }],
+    slug: "type",
   }),
-  facet({
-    id: "body",
-    isDefaultGroup: false,
+  attributeRow({
     name: "Body",
-    section: "Sky",
-    values: [
-      facetValue({
-        count: 1,
-        id: "body-mars",
-        name: "Mars",
-        section: "Planets",
-      }),
-    ],
+    parents: [{ order: 1, slug: "root-sky" }],
+    slug: "body",
   }),
+  ...DERIVED_ATTRIBUTE_ROWS,
+  value("type", "type_aspect", "Aspect"),
+  value("body", "body-mars", "Mars"),
 ];
+const FACETS = toFacets(ROWS);
 const NAME: SortLevelInput = { field: "name", order: "ASCENDING" };
 const COUNT: SortLevelInput = { field: "count", order: "DESCENDING" };
 
 async function choose(facetName: string, action: string): Promise<void> {
   fireEvent.click(
-    within(strip()).getByRole("button", { name: `${facetName} options` }),
+    within(strip()).getByRole("button", {
+      name: new RegExp(`^Sorted by ${facetName},`, "u"),
+    }),
   );
   fireEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 
 async function open(): Promise<void> {
-  fireEvent.click(within(strip()).getByRole("button", { name: "Sort" }));
-  await screen.findByRole("treeitem", { name: /Attribute order/u });
+  await openStripMenu("Sort");
 }
 
 async function renderStrip(
@@ -61,10 +82,13 @@ async function renderStrip(
   search: Readonly<Record<string, unknown>> = {},
   layout: "charts" | "table" | "timeline" = "timeline",
 ): ReturnType<typeof renderWithSearch> {
-  return renderWithSearch(createElement(QueryBar, { facets: FACETS, layout }), {
-    ...search,
-    ...(sort === undefined ? {} : { sorting: { levels: sort } }),
-  });
+  return renderWithSearch(
+    createElement(QueryBar, { attributes: ROWS, facets: FACETS, layout }),
+    {
+      ...search,
+      ...(sort === undefined ? {} : { sorting: { levels: sort } }),
+    },
+  );
 }
 
 function strip(): HTMLElement {
@@ -104,7 +128,7 @@ describe("query strips", () => {
       Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
     });
 
-    it("names a sort by a value the menu does not offer, with its field", async () => {
+    it("names a sort by a value the menu does not offer", async () => {
       await renderStrip(
         [
           { field: "type", order: "ASCENDING" },
@@ -114,24 +138,22 @@ describe("query strips", () => {
         "table",
       );
 
-      const root = within(strip()).getByRole("button", {
-        name: /^Sorted by Type,/u,
-      });
-      const attribute = within(strip()).getByRole("button", {
-        name: /^Sorted by Aspect,/u,
-      });
+      for (const name of ["Type", "Aspect"]) {
+        const facet = within(strip()).getByRole("button", {
+          name: new RegExp(`^Sorted by ${name},`, "u"),
+        });
 
-      expect(root.querySelector("svg")).not.toBeNull();
-      expect(attribute.getAttribute("title")).toBe("Type / Aspect");
-      expect(attribute.querySelector("svg")).not.toBeNull();
+        expect(facet.querySelector("svg")).not.toBeNull();
+      }
     });
 
     it("picks the first match on Enter in the search box", async () => {
       const { getSearch } = await renderStrip();
 
       await open();
-      const box = screen.getByPlaceholderText("Sort by...");
+      const box = screen.getByRole("combobox");
       fireEvent.change(box, { target: { value: "name" } });
+      fireEvent.keyDown(box, { key: "ArrowDown" });
       fireEvent.keyDown(box, { key: "Enter" });
 
       await waitFor(() => {
@@ -142,18 +164,7 @@ describe("query strips", () => {
     it("draws the default Attribute order, which can be turned but not removed", async () => {
       const { getSearch } = await renderStrip();
 
-      fireEvent.click(
-        within(strip()).getByRole("button", {
-          name: "Attribute order options",
-        }),
-      );
-      const remove = screen.queryByRole("menuitem", { name: "Remove" });
-
-      expect(remove?.getAttribute("aria-disabled") ?? "true").toBe("true");
-
-      fireEvent.click(
-        await screen.findByRole("menuitem", { name: "Descending" }),
-      );
+      await choose("Attribute order", "Descending");
 
       await waitFor(() => {
         expect(getSearch().sorting?.levels).toStrictEqual([
@@ -162,16 +173,9 @@ describe("query strips", () => {
       });
     });
 
-    it("keeps only a sort, and pressing its facet reverses nothing", async () => {
+    it("keeps only a sort", async () => {
       const { getSearch } = await renderStrip([NAME, COUNT]);
 
-      fireEvent.click(within(strip()).getByText("Count"));
-
-      expect(getSearch().sorting?.levels).toStrictEqual([NAME, COUNT]);
-
-      fireEvent.keyDown(document.activeElement ?? document.body, {
-        key: "Escape",
-      });
       await choose("Count", "Only");
 
       await waitFor(() => {
@@ -184,7 +188,11 @@ describe("query strips", () => {
       async (layout) => {
         await renderStrip(undefined, {}, layout);
 
-        expect(within(strip()).getByText("Attribute order")).toBeDefined();
+        expect(
+          within(strip()).getByRole("button", {
+            name: /^Sorted by Attribute order,/u,
+          }),
+        ).toBeDefined();
       },
     );
 
@@ -218,10 +226,9 @@ describe("query strips", () => {
       const type: SortLevelInput = { field: "type", order: "ASCENDING" };
       const { getSearch } = await renderStrip([type]);
 
-      expect(within(strip()).getByText("Type")).toBeDefined();
-
       await open();
-      fireEvent.click(await screen.findByRole("treeitem", { name: /Count/u }));
+      await openAttributeRow("sorting-results");
+      await tickAttributeRow("count");
 
       await waitFor(() => {
         expect(getSearch().sorting?.levels).toStrictEqual([
@@ -235,7 +242,8 @@ describe("query strips", () => {
       const { getSearch } = await renderStrip();
 
       await open();
-      fireEvent.click(await screen.findByRole("treeitem", { name: /Name/u }));
+      await openAttributeRow("sorting-results");
+      await tickAttributeRow("name");
 
       await waitFor(() => {
         expect(getSearch().sorting?.levels).toStrictEqual([NAME]);
@@ -254,18 +262,16 @@ describe("query strips", () => {
       );
 
       await open();
+      await openAttributeRow("sorting-results");
 
       await expect(
         screen.findByRole("treeitem", { name: /Progressive events/u }),
       ).resolves.toBeDefined();
-      expect(screen.queryByRole("treeitem", { name: /Count/u })).toBeNull();
+      expect(screen.queryByRole("treeitem", { name: /^Count/u })).toBeNull();
 
-      fireEvent.keyDown(
-        screen.getByRole("treeitem", { name: /Attribute order/u }),
-        {
-          key: "Escape",
-        },
-      );
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: "Escape",
+      });
       await choose("Events", "Descending");
 
       await waitFor(() => {
@@ -275,104 +281,86 @@ describe("query strips", () => {
       });
     });
 
-    it("lists the fields under their headings, with no values and no ellipsis menu", async () => {
+    it("sorts by a root's attributes, and lists no value", async () => {
       const { getSearch } = await renderStrip([COUNT]);
 
       await open();
+      await openAttributeRow("root-sky");
 
-      expect(screen.getByRole("treeitem", { name: /^Sky/u })).toBeDefined();
       expect(screen.queryByRole("treeitem", { name: /^Mars/u })).toBeNull();
-      expect(
-        within(screen.getByRole("tree")).queryAllByRole("button", {
-          name: / options$/u,
-        }),
-      ).toHaveLength(0);
 
-      fireEvent.click(screen.getByRole("treeitem", { name: /^Body/u }));
+      await tickAttributeRow("root-sky");
 
       await waitFor(() => {
         expect(getSearch().sorting?.levels).toStrictEqual([
           COUNT,
-          { field: "body", order: "ASCENDING" },
+          { field: "root-sky", order: "ASCENDING" },
         ]);
       });
+
+      expect(
+        within(strip()).getByRole("button", {
+          name: /^Sorted by Sky \(1\),/u,
+        }),
+      ).toBeDefined();
     });
   });
 
-  describe("filter and group strips", () => {
-    beforeAll(() => {
-      globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+  describe("filter strip", () => {
+    it("searches down to an attribute's values", async () => {
+      await renderStrip();
+
+      await openStripMenu("Filter");
+      fireEvent.change(screen.getByRole("combobox"), {
+        target: { value: "mars" },
+      });
+
+      expect(screen.getByRole("treeitem", { name: /^Mars/u })).toBeDefined();
     });
-
-    afterAll(() => {
-      Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
-    });
-
-    it.each(["Filter", "Group"])(
-      "lists the %s menu's headings, fields and values with no ellipsis menu",
-      async (title) => {
-        await renderStrip();
-
-        fireEvent.click(
-          within(screen.getByTestId(`${title.toLowerCase()}-strip`)).getByRole(
-            "button",
-            { name: title },
-          ),
-        );
-        fireEvent.change(await screen.findByRole("combobox"), {
-          target: { value: "mars" },
-        });
-
-        const tree = screen.getByRole("tree");
-
-        expect(
-          within(tree).getByRole("treeitem", { name: /^Mars/u }),
-        ).toBeDefined();
-        expect(
-          within(tree).queryAllByRole("button", { name: / options$/u }),
-        ).toHaveLength(0);
-      },
-    );
   });
 
   describe("group strip", () => {
     async function renderGroup(): ReturnType<typeof renderWithSearch> {
-      return renderWithSearch(
-        createElement(QueryBar, { facets: FACETS, layout: "table" }),
-      );
+      return renderStrip(undefined, {}, "table");
     }
 
     function groupStrip(): HTMLElement {
       return screen.getByTestId("group-strip");
     }
 
-    it("cannot remove the default grouping, so some grouping always stays", async () => {
-      const { getSearch } = await renderGroup();
+    it("offers no Remove on the default grouping's only level", async () => {
+      await renderGroup();
 
       fireEvent.click(
-        within(groupStrip()).getByRole("button", { name: "Type options" }),
+        within(groupStrip()).getByRole("button", { name: "Type" }),
       );
 
-      const remove = screen.queryByRole("menuitem", { name: "Remove" });
-
-      expect(remove?.getAttribute("aria-disabled") ?? "true").toBe("true");
-      expect(getSearch().grouping?.levels).toBeUndefined();
+      await expect(
+        screen.findByRole("menuitem", { name: "Only" }),
+      ).resolves.toBeDefined();
+      expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
     });
 
-    it("replaces the default grouping when a field is picked", async () => {
+    it("replaces the default grouping when an attribute is picked", async () => {
       const { getSearch } = await renderGroup();
 
-      fireEvent.click(
-        within(groupStrip()).getByRole("button", { name: "Group" }),
-      );
-      fireEvent.click(
-        within(
-          await screen.findByRole("treeitem", { name: /^Body/u }),
-        ).getByTestId("query-option-box"),
-      );
+      await openStripMenu("Group");
+      await openAttributeRow("root-sky");
+      await tickAttributeRow("body");
 
       await waitFor(() => {
         expect(getSearch().grouping?.levels).toStrictEqual(["body"]);
+      });
+    });
+
+    it("writes a root ticked over the default as the root alone", async () => {
+      const { getSearch } = await renderGroup();
+
+      await openStripMenu("Group");
+      await tickAttributeRow("root-sky");
+
+      await waitFor(() => {
+        expect(getSearch().grouping?.levels).toStrictEqual(["root-sky"]);
       });
     });
   });
@@ -392,7 +380,7 @@ describe("query strips", () => {
       search: Readonly<Record<string, unknown>> = {},
     ): ReturnType<typeof renderWithSearch> {
       return renderWithSearch(
-        createElement(QueryBar, { facets: FACETS, layout }),
+        createElement(QueryBar, { attributes: ROWS, facets: FACETS, layout }),
         {
           ...search,
           selecting: toSelecting(select),
@@ -450,7 +438,7 @@ describe("query strips", () => {
       cleanup();
       await renderSelect(["body-mars"]);
 
-      expect(within(selectStrip()).getByTitle("Body / Mars")).toBeDefined();
+      expect(facetNames()).toStrictEqual(["Mars"]);
     });
 
     it("moves, keeps only and removes a column, dropping the sort it takes away", async () => {
@@ -499,7 +487,6 @@ describe("query strips", () => {
 
       await openMenu();
 
-      expect(screen.queryByRole("treeitem", { name: /^Metrics/u })).toBeNull();
       expect(getRow(/^Counts/u)).toBeDefined();
       expect(screen.queryByText("Times")).toBeNull();
       expect(screen.queryByText("First start")).toBeNull();
@@ -585,31 +572,29 @@ describe("query strips", () => {
       expect(remove.getAttribute("aria-disabled")).toBe("true");
     });
 
-    it("lists the columns, then the fields under their headings, open from the start", async () => {
+    it("lists the columns and attributes under their roots' names", async () => {
       await renderSelect(["name"]);
       await openMenu();
+      fireEvent.click(getRow(/^Kind/u));
 
-      expect(screen.queryByRole("treeitem", { name: /^Fields/u })).toBeNull();
-      expect(screen.queryByRole("treeitem", { name: /^Metrics/u })).toBeNull();
-      expect(getRow(/^Kind/u).getAttribute("aria-expanded")).toBe("true");
-      expect(getRow(/^Name/u).getAttribute("aria-level")).toBe("1");
+      expect(getRow(/^Name/u).getAttribute("aria-level")).toBe("2");
       expect(getRow(/^Type/u).getAttribute("aria-level")).toBe("2");
     });
 
     it("shows columns and attributes mixed in the link's order, and moves across them", async () => {
-      const { getSearch } = await renderSelect(["name", "body", "end"]);
+      const { getSearch } = await renderSelect(["name", "end", "body"]);
 
-      expect(facetNames()).toStrictEqual(["Name", "Body", "End"]);
+      expect(facetNames()).toStrictEqual(["Name", "End", "Body"]);
 
       await act("Name", "Move right");
 
       await waitFor(() => {
         expect(getSearch().selecting).toStrictEqual(
-          toSelecting(["body", "name", "end"]),
+          toSelecting(["end", "name", "body"]),
         );
       });
 
-      expect(facetNames()).toStrictEqual(["Body", "Name", "End"]);
+      expect(facetNames()).toStrictEqual(["End", "Name", "Body"]);
     });
 
     it("replaces one facet from its menu, the others keeping their places", async () => {

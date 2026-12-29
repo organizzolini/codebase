@@ -86,7 +86,7 @@ describe(useEventQueryAttributes, () => {
       ]);
     });
 
-    it("keeps the same rows and ids in every submenu, only enabling them differently", () => {
+    it("keeps the same rows in Sort by and Filter by, and the fields alone in Group by", () => {
       const query = createQueryValue({
         fields: createEventGroupFields([SIGN_FACET]),
       });
@@ -96,8 +96,9 @@ describe(useEventQueryAttributes, () => {
       const shape = (items: typeof group): unknown[] =>
         items.map((item) => [item.label, item.depth]);
 
-      expect(shape(sort)).toStrictEqual(shape(group));
-      expect(shape(filter)).toStrictEqual(shape(group));
+      // A grouping takes whole attributes, so Group by lists no value.
+      expect(shape(group)).toStrictEqual([["Sign", 0]]);
+      expect(shape(filter)).toStrictEqual(shape(sort));
       expect(group.every((item) => item.disabled === false)).toBe(true);
       expect(filter.every((item) => item.disabled === false)).toBe(true);
       expect(sort.map((item) => item.disabled)).toStrictEqual([

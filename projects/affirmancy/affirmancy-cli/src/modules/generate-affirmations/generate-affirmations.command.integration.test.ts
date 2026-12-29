@@ -418,8 +418,6 @@ describe("affirmancy-cli generate-affirmations", () => {
 
     const listing = await runCommand(AffirmancyCliModule, [
       "threads",
-      "--kind",
-      "affirmations",
       "--subject",
       "red",
     ]);
@@ -467,11 +465,7 @@ describe("affirmancy-cli generate-affirmations", () => {
   it("starts a new thread each time it is invoked", async () => {
     await runGenerate(["--subject", "color/red", "--grammar", grammarId]);
 
-    const { output } = await runCommand(AffirmancyCliModule, [
-      "threads",
-      "--kind",
-      "affirmations",
-    ]);
+    const { output } = await runCommand(AffirmancyCliModule, ["threads"]);
 
     expect(output.match(/ completed /gu)).toHaveLength(2);
   });

@@ -16,14 +16,19 @@ import type { ReactNode } from "react";
 /** The strip's picks and attributes, and how to reach one. */
 export interface SheetListsProperties
   extends
-    Pick<QuerySheetBinding, "date" | "limits" | "query">,
+    Pick<QuerySheetBinding, "date" | "hint" | "limits" | "locked" | "query">,
     Pick<
       QuerySheetBinding,
-      "onChange" | "onCollapseAll" | "onExpandAll" | "onOpen"
+      | "canCollapse"
+      | "canExpand"
+      | "onChange"
+      | "onCollapseAll"
+      | "onExpandAll"
+      | "onOpen"
     >,
     Pick<
       SheetListing,
-      "actions" | "onToggle" | "opened" | "timeZone" | "toIcon" | "view"
+      "actions" | "onToggle" | "opened" | "renderValuePanel" | "toIcon" | "view"
     > {
   className?: string | undefined;
   /** The "or" edited; none edits the filters that must all match. */
@@ -52,11 +57,13 @@ export function SheetLists(
   // 💪 Handlers
   // Goes to a filter's attribute, editing the "or" it is part of.
   const reveal = (next: string | undefined, field: string): void => {
-    const parent = index.attributes.get(field)?.parents?.[0]?.slug;
+    // A step's filter is picked on its attribute.
+    const slug = index.ranged.get(field) ?? field;
+    const parent = index.attributes.get(slug)?.parents[0]?.slug;
 
     if (next !== either) onScope(next);
 
-    onGo(parent === undefined ? [field] : [parent, field]);
+    onGo(parent === undefined ? [slug] : [parent, slug]);
   };
 
   // ♻️ Lifecycle
@@ -70,10 +77,14 @@ export function SheetLists(
       data-testid="sheet-lists"
     >
       <PickedList
+        canCollapse={properties.canCollapse}
+        canExpand={properties.canExpand}
         date={properties.date}
         either={either}
+        hint={properties.hint}
         index={index}
         limits={properties.limits}
+        locked={properties.locked}
         onChange={onChange}
         onCollapseAll={properties.onCollapseAll}
         onExpandAll={properties.onExpandAll}
@@ -81,6 +92,7 @@ export function SheetLists(
         onValues={reveal}
         query={query}
         strip={strip}
+        toIcon={properties.toIcon}
       />
       <AttributeList
         actions={actions}
@@ -89,7 +101,7 @@ export function SheetLists(
         onOpen={properties.onOpen}
         onToggle={properties.onToggle}
         opened={properties.opened}
-        timeZone={properties.timeZone}
+        renderValuePanel={properties.renderValuePanel}
         toIcon={properties.toIcon}
         view={properties.view}
       />

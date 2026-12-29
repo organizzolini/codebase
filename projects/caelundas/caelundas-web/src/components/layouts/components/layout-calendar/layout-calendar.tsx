@@ -5,10 +5,10 @@ import { useGroupLevels } from "../../../calendar-page/components/index-calendar
 import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { createAttributeIndex } from "../../event-group-keys.utilities";
 import { DRAWN_PLACES } from "../layout-sections/calendar-reads.constants";
 
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
+import { useAttributeIndex } from "./hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
 import {
   CalendarGroupsContext,
@@ -47,8 +47,9 @@ export function LayoutCalendar(
   } = properties;
 
   // 🪝 Hooks
+  const { createAttributeIndex } = useAttributeIndex();
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
-  // Each layout opens groups in the places it draws: days, months, or all-day columns.
+  // Each layout opens groups in the places it draws: days, months, or the all-day section.
   const open = useLayoutOpen(DRAWN_PLACES[layout]);
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });
@@ -64,7 +65,10 @@ export function LayoutCalendar(
     spans: tree?.query.extras?.spans,
   });
   const { fields } = shared;
-  const attributes = useMemo(() => createAttributeIndex(fields), [fields]);
+  const attributes = useMemo(
+    () => createAttributeIndex(fields),
+    [createAttributeIndex, fields],
+  );
   useLayoutSync({ levels, open, query: tree?.query });
 
   // 🏗 Setup

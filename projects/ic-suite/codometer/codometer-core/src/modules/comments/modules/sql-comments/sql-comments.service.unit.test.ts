@@ -2,19 +2,25 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BlockCommentsService } from "../block-comments/block-comments.service";
+
 import { SqlCommentsService } from "./sql-comments.service";
 
 describe(SqlCommentsService, () => {
   let service: SqlCommentsService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(SqlCommentsService);
+    const { instance } = await buildTestingModule(SqlCommentsService, {
+      providers: [BlockCommentsService],
+    });
 
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(SqlCommentsService);
+    const { instance } = await buildTestingModule(SqlCommentsService, {
+      providers: [BlockCommentsService],
+    });
 
     expect(instance).toBeInstanceOf(SqlCommentsService);
   });
@@ -43,18 +49,6 @@ describe(SqlCommentsService, () => {
     );
   });
 
-  it("marks a comment following a statement as not starting its own line", () => {
-    const [token] = service.read("SELECT 1; -- trailing\n");
-
-    expect(token?.ownLine).toBe(false);
-  });
-
-  it("marks an indented comment as starting its own line", () => {
-    const [token] = service.read("  -- indented\n");
-
-    expect(token?.ownLine).toBe(true);
-  });
-
   it("never measures a `--` found inside a block comment twice", () => {
     const tokens = service.read("/* see -- below */\nSELECT 1;\n");
 
@@ -66,13 +60,5 @@ describe(SqlCommentsService, () => {
     const tokens = service.read("/* block */\n-- line\nSELECT 1;\n");
 
     expect(tokens.map((token) => token.line)).toStrictEqual([1, 2]);
-  });
-
-  it("finds nothing in a script with no comments", () => {
-    expect(service.read("SELECT 1;\n")).toStrictEqual([]);
-  });
-
-  it("ignores an unclosed block comment rather than reading to end of file", () => {
-    expect(service.read("/* never closed\nSELECT 1;\n")).toStrictEqual([]);
   });
 });

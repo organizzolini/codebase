@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
@@ -22,10 +23,8 @@ import {
   filterRule,
   monthRule,
 } from "../../../../../testing/event-filters";
-import {
-  createAttributeIndex,
-  readGroupKeys,
-} from "../../../layouts/event-group-keys.utilities";
+import { useAttributeIndex } from "../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
+import { useEventGroupKeys } from "../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
 import {
   createEventGroupFields,
   describeLinkError,
@@ -41,6 +40,10 @@ import {
 } from "./hooks/use-calendar-days/calendar-days.utilities";
 
 import type { FixtureEvent } from "../../../../../testing/calendar/calendar-fixture";
+
+const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
+  .current;
+const { readGroupKeys } = renderHook(() => useEventGroupKeys()).result.current;
 
 const RETROGRADE_FILTER = [
   filterRule("direction", "IS", ["direction-retrograde"]),
@@ -297,7 +300,7 @@ describe(loadCalendar, () => {
         ? []
         : readGroupKeys(
             conjunction,
-            ["body"],
+            "body",
             createAttributeIndex(createEventGroupFields(data.facets)),
           ),
     ).toStrictEqual(["body-venus", "body-mars"]);

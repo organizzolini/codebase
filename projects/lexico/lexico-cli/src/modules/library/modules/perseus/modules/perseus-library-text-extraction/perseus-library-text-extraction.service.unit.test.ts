@@ -7,7 +7,7 @@ import { LibraryService } from "../../../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
-import type { PerseusMarkdownFile } from "../../perseus.types";
+import type { TeiText } from "../../../tei-sources/tei-sources.types";
 import type { AnyNode } from "domhandler";
 
 describe(PerseusLibraryTextExtractionService, () => {
@@ -157,7 +157,7 @@ describe(PerseusLibraryTextExtractionService, () => {
   it("should process leaf text part and push markdown file", () => {
     const page = cheerio.load(`<div><p n="2">litora multum</p></div>`);
 
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     (
       perseusLibraryTextExtractionProvider as unknown as {
@@ -166,8 +166,8 @@ describe(PerseusLibraryTextExtractionService, () => {
           $element: cheerio.Cheerio<AnyNode>;
           currentPath: string[];
           currentTitle: string;
-          filesToWrite: PerseusMarkdownFile[];
           rawTitle: string;
+          texts: TeiText[];
         }) => void;
       }
     ).processLeafTextPart({
@@ -175,14 +175,14 @@ describe(PerseusLibraryTextExtractionService, () => {
       $element: page("div").first(),
       currentPath: ["aeneid", "book-1"],
       currentTitle: "Book 1",
-      filesToWrite,
       rawTitle: "Aeneid",
+      texts,
     });
 
-    expect(filesToWrite).toStrictEqual([
+    expect(texts).toStrictEqual([
       {
         content: "**2** litora multum",
-        relativePath: "aeneid/book-1.md",
+        path: "aeneid/book-1",
         title: "Book 1",
       },
     ]);
@@ -191,7 +191,7 @@ describe(PerseusLibraryTextExtractionService, () => {
   it("should process leaf text fallback when no p or l nodes exist", () => {
     const page = cheerio.load(`<div>line 10</div>`);
 
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     (
       perseusLibraryTextExtractionProvider as unknown as {
@@ -200,8 +200,8 @@ describe(PerseusLibraryTextExtractionService, () => {
           $element: cheerio.Cheerio<AnyNode>;
           currentPath: string[];
           currentTitle: string;
-          filesToWrite: PerseusMarkdownFile[];
           rawTitle: string;
+          texts: TeiText[];
         }) => void;
       }
     ).processLeafTextPart({
@@ -209,14 +209,14 @@ describe(PerseusLibraryTextExtractionService, () => {
       $element: page("div").first(),
       currentPath: ["aeneid", "book-2"],
       currentTitle: "Book 2",
-      filesToWrite,
       rawTitle: "Aeneid",
+      texts,
     });
 
-    expect(filesToWrite).toStrictEqual([
+    expect(texts).toStrictEqual([
       {
         content: "line 10",
-        relativePath: "aeneid/book-2.md",
+        path: "aeneid/book-2",
         title: "Book 2",
       },
     ]);
@@ -232,23 +232,19 @@ describe(PerseusLibraryTextExtractionService, () => {
       </div>
     `);
 
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     perseusLibraryTextExtractionProvider.extractTextNodes({
       $: page,
       $element: page("div").first(),
       currentPath: ["aeneid"],
       currentTitle: "Aeneid",
-      filesToWrite,
       rawTitle: "Aeneid",
+      texts,
     });
 
-    expect(
-      filesToWrite.some((file) => file.relativePath === "aeneid/book-1.md"),
-    ).toBe(true);
-    expect(
-      filesToWrite.some((file) => file.relativePath === "aeneid/index.md"),
-    ).toBe(true);
+    expect(texts.some((file) => file.path === "aeneid/book-1")).toBe(true);
+    expect(texts.some((file) => file.path === "aeneid/index")).toBe(true);
   });
 
   it("should use current title for nested index files", () => {
@@ -261,7 +257,7 @@ describe(PerseusLibraryTextExtractionService, () => {
       </div>
     `);
 
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     (
       perseusLibraryTextExtractionProvider as unknown as {
@@ -271,8 +267,8 @@ describe(PerseusLibraryTextExtractionService, () => {
           children: cheerio.Cheerio<AnyNode>;
           currentPath: string[];
           currentTitle: string;
-          filesToWrite: PerseusMarkdownFile[];
           rawTitle: string;
+          texts: TeiText[];
         }) => void;
       }
     ).processTextPartChildren({
@@ -281,14 +277,14 @@ describe(PerseusLibraryTextExtractionService, () => {
       children: page("div").first().children("div[type='textpart']"),
       currentPath: ["aeneid", "book-0"],
       currentTitle: "Book 0",
-      filesToWrite,
       rawTitle: "Aeneid",
+      texts,
     });
 
-    expect(filesToWrite).toStrictEqual(
+    expect(texts).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          relativePath: "aeneid/book-0/index.md",
+          path: "aeneid/book-0/index",
           title: "Book 0",
         }),
       ]),
@@ -309,8 +305,8 @@ describe(PerseusLibraryTextExtractionService, () => {
           $element: cheerio.Cheerio<AnyNode>;
           currentPath: string[];
           currentTitle: string;
-          filesToWrite: PerseusMarkdownFile[];
           rawTitle: string;
+          texts: TeiText[];
         }) => void;
       },
       "extractTextNodes",
@@ -322,16 +318,16 @@ describe(PerseusLibraryTextExtractionService, () => {
           $: cheerio.CheerioAPI;
           children: cheerio.Cheerio<AnyNode>;
           currentPath: string[];
-          filesToWrite: PerseusMarkdownFile[];
           rawTitle: string;
+          texts: TeiText[];
         }) => void;
       }
     ).extractChildTextParts({
       $: page,
       children: page("div").first().children("div[type='textpart']"),
       currentPath: ["aeneid"],
-      filesToWrite: [],
       rawTitle: "Aeneid",
+      texts: [],
     });
 
     expect(extractTextNodesSpy).not.toHaveBeenCalled();
@@ -339,7 +335,7 @@ describe(PerseusLibraryTextExtractionService, () => {
 
   it("should use raw title when current path has one segment", () => {
     const page = cheerio.load(`<div><p n="2">litora multum</p></div>`);
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     (
       perseusLibraryTextExtractionProvider as unknown as {
@@ -348,8 +344,8 @@ describe(PerseusLibraryTextExtractionService, () => {
           $element: cheerio.Cheerio<AnyNode>;
           currentPath: string[];
           currentTitle: string;
-          filesToWrite: PerseusMarkdownFile[];
           rawTitle: string;
+          texts: TeiText[];
         }) => void;
       }
     ).processLeafTextPart({
@@ -357,11 +353,11 @@ describe(PerseusLibraryTextExtractionService, () => {
       $element: page("div").first(),
       currentPath: ["aeneid"],
       currentTitle: "Book 1",
-      filesToWrite,
       rawTitle: "Aeneid",
+      texts,
     });
 
-    expect(filesToWrite).toStrictEqual(
+    expect(texts).toStrictEqual(
       expect.arrayContaining([expect.objectContaining({ title: "Aeneid" })]),
     );
   });
@@ -376,38 +372,34 @@ describe(PerseusLibraryTextExtractionService, () => {
       </div>
     `);
 
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     perseusLibraryTextExtractionProvider.extractTextNodes({
       $: page,
       $element: page("div").first(),
       currentPath: ["aeneid"],
       currentTitle: "Aeneid",
-      filesToWrite,
       rawTitle: "Aeneid",
+      texts,
     });
 
-    expect(
-      filesToWrite.some((file) => file.relativePath === "aeneid/book-1.md"),
-    ).toBe(true);
-    expect(
-      filesToWrite.some((file) => file.relativePath === "aeneid/index.md"),
-    ).toBe(false);
+    expect(texts.some((file) => file.path === "aeneid/book-1")).toBe(true);
+    expect(texts.some((file) => file.path === "aeneid/index")).toBe(false);
   });
 
   it("should skip writing leaf files with invalid textual content", () => {
     const page = cheerio.load(`<div><p>12345</p></div>`);
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
 
     perseusLibraryTextExtractionProvider.extractTextNodes({
       $: page,
       $element: page("div").first(),
       currentPath: ["numbers-only"],
       currentTitle: "Numbers",
-      filesToWrite,
       rawTitle: "Numbers",
+      texts,
     });
 
-    expect(filesToWrite).toHaveLength(0);
+    expect(texts).toHaveLength(0);
   });
 });

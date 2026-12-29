@@ -253,11 +253,6 @@ export class LetterUtilitiesService {
 
   // 🌎 Public Methods
 
-  /** The corner a script's glyphs face before any flip: its reading direction. */
-  public baseCorner(script: LetterScript): LetterCorner {
-    return LETTER_SCRIPTS[script].baseCorner;
-  }
-
   /**
    * A letter's sixteen evaluators, one per orientation. Orientations drawing the same ink count it alike and share every alias.
    */
@@ -316,31 +311,15 @@ export class LetterUtilitiesService {
   }
 
   /**
-   * Evaluators of a letter with several base templates, such as an Arabic letter's positional forms. Aliases stay on their own form.
-   */
-  public formEvaluators(
-    forms: readonly LetterDefinition[],
-  ): readonly AttributeEvaluator<number>[] {
-    return forms.flatMap((definition) => this.evaluators(definition));
-  }
-
-  /**
-   * The sixteen orientation names, every corner with every rotation, e.g. `Southeast`, `SoutheastQuarter`, `SoutheastHalf`, in the order letter keys follow.
-   */
-  public orientationNames(): readonly LetterOrientationName[] {
-    return LETTER_ORIENTATION_NAMES;
-  }
-
-  /**
-   * A base template drawn in all sixteen orientations, in `orientationNames` order. Each carries its window and the flips it was drawn with.
+   * A base template drawn in all sixteen orientations, in `LETTER_ORIENTATION_NAMES` order. Each carries its window and the flips it was drawn with.
    */
   public orientations(
     template: readonly string[],
     script: LetterScript,
   ): readonly LetterOrientation[] {
-    const base = this.baseCorner(script);
+    const { baseCorner } = LETTER_SCRIPTS[script];
     return LETTER_ORIENTATION_NAMES.map((name) =>
-      this.orientation(template, base, name),
+      this.orientation(template, baseCorner, name),
     );
   }
 

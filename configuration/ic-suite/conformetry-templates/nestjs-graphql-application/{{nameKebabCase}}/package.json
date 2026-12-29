@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@apollo/server": "catalog:",
+    "@codebase/interface": "workspace:*",
     "@codebase/observability": "workspace:*",
     "@nestjs/apollo": "catalog:",
     "@nestjs/common": "catalog:",

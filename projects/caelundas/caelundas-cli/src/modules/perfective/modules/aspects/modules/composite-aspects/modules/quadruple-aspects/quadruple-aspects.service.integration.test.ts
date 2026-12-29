@@ -5,9 +5,9 @@ import { LoggerService } from "@codebase/observability";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
-import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
@@ -31,15 +31,18 @@ import type { AspectBodies } from "../../../../aspects.types";
 const aspectGraphService = new AspectGraphService();
 const quadrupleAspectsBaseService = new QuadrupleAspectsBaseService(
   aspectGraphService,
-  new AspectPhaseEmojiService(new EphemerisConstantsService()),
+  new AspectEventFormattingService(new EphemerisConstantsService()),
   new EphemerisConstantsService(),
 );
 const service = new QuadrupleAspectsService(
-  new CompoundShapesService(aspectGraphService, new CompoundPhaseService()),
+  new CompoundShapesService(
+    aspectGraphService,
+    new AspectCalculationSupportService(),
+  ),
   quadrupleAspectsBaseService,
   new QuadrupleAspectsComposerService(
     aspectGraphService,
-    new CompoundPhaseService(),
+    new AspectCalculationSupportService(),
     quadrupleAspectsBaseService,
     new ProgressiveUtilitiesService(new LoggerService()),
   ),

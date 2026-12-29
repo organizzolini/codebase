@@ -1,5 +1,5 @@
 import { NumberLink } from "../../../number-link/number-link";
-import { isStoredNumber } from "../../number-page.utilities";
+import { useStoredNumber } from "../../hooks/use-stored-number/use-stored-number";
 
 import { ENDING_LABELS } from "./number-sequence.constants";
 
@@ -28,6 +28,7 @@ export function NumberSequence(
   const { ending, kind, terms } = sequence;
 
   // 🪝 Hooks
+  const { isStoredNumber } = useStoredNumber();
 
   // 🏗 Setup
   const entries = terms.map((term, index) => ({

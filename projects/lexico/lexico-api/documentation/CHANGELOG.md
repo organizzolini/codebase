@@ -1,3 +1,36 @@
+## 0.0.12 (2026-12-27)
+
+### 💅 Refactors
+
+- **interface,lexico,caelundas:** ♻️ share one CORS service across the GraphQL APIs ([#4215](https://github.com/organizzolini/codebase/pull/4215), [#4213](https://github.com/organizzolini/codebase/issues/4213))
+- **compliance,installation,lexico:** ♻️ write repeated helpers once ([#4221](https://github.com/organizzolini/codebase/pull/4221), [#4220](https://github.com/organizzolini/codebase/issues/4220))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.33
+
+## 0.0.11 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,caelundas,interface:** ✨ draw every site's query menus from its attributes alone ([#4205](https://github.com/organizzolini/codebase/pull/4205), [#3998](https://github.com/organizzolini/codebase/issues/3998), [#4045](https://github.com/organizzolini/codebase/issues/4045))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.32
+
+## 0.0.10 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,lexico,meanderaw:** ✨ use the new query menus on three sites ([#4176](https://github.com/organizzolini/codebase/pull/4176), [#4039](https://github.com/organizzolini/codebase/issues/4039), [#4040](https://github.com/organizzolini/codebase/issues/4040), [#4041](https://github.com/organizzolini/codebase/issues/4041), [#4042](https://github.com/organizzolini/codebase/issues/4042))
+
+## 0.0.9 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.31
+
 ## 0.0.8 (2026-12-26)
 
 ### 💅 Refactors

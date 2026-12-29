@@ -8,9 +8,13 @@ import type { AllDayMode } from "../../calendar-all-day.types";
  */
 export interface UseAllDayResult {
   /**
-   * Names the row's days: `Dec 4` for one day, `W49`.
+   * Names the row's days: `Dec 4` or `Dec 13-19`.
    */
   formatAllDayLabel: (days: readonly string[]) => string | undefined;
+  /**
+   * Names the days' week by its number: `W49`.
+   */
+  formatAllWeekLabel: (days: readonly string[]) => string | undefined;
   /**
    * How many pills fit the row's width: all, or as many.
    */

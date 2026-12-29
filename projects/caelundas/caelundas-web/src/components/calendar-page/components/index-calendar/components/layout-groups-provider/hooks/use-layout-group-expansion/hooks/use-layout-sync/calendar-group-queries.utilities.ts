@@ -7,19 +7,16 @@ import {
   DEFAULT_PAGE_SIZE,
 } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import {
-  addCalendarDays,
   getLayoutDays,
   getMonthGrid,
+  listThroughSpans,
   toDays,
   toRangeDates,
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type {
-  EventSpan,
-  LevelsGrouping,
-} from "../../../../../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
@@ -75,18 +72,18 @@ export function toCalendarInputQuery(
   const isMonth = layout === "calendar-month";
   // A week or day column draws what runs through its day, which no event of a day around them does.
   const days = toDays(isMonth ? read : visible);
-  const daySpans = isMonth ? [] : listDaySpans(days);
+  const spans = isMonth ? [] : listThroughSpans(days);
 
   const query = toGroupLevelsQuery({
     ...shared,
     days,
-    // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
+    // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span, and the week through all seven.
     extras: isMonth
       ? {
           periods: { by: "day", first: days[0], last: days[1] },
           spans: toMonthSpans(getMonthGrid(anchor)),
         }
-      : { spans: daySpans },
+      : { spans },
   });
 
   // An open group reads only its events that overlap both ends of a span, not every event of the days.
@@ -96,8 +93,8 @@ export function toCalendarInputQuery(
 
   const ends: [string, string][] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { first, last } of daySpans) {
+  // The week's own span, listed last, adds no event its days' lack, only filter nodes, which the API caps.
+  for (const { first, last } of spans.length > 1 ? spans.slice(0, -1) : spans) {
     ends.push([first, last]);
   }
 
@@ -189,19 +186,3 @@ export function toTimelineInputQuery(
 }
 
 // 🔏 Private Functions
-
-/**
- * For each day, the span from the day before to the day after: what runs through it runs through the day.
- */
-function listDaySpans([first, last]: readonly [string, string]): EventSpan[] {
-  const spans: EventSpan[] = [];
-
-  for (let day = first; day <= last; day = addCalendarDays(day, 1)) {
-    spans.push({
-      first: addCalendarDays(day, -1),
-      last: addCalendarDays(day, 1),
-    });
-  }
-
-  return spans;
-}

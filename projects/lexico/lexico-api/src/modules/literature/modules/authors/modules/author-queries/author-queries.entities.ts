@@ -12,6 +12,7 @@ import { Paginated } from "@codebase/interface";
 import { authorEra } from "@codebase/lexico-db";
 
 import { DeletableType } from "../../../../../../deletable.entities";
+import { PaginationArguments } from "../../../../../pagination/pagination-arguments.entities";
 
 import type {
   AuthorDatabaseOnlyField,
@@ -104,31 +105,7 @@ export class AuthorArguments {
 
 /** Arguments for searching authors. */
 @ArgumentsType()
-export class SearchAuthorsArguments {
-  @Field(() => String, {
-    description: "Returns edges after the given cursor.",
-    nullable: true,
-  })
-  public after?: null | string;
-
-  @Field(() => String, {
-    description: "Returns edges before the given cursor.",
-    nullable: true,
-  })
-  public before?: null | string;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the start.",
-    nullable: true,
-  })
-  public first?: null | number;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the end.",
-    nullable: true,
-  })
-  public last?: null | number;
-
+export class SearchAuthorsArguments extends PaginationArguments {
   @Field(() => String)
   public query!: string;
 }

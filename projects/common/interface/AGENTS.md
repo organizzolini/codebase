@@ -5,12 +5,13 @@
 **Type**: NestJS library package (`@codebase/interface`)
 
 **Purpose**: The one place a GraphQL API and its clients keep shared symbols
-and logic, as `@codebase/persistence` is for Postgres. Three modules: `graphql-server`
+and logic, as `@codebase/persistence` is for Postgres. Four modules: `cors` works out the CORS options an API's
+bootstrap enables; `graphql-server`
 holds the Relay connection, edge, and page info types, offset cursor and
 relation-mapping helpers, and the type contract that ties a GraphQL object to
 its TypeORM entity; `query-roots` reads a root in a grouping or sorting as its
 attributes; `graphql-client` holds the code generation configuration web
-clients share. A fourth, `graphql-schema`, is a command line the APIs' `schema`
+clients share. A fifth, `graphql-schema`, is a command line the APIs' `schema`
 targets run by path to write or check each API's committed `src/schema.gql`.
 See the [README](README.md) for the exports.
 
@@ -31,8 +32,9 @@ imports an application.
 
 ```text
 src/
-  index.ts                          # Public API, the server module only
+  index.ts                          # Public API, the server modules only
   modules/
+    cors/                           # CorsService: the CORS options an API's bootstrap enables
     graphql-server/
       graphql-server.entities.ts    # PageInfo
       graphql-server.types.ts       # Connection, Edge, GraphQLObjectOf, GraphQLFields

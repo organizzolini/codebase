@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { SortOrder } from "@codebase/interface";
+import { QueryRootsService, SortOrder } from "@codebase/interface";
 import { QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -26,6 +26,7 @@ import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
+import { CalendarEventsRootsService } from "../calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service";
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
 
@@ -71,6 +72,8 @@ async function create(
   const providers: Provider[] = [
     ...ATTRIBUTES_PROVIDERS,
     CalendarEventsInputService,
+    CalendarEventsRootsService,
+    QueryRootsService,
     EventFilterMapService,
     EventFilterTimeKeysService,
     EventFilterValuesService,
@@ -89,6 +92,7 @@ async function create(
       useValue: {
         findBlocked: () => new Set(),
         index: vi.fn<() => unknown>().mockResolvedValue(index),
+        toRows: () => [],
       },
     },
   ];

@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldMotion } from "./use-skyfield-motion";
 
@@ -11,7 +11,9 @@ describe(useSkyfieldMotion, () => {
       longitudeDegrees: -74,
       zoom: 0.4,
     };
-    const { result } = renderHook(() => useSkyfieldMotion({ target }));
+    const { result } = renderHook(() =>
+      useSkyfieldMotion({ startMotionLoop: vi.fn(), target }),
+    );
 
     expect(result.current).toStrictEqual({
       motionReference: {

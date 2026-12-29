@@ -529,6 +529,20 @@ describe(EphemerisService, () => {
       expect(result.sun).toBeDefined();
     });
 
+    it("delegates coordinates at one minute to coordinate service", () => {
+      const minute = moment.utc("2024-03-21T00:00:00.000Z");
+      const coordinates = { latitude: -1.2, longitude: 120.5 };
+      vi.mocked(ephemerisCoordinateService.getCoordinatesAt).mockReturnValue(
+        coordinates,
+      );
+
+      expect(service.getCoordinatesAt("sun", minute)).toBe(coordinates);
+      expect(ephemerisCoordinateService.getCoordinatesAt).toHaveBeenCalledWith(
+        "sun",
+        minute,
+      );
+    });
+
     it("computes the minutes of every body asked for", () => {
       const range = {
         end: moment.utc("2024-03-21T00:01:00.000Z"),

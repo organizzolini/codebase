@@ -105,11 +105,15 @@ export function useSortColumns(): UseSortColumnsResult {
       return {
         onClearSort: isPrimary
           ? () => {
-              onSortChange(clearColumnSort(sort, column));
+              onSortChange(target.field, (held) =>
+                clearColumnSort(held, column),
+              );
             }
           : undefined,
         onSort: (direction) => {
-          onSortChange(setColumnSort(sort, column, direction));
+          onSortChange(target.field, (held) =>
+            setColumnSort(held, column, direction),
+          );
         },
       };
     },

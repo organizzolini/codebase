@@ -1,15 +1,8 @@
-import { appendFileSync } from "node:fs";
-
 import { Injectable } from "@nestjs/common";
-
-import {
-  STEP_SUMMARY_FAILURE_MESSAGE,
-  STEP_SUMMARY_VARIABLE,
-} from "./modules/issue-metadata/issue-metadata.constants";
 
 import type { IssueOutcome } from "./issue.types";
 
-/** Joins the phases of an issue run into one report, and publishes it. */
+/** Joins the phases of an issue run into one report. */
 @Injectable()
 export class IssueReportService {
   // 🏗 Dependency Injection
@@ -40,24 +33,5 @@ export class IssueReportService {
         index === 0 ? [...outcome.lines] : ["", ...outcome.lines],
       ),
     };
-  }
-
-  /** Echoes the report, and mirrors it into the step summary when there is one. */
-  public publish(lines: readonly string[]): void {
-    for (const line of lines) {
-      console.info(line);
-    }
-
-    const summaryPath = process.env[STEP_SUMMARY_VARIABLE];
-
-    if (summaryPath === undefined || summaryPath === "" || lines.length === 0) {
-      return;
-    }
-
-    try {
-      appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");
-    } catch {
-      console.warn(STEP_SUMMARY_FAILURE_MESSAGE);
-    }
   }
 }

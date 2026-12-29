@@ -13,6 +13,7 @@ import {
   resetCommandTestHarness,
   runCommandLine,
 } from "../../../testing/command-harness";
+import { emptyLibrary } from "../../../testing/library-sources";
 import { mockStandardInputTerminal } from "../../../testing/mocks";
 import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
@@ -21,7 +22,7 @@ import { LibraryCommand } from "./library.command";
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
 import { LibraryTextsService } from "./modules/library-texts/library-texts.service";
 
-import type { LibrarySourceProvider, LoadedLibrary } from "./library.types";
+import type { LibrarySourceProvider } from "./library.types";
 import type { LibraryTextKey } from "./modules/library-texts/library-texts.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
@@ -228,11 +229,7 @@ describe(LibraryCommand, () => {
   it("should store what a provider loaded and log completion", async () => {
     await processProvider(providerPerseus, { author: "vergil" });
 
-    const empty: LoadedLibrary = {
-      kept: new Set(),
-      texts: new Map(),
-      unreadable: new Set(),
-    };
+    const empty = emptyLibrary();
 
     expect(providerPerseus.ingest).toHaveBeenCalledWith(empty, {
       author: "vergil",
@@ -246,7 +243,12 @@ describe(LibraryCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🏛️ Completed ingestion for provider",
       undefined,
-      { current: 1, percent: 50, providerName: "perseus", total: 2 },
+      {
+        current: 1,
+        percent: 50,
+        providerName: "perseus",
+        total: 2,
+      },
     );
   });
 

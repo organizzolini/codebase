@@ -1,6 +1,6 @@
 import {
-  CONTAINED_GEOMETRY,
   SCROLLING_GEOMETRY,
+  WEEK_GEOMETRY,
 } from "../../../../../../layout-calendar.constants";
 import { CROWDING_LIMITS } from "../../../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
 
@@ -25,6 +25,6 @@ export function useLayoutCalendarWeek(
   // 🎁 Result
   return {
     crowdingLimit: CROWDING_LIMITS.week,
-    geometry: compact ? SCROLLING_GEOMETRY : CONTAINED_GEOMETRY,
+    geometry: compact ? SCROLLING_GEOMETRY : WEEK_GEOMETRY,
   };
 }

@@ -5,6 +5,7 @@ import { EphemerisService } from "../../../ephemeris/ephemeris.service";
 import { AnnualSolarCycleService } from "./modules/annual-solar-cycle/annual-solar-cycle.service";
 import { IngressesService } from "./modules/ingresses/ingresses.service";
 import { MonthlyLunarCycleService } from "./modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
+import { ELONGATION_PLANETS } from "./modules/phases/phases.constants";
 import { PhasesService } from "./modules/phases/phases.service";
 import { RetrogradesService } from "./modules/retrogrades/retrogrades.service";
 
@@ -63,13 +64,17 @@ export class OrbitalEventsService {
     ];
   }
 
-  /** Martian, Mercurian and Venusian phases at one minute. */
+  /** Phases of Mars, Venus and Mercury at one minute. */
   private detectPlanetaryPhases(
     minute: Moment,
     ephemerides: Ephemerides,
   ): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, illuminationEphemerisByBody } =
       ephemerides;
+    const sunCoordinateEphemeris = EphemerisService.getBodyEphemeris(
+      coordinateEphemerisByBody,
+      "sun",
+    );
     return [
       ...this.phasesService.getMartianPhaseEvents({
         marsCoordinateEphemeris: EphemerisService.getBodyEphemeris(
@@ -81,41 +86,23 @@ export class OrbitalEventsService {
           "mars",
         ),
         minute,
-        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "sun",
-        ),
+        sunCoordinateEphemeris,
       }),
-      ...this.phasesService.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "mercury",
-        ),
-        mercuryIlluminationEphemeris: EphemerisService.getBodyEphemeris(
-          illuminationEphemerisByBody,
-          "mercury",
-        ),
-        minute,
-        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "sun",
-        ),
-      }),
-      ...this.phasesService.getVenusianPhaseEvents({
-        minute,
-        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "sun",
-        ),
-        venusCoordinateEphemeris: EphemerisService.getBodyEphemeris(
-          coordinateEphemerisByBody,
-          "venus",
-        ),
-        venusIlluminationEphemeris: EphemerisService.getBodyEphemeris(
-          illuminationEphemerisByBody,
-          "venus",
-        ),
-      }),
+      ...ELONGATION_PLANETS.flatMap((planet) =>
+        this.phasesService.getInnerPlanetPhaseEvents({
+          illuminationEphemeris: EphemerisService.getBodyEphemeris(
+            illuminationEphemerisByBody,
+            planet.body,
+          ),
+          minute,
+          planet,
+          planetCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+            coordinateEphemerisByBody,
+            planet.body,
+          ),
+          sunCoordinateEphemeris,
+        }),
+      ),
     ];
   }
 

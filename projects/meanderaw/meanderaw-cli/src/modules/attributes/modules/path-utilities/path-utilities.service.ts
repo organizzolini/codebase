@@ -10,7 +10,7 @@ import type {
 } from "./path.types";
 
 /**
- * Shared strand readings the path turn group injects: one repeat's ink cut
+ * Strand readings `PathCountAttributesService` injects: one repeat's ink cut
  * into strands at junctions and free ends, the turns along each, the
  * longest run of equal turns, and how many runs of ink touch a row.
  */

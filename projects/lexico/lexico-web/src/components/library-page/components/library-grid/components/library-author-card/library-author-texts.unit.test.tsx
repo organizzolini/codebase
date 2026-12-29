@@ -2,7 +2,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.utilities";
 import { LibraryAuthorTexts } from "./library-author-texts";
 
 import type { LibraryAuthorRow } from "../../../../library-page.types";
@@ -11,11 +10,20 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("./components/library-text-tree/library-text-tree.utilities", () => ({
-  getLibraryWorks: vi
-    .fn<() => Promise<never>>()
+import type { UseLibraryTextsResult } from "./components/library-text-tree/hooks/use-library-texts/use-library-texts.types";
+
+const getLibraryWorks = vi.hoisted(() =>
+  vi
+    .fn<UseLibraryTextsResult["getLibraryWorks"]>()
     .mockRejectedValue(new Error("unavailable")),
-}));
+);
+
+vi.mock(
+  "./components/library-text-tree/hooks/use-library-texts/use-library-texts",
+  () => ({
+    useLibraryTexts: () => ({ getLibraryWorks }),
+  }),
+);
 
 vi.mock("@tanstack/react-router", () => ({
   Link: (properties: Readonly<{ children: unknown }>) => (

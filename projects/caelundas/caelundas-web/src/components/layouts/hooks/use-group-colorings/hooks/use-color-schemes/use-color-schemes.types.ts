@@ -4,12 +4,6 @@ import type { ColorScheme } from "../../calendar-color-schemes.types";
 
 // 🏷️ Types
 
-/** A level that paints, with the fields it names. */
-export interface LevelPaint {
-  fields: readonly EventGroupField[];
-  level: readonly string[];
-}
-
 /**
  * What the hook gives: the color scheme of a grouping.
  */

@@ -96,7 +96,7 @@ describe("calendar reads", () => {
           rules: [
             filterRule("sign", "IS", ["sign-portion-whole"]),
             excludingRule("temporality", "IS", ["temporality-boundary"]),
-            filterRule("temporality", "GT", [1]),
+            filterRule("temporality", "GREATER_THAN", [1]),
             dateRule("2026-03-15"),
           ],
         },

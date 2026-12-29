@@ -1,10 +1,19 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
-import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { ScopeNotice } from "./scope-notice";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 describe(ScopeNotice, () => {
   beforeEach(() => {

@@ -2,11 +2,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestGithubService } from "../../../pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../../../../../github-cli/github-cli.service";
 
 import { PullRequestDescendantIssuesService } from "./pull-request-descendant-issues.service";
 
-import type { GithubCliResult } from "../../../pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../../../../../github-cli/github-cli.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 function output(standardOutput: string): GithubCliResult {
@@ -20,12 +20,12 @@ function output(standardOutput: string): GithubCliResult {
 
 /** What PullRequestDescendantIssuesService is built with. */
 const DEPENDENCIES = {
-  mocks: [PullRequestGithubService],
+  mocks: [GithubCliService],
 } satisfies TestingModuleOptions;
 
 describe(PullRequestDescendantIssuesService, () => {
   let service: PullRequestDescendantIssuesService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(
@@ -34,7 +34,7 @@ describe(PullRequestDescendantIssuesService, () => {
     );
 
     service = built.instance;
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
   });
 
   beforeEach(() => {

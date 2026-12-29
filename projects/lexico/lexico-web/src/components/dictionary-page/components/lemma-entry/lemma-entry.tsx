@@ -1,9 +1,9 @@
 import { TableCell } from "@codebase/presentation";
 
 import { LexemeMatch } from "../../../lexeme-card/components/lexeme-header/components/lexeme-match/lexeme-match";
+import { useLexemeWords } from "../../../lexeme-card/hooks/use-lexeme-words/use-lexeme-words";
 import { LexemeCard } from "../../../lexeme-card/lexeme-card";
-import { describePartOfSpeech } from "../../../lexeme-card/lexeme-card.utilities";
-import { loadForms } from "../../dictionary-page.utilities";
+import { useFormLoader } from "../../hooks/use-form-loader/use-form-loader";
 
 import { LemmaCell } from "./components/lemma-cell/lemma-cell";
 
@@ -34,6 +34,8 @@ export function LemmaEntry(
   const { className, columns, layout, result } = properties;
 
   // 🪝 Hooks
+  const { describePartOfSpeech } = useLexemeWords();
+  const { loadForms } = useFormLoader();
 
   // 🏗 Setup
   // A card draws no translations section for a lemma that has none.

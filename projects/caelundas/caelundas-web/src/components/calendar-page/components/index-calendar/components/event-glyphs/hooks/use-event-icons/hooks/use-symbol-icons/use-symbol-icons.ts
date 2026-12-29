@@ -5,10 +5,10 @@ import {
   FILE_BY_LEADING_SYMBOL,
   FILE_BY_SYMBOL,
   FILES_BY_COMPOSITE_SYMBOL,
+  FILES_BY_NAMED_SYMBOL,
   KEYCAP,
   URL_BY_FILE,
 } from "../../use-event-icons.constants";
-import { toNamedFiles } from "../../use-event-icons.utilities";
 
 import type {
   SymbolContext,
@@ -99,4 +99,26 @@ export function useSymbolIcons(): UseSymbolIconsResult {
 
   // 🎁 Result
   return { findSymbolFiles, readSymbol, toIcons };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The files a shared symbol takes from the event's name, else the ones given.
+ */
+function toNamedFiles(
+  symbol: string,
+  name: string,
+  files: readonly (string | undefined)[],
+): readonly (string | undefined)[] {
+  const words = name.toLowerCase();
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [part, named] of FILES_BY_NAMED_SYMBOL[symbol] ?? []) {
+    if (words.includes(part)) {
+      return named;
+    }
+  }
+
+  return files;
 }

@@ -33,7 +33,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **azimuth**: Compass bearing of a body along the horizon, one of the horizon ephemeris fields the calendar can carry.
 - **band**: Latitude band index used by the skyfield projection code to bin star vertices and find their neighbors.
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
-- **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
+- **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the simple-aspects module.
 - **boomerang**: Quadruple pattern in QUADRUPLE_SHAPES: a yod with a fourth body opposite its apex, which is focal.
 - **border**: A polyline on the line between two constellations, as d3-celestial's borders file draws it, stored as one `ConstellationBoundary` row per polyline and numbered by `sequence` within its pair; `ConstellationBoundary` is in `skyfield.entities.ts` in `caelundas-db`. `SkyfieldService.parseConstellationBoundaries` in `skyfield.service.ts` reads them.
 - **brightness**: Apparent magnitude of a planet, used in phase calculations, and the weight of a symbol that grows with the planets involved.
@@ -110,8 +110,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **haumea**: The trans-Neptunian dwarf planet Haumea, tracked as a body in the ephemeris and the attribute tree.
 - **hebe**: The main-belt minor planet Hebe, tracked as a body with its own symbol.
 - **hexadecan**: One of sixteen equal solar longitude thresholds in the annual solar cycle, each producing its own named calendar event.
-- **hexagon**: Six-body compound pattern of six trines and six sextiles, detected as a valid arrangement of sextuple aspects.
-- **hexagram**: Six-body Star of David pattern, drawn from two interlocked triangles, that the sextuple-aspects service validates.
+- **hexagram**: Six-body Star of David pattern of six trines and six sextiles, declared as a polygram shape.
 - **hipparco**: Stem of Hipparcos, the star survey whose catalog number keys the stars table as hipparcos_number and ends each constellation edge.
 - **hor**: Constellation abbreviation for Horologium in the skyfield seed data, one of its non-zodiac constellations.
 - **horizon**: The observer's visible boundary of sky, where altitude zero sits, used to define rise, set, and twilight thresholds.
@@ -200,6 +199,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
 - **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
+- **polygram**: Star pattern whose aspects draw a many-pointed figure, a pentagram or a hexagram, detected by the polygram-aspects module.
 - **portion**: The part of a sign a stay covers, the Sign Portion field: Whole, a decan, or the first or second half.
 - **precess**: Carry a deep-sky point's J2000 position forward to the ecliptic of date.
 - **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.
@@ -211,7 +211,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **quarter**: Moon phase at 90 or 270 degrees of elongation from the Sun, the first and last quarter phases.
 - **quincunx**: Aspect of 150 degrees between two bodies, listed with the semi-sextile and semi-square in the caelundas constants.
 - **quintile**: Aspect of 72 degrees, a fifth-harmonic angle listed in the caelundas aspect angle table.
-- **quintuple**: Compound aspect of five bodies, detected by the quintuple aspect composer from sets of pairwise aspects.
+- **quintuple**: Compound aspect of five bodies, the family tag a pentagram carries.
 - **ra**: Right ascension column in the skyfield star catalog, the equatorial coordinate that positions each star.
 - **radial**: Describes motion along the line from Earth to a body, whose sign change marks each lunar or solar apsis.
 - **radius**: Apparent angular size of the Sun or Moon's disc, which the daily-cycle timing accounts for at rise and set.
@@ -229,15 +229,15 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **season**: Attribute field naming the solar-cycle season an event falls in, such as spring, summer, autumn, or winter, in the attribute tree.
 - **sedna**: The distant trans-Neptunian object Sedna, which never comes near the Sun.
 - **semidiameter**: Angular radius of the Sun or Moon disc, added to the horizon altitude when daily cycles compute rise, set, and upper-limb times.
-- **semisextile**: Minor aspect at exactly 30 degrees of separation between two bodies, detected by the minor-aspects module.
-- **semisquare**: Minor aspect at exactly 45 degrees of separation between two bodies, one of the minor aspect types the minor-aspects module detects.
+- **semisextile**: Minor aspect at exactly 30 degrees of separation between two bodies, detected by the simple-aspects module.
+- **semisquare**: Minor aspect at exactly 45 degrees of separation between two bodies, one of the minor aspect types the simple-aspects module detects.
 - **separation**: Angular distance between two bodies, the value aspect detection compares against each aspect's exact angle and its orb.
-- **septile**: Specialty aspect at about 51.43 degrees, one seventh of a circle, detected by the specialty-aspects module.
+- **septile**: Specialty aspect at about 51.43 degrees, one seventh of a circle, detected by the simple-aspects module.
 - **septuple**: Compound pattern of seven bodies in conjunction, labelled a septuple stellium in the stellium constants.
 - **sesquiquadrate**: Minor aspect at exactly 135 degrees between two bodies, grouped with quincunx and the semi-aspects as a minor aspect type.
 - **sexagesimal**: Describes degrees, minutes and seconds, which the deep-sky constants convert to decimal degrees.
 - **sextile**: Major aspect at 60 degrees of separation, one of the five major aspects alongside conjunct, opposite, square, and trine.
-- **sextuple**: Compound pattern of six bodies, such as a hexagram, that the sextuple-aspects module detects from its hexagon arrangement.
+- **sextuple**: Compound aspect of six bodies, the family tag a hexagram carries.
 - **shadow**: Umbra or penumbra cone that Earth or the Moon casts, whose geometry decides eclipse type and the totality of each eclipse.
 - **shapley**: The Shapley Attractor, a supercluster in Centaurus tracked as a deep-sky point.
 - **sixteenth**:
@@ -270,13 +270,13 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **totality**: Phase of a total eclipse when the Sun or Moon is fully covered, classified by the eclipse calculation and classification services.
 - **tran**: The first part of Trans-Neptunian, the hyphenated group name that the vocabulary splits in two.
 - **transit**: A body's stay in one sign, decan, or side of a sign's peak, from its ingress to the next change, stored as a span tagged Stay: Sign, Decan, or Half.
-- **tredecile**: Specialty aspect at exactly 108 degrees, detected by the specialty-aspects module from the harmonic division of the circle.
+- **tredecile**: Specialty aspect at exactly 108 degrees, detected by the simple-aspects module from the harmonic division of the circle.
 - **trine**: Major aspect at exactly 120 degrees of separation, one of the five major aspects and the base of grand trine patterns.
 - **tropical**: Describes the zodiac measured from the March equinox, in twelve 30 degree signs starting at Aries.
 - **twilight**: The time when the Sun is below the horizon but still lights the sky, at dawn and at dusk, with civil, nautical, and astronomical boundaries computed by the twilights module.
 - **typhon**: The centaur Typhon, named for the monster of Greek myth.
 - **umbral**: Adjective for the darkest eclipse shadow, the umbra, used in magnitude and contact timing for eclipse classification.
-- **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the specialty-aspects module.
+- **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the simple-aspects module.
 - **undecuple**: Compound pattern of eleven bodies in conjunction, labelled an undecuple stellium in the stellium constants.
 - **under**: Preposition in code comments placing a helper beneath a section or directory, such as module folders under src/modules.
 - **underway**: Describes the stay, span, or eclipse already in progress at a window edge, which the edge search completes to its true start or end.
@@ -285,8 +285,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **usno**: US Naval Observatory, the almanac whose phase and twilight times this project matches, and whose published tables are reference fixtures.
 - **ut**: Universal Time, the timescale for event timestamps, with the Horizons and ephemeris notes stating times in UT.
 - **velocity**: Daily velocity of a body requested alongside its position, whose sign reveals retrograde motion in ephemeris requests.
-- **venusian**: Adjective for Venus-specific phase events, such as morning and evening star visibility spans in the Venusian phase service.
-- **verb**: Label in event metadata that maps each aspect phase to its lowercase form, such as forming, dissolving, or perfective.
+- **venusian**: Adjective for Venus-specific phase events, such as morning and evening star visibility spans in the inner-planet phase service.
 - **vernal**: Describes the vernal equinox, the spring point of the annual solar cycle that the event service emits as an event.
 - **vertex**: Corner point of a constellation figure, matched to a catalog star within 0.05 degrees by the skyfield utilities.
 - **vesta**: A Main Belt asteroid tracked as a body in aspects and positions, and usable as a vertex in sextuple hexagram composition.

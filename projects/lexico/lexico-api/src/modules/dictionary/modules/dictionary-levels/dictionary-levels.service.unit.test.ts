@@ -59,7 +59,7 @@ describe(DictionaryLevelsService, () => {
     const filteringService = createMock<DictionaryFilteringService>();
     const requestsService = createMock<DictionaryRequestsService>({
       read: () => ({
-        chosen: [],
+        filtering: undefined,
         levels: [],
         pagination: { page: 3, size: 5 },
         path: [],
@@ -88,7 +88,7 @@ describe(DictionaryLevelsService, () => {
     expect(filteringService.prepare).not.toHaveBeenCalled();
   });
 
-  it("names the shared builder's rows, the chosen headings in menu order", async () => {
+  it("names the shared builder's rows, over every heading of the level", async () => {
     const { instance: mapService } = await buildTestingModule(
       DictionaryMapService,
       {
@@ -111,10 +111,6 @@ describe(DictionaryLevelsService, () => {
     ANALYTICAL_INGEST.query.mockResolvedValue([
       { count: 2, items: 2, slug: "neuter", total: 1 },
     ]);
-    const chosen = ["neuter", "masculine"].map((value) => ({
-      field: "gender",
-      value,
-    }));
     const { instance } = await buildTestingModule(DictionaryLevelsService, {
       providers: [
         { provide: DictionaryFilteringService, useValue: { prepare } },
@@ -122,7 +118,7 @@ describe(DictionaryLevelsService, () => {
           provide: DictionaryRequestsService,
           useValue: createMock<DictionaryRequestsService>({
             read: () => ({
-              chosen,
+              filtering: undefined,
               levels: ["gender"],
               pagination: { page: 1, size: 5 },
               path: [],
@@ -155,7 +151,10 @@ describe(DictionaryLevelsService, () => {
     expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
     expect(ANALYTICAL_INGEST.query.mock.lastCall?.[2]).toStrictEqual([
       "masculine",
+      "feminine",
       "neuter",
+      "masculine-or-feminine",
+      "other",
       5,
       0,
     ]);

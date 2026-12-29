@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import {
   DESCENDANT_STATUSES,
   ISSUE_NODE_QUERY,
   issueNodeSchema,
 } from "../../../issue/modules/issue-hierarchy/issue-hierarchy.constants";
 import { PullRequestBodyLinksService } from "../../../pull-request/modules/pull-request-body/pull-request-body-links.service";
-import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
 import { TODO_STATUS } from "../../pull-request-status.constants";
 
 import {
@@ -32,7 +32,7 @@ export class PullRequestSweepService {
 
   constructor(
     private readonly pullRequestBodyLinksService: PullRequestBodyLinksService,
-    private readonly pullRequestGithubService: PullRequestGithubService,
+    private readonly githubCliService: GithubCliService,
   ) {}
 
   // 🔐 Private Fields
@@ -87,13 +87,10 @@ export class PullRequestSweepService {
     endpointArguments: readonly string[],
     schema: Schema,
   ): z.infer<Schema>[] {
-    const result = this.pullRequestGithubService.run([
-      "api",
-      ...endpointArguments,
-    ]);
+    const result = this.githubCliService.run(["api", ...endpointArguments]);
 
     if (!result.succeeded) {
-      throw new Error(this.pullRequestGithubService.describeFailure(result));
+      throw new Error(this.githubCliService.describeFailure(result));
     }
 
     return result.standardOutput

@@ -53,7 +53,11 @@ const FIELDS = createEventGroupFields([
   }),
   facet({ id: "zodiac", name: "Zodiac" }),
 ]);
-const CONTEXT = { fields: FIELDS, metricCatalog: CATALOG };
+const CONTEXT = {
+  attributes: [],
+  fields: FIELDS,
+  metricCatalog: CATALOG,
+};
 
 function read(search: CalendarSearch, layout: LayoutName): QueryState {
   return toCalendarQuery(search, { ...CONTEXT, layout });
@@ -63,10 +67,15 @@ function read(search: CalendarSearch, layout: LayoutName): QueryState {
 function select(
   previous: CalendarSearch,
   layout: LayoutName,
-  attributes: readonly string[],
+  picked: readonly string[],
 ): CalendarSearch {
+  const selecting =
+    layout === "charts" || layout === "totals"
+      ? { attributes: [], metrics: picked }
+      : { attributes: picked };
+
   return toQueryString(
-    { ...read(previous, layout), selecting: { attributes } },
+    { ...read(previous, layout), selecting },
     { ...CONTEXT, layout, previous },
   );
 }
@@ -91,18 +100,16 @@ describe("query string", () => {
   });
 
   describe(toCalendarQuery, () => {
-    it("reads the sort and the folded strips into the state", () => {
+    it("reads the sort into the state", () => {
       expect(
         toCalendarQuery(
           {
-            folded: ["sort" as const],
             sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
           },
           { ...CONTEXT, layout: "timeline" },
         ),
       ).toStrictEqual({
         display: ["colors"],
-        folded: ["sort"],
         layout: "timeline",
         sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
@@ -123,7 +130,6 @@ describe("query string", () => {
       [{ sorting: { levels: [{ field: "count", order: "DESCENDING" }] } }],
       [
         {
-          folded: ["select", "sort"],
           sorting: {
             levels: [
               { field: "group", order: "ASCENDING" },
@@ -146,7 +152,6 @@ describe("query string", () => {
         ).toStrictEqual({
           display: undefined,
           filtering: undefined,
-          folded: undefined,
           grouping: undefined,
           pagination: undefined,
           sorting: undefined,
@@ -170,7 +175,6 @@ describe("query string", () => {
       expect(toQueryString(state, context)).toStrictEqual({
         display: undefined,
         filtering: undefined,
-        folded: undefined,
         grouping: undefined,
         pagination,
         sorting: undefined,
@@ -282,13 +286,13 @@ describe("query string", () => {
       }),
     ]);
     const context = {
+      attributes: [],
       fields: groups,
       layout: "table" as const,
       metricCatalog: CATALOG,
     };
-    it("reads the levels and the chosen headings as the link holds them", () => {
+    it("reads the levels as the link holds them", () => {
       const grouping = {
-        filters: ["body/planet"],
         levels: ["body", "during_month", "nothing"],
       };
 
@@ -299,7 +303,6 @@ describe("query string", () => {
 
     it("writes a link back as it was read, keeping the page", () => {
       const grouping = {
-        filters: ["sign/aries"],
         levels: ["sign", "body", "during_month"],
       };
       const pagination = { page: 2, size: 100 as const };
@@ -444,7 +447,7 @@ describe("query string", () => {
         "sign",
         "name",
       ]);
-      expect(read(search, "charts").selecting?.attributes).toStrictEqual([
+      expect(read(search, "charts").selecting?.metrics).toStrictEqual([
         "events",
         "duration",
       ]);
@@ -469,7 +472,7 @@ describe("query string", () => {
       ).toStrictEqual(["name", "start", "end"]);
       expect(
         read({ selecting: { attributes: ["sign"] } }, "charts").selecting
-          ?.attributes,
+          ?.metrics,
       ).toStrictEqual(CATALOG.defaults.charts);
       expect(defaultSelect("table", CATALOG)).toStrictEqual([
         "name",

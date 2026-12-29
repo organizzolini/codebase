@@ -58,6 +58,7 @@ async function renderChartWithStrip(
   await renderWithSearch(
     <LayoutGroupsProvider>
       <QueryBar
+        attributes={[]}
         facets={[]}
         layout="charts"
       />

@@ -4,10 +4,10 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
+import { CorsModule } from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./{{nameKebabCase}}.constants";
-import { CorsModule } from "./modules/cors/cors.module";
 
 /**
  * Root NestJS application module for the {{namePascalCase}} GraphQL API.

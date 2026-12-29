@@ -11,6 +11,7 @@ import { TableHeaderCell } from "./components/table-header-cell/table-header-cel
 import { useTableColumnHeads } from "./hooks/use-table-column-heads/use-table-column-heads";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortWrite } from "../../../../../../../calendar-frame/events-api.types";
 import type { TableColumn } from "../../layout-database-table.types";
 import type { ReactNode, Ref as Reference } from "react";
 
@@ -21,7 +22,7 @@ export interface TableHeadStripProperties {
   className?: string;
   columns: readonly TableColumn[];
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  onSortChange?: SortWrite | undefined;
   scrollReference?: Reference<HTMLDivElement>;
   sort?: readonly SortLevelInput[] | undefined;
 }

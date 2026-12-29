@@ -7,7 +7,8 @@ import {
 
 import { Button } from "@codebase/presentation";
 
-import { getText, mergeLines } from "../../reader.utilities";
+import { useMergedLines } from "../../hooks/use-merged-lines/use-merged-lines";
+import { getText } from "../../reader.utilities";
 
 import { ReaderLine } from "./components/reader-line/reader-line";
 
@@ -50,6 +51,7 @@ export function ReaderLines(
   } = properties;
 
   // 🪝 Hooks
+  const { mergeLines } = useMergedLines();
   const [lines, setLines] = useState<LineConnection>(initial);
   const [isLoading, setIsLoading] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
@@ -84,7 +86,7 @@ export function ReaderLines(
       setHasFailed(true);
       setIsLoading(false);
     }
-  }, [after, hasNextPage, isLoading, leaving, slug]);
+  }, [after, hasNextPage, isLoading, leaving, mergeLines, slug]);
 
   // ♻️ Lifecycle
   useEffect(() => {

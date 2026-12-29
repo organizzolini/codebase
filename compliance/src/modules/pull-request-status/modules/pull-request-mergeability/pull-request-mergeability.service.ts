@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "@codebase/processes";
 
-import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import {
   IN_PROGRESS_STATUS,
   IN_REVIEW_STATUS,
@@ -21,7 +21,7 @@ import {
   STATUS_CHECK_NAME,
 } from "./pull-request-mergeability.constants";
 
-import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { PullRequestResult } from "../../../pull-request/pull-request.types";
 import type {
   ChecksVerdict,
@@ -42,7 +42,7 @@ export class PullRequestMergeabilityService {
 
   constructor(
     private readonly executionService: ExecutionService,
-    private readonly pullRequestGithubService: PullRequestGithubService,
+    private readonly githubCliService: GithubCliService,
   ) {}
 
   // 🔐 Private Fields
@@ -109,7 +109,7 @@ export class PullRequestMergeabilityService {
     const pages = checkRunPagesSchema.parse(
       JSON.parse(
         this.unwrap(
-          this.pullRequestGithubService.run([
+          this.githubCliService.run([
             "api",
             "--paginate",
             "--slurp",
@@ -142,7 +142,7 @@ export class PullRequestMergeabilityService {
   /** What `gh` printed, or throws why it failed. */
   private unwrap(result: GithubCliResult): string {
     if (!result.succeeded) {
-      throw new Error(this.pullRequestGithubService.describeFailure(result));
+      throw new Error(this.githubCliService.describeFailure(result));
     }
 
     return result.standardOutput;
@@ -163,7 +163,7 @@ export class PullRequestMergeabilityService {
         const snapshot = pullRequestMergeabilitySchema.parse(
           JSON.parse(
             this.unwrap(
-              this.pullRequestGithubService.run([
+              this.githubCliService.run([
                 "api",
                 `repos/{owner}/{repo}/pulls/${String(number)}`,
                 "--jq",

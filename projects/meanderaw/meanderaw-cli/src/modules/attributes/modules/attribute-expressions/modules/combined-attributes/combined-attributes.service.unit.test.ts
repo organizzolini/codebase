@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesModule } from "../../../../attributes.module";
 import { AttributesService } from "../../../../attributes.service";
+import { ConnectivityModule } from "../../../path-utilities/modules/connectivity/connectivity.module";
 
 import { CombinedAttributesService } from "./combined-attributes.service";
 
@@ -121,7 +122,13 @@ describe(CombinedAttributesService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(AttributesService, {
-      imports: [AttributesModule, CodeModule, DiscoveryModule, MatrixModule],
+      imports: [
+        AttributesModule,
+        CodeModule,
+        ConnectivityModule,
+        DiscoveryModule,
+        MatrixModule,
+      ],
     });
     service = built.module.get(AttributesService, { strict: false });
   });

@@ -28,9 +28,8 @@ import {
   SOLAR_WHEEL_NAMES,
 } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
+  symbolByInnerPlanetPhase,
   symbolByMartianPhase,
-  symbolByMercurianPhase,
-  symbolByVenusianPhase,
 } from "../../../../../perfective/symbol-perfective.constants";
 import {
   BODY_TYPE_BY_BODY,
@@ -205,12 +204,12 @@ export class AttributeMapService {
       [
         "Mercurian",
         "mercury",
-        [...Object.keys(symbolByMercurianPhase), ...spans, ...halves],
+        [...Object.keys(symbolByInnerPlanetPhase), ...spans, ...halves],
       ],
       [
         "Venusian",
         "venus",
-        [...Object.keys(symbolByVenusianPhase), ...spans, ...halves],
+        [...Object.keys(symbolByInnerPlanetPhase), ...spans, ...halves],
       ],
     ];
 

@@ -1,39 +1,23 @@
 import "reflect-metadata";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LexicalLanguagesService } from "./lexical-languages.service";
-import { CssModule } from "./modules/css/css.module";
-import { HclModule } from "./modules/hcl/hcl.module";
-import { JsonModule } from "./modules/json/json.module";
-import { PythonModule } from "./modules/python/python.module";
-import { ShellModule } from "./modules/shell/shell.module";
-import { SqlModule } from "./modules/sql/sql.module";
-import { TomlModule } from "./modules/toml/toml.module";
-
-const IMPORTS = [
-  CssModule,
-  HclModule,
-  JsonModule,
-  PythonModule,
-  ShellModule,
-  SqlModule,
-  TomlModule,
-];
+import { ScannerModule } from "./modules/scanner/scanner.module";
 
 describe(LexicalLanguagesService, () => {
   let service: LexicalLanguagesService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(LexicalLanguagesService, {
-      imports: IMPORTS,
+      imports: [ScannerModule],
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LexicalLanguagesService, {
-      imports: IMPORTS,
+      imports: [ScannerModule],
     });
 
     expect(instance).toBeInstanceOf(LexicalLanguagesService);
@@ -70,38 +54,22 @@ describe(LexicalLanguagesService, () => {
     },
   );
 
-  describe("lexicalLanguagesService when its dependencies are not yet defined", () => {
-    const DEPENDENCIES = [
-      ["./modules/css/css.service", "CssService"],
-      ["./modules/hcl/hcl.service", "HclService"],
-      ["./modules/json/json.service", "JsonService"],
-      ["./modules/python/python.service", "PythonService"],
-      ["./modules/shell/shell.service", "ShellService"],
-      ["./modules/sql/sql.service", "SqlService"],
-      ["./modules/toml/toml.service", "TomlService"],
-    ] as const;
+  it("declares an Object dependency when the scanner is not loaded yet", async () => {
+    // An import cycle can leave the scanner undefined while this class is
+    // decorated, and the decorator metadata then falls back to Object.
+    vi.resetModules();
+    vi.doMock("./modules/scanner/scanner.service", () => ({
+      ScannerService: undefined,
+    }));
 
-    afterEach(() => {
-      for (const [modulePath] of DEPENDENCIES) {
-        vi.doUnmock(modulePath);
-      }
+    const { LexicalLanguagesService: Reloaded } =
+      await import("./lexical-languages.service");
 
-      vi.resetModules();
-    });
+    expect(Reflect.getMetadata("design:paramtypes", Reloaded)).toStrictEqual([
+      Object,
+    ]);
 
-    it("records Object as each injection type, as a circular import would", async () => {
-      vi.resetModules();
-
-      for (const [modulePath, exportName] of DEPENDENCIES) {
-        vi.doMock(modulePath, () => ({ [exportName]: undefined }));
-      }
-
-      const { LexicalLanguagesService: Reloaded } =
-        await import("./lexical-languages.service");
-
-      expect(Reflect.getMetadata("design:paramtypes", Reloaded)).toStrictEqual(
-        DEPENDENCIES.map(() => Object),
-      );
-    });
+    vi.doUnmock("./modules/scanner/scanner.service");
+    vi.resetModules();
   });
 });

@@ -9,22 +9,8 @@ export const symbolByOrbitalDirection = {
   retrograde: "↩️",
 } as const;
 
-/** Maps Venus's phases and synodic events to emoji combinations. */
-export const symbolByVenusianPhase = {
-  "eastern brightest": "🔆",
-  "eastern elongation": "📏➡️",
-  "evening rise": "🌇↥",
-  "evening set": "🌇↧",
-  "inferior conjunction": "🌑☌",
-  "morning rise": "🌄↥",
-  "morning set": "🌄↧",
-  "superior conjunction": "🌕☌",
-  "western brightest": "🔆",
-  "western elongation": "⬅️📏",
-} as const;
-
-/** Maps Mercury's phases and synodic events to emoji combinations. */
-export const symbolByMercurianPhase = {
+/** Maps the phases and synodic events of Venus and Mercury to emoji. */
+export const symbolByInnerPlanetPhase = {
   "eastern brightest": "🔆",
   "eastern elongation": "📏➡️",
   "evening rise": "🌇↥",

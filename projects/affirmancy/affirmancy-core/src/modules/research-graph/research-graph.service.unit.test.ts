@@ -228,7 +228,7 @@ describe(ResearchGraphService, () => {
       built.checkpointer.saver.mockResolvedValue(saver);
 
       await expect(
-        built.service.beginThread(SUBJECT_REFERENCE, "reference"),
+        built.service.beginThread(SUBJECT_REFERENCE),
       ).resolves.toStrictEqual({
         checkpointer: saver,
         configuration,
@@ -239,7 +239,7 @@ describe(ResearchGraphService, () => {
       });
       expect(built.checkpointer.startThread).toHaveBeenCalledWith({
         application: THREAD_APPLICATION,
-        kind: "reference",
+        kind: "affirmations",
         subjectId: "subject-1",
         subjectSlug: "the-fool",
         subjectType: "tarot-card",
@@ -256,7 +256,7 @@ describe(ResearchGraphService, () => {
       );
 
       await expect(
-        built.service.beginThread(SUBJECT_REFERENCE, "reference"),
+        built.service.beginThread(SUBJECT_REFERENCE),
       ).rejects.toThrow("run searxng:up");
       expect(built.checkpointer.startThread).not.toHaveBeenCalled();
     });

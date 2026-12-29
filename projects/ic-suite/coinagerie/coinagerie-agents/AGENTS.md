@@ -21,8 +21,7 @@ target.
 
 `skills add` copies a skill **directory** into the consumer's agent skills
 directory, with no manifest, no `node_modules`, and nothing beside it. The
-canonical statement of what follows from that, and of why the corpus test is a
-byte-for-byte copy rather than shared, is in
+canonical statement of what follows from that is in
 [`codometer-agents`](../../codometer/codometer-agents/AGENTS.md). The two
 rules to keep in mind here:
 
@@ -63,3 +62,14 @@ pnpm exec nx run coinagerie-agents:test-code
 
 Coverage is empty by nature here — there is no source to instrument — so the
 two tests are what protect the shipped output.
+
+## The corpus test is shared
+
+`testing/skills.unit.test.ts` only names this package's `skills/` directory. Its
+checks are `describeShippedSkills` in
+[`@codebase/testing`](../../../common/testing/README.md), which every agent
+package calls, so a rule about shipped skills changes in one place. The import
+never reaches a consumer: `skills add` copies a skill's directory, not its tests.
+
+Agent packages never depend on each other, even in tests. A test several of them
+need goes in `@codebase/testing`, and each package runs it on its own skills.

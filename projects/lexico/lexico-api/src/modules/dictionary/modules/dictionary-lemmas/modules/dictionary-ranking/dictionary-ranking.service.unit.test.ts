@@ -94,8 +94,8 @@ describe(DictionaryRankingService, () => {
       ],
     });
 
-    await instance.rank(undefined, {
-      chosen: [],
+    await instance.rank({
+      filtering: undefined,
       levels: ["gender"],
       pagination: { page: 3, size: 5 },
       path: [{ field: "gender", value: "neuter" }],

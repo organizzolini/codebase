@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PullRequestGithubService } from "../../../pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../../../../../github-cli/github-cli.service";
 
 import type { PullRequestResult } from "../../../../pull-request.types";
 
@@ -9,9 +9,7 @@ import type { PullRequestResult } from "../../../../pull-request.types";
 export class PullRequestDescendantIssuesService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly pullRequestGithubService: PullRequestGithubService,
-  ) {}
+  constructor(private readonly githubCliService: GithubCliService) {}
 
   // 🔐 Private Fields
 
@@ -23,7 +21,7 @@ export class PullRequestDescendantIssuesService {
   private readChildren(
     issueNumber: number,
   ): PullRequestResult<{ number: number; open: boolean }[]> {
-    const result = this.pullRequestGithubService.run([
+    const result = this.githubCliService.run([
       "api",
       "--paginate",
       `repos/{owner}/{repo}/issues/${String(issueNumber)}/sub_issues`,
@@ -33,7 +31,7 @@ export class PullRequestDescendantIssuesService {
 
     if (!result.succeeded) {
       return {
-        failure: `❌ Unable to read sub-issues of issue ${String(issueNumber)}: ${this.pullRequestGithubService.describeFailure(result)}`,
+        failure: `❌ Unable to read sub-issues of issue ${String(issueNumber)}: ${this.githubCliService.describeFailure(result)}`,
         ok: false,
       };
     }

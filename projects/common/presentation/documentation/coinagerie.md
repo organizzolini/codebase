@@ -18,7 +18,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cut**: Cell-selection action that clears the source cells after a copy, applied as a clear-or-cut batch in data-grid.
 - **degree**: Angle unit in gantt arrow geometry, where a 45-degree bend shapes the pointer of a dependency bubble.
 - **dimension**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no measurement in this project.
-- **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **dismissal**: A sheet or menu closing from a press outside it, which the side drawer turns off with `disablePointerDismissal`.
 - **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
 - **epoch**: Counter ref in cascader async loading that increments on each request, so stale responses can be detected and dropped.
@@ -33,6 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **groupable**: Said of an attribute items may be grouped by, as `isGroupable` in the attribute shape.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
+- **hydration**: React taking over a server-drawn page, which the query bar's tests do with `hydrateRoot`.
 - **inert**: The HTML attribute that keeps an element from focus and presses, set on the input of a menu row that cannot be picked.
 - **ink**: Emoji picker flag set when a glyph measures as drawn by the device font, so the picker knows the emoji is supported.
 - **instant**: Scroll behavior value that jumps to the target without animation, used by data-grid when moving focus to a cell.
@@ -49,17 +49,16 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **reconnect**: A browser coming back online, after which `refetchOnReconnect` says whether to read again.
+- **recoverable**: An error React gets past by drawing again, told to `onRecoverableError` while it hydrates.
 - **refetch**: TanStack Query reading again a query it already holds, as `refetchOnWindowFocus` would.
-- **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
+- **relevance**: How well a result matches a search, the sort offered while a filter ranks text, by a scored operator or as one side of an "or".
 - **removal**: A facet's Remove, which `use-removal-focus` remembers until the facet is gone so focus can follow to a neighbor.
 - **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.
-- **solo**: A query menu row picked only by itself, which no branch's ellipsis menu takes.
 - **square**: Shape term for equal width and height, as in the square code block copy button and square corner radius styles.
 - **star**: Rating icon glyph, the StarIcon that the rating component fills for each step and leaves empty otherwise.
 - **tap**: One press and release of a finger, which opens or closes the tooltip of a button that does nothing else. `useTapTooltip` in `use-tap-tooltip.ts`.
 - **tile**: Square product or workspace mark in the sidebar, sized as a 24px tile that the example scales with its frame.
 - **velocity**: Pointer speed used in signature pad smoothing and in the drag sizing mode that varies pen width.
-- **verb**: What a query menu does with the options its branch ellipsis takes, such as Filter, leading each menu item's words.
 - **visibility**: CSS visibility or content-visibility property, which the code block avoids skipping for measured layout reasons.
 - **visible**: Shown on screen, such as the visible label text that an aria-label would replace in accessible names.
 - **way**: One place a search looks and how it compares there, such as lemmas starting with the text.

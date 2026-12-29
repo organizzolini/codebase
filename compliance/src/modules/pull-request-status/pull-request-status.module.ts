@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { IssueModule } from "../issue/issue.module";
+import { StepSummaryModule } from "../issue/modules/step-summary/step-summary.module";
 import { PullRequestBodyModule } from "../pull-request/modules/pull-request-body/pull-request-body.module";
 import { PullRequestContextModule } from "../pull-request/modules/pull-request-context/pull-request-context.module";
 import { PullRequestModule } from "../pull-request/pull-request.module";
@@ -23,6 +24,7 @@ import { PullRequestStatusCommand } from "./pull-request-status.command";
     PullRequestModule,
     PullRequestMergeabilityModule,
     PullRequestSweepModule,
+    StepSummaryModule,
   ],
   providers: [PullRequestStatusCommand],
 })

@@ -1,4 +1,3 @@
-import { createMock } from "@golevelup/ts-vitest";
 import _ from "lodash";
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -6,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CalendarEvent } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
-import { createMajorAspectsService } from "../testing/aspects/major-aspects.utilities";
 import {
   detectable,
   runCalendarCommand,
@@ -19,10 +17,11 @@ import {
 import { environmentSchema } from "./caelundas-cli.constants";
 import { MathService } from "./modules/ephemeris/modules/math/math.service";
 import { inputSchema } from "./modules/input/input.constants";
+import { majorAspects } from "./modules/perfective/modules/aspects/aspects.constants";
+import { AspectsUtilitiesService } from "./modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
 import { IngressesService } from "./modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service";
 import { ProgressiveUtilitiesService } from "./modules/progressive-utilities/progressive-utilities.service";
 
-import type { EphemerisService } from "./modules/ephemeris/ephemeris.service";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
 
@@ -121,35 +120,30 @@ describe("main end-to-end suite", () => {
         expect(IngressesService.getSign(330)).toBe("pisces");
       });
 
-      it("correctly identify aspects from angular separation", () => {
-        const service =
-          createMajorAspectsService(createMock<EphemerisService>());
+      it.each([
+        { angle: 0, aspect: "conjunct" },
+        { angle: 5, aspect: "conjunct" },
+        { angle: 60, aspect: "sextile" },
+        { angle: 90, aspect: "square" },
+        { angle: 120, aspect: "trine" },
+        { angle: 175, aspect: "opposite" },
+        { angle: 180, aspect: "opposite" },
+      ] as const)(
+        "identifies $aspect alone from bodies $angle° apart",
+        ({ angle, aspect }) => {
+          const service = new AspectsUtilitiesService(new MathService());
 
-        // Test exact aspects
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 0 }),
-        ).toBe("conjunct");
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 60 }),
-        ).toBe("sextile");
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 90 }),
-        ).toBe("square");
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 120 }),
-        ).toBe("trine");
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 180 }),
-        ).toBe("opposite");
-
-        // Test aspects with orb
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 5 }),
-        ).toBe("conjunct"); // 5° orb
-        expect(
-          service.getMajorAspect({ longitudeBody1: 0, longitudeBody2: 175 }),
-        ).toBe("opposite"); // 5° orb
-      });
+          expect(
+            majorAspects.filter((candidate) =>
+              service.isAspect({
+                aspect: candidate,
+                longitudeBody1: 0,
+                longitudeBody2: angle,
+              }),
+            ),
+          ).toStrictEqual([aspect]);
+        },
+      );
 
       it("calculates progressive event pairs correctly", () => {
         const beginnings = [

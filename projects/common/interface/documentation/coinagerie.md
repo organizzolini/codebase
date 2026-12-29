@@ -5,7 +5,6 @@
 The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **deletable**:
-- **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **filterable**: In `isFilterable` on `Attribute`, one a query's filter may name.
 - **groupable**: In `isGroupable` on `Attribute`, one a query's grouping may use as a level.
 - **imply**: In `Attribute.implies`, to hold wherever a value does: the implied values are true of every item holding it.

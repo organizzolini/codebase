@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -9,12 +9,15 @@ import {
   createSkyfieldScene,
   createSkyfieldStar,
 } from "../../../../../testing/browser/skyfield-scene";
-import { getSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { SkyfieldCanvas } from "./skyfield-canvas";
 
 import type { RecordingContext } from "../../../../../testing/browser/recording-context";
 import type { SkyfieldCanvasProperties } from "./skyfield-canvas";
+
+const { getSkyfieldProjection } = renderHook(() => useSkyfieldStore()).result
+  .current;
 
 const segmentScene = createSkyfieldScene({
   constellationSegments: [

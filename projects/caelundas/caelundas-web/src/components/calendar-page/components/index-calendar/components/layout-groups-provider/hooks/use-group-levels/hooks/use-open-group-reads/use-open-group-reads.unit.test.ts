@@ -47,6 +47,28 @@ describe(useOpenGroupReads, () => {
     });
   });
 
+  it("keeps the same failed parents while nothing it reads changes", async () => {
+    expect.hasAssertions();
+
+    readGroupBatch.mockReset();
+    readGroupBatch.mockRejectedValue(new Error("The group is down"));
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const open = new Set([A]);
+    const { rerender, result } = renderHook(
+      () => useOpenGroupReads(loaded, open),
+      { wrapper: createQueryWrapper() },
+    );
+
+    await waitFor(() => {
+      expect(result.current.failed).toStrictEqual(new Set([A]));
+    });
+
+    const { failed } = result.current;
+    rerender();
+
+    expect(result.current.failed).toBe(failed);
+  });
+
   it("reads the open groups the tree lacks, and no id a complete level lacks", async () => {
     expect.hasAssertions();
 

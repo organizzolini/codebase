@@ -1,3 +1,21 @@
+## 0.0.98 (2026-12-27)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.94
+- Updated coinagerie-core to 0.0.98
+
+## 0.0.97 (2026-12-26)
+
+### 💅 Refactors
+
+- **codometer,coinagerie:** ♻️ move the nx executors' logic into services ([#4184](https://github.com/organizzolini/codebase/pull/4184), [#4183](https://github.com/organizzolini/codebase/issues/4183))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.93
+- Updated coinagerie-core to 0.0.97
+
 ## 0.0.96 (2026-12-26)
 
 ### 🧱 Updated Dependencies

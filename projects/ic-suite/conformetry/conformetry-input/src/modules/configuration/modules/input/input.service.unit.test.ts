@@ -201,30 +201,6 @@ describe(InputService, () => {
     });
   });
 
-  describe("resolveInputsFromValues", () => {
-    it("passes through values the caller already had", async () => {
-      const inputs = await service.resolveInputsFromValues({
-        providedInputs: {
-          config: "configuration/ic-suite/conformetry.config.ts",
-        },
-        schema: { properties: { config: { type: "string" } } },
-      });
-
-      expect(inputs).toStrictEqual({
-        config: "configuration/ic-suite/conformetry.config.ts",
-      });
-    });
-
-    it("omits values the caller left undefined", async () => {
-      const inputs = await service.resolveInputsFromValues({
-        providedInputs: { projects: undefined },
-        schema: { properties: { projects: { type: "string" } } },
-      });
-
-      expect(inputs).toStrictEqual({});
-    });
-  });
-
   describe("prompt gating", () => {
     // The precondition that makes the flag's removal safe: `prompts` draws its
     // menu on a non-terminal stdin, never resolves, and lets the process exit

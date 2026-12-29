@@ -22,7 +22,7 @@ src/modules/
   input/                               # Zod environmentSchema and config parsing
   boundary-search/                     # Walks to the minute a state starts or stops holding
   perfective/                          # Exact moment event detection; child modules: aspects/, orbital-events/, observational families (eclipses/, daily-cycles/, twilights/), calendar/, and datetime/
-    modules/aspects/                   # Aspect detection; child modules: major-/minor-/specialty-aspects/, composite-aspects/ (triple through stellium), declination-aspects/ (parallels, a detector family of their own), aspect-edges/, aspects-utilities/
+    modules/aspects/                   # Aspect detection; child modules: simple-aspects/ (major, minor and specialty), composite-aspects/ (triple through stellium), declination-aspects/ (parallels, a detector family of their own), aspect-edges/, aspects-utilities/
     modules/orbital-events/            # Orbital event detection; child modules: annual-solar-cycle/, ingresses/, monthly-lunar-cycle/, phases/, retrogrades/
   progressive-utilities/               # ProgressiveUtilitiesService, shared by aspects and perfective
   skyfield/                            # The skyfield command: HYG stars and d3-celestial figures
@@ -170,7 +170,9 @@ module's glob finds. Keep `--platform linux/amd64`.
 - Temporal margins: Fetch beyond date boundaries to catch edge events
 - Lazy evaluation: Minute-resolution only for detected event windows
 - Detector families: `PerfectiveService.detect` and `ProgressiveService.detect` both take `options.families`, and a sweep of some families computes only the bodies and features `familyEphemerisNeeds` (`perfective.constants.ts`) names for them, so a new detector adds its inputs to that table. A test harness passes its families to both passes, or the second one does everything.
-- Per-minute loops: key an ephemeris with `toEphemerisTimestamp` (`ephemeris-time.service.ts`), never a moment's `toISOString()`, which clones and validates the moment on every call; a sweep makes millions of them, and `EphemerisService` remembers the keys of a few hundred minutes
+- Per-minute loops: key an ephemeris with `toEphemerisTimestamp` (`ephemeris-time.service.ts`), never a moment's `toISOString()`, which clones and validates the moment on every call; a sweep makes millions of them, and `EphemerisTimeService` remembers the keys and Julian days of about a day of minutes
+- Edge searches: read a scattered minute with `EphemerisService.getCoordinatesAt`, which remembers it, never a one-minute `getCoordinateEphemerisByBody`. `BoundarySearchService.find` lands its probes on a grid counted from the epoch, so the searches of one body's many pairs and zones read the same minutes
+- Sweep tests: fixtures of one window share one sweep (`testing/pipeline/`), and a test that reads one day calls `PerfectiveService.detectByDay` for that day alone
 
 **Project-Specific Gotchas**:
 

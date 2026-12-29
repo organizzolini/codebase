@@ -8,6 +8,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { ROOT_SLUG } from "../../../../../../../testing/calendar/calendar-builders";
 import {
   createBusyEvents,
   createDailyEvents,
@@ -15,7 +16,9 @@ import {
 } from "../../../../../../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
-  findToolbar,
+  findLevelName,
+  openAttributeRow,
+  openStripMenu,
 } from "../../../../../../../testing/calendar/calendar-page";
 import {
   dateParameter,
@@ -131,14 +134,11 @@ describe("table layout", () => {
     );
     await readEventNames();
 
-    const strip = await within(await findToolbar()).findByRole("group", {
-      name: "Sort",
-    });
-
-    fireEvent.click(within(strip).getByRole("button", { name: "Sort" }));
+    await openStripMenu("Sort");
+    await openAttributeRow(ROOT_SLUG);
 
     await waitFor(() => {
-      expect(screen.getByRole("treeitem", { name: /Name/u })).toBeDefined();
+      expect(screen.getByRole("treeitem", { name: /^Name/u })).toBeDefined();
     });
 
     expect(screen.queryByRole("treeitem", { name: /Duration/u })).toBeNull();
@@ -213,9 +213,7 @@ describe("table layout", () => {
       const table = await screen.findByTestId("layout-database-table");
 
       await within(table).findByRole("button", { name: /2026/u });
-      fireEvent.click(
-        await screen.findByRole("button", { name: /Year options/u }),
-      );
+      fireEvent.click(await findLevelName("Start"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -227,9 +225,7 @@ describe("table layout", () => {
         ),
       ).toBe(true);
 
-      fireEvent.click(
-        await screen.findByRole("button", { name: /Month options/u }),
-      );
+      fireEvent.click(await findLevelName("Start", 1));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -254,9 +250,7 @@ describe("table layout", () => {
       const table = await screen.findByTestId("layout-database-table");
 
       await within(table).findByRole("button", { name: /2026/u });
-      fireEvent.click(
-        await screen.findByRole("button", { name: /Year options/u }),
-      );
+      fireEvent.click(await findLevelName("Start"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -264,9 +258,7 @@ describe("table layout", () => {
 
       expect(readOpenLink()).toStrictEqual([year]);
 
-      fireEvent.click(
-        await screen.findByRole("button", { name: /Year options/u }),
-      );
+      fireEvent.click(await findLevelName("Start"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Collapse all" }),
       );

@@ -8,7 +8,7 @@ Coinagerie's analysis: tokenizing source files by language, then discovering, sp
   - `modules/measurement/` — Reads a project's configuration and the words its code uses (`MeasurementService`), which every operation starts from; `measure` reads every project holding a configuration, with the definitions its glossaries give.
   - `modules/comparison/` — What two measurements differ in (`ComparisonService`, pure). Its `modules/` are `branch-comparison`, which writes two refs out and compares them (`BranchComparisonService`), following moved projects with `ProjectMovesService` of `@codebase/processes`, and `side-measurement`, which measures one of them in the process `src/side.ts` starts.
 - `languages/` — Picks the tokenizer for a file by extension (`LanguagesService`).
-  - `modules/` — `TypescriptService` (compiler syntax tree), `YamlService` (line-by-line key reader), and `lexical-languages` (`LexicalLanguagesService`), which gathers the grammar-driven tokenizers (`CssService`, `HclService`, `JsonService`, `PythonService`, `ShellService`, `SqlService`, `TomlService`) alongside their shared lexical `scanner`.
+  - `modules/` — `TypescriptService` (compiler syntax tree), `YamlService` (line-by-line key reader), and `lexical-languages` (`LexicalLanguagesService`), which reads CSS, HCL, JSON, Python, shell, SQL, and TOML with one `scanner`. Each is an entry in `LEXICAL_LANGUAGES`: its extensions and grammar.
 - `vocabulary/` — The coinagerie pipeline: from a configuration to the sorted words the code uses (`VocabularyService`).
   - `modules/` — `discovery` lists the files a run scans, `folding` folds a word's surface forms into one headword, and `words` splits names into the words a glossary lists.
 
