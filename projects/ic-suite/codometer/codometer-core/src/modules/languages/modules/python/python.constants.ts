@@ -20,6 +20,9 @@ export const EMPTY_PYTHON_RESULT: PythonResult = {
   protocols: 0,
 };
 
+/** The most characters of a failed command's output a message repeats. */
+export const MAXIMUM_REASON_LENGTH = 500;
+
 /** Room for the comments of a very large project, against Node's 1 MB. */
 export const MAXIMUM_RESULT_BYTES = 64 * 1024 * 1024;
 

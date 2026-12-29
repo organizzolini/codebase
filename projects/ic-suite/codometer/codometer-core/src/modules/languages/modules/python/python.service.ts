@@ -8,6 +8,7 @@ import { Injectable } from "@nestjs/common";
 
 import {
   EMPTY_PYTHON_RESULT,
+  MAXIMUM_REASON_LENGTH,
   MAXIMUM_RESULT_BYTES,
   NOT_STARTED_STATUSES,
   PYTHON_PROGRAM,
@@ -48,28 +49,35 @@ export class PythonService {
   // 🔏 Private Methods
 
   /**
-   * Says how a run ended without a result. Unread input gives an error too, so only the status and signal tell whether it started.
+   * Says how a run ended without a result. Unread input gives an EPIPE error, so only the status and signal tell whether it started.
    */
   private buildRunError(
     command: string,
     { error, signal, status, stderr }: SpawnSyncReturns<string>,
   ): PythonAnalysisError {
-    const cause = error?.message;
-
     // With no process there is no output to read either, whatever the type says.
     if (status === null && signal === null) {
-      return new PythonAnalysisError(command, String(cause), false);
+      return new PythonAnalysisError(command, String(error?.message), false);
     }
 
-    const written = stderr.trim().split("\n").at(-1);
+    const cause =
+      error && "code" in error && error.code === "EPIPE"
+        ? undefined
+        : error?.message;
+    // Its end alone, as a line may be as long as a result.
+    const written = stderr
+      .trim()
+      .split("\n")
+      .at(-1)
+      ?.slice(-MAXIMUM_REASON_LENGTH);
     const ending =
       status === null
         ? `it was stopped by ${signal}`
         : `it exited with status ${status}`;
     const reason =
-      status !== null && written
+      status !== null && written && cause === undefined
         ? written
-        : [ending, cause ?? written].filter(Boolean).join(": ");
+        : [ending, cause, written].filter(Boolean).join(": ");
 
     return new PythonAnalysisError(
       command,

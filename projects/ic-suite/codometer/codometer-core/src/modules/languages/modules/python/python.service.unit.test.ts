@@ -37,6 +37,10 @@ const finished = (
   ...answer,
 });
 
+/** The error Node gives with a process it could not finish writing to or reading from. */
+const spawnError = (code: string): Error =>
+  Object.assign(new Error(`spawnSync /bin/sh ${code}`), { code });
+
 describe(PythonService, () => {
   let service: PythonService;
 
@@ -238,6 +242,16 @@ describe(PythonService, () => {
     ["fails", { status: 1, stderr: "Traceback\nMemoryError\n" }, "MemoryError"],
     ["fails in silence", { status: 3 }, "it exited with status 3"],
     [
+      "fails in silence before it reads all of its input",
+      { error: spawnError("EPIPE"), status: 3 },
+      "it exited with status 3",
+    ],
+    [
+      "fails with one very long line",
+      { status: 1, stderr: `${"long ".repeat(10_000)}MemoryError` },
+      `${"long ".repeat(98).slice(1)}MemoryError`,
+    ],
+    [
       "is stopped",
       { signal: "SIGKILL", status: null },
       "it was stopped by SIGKILL",
@@ -245,9 +259,7 @@ describe(PythonService, () => {
     [
       "writes too much",
       {
-        error: Object.assign(new Error("spawnSync /bin/sh ENOBUFS"), {
-          code: "ENOBUFS",
-        }),
+        error: spawnError("ENOBUFS"),
         signal: "SIGTERM",
         status: null,
       },
@@ -256,12 +268,15 @@ describe(PythonService, () => {
     [
       "exits by itself when stopped for writing too much",
       {
-        error: Object.assign(new Error("spawnSync /bin/sh ENOBUFS"), {
-          code: "ENOBUFS",
-        }),
+        error: spawnError("ENOBUFS"),
         status: 143,
       },
       "it exited with status 143: spawnSync /bin/sh ENOBUFS",
+    ],
+    [
+      "writes too much, and to standard error as well",
+      { error: spawnError("ENOBUFS"), status: 143, stderr: "a warning\n" },
+      "it exited with status 143: spawnSync /bin/sh ENOBUFS: a warning",
     ],
     ["writes no result", { stdout: "" }, "Unexpected end of JSON input"],
   ])(

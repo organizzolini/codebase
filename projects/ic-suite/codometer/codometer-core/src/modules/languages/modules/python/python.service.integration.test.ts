@@ -40,14 +40,15 @@ describe(
         (_file, index) => `${"folder/".repeat(10)}file-${index}.py`,
       );
 
+      const workingDirectory = createTemporaryDirectory("python-unread");
+      const analyze = (command: string) => () =>
+        service.analyze({ command, pythonFiles, workingDirectory });
+
       // Node also reports EPIPE here, which says nothing of the cause.
-      expect(() =>
-        service.analyze({
-          command: "echo 'no such environment' >&2; exit 1;",
-          pythonFiles,
-          workingDirectory: createTemporaryDirectory("python-unread"),
-        }),
-      ).toThrow(/: no such environment\.$/u);
+      expect(analyze("echo 'no such environment' >&2; exit 1;")).toThrow(
+        /: no such environment\.$/u,
+      );
+      expect(analyze("exit 3;")).toThrow(/: it exited with status 3\.$/u);
     });
 
     it("loads no module from the measured folder", () => {
