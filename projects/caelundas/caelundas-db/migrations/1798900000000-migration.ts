@@ -42,7 +42,7 @@ export class Migration1798900000000 implements MigrationInterface {
   ('aspect-type', 'Aspect Type', 'medal', 'Whether an aspect is major, minor, specialty, of declination or compound.', 15, NULL),
   ('aspect-type_compound', 'Compound', 'hexagon', 'Patterns of three or more bodies linked by aspects.', 5, NULL),
   ('year-division', 'Year Division', 'divide', 'How finely the Sun''s year is cut.', 22, NULL),
-  ('year-division_eighths', 'Eighths', 'calendar-check', 'The four days midway between a solstice and an equinox, and the eight spans between the year''s named points.', 3, NULL),
+  ('year-division_eighths', 'Eighths', 'calendar-check', 'The four days midway between a solstice and an equinox, ' || 'and the eight spans between the year''s named points.', 3, NULL),
   ('year-division_sixteenths', 'Sixteenths', 'grid-2x2', 'The eight hexadecans, midway between the year''s named points, and the sixteen spans they bound.', 4, NULL),
   ('eclipse-type', 'Eclipse Type', 'blend', 'Whether the Sun or the Moon is eclipsed, and how much of it.', 33, NULL),
   ('eclipse-type_total-solar', 'Total Solar', 'circle', 'The Moon covers the whole Sun.', 1, 'Solar'),
@@ -331,7 +331,7 @@ END $$`);
     await queryRunner.query(`INSERT INTO "calendar_event_attributes" ("calendar_event_id", "attribute_id") SELECT link."calendar_event_id", added."id" FROM (VALUES
   ('direction_retrograde', 'station_stations-retrograde'),
   ('direction_prograde', 'station_stations-prograde')
-) AS implied(from_key, to_key) INNER JOIN "attributes" AS named ON implied.from_key = named."key" INNER JOIN "attributes" AS added ON implied.to_key = added."key" INNER JOIN "calendar_event_attributes" AS link ON named."id" = link."attribute_id" WHERE NOT EXISTS (SELECT 1 FROM "calendar_event_attributes" AS other INNER JOIN "attributes" AS temporality ON temporality."id" = other."attribute_id" WHERE other."calendar_event_id" = link."calendar_event_id" AND temporality."key" = 'temporality_progressive') ON CONFLICT DO NOTHING`);
+) AS implied(from_key, to_key) INNER JOIN "attributes" AS named ON implied.from_key = named."key" INNER JOIN "attributes" AS added ON implied.to_key = added."key" INNER JOIN "calendar_event_attributes" AS link ON named."id" = link."attribute_id" WHERE NOT EXISTS (SELECT 1 FROM "calendar_event_attributes" AS other INNER JOIN "attributes" AS temporality ON other."attribute_id" = temporality."id" WHERE other."calendar_event_id" = link."calendar_event_id" AND temporality."key" = 'temporality_progressive') ON CONFLICT DO NOTHING`);
     await queryRunner.query(`DELETE FROM "calendar_event_attributes" AS link USING "attributes" AS stale, "calendar_event_attributes" AS other, "attributes" AS kept, (VALUES
   ('direction_retrograde', 'station_stations-retrograde'),
   ('direction_prograde', 'station_stations-prograde'),
