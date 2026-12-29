@@ -55,7 +55,7 @@ export function AttributeColumns(
   const { listPaths } = useAttributePaths();
   const { toRows } = useAttributeRows();
   const scroller = useReference<HTMLDivElement>(null);
-  /** What is open when last drawn: a menu starts from its first column. */
+  /** What was open when last drawn. */
   const shown = useReference(open);
 
   // 🏗 Setup
@@ -73,7 +73,8 @@ export function AttributeColumns(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // The column just opened is the last, which a narrow menu has to reach.
+  // The column just opened is the last, which a narrow menu has to reach; a
+  // menu starts from its first.
   useEffect(() => {
     const element = scroller.current;
     const isOpened = shown.current !== open;

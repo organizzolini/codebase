@@ -56,8 +56,14 @@ export interface PickedListProperties extends Pick<
 export function PickedList(
   properties: Readonly<PickedListProperties>,
 ): ReactNode {
-  const { className = "bg-muted/30 mb-2 rounded-lg border", date } = properties;
-  const { either, hint, locked, ...shared } = properties;
+  const {
+    className = "bg-muted/30 mb-2 rounded-lg border",
+    date,
+    either,
+    hint,
+    locked,
+    ...shared
+  } = properties;
   const { query, strip } = shared;
 
   // 🪝 Hooks
@@ -79,11 +85,10 @@ export function PickedList(
   const groups = toGroups(rules, either);
   /** The picks in the order drawn. */
   const drawn = groups.flatMap(({ picks }) => picks);
-  const isDated =
-    strip === "filter" && either === undefined && date !== undefined;
-  const { after = [], before = [] } = (strip === "group" && locked) || {};
   /** Words, not plain lines, part the filters. */
   const isParted = strip === "filter" && either === undefined;
+  const isDated = isParted && date !== undefined;
+  const { after = [], before = [] } = (strip === "group" && locked) || {};
   const said = strip === "group" ? hint : undefined;
   const isEmpty =
     groups.length + after.length + before.length === 0 && said === undefined;

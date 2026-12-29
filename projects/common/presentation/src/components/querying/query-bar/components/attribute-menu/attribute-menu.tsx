@@ -86,7 +86,7 @@ export function AttributeMenu(
     index,
     onClose: properties.onClose,
     onOpen,
-    opensOn: properties.opensOn ?? toFirst(index, query, strip, either),
+    opensOn: properties.opensOn ?? toFirst(index, { either, query, strip }),
     strip,
   });
 
@@ -192,10 +192,10 @@ export function AttributeMenu(
 /** What shows every column: the first pick's, else the first root's. */
 function toFirst(
   index: AttributeIndex,
-  { filtering, grouping, sorting }: QueryState,
-  strip: AttributeStrip,
-  either: string | undefined,
+  opened: Readonly<Pick<AttributeMenuProperties, "either" | "query" | "strip">>,
 ): string | undefined {
+  const { either, query, strip } = opened;
+  const { filtering, grouping, sorting } = query;
   const picked = {
     filter: filtering?.rules.find((rule) => rule.either === either)?.field,
     group: grouping?.levels[0],

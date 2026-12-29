@@ -66,6 +66,11 @@ async function choose(
   fireEvent.click(screen.getByRole("menuitem", { name: option }));
 }
 
+/** How many icons the sheet's buttons draw. */
+function countIcons(): number {
+  return screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
+}
+
 /** The bar over a query it keeps, as a caller does. */
 function Kept(
   properties: Readonly<{ catalog?: QueryCatalog; initial: QueryState }>,
@@ -895,7 +900,7 @@ describe(QueryBar, () => {
           target: { value: first?.dataset["name"] ?? "a" },
         });
 
-        expect(search.getAttribute("aria-activedescendant")).toBeTruthy();
+        expect(search.getAttribute("aria-activedescendant")).toMatch(/./u);
       },
     );
 
@@ -1064,6 +1069,121 @@ describe(QueryBar, () => {
 
     afterEach(() => {
       vi.unstubAllGlobals();
+    });
+
+    describe("what a page adds or leaves out", () => {
+      const own = {
+        canCollapse: () => false,
+        date: {
+          navigation: {
+            isToday: true,
+            next: vi.fn<() => void>(),
+            prev: vi.fn<() => void>(),
+            title: "December 2026",
+            today: vi.fn<() => void>(),
+          },
+        },
+        displayRows: {
+          facets: { after: [{ key: "symbols", label: "Glyphs" }] },
+          items: [{ label: "Stars", value: "stars" }],
+          onPick: vi.fn<(slugs: readonly string[]) => void>(),
+          picked: [],
+        },
+        entries: [{ label: "Sky", render: () => <p>Every star</p> }],
+        hidden: ["sort", "page", "select"],
+        hint: "Weeks come first",
+        locked: {
+          before: [
+            { key: "week", label: "Week", lockedReason: "The layout's" },
+          ],
+        },
+        ownStrips: <p>Zoom</p>,
+      } satisfies Partial<QueryBarProperties>;
+      const grouped: QueryState = {
+        ...empty,
+        filtering: {
+          rules: [{ field: "color", operator: "IS", values: ["red"] }],
+        },
+        grouping: { levels: ["color"] },
+      };
+
+      it("draws them among the strips", async () => {
+        render(
+          <Page
+            {...own}
+            initial={grouped}
+            onCollapseAll={vi.fn<() => void>()}
+            toHref={({ viewing }) => `/${viewing?.view ?? ""}`}
+          />,
+        );
+        const strip = (name: string): null | string =>
+          screen.getByRole("group", { name }).textContent;
+
+        expect(
+          screen
+            .getAllByTestId("query-strip")
+            .map((drawn) => drawn.getAttribute("aria-label")),
+        ).toStrictEqual(["Layout", "Display", "View", "Group", "Filter"]);
+        expect(strip("Display")).toBe("DisplayGlyphs");
+        expect(strip("Group")).toMatch(/^GroupWeek.*color/u);
+        expect(strip("Filter")).toMatch(/^Filter.*December 2026.*andcolor/u);
+        expect(
+          screen.getByRole("button", { name: "Group" }).getAttribute("title"),
+        ).toBe("Weeks come first");
+        expect(screen.getByText("Zoom")).toBeDefined();
+
+        await openMenu("Display");
+        fireEvent.click(screen.getByRole("treeitem", { name: /^Stars/ }));
+
+        expect(own.displayRows.onPick).toHaveBeenCalledWith(["stars"]);
+
+        fireEvent.keyDown(document.activeElement ?? document.body, {
+          key: "Escape",
+        });
+        await openMenu("View");
+
+        expect(
+          screen
+            .getByRole("treeitem", { name: /^Recent/ })
+            .querySelector("a")
+            ?.getAttribute("href"),
+        ).toBe("/recent");
+      });
+
+      it("draws them in the sheet", async () => {
+        render(
+          <Page
+            {...own}
+            initial={{ ...grouped, display: ["compact"] }}
+          />,
+        );
+
+        expect(screen.queryByText("Zoom")).toBeNull();
+        expect(screen.queryByRole("button", { name: /^Sort/ })).toBeNull();
+
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: "4 more: Layout, Display, View, Sky",
+          }),
+        );
+        fireEvent.click(await screen.findByRole("button", { name: /^Sky/ }));
+
+        expect(screen.getByText("Every star")).toBeDefined();
+      });
+    });
+
+    it("draws a phone's buttons with the strips' icons, or none", () => {
+      const { rerender } = render(<Page initial={compact} />);
+      expect(countIcons()).toBe(3);
+
+      rerender(
+        <Page
+          icons={false}
+          initial={compact}
+        />,
+      );
+
+      expect(countIcons()).toBe(0);
     });
 
     it("swaps the strips for the buttons, and back", async () => {

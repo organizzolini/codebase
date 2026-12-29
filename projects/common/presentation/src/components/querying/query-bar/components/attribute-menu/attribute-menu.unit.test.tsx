@@ -108,6 +108,13 @@ const search = (text: string): void => {
   });
 };
 
+/** The label of each column shown, in order. */
+function trees(): (null | string)[] {
+  return screen
+    .getAllByRole("tree")
+    .map((tree) => tree.getAttribute("aria-label"));
+}
+
 describe(AttributeMenu, () => {
   it("lists the roots, then a root's attributes in menu order", () => {
     open({ strip: "group" });
@@ -223,10 +230,6 @@ describe(AttributeMenu, () => {
   });
 
   describe("what it opens on", () => {
-    const trees = (): (null | string)[] =>
-      screen
-        .getAllByRole("tree")
-        .map((tree) => tree.getAttribute("aria-label"));
     const rule = { operator: "IS", values: ["north"] } as const;
 
     it("shows every column over the first root and attribute", () => {

@@ -7,6 +7,11 @@ import { SheetButtons } from "./sheet-buttons";
 
 const COUNTS = { filter: 0, group: 2, sort: 0 };
 
+/** How many icons the buttons draw. */
+function countIcons(): number {
+  return screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
+}
+
 describe(SheetButtons, () => {
   beforeEach(() => {
     cleanup();
@@ -52,10 +57,7 @@ describe(SheetButtons, () => {
         onPick={vi.fn<() => void>()}
       />,
     );
-    const drawn = (): number =>
-      screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
-
-    expect(drawn()).toBe(3);
+    expect(countIcons()).toBe(3);
 
     rerender(
       <SheetButtons
@@ -66,7 +68,7 @@ describe(SheetButtons, () => {
       />,
     );
 
-    expect(drawn()).toBe(0);
+    expect(countIcons()).toBe(0);
   });
 
   it("says which tab is shown", () => {

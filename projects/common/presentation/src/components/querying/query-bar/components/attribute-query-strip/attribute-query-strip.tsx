@@ -1,7 +1,7 @@
 import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { AttributeMenu } from "../attribute-menu/attribute-menu";
 import { STRIP_ICONS } from "../../query-bar.constants";
+import { AttributeMenu } from "../attribute-menu/attribute-menu";
 import { RowActions } from "../facet-actions/components/row-actions/row-actions";
 import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 

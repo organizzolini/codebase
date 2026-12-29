@@ -82,7 +82,7 @@ export interface QueryFacetSegmentModel {
   title?: string | undefined;
 }
 
-/** How a filter joins the one before it; every "or" applies before an "and". */
+/** How a filter joins the one before: "or" binds tighter. */
 export type QueryJoinWord = "and" | "or";
 
 /** A tree's props, minus how it is drawn. */

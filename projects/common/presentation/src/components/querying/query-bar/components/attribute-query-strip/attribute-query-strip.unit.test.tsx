@@ -45,16 +45,6 @@ function buttons(): string[] {
     .map((button) => button.getAttribute("aria-label") ?? button.textContent);
 }
 
-/** The word before each facet. */
-function joins(): (string | undefined)[] {
-  return screen
-    .getAllByTestId("query-facet")
-    .map(
-      (facet) =>
-        facet.querySelector('[data-slot="query-facet-join"]')?.textContent,
-    );
-}
-
 /** Presses Escape in what is open. */
 async function escape(): Promise<void> {
   fireEvent.keyDown(document.activeElement ?? document.body, {
@@ -99,6 +89,16 @@ function Harness(
       value={value}
     />
   );
+}
+
+/** The word before each facet. */
+function joins(): (string | undefined)[] {
+  return screen
+    .getAllByTestId("query-facet")
+    .map(
+      (facet) =>
+        facet.querySelector('[data-slot="query-facet-join"]')?.textContent,
+    );
 }
 
 /** Presses a button and waits for what it opens. */

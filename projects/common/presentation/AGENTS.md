@@ -154,6 +154,18 @@ results. Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
 sheet's closing button.
 
+A page adds to the bar rather than building its own: `date` (the days shown,
+first in Filter), `displayRows` (its own rows and facets of Display), `locked`
+levels and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
+`ownStrips` after the last, whose place in a sheet its `entries` take. `STRIP_ICONS`
+and `STRIP_MENUS` hold every strip's icon and menu search, the same on every site
+and in the sheet; `icons={false}` draws no icon in either.
+
+**And and or.** Each filter after the first says how it joins the one before
+(`QueryFacetModel`'s `join`): "or" within an `either`, else "and", also after the
+days. Every "or" applies before an "and", which nothing but the words says, so
+draw the two alike: inline between facets, and on the line between a sheet's rows.
+
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
 `withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
 so that all share one read key. The bar never removes the last rule meeting one:
@@ -196,8 +208,8 @@ This month, This year). The last three also hand `onApply` a `word` (`this-week`
 with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
 `RELATIVE_PERIODS` check one read back.
 
-**Your own strips.** An application composes the exported strips, `QueryStrip`
-or `QueryMenuTree` instead of `QueryBar`. The group, sort and filter strips are
+**Your own strips.** A strip only one site has is a `QueryStrip` or
+`QueryMenuTree` of its own, given to `QueryBar`. The group, sort and filter strips are
 `AttributeQueryStrip`, told which by `strip`; group takes a `hint`, its opener's
 tooltip, and `canCollapse` and `canExpand`. The other strips take `facets.before`
 and `facets.after`; the layout and display strips take `items`, rows appended to
@@ -206,7 +218,7 @@ ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
 The display strip ticks its picks in its menu alone, with no facet of its own.
 
-The layout, display, view and select strips take `menus`: a search `placeholder`,
+The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 `focusSearch` for its search box where nothing else focuses it.
@@ -229,7 +241,8 @@ a plain button with `onPress`. With `actions`, the name opens the facet's
 `FacetActions`: `{ strip: "select" }` takes them from `options`, with `menu`
 behind Replace.
 
-**Attribute menu.** `AttributeMenu`'s value inputs write only comparisons the
+**Attribute menu.** `AttributeMenu` opens with every column showing, on `opensOn`,
+else the first pick, else the first attribute offered. Its value inputs write only comparisons the
 attribute's `operators` list (absent: between for numbers and days, is for
 text), negatives by `negated`, either end of a between open. A number, text or
 date that lists `ANY` also offers any value and no value, which take no input.
