@@ -187,7 +187,7 @@ export function PickedList(
 function JoinWord({ word }: Readonly<{ word: QueryJoinWord }>): ReactNode {
   return (
     <span
-      className="before:bg-border after:bg-border flex items-center px-2 before:h-px before:flex-1 after:h-px after:flex-1"
+      className="flex items-center px-2 before:border-border after:border-border before:flex-1 before:border-t after:flex-1 after:border-t"
       data-testid="join-word"
     >
       <span className="rounded-md border px-2 py-0.5 text-xs font-medium uppercase">

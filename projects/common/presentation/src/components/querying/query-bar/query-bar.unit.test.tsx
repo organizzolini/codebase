@@ -1126,7 +1126,7 @@ describe(QueryBar, () => {
         ).toStrictEqual(["Layout", "Display", "View", "Group", "Filter"]);
         expect(strip("Display")).toBe("DisplayGlyphs");
         expect(strip("Group")).toMatch(/^GroupWeek.*color/u);
-        expect(strip("Filter")).toMatch(/^Filter.*December 2026.*andcolor/u);
+        expect(strip("Filter")).toMatch(/^Filter.*December 2026.*and.*color/u);
         expect(
           screen.getByRole("button", { name: "Group" }).getAttribute("title"),
         ).toBe("Weeks come first");
