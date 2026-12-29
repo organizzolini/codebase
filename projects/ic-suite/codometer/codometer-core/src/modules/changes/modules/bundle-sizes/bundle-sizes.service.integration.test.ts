@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 
 import {
+  PROCESSES,
   projectConfiguration,
   reportedRepository,
   topConfiguration,
@@ -54,7 +55,7 @@ const built = async (): ReturnType<typeof reportedRepository> => {
   return repository;
 };
 
-describe("the bundle sizes of a change report", () => {
+describe("the bundle sizes of a change report", PROCESSES, () => {
   it("sets each built report's bytes beside the baseline's", async () => {
     expect.hasAssertions();
 

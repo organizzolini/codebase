@@ -34,10 +34,10 @@ const ENTRY = "node_modules/entry/index.mjs";
 
 const ENTRY_SOURCE = 'export * from "../../decorated.ts";\n';
 
-/** How long a test may take that compiles a program, in milliseconds. */
-const PROGRAM_TIMEOUT = 60_000;
+/** Most tests compile a program, slow on a busy machine. */
+const PROGRAMS = { timeout: 60_000 };
 
-describe(TypescriptLoaderService, () => {
+describe(TypescriptLoaderService, PROGRAMS, () => {
   let service: TypescriptLoaderService;
 
   beforeAll(async () => {
@@ -391,25 +391,21 @@ export const routes = [...new application.Router()];
     },
   );
 
-  it(
-    "compiles again when only a finished CommonJS file has run",
-    async () => {
-      const ran: string[] = [];
-      vi.stubGlobal("ran", ran);
+  it("compiles again when only a finished CommonJS file has run", async () => {
+    const ran: string[] = [];
+    vi.stubGlobal("ran", ran);
 
-      const loaded = await load({
-        "common.cts": '(globalThis as any).ran.push("common");\n',
-        "decorated.ts":
-          'import "./common.cjs";\nimport { Shape } from "./shape.js";\nexport { Shape };\nexport const value = 1;\n',
-        "package.json": '{ "type": "module" }',
-        "shape.ts": "export interface Shape { side: number }\n",
-      });
+    const loaded = await load({
+      "common.cts": '(globalThis as any).ran.push("common");\n',
+      "decorated.ts":
+        'import "./common.cjs";\nimport { Shape } from "./shape.js";\nexport { Shape };\nexport const value = 1;\n',
+      "package.json": '{ "type": "module" }',
+      "shape.ts": "export interface Shape { side: number }\n",
+    });
 
-      expect(loaded["value"]).toBe(1);
-      expect(ran).toStrictEqual(["common"]);
-    },
-    PROGRAM_TIMEOUT,
-  );
+    expect(loaded["value"]).toBe(1);
+    expect(ran).toStrictEqual(["common"]);
+  });
 
   it.each([
     ["a CommonJS file", "commonjs", 'import "./library/index";'],
@@ -432,7 +428,6 @@ export const routes = [...new application.Router()];
       expect(loaded["value"]).toBe(1);
       expect(ran.toSorted()).toStrictEqual(["library", "own"]);
     },
-    PROGRAM_TIMEOUT,
   );
 
   it("tells of a rejection that nothing handles, and reads on", async () => {

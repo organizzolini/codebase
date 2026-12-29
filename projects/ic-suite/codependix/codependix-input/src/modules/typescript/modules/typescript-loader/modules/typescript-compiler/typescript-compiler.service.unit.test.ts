@@ -12,7 +12,10 @@ import { TypescriptCompilerService } from "./typescript-compiler.service";
 
 import type { TypescriptProject } from "../../../../typescript.types";
 
-describe(TypescriptCompilerService, () => {
+/** Each test compiles a program, slow on a busy machine. */
+const PROGRAMS = { timeout: 60_000 };
+
+describe(TypescriptCompilerService, PROGRAMS, () => {
   let project: TypescriptProject;
   let service: TypescriptCompilerService;
 

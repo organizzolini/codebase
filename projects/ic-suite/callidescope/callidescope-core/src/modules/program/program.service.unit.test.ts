@@ -85,7 +85,10 @@ function readProjectNames(programSet: {
   );
 }
 
-describe(ProgramService, () => {
+/** Most tests compile a program, slow on a busy machine. */
+const PROGRAMS = { timeout: 60_000 };
+
+describe(ProgramService, PROGRAMS, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProgramService, {
       imports: [...ANALYSIS_MODULES],

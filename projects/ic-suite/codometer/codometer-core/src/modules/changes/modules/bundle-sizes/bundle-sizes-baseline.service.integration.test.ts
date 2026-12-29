@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  PROCESSES,
   projectConfiguration,
   reportedRepository,
   topConfiguration,
@@ -85,7 +86,7 @@ async function saved(
   return repository;
 }
 
-describe("a baseline report the branch keeps elsewhere", () => {
+describe("a baseline report the branch keeps elsewhere", PROCESSES, () => {
   it("is compared with the one built under a new name", async () => {
     expect.hasAssertions();
 

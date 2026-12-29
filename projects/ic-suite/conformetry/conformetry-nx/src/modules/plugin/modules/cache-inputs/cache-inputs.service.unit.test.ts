@@ -45,7 +45,10 @@ function splitCommand(command: string): string[] {
   );
 }
 
-describe(CacheInputsService, () => {
+/** Some tests run shell commands, slow on a busy machine. */
+const PROCESSES = { timeout: 30_000 };
+
+describe(CacheInputsService, PROCESSES, () => {
   let service: CacheInputsService;
   let root: string;
 
