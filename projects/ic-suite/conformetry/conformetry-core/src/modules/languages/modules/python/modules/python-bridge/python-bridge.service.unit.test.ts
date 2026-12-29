@@ -202,22 +202,30 @@ describe(PythonBridgeService, () => {
       expect(differences).toHaveLength(count);
     }, 60_000);
 
-    it("gives the reason of a command that stops before it reads a long input", () => {
-      const [difference] = service.validatePythonSource({
-        filename: "alpha.py",
-        instance: "# long\n".repeat(50_000),
-        python: {
-          command: "echo 'no such environment' >&2; exit 1;",
-          workingDirectory: readWorkspace(),
-        },
-        template: "import os\n",
-      }).differences;
+    it.each([
+      [
+        "with a reason",
+        "echo 'no such environment' >&2; exit 1;",
+        "exited with status 1: no such environment",
+      ],
+      ["in silence", "exit 3;", "exited with status 3"],
+    ])(
+      "says how a command ended that stops, %s, before it reads a long input",
+      (_case, command, ending) => {
+        const [difference] = service.validatePythonSource({
+          filename: "alpha.py",
+          instance: "# long\n".repeat(50_000),
+          python: { command, workingDirectory: readWorkspace() },
+          template: "import os\n",
+        }).differences;
 
-      // Node also reports EPIPE here, which says nothing of the cause.
-      expect(difference?.message).toContain("no such environment");
-      expect(difference?.message).toContain("exited with status 1");
-      expect(difference?.fix).not.toContain("Install Python");
-    });
+        // Node also reports EPIPE here, which says nothing of the cause.
+        expect(difference?.message).toBe(
+          `Could not check Python with ${command}, which ${ending}`,
+        );
+        expect(difference?.fix).not.toContain("Install Python");
+      },
+    );
 
     it.each([
       ["is stopped for it", "", "was stopped by SIGTERM"],

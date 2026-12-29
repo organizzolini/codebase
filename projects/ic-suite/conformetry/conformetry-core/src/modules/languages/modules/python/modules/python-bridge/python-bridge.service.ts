@@ -84,22 +84,24 @@ export class PythonBridgeService {
   /**
    * Says how a run ended without a result.
    *
-   * Unread input gives an error too, so only status and signal tell whether it started.
+   * Unread input gives an EPIPE error, so only status and signal tell whether it started.
    */
   private buildRunError(
     command: string,
     { error, signal, status, stderr, stdout }: SpawnSyncReturns<string>,
   ): DocumentValidationResult {
-    const cause = error?.message;
-
     // With no process there is no output to read either, whatever the type says.
     if (status === null && signal === null) {
       return this.buildBridgeError(
-        `Could not run ${command}: ${String(cause)}`,
+        `Could not run ${command}: ${String(error?.message)}`,
         false,
       );
     }
 
+    const cause =
+      error && "code" in error && error.code === "EPIPE"
+        ? undefined
+        : error?.message;
     const ending =
       status === null
         ? `was stopped by ${signal}`
