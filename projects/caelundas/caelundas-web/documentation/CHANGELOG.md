@@ -1,3 +1,9 @@
+## 0.0.106 (2026-12-29)
+
+### 🩹 Fixes
+
+- **caelundas,presentation:** 💄 fit phone sheets to their content and count their results ([#4297](https://github.com/organizzolini/codebase/pull/4297), [#4289](https://github.com/organizzolini/codebase/issues/4289))
+
 ## 0.0.105 (2026-12-29)
 
 ### 🚀 Features

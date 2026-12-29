@@ -1,3 +1,9 @@
+## 0.0.35 (2026-12-29)
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ group events through the shared query builder ([#4290](https://github.com/organizzolini/codebase/pull/4290), [#4279](https://github.com/organizzolini/codebase/issues/4279))
+
 ## 0.0.34 (2026-12-29)
 
 This was a version bump only for persistence to align it with other projects, there were no code changes.

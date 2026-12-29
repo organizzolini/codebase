@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.20.0](https://github.com/organizzolini/codebase/compare/v8.19.0...v8.20.0) (2026-12-29)
+
+### ✨ Features
+
+* **lexico-cli:** ✨ run the whole ingestion unattended ([#4288](https://github.com/organizzolini/codebase/issues/4288)) ([02a13c8](https://github.com/organizzolini/codebase/commit/02a13c80b3d9554bf089c5da8e2dbcf625a9da97)), closes [#4281](https://github.com/organizzolini/codebase/issues/4281)
+
+### 🐛 Bug Fixes
+
+* **caelundas,presentation:** 💄 fit phone sheets to their content and count their results ([#4297](https://github.com/organizzolini/codebase/issues/4297)) ([02c05aa](https://github.com/organizzolini/codebase/commit/02c05aad369b2c630e0bacb7e67239b7c76be59b)), closes [#4289](https://github.com/organizzolini/codebase/issues/4289)
+
+### ♻️ Code Refactoring
+
+* **caelundas,persistence:** ♻️ group events through the shared query builder ([#4290](https://github.com/organizzolini/codebase/issues/4290)) ([879e86c](https://github.com/organizzolini/codebase/commit/879e86ca7f1435a35804cc4797b74dd410591cb9)), closes [#4279](https://github.com/organizzolini/codebase/issues/4279), references [#3981](https://github.com/organizzolini/codebase/issues/3981)
+
 ## [8.19.0](https://github.com/organizzolini/codebase/compare/v8.18.0...v8.19.0) (2026-12-29)
 
 ### ✨ Features
