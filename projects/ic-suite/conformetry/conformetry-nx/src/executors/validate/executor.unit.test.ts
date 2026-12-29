@@ -81,7 +81,7 @@ describe(validateExecutor, () => {
         project: {
           name: "widgets",
           root: "packages/widgets",
-          tags: ["name:widgets"],
+          tags: [],
         },
         workspaceRoot: "/w",
       }),
@@ -106,7 +106,7 @@ describe(validateExecutor, () => {
         project: {
           name: "widgets",
           root: "packages/widgets",
-          tags: ["type:package", "name:widgets"],
+          tags: ["type:package"],
         },
       }),
     );

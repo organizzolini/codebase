@@ -15,11 +15,13 @@
     "@nx/devkit": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "zod": "catalog:"
   },
   "description": "Nx plugin providing dynamic generator scaffolding and conformance verification targets for Conformetry",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",

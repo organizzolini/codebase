@@ -10,17 +10,11 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   logger: false,
 };
 
-/** Glob for project descriptions; no glob can name the configured path. */
-export const PROJECT_CONFIGURATION_GLOB = "**/project.json";
-
-/** Basename that marks a matched file as an actual project description. */
-export const PROJECT_CONFIGURATION_FILENAME = "project.json";
+/** Glob for `createNodes`: either file may declare a project. */
+export const PROJECT_CONFIGURATION_GLOB = "**/{project.json,package.json}";
 
 /** `globalThis` key for the cached context, surviving plugin isolation reloads. */
 export const PLUGIN_CONTEXT_GLOBAL_KEY = "__conformetryPluginContext";
-
-/** Workspace root project, skipped to avoid duplicating all work. */
-export const WORKSPACE_PROJECT_ROOT = ".";
 
 /** Hashes template folders recursively, in name order, into one digest. */
 export const TEMPLATE_HASH_SOURCE = String.raw`

@@ -9,5 +9,5 @@ Nx plugin providing dynamic generator scaffolding and conformance verification t
 - `instances/` — Resolves a project's instance groups from Nx tags and hands them to core's discovery (`InstancesService`).
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
 - `paths/` — Decides where a generator writes, by reading the workspace it writes into (`PathsService`). `paths/modules/patterns/` matches directories against the patterns a generator's instances use (`PatternsService`).
-- `plugin/` — The plugin's whole surface: infer targets, generate, validate (`PluginService`). `plugin/modules/projects/` reads the workspace's projects straight from their `project.json` files (`ProjectsService`).
+- `plugin/` — The plugin's whole surface: infer targets, generate, validate (`PluginService`). `plugin/modules/projects/` finds the workspace's projects as Nx does and merges each one's `project.json` and `package.json` (`ProjectsService`).
 - `scope/` — Reads an instance group as Nx resolves it (`ScopeService`).

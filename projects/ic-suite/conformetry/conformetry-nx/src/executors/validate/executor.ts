@@ -44,7 +44,7 @@ export default async function validateExecutor(
     project: {
       name: projectName,
       root: projectConfiguration.root,
-      tags: [...(projectConfiguration.tags ?? []), `name:${projectName}`],
+      tags: projectConfiguration.tags ?? [],
     },
     workspaceRoot: context.root,
   });

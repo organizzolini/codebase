@@ -12,6 +12,7 @@ import { LoggerService } from "@codebase/observability";
 import {
   createTemporaryDirectory,
   useTemporaryDirectory,
+  writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -103,7 +104,7 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
     "utf8",
   );
 
-  // The workspace-level project, which inference deliberately skips.
+  // The workspace-level project, holding no instance of its own.
   await writeFile(
     path.join(workspaceRoot, "project.json"),
     JSON.stringify({ name: "codebase", tags: [] }),
@@ -272,9 +273,8 @@ describe(PluginService, () => {
       expect(targets.size).toBe(0);
     });
 
-    it("skips the workspace-level project", async () => {
-      // Every candidate in the workspace sits inside the root project, so a
-      // target there would duplicate every other project's work.
+    it("leaves the root project out when other projects hold every instance", async () => {
+      // A target there would duplicate every other project's work.
       const targets = await service.inferTargets({
         options,
         projectConfigurationFiles: ["project.json"],
@@ -283,6 +283,42 @@ describe(PluginService, () => {
 
       expect(targets.size).toBe(0);
     });
+
+    it.each([
+      [
+        "by its package.json alone",
+        "package.json",
+        '{"name":"single","nx":{}}',
+      ],
+      ["by a project.json with comments", "project.json", "{ /* single */ }"],
+    ])(
+      "infers a target onto a single project at the root, declared %s",
+      async (_case, manifest, content) => {
+        const singleRoot = createTemporaryDirectory("nx-single");
+
+        writeFileTree(singleRoot, {
+          "conformetry.config.json": JSON.stringify({
+            generators: [
+              {
+                instances: [{ patterns: ["src/modules/*"] }],
+                name: "widget",
+                templatePath: "templates/widget",
+              },
+            ],
+          }),
+          [manifest]: content,
+          "src/modules/gears/gears.config.json": "{}",
+        });
+
+        const targets = await service.inferTargets({
+          options: { configurationPath: "conformetry.config.json" },
+          projectConfigurationFiles: [manifest],
+          workspaceRoot: singleRoot,
+        });
+
+        expect([...targets.keys()]).toStrictEqual(["."]);
+      },
+    );
 
     it("infers a validation target onto a project holding instances", async () => {
       const targets = await service.inferTargets({
@@ -416,14 +452,15 @@ describe(PluginService, () => {
 
       await writeFile(
         nxConfigurationPath,
-        JSON.stringify({
+        // Nx reads a registration holding comments, so this does too.
+        `// Plugins\n${JSON.stringify({
           plugins: [
             {
               options: { configurationPath: options.configurationPath },
               plugin: "@conformetry/nx",
             },
           ],
-        }),
+        })}`,
         "utf8",
       );
 

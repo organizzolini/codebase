@@ -12,6 +12,7 @@ export default [
         "error",
         {
           // @codebase/observability: bundled into the build by Vite.
+          // @codebase/processes: bundled too, bringing zod, which this package imports.
           // @golevelup/ts-vitest: test-only devDependency.
           // pino: runtime dependency of the bundled observability.
           // pino-pretty: runtime transport, named only in configuration.
@@ -20,6 +21,7 @@ export default [
           // reflect-metadata: Nest decorators need it at runtime.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "pino",

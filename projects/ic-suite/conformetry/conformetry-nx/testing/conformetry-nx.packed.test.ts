@@ -3,7 +3,9 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { writeFileTree } from "@codebase/testing";
 import {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
@@ -45,8 +47,11 @@ describe("the conformetry plugin installed from a registry", () => {
     path.join(workspace.directory, ...segments);
 
   /** Runs an `nx` command with the daemon off and room for a cold start. */
-  async function nx(args: readonly string[]): Promise<CommandResult> {
-    return workspace
+  async function nx(
+    args: readonly string[],
+    consumer = workspace,
+  ): Promise<CommandResult> {
+    return consumer
       .command("nx", [...args])
       .withEnvironment({ NX_DAEMON: "false" })
       .withTimeout(240_000)
@@ -88,14 +93,72 @@ describe("the conformetry plugin installed from a registry", () => {
     );
   }
 
-  beforeAll(async () => {
-    workspace = await registry.runner.createWorkspace({
+  /** Creates an empty workspace with the plugin installed. */
+  async function createWorkspace(): Promise<ConsumerWorkspace> {
+    return registry.runner.createWorkspace({
       dependencies: {
         nx: installedVersion(WORKSPACE_ROOT, "nx"),
         typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
       },
       packages: ["@conformetry/nx"],
     });
+  }
+
+  /**
+   * Sets up a workspace unlike this repository, whose `nx.json` has comments,
+   * with a template and the given files, and emits its generators.
+   */
+  async function createCommentedWorkspace(
+    files: Record<string, string>,
+    group: object,
+  ): Promise<ConsumerWorkspace> {
+    const consumer = await createWorkspace();
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(consumer.directory, "package.json"), "utf8"),
+    ) as object;
+
+    writeFileTree(consumer.directory, {
+      "conformetry.config.json": JSON.stringify({
+        generators: [
+          {
+            inputs: { name: { type: "string" } },
+            instances: [group],
+            name: "hello",
+            templatePath: "templates/hello",
+          },
+        ],
+      }),
+      "nx.json": `{
+  // The path is relative to the workspace root.
+  "plugins": [
+    {
+      "options": { "configurationPath": "conformetry.config.json" },
+      "plugin": "@conformetry/nx",
+    },
+  ],
+}
+`,
+      "package.json": JSON.stringify({
+        ...manifest,
+        name: "whole",
+        workspaces: ["packages/*"],
+      }),
+      "templates/hello/{{nameKebabCase}}/{{nameKebabCase}}.md":
+        "# {{namePascalCase}}\n\n## Usage\n",
+      ...files,
+    });
+
+    const bootstrap = await consumer
+      .command("conformetry-nx-bootstrap-generators")
+      .run();
+
+    expect(bootstrap.exitCode).toBe(0);
+
+    return consumer;
+  }
+
+  beforeAll(async () => {
+    workspace = await createWorkspace();
     writeWorkspace();
   });
 
@@ -161,5 +224,86 @@ describe("the conformetry plugin installed from a registry", () => {
 
     expect(stale.exitCode).not.toBe(0);
     expect(stale.stdout + stale.stderr).toContain("out of sync");
+  });
+
+  // An npm or Yarn workspace, where nothing but a `package.json` declares a project.
+  it("validates and generates into projects by their package.json name", async () => {
+    expect.hasAssertions();
+
+    const consumer = await createCommentedWorkspace(
+      {
+        "packages/docs/instances/gears/gears.md": "# Gears\n\n## Usage\n",
+        "packages/docs/package.json": JSON.stringify({
+          name: "@acme/docs",
+          nx: { tags: ["kind:docs"] },
+        }),
+        "packages/tagged/instances/gears/gears.md": "# Gears\n",
+        "packages/tagged/package.json": JSON.stringify({ name: "tagged" }),
+        "packages/tagged/project.json":
+          '{\n  // Merged with the package.json.\n  "tags": ["kind:docs"],\n}\n',
+      },
+      { patterns: ["instances/*"], tags: ["kind:docs"] },
+    );
+    const conforming = await nx(
+      ["run", "@acme/docs:conformetry-validate"],
+      consumer,
+    );
+
+    expect(conforming.stdout).toContain("All checked files conform.");
+    expect(conforming.exitCode).toBe(0);
+
+    const drifted = await nx(["run", "tagged:conformetry-validate"], consumer);
+
+    expect(drifted.stdout).toContain('Missing markdown heading: "Usage"');
+    expect(drifted.exitCode).not.toBe(0);
+
+    const generated = await nx(
+      ["generate", "conformetry:hello", "--name=sun", "--project=@acme/docs"],
+      consumer,
+    );
+
+    expect(generated.exitCode).toBe(0);
+    expect(
+      fs.existsSync(
+        path.join(consumer.directory, "packages/docs/instances/sun/sun.md"),
+      ),
+    ).toBe(true);
+  }, 900_000);
+
+  it("validates a project at the workspace root for its own files alone", async () => {
+    expect.hasAssertions();
+
+    const consumer = await createCommentedWorkspace(
+      {
+        "instances/gears/gears.md": "# Gears\n\n## Usage\n",
+        "packages/docs/instances/gears/gears.md": "# Gears\n",
+        "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+        "project.json": "{\n  // Named after the package.json.\n}\n",
+      },
+      { patterns: ["**/instances/*"] },
+    );
+    const root = await nx(["run", "whole:conformetry-validate"], consumer);
+
+    expect(root.stdout).toContain("All checked files conform.");
+    expect(root.exitCode).toBe(0);
+
+    const nested = await nx(["run", "docs:conformetry-validate"], consumer);
+
+    expect(nested.stdout).toContain('Missing markdown heading: "Usage"');
+    expect(nested.exitCode).not.toBe(0);
+  }, 900_000);
+
+  it("declares every package its published code imports", () => {
+    // pnpm links only the plugin at the root; its packages sit in its store.
+    const packages = fs.globSync(
+      "node_modules/.pnpm/@conformetry+*/node_modules/@conformetry/*",
+      { cwd: workspace.directory },
+    );
+    const undeclared = packages.flatMap((directory) =>
+      findUndeclaredImports(path.join(workspace.directory, directory)),
+    );
+
+    expect(packages).not.toStrictEqual([]);
+    expect(undeclared).toStrictEqual([]);
   });
 });

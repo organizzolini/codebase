@@ -17,6 +17,7 @@ import { PathsModule } from "./paths.module";
 import { PathsService } from "./paths.service";
 
 import type { InstancesService } from "../instances/instances.service";
+import type { ProjectsService } from "../plugin/modules/projects/projects.service";
 import type { ScopeService } from "../scope/scope.service";
 import type { Instance, InstanceGroupService } from "@conformetry/core";
 import type { ConfigurationService } from "@conformetry/input";
@@ -545,6 +546,13 @@ describe(PathsService, () => {
         createMock<ScopeService>(),
         new PatternsService(directoriesService),
         new ParentService(),
+        createMock<ProjectsService>({
+          findProject: () => ({
+            name: "widgets",
+            root: "packages/widgets",
+            tags: [],
+          }),
+        }),
       );
     }
 

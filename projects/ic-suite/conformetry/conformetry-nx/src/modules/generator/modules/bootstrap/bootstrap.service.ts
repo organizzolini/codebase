@@ -2,7 +2,6 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -11,6 +10,7 @@ import {
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import { readJsonFile } from "@nx/devkit";
 
 import { NX_CONFIGURATION_FILENAME } from "../../../options/options.constants";
 import { OptionsService } from "../../../options/options.service";
@@ -123,15 +123,9 @@ export class BootstrapService {
       NX_CONFIGURATION_FILENAME,
     );
 
-    if (!existsSync(nxConfigurationPath)) {
-      return undefined;
-    }
-
-    const parsed: unknown = JSON.parse(
-      readFileSync(nxConfigurationPath, "utf8"),
-    );
-
-    return parsed;
+    return existsSync(nxConfigurationPath)
+      ? readJsonFile(nxConfigurationPath)
+      : undefined;
   }
 
   /**

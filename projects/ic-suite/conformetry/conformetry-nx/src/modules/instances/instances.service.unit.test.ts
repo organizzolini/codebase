@@ -5,9 +5,11 @@ import { InstanceDiscoveryModule } from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { WorkspaceProjectModule } from "@codebase/processes";
 import {
   createTemporaryDirectory,
   useTemporaryDirectory,
+  writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -70,7 +72,12 @@ describe(InstancesService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(InstancesService, {
-      imports: [ConfigurationModule, InstanceDiscoveryModule, ScopeModule],
+      imports: [
+        ConfigurationModule,
+        InstanceDiscoveryModule,
+        ScopeModule,
+        WorkspaceProjectModule,
+      ],
     });
 
     service = built.instance;
@@ -80,7 +87,12 @@ describe(InstancesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(InstancesService, {
-      imports: [ConfigurationModule, InstanceDiscoveryModule, ScopeModule],
+      imports: [
+        ConfigurationModule,
+        InstanceDiscoveryModule,
+        ScopeModule,
+        WorkspaceProjectModule,
+      ],
     });
 
     expect(instance).toBeInstanceOf(InstancesService);
@@ -250,6 +262,66 @@ describe(InstancesService, () => {
         [path.join(modulePath, "orders.service.ts")],
         [path.join(modulePath, "orders.resolver.ts")],
       ]);
+    });
+
+    describe("a project holding other projects", () => {
+      const configuration = JSON.stringify({
+        generators: [
+          {
+            instances: [
+              { patterns: ["**/src/modules/*"] },
+              { patterns: ["."], tags: ["type:package"] },
+            ],
+            name: "widget",
+            templatePath: "templates/widget",
+          },
+        ],
+      });
+
+      /** The folders of the instances one project of the workspace holds. */
+      async function readOwnInstances(root: string): Promise<string[]> {
+        const nestedRoot = createTemporaryDirectory("nx-nested");
+
+        writeFileTree(nestedRoot, {
+          "conformetry.config.json": configuration,
+          "package.json": '{"name":"acme","workspaces":["packages/*"],"nx":{}}',
+          "packages/widgets/package.json": '{"name":"widgets"}',
+          "packages/widgets/plugins/extra/project.json": "{}",
+          "packages/widgets/plugins/extra/src/modules/deep/deep.ts": "",
+          "packages/widgets/src/modules/inner/inner.ts": "",
+          "src/modules/outer/outer.ts": "",
+        });
+
+        const instances = await service.findProjectInstances({
+          configurationPath: path.join(nestedRoot, "conformetry.config.json"),
+          project: { ...PROJECT, root },
+          workspaceRoot: nestedRoot,
+        });
+
+        return instances.map((instance) => {
+          return path.relative(
+            nestedRoot,
+            path.join(instance.path, instance.name),
+          );
+        });
+      }
+
+      it.each([
+        [".", ["src/modules/outer", ""]],
+        [
+          "packages/widgets",
+          ["packages/widgets/src/modules/inner", "packages/widgets"],
+        ],
+        [
+          "packages/widgets/plugins/extra",
+          [
+            "packages/widgets/plugins/extra/src/modules/deep",
+            "packages/widgets/plugins/extra",
+          ],
+        ],
+      ])("leaves %s only its own", async (root, folders) => {
+        await expect(readOwnInstances(root)).resolves.toStrictEqual(folders);
+      });
     });
 
     it("skips groups whose tags the project does not carry", async () => {

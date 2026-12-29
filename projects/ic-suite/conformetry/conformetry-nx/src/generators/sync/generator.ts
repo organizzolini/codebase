@@ -2,6 +2,8 @@
 
 import path from "node:path";
 
+import { parseJson } from "@nx/devkit";
+
 import {
   DEFAULT_OUTPUT_PATH,
   DEFAULT_PACKAGE_NAME,
@@ -70,11 +72,5 @@ export default async function syncGenerator(
 function readNxConfiguration(tree: Tree): unknown {
   const contents = tree.read(NX_CONFIGURATION_FILENAME, "utf8");
 
-  if (contents === null) {
-    return undefined;
-  }
-
-  const parsed: unknown = JSON.parse(contents);
-
-  return parsed;
+  return contents === null ? undefined : parseJson(contents);
 }

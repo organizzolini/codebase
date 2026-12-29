@@ -95,17 +95,18 @@ export class InstanceDiscoveryLocatingService {
     pattern: string;
     workingDirectory: string;
   }): fs.Dirent[] {
-    return fs
-      .globSync(args.pattern, {
-        cwd: args.workingDirectory,
-        withFileTypes: true,
-      })
-      .filter((entry) => {
-        return !this.isExcluded({
-          ...args,
-          entryPath: path.join(entry.parentPath, entry.name),
-        });
+    const root = path.resolve(args.workingDirectory);
+    const entries =
+      path.resolve(root, args.pattern) === root
+        ? this.readOwnEntry(root)
+        : fs.globSync(args.pattern, { cwd: root, withFileTypes: true });
+
+    return entries.filter((entry) => {
+      return !this.isExcluded({
+        ...args,
+        entryPath: path.join(entry.parentPath, entry.name),
       });
+    });
   }
 
   /** Whether an exclude glob matches a found path, workspace-relative. */
@@ -140,6 +141,13 @@ export class InstanceDiscoveryLocatingService {
       !relativePath.startsWith(`..${path.sep}`) &&
       !path.isAbsolute(relativePath)
     );
+  }
+
+  /** The working directory as its parent lists it, since no glob matches where it starts. */
+  private readOwnEntry(root: string): fs.Dirent[] {
+    return fs
+      .readdirSync(path.dirname(root), { withFileTypes: true })
+      .filter((entry) => entry.name === path.basename(root));
   }
 
   /**

@@ -75,6 +75,21 @@ describe(InstanceDiscoveryLocatingService, () => {
       ]);
     });
 
+    it.each([".", "./", ""])(
+      "takes %j as the working directory itself, which a glob never finds",
+      (pattern) => {
+        expect(
+          service.findInstances({ patterns: [pattern], workingDirectory }),
+        ).toStrictEqual([
+          {
+            name: path.basename(workingDirectory),
+            path: path.dirname(workingDirectory),
+            substitutions: {},
+          },
+        ]);
+      },
+    );
+
     it("names a directory instance by its basename and leaves the scope open", () => {
       const instances = service.findInstances({
         patterns: ["packages/*/src/modules/*"],

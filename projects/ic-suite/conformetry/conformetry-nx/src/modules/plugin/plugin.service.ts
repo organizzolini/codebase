@@ -5,6 +5,7 @@ import { RunService, TemplateDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
+import { readJsonFile } from "@nx/devkit";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -25,11 +26,7 @@ import { OptionsService } from "../options/options.service";
 import { PathsService } from "../paths/paths.service";
 
 import { ProjectsService } from "./modules/projects/projects.service";
-import {
-  PROJECT_CONFIGURATION_FILENAME,
-  TEMPLATE_HASH_SOURCE,
-  WORKSPACE_PROJECT_ROOT,
-} from "./plugin.constants";
+import { TEMPLATE_HASH_SOURCE } from "./plugin.constants";
 
 import type { ConformetryPluginOptions } from "../options/options.types";
 import type {
@@ -160,15 +157,9 @@ export class PluginService {
       NX_CONFIGURATION_FILENAME,
     );
 
-    if (!existsSync(nxConfigurationPath)) {
-      return undefined;
-    }
-
-    const parsed: unknown = JSON.parse(
-      readFileSync(nxConfigurationPath, "utf8"),
-    );
-
-    return parsed;
+    return existsSync(nxConfigurationPath)
+      ? readJsonFile(nxConfigurationPath)
+      : undefined;
   }
 
   /** Finds a configured generator by name, or refuses naming the real ones. */
@@ -299,20 +290,10 @@ export class PluginService {
     const targetsByProjectRoot = new Map<string, InferredTargets>();
     const discoveryCache = new Map<string, Instance[]>();
 
-    for (const projectConfigurationFile of args.projectConfigurationFiles.filter(
-      (filePath) => {
-        return path.basename(filePath) === PROJECT_CONFIGURATION_FILENAME;
-      },
-    )) {
-      const project = this.projectsService.readProjectScope({
-        projectConfigurationFile,
-        workspaceRoot: args.workspaceRoot,
-      });
-
-      if (project.root === WORKSPACE_PROJECT_ROOT) {
-        continue;
-      }
-
+    for (const project of this.projectsService.readProjects({
+      files: args.projectConfigurationFiles,
+      workspaceRoot: args.workspaceRoot,
+    })) {
       const instances = await this.instancesService.findProjectInstances({
         configurationPath,
         discoveryCache,
