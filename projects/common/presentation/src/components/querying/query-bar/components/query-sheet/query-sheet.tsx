@@ -27,11 +27,9 @@ import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-const POPUPS = {
-  bottom:
-    "data-[swipe-axis=y]:[--drawer-content-height:90dvh] data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-1rem)]",
-  side: "data-[swipe-axis=x]:[--drawer-content-width:min(25rem,100vw)] data-[swipe-axis=x]:sm:[--drawer-content-width:25rem]",
-};
+/** The width beside a page; the drawer fits height to content. */
+const SIDE_WIDTH =
+  "data-[swipe-axis=x]:[--drawer-content-width:min(25rem,100vw)] data-[swipe-axis=x]:sm:[--drawer-content-width:25rem]";
 
 // 🔖 Type
 
@@ -123,7 +121,7 @@ export function QuerySheet(
         swipeDirection={isBottom ? "down" : "right"}
       >
         <DrawerContent
-          className={POPUPS[variant]}
+          className={SIDE_WIDTH}
           finalFocus={opener}
         >
           <DrawerTitle className="sr-only">Query</DrawerTitle>

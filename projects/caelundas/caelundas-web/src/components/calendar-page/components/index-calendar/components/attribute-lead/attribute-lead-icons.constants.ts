@@ -137,6 +137,14 @@ export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Progressive: "progressive-icon.svg",
   Weeks: "weeks-icon.svg",
   Years: "years-icon.svg",
+  // The periods dates group by, drawn as their lengths; Weekday has no artwork
+  Century: "centuries-icon.svg",
+  Day: "days-icon.svg",
+  Decade: "decades-icon.svg",
+  Hour: "hours-icon.svg",
+  Month: "months-icon.svg",
+  Week: "weeks-icon.svg",
+  Year: "years-icon.svg",
   // The Sun's year and the Moon's month
   Brightening: "brightening-icon.svg",
   Brighter: "brighter-icon.svg",

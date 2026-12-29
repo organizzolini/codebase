@@ -36,6 +36,8 @@ export interface CompactBarProperties {
     "onChange" | "onPageChange" | "pagination" | "value"
   >;
   sky: UseSkyRowsResult;
+  /** How many results the layout draws, which the closing button says. */
+  total?: number | undefined;
   /** A phone's bar, or buttons beside a drawer. */
   variant: "bottom" | "side";
 }
@@ -49,7 +51,7 @@ export function CompactBar(
   properties: Readonly<CompactBarProperties>,
 ): ReactNode {
   const { catalog, className, date, grouping, layout } = properties;
-  const { onFollow, page, query, sky, variant } = properties;
+  const { onFollow, page, query, sky, total, variant } = properties;
 
   // 🪝 Hooks
   const { onChange: onLayoutChange } = useLayoutQuery();
@@ -124,7 +126,7 @@ export function CompactBar(
         onCollapseAll={grouping.onCollapseAll}
         onExpandAll={grouping.onExpandAll}
         renderValuePanel={(binding) => <ValuePanel {...binding} />}
-        total={isPaged ? page?.total : undefined}
+        total={total}
         value={value}
         variant={variant}
       />

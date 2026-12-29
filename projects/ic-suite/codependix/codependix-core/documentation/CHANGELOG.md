@@ -1,3 +1,15 @@
+## 0.0.159 (2026-12-29)
+
+### 🔥 Performance
+
+- **codependix:** ⚡️ build import graphs from each project's own files ([#4275](https://github.com/organizzolini/codebase/pull/4275), [#4256](https://github.com/organizzolini/codebase/issues/4256))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.155
+- Updated codependix-output to 0.0.161
+- Updated codependix-input to 0.0.160
+
 ## 0.0.158 (2026-12-27)
 
 ### 🧱 Updated Dependencies

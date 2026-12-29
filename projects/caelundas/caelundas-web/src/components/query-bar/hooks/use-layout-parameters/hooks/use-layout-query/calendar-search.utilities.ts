@@ -1,7 +1,6 @@
 import { createElement } from "react";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   EVENT_COUNT_FORMAT,
@@ -87,7 +86,7 @@ export function createEventGroupFields(
       derivedFields.push({
         description: describeField(facet),
         eventField: facet.eventField,
-        icon: createElement(AttributeIcon, { name: facet.icon ?? "clock" }),
+        icon: createFieldIcon(facet),
         id: facet.id,
         isDerived: true,
         label: facet.name,

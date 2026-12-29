@@ -4,8 +4,8 @@ import { Injectable } from "@nestjs/common";
 
 import { ROOT_PROJECT_NAME } from "./projects.constants";
 
-import type { Snapshot } from "../snapshots/snapshots.types";
 import type { Project } from "./projects.types";
+import type { Snapshot } from "@codebase/processes";
 
 /**
  * Finds the projects of a tree, and which one holds a file.

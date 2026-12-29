@@ -8,7 +8,7 @@ import type { UseLoadedReadResult } from "./use-loaded-read.types";
 // 🧩 Hook
 
 /**
- * Says what a load read for the layout shown: its groups, metrics and page.
+ * Says what a load read for the layout shown: its groups, metrics, page and total.
  */
 export function useLoadedRead(): UseLoadedReadResult {
   // 🪝 Hooks
@@ -20,7 +20,7 @@ export function useLoadedRead(): UseLoadedReadResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { findLoadedFor, findPagePlace };
+  return { findLoadedFor, findPagePlace, findTotal };
 }
 
 // 🔏 Private Functions
@@ -52,4 +52,18 @@ function findPagePlace(
   return layout === "table" && loaded.layout === layout
     ? (loaded.groups?.store.levels.get(TOP_LEVEL)?.page ?? null)
     : null;
+}
+
+/**
+ * How many results the layout draws: its top level's groups, else its events; none for a load that was for another layout.
+ */
+function findTotal(
+  loaded: Readonly<Pick<CalendarData, "events" | "groups" | "layout" | "page">>,
+  layout: LayoutName,
+): number | undefined {
+  if (loaded.layout !== layout) return undefined;
+
+  const page = loaded.page ?? loaded.groups?.store.levels.get(TOP_LEVEL)?.page;
+
+  return page?.total ?? loaded.events.length;
 }

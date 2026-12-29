@@ -48,6 +48,8 @@ export interface LibraryEntry {
 
 /** Optional literature filters and position bounds; `true` for a bare filter. */
 export interface LiteratureCommandOptions extends LibrarySourceRange {
+  /** Take a filter left out as "All" rather than ask for it. */
+  all?: boolean;
   author?: CommandOptionValue;
   provider?: CommandOptionValue;
   relink?: boolean;
@@ -58,6 +60,7 @@ export interface LiteratureCommandOptions extends LibrarySourceRange {
  * Inputs for resolving one literature filter from its flag or a prompt.
  */
 export interface LiteratureFilterArguments {
+  all: boolean | undefined;
   label: string;
   listChoices: () => CommandOptionChoice[];
   message: string;

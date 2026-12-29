@@ -44,21 +44,19 @@ export class EventsBinder extends QuerySqlBinder {
     return ` where e.end_local_day >= cast('${first}' as date) and e.start_local_day <= cast('${last}' as date)`;
   }
 
-  /**
-   * The links `l` to the attributes, each beside a `v.value`: its place in the
-   * list, or the SQL `toValue` gives.
-   */
-  public link(
-    attributes: readonly string[],
-    toValue: (id: string, place: number) => string = (_id, place) =>
-      String(place),
-  ): string {
-    const values = attributes.map((id, place) => {
-      this.named.add(id);
+  /** The links `l` to the attributes, each beside its place as `v.value`. */
+  public link(attributes: readonly string[]): string {
+    const values = attributes.map(
+      (id, place) => `(cast('${id}' as uuid), ${String(place)})`,
+    );
 
-      return `(cast('${id}' as uuid), ${toValue(id, place)})`;
-    });
+    return `${this.name(attributes)} l join (values ${values.join(", ")}) as v(attribute_id, value) on v.attribute_id = l.attribute_id`;
+  }
 
-    return `links l join (values ${values.join(", ")}) as v(attribute_id, value) on v.attribute_id = l.attribute_id`;
+  /** The relation of the events' links, holding those to the attributes. */
+  public name(attributes: readonly string[]): string {
+    for (const id of attributes) this.named.add(id);
+
+    return "links";
   }
 }

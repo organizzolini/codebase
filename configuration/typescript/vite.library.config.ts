@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
+import { z } from "zod";
 
 import type { UserConfig } from "vite";
 
@@ -29,6 +32,32 @@ export interface ViteLibraryConfigOptions {
    * Defaults to `configuration/tsconfig.build.json` in the package directory.
    */
   readonly tsconfigPath?: string;
+}
+
+/** What a bundled package's manifest must say. */
+const bundledManifestSchema = z.object({
+  publishConfig: z.object({ types: z.string() }),
+});
+
+/** Where a workspace package's build writes its declarations. */
+function builtDeclarations(packageDirectory: string, name: string): string {
+  const manifestPath = createRequire(
+    path.join(packageDirectory, "package.json"),
+  ).resolve(`${name}/package.json`);
+  const manifest = bundledManifestSchema.safeParse(
+    JSON.parse(readFileSync(manifestPath, "utf8")),
+  );
+
+  if (!manifest.success) {
+    throw new Error(
+      `Bundled package "${name}" declares no \`publishConfig.types\`, where its build writes its declarations.`,
+    );
+  }
+
+  return path.resolve(
+    path.dirname(manifestPath),
+    manifest.data.publishConfig.types,
+  );
 }
 
 /**
@@ -62,6 +91,14 @@ export function createViteLibraryConfig(
     typeof entry === "string"
       ? { "src/index": path.resolve(packageDirectory, entry) }
       : entry;
+
+  // API Extractor cannot read TypeScript sources, which workspace exports name.
+  const paths = Object.fromEntries(
+    bundledPackages.map((name) => [
+      name,
+      [builtDeclarations(packageDirectory, name)],
+    ]),
+  );
 
   return defineConfig({
     build: {
@@ -111,6 +148,9 @@ export function createViteLibraryConfig(
       dts({
         bundleTypes: {
           bundledPackages: [...inlinedPackages],
+          extractorConfig: {
+            compiler: { overrideTsconfig: { compilerOptions: { paths } } },
+          },
         },
         entryRoot: "src",
         tsconfigPath,

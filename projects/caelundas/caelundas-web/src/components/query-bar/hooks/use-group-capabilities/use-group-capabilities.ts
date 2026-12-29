@@ -1,6 +1,6 @@
 import { createElement, use, useCallback, useMemo } from "react";
 
-import { AttributeIcon } from "../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
+import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
@@ -44,14 +44,19 @@ export function useGroupCapabilities(
     );
     const reason = `Set by the ${LAYOUT_LABELS[layout]} layout`;
     const toFacets = (periods: readonly DerivedPeriodId[]): QueryFacetModel[] =>
-      periods.map((period) => ({
-        icon: createElement(AttributeIcon, {
-          name: DERIVED_PERIOD_ICONS[period],
-        }),
-        key: `locked-${period}`,
-        label: names.get(period) ?? period,
-        lockedReason: reason,
-      }));
+      periods.map((period) => {
+        const label = names.get(period) ?? period;
+
+        return {
+          icon: createElement(AttributeLead, {
+            icon: DERIVED_PERIOD_ICONS[period],
+            label,
+          }),
+          key: `locked-${period}`,
+          label,
+          lockedReason: reason,
+        };
+      });
 
     return layout === "timeline"
       ? { after: toFacets(LOCKED_TIMELINE_GROUPS[scale]), before: [] }

@@ -9,13 +9,13 @@ import { PairingService } from "./modules/pairing/pairing.service";
 import { UnlistedService } from "./modules/unlisted/unlisted.service";
 
 import type { TreeItem } from "../items/items.types";
-import type { ChangedFile } from "../snapshots/snapshots.types";
 import type {
   Classification,
   ClassifyArguments,
   Readable,
 } from "./classification.types";
 import type { Decision } from "./modules/decisions/decisions.types";
+import type { ChangedFile } from "@codebase/processes";
 import type { ChangedItem, ReportFailure } from "@codometer/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

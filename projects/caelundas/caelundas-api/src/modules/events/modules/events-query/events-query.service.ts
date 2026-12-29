@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { QuerySqlLevelService } from "@codebase/persistence";
+
 import {
   EVENT_COLUMNS_SQL,
   EVENT_LINKS_SQL,
@@ -8,7 +10,7 @@ import { FilteringService } from "../../../filtering/filtering.service";
 import { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
-import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sql.service";
+import { GroupingMapService } from "../grouping/modules/grouping-map/grouping-map.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import { SPAN_AGGREGATES, toClampedOffsetSql } from "./events-query.constants";
@@ -45,10 +47,11 @@ export class EventsQueryService {
     private readonly eventPageService: EventPageService,
     private readonly eventsSpanService: EventsSpanService,
     private readonly filteringService: FilteringService,
-    private readonly groupingSqlService: GroupingSqlService,
+    private readonly groupingMapService: GroupingMapService,
     private readonly groupOrderService: GroupOrderService,
     private readonly measuresService: MeasuresService,
     private readonly measureSqlService: MeasureSqlService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
     private readonly sortingService: SortingService,
   ) {}
 
@@ -60,7 +63,7 @@ export class EventsQueryService {
 
   /** What `grouping` selects of each event: its keys and what is measured. */
   private compileColumns(
-    { grouping, index }: EventsQuery,
+    { index }: EventsQuery,
     { binder, places }: GroupsContext,
     {
       columns,
@@ -76,9 +79,6 @@ export class EventsQueryService {
 
     return [
       "e.*",
-      ...grouping.map(
-        (_, at) => `coalesce(g${String(at)}.group_key, '') as k${String(at)}`,
-      ),
       this.eventsSpanService.compileInstants(),
       ...columns,
       ...progressive,
@@ -111,22 +111,28 @@ export class EventsQueryService {
   ): { length: string; sql: string } {
     const { grouping, index } = query;
     const spanned = this.compileSpanned(query, measures, context);
-    const relations = this.groupingSqlService.compile(grouping, {
-      binder: context.binder,
-      index,
-    });
+    const map = this.groupingMapService.mapOf(grouping, index, context.binder);
+    const headings = grouping.map(({ field }, at) =>
+      this.querySqlLevelService.compileHeadingJoin(field, {
+        alias: `g${String(at)}`,
+        binder: context.binder,
+        map,
+      }),
+    );
     const columns = this.compileColumns(query, context, {
-      columns: spanned.columns,
+      columns: [
+        ...headings.map(
+          ({ slug }, at) => `coalesce(${slug}, '') as k${String(at)}`,
+        ),
+        ...spanned.columns,
+      ],
       measures,
     });
-    const joins = relations.map(
-      (relation, at) =>
-        ` left join (${relation}) as g${String(at)} on g${String(at)}.event_id = e.id`,
-    );
+    const joins = headings.map(({ join }) => join).join("");
 
     return {
       length: spanned.length,
-      sql: `select ${columns.join(", ")} from filtering e${joins.join("")}${spanned.join}${context.joined}`,
+      sql: `select ${columns.join(", ")} from ${map.items.from}${joins}${spanned.join}${context.joined}`,
     };
   }
 

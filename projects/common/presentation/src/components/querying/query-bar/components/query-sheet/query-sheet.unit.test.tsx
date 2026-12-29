@@ -246,6 +246,22 @@ describe(QuerySheet, () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
+    it("leaves its height to the drawer, as tall as its content up to a limit", async () => {
+      show();
+      await openTab("Group");
+
+      const heights = sheet().className.match(
+        /\[--drawer-content-(?:max-)?height:[^\]]+\]/gu,
+      );
+
+      expect(heights).toStrictEqual([
+        "[--drawer-content-height:var(--drawer-height,auto)]",
+        "[--drawer-content-max-height:calc(100dvh-6rem)]",
+        // Only for a drawer with snap points.
+        "[--drawer-content-height:100dvh]",
+      ]);
+    });
+
     it("switches tabs without closing", async () => {
       show();
       await openTab("Group");

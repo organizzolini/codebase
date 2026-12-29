@@ -2,8 +2,9 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { SnapshotsService } from "@codebase/processes";
+
 import { SyntaxService } from "../../../../../syntax/syntax.service";
-import { SnapshotsService } from "../../../snapshots/snapshots.service";
 
 import type { SyntaxMatch } from "../../../../../syntax/syntax.types";
 import type { TreeItem } from "../../../items/items.types";

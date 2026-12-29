@@ -53,6 +53,60 @@ describe(QuerySqlLevelService, () => {
 
   // 🧪 Tests
 
+  describe("compileHeadingJoin", () => {
+    it.each([
+      ["weight", "Unknown field weight."],
+      ["words", "words cannot be grouped by."],
+    ])("refuses to join %s", (field, message) => {
+      expect(() =>
+        service.compileHeadingJoin(field, {
+          alias: `"g"`,
+          binder: new QuerySqlBinder(),
+          map: levelMap(),
+        }),
+      ).toThrow(new RangeError(message));
+    });
+
+    it("heads a record by its own column, ordered by its bytes", () => {
+      expect(
+        service.compileHeadingJoin("name", {
+          alias: `"g"`,
+          binder: new QuerySqlBinder(),
+          map: levelMap(),
+        }),
+      ).toStrictEqual({
+        join: "",
+        rank: `n."name" collate "C"`,
+        slug: `n."name"::text`,
+      });
+    });
+
+    it("joins nothing for a link whose values have no ids", () => {
+      const map = levelMap();
+      const storage: QuerySqlStorage = {
+        idsOf: () => [],
+        item: "item",
+        kind: "link",
+        table: "links",
+        type: "uuid",
+        value: "value",
+        values: ["oak"],
+      };
+
+      expect(
+        service.compileHeadingJoin("material", {
+          alias: `"g"`,
+          binder: new QuerySqlBinder(),
+          map: { ...map, read: () => storage },
+        }),
+      ).toStrictEqual({
+        join: "",
+        rank: "null::integer",
+        slug: "null::varchar",
+      });
+    });
+  });
+
   describe("compileLevel", () => {
     it.each([
       ["weight", "Unknown field weight."],
