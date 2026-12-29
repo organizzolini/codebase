@@ -1,7 +1,8 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "@tanstack/react-router";
 
-import { createQueryClient } from "./components/calendar-frame/events-api.utilities";
+import { createQueryClient } from "@codebase/presentation";
+
 import { PageNotFound } from "./components/page-not-found/page-not-found";
 import { routeTree } from "./routeTree.gen";
 

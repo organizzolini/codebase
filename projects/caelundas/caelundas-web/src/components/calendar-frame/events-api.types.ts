@@ -12,12 +12,6 @@ import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
 
-/** One GraphQL operation to send. */
-export interface ApiOperation {
-  query: string;
-  variables: Record<string, unknown>;
-}
-
 /** The attributes query's rows, their facets, and the data's zone. */
 export interface AttributeAnswer {
   attributes: AttributeFieldsFragment[];
@@ -473,10 +467,3 @@ export type SortWrite = (
     sort: readonly SortLevelInput[],
   ) => readonly SortLevelInput[] | undefined,
 ) => void;
-
-/** An operation waiting for the next batched request. */
-export interface WaitingOperation {
-  operation: ApiOperation;
-  resolve: (answer: Promise<unknown>) => void;
-  signal: AbortSignal | undefined;
-}
