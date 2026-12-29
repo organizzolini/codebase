@@ -73,7 +73,7 @@
       "executor": "nx:run-commands",
       "inputs": ["{projectRoot}/**/*", "default"],
       "options": {
-        "command": "pnpm exec vitest run examples.integration.test.ts",
+        "command": "pnpm exec vitest run --config configuration/vitest.config.ts examples.integration.test.ts",
         "cwd": "{projectRoot}"
       },
       "outputs": []
