@@ -10,6 +10,8 @@
     "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
+    "ignore": "catalog:",
+    "jiti": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",

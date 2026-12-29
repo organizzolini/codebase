@@ -1030,9 +1030,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -1953,9 +1950,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -3007,6 +3001,12 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      ignore:
+        specifier: 'catalog:'
+        version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -3398,6 +3398,12 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      ignore:
+        specifier: 'catalog:'
+        version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -4179,6 +4185,9 @@ importers:
       ignore:
         specifier: 'catalog:'
         version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
