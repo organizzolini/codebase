@@ -12,6 +12,16 @@ Releases are fully automated on merge to `main`:
 
 A release run takes long enough that another pull request often merges while it works. When `main` moves under it, the run steps aside rather than failing on a rejected push: the step that notices sets `RELEASE_SUPERSEDED` for the rest of the job, nothing more is pushed, tagged or published, and the newer commit's own run releases everything this one would have. Steps 1, 2 and 3 check before they start, step 3 keeps checking while it waits for the merge queue, and steps 3 and 4 check again when a push to `main` is rejected.
 
+## Reports
+
+🧝 Continuous Reporting writes the call, dependency, size and vocabulary reports, the entity diagrams, and the synchronized files on each push to `main`, apart from the release, which needs none of them. It checks out the newest `main`, and GitHub keeps only the newest waiting run, so one run can report on several merges.
+
+Its `land-commit` step commits what changed as `chore(documentation): 📝 write the code reports [skip ci]`, which releases nothing and starts no workflow. A commit on `main` restarts every group in the merge queue and makes a running release step aside, so it first waits for the queue to empty and for the release of `main`'s tip to finish, looking every 30 seconds for an hour. It then moves the commit onto that tip and pushes it, and waits again when `main` moved first. A newer merge that changed the same files leaves them to its own run.
+
+A failed release can be run again only while its commit is `main`'s tip. Once a reports commit sits on top, start Continuous Deployment by hand on `main` instead.
+
+## Versions
+
 Nx release owns the independent ic-suite package and image versions (tagged `<project>@<version>`, with each project's history in its own `documentation/CHANGELOG.md`); semantic-release owns the single codebase version, which is cosmetic for the images and a sum of everything released (tagged `v<version>`, and the only GitHub releases made from here on, so the Latest one is what the README version badge shows). Each package's README carries an npm version badge. The first ic-suite versions were also given GitHub releases of their own, before changelogs replaced them; those stay as they are.
 
 A new publishable package needs `"version": "0.0.0"` added to its `package.json` by hand: the conformetry templates leave `version` out, because Nx owns it once the package is released and a pinned value would fail conformance on every bump. Nx and `npm publish` both need the field. Nx treats the manifest version as the one already released: with no `<project>@<version>` tag yet, it bumps from that version using the package's whole commit history. Starting at `0.0.0` makes the first release `0.0.1` when that history resolves to a patch, which covers `feat` and `fix` commits on a `0.x` package. A breaking change in the history makes it `0.1.0` instead. A new application with an image is the same: its GraphQL API or TanStack template leaves `version` out, so add `"version": "0.0.1"` by hand and mark it `private`, and the release bumps it from there.

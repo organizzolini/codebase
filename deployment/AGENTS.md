@@ -17,6 +17,7 @@ runs a child process goes through `ExecutionService` from
 | `tag-packages`     | `src/modules/tag-packages`                           | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first |
 | `publish-packages` | `src/modules/release-group/modules/publish-packages` | 📦 Publish Packages in Continuous Deployment                           |
 | `link-packages`    | `src/modules/release-group/modules/link-packages`    | 🔗 Link Packages in Continuous Deployment                              |
+| `land-commit`      | `src/modules/land-commit`                            | 🛬 Land Reports in Continuous Reporting                                |
 | `helm-lint`        | `src/modules/helm-releases/modules/helm-lint`        | The `helm-lint` target of this project                                 |
 | `helm-render`      | `src/modules/helm-releases/modules/helm-render`      | The `helm-render` target of this project, with `--directory`           |
 
@@ -31,7 +32,8 @@ keeps the reason a command never ran in the message a caller prints, and its
 group and runs registry calls six at a time; `src/modules/main-tip` notices when
 `main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every
 later release step skips on. `tag-codebase` also waits there for the merge queue to
-empty, since its commit on `main` would restart every queued group.
+empty, since its commit on `main` would restart every queued group. `land-commit` waits for
+the queue and for the release of `main`'s tip, which its commit would otherwise stop.
 
 ### Helm Targets
 
