@@ -14,6 +14,8 @@ the more interesting number.
 npm install --save-dev @codometer/cli
 ```
 
+It brings its own TypeScript, so the one your workspace has does not matter.
+
 ```bash
 codometer --config codometer.config.ts
 ```
@@ -47,7 +49,7 @@ required** — codometer never searches for a configuration file and has no
 default one, and a run without the flag is refused with an error naming it:
 
 ```bash
-codometer --config configuration/ic-suite/codometer.config.ts --check limits
+codometer --config codometer.config.ts --check limits
 ```
 
 | Flag                       | Purpose                                                                                                                          |
@@ -128,7 +130,7 @@ measured — its own sources, and whatever inputs the configuration declares for
 it:
 
 ```bash
-cd projects/common/observability && codometer --config codometer.config.ts --check limits
+cd packages/orders && codometer --config codometer.config.ts --check limits
 ```
 
 The configuration is exactly the file `--config` names: nothing is searched
@@ -142,8 +144,7 @@ A configuration file is always read as a plain object — one exported as a
 function is not recognized, and falls back to an empty configuration, the
 same way a file exporting `42` does. So a project answering for itself writes
 its own `codometer.config.ts`, typically by importing and spreading a shared
-object a workspace root exports, the way this repository's own projects each
-spread [`configuration/ic-suite/codometer.config.ts`](../../../configuration/codometer.config.ts).
+object a file at the workspace root exports.
 
 ## What gets measured
 
@@ -323,13 +324,13 @@ A repository that declares its limits one per project has no single file left
 to read them from. `codometer configuration` is that reading:
 
 ```bash
-codometer configuration --limits --config configuration/ic-suite/codometer.config.ts
+codometer configuration --limits --config codometer.config.ts
 ```
 
 ```text
-| Directory        | Metric                    | Label | Severity | Value   | Declared in                          |
-| ---              | ---                       | ---   | ---      | ---     | ---                                  |
-| projects/common/observability  | `Compiled JavaScript.size`| —     | fail     | 12.00 kB | `projects/common/observability/codometer.config.ts`|
+| Directory       | Metric                     | Label | Severity | Value    | Declared in                           |
+| ---             | ---                        | ---   | ---      | ---      | ---                                   |
+| packages/orders | `Compiled JavaScript.size` | —     | fail     | 12.00 kB | `packages/orders/codometer.config.ts` |
 ```
 
 It walks for every file beneath the directory it is given that is named like
@@ -344,7 +345,7 @@ exclusions the walk honors — a workspace often states its shared configuration
 in a file every project spreads rather than at its own root:
 
 ```bash
-codometer configuration --limits --config configuration/ic-suite/codometer.config.ts
+codometer configuration --limits --config codometer.config.ts
 ```
 
 Drop `--limits` to list everything each configuration resolved to: its inputs,
@@ -419,10 +420,7 @@ limit does. There is no separate flag for it, and no inheritance between
 codometer measures comments in, so expressing "every language at one budget,
 except one language at another" means writing the general budget once per
 covered language rather than once for all of them, leaving the exception for
-its own, narrower selector. See
-[`configuration/ic-suite/codometer.config.ts`](../../../configuration/codometer.config.ts)
-for how this repository derives one selector per language from its own list of
-comment-bearing languages.
+its own, narrower selector.
 
 Each entry becomes one badge, in the order configured, rendered into the group
 it names — `conventions` by default. Symbol counting happens during the walk
@@ -432,7 +430,7 @@ over the sources.
 The full reference — kinds, modifiers, colors, groups, the comment-selector
 fields, and how `patterns` narrows a symbol counter rather than being what it
 counts — is in
-[**@codometer/input**](../codometer-input/README.md#custom-statistics).
+[**@codometer/input**](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-input/README.md#custom-statistics).
 
 ## Output
 
@@ -509,7 +507,7 @@ it does not exist. A markdown output's `write` function is the whole of that
 customizable behavior — it both decides what the report says and where it
 lands, in place of what used to be two separate `render` and `write`
 callbacks — and leaving it unset keeps the built-in rendering and writing. See
-[writing markdown](../codometer-input/README.md#writing-markdown).
+[writing markdown](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-input/README.md#writing-markdown).
 
 ### What codometer writes, it does not measure
 
@@ -647,7 +645,7 @@ compares with the point where the branch left that ref, and reads both sides
 through git. It needs git 2.34 or later, and enough history to find that point.
 It needs no build, and leaves your index and working tree alone. You declare
 what to list under
-[`changes`](../codometer-input/README.md#changes).
+[`changes`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-input/README.md#changes).
 
 The two sides are measured at once, each in its own process. Both use the
 packages installed in the checkout now, so a branch that changes dependencies
@@ -713,8 +711,12 @@ The section holds, in this order:
    it, or its configuration names no report any more. An untouched project that
    was not built is left out, as its sizes cannot have moved. Where the
    `--config` file was absent, unreadable or without `changes` before the
-   branch, projects' configurations are looked for by the name they have now,
-   and one problem says so if a baseline report is not found.
+   branch, projects' configurations are looked for by the name they have now.
+   One problem says so when a project had none of that name and its baseline
+   report is not found. Where it had one that can be read, a baseline report
+   that is not found gives no problem, and the size shows as new. Without
+   `--baseline-url`, the whole section is left out when no project in it has a
+   baseline report.
 6. **All metrics**, a closed fold of the source metrics that changed, for the
    projects the branch touched. Both sides are measured with the configuration
    in the working tree.
@@ -735,12 +737,12 @@ missing or bad flag, a ref git does not know, a configuration without
 
 ## Packages
 
-| Package                                                  | Role                                                                                                                    |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [`@codometer/cli`](README.md)                            | Parses the command line, prints, logs, and sets the exit code. Knows nothing about any particular repository            |
-| [`@codometer/core`](../codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `compare`, and `configuration`                            |
-| [`@codometer/input`](../codometer-input/README.md)       | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
-| [`@codometer/examples`](../codometer-examples/README.md) | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
+| Package                                                                                                                               | Role                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [`@codometer/cli`](README.md)                                                                                                         | Parses the command line, prints, logs, and sets the exit code. Knows nothing about any particular repository            |
+| [`@codometer/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `compare`, and `configuration`                            |
+| [`@codometer/input`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-input/README.md)       | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
+| [`@codometer/examples`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/codometer/codometer-examples/README.md) | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
 
 Which paths to skip, where the output goes, and how Python is reached are all
 configuration. That split is what lets the CLI be a general tool rather than
@@ -766,32 +768,6 @@ has already been handed a refusal and needs the fix should start from that
 package's [AGENTS.md](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codometer/codometer-examples/AGENTS.md), which maps each message
 codometer prints to the example that reproduces it.
 
-## Start
-
-```bash
-nx run codometer-cli:start
-```
-
-Pass the flags from [Usage](#usage) after `--`, so
-`nx run codometer-cli:start -- --check limits` gates the current directory
-from source.
-
-## Test
-
-```bash
-nx run codometer-cli:vitest
-```
-
-## Contributing
-
-```bash
-nx run codometer-cli:build   # Compile
-```
-
 ## License
 
-MIT — see [LICENSE](../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../../configuration/conformetry-templates/nestjs-command-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).
