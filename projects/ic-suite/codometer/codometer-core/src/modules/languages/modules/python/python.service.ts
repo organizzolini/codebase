@@ -54,25 +54,28 @@ export class PythonService {
     command: string,
     { error, signal, status, stderr }: SpawnSyncReturns<string>,
   ): PythonAnalysisError {
-    const written = stderr.trim().split("\n").at(-1);
+    const cause = error?.message;
 
-    if (status !== null) {
-      return new PythonAnalysisError(
-        command,
-        written || `it exited with status ${status}`,
-        !NOT_STARTED_STATUSES.has(status),
-      );
+    // With no process there is no output to read either, whatever the type says.
+    if (status === null && signal === null) {
+      return new PythonAnalysisError(command, String(cause), false);
     }
 
-    const detail = error?.message ?? written;
+    const written = stderr.trim().split("\n").at(-1);
+    const ending =
+      status === null
+        ? `it was stopped by ${signal}`
+        : `it exited with status ${status}`;
+    const reason =
+      status !== null && written
+        ? written
+        : [ending, cause ?? written].filter(Boolean).join(": ");
 
-    return signal === null
-      ? new PythonAnalysisError(command, String(detail), false)
-      : new PythonAnalysisError(
-          command,
-          `it was stopped by ${signal}${detail ? `: ${detail}` : ""}`,
-          true,
-        );
+    return new PythonAnalysisError(
+      command,
+      reason,
+      !NOT_STARTED_STATUSES.has(status),
+    );
   }
 
   /** Starts the script, and gives what it wrote or throws why it could not. */

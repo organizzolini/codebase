@@ -205,16 +205,6 @@ describe(PythonService, () => {
       { status: 126, stderr: "sh: 1: python9: Permission denied\n" },
       "sh: 1: python9: Permission denied",
     ],
-    [
-      "has no shell to start it",
-      {
-        error: Object.assign(new Error("spawnSync /bin/sh ENOENT"), {
-          code: "ENOENT",
-        }),
-        status: null,
-      },
-      "spawnSync /bin/sh ENOENT",
-    ],
   ])("says what to set when the command %s", (_case, answer, reason) => {
     spawnSyncMock.mockReturnValue(finished(answer));
 
@@ -226,6 +216,21 @@ describe(PythonService, () => {
       }),
     ).toThrow(
       `could not measure Python with \`python9\`: ${reason}. Install Python 3, or set \`python: { command }\``,
+    );
+  });
+
+  it("says what to set when no process could be started for the command", () => {
+    // The real call, whose answer then has no output at all.
+    spawnSyncMock.mockReset();
+
+    expect(() =>
+      service.analyze({
+        command: "python3",
+        pythonFiles: ["src/app.py"],
+        workingDirectory: "/no/such/folder",
+      }),
+    ).toThrow(
+      /could not measure Python with `python3`: spawnSync \S+ ENOENT\. Install Python 3, or set/u,
     );
   });
 
@@ -247,6 +252,16 @@ describe(PythonService, () => {
         status: null,
       },
       "it was stopped by SIGTERM: spawnSync /bin/sh ENOBUFS",
+    ],
+    [
+      "exits by itself when stopped for writing too much",
+      {
+        error: Object.assign(new Error("spawnSync /bin/sh ENOBUFS"), {
+          code: "ENOBUFS",
+        }),
+        status: 143,
+      },
+      "it exited with status 143: spawnSync /bin/sh ENOBUFS",
     ],
     ["writes no result", { stdout: "" }, "Unexpected end of JSON input"],
   ])(

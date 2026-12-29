@@ -31,7 +31,9 @@ export const PYTHON_PROGRAM =
 export const PYTHON_SCRIPT_VARIABLE = "CODOMETER_PYTHON_SCRIPT";
 
 /** A shell's exits for a command it cannot run or find. */
-export const NOT_STARTED_STATUSES: ReadonlySet<number> = new Set([126, 127]);
+export const NOT_STARTED_STATUSES: ReadonlySet<null | number> = new Set([
+  126, 127,
+]);
 
 // 🚨 Errors
 
