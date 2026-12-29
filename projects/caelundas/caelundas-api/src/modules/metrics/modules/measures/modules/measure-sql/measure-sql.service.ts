@@ -7,6 +7,7 @@ import { EMPTY_VALUES } from "../../measures.constants";
 import { REACH_SQL, SORT_COLUMNS, toNamedSql } from "./measure-sql.constants";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
+import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import type { AggregateKind, CatalogMeasure } from "../../measures.types";
 import type {
   Column,
@@ -59,20 +60,6 @@ export class MeasureSqlService {
     };
 
     return `cast(${aggregates[kind] ?? "0"} as double precision)`;
-  }
-
-  /** The distinct attributes of each group, or the distinct values of a field. */
-  private compileAttributed(
-    options: MeasureSqlOptions,
-    [name, counted, values]: readonly [string, string, string],
-  ): Column {
-    const from = `grouping e join ${options.links} l on l.calendar_event_id = e.id${values}`;
-
-    return this.toJoined(options.keys, [
-      name,
-      `cast(count(distinct ${counted}) as double precision)`,
-      from,
-    ]);
   }
 
   /** What each group reads beside its measures: size, counts, sort columns. */
@@ -149,7 +136,11 @@ export class MeasureSqlService {
         joined.push(this.compileCovered(measure, options));
       } else if (aggregate === "distinct-attributes") {
         joined.push(
-          this.compileAttributed(options, [slug, "l.attribute_id", ""]),
+          this.toJoined(options.keys, [
+            slug,
+            "cast(count(distinct l.attribute_id) as double precision)",
+            "grouping e join calendar_event_attributes l on l.calendar_event_id = e.id",
+          ]),
         );
       } else {
         const value = this.compileAggregate(aggregate, measure, spanLength);
@@ -164,27 +155,22 @@ export class MeasureSqlService {
   /** The count of each counted field's distinct values. */
   private compileValues(options: MeasureSqlOptions): Column[] {
     return options.attributes.flatMap((attribute, at) => {
-      const pairs = this.listValues(attribute, options.index);
+      const id = options.index.idByKey.get(
+        attribute.replace(ATTRIBUTE_PREFIX, ""),
+      );
+      const values = options.index.children.get(id ?? "") ?? [];
 
-      // An attribute with no values counts none.
-      if (pairs.length === 0) {
-        return [];
-      }
+      // An attribute with no values, as a value is, counts none.
+      if (values.length === 0) return [];
 
-      const values = ` join (values ${pairs.join(", ")}) as p(attribute_id, path) on p.attribute_id = l.attribute_id`;
-      const name = `distinct_attribute${String(at)}`;
-
-      return [this.compileAttributed(options, [name, "p.path", values])];
+      return [
+        this.toJoined(options.keys, [
+          `distinct_attribute${String(at)}`,
+          "cast(count(distinct v.value) as double precision)",
+          `grouping e join (select l.calendar_event_id, v.value from ${options.binder.link(values)}) as v on v.calendar_event_id = e.id`,
+        ]),
+      ];
     });
-  }
-
-  /** The numbers of a counted field's values; a value has none. */
-  private listValues(attribute: string, index: AttributeIndex): string[] {
-    const id = index.idByKey.get(attribute.replace(ATTRIBUTE_PREFIX, ""));
-
-    return (index.children.get(id ?? "") ?? []).map(
-      (value, number) => `(cast('${value}' as uuid), ${String(number)})`,
-    );
   }
 
   /** A measure read over no value as its kind reads no events. */
@@ -258,11 +244,14 @@ export class MeasureSqlService {
   }
 
   /** Whether an event carries a Progressive attribute, as a condition on `e`. */
-  public compileProgressive(index: AttributeIndex, links: string): string {
+  public compileProgressive(
+    index: AttributeIndex,
+    binder: EventsBinder,
+  ): string {
     const id = index.idByKey.get(PROGRESSIVE_ATTRIBUTE_KEY);
-    const where =
-      id === undefined ? "false" : `l.attribute_id = cast('${id}' as uuid)`;
 
-    return `e.id in (select l.calendar_event_id from ${links} l where ${where}) as progressive`;
+    return id === undefined
+      ? "false as progressive"
+      : `e.id in (select l.calendar_event_id from ${binder.link([id])}) as progressive`;
   }
 }

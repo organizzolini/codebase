@@ -14,7 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, also the fields, such as Simple Aspect, that class it.
 - **average**:
-- **binder**: A `QuerySqlBinder` of `@codebase/persistence`, which turns each value of a filter into a placeholder, so none is written into the SQL.
+- **binder**: A statement's `EventsBinder`, a `QuerySqlBinder` of `@codebase/persistence`: it turns each value of a filter into a placeholder, writes in only attribute ids and checked days, and collects the `events` and `links` the statement reads.
 - **border**: The line between two IAU constellations, which `SkyfieldLinesService` samples along right ascension and declination.
 - **century**: A hundred years of events, the largest span the analytical reads are sized for.
 - **chiron**: A small body orbiting between Saturn and Uranus, plotted with its own glyph. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
@@ -41,6 +41,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
 - **filterable**:
+- **forget**: To drop a kept attribute index whose build failed, so the next request builds it again, as `forget` in `AttributesService` does.
 - **gamma**:
 - **gap**: The angle between neighbouring points of a curve, which the `sky` data keeps to at most one degree; measured in `skyfield-sky.service.unit.test.ts`.
 - **groupable**:

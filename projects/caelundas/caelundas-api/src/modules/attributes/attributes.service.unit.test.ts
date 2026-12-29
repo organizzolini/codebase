@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   ATTRIBUTES_PROVIDERS,
   createAttributes,
+  createAttributesService,
 } from "../../../testing/attributes/attribute-index";
 
 import { AttributesService } from "./attributes.service";
@@ -91,6 +92,57 @@ describe(AttributesService, () => {
       section: "Planets",
       slug: "mars",
     });
+  });
+
+  it("builds the index once a snapshot, shared by the reads in between", async () => {
+    expect.hasAssertions();
+
+    let builds = 0;
+    let snapshot = "1";
+    const service = await createAttributesService(
+      async () => {
+        await Promise.resolve();
+        builds += 1;
+
+        return [];
+      },
+      () => snapshot,
+    );
+    const [first, second] = await Promise.all([
+      service.index(),
+      service.index(),
+    ]);
+
+    expect(second).toBe(first);
+    expect(builds).toBe(1);
+
+    snapshot = "2";
+    await service.index();
+
+    expect(builds).toBe(2);
+  });
+
+  it("keeps no index whose build failed", async () => {
+    expect.hasAssertions();
+
+    let isDown = true;
+    const service = await createAttributesService(async () => {
+      await Promise.resolve();
+
+      if (isDown) throw new Error("The database is down.");
+
+      return [];
+    });
+
+    // Requests that arrive together share the build, and its error.
+    const together = [service.index(), service.index()];
+
+    await expect(together[0]).rejects.toThrow("The database is down.");
+    await expect(together[1]).rejects.toThrow("The database is down.");
+
+    isDown = false;
+
+    await expect(service.index()).resolves.toMatchObject({ roots: [] });
   });
 
   it("counts no root as a field or a value, but names each field's section for it", async () => {

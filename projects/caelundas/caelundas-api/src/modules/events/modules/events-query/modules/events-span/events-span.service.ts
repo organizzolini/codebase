@@ -5,6 +5,7 @@ import { toMinutesSql } from "../../../../../filtering/filtering.constants";
 import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
+import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 /**
  * Compiles the span events are measured over: the read's days.
@@ -21,18 +22,6 @@ export class EventsSpanService {
 
   // 🔏 Private Methods
 
-  /** A date as a parameter, or what stands in for it when none is given. */
-  private bindDay(
-    day: string | undefined,
-    fallback: string,
-    parameters: unknown[],
-  ): string {
-    return day === undefined
-      ? fallback
-      : // DuckDB types a selected parameter only through a cast from text.
-        `cast($${String(parameters.push(day))}::text as date)`;
-  }
-
   /** An instant in epoch milliseconds, as SQL; none for an open edge. */
   private toEpoch(instant: string): string {
     return `cast(round(cast(extract(epoch from ${instant}) as double precision) * 1000) as double precision)`;
@@ -47,18 +36,16 @@ export class EventsSpanService {
 
   /**
    * One row of the read's `first_day` and `last_day`: the dates, else the days
-   * the events of `events` cover.
+   * the events of `filtering` cover.
    */
-  public compileDays(
-    dates: DateRange | null,
-    events: string,
-    parameters: unknown[],
-  ): string {
-    const first = this.bindDay(dates?.[0], FIRST_DAY_SQL, parameters);
-    const last = this.bindDay(dates?.[1], LAST_DAY_SQL, parameters);
-    const from = dates === null ? ` from ${events} m` : "";
+  public compileDays(dates: DateRange | null, binder: EventsBinder): string {
+    if (dates === null) {
+      return `(select ${FIRST_DAY_SQL} as first_day, ${LAST_DAY_SQL} as last_day from filtering m)`;
+    }
 
-    return `(select ${first} as first_day, ${last} as last_day${from})`;
+    const [first, last] = dates.map((day) => binder.bind(day, "date"));
+
+    return `(select ${String(first)} as first_day, ${String(last)} as last_day)`;
   }
 
   /** An event's instants and whole minutes; an open edge gives none. */

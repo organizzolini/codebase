@@ -13,6 +13,7 @@ import {
 } from "../../../../../../../testing/events-application";
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import { GroupingService } from "../../grouping.service";
 
 import { GroupingSqlService } from "./grouping-sql.service";
@@ -20,12 +21,6 @@ import { GroupingSqlService } from "./grouping-sql.service";
 import type { EventsApplication } from "../../../../../../../testing/events-application";
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { EventGroupLevelInput } from "../../grouping.types";
-import type { GroupingSource } from "./grouping-sql.types";
-
-const SOURCE: GroupingSource = {
-  events: "calendar_events",
-  links: "calendar_event_attributes",
-};
 
 describe(GroupingSqlService, { timeout: 60_000 }, () => {
   let analyticalIngestService: AnalyticalIngestService;
@@ -70,12 +65,8 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
 
     // One level a statement, so each binds only the parameters it names.
     for (const level of parsed) {
-      const own: unknown[] = [];
-      const [relation] = compiler.compile([level], {
-        index,
-        parameters: own,
-        source: SOURCE,
-      });
+      const binder = new EventsBinder(null);
+      const [relation] = compiler.compile([level], { binder, index });
       const rows = await analyticalIngestService.query<{
         group_key: string;
         name: string;
@@ -83,9 +74,9 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         dataSource,
         {
           sort: ["e.name", "g.group_key"],
-          sql: `select e.name, g.group_key from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
+          sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events) select e.name, g.group_key from filtering e join (${String(relation)}) g on g.event_id = e.id`,
         },
-        own,
+        [...binder.parameters],
       );
       lines.push(
         rows
@@ -119,7 +110,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
 
     const found = await pairs([
       { attributes: ["body-mars", "body-moon"], field: "attribute:body" },
-      { attributes: ["body-type"], field: "attribute:body-type" },
+      { attributes: ["sign-taurus"], field: "attribute:sign" },
     ]);
     // A second grouping: one holds at most 16 levels.
     const derived = await pairs([
@@ -140,11 +131,10 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       { field: "end-century" },
     ]);
 
-    // A field as its own pick holds the events carrying any of its values.
     expect(found).toMatchInlineSnapshot(`
       [
         "Mars Retrograde|body-mars, Moon Conjunct Mars|body-mars, Moon Conjunct Mars|body-moon",
-        "Mars Retrograde|body-type, Moon Conjunct Mars|body-type",
+        "Mars Retrograde|sign-taurus",
       ]
     `);
     expect(derived).toMatchInlineSnapshot(`
@@ -179,7 +169,8 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         { field: "end-month" },
       ]).levels,
     });
-    const { condition, parameters } = await module
+    const binder = new EventsBinder(null);
+    const condition = await module
       .get(FilteringService, { strict: false })
       .compile(
         {
@@ -189,11 +180,12 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
             values: ["sign-aries"],
           },
         },
-        { dates: null, index },
+        index,
+        binder,
       );
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
-      .compile(levels, { index, parameters, source: SOURCE });
+      .compile(levels, { binder, index });
     const rows = await analyticalIngestService.query<{
       count: string;
       month: string;
@@ -202,9 +194,9 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       dataSource,
       {
         sort: ["sign", "month"],
-        sql: `select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
+        sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events e where ${condition}) select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from filtering e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id group by g0.group_key, g1.group_key`,
       },
-      parameters,
+      [...binder.parameters],
     );
 
     expect(

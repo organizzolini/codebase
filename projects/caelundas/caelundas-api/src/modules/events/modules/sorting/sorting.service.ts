@@ -9,6 +9,7 @@ import { MeasuresService } from "../../../metrics/modules/measures/measures.serv
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
+import type { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
 import type { SortDirection, SortLevel, SortPlaces } from "./sorting.types";
 import type { GraphQLData, SortLevelInput } from "@codebase/interface";
@@ -31,16 +32,6 @@ export class SortingService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The place of each value of a sort's field, in rank order; none for a value. */
-  private listPlaces(
-    attribute: string,
-    index: AttributeIndex,
-  ): [string, number][] {
-    const values = index.children.get(index.idByKey.get(attribute) ?? "") ?? [];
-
-    return values.map((id, place) => [id, place]);
-  }
 
   /** Why an ungrouped read cannot sort by a field. */
   private refuse(field: string, catalog: MetricCatalog): BadRequestException {
@@ -92,35 +83,34 @@ export class SortingService {
 
   /**
    * Each attribute a sort reads, its column of an event's least place under it,
-   * and the select items that make those columns from links `l`.
+   * and the joins to `e.id` that give those columns.
    */
   public compilePlaces(
     levels: readonly SortLevel[],
     index: AttributeIndex,
+    binder: EventsBinder,
   ): SortPlaces {
     const places = new Map<string, string>();
-    const selected: string[] = [];
+    const joins: string[] = [];
 
     for (const level of levels) {
-      if (level.kind !== "attribute" || places.has(level.attribute)) {
-        continue;
-      }
+      if (level.kind !== "attribute" || places.has(level.attribute)) continue;
 
-      const pairs = this.listPlaces(level.attribute, index);
+      // In rank order; a value has none.
+      const values =
+        index.children.get(index.idByKey.get(level.attribute) ?? "") ?? [];
 
-      if (pairs.length > 0) {
-        const column = `place${String(places.size)}`;
-        const whens = pairs.map(
-          ([id, place]) =>
-            `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
+      if (values.length > 0) {
+        const at = String(places.size);
+
+        places.set(level.attribute, `place${at}`);
+        joins.push(
+          ` left join (select l.calendar_event_id, min(v.value) as place${at} from ${binder.link(values)} group by 1) as p${at} on p${at}.calendar_event_id = e.id`,
         );
-
-        places.set(level.attribute, column);
-        selected.push(`min(case ${whens.join(" ")} end) as ${column}`);
       }
     }
 
-    return { places, selected };
+    return { joined: joins.join(""), places };
   }
 
   /**

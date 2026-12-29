@@ -1,16 +1,10 @@
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
+import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 // 🏷️ Types
 
-/** The relations the levels read, each a name or a parenthesized select. */
-export interface GroupingSource {
-  events: string;
-  links: string;
-}
-
 /** What every level of one read compiles with. */
 export interface LevelContext {
+  binder: EventsBinder;
   index: AttributeIndex;
-  parameters: unknown[];
-  source: GroupingSource;
 }

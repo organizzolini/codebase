@@ -1,4 +1,5 @@
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
+import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import type { CatalogMeasure } from "../../measures.types";
 
 // 🏷️ Types
@@ -10,13 +11,12 @@ export type Column = readonly [name: string, sql: string];
 export interface MeasureSqlOptions {
   /** The attributes whose distinct values each group counts. */
   attributes: readonly string[];
+  binder: EventsBinder;
   /** Columns of the distinct values each group counts. */
   columns: readonly string[];
   index: AttributeIndex;
   /** The columns of `grouping` holding the group keys. */
   keys: readonly string[];
-  /** The attribute links, joined to `grouping e`. */
-  links: string;
   measures: readonly CatalogMeasure[];
   /** Each attribute a sort reads, with its place's column in `grouping`. */
   places: ReadonlyMap<string, string>;

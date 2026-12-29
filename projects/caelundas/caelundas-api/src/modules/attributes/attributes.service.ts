@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
 import { Attribute } from "@codebase/caelundas-db";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
   FACET_FLAGS,
@@ -34,15 +35,63 @@ export class AttributesService {
   constructor(
     @InjectRepository(Attribute)
     private readonly attributeRepository: GraphRepository<Attribute>,
+    private readonly analyticalIngestService: AnalyticalIngestService,
     private readonly attributeRowsService: AttributeRowsService,
     private readonly naturalOrderService: NaturalOrderService,
   ) {}
 
   // 🔐 Private Fields
 
+  /** The one index kept, and the snapshot read before it. */
+  private latest:
+    | undefined
+    | { index: Promise<AttributeIndex>; snapshot: string };
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Reads every field with its values, the values in their rank. A root only heads its fields, so it is indexed as neither.
+   */
+  private async build(): Promise<AttributeIndex> {
+    const { attributes, parentIds } = await this.readAttributes();
+    const { children, headings, nodes, paths } = this.indexFields(
+      attributes,
+      parentIds,
+    );
+
+    for (const attribute of attributes) {
+      const fieldId = parentIds.get(attribute.id);
+      const values = fieldId === undefined ? undefined : children.get(fieldId);
+
+      if (fieldId !== undefined && values !== undefined) {
+        values.push(attribute.id);
+        nodes.set(attribute.id, this.toNode(attribute));
+        paths.set(
+          attribute.id,
+          this.toPath(attribute, paths.get(fieldId) ?? null, fieldId),
+        );
+      }
+    }
+
+    this.labelRepeats({ nodes, paths });
+
+    return {
+      children,
+      headings,
+      idByKey: new Map([...nodes.values()].map(({ id, key }) => [key, id])),
+      keyById: new Map([...nodes.values()].map(({ id, key }) => [id, key])),
+      nodes,
+      paths,
+      roots: [...children.keys()],
+    };
+  }
+
+  /** Drops a failed build, unless a newer one has replaced it. */
+  private forget(index: Promise<AttributeIndex>): void {
+    if (this.latest?.index === index) this.latest = undefined;
+  }
 
   /**
    * The fields, the children of roots, each takes its root's name as its section.
@@ -190,41 +239,24 @@ export class AttributesService {
     return blocked;
   }
 
-  /**
-   * Reads every field with its values, the values in their rank. A root only heads its fields, so it is indexed as neither.
-   */
+  /** The index, built again only once an ingest has changed the copies. */
   public async index(): Promise<AttributeIndex> {
-    const { attributes, parentIds } = await this.readAttributes();
-    const { children, headings, nodes, paths } = this.indexFields(
-      attributes,
-      parentIds,
+    const snapshot = await this.analyticalIngestService.readSnapshot(
+      this.attributeRepository.manager.dataSource,
     );
 
-    for (const attribute of attributes) {
-      const fieldId = parentIds.get(attribute.id);
-      const values = fieldId === undefined ? undefined : children.get(fieldId);
-
-      if (fieldId !== undefined && values !== undefined) {
-        values.push(attribute.id);
-        nodes.set(attribute.id, this.toNode(attribute));
-        paths.set(
-          attribute.id,
-          this.toPath(attribute, paths.get(fieldId) ?? null, fieldId),
-        );
-      }
+    // Nothing awaits between these lines, so requests arriving together share a build.
+    if (this.latest?.snapshot !== snapshot) {
+      this.latest = { index: this.build(), snapshot };
     }
+    const { index } = this.latest;
 
-    this.labelRepeats({ nodes, paths });
-
-    return {
-      children,
-      headings,
-      idByKey: new Map([...nodes.values()].map(({ id, key }) => [key, id])),
-      keyById: new Map([...nodes.values()].map(({ id, key }) => [id, key])),
-      nodes,
-      paths,
-      roots: [...children.keys()],
-    };
+    try {
+      return await index;
+    } catch (error) {
+      this.forget(index);
+      throw error;
+    }
   }
 
   /** The rows of the attributes query, one for each thing it can name. */
