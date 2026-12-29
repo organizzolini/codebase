@@ -1,9 +1,8 @@
 import { useSearch } from "@tanstack/react-router";
 
-import {
-  expandQuery,
-  toLayoutAttributes,
-} from "../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
+import { expandGrouping } from "@codebase/presentation";
+
+import { toLayoutAttributes } from "../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 
 import { NO_LEVELS } from "./event-groups.constants";
 
@@ -28,9 +27,9 @@ export function useGroupQuery(
   });
 
   // 🏗 Setup
-  const { grouping } = expandQuery(
-    { grouping: group },
+  const grouping = expandGrouping(
     toLayoutAttributes(attributes, { layout }),
+    group,
   );
 
   // 💪 Handlers

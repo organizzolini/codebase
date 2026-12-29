@@ -8,9 +8,6 @@ import {
   getLayoutDays,
   getMonthGrid,
   parseCalendarDate,
-  periodDates,
-  snapDates,
-  toDays,
   toEventDays,
   toLastInstant,
   toRangeDates,
@@ -158,61 +155,6 @@ describe("calendar days", () => {
     });
   });
 
-  describe(`${snapDates.name} on a year-bounded layout`, () => {
-    it.each(["table", "charts", "totals"] as const)(
-      "keeps at most 366 days from the first on the %s",
-      (layout) => {
-        expect(snapDates(layout, ["2026-01-01", "2027-06-01"])).toStrictEqual([
-          "2026-01-01",
-          "2027-01-01",
-        ]);
-        expect(snapDates(layout, ["2026-01-01", "2027-01-01"])).toStrictEqual([
-          "2026-01-01",
-          "2027-01-01",
-        ]);
-      },
-    );
-  });
-
-  describe(snapDates, () => {
-    it.each([
-      ["calendar-day", "2026-12-23", "2026-12-31", "2026-12-23", "2026-12-23"],
-      ["calendar-week", "2026-12-23", "2026-12-23", "2026-12-20", "2026-12-26"],
-      [
-        "calendar-month",
-        "2026-12-15",
-        "2026-12-15",
-        "2026-11-29",
-        "2027-01-02",
-      ],
-      // A whole month grid frames its month, so it snaps to itself.
-      [
-        "calendar-month",
-        "2026-11-29",
-        "2027-01-02",
-        "2026-11-29",
-        "2027-01-02",
-      ],
-      ["calendar-day", "2026-11-29", "2027-01-02", "2026-12-01", "2026-12-01"],
-      ["calendar-week", "2026-11-29", "2027-01-02", "2026-11-29", "2026-12-05"],
-      // A week across a year starts in December, its month.
-      [
-        "calendar-month",
-        "2026-12-27",
-        "2027-01-02",
-        "2026-11-29",
-        "2027-01-02",
-      ],
-      // A 53rd week holds the year's last day.
-      ["calendar-week", "2026-12-31", "2026-12-31", "2026-12-27", "2027-01-02"],
-      ["table", "2026-03-05", "2026-09-01", "2026-03-05", "2026-09-01"],
-    ] as const)("%s takes %s to %s as %s to %s", (...row) => {
-      const [layout, first, last, from, to] = row;
-
-      expect(snapDates(layout, [first, last])).toStrictEqual([from, to]);
-    });
-  });
-
   describe(fitScale, () => {
     it.each([
       ["2026-03-04", "2026-03-04", "day"],
@@ -222,26 +164,6 @@ describe("calendar days", () => {
       ["2026-12-27", "2027-01-02", "week"],
     ] as const)("fits %s to %s on the %s scale", (first, last, scale) => {
       expect(fitScale([first, last])).toBe(scale);
-    });
-  });
-
-  describe("the year layout's days", () => {
-    const YEAR = ["2026-01-01", "2026-12-31"];
-
-    it("shows the calendar year around any of its days", () => {
-      const { visible } = getLayoutDays(
-        "calendar-year",
-        new Date("2026-03-04T12:00:00.000Z"),
-      );
-
-      expect(toDays(visible)).toStrictEqual(YEAR);
-      expect(periodDates("calendar-year", "2026-12-31")).toStrictEqual(YEAR);
-    });
-
-    it("snaps a month's grid that starts in the year before to the month's own year", () => {
-      expect(
-        snapDates("calendar-year", ["2025-12-28", "2026-01-31"]),
-      ).toStrictEqual(YEAR);
     });
   });
 });

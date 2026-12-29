@@ -1,9 +1,6 @@
 import { useMemo } from "react";
 
-import {
-  listWideAlternatives,
-  readFilterHints,
-} from "../../../../../query-bar/query-string.utilities";
+import { NAMING_OPERATORS } from "../../../../../query-bar/query-string.constants";
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import {
   SKYFIELD_BODY_CLASS_SLUGS,
@@ -196,6 +193,50 @@ function initializeScanState(
   }
 
   return state;
+}
+
+/** The "or" names narrowing nothing: two fields, or a rule naming nothing the events have. */
+function listWideAlternatives(
+  filter: readonly QueryFilterRule[] = [],
+): ReadonlySet<string> {
+  const fields = new Map<string, string>();
+  const wide = new Set<string>();
+
+  for (const { either, field, negated, operator } of filter) {
+    if (either === undefined) continue;
+
+    const held = fields.get(either) ?? field;
+    fields.set(either, held);
+
+    if (held !== field || negated === true || !NAMING_OPERATORS.has(operator)) {
+      wide.add(either);
+    }
+  }
+
+  return wide;
+}
+
+/** The values a filter names, and those it rules out, any value's exceptions among them; a comparison names none. */
+function readFilterHints(
+  filter: readonly QueryFilterRule[] = [],
+  wide: ReadonlySet<string | undefined>,
+): { excluded: string[]; included: string[] } {
+  const excluded: string[] = [];
+  const included: string[] = [];
+
+  for (const { either, negated, operator, values } of filter) {
+    if (wide.has(either)) continue;
+
+    if (negated === true) {
+      if (operator === "IS") excluded.push(...values);
+    } else if (operator === "ANY") {
+      excluded.push(...values);
+    } else if (NAMING_OPERATORS.has(operator)) {
+      included.push(...values);
+    }
+  }
+
+  return { excluded, included };
 }
 
 /** Seeds eclipse, lunar, synodic, or Wheel of the Year reference layers from a filter key. */

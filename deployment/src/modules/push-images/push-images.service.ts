@@ -22,8 +22,10 @@ import {
   invalidVersionMessage,
   keptMessage,
   NO_IMAGES_MESSAGE,
+  PARALLEL_PUSHES,
   projectSchema,
   pushArguments,
+  pushingMessage,
   READ_ATTEMPTS,
   READ_RETRY_DELAY,
   retryingDigestMessage,
@@ -117,6 +119,19 @@ export class PushImagesService {
     );
   }
 
+  /** Whether to push an image: not once released and in the registry, nor on a dry run. Says why not. */
+  private needsPush(reference: string, dryRun: boolean): boolean {
+    if (this.isReleased(reference) && this.registryHas(reference)) {
+      console.info(skippedMessage(reference));
+
+      return false;
+    }
+
+    if (dryRun) console.info(dryRunPushMessage(reference));
+
+    return !dryRun;
+  }
+
   /** Pushes one image unless released and in the registry, adding its digest to `subjects`. Returns the push's exit code. */
   private async pushImage(
     { file, repository }: ImageValues,
@@ -125,24 +140,17 @@ export class PushImagesService {
   ): Promise<number> {
     const reference = `${repository}:${this.readVersion(file)}`;
 
-    if (this.isReleased(reference) && this.registryHas(reference)) {
-      console.info(skippedMessage(reference));
+    if (!this.needsPush(reference, dryRun)) return 0;
 
-      return 0;
-    }
+    console.info(pushingMessage(reference));
+    const pushed = await this.execution.executeAsync([
+      "pnpm",
+      ...pushArguments(path.basename(repository)),
+    ]);
+    // Printed whole once done, so pushes running side by side stay readable.
+    console.info(`${pushed.stdout}${this.execution.stderrOf(pushed)}`);
 
-    if (dryRun) {
-      console.info(dryRunPushMessage(reference));
-
-      return 0;
-    }
-
-    const { status } = this.execution.execute(
-      ["pnpm", ...pushArguments(path.basename(repository))],
-      { output: "inherit" },
-    );
-
-    if (status === 0) {
+    if (pushed.status === 0) {
       const digest = await this.readRegistry(reference, {
         format: "{{.Manifest.Digest}}",
         pattern: /^sha256:/v,
@@ -151,30 +159,46 @@ export class PushImagesService {
       subjects.push(`${digest.replace("sha256:", "")}  ${repository}`);
     }
 
-    return status;
+    return pushed.status;
   }
 
   /**
-   * Pushes each image not yet released, or with `DRY_RUN=1` only says which.
-   * Returns the first failed push's exit code, after recording what was pushed.
+   * Pushes `PARALLEL_PUSHES` images at a time, starting none after a failure.
+   * Returns a failed push's exit code, once the others are recorded.
    */
   private async pushImages(images: readonly ImageValues[]): Promise<number> {
     const dryRun = this.configService.get("DRY_RUN") === "1";
     const subjects: string[] = [];
+    const waiting = [...images];
 
-    try {
-      for (const image of images) {
-        const status = await this.pushImage(image, dryRun, subjects);
+    /** Pushes waiting images in turn, emptying the queue on a failure. */
+    const pushWaiting = async (): Promise<number> => {
+      let status = 0;
 
-        if (status !== 0) {
-          return status;
+      try {
+        for (
+          let image = waiting.shift();
+          image !== undefined;
+          image = waiting.shift()
+        ) {
+          status = await this.pushImage(image, dryRun, subjects);
+          if (status !== 0) break;
         }
+      } finally {
+        waiting.length = 0;
       }
-    } finally {
-      this.recordSubjects(subjects);
-    }
 
-    return 0;
+      return status;
+    };
+
+    const pushes = Array.from({ length: PARALLEL_PUSHES }, pushWaiting);
+
+    // Every push ends before the subjects are recorded, even after one fails.
+    await Promise.allSettled(pushes);
+    this.recordSubjects(subjects);
+    const statuses = await Promise.all(pushes);
+
+    return statuses.find((status) => status !== 0) ?? 0;
   }
 
   /** Reads the values files that set an image repository. */

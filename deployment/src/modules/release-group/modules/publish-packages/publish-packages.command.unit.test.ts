@@ -72,6 +72,7 @@ describe(PublishPackagesCommand, () => {
     writeFileTree(workspace, {
       "pnpm-publish-summary.json": JSON.stringify({
         publishedPackages: Object.entries(published).map(([name, version]) => ({
+          integrity: `sha512-${name}`,
           name,
           version,
         })),
@@ -201,7 +202,7 @@ describe(PublishPackagesCommand, () => {
     );
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
-    ).toBe("@tool/cli@1.0.0\n");
+    ).toBe("@tool/cli@1.0.0 sha512-@tool/cli\n");
     expect(
       fs.existsSync(path.join(workspace, "pnpm-publish-summary.json")),
     ).toBe(false);
@@ -262,7 +263,7 @@ describe(PublishPackagesCommand, () => {
 
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
-    ).toBe("@tool/core@2.0.0\n");
+    ).toBe("@tool/core@2.0.0 sha512-@tool/core\n");
     expect(calls.some(({ line }) => line.startsWith("npm view"))).toBe(false);
     expect(process.exitCode).toBe(1);
   });
