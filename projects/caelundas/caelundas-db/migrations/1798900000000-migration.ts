@@ -26,16 +26,16 @@ export class Migration1798900000000 implements MigrationInterface {
   ('eclipse-frame', 'eclipse-viewpoint'),
   ('year-division_hexadecans', 'year-division_sixteenths')
 ) AS pair(old_key, new_key) WHERE renamed."key" = pair.old_key OR starts_with(renamed."key", pair.old_key || '_')`);
-    await queryRunner.query(`UPDATE "attributes" AS described SET "name" = source."name", "slug" = split_part(source."key", '_', -1), "icon" = source."icon", "note" = source."note" FROM (VALUES
+    await queryRunner.query(`UPDATE "attributes" AS described SET "name" = renamed."name", "slug" = split_part(renamed."key", '_', -1), "icon" = renamed."icon", "note" = renamed."note" FROM (VALUES
   ('solar-apsides', 'Solar Apsides', 'sun-dim', 'The Earth''s distance from the Sun: its nearest and farthest points, and the spans between.'),
   ('lunar-phase', 'Lunar Phase', 'moon-star', 'The Moon''s phases through the month.'),
   ('lunar-apsides', 'Lunar Apsides', 'orbit', 'The Moon''s nearest and farthest points from the Earth.'),
   ('eclipse-viewpoint', 'Eclipse Viewpoint', 'scan', 'Where an eclipse is seen from.'),
   ('year-division_quarters', 'Quarters', 'calendar-clock', 'The four turning points of the year, the solstices and equinoxes, and the seasons between them.'),
   ('solar-day_daylight', 'Daylight', 'sun', 'From civil dawn to civil dusk: the Sun is up, or no more than 6° below the horizon.')
-) AS source("key", "name", "icon", "note") WHERE described."key" = source."key"`);
+) AS renamed("key", "name", "icon", "note") WHERE described."key" = renamed."key"`);
     // Values several old ones merge into; a database with no attributes stays empty.
-    await queryRunner.query(`INSERT INTO "attributes" ("key", "name", "slug", "icon", "note", "rank", "section", "is_default_group", "is_filterable", "is_groupable", "is_selectable", "is_sortable") SELECT added."key", added."name", split_part(added."key", '_', -1), added."icon", added."note", added."rank", added."section", false, true, true, strpos(added."key", '_') = 0, strpos(added."key", '_') = 0 FROM (VALUES
+    await queryRunner.query(`INSERT INTO "attributes" ("key", "name", "slug", "icon", "note", "rank", "section", "is_default_group", "is_filterable", "is_groupable", "is_selectable", "is_sortable") SELECT added."key", added."name", split_part(added."key", '_', -1) AS "slug", added."icon", added."note", added."rank", added."section", false AS "is_default_group", true AS "is_filterable", true AS "is_groupable", strpos(added."key", '_') = 0 AS "is_selectable", strpos(added."key", '_') = 0 AS "is_sortable\" FROM (VALUES
   ('direction', 'Direction', 'compass', 'The way a planet moves against the stars, or turns to move at a station.', 31, NULL),
   ('direction_retrograde', 'Retrograde', 'rotate-ccw', 'The planet moves backward, or turns backward at a station.', 1, NULL),
   ('direction_prograde', 'Prograde', 'rotate-cw', 'The planet moves forward, or turns forward at a station.', 2, NULL),
@@ -53,7 +53,7 @@ export class Migration1798900000000 implements MigrationInterface {
   ('eclipse-type_partial-lunar', 'Partial Lunar', 'contrast', 'The Earth''s shadow covers part of the Moon.', 6, 'Lunar'),
   ('eclipse-type_penumbral-lunar', 'Penumbral Lunar', 'moon', 'The Moon passes through the outer edge of the Earth''s shadow.', 7, 'Lunar')
 ) AS added("key", "name", "icon", "note", "rank", "section") WHERE EXISTS (SELECT 1 FROM "attributes") ON CONFLICT ("key") DO UPDATE SET "name" = excluded."name", "slug" = excluded."slug", "icon" = excluded."icon", "note" = excluded."note", "rank" = excluded."rank", "section" = excluded."section"`);
-    await queryRunner.query(`INSERT INTO "attribute_edges" ("source_node", "target_node") SELECT parent."id", child."id" FROM (VALUES
+    await queryRunner.query(`INSERT INTO "attribute_edges" ("source_node", "target_node") SELECT parent."id" AS "source_node", child."id" AS "target_node" FROM (VALUES
   ('root_planetary', 'direction'),
   ('direction', 'direction_retrograde'),
   ('direction', 'direction_prograde'),
@@ -156,7 +156,7 @@ END $$`);
     // Earlier migrations in this transaction may leave attribute checks pending.
     await queryRunner.query(`SET CONSTRAINTS ALL IMMEDIATE`);
     await queryRunner.query(`SET CONSTRAINTS ALL DEFERRED`);
-    await queryRunner.query(`INSERT INTO "attributes" ("key", "name", "slug", "icon", "note", "rank", "section", "is_default_group", "is_filterable", "is_groupable", "is_selectable", "is_sortable") SELECT added."key", added."name", split_part(added."key", '_', -1), added."icon", added."note", added."rank", added."section", false, true, true, strpos(added."key", '_') = 0, strpos(added."key", '_') = 0 FROM (VALUES
+    await queryRunner.query(`INSERT INTO "attributes" ("key", "name", "slug", "icon", "note", "rank", "section", "is_default_group", "is_filterable", "is_groupable", "is_selectable", "is_sortable") SELECT added."key", added."name", split_part(added."key", '_', -1) AS "slug", added."icon", added."note", added."rank", added."section", false AS "is_default_group", true AS "is_filterable", true AS "is_groupable", strpos(added."key", '_') = 0 AS "is_selectable", strpos(added."key", '_') = 0 AS "is_sortable\" FROM (VALUES
   ('event-subtype', 'Event Subtype', 'tag', 'The finer kind of an event, such as a sign transit or a lunar phase.', 2, NULL),
   ('event-subtype_sign-transit', 'Sign Transit', 'route', 'A body moving through a sign, a decan, or a half, as an instant or a span.', 1, NULL),
   ('event-subtype_simple-aspect', 'Simple Aspect', 'triangle', 'Aspects between two bodies.', 2, NULL),
@@ -203,7 +203,7 @@ END $$`);
   ('year-division_hexadecans', 'Hexadecans', 'grid-2x2', 'The sixteen divisions of the year.', 5, NULL),
   ('year-division_wheel-sixteenths', 'Wheel Sixteenths', 'ruler', 'The sixteen spans between the year''s points, each after a named point or before the next.', 6, NULL)
 ) AS added("key", "name", "icon", "note", "rank", "section") WHERE EXISTS (SELECT 1 FROM "attributes") ON CONFLICT ("key") DO UPDATE SET "name" = excluded."name", "slug" = excluded."slug", "icon" = excluded."icon", "note" = excluded."note", "rank" = excluded."rank", "section" = excluded."section"`);
-    await queryRunner.query(`INSERT INTO "attribute_edges" ("source_node", "target_node") SELECT parent."id", child."id" FROM (VALUES
+    await queryRunner.query(`INSERT INTO "attribute_edges" ("source_node", "target_node") SELECT parent."id" AS "source_node", child."id" AS "target_node" FROM (VALUES
   ('root_event', 'event-subtype'),
   ('event-subtype', 'event-subtype_sign-transit'),
   ('event-subtype', 'event-subtype_simple-aspect'),
@@ -348,7 +348,7 @@ END $$`);
   ('lunar-apsides', 'lunar-apsis'),
   ('eclipse-viewpoint', 'eclipse-frame')
 ) AS pair(old_key, new_key) WHERE renamed."key" = pair.old_key OR starts_with(renamed."key", pair.old_key || '_')`);
-    await queryRunner.query(`UPDATE "attributes" AS described SET "name" = source."name", "slug" = split_part(source."key", '_', -1), "icon" = source."icon", "note" = source."note" FROM (VALUES
+    await queryRunner.query(`UPDATE "attributes" AS described SET "name" = renamed."name", "slug" = split_part(renamed."key", '_', -1), "icon" = renamed."icon", "note" = renamed."note" FROM (VALUES
   ('aspect-rank', 'Aspect Rank', 'medal', 'How much weight tradition gives a simple aspect.'),
   ('solar-apsis', 'Solar Apsis', 'sun-dim', 'The Earth''s distance from the Sun: its nearest and farthest points, and the spans between.'),
   ('moon-phase', 'Moon Phase', 'moon-star', 'The Moon''s phases through the month.'),
@@ -361,7 +361,7 @@ END $$`);
   ('direction_retrograde', 'Retrograde', 'rotate-ccw', 'The span a planet moves backward.'),
   ('direction_prograde', 'Prograde', 'rotate-cw', 'The span a planet moves forward.'),
   ('eclipse-type', 'Eclipse Type', 'blend', 'How much of the Sun or Moon is covered.')
-) AS source("key", "name", "icon", "note") WHERE described."key" = source."key"`);
+) AS renamed("key", "name", "icon", "note") WHERE described."key" = renamed."key"`);
     await queryRunner.query(`UPDATE "attributes" AS leveled SET "rank" = ranked.rank FROM (VALUES
   ('event-type', 1),
   ('event-subtype', 2),
