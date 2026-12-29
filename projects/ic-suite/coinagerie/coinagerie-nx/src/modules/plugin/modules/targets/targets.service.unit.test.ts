@@ -119,6 +119,17 @@ describe(TargetsService, () => {
     },
   );
 
+  it("caches no measure of a glossary outside the workspace, which Nx neither hashes nor restores", async () => {
+    await expect(
+      measureOf(
+        'export default { outputs: [{ path: "words.md", type: "markdown" }, { path: "../../../outside.md", type: "markdown" }] };',
+      ),
+    ).resolves.toMatchObject({
+      cache: false,
+      outputs: ["{projectRoot}/words.md"],
+    });
+  });
+
   it("warns, and caches no measure, when git cannot say what it ignores", async () => {
     vi.spyOn(TaskOutputsService.prototype, "listIgnored").mockReturnValue({
       files: new Set(["packages/alpha/words.md"]),
@@ -136,12 +147,12 @@ describe(TargetsService, () => {
     );
   });
 
-  it("warns, and declares no output, where a configuration cannot be read", async () => {
+  it("warns, declares no output and caches nothing, where a configuration cannot be read", async () => {
     const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);
 
     const measure = await measureOf("export default 7;");
 
-    expect(measure?.outputs).toStrictEqual([]);
+    expect(measure).toMatchObject({ cache: false, outputs: [] });
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("packages/alpha"),
     );

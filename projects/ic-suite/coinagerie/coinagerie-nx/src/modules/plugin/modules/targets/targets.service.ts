@@ -107,11 +107,11 @@ export class TargetsService {
     return files;
   }
 
-  /** The glossaries a project's configuration names, as Nx outputs; none if unreadable. */
+  /** The glossaries a project's configuration names, as Nx outputs: undefined for one outside the workspace, or if unreadable. */
   private async readOutputs(
     projectRoot: string,
     { pluginOptions, workspaceRoot }: BuildTargetsArguments,
-  ): Promise<TaskOutput[]> {
+  ): Promise<(TaskOutput | undefined)[]> {
     const directory = path.join(workspaceRoot, projectRoot);
 
     try {
@@ -121,27 +121,22 @@ export class TargetsService {
         workingDirectory: directory,
       });
 
-      return files.flatMap(
-        (file) =>
-          this.taskOutputsService.toOutput({
-            file,
-            projectRoot,
-            workspaceRoot,
-          }) ?? [],
+      return files.map((file) =>
+        this.taskOutputsService.toOutput({ file, projectRoot, workspaceRoot }),
       );
     } catch (error) {
       logger.warn(
-        `🪙 Declared no glossary outputs for ${projectRoot}, whose coinagerie configuration could not be read, so a cached write restores none: ${String(error)}`,
+        `🪙 Left the coinagerie measure of ${projectRoot} uncached, as its configuration could not be read: ${String(error)}`,
       );
 
-      return [];
+      return [undefined];
     }
   }
 
   // 🌎 Public Methods
 
   /**
-   * Each project's targets, and the workspace's compare. A measure whose glossary git or Nx ignores is uncached: Nx would restore an old one unseen.
+   * Each project's targets, and the workspace's compare. Nx caches no measure whose glossary it cannot see, being ignored or outside the workspace.
    */
   public async buildTargets(
     args: BuildTargetsArguments,
@@ -156,7 +151,7 @@ export class TargetsService {
     );
     const ignored = this.listIgnored(
       projects.flatMap(({ glossaries }) =>
-        glossaries.map((glossary) => glossary.path),
+        glossaries.flatMap((glossary) => glossary?.path ?? []),
       ),
       workspaceRoot,
     );
@@ -165,9 +160,9 @@ export class TargetsService {
       projects.map(({ glossaries, projectRoot }) => [
         projectRoot,
         this.buildProjectTargets({
-          isCached: !glossaries.some((glossary) => ignored.has(glossary.path)),
+          isCached: this.taskOutputsService.canRestore(glossaries, ignored),
           isWorkspace: projectRoot === workspaceProject,
-          outputs: glossaries.map(({ output }) => output),
+          outputs: glossaries.flatMap((glossary) => glossary?.output ?? []),
           pluginOptions,
           projectRoot,
         }),

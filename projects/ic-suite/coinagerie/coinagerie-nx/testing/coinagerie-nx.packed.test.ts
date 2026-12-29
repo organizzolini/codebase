@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { createTemporaryDirectory } from "@codebase/testing";
 import {
   findUndeclaredImports,
   installedVersion,
@@ -56,6 +57,15 @@ describe("the coinagerie plugin installed from a registry", () => {
   ): Promise<CommandResult> {
     return workspace
       .command("nx", ["run", target, "--skipNxCache", ...args])
+      .withEnvironment({ NX_DAEMON: "false" })
+      .withTimeout(240_000)
+      .run();
+  }
+
+  /** As `runTarget`, answered from the cache where Nx has it. */
+  async function runCached(target: string): Promise<CommandResult> {
+    return workspace
+      .command("nx", ["run", target])
       .withEnvironment({ NX_DAEMON: "false" })
       .withTimeout(240_000)
       .run();
@@ -120,6 +130,34 @@ describe("the coinagerie plugin installed from a registry", () => {
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("orbit");
   });
+
+  it("checks a glossary outside the workspace anew each time", async () => {
+    expect.hasAssertions();
+
+    const outside = path.join(createTemporaryDirectory("glossary"), "words.md");
+    const configuration = path.join(
+      workspace.directory,
+      "packages/documented/coinagerie.config.mjs",
+    );
+    const before = fs.readFileSync(configuration, "utf8");
+    fs.writeFileSync(
+      configuration,
+      `export default { outputs: [{ path: ${JSON.stringify(outside)}, type: "markdown" }] };\n`,
+    );
+
+    await runCached("documented:coinagerie-measure:write");
+
+    await expect(
+      runCached("documented:coinagerie-measure"),
+    ).resolves.toMatchObject({ exitCode: 0 });
+
+    fs.writeFileSync(outside, "");
+    const emptied = await runCached("documented:coinagerie-measure");
+
+    expect(emptied.exitCode).not.toBe(0);
+
+    fs.writeFileSync(configuration, before);
+  }, 900_000);
 
   it("reports how a branch changed a project's words since nx.json's defaultBase", async () => {
     expect.hasAssertions();

@@ -46,10 +46,14 @@ searched for, and a registration without the option fails the graph with
 | `coinagerie-compare` | none                       | Reports how the words changed since a base ref; passes, never cached |
 
 `write` declares each glossary the project's configuration names as an output;
-one kept outside the project is a cache input of the measure too. A project
-with a glossary that a `.gitignore` or `.nxignore` matches gets a measure that is
-never cached: Nx does not hash an ignored file, so a cached run could restore an
-old one over a newer one.
+one kept outside the project is a cache input of the measure too. The measure
+is never cached, so each run reads the glossary as it is, where:
+
+- a `.gitignore` or `.nxignore` matches a glossary: Nx does not hash an ignored
+  file, so a cached run could restore an old one over a newer one;
+- a glossary is outside the workspace, where Nx neither hashes nor restores;
+- the configuration cannot be read, which is warned about.
+
 `coinagerie-compare` takes `--base`, `--head`, `--output`, and
 `--maximumCharacters`, as `coinagerie compare` does. In the project holding
 `configurationPath`, it covers every project `nx affected` names, and every one
@@ -62,9 +66,10 @@ else `main`. A local branch of the name wins over
 origin's, even one behind it: `"defaultBase": "origin/main"` or `--base` avoids
 a stale one.
 
-With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
-read again, but an edited `.js`, `.cjs`, `.mjs` or `.json` one, or `.json` file it imports, needs
-`nx reset`.
+An edited configuration, or file it imports, is read again with the Nx daemon
+and without it, since Nx runs plugins in a new process for each project graph.
+Only an edit within about a second of the last graph, or with
+`NX_ISOLATE_PLUGINS=false`, can be missed: run `nx reset`.
 
 ```bash
 nx run <project>:coinagerie-measure                          # check the glossaries
