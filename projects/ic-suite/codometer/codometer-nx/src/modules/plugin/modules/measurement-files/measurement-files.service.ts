@@ -5,7 +5,10 @@ import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
 
-import { TaskOutputsService } from "@codebase/processes";
+import {
+  ConfigurationSourcesService,
+  TaskOutputsService,
+} from "@codebase/processes";
 
 import { WeighedFilesService } from "../../../weighed-files/weighed-files.service";
 
@@ -31,6 +34,7 @@ export class MeasurementFilesService {
 
   constructor(
     private readonly configurationService: ConfigurationService,
+    private readonly configurationSourcesService: ConfigurationSourcesService,
     private readonly taskOutputsService: TaskOutputsService,
     private readonly weighedFilesService: WeighedFilesService,
   ) {}
@@ -72,7 +76,7 @@ export class MeasurementFilesService {
     MeasurementFiles,
     "isRestorable" | "isTracked" | "sources" | "weighed"
   > {
-    const files = this.configurationService.listSources(configurationPath);
+    const files = this.configurationSourcesService.list(configurationPath);
     const sources = files.flatMap(
       (file) =>
         this.taskOutputsService.toOutput({ ...place, file })?.path ?? [],

@@ -10,7 +10,6 @@ import { Injectable } from "@nestjs/common";
 import { ConfigurationFlagsService } from "./modules/configuration-flags/configuration-flags.service";
 import { ConfigurationLoaderService } from "./modules/configuration-loader/configuration-loader.service";
 import { ConfigurationResolverService } from "./modules/configuration-resolver/configuration-resolver.service";
-import { ConfigurationSourcesService } from "./modules/configuration-sources/configuration-sources.service";
 
 import type {
   LoadConfigurationArguments,
@@ -38,7 +37,6 @@ export class ConfigurationService {
     private readonly configurationLoaderService: ConfigurationLoaderService,
     private readonly configurationResolverService: ConfigurationResolverService,
     private readonly configurationFlagsService: ConfigurationFlagsService,
-    private readonly configurationSourcesService: ConfigurationSourcesService,
   ) {}
 
   // 🔐 Private Fields
@@ -65,11 +63,6 @@ export class ConfigurationService {
   }
 
   // 🌎 Public Methods
-
-  /** Lists the configuration file and every file it imports, by absolute path; installed packages are left out. */
-  public listSources(configurationPath: string): string[] {
-    return this.configurationSourcesService.list(configurationPath);
-  }
 
   /**
    * Loads and validates the configuration file at a required path. No ancestor is searched and no default is assumed.

@@ -27,7 +27,6 @@ import { ConfigurationService } from "./configuration.service";
 import { ConfigurationFlagsService } from "./modules/configuration-flags/configuration-flags.service";
 import { ConfigurationLoaderService } from "./modules/configuration-loader/configuration-loader.service";
 import { ConfigurationResolverService } from "./modules/configuration-resolver/configuration-resolver.service";
-import { ConfigurationSourcesService } from "./modules/configuration-sources/configuration-sources.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { CodometerConfiguration } from "@codometer/interface";
@@ -82,7 +81,6 @@ const DEPENDENCIES = {
     ConfigurationFlagsService,
     ConfigurationLoaderService,
     ConfigurationResolverService,
-    ConfigurationSourcesService,
   ],
 } satisfies TestingModuleOptions;
 
@@ -1423,13 +1421,5 @@ describe(ConfigurationService, () => {
     await expect(
       service.loadConfiguration({ configurationPath }),
     ).rejects.toThrow(`"${configurationPath}".\nbroken`);
-  });
-
-  it("lists the files a configuration is made of", async () => {
-    const configurationPath = await writeConfiguration({});
-
-    expect(service.listSources(configurationPath)).toStrictEqual([
-      configurationPath,
-    ]);
   });
 });

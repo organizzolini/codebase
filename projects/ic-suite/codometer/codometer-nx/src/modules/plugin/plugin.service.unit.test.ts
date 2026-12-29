@@ -3,6 +3,7 @@ import { ConfigurationModule } from "@codometer/input";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  ConfigurationSourcesModule,
   ExecutionService,
   TaskOutputsService,
   WorkspaceProjectService,
@@ -25,7 +26,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the PluginService is built with. */
 const DEPENDENCIES = {
-  imports: [ConfigurationModule, InputsModule],
+  imports: [ConfigurationModule, ConfigurationSourcesModule, InputsModule],
   providers: [
     ComparedProjectsService,
     ExecutionService,

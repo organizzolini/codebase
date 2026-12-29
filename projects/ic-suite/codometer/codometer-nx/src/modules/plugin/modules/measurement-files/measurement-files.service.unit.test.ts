@@ -6,7 +6,11 @@ import { ConfigurationModule } from "@codometer/input";
 import { logger } from "@nx/devkit";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, TaskOutputsService } from "@codebase/processes";
+import {
+  ConfigurationSourcesModule,
+  ExecutionService,
+  TaskOutputsService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
@@ -20,7 +24,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the MeasurementFilesService is built with. */
 const DEPENDENCIES = {
-  imports: [ConfigurationModule, InputsModule],
+  imports: [ConfigurationModule, ConfigurationSourcesModule, InputsModule],
   providers: [ExecutionService, TaskOutputsService, WeighedFilesService],
 } satisfies TestingModuleOptions;
 
