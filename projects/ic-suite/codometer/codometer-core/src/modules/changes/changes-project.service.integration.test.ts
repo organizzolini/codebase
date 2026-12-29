@@ -18,7 +18,10 @@ const MODULES = {
 /** A declaration that moves. */
 const MOVED = "export class Moved {\n  value = 'as it was';\n}\n";
 
-describe("the change report of one project", () => {
+/** Each test runs git processes, slow on a busy machine. */
+const PROCESSES = { timeout: 30_000 };
+
+describe("the change report of one project", PROCESSES, () => {
   it("reports and measures only that project", async () => {
     expect.hasAssertions();
 
