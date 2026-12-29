@@ -7,6 +7,7 @@ import { useAttributeIndex } from "../../../../../attribute-menu/components/attr
 import { PickedList } from "./picked-list";
 
 import type { QueryState } from "../../../../../../query-bar.types";
+import type { FilterDateRange } from "../../../../../date-facet/date-facet.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
@@ -24,10 +25,11 @@ const QUERY: QueryState = {
   layout: "table",
 };
 
-const show = (either?: string): string[] => {
+const show = (either?: string, date?: FilterDateRange): string[] => {
   render(
     <PickedList
       className="picked-list"
+      date={date}
       either={either}
       index={indexAttributes(SAMPLE_ATTRIBUTES)}
       onChange={vi.fn<() => void>()}
@@ -59,6 +61,43 @@ describe(PickedList, () => {
 
   it("lists only the or edited", () => {
     expect(show("a")).toStrictEqual(["color or shape"]);
+  });
+
+  it("parts filters by labeled lines, alike for and and or", () => {
+    show();
+
+    expect(
+      screen
+        .getAllByTestId("join-word")
+        .map((word) => [word.textContent, word.className]),
+    ).toStrictEqual([
+      ["or", expect.any(String)],
+      ["and", screen.getAllByTestId("join-word")[0]?.className],
+    ]);
+  });
+
+  it("draws and after the days", () => {
+    show(undefined, {
+      navigation: {
+        isToday: true,
+        next: vi.fn<() => void>(),
+        prev: vi.fn<() => void>(),
+        title: "March 2026",
+        today: vi.fn<() => void>(),
+      },
+    });
+
+    expect(
+      screen.getAllByTestId("join-word").map((word) => word.textContent),
+    ).toStrictEqual(["and", "or", "and"]);
+  });
+
+  it("draws no and within the or edited", () => {
+    show("a");
+
+    expect(
+      screen.getAllByTestId("join-word").map((word) => word.textContent),
+    ).toStrictEqual(["or"]);
   });
 
   it("is hidden with nothing to list", () => {

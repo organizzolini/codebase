@@ -41,7 +41,9 @@ function groupedLink(date: string, grouping: LevelsGrouping): string {
  * The Group strip's button names: its button, then one facet per level of the grouping and each period the layout sets.
  */
 async function readGrouping(): Promise<string> {
-  const strip = await within(await findToolbar()).findByTestId("group-strip");
+  const strip = await within(await findToolbar()).findByRole("group", {
+    name: "Group",
+  });
 
   return within(strip)
     .getAllByRole("button")

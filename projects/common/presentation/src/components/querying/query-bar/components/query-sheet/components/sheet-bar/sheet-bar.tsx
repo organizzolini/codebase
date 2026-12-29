@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { Button } from "../../../../../../ui/button";
 import { SheetButtons } from "../sheet-buttons/sheet-buttons";
 
+import type { QueryBarIcons } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { QuerySheetEntry } from "../../query-sheet.types";
 import type { ReactNode } from "react";
@@ -16,6 +17,7 @@ export interface SheetBarProperties {
   entries: readonly QuerySheetEntry[];
   /** Which button's sheet is open. */
   held: string | undefined;
+  icons?: QueryBarIcons | undefined;
   onPick: (menu: "rest" | AttributeStrip, button: HTMLElement) => void;
   strips?: readonly AttributeStrip[] | undefined;
   variant: "bottom" | "side";
@@ -65,6 +67,7 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
         <SheetButtons
           counts={counts}
           current={held}
+          icons={properties.icons}
           onPick={onPick}
           strips={properties.strips}
         />

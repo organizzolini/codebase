@@ -93,7 +93,7 @@ describe(useCalendarQuery, () => {
     expect(getSearch()).toStrictEqual({ sorting: { levels } });
   });
 
-  it("changes a look in place, a sort as a new history entry", async () => {
+  it("changes a look in place, a filter or sort as a new history entry", async () => {
     const { getHistoryLength, wrapper } = await createSearchWrapper({
       layout: "charts",
     });
@@ -120,10 +120,18 @@ describe(useCalendarQuery, () => {
     expect(getHistoryLength()).toBe(before);
 
     await write({
-      sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+      filtering: {
+        rules: [{ field: "text", operator: "CONTAINS", values: ["moon"] }],
+      },
     });
 
     expect(getHistoryLength()).toBe(before + 1);
+
+    await write({
+      sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+    });
+
+    expect(getHistoryLength()).toBe(before + 2);
   });
 
   it("writes the columns a table head orders as a new history entry", async () => {
