@@ -39,7 +39,7 @@ export const rejectCommandLine = (reason: string): RejectedRun => ({
   rejection: { kind: "command-line", reasons: [reason] },
 });
 
-/** A run refused for a configuration that could not be loaded; the error names its file. */
+/** Refuses a run whose configuration could not load; the error names it. */
 export const rejectConfiguration = (error: unknown): RejectedRun => ({
   kind: "rejected",
   rejection: {

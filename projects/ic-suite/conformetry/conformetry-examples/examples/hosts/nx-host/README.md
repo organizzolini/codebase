@@ -137,7 +137,7 @@ commands that hash what Nx may leave out:
     "{workspaceRoot}/configuration/ic-suite/conformetry-templates/nestjs-service-module/**/*"
   ],
   "options": {
-    "configurationPath": "conformetry.config.ts"
+    "configurationPath": "configuration/ic-suite/conformetry.config.ts"
   }
 }
 ```

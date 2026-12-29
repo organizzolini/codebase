@@ -83,9 +83,8 @@ export class ProjectsService {
   }
 
   /**
-   * Reads one project's name and tags, merging its manifests as Nx does.
-   *
-   * The first name wins; tags add up, with the `npm:` ones Nx derives.
+   * Reads one project's name and tags, merging its manifests as Nx does: the first name wins; tags
+   * add up, `npm:` ones included.
    */
   public readProject(args: ReadProjectArguments): ProjectScope {
     const packageManifest = this.readManifest({

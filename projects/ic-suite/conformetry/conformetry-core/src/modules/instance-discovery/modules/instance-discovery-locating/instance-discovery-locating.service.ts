@@ -129,7 +129,7 @@ export class InstanceDiscoveryLocatingService {
   private isInside(args: { instance: Instance; rootPath: string }): boolean {
     const relativePath = path.relative(
       args.rootPath,
-      this.readFolder(args.instance),
+      this.resolveInstanceFolder(args.instance),
     );
 
     return (
@@ -294,7 +294,7 @@ export class InstanceDiscoveryLocatingService {
   }
 
   /** The folder an instance's files are in: its own, or for a file instance the one around it. */
-  public readFolder(instance: Instance): string {
+  public resolveInstanceFolder(instance: Instance): string {
     return instance.fileScope === undefined
       ? path.join(instance.path, instance.name)
       : instance.path;

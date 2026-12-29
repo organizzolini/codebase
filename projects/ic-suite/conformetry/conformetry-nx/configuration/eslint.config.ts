@@ -11,14 +11,11 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // @codebase/observability: bundled into the build by Vite.
-          // @codebase/processes: bundled too, bringing zod, which this package imports.
-          // @golevelup/ts-vitest: test-only devDependency.
-          // pino: runtime dependency of the bundled observability.
-          // pino-pretty: runtime transport, named only in configuration.
-          // vitest: named in tsconfig "types"; the rule misreads it as production.
-          // @codebase/testing: test-only devDependency.
+          // @codebase/observability, @codebase/processes: inlined by Vite; pino and pino-pretty are
+          // their runtime dependencies, and zod, which this package imports.
+          // @codebase/testing, @golevelup/ts-vitest: used only in test files.
           // reflect-metadata: Nest decorators need it at runtime.
+          // vitest: named in tsconfig "types", which the rule misreads as production.
           ignoredDependencies: [
             "@codebase/observability",
             "@codebase/processes",

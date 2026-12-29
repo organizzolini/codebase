@@ -84,9 +84,8 @@ export class TemplateDiscoveryService {
   }
 
   /**
-   * Finds a template tree's files in a folder, where every placeholder is supplied.
-   *
-   * A missing folder ends its branch, so most templates cost one look.
+   * Finds a template tree's files in a folder, every placeholder supplied. A missing folder ends
+   * its branch, so most templates cost one look.
    */
   private walkTemplateTree(args: {
     folder: string;

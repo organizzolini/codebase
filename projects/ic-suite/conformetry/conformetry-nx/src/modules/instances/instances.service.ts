@@ -44,7 +44,7 @@ export class InstancesService {
     const folder = path
       .relative(
         args.workspaceRoot,
-        this.instanceDiscoveryService.readFolder(args.instance),
+        this.instanceDiscoveryService.resolveInstanceFolder(args.instance),
       )
       .replaceAll("\\", "/");
     const [deepest] = args.projectRoots

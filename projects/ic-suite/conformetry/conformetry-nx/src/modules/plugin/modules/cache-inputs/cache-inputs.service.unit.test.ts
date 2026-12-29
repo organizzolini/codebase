@@ -172,6 +172,29 @@ export const generators = [{ hooks: { postGenerate } }];`,
     expect(hash()).not.toBe(before);
   });
 
+  it("prints one digest for a template's link to nothing, changing with its name and target", () => {
+    const template = path.join(root, "templates/widget");
+    const link = (target: string, name: string): string => {
+      const file = path.join(template, name);
+      symlinkSync(target, file);
+      const digest = hash();
+
+      expect(hash()).toBe(digest);
+
+      rmSync(file);
+
+      return digest;
+    };
+    const digests = [
+      hash(),
+      link("missing", "link"),
+      link("absent", "link"),
+      link("missing", "other"),
+    ];
+
+    expect(new Set(digests).size).toBe(digests.length);
+  });
+
   it("changes with the plugin a validation expects to be emitted", () => {
     expect(hash(list("[]"))).not.toBe(hash());
   });

@@ -9,13 +9,13 @@ export const CONFIGURATION_MARK = "conformetry:";
 export const MAXIMUM_COMMAND_LENGTH = 8000;
 
 // Nx hashes even a failed command by its output, so a failure prints what never repeats.
-/** Hashes a seed with files, and folders recursively in name order. */
+/** Hashes a seed with files, links to nothing by their target, and folders recursively. */
 export const CONTENT_HASH_SOURCE = String.raw`
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const list = (location) =>
-  fs.statSync(location).isDirectory()
+  fs.existsSync(location) && fs.statSync(location).isDirectory()
     ? fs
         .readdirSync(location)
         .sort()
@@ -27,7 +27,7 @@ try {
     if (!fs.existsSync(location)) continue;
     for (const file of list(location)) {
       hash.update(file + "\0");
-      hash.update(fs.readFileSync(file));
+      hash.update(fs.existsSync(file) ? fs.readFileSync(file) : fs.readlinkSync(file));
     }
   }
   process.stdout.write(hash.digest("base64"));
