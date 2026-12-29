@@ -201,13 +201,13 @@ describe(GeneratorService, () => {
       );
     });
 
-    it("declares the plugin the wrappers import", () => {
+    it("declares what the wrappers import with ranges every package manager reads", () => {
       const manifest: unknown = JSON.parse(
         findFile(files, "tools/generators/package.json").content,
       );
 
       expect(manifest).toMatchObject({
-        dependencies: { "@conformetry/nx": "workspace:*" },
+        dependencies: { "@conformetry/nx": "*", "@nx/devkit": "*" },
         name: "@scope/generators",
       });
     });
