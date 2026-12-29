@@ -21,8 +21,12 @@ It adds two things the core CLI cannot know about:
 ## Install
 
 ```bash
-npm install --save-dev @callidescope/nx
+npm install --save-dev @callidescope/nx @nx/devkit@<version of nx>
 ```
+
+It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of
+your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later).
+TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 Register it in `nx.json`:
 
@@ -32,7 +36,7 @@ Register it in `nx.json`:
     {
       "plugin": "@callidescope/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/callidescope.config.ts",
+        "configurationPath": "callidescope.config.ts",
         "projectConfigurationPath": "callidescope.config.ts",
         "projectTsconfigPath": "tsconfig.json"
       }
@@ -44,10 +48,32 @@ Register it in `nx.json`:
 The file at `configurationPath` must exist. In a new workspace this is enough:
 
 ```ts
+export const projectDefaults = {
+  entryPoints: {
+    addresses: [],
+    decorators: [],
+    includeExports: true,
+    includeOrphans: true,
+    includeTests: false,
+  },
+  exclude: [],
+  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 6 },
+  write: { markdown: undefined, mermaid: undefined },
+};
+
 export default {
   projectConfigurationPath: "callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
 };
+```
+
+Each traced project needs a file of its own at `projectConfigurationPath`, such
+as this one in `packages/foo`:
+
+```ts
+import { projectDefaults } from "../../callidescope.config.ts";
+
+export default { ...projectDefaults };
 ```
 
 | Option                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -73,18 +99,18 @@ Targets are inferred onto every Nx project holding a tsconfig at `projectTsconfi
 whether a `project.json` or a `package.json` declares it, so selection is Nx's job rather than a flag of this package's own:
 
 ```bash
-nx run callidescope-nx:callidescope-measure                      # one project, with its dependencies
-nx run-many -t callidescope-measure --projects=tag:type:package  # a category
-nx affected -t callidescope-measure                              # only what changed
-nx run callidescope-nx:callidescope-compare                      # one project, since main
+nx run <project>:callidescope-measure                      # one project, with its dependencies
+nx run-many -t callidescope-measure --projects=tag:<tag>   # a category
+nx affected -t callidescope-measure                        # only what changed
+nx run <project>:callidescope-compare                      # one project, since main
 ```
 
 ```bash
-nx run callidescope-nx:callidescope-depth --addresses="projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts#ProjectsService.resolveDependencyClosure"
-nx run callidescope-nx:callidescope-breadth --addresses="src/foo.service.ts#FooService.bar"
+nx run <project>:callidescope-depth --addresses="packages/foo/src/foo.service.ts#FooService.bar"
+nx run <project>:callidescope-breadth --addresses="packages/foo/src/foo.service.ts#FooService.bar"
 
 # Several at once, which is what a rename spanning a handful of them needs
-nx run callidescope-nx:callidescope-depth --addresses="src/a.service.ts#A.b,src/c.service.ts#C.d"
+nx run <project>:callidescope-depth --addresses="packages/a/src/a.service.ts#A.b,packages/c/src/c.service.ts#C.d"
 ```
 
 | Target                 | Answers                                                                                  |
@@ -144,7 +170,7 @@ origin's, even one behind it: `"defaultBase": "origin/main"` or `--base` avoids
 a stale one.
 
 ```bash
-nx run callidescope-core:callidescope-compare --base=origin/main --output=comparison.md
+nx run <project>:callidescope-compare --base=origin/main --output=comparison.md
 ```
 
 ### The workspace's own project
@@ -184,8 +210,8 @@ To write reports, run one or the other, never both at once. The workspace's
 write each twice, side by side:
 
 ```bash
-nx run configuration:callidescope-measure:write                             # everything
-nx run-many -t callidescope-measure -c write --exclude=configuration       # projects' own alone
+nx run <workspace project>:callidescope-measure:write                         # everything
+nx run-many -t callidescope-measure -c write --exclude=<workspace project>   # projects' own alone
 ```
 
 Its `measure` is never cached, since that `write` reads every project.
@@ -218,17 +244,16 @@ verdict made those two different questions. A project with dependencies has a
 non-empty run whatever became of its own sources, so an `exclude` that
 over-matches — which a project's own configuration may write — leaves
 it owning no report content, owning no finding, and passing green over code
-nothing read. Demonstrated: `projects/ic-suite/codometer/codometer-output` given
-`{"exclude": ["**"]}` of its own traces its dependency's 102 callables and
-contributes none, which is a green check on the run-wide question and a red one
-on this. The projects that went unread are named back, since `--projects` may
+nothing read. A project given `{"exclude": ["**"]}` of its own traces its
+dependency's callables and contributes none, which is a green check on the
+run-wide question and a red one on this. The projects that went unread are named back, since `--projects` may
 judge several.
 
 **Files rather than callables**, which is the weaker question and the right
 one. A project can hold files that declare no callable at all — one whose
 tsconfig names only its own configuration files and its tests is the
-shape, and this repository has five — and those files were read, so a verdict
-on them is a verdict on something. Asking for a callable fails all five for
+shape — and those files were read, so a verdict
+on them is a verdict on something. Asking for a callable fails it for
 holding no functions, which is a finding about nothing. The cost, stated
 plainly: a project whose sources are excluded while a configuration file of its
 own survives counts as read.
@@ -268,7 +293,7 @@ green for code it never read.
 
 ### Why the trace follows dependencies
 
-`nx run callidescope-cli:callidescope-measure` traces `callidescope-cli` **and
+`nx run <project>:callidescope-measure` traces the project **and
 everything it depends on**, resolved transitively from the Nx project graph.
 
 A call stack runs downward — a command calls into the service it was injected
@@ -276,22 +301,20 @@ with, which lives in a package it depends on — so a trace that stopped at a
 project's own boundary would measure the wrong thing.
 
 **A trace does not stop there without this plugin.**
-[`@callidescope/cli`](../callidescope-cli/README.md) builds a TypeScript
+[`@callidescope/cli`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-cli/README.md) builds a TypeScript
 program for every project the directories it was given transitively import, so
 a call into a dependency resolves to a real frame whether or not Nx is
-involved. Measured on this package,
-`npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --directories projects/ic-suite/callidescope/callidescope-nx` and
-`nx run callidescope-nx:callidescope-measure:write` read the same files.
+involved: `npx @callidescope/cli measure --config callidescope.config.ts --directories packages/foo` and
+`nx run foo:callidescope-measure:write` read the same files.
 
 What the Nx graph decides is which projects the run is **scoped to** rather
 than merely reaches. A `check` writes nothing, and a `write` writes the named
 projects' reports alone, leaving a dependency's to the run that names it. The graph also names dependencies no import closure
 can find — an implicit dependency, or an edge that exists only at run time.
 
-The two sets are not the same. The Nx graph gives `callidescope-nx` six
-projects; the import closure reaches seven, adding `codometer-input`,
-which this project's tsconfig pulls in through its own
-`codometer.config.ts` — a file the manifest has no reason to mention.
+The two sets are not the same. The import closure also reaches a project that
+only a file such as a tool's configuration imports, which the manifest has no
+reason to mention.
 
 Dependencies, never dependents: a project's dependents call _into_ it and add
 no frames below it.
@@ -303,8 +326,8 @@ projects the run calls its own — not how far a stack runs.
 ### Executor options
 
 ```bash
-nx run logging:callidescope-measure --tags=type:package
-nx run logging:callidescope-depth --addresses="a.ts#A.b" --projects=callidescope-cli
+nx run <project>:callidescope-measure --tags=<tag>
+nx run <project>:callidescope-depth --addresses="packages/foo/src/a.ts#A.b" --projects=foo
 ```
 
 `measure`, `depth`, and `breadth` take the same scoping options.
@@ -320,9 +343,8 @@ nx run logging:callidescope-depth --addresses="a.ts#A.b" --projects=callidescope
 
 `--projects` and `--tags` union rather than intersect, and a project reached
 both ways is still traced once. `--tags` matches **any** of the tags given,
-because Nx tag families are mutually exclusive on a single project — nothing is
-both `type:application` and `type:package`, so requiring all of them would
-select nothing.
+because the tags of one family usually exclude each other on a single project,
+so requiring all of them would select nothing.
 
 Prefer Nx's own `--projects=tag:…` on `run-many` for ordinary selection; these
 options exist for a target that wants to declare a fixed scope in its
@@ -363,30 +385,14 @@ a workspace to build one from.
 
 ## Packages
 
-| Package                                                    | Role                                                             |
-| ---------------------------------------------------------- | ---------------------------------------------------------------- |
-| [`@callidescope/nx`](.)                                    | Nx plugin: per-project targets, resolved through the Nx graph    |
-| [`@callidescope/cli`](../callidescope-cli/README.md)       | The command line over the same run; this plugin never imports it |
-| [`@callidescope/input`](../callidescope-input/README.md)   | Reads `callidescope.config.ts` and resolves the limits           |
-| [`@callidescope/core`](../callidescope-core/README.md)     | Builds the call graph, measures it, and runs the whole trace     |
-| [`@callidescope/output`](../callidescope-output/README.md) | Renders findings into markdown, mermaid, and JSON                |
-
-## Test
-
-```bash
-nx run callidescope-nx:vitest
-```
-
-## Contributing
-
-```bash
-nx run callidescope-nx:lint-code --configuration=check
-```
+| Package                                                                                                                                    | Role                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [`@callidescope/nx`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-nx)                   | Nx plugin: per-project targets, resolved through the Nx graph    |
+| [`@callidescope/cli`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-cli/README.md)       | The command line over the same run; this plugin never imports it |
+| [`@callidescope/input`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-input/README.md)   | Reads `callidescope.config.ts` and resolves the limits           |
+| [`@callidescope/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-core/README.md)     | Builds the call graph, measures it, and runs the whole trace     |
+| [`@callidescope/output`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-output/README.md) | Renders findings into markdown, mermaid, and JSON                |
 
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

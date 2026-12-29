@@ -45,3 +45,13 @@ binary would only duplicate it with flags that drift.
 - `verdict/` — Decides whether a traced result passes, for every target that reads one (`VerdictService`).
 
 `src/index.ts` is the plugin entry Nx loads. `src/plugin-context.utilities.ts` resolves the services for it and for the executors, which is why it sits beside it rather than inside `plugin/`.
+
+## Test
+
+```bash
+nx run callidescope-nx:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.
