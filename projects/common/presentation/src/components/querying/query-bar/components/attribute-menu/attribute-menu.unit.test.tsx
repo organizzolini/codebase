@@ -301,6 +301,38 @@ describe(AttributeMenu, () => {
       expect(trees()).toStrictEqual(["Group by", "look"]);
     });
 
+    it("starts from the first root when the strip offers its pick no more", () => {
+      open({
+        attributes: SAMPLE_ATTRIBUTES.map((attribute) => ({
+          ...attribute,
+          isSortable: attribute.isSortable && attribute.slug !== "place",
+        })),
+        query: {
+          ...EMPTY,
+          sorting: { levels: [{ field: "place", order: "ASCENDING" }] },
+        },
+        strip: "sort",
+      });
+
+      expect(trees()).toStrictEqual(["Sort by", "look"]);
+    });
+
+    it("starts from the first root holding what the strip offers", () => {
+      const [first] = SAMPLE_ATTRIBUTES;
+      open({
+        attributes: SAMPLE_ATTRIBUTES.map((attribute) => ({
+          ...attribute,
+          isSortable:
+            attribute.isSortable &&
+            !attribute.parents.some(({ slug }) => slug === first?.slug),
+        })),
+        strip: "sort",
+      });
+
+      expect(first?.isSortable).toBe(true);
+      expect(trees()).toStrictEqual(["Sort by", "origin"]);
+    });
+
     it("draws nothing beside no attributes", () => {
       open({ attributes: [] });
 

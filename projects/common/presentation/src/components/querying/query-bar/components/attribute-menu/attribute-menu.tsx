@@ -86,7 +86,8 @@ export function AttributeMenu(
     index,
     onClose: properties.onClose,
     onOpen,
-    opensOn: properties.opensOn ?? toFirst(index, { either, query, strip }),
+    opensOn:
+      properties.opensOn ?? toOpeningAttribute(index, { either, query, strip }),
     strip,
   });
 
@@ -190,7 +191,7 @@ export function AttributeMenu(
 // 🔏 Private Functions
 
 /** What shows every column: the first pick's, else the first root's. */
-function toFirst(
+function toOpeningAttribute(
   index: AttributeIndex,
   opened: Readonly<Pick<AttributeMenuProperties, "either" | "query" | "strip">>,
 ): string | undefined {
@@ -204,18 +205,22 @@ function toFirst(
   // A step's filter is picked on its attribute.
   const own = index.ranged.get(picked ?? "") ?? picked ?? "";
 
-  // A group level may be a step, which the menu finds the attribute of.
-  if (index.steps.has(own) || index.attributes.get(own)?.parents.length) {
-    return own;
+  const offered = index.offered[strip];
+  // A link may hold a pick its strip offers no more, which has no row here.
+  const isOffered = offered.has(index.steps.get(own) ?? own);
+  const roots = index.roots.map(({ slug }) => slug);
+  const isRoot = roots.includes(own);
+
+  if (isOffered && !isRoot) return own;
+
+  // A root may be offered itself and hold nothing that is, so its child tells.
+  for (const root of isRoot ? [own, ...roots] : roots) {
+    const child = index.children
+      .get(root)
+      ?.find(({ slug }) => offered.has(slug));
+
+    if (child !== undefined) return strip === "filter" ? child.slug : root;
   }
 
-  const root = index.attributes.has(own)
-    ? own
-    : index.roots.find(({ slug }) => index.offered[strip].has(slug))?.slug;
-
-  if (strip !== "filter") return root;
-
-  const children = index.children.get(root ?? "");
-
-  return children?.find(({ slug }) => index.offered.filter.has(slug))?.slug;
+  return undefined;
 }

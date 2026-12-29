@@ -23,9 +23,9 @@ import type { ReactNode } from "react";
 /** The strip's properties, and where a view's row links. */
 export interface ViewStripProperties extends QueryBarStripProperties {
   /**
-   * The link to the query picking a view sets; none leaves its row plain.
+   * The link to the query picking a view sets, asked for as the menu opens.
    */
-  toHref?: ((next: QueryState) => string | undefined) | undefined;
+  toHref?: ((next: QueryState) => string) | undefined;
 }
 
 // 🧩 Component

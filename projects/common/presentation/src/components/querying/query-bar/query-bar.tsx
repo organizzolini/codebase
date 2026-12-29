@@ -53,6 +53,8 @@ export interface QueryBarProperties
   catalog: QueryCatalog;
   /** The results, drawn after the bar and before a phone's. */
   children?: ReactNode;
+  /** Names the bar's element for tests, where a page's own is `query-bar`. */
+  "data-testid"?: string;
   /**
    * Attributes whose options failed to load; drop one as it is asked for again.
    */
@@ -94,6 +96,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     catalog,
     children,
     className = "flex flex-wrap items-center gap-2",
+    "data-testid": testId,
     date,
     failedAttributes = [],
     hidden = [],
@@ -201,6 +204,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         ref={bar}
         className={className}
         data-testid="query-bar"
+        {...(testId !== undefined && { "data-testid": testId })}
       >
         {catalog.search === undefined ? null : (
           <SearchBox
