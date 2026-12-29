@@ -51,6 +51,8 @@ is never cached, so each run reads the glossary as it is, where:
 
 - a `.gitignore` or `.nxignore` matches a glossary: Nx does not hash an ignored
   file, so a cached run could restore an old one over a newer one;
+- the workspace is no git repository, or git fails, so nothing says what is
+  ignored, which is warned about;
 - a glossary is outside the workspace, where Nx neither hashes nor restores;
 - the configuration cannot be read, which is warned about.
 
