@@ -126,6 +126,33 @@ describe(WeighedFilesService, () => {
     );
   });
 
+  it("tells an input reaching an ignored folder to leave it out, which passes", async () => {
+    /** Checks a project counting every script, some of them installed. */
+    const checkScripts = async (exclude: string[]): Promise<void> => {
+      await check(undefined, [], {
+        ".gitignore": "node_modules/\n",
+        "packages/app/codometer.config.json": JSON.stringify({
+          format: "json",
+          inputs: [
+            {
+              analyses: ["language"],
+              exclude,
+              include: ["**/*.ts"],
+              name: "Scripts",
+            },
+          ],
+        }),
+        "packages/app/node_modules/installed/index.ts": "1",
+        "packages/app/src/index.ts": "1",
+      });
+    };
+
+    await expect(checkScripts([])).rejects.toThrow(
+      /The "Scripts" input measures packages\/app\/node_modules\/installed\/index\.ts, .* If a target builds it, name that target in `buildTargetName`, .* If the input should not hold it, .* narrow the input's `include` or add an `exclude`\./u,
+    );
+    await expect(checkScripts(["node_modules/**"])).resolves.toBeUndefined();
+  });
+
   it("says why nothing tells source from a build outside a repository", async () => {
     workspace = createFakeWorkspace({
       "packages/app/codometer.config.json": JSON.stringify({

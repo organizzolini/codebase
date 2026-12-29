@@ -86,7 +86,9 @@ any other its `dependsOn` adds, and fails when a file any input measures is in
 none of their declared `outputs`, since such a file may be old. An input that
 matches no file fails there only when it has the `size` analysis. Name the
 target that builds it in `buildTargetName`, and declare the `outputs` of one that has none,
-such as a `package.json` script. Files that git holds need no build, nor does a
+such as a `package.json` script. Where an input reaches a file it should not
+hold, such as an installed package, narrow its `include` or add an `exclude`.
+Files that git holds need no build, nor does a
 project that measures only its source; outside a git repository, where nothing
 says which files those are, every measured file does, and the failure gives
 git's reason. To weigh what Nx does not build, set
