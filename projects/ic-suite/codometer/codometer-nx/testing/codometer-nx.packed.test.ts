@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   findUndeclaredImports,
   installedVersion,
+  readTaskOutput,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
 
@@ -163,6 +164,10 @@ describe("the codometer plugin installed from a registry", () => {
     const result = await runTarget("roomy:codometer-measure");
 
     expect(result.exitCode).toBe(0);
+    // A log line would make this no JSON.
+    expect(JSON.parse(readTaskOutput(result.stdout))).toMatchObject({
+      failures: [],
+    });
   }, 900_000);
 
   it("fails the limit of a project that breaches one", async () => {
@@ -171,7 +176,10 @@ describe("the codometer plugin installed from a registry", () => {
     const result = await runTarget("cramped:codometer-measure");
 
     expect(result.exitCode).not.toBe(0);
-    expect(result.stdout + result.stderr).toContain("linesOfCode");
+    expect(readTaskOutput(result.stdout)).toMatch(
+      /^\{\n[^]*\n\}\s+Breached linesOfCode: measured \d+, limit 1$/u,
+    );
+    expect(result.stdout).not.toContain('"context"');
   });
 
   it("reports what a branch changed since nx.json's defaultBase, of one project and of the workspace", async () => {
@@ -188,6 +196,9 @@ describe("the codometer plugin installed from a registry", () => {
       fs.readFileSync(path.join(workspace.directory, file), "utf8");
 
     expect(project).toMatchObject({ exitCode: 0 });
+    // The report went to its file, and the log line saying so is no output.
+    expect(readTaskOutput(project.stdout)).toBe("");
+    expect(project.stderr).toContain("Wrote a report");
     expect(whole).toMatchObject({ exitCode: 0 });
     expect(read("roomy.md")).toContain("`roomy`");
     expect(read("roomy.md")).not.toContain("`cramped`");
