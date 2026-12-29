@@ -181,21 +181,6 @@ describe("query client", () => {
       );
     });
 
-    it("refuses data sent with a failed status", async () => {
-      expect.hasAssertions();
-
-      answer({ data: { name: "one" } }, 500);
-      const queryApi = createApiReader({ url: URL_OF_API });
-
-      await expect(queryApi(DOCUMENT, { id: "1" })).rejects.toStrictEqual(
-        new ApiError(
-          "The API did not answer as expected (500).",
-          undefined,
-          500,
-        ),
-      );
-    });
-
     it("keeps a connection lost mid-body as the network's failure", async () => {
       expect.hasAssertions();
 
@@ -277,7 +262,7 @@ describe("query client", () => {
     });
 
     // An API gives the whole request the status of an operation it cannot run.
-    it.each([200, 400])(
+    it.each([200, 400, 500])(
       "fail alone when the API refuses one, with status %i",
       async (status) => {
         expect.hasAssertions();
@@ -294,6 +279,72 @@ describe("query client", () => {
         ]);
       },
     );
+
+    it("share a request again after one is sent, whenever they start", async () => {
+      expect.hasAssertions();
+
+      const requests = answerEach();
+
+      await readBatched(["1"]);
+      await readBatched(["2", "3"]);
+
+      expect(requests).toStrictEqual([["1"], ["2", "3"]]);
+    });
+
+    it("end when cancelled before the request, and are left out of it", async () => {
+      expect.hasAssertions();
+
+      const requests = answerEach();
+      const stop = new AbortController();
+      const queryApi = createApiReader({ url: URL_OF_API });
+      const reads = Promise.allSettled(
+        [stop.signal, AbortSignal.abort("early"), undefined].map(
+          async (signal, at) =>
+            queryApi(DOCUMENT, { id: String(at) }, { isBatched: true, signal }),
+        ),
+      );
+      stop.abort("late");
+
+      await expect(reads).resolves.toStrictEqual([
+        { reason: "late", status: "rejected" },
+        { reason: "early", status: "rejected" },
+        { status: "fulfilled", value: { name: "2" } },
+      ]);
+      expect(requests).toStrictEqual([["2"]]);
+    });
+
+    it("end when cancelled in flight, and stop the request with the last", async () => {
+      expect.hasAssertions();
+
+      const fetched = vi.fn<typeof fetch>(
+        async (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => {
+              reject(new DOMException("Stopped.", "AbortError"));
+            });
+          }),
+      );
+      vi.stubGlobal("fetch", fetched);
+      const queryApi = createApiReader({ url: URL_OF_API });
+      const stops = [new AbortController(), new AbortController()];
+      const [first, second] = stops.map(async ({ signal }) =>
+        queryApi(DOCUMENT, { id: "1" }, { isBatched: true, signal }),
+      );
+      await vi.waitFor(() => {
+        expect(fetched).toHaveBeenCalledTimes(1);
+      });
+      const sent = fetched.mock.lastCall?.[1]?.signal;
+
+      stops[0]?.abort(new Error("first"));
+
+      await expect(first).rejects.toThrow("first");
+      expect(sent?.aborted).toBe(false);
+
+      stops[1]?.abort(new Error("second"));
+
+      await expect(second).rejects.toThrow("second");
+      expect(sent?.aborted).toBe(true);
+    });
 
     it("fail together when the API refuses the request", async () => {
       expect.hasAssertions();

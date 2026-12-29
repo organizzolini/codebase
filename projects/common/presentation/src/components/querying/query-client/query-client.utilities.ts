@@ -77,12 +77,22 @@ function createBatch(url: string): SendOperation {
   const waiting: WaitingOperation[] = [];
 
   return async (operation, signal) => {
-    // The first timer sends all that wait; the others then find nothing.
-    setTimeout(sendWaiting, BATCH_MILLISECONDS, url, waiting);
+    signal?.throwIfAborted();
+    if (waiting.length === 0) {
+      setTimeout(sendWaiting, BATCH_MILLISECONDS, url, waiting);
+    }
 
-    return new Promise((resolve) => {
-      waiting.push({ operation, resolve, signal });
-    });
+    return Promise.race([
+      new Promise<ApiAnswer | undefined>((resolve) => {
+        waiting.push({ operation, resolve, signal });
+      }),
+      // A cancelled read ends at once, though others may keep its request.
+      new Promise<never>((_resolve, reject) => {
+        signal?.addEventListener("abort", () => {
+          reject(signal.reason as Error);
+        });
+      }),
+    ]);
   };
 }
 
@@ -130,7 +140,7 @@ function readData(answer: ApiAnswer | undefined, name: string): unknown {
   const error = errors?.[0];
 
   if (error) throw new ApiError(error.message, error.extensions?.code, status);
-  if (status < 500 && dataSchema.safeParse(data).success) return data;
+  if (dataSchema.safeParse(data).success) return data;
 
   throw new ApiError(
     UNAVAILABLE_STATUSES.has(status)
@@ -167,7 +177,6 @@ function toBatches(waiting: readonly WaitingOperation[]): WaitingOperation[][] {
   let bytes = 0;
 
   for (const entry of waiting) {
-    // An aborted one goes unanswered: its query has already been rejected.
     if (entry.signal?.aborted) continue;
 
     const size = encoder.encode(entry.operation).length;
