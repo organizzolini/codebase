@@ -13,6 +13,7 @@ import { PostgresqlUtilitiesService } from "../../postgresql-utilities.service";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "../postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../postgresql-tables/postgresql-tables.service";
+import { PostgresqlViewsService } from "../postgresql-views/postgresql-views.service";
 
 import { PostgresqlExportCommand } from "./postgresql-export.command";
 
@@ -57,6 +58,7 @@ describe(PostgresqlExportCommand, () => {
         PostgresqlCredentialsService,
         PostgresqlDumpService,
         PostgresqlTablesService,
+        PostgresqlViewsService,
       ],
     });
 
@@ -70,6 +72,7 @@ describe(PostgresqlExportCommand, () => {
         PostgresqlCredentialsService,
         PostgresqlDumpService,
         PostgresqlTablesService,
+        PostgresqlViewsService,
       ],
     });
   });

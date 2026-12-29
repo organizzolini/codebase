@@ -25,7 +25,7 @@ import {
 import { findUnofferedPeriod } from "../../../use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
 import { layoutNameSchema } from "../../layout-names.constants";
-import { isYearBounded } from "../../layout-names.utilities";
+import { isDatabaseLayout } from "../../layout-names.utilities";
 
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import type { LayoutName } from "../../layout-names.types";
@@ -320,7 +320,7 @@ function isDrawnSpan(
   const dates = readDates(rules);
 
   return (
-    !isYearBounded(layout) ||
+    !isDatabaseLayout(layout) ||
     dates === undefined ||
     addCalendarDays(dates[0], MAXIMUM_DAYS) > dates[1]
   );

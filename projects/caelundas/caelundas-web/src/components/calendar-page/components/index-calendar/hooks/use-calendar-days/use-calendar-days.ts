@@ -4,7 +4,7 @@ import { readDates, toRelativeRange } from "@codebase/presentation";
 
 import { CALENDAR_PERIODS } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.constants";
 import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
-import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { isDatabaseLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
 
 import { OFFSET_FORMATS, WEEK_DAYS } from "./calendar-days.constants";
@@ -159,7 +159,7 @@ function snapDates(
   const [first, last] = dates;
   const limit = addCalendarDays(first, MAXIMUM_DAYS - 1);
 
-  return isYearBounded(layout) && last > limit ? [first, limit] : dates;
+  return isDatabaseLayout(layout) && last > limit ? [first, limit] : dates;
 }
 
 /** A link's days as a layout draws them: a word kept where it draws that period. */

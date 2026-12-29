@@ -241,7 +241,7 @@ import { Button, Card, Input, Label, cn } from "@codebase/presentation";
 // ❌ WRONG: Copying component code into lexico
 ```
 
-Never modify files in `projects/common/presentation/src/components/ui/` (shadcn-generated). Compose custom components in `projects/common/presentation/src/components/` instead.
+Never modify files in `projects/common/presentation/src/components/ui/` (shadcn-generated). Compose custom components in `projects/common/presentation/src/components/` instead. When one is sized or styled wrongly, first look for an override of the primitive's own rule and remove it, rather than adding another.
 
 ## Styling with Tailwind CSS
 
@@ -357,6 +357,10 @@ function handler that grows past a few lines moves its logic to
 | Server/fetched data    | TanStack Router loaders |
 | Expensive computations | `useMemo`               |
 | Stable callbacks       | `useCallback`           |
+
+**Look in what the page has already loaded before adding a read.** A count or a
+name is often in the loader's answer or a query's `page.total`; a second request
+for it costs a round trip and can disagree with what is drawn.
 
 ## Common Patterns
 

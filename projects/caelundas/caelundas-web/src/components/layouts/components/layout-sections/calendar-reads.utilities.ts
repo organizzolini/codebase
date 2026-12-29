@@ -24,6 +24,7 @@ import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-para
 import {
   isEdgesLayout,
   isMetricLayout,
+  isPagedLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { FILTER_NODE_LIMIT } from "../../../query-bar/query-string.constants";
 import {
@@ -67,7 +68,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🌎 Public Functions
 
 /**
- * Reads the period's events: the table's page, or every page of a flat layout; none for a grouped or metric one.
+ * Reads the period's events: the table's or list's page, or every page of a flat layout; none for a grouped or metric one.
  */
 export async function readEvents(
   client: QueryClient,
@@ -90,14 +91,11 @@ export async function readEvents(
   }
 
   // A layout that reads groups, and the metric layouts, load no events: their groups, or their numbers, are what they draw.
-  if (
-    isGroupedLayout(search, context.grouping) ||
-    isMetricLayout(search.layout)
-  ) {
+  if (isLoadedWithoutEvents(search, context.grouping)) {
     return { events: [], page: null };
   }
 
-  if (search.layout === "table") {
+  if (isPagedLayout(search.layout)) {
     return findEventPage(
       client,
       {
@@ -215,20 +213,28 @@ export function resolveTreeInputs(
 
 // 🔏 Private Functions
 
-/** Whether the layout draws a tree of groups the loader read: table, timeline, month, year, charts, totals. */
+/** Whether the layout draws a tree of groups the loader read: all but the week, day and skyfield. */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: LevelsGrouping,
 ): boolean {
   return (
     (search.layout === undefined ||
-      search.layout === "table" ||
+      isPagedLayout(search.layout) ||
       search.layout === "timeline" ||
       search.layout === "calendar-month" ||
       search.layout === "calendar-year" ||
       isMetricLayout(search.layout)) &&
     grouping.levels.length > 0
   );
+}
+
+/** Whether the layout loads no events, drawing groups or metrics. */
+function isLoadedWithoutEvents(
+  search: CalendarSearch,
+  grouping: LevelsGrouping,
+): boolean {
+  return isGroupedLayout(search, grouping) || isMetricLayout(search.layout);
 }
 
 /** Refuses a level naming an earlier level's attribute, as one of its values does. */
@@ -328,7 +334,7 @@ function toQueriedGrouping(
 ): LevelsGrouping {
   const { grouping, isDefaultGrouping, layout } = context;
   const isSectioned =
-    layout === "timeline" || layout === "table" || isMetricLayout(layout);
+    layout === "timeline" || isPagedLayout(layout) || isMetricLayout(layout);
 
   return isDefaultGrouping && layout !== undefined && !isSectioned
     ? { levels: grouping.levels.slice(0, 1) }
@@ -356,13 +362,12 @@ function toQueries(
     filter: context.filter,
     grouping: toQueriedGrouping(context),
     // The table selects its columns and their values, and every attribute when colors read them; other layouts select nothing.
-    select:
-      search.layout === "table"
-        ? toEventSelectInput(
-            readSelectedColumns(search.selecting),
-            readDisplay(search.display).colors,
-          )
-        : undefined,
+    select: isPagedLayout(search.layout)
+      ? toEventSelectInput(
+          readSelectedColumns(search.selecting),
+          readDisplay(search.display).colors,
+        )
+      : undefined,
     sort: sort.length > 0 ? sort : undefined,
   };
 }

@@ -8,10 +8,13 @@ import { useMetricCatalog } from "../../../layouts/components/layout-database-me
 import { PAGE_SIZES } from "../../query-string.constants";
 import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { isPagedLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
 import { listKnownViews } from "./use-calendar-query.utilities";
 
+import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
   UseCalendarQueryProperties,
   UseCalendarQueryResult,
@@ -120,8 +123,7 @@ export function useCalendarQuery(
 
   // 🎁 Result
   return {
-    columns:
-      layout === "table" ? readSelectedColumns(search.selecting) : undefined,
+    columns: readLayoutColumns(layout, search.selecting),
     onChange,
     onColumnsChange,
     onPageChange,
@@ -133,6 +135,14 @@ export function useCalendarQuery(
 }
 
 // 🔏 Private Functions
+
+/** The columns the link names on a layout that has them. */
+function readLayoutColumns(
+  layout: LayoutName,
+  selecting: CalendarSearch["selecting"],
+): readonly string[] | undefined {
+  return isPagedLayout(layout) ? readSelectedColumns(selecting) : undefined;
+}
 
 /** What of a state, when it changes, is a new history entry. */
 function toEntry({

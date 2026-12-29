@@ -26,7 +26,10 @@ import {
 } from "../../../../query-string.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
 import { useDisplayLink } from "../../../use-layout-parameters/hooks/use-displaying/hooks/use-display-link/use-display-link";
-import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../../../use-layout-parameters/layout-names.utilities";
 import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.utilities";
 
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
@@ -220,7 +223,7 @@ function toSelecting(
 ): QueryState["selecting"] {
   if (isMetricLayout(layout)) return { attributes: [], metrics: [...measured] };
 
-  if (layout !== "table") return undefined;
+  if (!isPagedLayout(layout)) return undefined;
 
   return {
     attributes: [...(readSelectedColumns(selecting) ?? DEFAULT_COLUMN_IDS)],

@@ -71,6 +71,7 @@ export class PathCountAttributesService implements AttributeEvaluatorGroup<numbe
         matrix.length - 1,
       ),
       freeEndCount: band.freeEnds,
+      runningPieceCount: this.connectivityService.runningPieces(matrix),
       tileCrossingComponentDeltaCount:
         this.connectivityService.tileCrossingComponentDelta(matrix),
       tileCrossingCount: bandEdges.length - tileEdges.length,

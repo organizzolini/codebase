@@ -139,14 +139,14 @@ describe(AttributeCatalogService, () => {
       manager.query(
         "SELECT count(*)::int AS count FROM meanderaw.attributes WHERE expression_id IS NOT NULL",
       ),
-    ).resolves.toStrictEqual([{ count: 44 }]);
+    ).resolves.toStrictEqual([{ count: 84 }]);
   });
 
   it("links one Code to exactly its attributes, adding its values", async () => {
     expect.hasAssertions();
 
     // An arcade, so it links to a pattern like any yes-or-no attribute.
-    const record = records.record("03x03y4658cc3bb");
+    const record = records.record("01x03y4cb");
     const slugs = service.toSlugs(record);
 
     await service.addValues(database.dataSource.manager, ids, slugs);
@@ -155,10 +155,10 @@ describe(AttributeCatalogService, () => {
     expect(slugs).toStrictEqual(
       expect.arrayContaining([
         "arcade",
-        "columns-3",
+        "columns-1",
         "density-1",
         "rows-3",
-        "unit-columns-3",
+        "unit-columns-1",
       ]),
     );
     expect(slugs.every((slug) => ids.has(slug))).toBe(true);
@@ -302,12 +302,15 @@ describe(AttributeCatalogService, () => {
       .get(AttributeDefinitionsService, { strict: false })
       .definitions()
       .filter(({ level }) => level === "attribute");
-    /** Every attribute and tree node, less its timestamps. */
+    /** Fields newer than the roots' migration, which cannot place them. */
+    const added = new Set<unknown>(["running-piece-count"]);
+    /** Every older attribute and tree node, less its timestamps. */
     const rows = async (): Promise<unknown[]> =>
       Object.values(
         (await snapshot()) as Record<string, Record<string, unknown>[]>,
       )
         .flat()
+        .filter(({ slug }) => !added.has(slug))
         .map(({ createdAt: _created, updatedAt: _updated, ...row }) => row);
     const headings: Record<string, string> = {
       comparison: "Comparisons",
