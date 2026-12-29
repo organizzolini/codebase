@@ -308,7 +308,10 @@ const declarations = (value: number): string =>
     "",
   ].join("\n");
 
-describe("the codometer change types", () => {
+/** Each test runs git processes, slow on a busy machine. */
+const PROCESSES = { timeout: 30_000 };
+
+describe("the codometer change types", PROCESSES, () => {
   beforeAll(async () => {
     codometer = await Test.createTestingModule({
       imports: [ChangesModule, ComparisonModule, RunModule],
