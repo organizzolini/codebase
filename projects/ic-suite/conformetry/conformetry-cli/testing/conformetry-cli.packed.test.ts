@@ -181,6 +181,67 @@ describe("the packed conformetry command", () => {
     expect(missing.exitCode).toBe(1);
     expect(missing.stdout).toContain("no-such-python");
     expect(missing.stdout).toContain("python: { command }");
+
+    const lenient = await conformetry(directory, [
+      "validate",
+      "--threshold",
+      "0.1",
+    ]);
+
+    expect(lenient.exitCode).toBe(1);
+    expect(lenient.stdout).toContain("not wholly checked");
+  });
+
+  it("checks Python from an install whose path a shell would expand", async () => {
+    expect.hasAssertions();
+
+    const directory = writeProject();
+    const install = path.join(
+      createTemporaryDirectory("conformetry-packed-install"),
+      "a$HOME b",
+    );
+
+    fs.cpSync(packed.directory, install, {
+      recursive: true,
+      verbatimSymlinks: true,
+    });
+    fs.writeFileSync(
+      path.join(directory, "templates/hello/{{nameKebabCase}}/main.py"),
+      "import os\n",
+    );
+    fs.writeFileSync(path.join(directory, "instances/world/main.py"), "");
+
+    const result = await packed
+      .command(path.join(install, "node_modules/.bin/conformetry"), [
+        "validate",
+        "--config",
+        path.join(directory, "conformetry.config.ts"),
+      ])
+      .inDirectory(directory)
+      .run();
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toContain('Missing Import "os"');
+    expect(result.stdout).not.toContain("Python bridge");
+  });
+
+  it("refuses a language filter given no value, and says so when it fits no file", async () => {
+    expect.hasAssertions();
+
+    const directory = writeProject();
+    const blank = await conformetry(directory, ["validate", "--languages="]);
+
+    expect(blank.exitCode).toBe(1);
+    expect(blank.stderr).toContain("--languages must not be empty");
+
+    const none = await conformetry(directory, [
+      "validate",
+      "--languages",
+      "python",
+    ]);
+
+    expect(none.stdout).toContain("so nothing was checked.");
+    expect(none.stdout).not.toContain("conform.");
   });
 
   it("types a configuration imported from its interface package", async () => {

@@ -10,6 +10,7 @@ import { ScoringService } from "../../../scoring/scoring.service";
 import {
   DEFAULT_BRIDGE_WEIGHT,
   PYTHON_BRIDGE_PROGRAM,
+  PYTHON_ROOT_VARIABLE,
   PYTHON_UNAVAILABLE_FIX,
 } from "./python-bridge.constants";
 
@@ -56,13 +57,13 @@ export class PythonBridgeService {
   /**
    * Wraps a bridge failure as a reportable error rather than throwing.
    *
-   * Weighed as one failed requirement, as the file went unchecked.
+   * The instance fails whatever its score, as the file went unchecked.
    */
   private buildBridgeError(message: string): DocumentValidationResult {
     return {
       differences: [
         {
-          differenceType: "code",
+          differenceType: "unchecked",
           fix: PYTHON_UNAVAILABLE_FIX,
           language: "python",
           message,
@@ -152,10 +153,11 @@ export class PythonBridgeService {
     const { python, ...document } = args;
     // Through a shell, since the command may hold arguments of its own.
     const result = spawnSync(
-      `${python.command} -c "${PYTHON_BRIDGE_PROGRAM}" "${this.pythonRootPath}"`,
+      `${python.command} -c "${PYTHON_BRIDGE_PROGRAM}"`,
       {
         cwd: python.workingDirectory,
         encoding: "utf8",
+        env: { ...process.env, [PYTHON_ROOT_VARIABLE]: this.pythonRootPath },
         input: JSON.stringify(document),
         shell: true,
       },

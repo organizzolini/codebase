@@ -52,7 +52,7 @@ compared.
 
 **A difference saying Python is unavailable is about your machine, not the
 file.** Comparison runs in a subprocess, and a missing or broken interpreter is
-reported as a difference rather than crashing the run. Install `python3`, or set
+reported as a difference that fails at any threshold. Install `python3`, or set
 `python: { command: "uv run python" }` in the configuration, and re-run; do not
 edit the template.
 

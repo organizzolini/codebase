@@ -4,11 +4,13 @@ import { fileURLToPath } from "node:url";
 
 import {
   ConfigurationPathRequiredError,
+  InvalidConfigurationError,
   UnknownConfigurationFileTypeError,
 } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";
+import { z } from "zod";
 
 import {
   conformetryConfigurationSchema,
@@ -45,6 +47,13 @@ export class ConfigurationService {
 
   // 🔏 Private Methods
 
+  /** Says why a configuration was refused, one line for each fault. */
+  private describeError(error: unknown): string {
+    if (error instanceof z.ZodError) return z.prettifyError(error);
+
+    return error instanceof Error ? error.message : String(error);
+  }
+
   /** Loads a config module, choosing the reader by extension. */
   private async loadConfigurationModule(args: {
     configurationPath: string;
@@ -54,20 +63,18 @@ export class ConfigurationService {
       return this.loadJsonConfiguration(args);
     }
 
-    const jiti = createJiti(fileURLToPath(import.meta.url));
-    const importedModule: unknown = await jiti.import(args.configurationPath, {
-      default: true,
+    // Read afresh with what it imports, since an Nx daemon outlives edits. An
+    // import of JavaScript is Node's own, which never reads a file twice.
+    const jiti = createJiti(fileURLToPath(import.meta.url), {
+      moduleCache: false,
     });
+    const importedModule: unknown = await jiti.evalModule(
+      await readFile(args.configurationPath, "utf8"),
+      { async: true, filename: args.configurationPath, forceTranspile: true },
+    );
 
-    if (typeof importedModule !== "object" || importedModule === null) {
-      return importedModule;
-    }
-
-    const defaultExport = (importedModule as { default?: unknown }).default;
-
-    return typeof defaultExport === "object" && defaultExport !== null
-      ? defaultExport
-      : importedModule;
+    // Twice, since a CommonJS module compiled from ESM nests its default.
+    return this.readDefaultExport(this.readDefaultExport(importedModule));
   }
 
   /** Reads a JSON or JSONC config file. */
@@ -80,6 +87,13 @@ export class ConfigurationService {
     return args.extension === ".jsonc"
       ? parseJsonc(configurationContent)
       : JSON.parse(configurationContent);
+  }
+
+  /** A module's default export, or the value itself when it has none. */
+  private readDefaultExport(value: unknown): unknown {
+    return typeof value === "object" && value !== null && "default" in value
+      ? value.default
+      : value;
   }
 
   // 🌎 Public Methods
@@ -99,7 +113,7 @@ export class ConfigurationService {
   /**
    * Loads, validates, and normalizes a conformetry configuration file.
    *
-   * Throws for an unsupported extension or a malformed registry, so a bad config fails loudly.
+   * Throws, naming the file, for one of another type or that is malformed, so a bad config fails loudly.
    */
   public async loadConformetryConfiguration(
     configurationPath: string,
@@ -111,27 +125,38 @@ export class ConfigurationService {
       throw new UnknownConfigurationFileTypeError(resolvedPath);
     }
 
-    const configurationModule = await this.loadConfigurationModule({
-      configurationPath: resolvedPath,
-      extension,
-    });
-    return conformetryConfigurationSchema.parse(configurationModule);
+    try {
+      return conformetryConfigurationSchema.parse(
+        await this.loadConfigurationModule({
+          configurationPath: resolvedPath,
+          extension,
+        }),
+      );
+    } catch (error) {
+      throw new InvalidConfigurationError({
+        cause: error,
+        filePath: resolvedPath,
+        reason: this.describeError(error),
+      });
+    }
   }
 
   /** Splits a comma-delimited filter option into its values. */
   public parseCommaDelimitedOption(
-    value: string | undefined,
-  ): string[] | undefined {
-    return this.inputService.parseCommaDelimitedOption(value);
+    args: Parameters<InputService["parseCommaDelimitedOption"]>[0],
+  ): string[] {
+    return this.inputService.parseCommaDelimitedOption(args);
   }
 
-  /** Trims an optional string option, treating blank as absent. */
-  public parseOptionalOption(value: string | undefined): string | undefined {
-    return this.inputService.parseOptionalOption(value);
+  /** Trims a required string option, rejecting blank values. */
+  public parseRequiredOption(
+    args: Parameters<InputService["parseRequiredOption"]>[0],
+  ): string {
+    return this.inputService.parseRequiredOption(args);
   }
 
   /** Parses a threshold option as a ratio from 0 to 1. */
-  public parseThresholdOption(value: string | undefined): number | undefined {
+  public parseThresholdOption(value: string): number {
     return this.inputService.parseThresholdOption(value);
   }
 

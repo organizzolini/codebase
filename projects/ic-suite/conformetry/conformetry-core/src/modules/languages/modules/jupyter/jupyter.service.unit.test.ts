@@ -126,6 +126,26 @@ describe(JupyterService, () => {
     expect(differences[0]?.message).toBe("Missing code cell 2");
   });
 
+  it("says its code went unchecked when Python cannot run, a missing cell's included", () => {
+    const python = { ...PYTHON, command: "no-such-python" };
+    const [present, missing] = [TEMPLATE_CELLS, []].map((cells) =>
+      service.validateDocument(
+        createDocument({
+          instance: buildNotebook(cells),
+          renderedTemplate: buildNotebook(TEMPLATE_CELLS),
+        }),
+        python,
+      ),
+    );
+
+    expect(present?.differences).toStrictEqual([
+      expect.objectContaining({ differenceType: "unchecked" }),
+    ]);
+    expect(
+      missing?.differences.map(({ differenceType }) => differenceType),
+    ).toStrictEqual(["code", "code", "unchecked"]);
+  });
+
   it("reports a missing heading in a markdown cell", () => {
     const differences = validate([
       { kind: "markdown", source: "# Something else\n" },

@@ -105,27 +105,21 @@ export class InputService {
 
   // 🌎 Public Methods
 
-  /** Splits a comma-delimited filter option into its values. */
-  public parseCommaDelimitedOption(
-    value: string | undefined,
-  ): string[] | undefined {
-    if (value === undefined) {
-      return undefined;
-    }
-
-    const values = value
+  /** Splits a comma-delimited filter option into its values, rejecting a list of none. */
+  public parseCommaDelimitedOption(args: {
+    optionName: string;
+    value: string;
+  }): string[] {
+    const values = args.value
       .split(",")
       .map((item) => item.trim())
       .filter((item) => item.length > 0);
 
-    return values.length > 0 ? values : undefined;
-  }
+    if (values.length === 0) {
+      throw new Error(`${args.optionName} must not be empty`);
+    }
 
-  /** Trims an optional string option, treating blank as absent. */
-  public parseOptionalOption(value: string | undefined): string | undefined {
-    const trimmed = value?.trim();
-
-    return trimmed === undefined || trimmed.length === 0 ? undefined : trimmed;
+    return values;
   }
 
   /** Trims a required string option, rejecting blank values. */
@@ -147,13 +141,11 @@ export class InputService {
    *
    * Rejected rather than clamped: `--threshold 90` would otherwise read as always passing.
    */
-  public parseThresholdOption(value: string | undefined): number | undefined {
-    const trimmed = this.parseOptionalOption(value);
-
-    if (trimmed === undefined) {
-      return undefined;
-    }
-
+  public parseThresholdOption(value: string): number {
+    const trimmed = this.parseRequiredOption({
+      optionName: "--threshold",
+      value,
+    });
     const threshold = Number(trimmed);
 
     if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {

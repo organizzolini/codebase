@@ -22,7 +22,7 @@ import type { FormatterAdapter } from "../generation/generation.types";
 import type { Instance } from "../instance-discovery/instance-discovery.types";
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 import type { RunValidationResult } from "../validation/validation.types";
-import type { EmptySelection, RejectedRun } from "./run.types";
+import type { EmptySelection, RejectedRun, ValidatedRun } from "./run.types";
 import type {
   ConformetryConfiguration,
   ConformetryGeneratorDefinition,
@@ -60,6 +60,7 @@ const TEMPLATE: TemplateDefinition = {
 
 const PASSED: RunValidationResult = {
   checkedPaths: [],
+  comparedCount: 1,
   fileResults: [],
   ok: true,
   scores: [],
@@ -69,6 +70,7 @@ const PASSED: RunValidationResult = {
 
 const FAILED: RunValidationResult = {
   checkedPaths: ["/w/gears"],
+  comparedCount: 1,
   fileResults: [],
   ok: false,
   scores: [
@@ -117,14 +119,11 @@ const commandLineRejection = (reason: string): RejectedRun => ({
   rejection: { kind: "command-line", reasons: [reason] },
 });
 
-const configurationRejection = (
-  configurationPath: string,
-  reason: string,
-): RejectedRun => ({
+const configurationRejection = (reason: string): RejectedRun => ({
   kind: "rejected",
   rejection: {
     kind: "configuration",
-    reasons: [`${configurationPath}: ${reason}`],
+    reasons: [reason],
   },
 });
 
@@ -381,7 +380,6 @@ describe(RunService, () => {
 
         await expect(service.validate(run)).resolves.toStrictEqual(
           configurationRejection(
-            "custom/conformetry.config.ts",
             thrown instanceof Error ? thrown.message : String(thrown),
           ),
         );
@@ -430,6 +428,55 @@ describe(RunService, () => {
           "Validation failed: /w/gears scored 75% against widget (threshold 100%).",
         unmatchedCount: 0,
       });
+    });
+
+    describe("when no file is in the languages asked for", () => {
+      const compareNothing = (
+        result: RunValidationResult,
+        languageNames?: string[],
+      ): ValidatedRun => {
+        vi.mocked(validationService.validate).mockReturnValue({
+          ...result,
+          comparedCount: 0,
+        });
+
+        return service.validateInstances({ ...run, languageNames });
+      };
+
+      it("says nothing was checked rather than that all conform", () => {
+        expect(compareNothing(PASSED, ["python", "json"])).toMatchObject({
+          checkedCount: 0,
+          failed: false,
+          report:
+            "No file is in the languages asked for (python, json), so nothing was checked.",
+        });
+      });
+
+      it("still reports what it did find", () => {
+        expect(compareNothing(FAILED, ["python"]).report).not.toContain(
+          "nothing was checked",
+        );
+      });
+
+      it("reports as usual a run that asked for none", () => {
+        expect(compareNothing(PASSED, []).report).not.toContain(
+          "nothing was checked",
+        );
+        expect(compareNothing(PASSED).report).not.toContain(
+          "nothing was checked",
+        );
+      });
+    });
+
+    it("says so when an instance above its threshold was not wholly checked", () => {
+      vi.mocked(validationService.validate).mockReturnValue({
+        ...FAILED,
+        scores: FAILED.scores.map((score) => ({ ...score, threshold: 0.7 })),
+      });
+
+      expect(service.validateInstances(run).failureMessage).toBe(
+        "Validation failed: /w/gears could not be wholly checked against widget.",
+      );
     });
 
     // An unmatched instance has no score to report, so the count is the only
@@ -616,10 +663,7 @@ describe(RunService, () => {
       ).mockRejectedValue(new Error("ENOENT: no such file"));
 
       await expect(service.generate(run)).resolves.toStrictEqual(
-        configurationRejection(
-          "/w/configuration/conformetry.config.ts",
-          "ENOENT: no such file",
-        ),
+        configurationRejection("ENOENT: no such file"),
       );
       expect(runSelectionService.resolveTemplateName).not.toHaveBeenCalled();
     });
@@ -796,10 +840,7 @@ describe(RunService, () => {
       ).mockRejectedValue(new Error("ENOENT: no such file"));
 
       await expect(service.listInstances(run)).resolves.toStrictEqual(
-        configurationRejection(
-          "custom/conformetry.config.ts",
-          "ENOENT: no such file",
-        ),
+        configurationRejection("ENOENT: no such file"),
       );
     });
 
@@ -862,10 +903,7 @@ describe(RunService, () => {
       ).mockRejectedValue(new Error("ENOENT: no such file"));
 
       await expect(service.listTemplates(run)).resolves.toStrictEqual(
-        configurationRejection(
-          "custom/conformetry.config.ts",
-          "ENOENT: no such file",
-        ),
+        configurationRejection("ENOENT: no such file"),
       );
     });
 

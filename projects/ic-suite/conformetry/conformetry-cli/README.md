@@ -68,9 +68,9 @@ Renders one template folder into a target directory.
 
 | Flag                 | Purpose                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--template [name]`  | Which template from the registry to render. Asked for when omitted                                   |
+| `--template <name>`  | Which template from the registry to render. Asked for when omitted                                   |
 | `--config <path>`    | Configuration file to read. Required: the run is refused without it, and no filename is searched for |
-| `--directory [path]` | Where to write the rendered files. Required: the run is refused without it                           |
+| `--directory <path>` | Where to write the rendered files. Required: the run is refused without it                           |
 
 A blank `--config` is refused by `@conformetry/input` with a
 `ConfigurationPathRequiredError` (from `@conformetry/interface`) naming the `--config` flag; commander refuses a
@@ -134,7 +134,7 @@ one.
 | Flag                  | Purpose                                                                     |
 | --------------------- | --------------------------------------------------------------------------- |
 | `--config <path>`     | Configuration file to read. Required                                        |
-| `--instances [globs]` | Comma-separated paths or globs; report only the templates that explain them |
+| `--instances <globs>` | Comma-separated paths or globs; report only the templates that explain them |
 | `--json`              | Write the listing as JSON                                                   |
 
 With `--instances` it answers the other direction — which templates explain a
@@ -185,7 +185,7 @@ conformetry instances --config configuration/ic-suite/conformetry.config.ts --te
 | --------------------- | ---------------------------------------------------------------------- |
 | `--config <path>`     | Configuration file to read. Required                                   |
 | `--json`              | Write the listing as JSON                                              |
-| `--templates [names]` | Comma-separated template names; report only the instances they explain |
+| `--templates <names>` | Comma-separated template names; report only the instances they explain |
 
 Each path printed is usable as the `--instances` argument above, so the two
 compose without reformatting. `--templates` is how you find every instance a
@@ -203,12 +203,13 @@ the template it was generated from.
 | Flag                  | Purpose                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------ |
 | `--config <path>`     | Configuration file to read. Required                                                             |
-| `--instances [globs]` | Comma-separated globs to validate, overriding the configuration                                  |
-| `--languages [names]` | Comma-separated languages to run — `typescript`, `markdown`, `python`, `json`, `jupyter`, `text` |
-| `--templates [names]` | Comma-separated template names to narrow the run to, or `all` for every one                      |
-| `--threshold [ratio]` | Lowest conformance score an instance may have, 0 to 1. The weakest of the three threshold levels |
+| `--instances <globs>` | Comma-separated globs to validate, overriding the configuration                                  |
+| `--languages <names>` | Comma-separated languages to run — `typescript`, `markdown`, `python`, `json`, `jupyter`, `text` |
+| `--templates <names>` | Comma-separated template names to narrow the run to, or `all` for every one                      |
+| `--threshold <ratio>` | Lowest conformance score an instance may have, 0 to 1. The weakest of the three threshold levels |
 
-Every flag but `--config` is optional; an absent filter means "everything". The command exits
+Every flag but `--config` is optional; an absent filter means "everything". A flag given with
+no value, or a blank one, is refused rather than read as absent. The command exits
 non-zero when any instance scores below its threshold, which is what makes it
 usable as a pre-merge gate.
 
@@ -242,7 +243,8 @@ or pass `--instances` with the paths to check.
 
 Naming a template that does not exist is **refused**, listing the real names,
 rather than silently narrowing to nothing, and so is a `--languages` name that
-does not exist. A run that finds no instance, whether narrowed or not, ends with
+does not exist. A run that finds no instance, whether narrowed or not, or whose
+`--languages` fit none of the files it found, ends with
 _"… so nothing was checked."_ rather than as a clean report, so "nothing to
 check" can be told apart from "everything checks out". It exits 0.
 
@@ -297,6 +299,10 @@ member it held.
 An instance must score at or above its **threshold** to pass. The default is
 `1` — a perfect match, which is what conformetry has always demanded — so
 adding scoring changes nothing until a threshold is lowered deliberately.
+
+A file that could not be compared fails its instance at any threshold, and the
+score reads "not wholly checked": Python did not run, or could not parse the
+file. So does a placeholder whose value nothing in the instance revealed.
 
 Three levels set it, narrowest first:
 

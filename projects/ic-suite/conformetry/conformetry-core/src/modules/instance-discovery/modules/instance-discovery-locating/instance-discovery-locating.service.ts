@@ -125,15 +125,11 @@ export class InstanceDiscoveryLocatingService {
     });
   }
 
-  /**
-   * Returns whether an instance is inside a folder.
-   *
-   * Tests the joined path, since the bare path holds every project.
-   */
+  /** Returns whether an instance's files are inside a folder. */
   private isInside(args: { instance: Instance; rootPath: string }): boolean {
     const relativePath = path.relative(
       args.rootPath,
-      path.join(args.instance.path, args.instance.name),
+      this.readFolder(args.instance),
     );
 
     return (
@@ -295,5 +291,12 @@ export class InstanceDiscoveryLocatingService {
             : { threshold: args.threshold }),
         };
       });
+  }
+
+  /** The folder an instance's files are in: its own, or for a file instance the one around it. */
+  public readFolder(instance: Instance): string {
+    return instance.fileScope === undefined
+      ? path.join(instance.path, instance.name)
+      : instance.path;
   }
 }

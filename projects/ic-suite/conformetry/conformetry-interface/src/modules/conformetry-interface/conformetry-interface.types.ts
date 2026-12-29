@@ -51,14 +51,15 @@ export type ConformetryDifferenceLanguage =
   | "text"
   | "typescript";
 
-/** Failing element kind: `"instance"` is unexplained output, `"placeholder"` is unrevealed. */
+/** What failed; `"placeholder"` is unrevealed, `"unchecked"` could not be compared. */
 export type ConformetryDifferenceType =
   | "code"
   | "comment"
   | "directory"
   | "file"
   | "instance"
-  | "placeholder";
+  | "placeholder"
+  | "unchecked";
 // 🏷️ Types
 
 /** One generator, with the template it renders and the instances it governs. */

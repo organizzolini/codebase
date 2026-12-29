@@ -122,6 +122,25 @@ describe(ValidationService, () => {
       expect(result.checkedPaths).toStrictEqual([instancePath]);
     });
 
+    it.each([
+      [undefined, 2],
+      [["markdown"], 1],
+      [["python"], 0],
+    ])("counts the files compared for %s", (languageNames, expected) => {
+      const instancePath = createInstance({
+        configuration: '{\n  "kind": "widget",\n  "name": "my-widget"\n}\n',
+        withNotes: true,
+      });
+
+      expect(
+        service.validate({
+          instances: [{ name: "my-widget", path: instancePath }],
+          ...(languageNames === undefined ? {} : { languageNames }),
+          templates,
+        }).comparedCount,
+      ).toBe(expected);
+    });
+
     it("reports a key the template requires and the instance lacks", () => {
       const instancePath = createInstance({
         configuration: '{\n  "name": "my-widget"\n}\n',

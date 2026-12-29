@@ -3,11 +3,16 @@ import { fileURLToPath } from "node:url";
 
 import {
   ConfigurationPathRequiredError,
+  InvalidConfigurationError,
   UnknownConfigurationFileTypeError,
 } from "@conformetry/interface";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { createFileTree, createTemporaryDirectory } from "@codebase/testing";
+import {
+  createFileTree,
+  createTemporaryDirectory,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ConfigurationService } from "./configuration.service";
@@ -16,6 +21,8 @@ import { InputSchemaService } from "./modules/input-schema/input-schema.service"
 import { InputService } from "./modules/input/input.service";
 
 import type { ConformetryConfiguration } from "@conformetry/interface";
+
+const OPTION = { optionName: "--languages", value: "test" };
 
 const TEMPLATE_CHOICES = [{ name: "nestjs-service-module" }];
 
@@ -75,18 +82,18 @@ describe(ConfigurationService, () => {
       const result = ["test"];
       vi.mocked(inputService.parseCommaDelimitedOption).mockReturnValue(result);
 
-      expect(service.parseCommaDelimitedOption("test")).toBe(result);
+      expect(service.parseCommaDelimitedOption(OPTION)).toBe(result);
       expect(inputService.parseCommaDelimitedOption).toHaveBeenCalledWith(
-        "test",
+        OPTION,
       );
     });
 
-    it("delegates parseOptionalOption", () => {
+    it("delegates parseRequiredOption", () => {
       const result = "test";
-      vi.mocked(inputService.parseOptionalOption).mockReturnValue(result);
+      vi.mocked(inputService.parseRequiredOption).mockReturnValue(result);
 
-      expect(service.parseOptionalOption("test")).toBe(result);
-      expect(inputService.parseOptionalOption).toHaveBeenCalledWith("test");
+      expect(service.parseRequiredOption(OPTION)).toBe(result);
+      expect(inputService.parseRequiredOption).toHaveBeenCalledWith(OPTION);
     });
 
     it("delegates parseThresholdOption", () => {
@@ -353,6 +360,61 @@ describe(ConfigurationService, () => {
     await expect(
       service.loadConformetryConfiguration(configurationPath),
     ).rejects.toThrow("expected object");
+  });
+
+  // An Nx daemon loads the same configuration again after every edit.
+  it("sees an edit to a configuration, and to a file it imports", async () => {
+    const read = async (version: number): Promise<string[]> => {
+      writeFileTree(directory, {
+        "conformetry.config.ts": `import { template } from "./gen/list";
+export default { generators: [{ name: "name-${version}", templatePath: template }] };`,
+        "gen/list.ts": `export const template = "template-${version}";`,
+      });
+
+      const { generators } = await service.loadConformetryConfiguration(
+        path.join(directory, "conformetry.config.ts"),
+      );
+
+      return generators.flatMap(({ name, templatePath }) => [
+        name,
+        templatePath,
+      ]);
+    };
+    const directory = createTemporaryDirectory("config-edits");
+
+    await expect(read(1)).resolves.toStrictEqual(["name-1", "template-1"]);
+    await expect(read(2)).resolves.toStrictEqual(["name-2", "template-2"]);
+  });
+
+  it.each([
+    ["JSON", () => writeConfiguration([])],
+    ["TypeScript", () => writeTypescriptConfiguration("export default [];")],
+  ])(
+    "says what to write in place of an array in %s, naming the file",
+    async (_case, write) => {
+      const configurationPath = write();
+      const loading = service.loadConformetryConfiguration(configurationPath);
+
+      await expect(loading).rejects.toThrow(`${configurationPath}: `);
+      await expect(loading).rejects.toThrow(
+        "The configuration is an array. Put its generators under a key: { generators: [ … ] }.",
+      );
+    },
+  );
+
+  it.each([
+    ["does not parse", "{", "JSON"],
+    ["breaks the schema", '{"generators":[{"name":"a"}]}', "templatePath"],
+  ])("names a file that %s", async (_case, content, reason) => {
+    const configurationPath = path.join(
+      createFileTree({ "a.config.json": content }, { label: "config" }),
+      "a.config.json",
+    );
+    const loading = service.loadConformetryConfiguration(configurationPath);
+
+    await expect(loading).rejects.toThrow(InvalidConfigurationError);
+    await expect(loading).rejects.toThrow(`${configurationPath}: `);
+    await expect(loading).rejects.toThrow(reason);
   });
 
   it("reads a module whose default export holds the generators", async () => {

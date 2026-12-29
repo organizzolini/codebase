@@ -7,7 +7,8 @@ smallest matching template's requirements are reported per file. Once those are
 satisfied, requirements unique to a larger template surface. Iterate until clean
 rather than treating the second report as a regression.
 
-**A missing Python interpreter is reported as a difference, not a crash.** Install
+**A missing Python interpreter is reported as a difference, not a crash**, and
+no threshold lets it pass. Install
 `python3`, or name another command in the configuration's `python: { command }`;
 do not change the template.
 

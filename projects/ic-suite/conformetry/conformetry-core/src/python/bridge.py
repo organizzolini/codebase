@@ -26,7 +26,7 @@ def main() -> None:
         result = {
             "differences": [
                 {
-                    "difference_type": "code",
+                    "difference_type": "unchecked",
                     "language": "python",
                     "message": f"Python validator dependency missing: {difference}",
                     "fix": "Reinstall the conformetry-core package.",

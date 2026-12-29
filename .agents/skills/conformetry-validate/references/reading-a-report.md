@@ -1,7 +1,8 @@
 # Reading a report and the kinds of difference
 
 A clean run prints `All checked files conform.` One ending in _"so nothing was
-checked"_ found no instance and is no pass. A report with differences opens
+checked"_ found no instance, or no file in the `--languages` asked for, and is no
+pass. A report with differences opens
 with a score summary when anything scored below a perfect match, then lists each
 file with its own requirements-met fraction, the instance and template it
 compared, and every difference with a suggested fix:
@@ -46,6 +47,10 @@ real value in the placeholder's place, or supply the value in the instance
 group's `substitutions`. When the value _was_ read, a later use that disagrees
 with it shows up as an ordinary difference instead — fix whichever occurrence is
 wrong. The `conformetry-generate` skill explains how the value is read.
+
+**A file that could not be compared** — Python did not run, or the file or its
+template does not parse. The score reads `not wholly checked` and the instance
+fails at any threshold. Fix the interpreter or the syntax, then re-run.
 
 **An unmatched instance** — no template explains this path: it is not generated
 code and should not be in the instance globs, or it has drifted past

@@ -27,23 +27,24 @@ export const NO_TEMPLATE_MATCHES_MESSAGE =
 export const REMOVED_GENERATOR_OPTION_MESSAGE =
   "--generator was removed. Pass --template instead: it is the word the configuration, the templates command, and the conformance report already use.";
 
+/** Reported when a language filter leaves no file to compare. */
+export const describeNothingCompared = (
+  languageNames: readonly string[],
+): string =>
+  `No file is in the languages asked for (${languageNames.join(", ")}), so nothing was checked.`;
+
 /** A run refused for what the user typed. */
 export const rejectCommandLine = (reason: string): RejectedRun => ({
   kind: "rejected",
   rejection: { kind: "command-line", reasons: [reason] },
 });
 
-/** A run refused for a configuration that could not be read or loaded, naming its file. */
-export const rejectConfiguration = (args: {
-  configurationPath: string;
-  error: unknown;
-}): RejectedRun => ({
+/** A run refused for a configuration that could not be loaded; the error names its file. */
+export const rejectConfiguration = (error: unknown): RejectedRun => ({
   kind: "rejected",
   rejection: {
     kind: "configuration",
-    reasons: [
-      `${args.configurationPath}: ${args.error instanceof Error ? args.error.message : String(args.error)}`,
-    ],
+    reasons: [error instanceof Error ? error.message : String(error)],
   },
 });
 

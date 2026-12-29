@@ -70,10 +70,13 @@ export class InstancesCommand extends CommandRunner {
   @Option({
     description:
       "Comma-separated template names; report only the instances they explain",
-    flags: "--templates [names]",
+    flags: "--templates <names>",
   })
-  public parseTemplates(value: string | undefined): string[] | undefined {
-    return this.configurationService.parseCommaDelimitedOption(value);
+  public parseTemplates(value: string): string[] {
+    return this.configurationService.parseCommaDelimitedOption({
+      optionName: "--templates",
+      value,
+    });
   }
 
   /** Writes every instance found, filtered to the given templates. */

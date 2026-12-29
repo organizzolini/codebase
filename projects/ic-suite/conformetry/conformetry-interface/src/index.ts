@@ -3,6 +3,7 @@ export {
   ConfigurationPathRequiredError,
   DEFAULT_ERROR_WEIGHT,
   InputError,
+  InvalidConfigurationError,
   MissingTemplateError,
   PERFECT_SCORE,
   UnknownConfigurationFileTypeError,

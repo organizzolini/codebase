@@ -19,7 +19,8 @@ plugin in `nx.json`. A run with no path is refused with a
 `ConfigurationPathRequiredError`.
 
 Under Nx, a run also refuses while the emitted plugin is stale (fix: `nx sync`)
-or a generator's template folder does not exist.
+or a generator's template folder does not exist. A warning that no project holds
+an instance means no target checks it: declare a project around it.
 
 ## Narrowing
 
@@ -35,10 +36,11 @@ conformetry validate --config configuration/ic-suite/conformetry.config.ts --tem
 ```
 
 `--templates` and `--instances` narrow opposite halves of the pairing and the
-run is their intersection — neither overrides the other. Naming a template that
-or a language that does not exist is refused with the real names listed, and a
-run that finds no instance, narrowed or not, ends with _"so nothing was
-checked"_ rather than as a clean report. It exits 0, so read the line.
+run is their intersection — neither overrides the other. Naming a template
+or a language that does not exist is refused with the real names listed, and so
+is a flag with no value or a blank one. A run that finds no instance, or whose
+`--languages` fit no file, ends with _"so nothing was checked"_ rather than as a
+clean report. It exits 0, so read the line.
 
 **A template whose instance groups carry `tags` cannot be located by the
 command-line host**, so it can report nothing to check while

@@ -165,6 +165,11 @@ export class InstanceDiscoveryService {
     });
   }
 
+  /** The folder an instance's files are in: its own, or for a file instance the one around it. */
+  public readFolder(instance: Instance): string {
+    return this.instanceDiscoveryLocatingService.readFolder(instance);
+  }
+
   /**
    * Keeps the groups this host can locate: those without `tags`.
    *

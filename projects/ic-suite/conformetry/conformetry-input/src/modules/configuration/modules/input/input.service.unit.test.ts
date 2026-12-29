@@ -55,23 +55,18 @@ describe(InputService, () => {
   });
 
   describe("option parsing", () => {
-    it("treats blank optional options as absent", () => {
-      expect(service.parseOptionalOption("  ")).toBeUndefined();
-      expect(service.parseOptionalOption(undefined)).toBeUndefined();
-      expect(service.parseOptionalOption(" path ")).toBe("path");
-    });
-
     it("reads a threshold as a ratio", () => {
       expect(service.parseThresholdOption("0.9")).toBe(0.9);
       expect(service.parseThresholdOption("0")).toBe(0);
       expect(service.parseThresholdOption("1")).toBe(1);
-      expect(service.parseThresholdOption("  ")).toBeUndefined();
-      expect(service.parseThresholdOption(undefined)).toBeUndefined();
     });
 
     it("rejects a threshold outside the 0-to-1 range", () => {
       // `--threshold 90` is someone meaning 90%. Clamping it to 1 would turn a
       // typo into a validation run that can never fail.
+      expect(() => service.parseThresholdOption("  ")).toThrow(
+        "--threshold must not be empty",
+      );
       expect(() => service.parseThresholdOption("90")).toThrow(
         /between 0 and 1/,
       );
@@ -102,12 +97,14 @@ describe(InputService, () => {
     });
 
     it("splits comma-delimited filters and drops empties", () => {
-      expect(service.parseCommaDelimitedOption("a, ,b ")).toStrictEqual([
-        "a",
-        "b",
-      ]);
-      expect(service.parseCommaDelimitedOption(" , ")).toBeUndefined();
-      expect(service.parseCommaDelimitedOption(undefined)).toBeUndefined();
+      const optionName = "--languages";
+
+      expect(
+        service.parseCommaDelimitedOption({ optionName, value: "a, ,b " }),
+      ).toStrictEqual(["a", "b"]);
+      expect(() =>
+        service.parseCommaDelimitedOption({ optionName, value: " , " }),
+      ).toThrow("--languages must not be empty");
     });
   });
 

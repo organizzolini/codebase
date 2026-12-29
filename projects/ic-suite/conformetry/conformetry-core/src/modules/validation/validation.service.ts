@@ -78,6 +78,9 @@ export class ValidationService {
       checkedPaths: matched.map((instance) => {
         return instance.instance.path;
       }),
+      comparedCount: args.groups.reduce((total, group) => {
+        return total + group.comparedCount;
+      }, 0),
       fileResults: run.fileResults,
       // An unmatched instance always fails: no template explains it, so there
       // is no threshold it could be held to in the first place.
@@ -102,19 +105,21 @@ export class ValidationService {
       fileExtensions: this.readClaimedExtensions(args.validators),
       instances: [args.instance],
     });
+    const documents = prepared?.documents ?? [];
     const files = this.filesService.checkInstanceFiles({
       instances: [args.instance],
     });
     const languages = args.validators.map((validator) => {
       return this.runnerService.runValidator({
         checkedPaths: [args.instance.instance.path],
-        documents: prepared?.documents ?? [],
+        documents,
         python: args.python,
         validator,
       });
     });
 
     return {
+      comparedCount: documents.length,
       fileResults: [
         ...files.fileResults,
         ...languages.flatMap((language) => language.fileResults),

@@ -316,6 +316,17 @@ describe(ReportingService, () => {
       expect(report).toContain("meets threshold 75.0%");
     });
 
+    it("says a score above its threshold was not wholly checked when it failed", () => {
+      const report = service.formatReport({
+        fileResults: [],
+        scores: [createScore({ threshold: 0.75 })],
+        total: EMPTY_TOTAL,
+        workingDirectory: WORKING_DIRECTORY,
+      });
+
+      expect(report).toContain("(80.0%), not wholly checked");
+    });
+
     it("totals every scored instance, listed or not", () => {
       const report = service.formatReport({
         fileResults: [],

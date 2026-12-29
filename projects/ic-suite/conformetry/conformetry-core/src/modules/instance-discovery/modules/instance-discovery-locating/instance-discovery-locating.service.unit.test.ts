@@ -243,6 +243,24 @@ describe(InstanceDiscoveryLocatingService, () => {
       ]);
     });
 
+    it("keeps a file out of the folder that shares its name", () => {
+      writeFileTree(workingDirectory, {
+        "notes/gears.md": "",
+        "notes/gears/other.txt": "",
+      });
+
+      const [inFolder, inParent] = ["notes/gears", "notes"].map((root) =>
+        service.findGroupInstances({
+          groups: [{ patterns: ["notes/*.md"] }],
+          rootPath: path.join(workingDirectory, root),
+          workingDirectory,
+        }),
+      );
+
+      expect(inFolder).toStrictEqual([]);
+      expect(inParent).toHaveLength(1);
+    });
+
     it("drops what a group's workspace-relative exclude matches", () => {
       expect(
         service.findGroupInstances({

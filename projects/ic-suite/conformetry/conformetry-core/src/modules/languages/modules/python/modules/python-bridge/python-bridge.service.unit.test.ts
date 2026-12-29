@@ -76,6 +76,25 @@ describe(PythonBridgeService, () => {
       expect(differences[0]?.language).toBe("python");
     });
 
+    it.each([
+      ["instance", "def (", "import os\n"],
+      ["template", "import os\n", "def ("],
+    ])(
+      "says the %s Python cannot parse went unchecked",
+      (_side, instance, template) => {
+        expect(
+          service.validatePythonSource({
+            filename: "alpha.py",
+            instance,
+            python: PYTHON,
+            template,
+          }).differences,
+        ).toStrictEqual([
+          expect.objectContaining({ differenceType: "unchecked" }),
+        ]);
+      },
+    );
+
     it("ignores statements the template does not declare", () => {
       expect(
         service.validatePythonSource({
@@ -130,6 +149,28 @@ describe(PythonBridgeService, () => {
     });
   });
 
+  it("keeps the folder it is installed in out of the shell", () => {
+    spawnSyncMock.mockClear();
+    service.validatePythonSource({
+      filename: "alpha.py",
+      instance: "",
+      python: PYTHON,
+      template: "import os\n",
+    });
+
+    const root = path.join(import.meta.dirname, "../../../../../..");
+
+    expect(existsSync(path.join(root, "python/bridge.py"))).toBe(true);
+    expect(spawnSyncMock).toHaveBeenCalledExactlyOnceWith(
+      expect.not.stringContaining(root),
+      expect.objectContaining({
+        env: expect.objectContaining({
+          CONFORMETRY_PYTHON_ROOT: root,
+        }) as unknown,
+      }),
+    );
+  });
+
   describe("bridge failures", () => {
     afterEach(() => {
       spawnSyncMock.mockReset();
@@ -165,7 +206,10 @@ describe(PythonBridgeService, () => {
         stdout: "",
       });
 
-      expect(runBridge()[0]?.message).toContain("spawn python3 ENOENT");
+      expect(runBridge()[0]).toMatchObject({
+        differenceType: "unchecked",
+        message: expect.stringContaining("spawn python3 ENOENT") as string,
+      });
     });
 
     it("reports a non-zero exit with whatever the bridge printed", () => {
@@ -178,7 +222,10 @@ describe(PythonBridgeService, () => {
         stdout: "",
       });
 
-      expect(runBridge()[0]?.message).toContain("Traceback: boom");
+      expect(runBridge()[0]).toMatchObject({
+        differenceType: "unchecked",
+        message: expect.stringContaining("Traceback: boom") as string,
+      });
     });
 
     it("falls back to stdout when the bridge printed nothing to stderr", () => {
