@@ -1,31 +1,19 @@
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { DateRange } from "../../../filtering/filtering.types";
+import type { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import type {
   CatalogMetric,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel } from "../sorting/sorting.types";
-import type {
-  AnalyticalSort,
-  QuerySqlBinder,
-  QuerySqlNode,
-} from "@codebase/persistence";
+import type { SortLevel, SortPlaces } from "../sorting/sorting.types";
+import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
 
 // 🏷️ Types
 
 /** A statement's SQL and order, before its parameters are gathered. */
 export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
-
-/** The events a read matches, as a SQL relation. */
-export interface EventsMatch {
-  /** The values the SQL's placeholders name; later clauses bind theirs too. */
-  binder: QuerySqlBinder;
-  /** Whether a date or a filter narrows it from every event. */
-  narrowed: boolean;
-  sql: string;
-}
 
 /** A read of the calendar's events, checked: what one statement compiles from. */
 export interface EventsQuery {
@@ -62,19 +50,9 @@ export interface EventsStatement {
   sql: string;
 }
 
-/** What the clauses of one statement compile with. */
-export interface EventsStatementContext {
-  binder: QuerySqlBinder;
-  /** The attribute links of the filtered events, as a relation. */
-  links: string;
-  /** The join giving the sort attributes' columns, over `alias`, or nothing. */
-  placed: (alias: string) => string;
-  /** Each sort attribute's column of an event's least place under it. */
-  places: ReadonlyMap<string, string>;
-}
-
-/** What a statement of groups compiles with. */
-export interface GroupsContext extends EventsStatementContext {
+/** What the clauses of a statement of groups compile with. */
+export interface GroupsContext extends SortPlaces {
+  binder: EventsBinder;
   /** The read's zone as SQL. */
   zone: string;
 }

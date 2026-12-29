@@ -9,6 +9,10 @@ import {
   EDGE_STEPS,
 } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
+import {
+  MAXIMUM_GROUP_PAGE_SIZE,
+  MAXIMUM_PAGE_SIZE,
+} from "../../../pagination/pagination.constants";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { EVENT_COLUMNS } from "../../../selection/selection.constants";
 import { SelectionService } from "../../../selection/selection.service";
@@ -239,7 +243,10 @@ export class CalendarEventsInputService {
       grouped: grouped || selection.metrics.length > 0,
       index,
     });
-    const page = this.paginationService.sanitize(query.pagination);
+    const page = this.paginationService.sanitize(
+      query.pagination,
+      grouped ? MAXIMUM_GROUP_PAGE_SIZE : MAXIMUM_PAGE_SIZE,
+    );
 
     return {
       dates,

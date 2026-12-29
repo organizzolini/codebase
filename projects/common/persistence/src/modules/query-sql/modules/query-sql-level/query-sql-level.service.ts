@@ -345,8 +345,11 @@ left join "pagination" as p on true`,
       return { join: "", rank: "null::integer", slug: "null::varchar" };
     }
 
-    // Distinct, as several of a record's ids may stand for one heading.
-    const headings = `select distinct ${id} as "id", h."slug", h."rank" from ${from} join ${table} as "linked" on "linked".${item} = ${id} join (values ${rows.join(", ")}) as h("value", "slug", "rank") on "linked".${value} = h."value"`;
+    // Several of a record's ids may stand for one heading; else distinct is waste.
+    const several = storage.values.some(
+      (slug) => storage.idsOf(slug).length > 1,
+    );
+    const headings = `select ${several ? "distinct " : ""}${id} as "id", h."slug", h."rank" from ${from} join ${table} as "linked" on "linked".${item} = ${id} join (values ${rows.join(", ")}) as h("value", "slug", "rank") on "linked".${value} = h."value"`;
 
     return {
       join: ` left join (${headings}) as ${alias} on ${alias}."id" = ${id}`,

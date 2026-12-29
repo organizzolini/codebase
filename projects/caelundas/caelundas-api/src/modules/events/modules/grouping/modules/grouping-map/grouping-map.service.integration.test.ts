@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AnalyticalIngestService,
-  QuerySqlBinder,
   QuerySqlLevelService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -17,6 +16,7 @@ import {
 } from "../../../../../../../testing/events-application";
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import { GroupingService } from "../../grouping.service";
 
 import { GroupingMapService } from "./grouping-map.service";
@@ -59,18 +59,15 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  /** Each level's headings beside `calendar_events e`, from the shared builder. */
+  /** Each level's headings beside `filtering e`, from the shared builder. */
   function headings(
     grouping: readonly EventGroupLevel[],
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): { join: string; slug: string }[] {
     const { module } = application.database;
-    const map = module.get(GroupingMapService, { strict: false }).mapOf({
-      events: "calendar_events",
-      grouping,
-      index,
-      links: "calendar_event_attributes",
-    });
+    const map = module
+      .get(GroupingMapService, { strict: false })
+      .mapOf(grouping, index, binder);
 
     return grouping.map(({ field }, at) =>
       module
@@ -90,7 +87,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
 
     // One level a statement, so each binds only the parameters it names.
     for (const level of parsed) {
-      const binder = new QuerySqlBinder();
+      const binder = new EventsBinder(null);
       const [heading] = headings([level], binder);
       const rows = await analyticalIngestService.query<{
         group_key: string;
@@ -99,9 +96,9 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
         dataSource,
         {
           sort: ["name", "group_key"],
-          sql: `select * from (select e.name, ${String(heading?.slug)} as group_key from calendar_events e${String(heading?.join)}) g where group_key is not null`,
+          sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events) select * from (select e.name, ${String(heading?.slug)} as group_key from filtering e${String(heading?.join)}) g where group_key is not null`,
         },
-        binder.parameters,
+        [...binder.parameters],
       );
       lines.push(
         rows
@@ -135,7 +132,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
 
     const found = await pairs([
       { attributes: ["body-mars", "body-moon"], field: "attribute:body" },
-      { attributes: ["body-type"], field: "attribute:body-type" },
+      { attributes: ["sign-taurus"], field: "attribute:sign" },
     ]);
     // A second grouping: one holds at most 16 levels.
     const derived = await pairs([
@@ -156,11 +153,10 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
       { field: "end-century" },
     ]);
 
-    // A field as its own pick holds the events carrying any of its values.
     expect(found).toMatchInlineSnapshot(`
       [
         "Mars Retrograde|body-mars, Moon Conjunct Mars|body-mars, Moon Conjunct Mars|body-moon",
-        "Mars Retrograde|body-type, Moon Conjunct Mars|body-type",
+        "Mars Retrograde|sign-taurus",
       ]
     `);
     expect(derived).toMatchInlineSnapshot(`
@@ -195,7 +191,8 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
         { field: "end-month" },
       ]).levels,
     });
-    const { binder, condition } = await module
+    const binder = new EventsBinder(null);
+    const condition = await module
       .get(FilteringService, { strict: false })
       .compile(
         {
@@ -205,7 +202,8 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
             values: ["sign-aries"],
           },
         },
-        { dates: null, index },
+        index,
+        binder,
       );
     const [sign, month] = headings(levels, binder);
     const rows = await analyticalIngestService.query<{
@@ -216,9 +214,9 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
       dataSource,
       {
         sort: ["sign", "month"],
-        sql: `select ${String(sign?.slug)} as sign, ${String(month?.slug)} as month, count(distinct e.id) as count from calendar_events e${String(sign?.join)}${String(month?.join)} where ${String(condition)} group by 1, 2`,
+        sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events e where ${condition}) select ${String(sign?.slug)} as sign, ${String(month?.slug)} as month, count(distinct e.id) as count from filtering e${String(sign?.join)}${String(month?.join)} group by 1, 2`,
       },
-      binder.parameters,
+      [...binder.parameters],
     );
 
     expect(

@@ -10,6 +10,7 @@ import { FilteringService } from "./filtering.service";
 import { EventFilterMapService } from "./modules/event-filter-map/event-filter-map.service";
 import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
+import { EventsBinder } from "./modules/events-binder/events-binder.entities";
 
 import type { QuerySqlNode, QuerySqlOperator } from "@codebase/persistence";
 
@@ -107,17 +108,14 @@ describe(FilteringService, () => {
   });
 
   describe("compile", () => {
-    it("has no condition for no filter", async () => {
+    it("keeps every event for no filter", async () => {
       expect.hasAssertions();
 
       const index = await createAttributeIndex([]);
 
       await expect(
-        service.compile(null, { dates: null, index }),
-      ).resolves.toMatchObject({
-        binder: { parameters: [] },
-        condition: null,
-      });
+        service.compile(null, index, new EventsBinder(null)),
+      ).resolves.toBe("true");
     });
 
     it("refuses a node that filters nothing, as the reader's fault", async () => {
@@ -125,9 +123,9 @@ describe(FilteringService, () => {
 
       const index = await createAttributeIndex([]);
 
-      await expect(service.compile({}, { dates: null, index })).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.compile({}, index, new EventsBinder(null)),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 });

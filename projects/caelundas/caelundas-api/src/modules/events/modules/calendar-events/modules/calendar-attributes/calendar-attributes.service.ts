@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { EventsService } from "../../../../events.service";
+import { TIMEZONE } from "../../../events-query/events-query.constants";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
 import { CALENDAR_LIMITS } from "./calendar-attributes.constants";
@@ -33,7 +34,7 @@ export class CalendarAttributesService {
 
   // 🌎 Public Methods
 
-  /** Validates the filter, then answers the rows, limits and metrics. */
+  /** Validates the filter, then answers the rows, limits, metrics and zone. */
   public async read(
     filtering?: GraphQLData<FilteringInput> | null,
   ): Promise<GraphQLData<CaelundasAttributesEntity>> {
@@ -62,6 +63,7 @@ export class CalendarAttributesService {
           note,
           slug,
         })),
+      timezone: TIMEZONE,
     };
   }
 }
