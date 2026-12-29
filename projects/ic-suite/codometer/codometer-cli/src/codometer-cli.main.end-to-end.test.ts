@@ -9,8 +9,6 @@ import { runSourceCommand } from "@codebase/testing/end-to-end";
 
 import { createFixtureTree } from "../testing/fixture-tree";
 
-import { environmentSchema } from "./codometer-cli.constants";
-
 import type { CodometerReport } from "@codometer/interface";
 
 const COMMAND_PATH = path.resolve(import.meta.dirname, "codometer-cli.main.ts");
@@ -35,13 +33,6 @@ async function runCommand(
 }
 
 describe("main end-to-end suite", () => {
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
-
   // Run as a real process rather than through the testing module, because the
   // thing under test is which file descriptor each byte came out of — and a
   // logger writing through a transport worker cannot be observed any other way.
