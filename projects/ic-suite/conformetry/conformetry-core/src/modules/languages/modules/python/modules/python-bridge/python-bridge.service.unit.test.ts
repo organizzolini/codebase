@@ -219,13 +219,36 @@ describe(PythonBridgeService, () => {
       expect(difference?.fix).not.toContain("Install Python");
     });
 
-    it("says that a result is too large, not that Python is missing", () => {
-      const [difference] = check("yes | head -c 70000000 #");
+    it.each([
+      ["is stopped for it", "", "was stopped by SIGTERM"],
+      ["ends by itself", "trap 'exit 3' TERM;", "exited with status 3"],
+    ])(
+      "says briefly that a result is too large, of a command that %s",
+      (_case, trap, ending) => {
+        // One line, so that its last line is all of it.
+        const [difference] = check(String.raw`${trap} yes | tr -d '\n' #`);
 
-      expect(difference?.differenceType).toBe("unchecked");
-      expect(difference?.message).toContain("ENOBUFS");
-      expect(difference?.fix).not.toContain("Install Python");
-    }, 60_000);
+        expect(difference?.differenceType).toBe("unchecked");
+        expect(difference?.message).toContain(ending);
+        expect(difference?.message).toContain("ENOBUFS");
+        expect(difference?.message.length).toBeLessThan(1000);
+        expect(difference?.fix).not.toContain("Install Python");
+      },
+      60_000,
+    );
+
+    it.each([
+      ["failed", "exit 3;", "exited with status 3"],
+      ["was stopped", "kill -9 $$;", "was stopped by SIGKILL"],
+    ])("keeps the last line of a command that %s", (_case, end, ending) => {
+      const [difference] = check(
+        String.raw`printf 'Traceback\n  frame\nValueError: bad\n' >&2; ${end}`,
+      );
+
+      expect(difference?.message).toContain(ending);
+      expect(difference?.message).toMatch(/: ValueError: bad$/u);
+      expect(difference?.message).not.toMatch(/^(?:Traceback| {2}frame)/mu);
+    });
   });
 
   it("keeps the folder it is installed in out of the shell", () => {

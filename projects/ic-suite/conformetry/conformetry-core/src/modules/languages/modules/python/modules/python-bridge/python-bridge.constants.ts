@@ -5,6 +5,9 @@
 /** Weight for a bridge finding that declares none. */
 export const DEFAULT_BRIDGE_WEIGHT = 1;
 
+/** The most characters of a failed command's output a message repeats. */
+export const MAXIMUM_REASON_LENGTH = 500;
+
 /** The most bytes a check may print; Node allows a megabyte. */
 export const MAXIMUM_RESULT_BYTES = 64 * 1024 * 1024;
 

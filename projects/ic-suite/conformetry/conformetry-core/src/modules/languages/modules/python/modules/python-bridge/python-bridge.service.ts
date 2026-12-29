@@ -9,6 +9,7 @@ import { ScoringService } from "../../../scoring/scoring.service";
 
 import {
   DEFAULT_BRIDGE_WEIGHT,
+  MAXIMUM_REASON_LENGTH,
   MAXIMUM_RESULT_BYTES,
   NOT_STARTED_STATUSES,
   PYTHON_BRIDGE_PROGRAM,
@@ -89,22 +90,30 @@ export class PythonBridgeService {
     command: string,
     { error, signal, status, stderr, stdout }: SpawnSyncReturns<string>,
   ): DocumentValidationResult {
-    if (status !== null) {
+    const cause = error?.message;
+
+    // With no process there is no output to read either, whatever the type says.
+    if (status === null && signal === null) {
       return this.buildBridgeError(
-        `Could not check Python with ${command}, which exited with status ${status}: ${stderr || stdout}`,
-        !NOT_STARTED_STATUSES.has(status),
+        `Could not run ${command}: ${String(cause)}`,
+        false,
       );
     }
 
-    return signal === null
-      ? this.buildBridgeError(
-          `Could not run ${command}: ${String(error?.message)}`,
-          false,
-        )
-      : this.buildBridgeError(
-          `Could not check Python with ${command}, which was stopped by ${signal}: ${error?.message ?? stderr}`,
-          true,
-        );
+    const ending =
+      status === null
+        ? `was stopped by ${signal}`
+        : `exited with status ${status}`;
+    // Its end alone, as the output may be as long as a result.
+    const written = (stderr.trim() || stdout.trim())
+      .split("\n")
+      .at(-1)
+      ?.slice(-MAXIMUM_REASON_LENGTH);
+
+    return this.buildBridgeError(
+      `Could not check Python with ${command}, which ${[ending, cause, written].filter(Boolean).join(": ")}`,
+      status === null || !NOT_STARTED_STATUSES.has(status),
+    );
   }
 
   /** Reads the optional location fields, omitting any the bridge left out. */
