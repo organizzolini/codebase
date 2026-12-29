@@ -16,7 +16,6 @@ import {
 } from "./workspace-project.constants";
 
 import type {
-  FindHoldersArguments,
   FindProjectsArguments,
   FindWorkspaceProjectArguments,
   LoadFromNxArguments,
@@ -138,25 +137,6 @@ export class WorkspaceProjectService {
     return this.climbToProject(
       path.posix.dirname(file),
       this.buildProjectCheck(workspaceRoot),
-    );
-  }
-
-  /**
-   * The deepest project holding each folder, itself included, keyed by the folder. One no
-   * project holds is left out.
-   */
-  findHolders({
-    folders,
-    workspaceRoot,
-  }: FindHoldersArguments): Map<string, string> {
-    const isProject = this.buildProjectCheck(workspaceRoot);
-
-    return new Map(
-      folders.flatMap((folder) => {
-        const holder = this.climbToProject(folder, isProject);
-
-        return holder === undefined ? [] : [[folder, holder] as const];
-      }),
     );
   }
 

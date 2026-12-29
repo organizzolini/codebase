@@ -140,44 +140,6 @@ describe(WorkspaceProjectService, () => {
     ).toStrictEqual(expected);
   });
 
-  it("finds the deepest project holding each folder", () => {
-    const workspaceRoot = createWorkspace({
-      "package.json": '{"name":"acme","workspaces":["tools/suite"],"nx":{}}',
-      "packages/alpha/project.json": "{}",
-      "tools/suite/package.json": "{}",
-    });
-
-    expect(
-      service.findHolders({
-        folders: [
-          "packages/alpha",
-          "packages/alpha/src/modules/widget",
-          "src/modules/widget",
-          "tools/suite/src",
-          "tools",
-        ],
-        workspaceRoot,
-      }),
-    ).toStrictEqual(
-      new Map([
-        ["packages/alpha", "packages/alpha"],
-        ["packages/alpha/src/modules/widget", "packages/alpha"],
-        ["src/modules/widget", "."],
-        ["tools", "."],
-        ["tools/suite/src", "tools/suite"],
-      ]),
-    );
-  });
-
-  it("finds no holder for a folder outside every project", () => {
-    expect(
-      service.findHolders({
-        folders: ["tools/suite"],
-        workspaceRoot: createWorkspace({}),
-      }),
-    ).toStrictEqual(new Map());
-  });
-
   it("lists the projects of the files Nx reads", () => {
     const workspaceRoot = createWorkspace({
       ".gitignore": "generated\n",
