@@ -151,7 +151,7 @@ describe("the codependix plugin installed from a registry", () => {
       },
       packages: ["@codependix/nx"],
     });
-    const configurationPath = "configuration/ic-suite/codependix.config.ts";
+    const configurationPath = "codependix.config.ts";
     const configuration = (exclude: readonly string[]): string =>
       `export default ${JSON.stringify({
         boundaries: {
