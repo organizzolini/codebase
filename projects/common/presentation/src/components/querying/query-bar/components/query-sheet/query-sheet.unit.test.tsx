@@ -246,6 +246,20 @@ describe(QuerySheet, () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
+    it("is as tall as a phone's content, up to a limit", async () => {
+      show();
+      await openTab("Group");
+
+      const { className } = sheet();
+
+      // The popup's own height rule, which the sheet leaves alone.
+      expect(className).toContain(
+        "[--drawer-content-height:var(--drawer-height,auto)]",
+      );
+      expect(className).not.toContain("[--drawer-content-height:90dvh]");
+      expect(className).toContain("[--drawer-content-max-height:90dvh]");
+    });
+
     it("switches tabs without closing", async () => {
       show();
       await openTab("Group");

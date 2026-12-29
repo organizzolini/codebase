@@ -74,6 +74,16 @@ describe(ArrangementSheet, () => {
     });
   });
 
+  it("closes by a page's own words in place of its total", async () => {
+    draw({ closeLabel: "Show 3 events", total: 14 });
+    await openRest();
+
+    expect(screen.getByRole("button", { name: "Show 3 events" })).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Show 14 results" }),
+    ).toBeNull();
+  });
+
   it("says a page's hint in the Group list alone", async () => {
     draw({ hint: "The first level only colors." });
     fireEvent.click(screen.getByRole("button", { name: /^Group/u }));
