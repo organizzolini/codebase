@@ -324,7 +324,11 @@ export class QuerySqlFilterService {
         ? "double precision"
         : type;
     if (!QUERY_SQL_VALUE_SCHEMAS[boundType].safeParse(value).success) {
-      throw new RangeError(`${value} is not a ${type} value.`);
+      const isNumeric = type === "bigint" || type === "double precision";
+
+      throw new RangeError(
+        `${value} is not a ${isNumeric ? "number" : `${type} value`}.`,
+      );
     }
 
     return boundType;

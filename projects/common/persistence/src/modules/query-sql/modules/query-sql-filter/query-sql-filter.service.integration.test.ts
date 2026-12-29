@@ -251,13 +251,21 @@ describe(QuerySqlFilterService, () => {
         const binder = new QuerySqlBinder();
         const storage = map.read("material");
         if (storage?.kind !== "link") throw new Error("Not a link.");
-        const held = Array.from({ length: 70 }, (_, id) =>
-          binder.holds(storage.table, [String(id)]),
-        );
+        // A bigint holds 62: value 3 takes the last bit of one, 2 the first of the next.
+        for (let id = 100; id < 161; id += 1) {
+          binder.holds(storage.table, [String(id)]);
+        }
+        const three = binder.holds(storage.table, ["3"]);
+        const two = binder.holds(storage.table, ["2"]);
         const last = binder.holds(storage.table, ["2", "3"]);
 
+        expect([three, two]).toStrictEqual([
+          expect.stringContaining('"bits_0"'),
+          expect.stringContaining('"bits_1"'),
+        ]);
+
         await expect(
-          kept(map, Promise.resolve(String(held[3])), binder),
+          kept(map, Promise.resolve(three), binder),
         ).resolves.toStrictEqual([3, 4, 10]);
         await expect(
           kept(map, Promise.resolve(last), binder),
