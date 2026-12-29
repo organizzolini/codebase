@@ -111,14 +111,14 @@ The analytical tables are filled by ingest, so a write shows up only after its n
 
 ## Vocabulary
 
-The queries are `calendarEvents`, `attributes`, `metrics`, `skyfield` and `health`. `calendarEvents` takes the shared `query: QueryInput!` and `metrics: [String!]`, and `attributes` takes `filtering: FilteringInput`. `queryInputSchema` from `@codebase/interface` checks them, built once in `calendar-events.constants.ts` with this API's limits (16 levels, a page of 1000, 128 metrics), and a bad one is a `BadRequestException`:
+The queries are `calendarEvents`, `attributes`, `metrics`, `skyfield` and `health`. `calendarEvents` takes the shared `query: QueryInput!` and `metrics: [String!]`, and `attributes` takes `filtering: FilteringInput`. `queryInputSchema` from `@codebase/interface` checks them, built once in `calendar-events.constants.ts` with this API's limits (16 levels, a page of 25,000 groups or 1000 events, 128 metrics), and a bad one is a `BadRequestException`:
 
 - **`filtering`**: one tree of `and`, `or`, `not` and `condition` nodes, at most 8 deep and 64 nodes (a value counts as a node, a `BETWEEN`'s two do not); `not` is the only negative. A field is an attribute (`IS` its values, or the field itself for any of them; `ALL_OF` each of them; `ANY` a value of it but none of those named, each of which must be its own; numbered values such as Harmonic also compare as numbers), `date` (`BETWEEN` two local days, either open, the events overlapping them, so two one-day rules keep the events running through both), `hour` and `duration` (number operators, with no bounds: an hour past 23 matches nothing, and a reversed `hour` range is refused; `duration` also takes its unit values as an attribute does), `weekday` (`IS`, or `ANY` but those named), `text` (`CONTAINS`), or a grouping step (`day`, `end-week` and the rest, `IS` their keys). `ANY` on a root is `ANY` on each of its attributes with values (`expandRootFilters`), an exception hiding everything that holds it; one none of them lists is refused. A rule the compiler cannot read is refused with its reason, never left out.
 - **`grouping`**: `levels`, one slug each (a field, a time step or a root), a root standing for its groupable attributes, `start` and `end` among them by their first step, at most 16 in all; answered together, a group per combination of keys.
 - **`path`**: the opened headings, outermost first (`sign/sign-aries`, or `sign/other` for Other), at most one a level. The levels below them are grouped; with none left, the events are listed.
 - **`sorting`**: `levels` of `field` and `order`, a root standing for its sortable attributes. A field is, first match wins, `group`, `name`, `count`, `duration`, `start`, `end`, a sortable attribute, or, for groups and the whole set, a metric slug. Events ignore `group` and `count`.
 - **`selecting.attributes`**: event columns (`name`, `start`, `end`, `duration`) and attribute keys. **`metrics`**: metric slugs or aliases (`total-duration` for the metric behind the column `duration`).
-- **`pagination`**: `page` from 1 and `size` (1 to 1000), both required. A page past the end reads as the last.
+- **`pagination`**: `page` from 1 and `size` (1 to 1000 events, or 25,000 groups), both required. A page past the end reads as the last.
 
 What is grouped or asked decides the read:
 
