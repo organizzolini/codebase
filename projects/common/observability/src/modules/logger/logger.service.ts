@@ -83,8 +83,8 @@ export class LoggerService
   }
 
   /**
-   * Sends later lines of every copy of this class to standard error, for a
-   * command whose stdout is its result. Call it first; later calls only warn.
+   * Sends later lines of every copy of this class to standard error, where stdout is the result.
+   * Call it first; later calls only warn.
    */
   static logToStandardError(): void {
     if (LoggerService.rootWritesToStandardError) return;
