@@ -1,8 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService } from "../execution/execution.service";
+import { ExecutionService } from "../../../execution/execution.service";
 
-import type { Command, ExecutionResult } from "../execution/execution.types";
+import type {
+  Command,
+  ExecutionResult,
+} from "../../../execution/execution.types";
 import type {
   NxBatchGroup,
   NxBatchParameters,

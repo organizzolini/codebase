@@ -24,10 +24,12 @@ export interface ChangedFile {
 
 /** What `open` reads. */
 export interface CompareArguments {
-  /** The ref the branch left. */
-  base: string;
+  /** The ref the branch left: `main`, else `origin/main`, when undefined. */
+  base?: string | undefined;
   /** The ref of the after side; the working tree when undefined. */
-  head: string | undefined;
+  head?: string | undefined;
+  /** Names the temporary folder, so tools keep each other's. */
+  prefix: string;
   /** Any folder of the repository. */
   workingDirectory: string;
 }

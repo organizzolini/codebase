@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ExecutionModule } from "../execution/execution.module";
+import { ExecutionModule } from "../../../execution/execution.module";
 
 import { NxExecutorService } from "./nx-executor.service";
 

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { build } from "vite";
+import { build, loadConfigFromFile } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { useTemporaryDirectory } from "@codebase/testing";
@@ -46,6 +46,12 @@ const FIXTURE_FILES: Readonly<Record<string, string>> = {
     "",
   ].join("\n"),
 };
+
+/** The builder every published package's Vite configuration calls. */
+const LIBRARY_CONFIGURATION = path.resolve(
+  import.meta.dirname,
+  "../../../../../configuration/typescript/vite.library.config.ts",
+);
 
 /** The shape of the fixture's built entry, once imported. */
 interface FixtureBundle {
@@ -104,6 +110,37 @@ describe("the published library build", () => {
     }
     bundle = await buildFixture(fixtureDirectory);
   }, 120_000);
+
+  it("names a bundled package that publishes no types", async () => {
+    expect.hasAssertions();
+
+    const packageDirectory = readTemporaryDirectory();
+    const manifest = path.join(
+      packageDirectory,
+      "node_modules/untyped/package.json",
+    );
+    mkdirSync(path.dirname(manifest), { recursive: true });
+    writeFileSync(manifest, JSON.stringify({ name: "untyped" }));
+    const configuration = path.join(packageDirectory, "vite.config.mts");
+    writeFileSync(
+      configuration,
+      [
+        `import { createViteLibraryConfig } from ${JSON.stringify(LIBRARY_CONFIGURATION)};`,
+        `export default createViteLibraryConfig({ bundledPackages: ["untyped"], packageDirectory: ${JSON.stringify(packageDirectory)} });`,
+      ].join("\n"),
+    );
+
+    await expect(
+      loadConfigFromFile(
+        { command: "build", mode: "production" },
+        configuration,
+        packageDirectory,
+        "silent",
+      ),
+    ).rejects.toThrow(
+      'Bundled package "untyped" declares no `publishConfig.types`',
+    );
+  });
 
   it("keeps the name of an exported class", () => {
     expect(bundle.ExportedService.name).toBe("ExportedService");

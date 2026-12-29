@@ -24,12 +24,16 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+// The package's surface, which callers name these from.
 import {
   GIT_LOCATION_VARIABLES,
+  InvalidPrefixError,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,
-} from "./snapshots.constants";
+} from "../../index";
+import { ExecutionService } from "../execution/execution.service";
+
 import { SnapshotsService } from "./snapshots.service";
 
 import type { Branch, ChangedFile } from "./snapshots.types";
@@ -37,8 +41,20 @@ import type { Branch, ChangedFile } from "./snapshots.types";
 /** Ten lines, so one edit still reads as a rename. */
 const LINES = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
 
+/** The prefix these tests' temporary folders are named from. */
+const PREFIX = "tool-changes-";
+
 /** A reader for tests that only care whether the comparison succeeds. */
 const readRoot = (branch: Branch): string => branch.root;
+
+/** The service, over the real execution service. */
+async function build(): Promise<SnapshotsService> {
+  const { instance } = await buildTestingModule(SnapshotsService, {
+    providers: [ExecutionService],
+  });
+
+  return instance;
+}
 
 /** Commits everything in the working tree. */
 function commit(directory: string): void {
@@ -52,9 +68,14 @@ async function compare<Result>(
   read: (branch: Branch) => Result,
   head?: string,
 ): Promise<Result> {
-  const { instance } = await buildTestingModule(SnapshotsService);
+  const instance = await build();
 
-  const branch = instance.open({ base: "main", head, workingDirectory });
+  const branch = instance.open({
+    base: "main",
+    head,
+    prefix: PREFIX,
+    workingDirectory,
+  });
 
   try {
     return read(branch);
@@ -577,7 +598,7 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       writeFileTree(directory, { "a.txt": "a\n", "folder/b.txt": "b\n" });
       symlinkSync("a.txt", path.join(directory, "link"));
       symlinkSync("nowhere", path.join(directory, "dangling"));
-      const { instance } = await buildTestingModule(SnapshotsService);
+      const instance = await build();
 
       expect(instance.readEntry(directory, filePath)).toStrictEqual(expected);
     });
@@ -586,7 +607,7 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       expect.hasAssertions();
 
       const directory = createTemporaryDirectory("entry");
-      const { instance } = await buildTestingModule(SnapshotsService);
+      const instance = await build();
 
       expect(() => instance.readEntry(directory, "a".repeat(5000))).toThrow(
         "ENAMETOOLONG",
@@ -614,25 +635,136 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
 
       const root = createRepository({ "a.txt": "a\n" });
       const temporary = temporaryFolder({
-        "another-tool-old": 3,
-        "codometer-changes-fresh": 0,
-        "codometer-changes-old": 2,
+        [`${PREFIX}fresh1`]: 0,
+        [`${PREFIX}old123`]: 2,
+        "another-tool-old123": 3,
       });
-      const elsewhere = temporaryFolder({ "codometer-changes-target": 3 });
-      const link = path.join(temporary, "codometer-changes-link");
-      symlinkSync(path.join(elsewhere, "codometer-changes-target"), link);
+      const elsewhere = temporaryFolder({ [`${PREFIX}target`]: 3 });
+      const link = path.join(temporary, `${PREFIX}link12`);
+      symlinkSync(path.join(elsewhere, `${PREFIX}target`), link);
       overrideEnvironment({ TMPDIR: temporary });
 
       await compare(root, readRoot);
 
       expect(readdirSync(temporary).toSorted()).toStrictEqual([
-        "another-tool-old",
-        "codometer-changes-fresh",
-        "codometer-changes-link",
+        "another-tool-old123",
+        `${PREFIX}fresh1`,
+        `${PREFIX}link12`,
       ]);
       expect(
-        readdirSync(path.join(elsewhere, "codometer-changes-target")),
+        readdirSync(path.join(elsewhere, `${PREFIX}target`)),
       ).toStrictEqual(["after"]);
+    });
+
+    it.each([
+      { other: "other-", own: "tool-" },
+      { other: "tool-diff-", own: "tool-" },
+      { other: "tool-", own: "tool-diff-" },
+    ])("keeps $other folders when cleaning up $own ones", async (prefixes) => {
+      expect.hasAssertions();
+
+      const root = createRepository({ "a.txt": "a\n" });
+      const temporary = temporaryFolder({
+        [`${prefixes.other}abc123`]: 2,
+        [`${prefixes.own}abc123`]: 2,
+      });
+      overrideEnvironment({ TMPDIR: temporary });
+      const instance = await build();
+
+      instance.remove(
+        instance.open({ prefix: prefixes.own, workingDirectory: root }),
+      );
+
+      expect(readdirSync(temporary)).toStrictEqual([`${prefixes.other}abc123`]);
+    });
+
+    it.each(["", "tool/", "../tool-", "tool\\"])(
+      "refuses the prefix %j before touching the temporary folder",
+      async (prefix) => {
+        expect.hasAssertions();
+
+        const root = createRepository({ "a.txt": "a\n" });
+        const temporary = temporaryFolder({ abc123: 2 });
+        overrideEnvironment({ TMPDIR: temporary });
+        const instance = await build();
+
+        expect(() => instance.open({ prefix, workingDirectory: root })).toThrow(
+          InvalidPrefixError,
+        );
+        expect(readdirSync(temporary)).toStrictEqual(["abc123"]);
+      },
+    );
+
+    it("removes what a killed run left under the same prefix", async () => {
+      expect.hasAssertions();
+
+      const root = createRepository({ "a.txt": "a\n" });
+      const temporary = createTemporaryDirectory("temporary");
+      overrideEnvironment({ TMPDIR: temporary });
+      const instance = await build();
+      const then = new Date(Date.now() - 2 * 86_400_000);
+      const left = instance.open({ prefix: PREFIX, workingDirectory: root });
+      utimesSync(path.dirname(left.after.directory), then, then);
+
+      instance.remove(
+        instance.open({ prefix: PREFIX, workingDirectory: root }),
+      );
+
+      expect(readdirSync(temporary)).toStrictEqual([]);
+    });
+  });
+
+  describe("with no base", () => {
+    /** A branch holding `own.txt`, one commit past `main`. */
+    function createBranch(): string {
+      const root = createRepository({ "a.txt": "a\n" });
+      writeFileTree(root, { "own.txt": "own\n" });
+      commit(root);
+
+      return root;
+    }
+
+    /** The files changed against whichever base `open` picks. */
+    async function listDefaultChanges(root: string): Promise<ChangedFile[]> {
+      const instance = await build();
+      const branch = instance.open({ prefix: PREFIX, workingDirectory: root });
+      instance.remove(branch);
+
+      return branch.files;
+    }
+
+    it("compares with the local main, ahead of origin's", async () => {
+      expect.hasAssertions();
+
+      const root = createBranch();
+      git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
+
+      await expect(listDefaultChanges(root)).resolves.toStrictEqual([
+        { after: "own.txt", before: undefined, edits: 1 },
+      ]);
+    });
+
+    it("compares with origin/main when there is no local main", async () => {
+      expect.hasAssertions();
+
+      const root = createBranch();
+      git(root, "update-ref", "refs/remotes/origin/main", "main");
+      git(root, "branch", "--delete", "--force", "main");
+
+      await expect(listDefaultChanges(root)).resolves.toStrictEqual([
+        { after: "own.txt", before: undefined, edits: 1 },
+      ]);
+    });
+
+    it("says how to fetch main when there is neither", async () => {
+      expect.hasAssertions();
+
+      const root = createBranch();
+      git(root, "branch", "--delete", "--force", "main");
+
+      await expect(listDefaultChanges(root)).rejects.toThrow(
+        /"origin\/main" names no commit.*`git fetch origin main`/,
+      );
     });
   });
 });

@@ -334,9 +334,9 @@ describe("calendar search", () => {
     });
 
     describe("derived fields", () => {
-      it("gives a date group its period's icon, as the answer names none", () => {
+      it("leads a date group with its period's glyph, and its icon to fall back on", () => {
         expect(fieldOf("month").icon).toMatchObject({
-          props: { name: "calendar-days" },
+          props: { icon: "calendar-days", label: "Start / Month" },
         });
       });
 

@@ -1,5 +1,5 @@
 import type { Project } from "../projects/projects.types";
-import type { Snapshot } from "../snapshots/snapshots.types";
+import type { Snapshot } from "@codebase/processes";
 import type {
   ResolvedCodometerChanges,
   ResolvedCodometerChangeType,

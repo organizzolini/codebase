@@ -4,10 +4,10 @@ import { ItemsService } from "../../../items/items.service";
 import { ContentsService } from "../contents/contents.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
-import type { ChangedFile } from "../../../snapshots/snapshots.types";
 import type { CodeArguments } from "../contents/contents.types";
 import type { Decision } from "../decisions/decisions.types";
 import type { UnlistedArguments } from "./unlisted.types";
+import type { ChangedFile } from "@codebase/processes";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

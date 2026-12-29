@@ -1,6 +1,6 @@
 import type { Classification } from "./modules/classification/classification.types";
 import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
-import type { Branch } from "./modules/snapshots/snapshots.types";
+import type { Branch } from "@codebase/processes";
 import type {
   ResolvedCodometerChanges,
   ResolvedCodometerChangeType,
