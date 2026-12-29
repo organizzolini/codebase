@@ -175,6 +175,7 @@ export class PostgresqlTransferService {
   }: PostgresqlTransferWork): Promise<void> {
     await this.postgresClient.ensureTool("pg_dump");
     await this.postgresClient.ensureTool("pg_restore");
+    await this.postgresClient.ensureTool("psql");
     if (plan.dryRun) {
       this.logger.log(
         replaceDryRunMessage(tables, labels.source, labels.target),
