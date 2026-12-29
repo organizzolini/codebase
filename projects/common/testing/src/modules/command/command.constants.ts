@@ -26,4 +26,4 @@ export const FINAL_LINE_BREAK_PATTERN = /\r?\n$/u;
 export const NX_SUMMARY_PATTERN = /\n NX {3}|\n {2}Run duration:/u;
 
 /** The lines Nx puts before what a task printed, naming the task. */
-export const NX_TASK_HEADING_PATTERN = /^> (?:nx run )?\S+:\S+.*$/gmu;
+export const NX_TASK_HEADING_PATTERN = /^> (?:nx run )?[^\s:]+:\S.*$/gmu;
