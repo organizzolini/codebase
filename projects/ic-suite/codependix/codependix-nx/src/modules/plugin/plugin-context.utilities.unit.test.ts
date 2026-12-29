@@ -1,5 +1,7 @@
 import { RunService } from "@codependix/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import { LoggerService } from "@codebase/observability";
 
 import { GateService } from "../gate/gate.service";
 
@@ -41,5 +43,18 @@ describe("plugin context", () => {
     }
 
     await expect(resolvePluginService()).resolves.toBe(cached);
+  });
+
+  it("logs to standard error, leaving standard output to the report", async () => {
+    const redirect = vi
+      .spyOn(LoggerService, "logToStandardError")
+      .mockReturnValue(undefined);
+
+    const context = await openRunContext();
+    await context.close();
+
+    expect(redirect).toHaveBeenCalledTimes(1);
+
+    redirect.mockRestore();
   });
 });

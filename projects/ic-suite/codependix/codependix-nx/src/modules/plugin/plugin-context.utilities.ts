@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
+import { LoggerService } from "@codebase/observability";
+
 import { MainModule } from "../../codependix-nx.module";
 
 import {
@@ -16,6 +18,9 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 /** Boots a run's context, apart from the cached one. */
 export async function openRunContext(): Promise<INestApplicationContext> {
+  // An executor prints its report to standard output, so log lines go elsewhere.
+  LoggerService.logToStandardError();
+
   return NestFactory.createApplicationContext(
     MainModule,
     PLUGIN_CONTEXT_OPTIONS,
@@ -38,8 +43,7 @@ export async function resolvePluginService(): Promise<PluginService> {
 async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
 
-  globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
-    NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);
+  globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??= openRunContext();
 
   return await globalScope[PLUGIN_CONTEXT_GLOBAL_KEY];
 }

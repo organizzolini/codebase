@@ -246,6 +246,8 @@ with neither fails, naming the option: no path is assumed. The executor option
 is not Nx's own `--configuration` flag, which selects a target configuration
 such as `check` or `write`.
 
+Every executor prints its report to standard output and logs to standard error.
+
 ## Packages
 
 | Package                                                      | Role                                                                                                                      |
