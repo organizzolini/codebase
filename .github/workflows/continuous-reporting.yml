@@ -47,7 +47,6 @@ jobs:
           nx-cache: "false"
           nx-shas: "false"
           python-dependencies: "false"
-          uv: "false"
 
       - name: 📈 Write Reports
         run: |
@@ -62,7 +61,8 @@ jobs:
             --target=pull-request-template \
             --target=skill-exclusions
 
-      # Runs last, since it also counts the lines of the reports above.
+      # Runs last, since it also counts the lines of the reports above. It reads
+      # Python files through uv, and counts none of them without it.
       - name: 📊 Measure Code
         run: |
           pnpm exec nx run-many --target=codometer-weigh --configuration=write \

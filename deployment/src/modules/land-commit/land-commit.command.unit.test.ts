@@ -31,13 +31,13 @@ const rebaseLine = (tip: string): string =>
   `env HUSKY=0 git rebase --quiet ${tip}`;
 
 const runsOf = (tip: string): string =>
-  `gh api repos/owner/codebase/actions/workflows/continuous-deployment.yml/runs?head_sha=${tip}&per_page=1 --jq .workflow_runs[].status`;
+  `gh api repos/owner/codebase/actions/workflows/continuous-deployment.yml/runs?head_sha=${tip}&per_page=1 --jq .workflow_runs[] | .conclusion // .status`;
 
 /** Changed reports, an empty merge queue, and a released tip. */
 const FREE: Record<string, ScriptedCommand> = {
   "git diff --cached --quiet": failed(),
   [QUEUE]: succeeded(),
-  [runsOf("tip")]: succeeded("completed\n"),
+  [runsOf("tip")]: succeeded("success\n"),
   [TIP]: succeeded("tip\n"),
 };
 
@@ -154,7 +154,7 @@ describe(LandCommitCommand, () => {
 
     expect(setTimeout).toHaveBeenCalledTimes(1);
     expect(lines.filter((line) => line === PUSH)).toHaveLength(1);
-    expect(reportLines).toHaveLength(1);
+    expect(reportLines).toHaveLength(2);
   });
 
   it("waits for the release of main's tip, listed or not yet", async () => {
@@ -167,12 +167,27 @@ describe(LandCommitCommand, () => {
         succeeded(),
         succeeded("queued\n"),
         succeeded("in_progress\n"),
-        succeeded("completed\n"),
+        succeeded("success\n"),
       ],
     });
 
     expect(setTimeout).toHaveBeenCalledTimes(3);
     expect(lines.at(-1)).toBe(PUSH);
+    expect(process.exitCode).toBe(0);
+  });
+
+  it("leaves main's tip alone when its release failed", async () => {
+    expect.hasAssertions();
+
+    const lines = await runCommand({
+      ...FREE,
+      [runsOf("tip")]: succeeded("failure\n"),
+    });
+
+    expect(lines).not.toContain(PUSH);
+    expect(reportLines).toStrictEqual([
+      "⏭️ The release of main's tip failed and can only be run again while it is the tip, so the next merge's run writes the reports",
+    ]);
     expect(process.exitCode).toBe(0);
   });
 
@@ -196,7 +211,7 @@ describe(LandCommitCommand, () => {
 
     await runCommand({
       ...FREE,
-      [runsOf("tip")]: [failed("HTTP 502\n"), succeeded("completed\n")],
+      [runsOf("tip")]: [failed("HTTP 502\n"), succeeded("success\n")],
     });
 
     expect(setTimeout).toHaveBeenCalledTimes(1);
@@ -210,7 +225,7 @@ describe(LandCommitCommand, () => {
     const lines = await runCommand({
       ...FREE,
       [PUSH]: [{ status: 1 }, { status: 0 }],
-      [runsOf("newer")]: succeeded("completed\n"),
+      [runsOf("newer")]: succeeded("success\n"),
       [TIP]: [succeeded("tip\n"), succeeded("newer\n")],
     });
 

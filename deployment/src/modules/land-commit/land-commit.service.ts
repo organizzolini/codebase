@@ -8,19 +8,20 @@ import { ExecutionService } from "@codebase/processes";
 import { MainTipService } from "../main-tip/main-tip.service";
 
 import {
-  CONFLICT_MESSAGE,
   deploymentRunsPath,
   LAND_COMMIT_MESSAGE,
   LAND_POLL_LIMIT,
   LAND_POLL_MILLISECONDS,
   NOTHING_MESSAGE,
+  OUTCOME_MESSAGES,
   SKIP_MARKER,
   TIMEOUT_MESSAGE,
+  UNFINISHED_STATUSES,
   WAITING_MESSAGE,
 } from "./land-commit.constants";
 
 import type { Environment } from "../../deployment.types";
-import type { LandOutcome } from "./land-commit.types";
+import type { LandOutcome, ReleaseState } from "./land-commit.types";
 import type { Command } from "@codebase/processes";
 
 /**
@@ -84,34 +85,6 @@ export class LandCommitService {
     return listed.stdout.trim() !== "";
   }
 
-  /**
-   * Whether the tip's release is unfinished, or not listed yet though its
-   * message did not skip it.
-   */
-  private isReleasing(tip: string): boolean {
-    const repository = this.execution.requireVariable(
-      "GITHUB_REPOSITORY",
-      this.configService.get("GITHUB_REPOSITORY", { infer: true }),
-    );
-    const listed = this.execution.execute([
-      "gh",
-      "api",
-      deploymentRunsPath(repository, tip),
-      "--jq",
-      ".workflow_runs[].status",
-    ]);
-
-    if (listed.status !== 0) {
-      console.error(this.execution.stderrOf(listed).trim());
-
-      return true;
-    }
-
-    const status = listed.stdout.trim();
-
-    return status === "" ? !this.skipsWorkflows(tip) : status !== "completed";
-  }
-
   /** Moves the commit onto `tip` and pushes it. */
   private landOn(tip: string): LandOutcome {
     if (!this.succeeds(["env", "HUSKY=0", "git", "rebase", "--quiet", tip])) {
@@ -148,7 +121,43 @@ export class LandCommitService {
 
     const tip = this.mainTipService.fetchTip();
 
-    return this.isReleasing(tip) ? "retry" : this.landOn(tip);
+    const release = this.releaseOf(tip);
+
+    if (release === "running") return "retry";
+
+    return release === "failed" ? "unreleased" : this.landOn(tip);
+  }
+
+  /**
+   * How the tip's release stands. One not listed yet is running, unless the
+   * tip's message skipped it.
+   */
+  private releaseOf(tip: string): ReleaseState {
+    const repository = this.execution.requireVariable(
+      "GITHUB_REPOSITORY",
+      this.configService.get("GITHUB_REPOSITORY", { infer: true }),
+    );
+    const listed = this.execution.execute([
+      "gh",
+      "api",
+      deploymentRunsPath(repository, tip),
+      "--jq",
+      ".workflow_runs[] | .conclusion // .status",
+    ]);
+
+    if (listed.status !== 0) {
+      console.error(this.execution.stderrOf(listed).trim());
+
+      return "running";
+    }
+
+    const state = listed.stdout.trim();
+
+    if (state === "") return this.skipsWorkflows(tip) ? "finished" : "running";
+
+    if (UNFINISHED_STATUSES.has(state)) return "running";
+
+    return state === "success" ? "finished" : "failed";
   }
 
   /** Whether the commit's message keeps GitHub from starting any workflow. */
@@ -177,7 +186,7 @@ export class LandCommitService {
       const outcome = this.landWhenFree();
 
       if (outcome !== "retry") {
-        if (outcome === "conflicted") console.info(CONFLICT_MESSAGE);
+        console.info(OUTCOME_MESSAGES[outcome]);
 
         return 0;
       }

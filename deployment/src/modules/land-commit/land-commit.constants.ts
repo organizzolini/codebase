@@ -19,11 +19,26 @@ export const NOTHING_MESSAGE = "✅ The reports on main are already current";
 export const WAITING_MESSAGE =
   "⏳ Waiting for the merge queue and the running release, which a commit on main would restart";
 
-export const CONFLICT_MESSAGE =
-  "⏭️ A newer merge changed the same files, and its own run writes them instead";
+/** Says why nothing more is tried. */
+export const OUTCOME_MESSAGES = {
+  conflicted:
+    "⏭️ A newer merge changed the same files, and its own run writes them instead",
+  landed: "🛬 The reports are on main",
+  unreleased:
+    "⏭️ The release of main's tip failed and can only be run again while it is the tip, so the next merge's run writes the reports",
+} as const;
 
 export const TIMEOUT_MESSAGE =
   "❌ main was never free of a merge or a release for an hour";
+
+/** What GitHub calls a run that has not ended. */
+export const UNFINISHED_STATUSES = new Set([
+  "in_progress",
+  "pending",
+  "queued",
+  "requested",
+  "waiting",
+]);
 
 /** The deployment runs GitHub holds for a commit, newest first. */
 export const deploymentRunsPath = (repository: string, sha: string): string =>
