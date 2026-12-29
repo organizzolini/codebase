@@ -687,7 +687,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   (week draws `this-week`, month `this-month`, year `this-year`, day none) writes fixed days.
 - The `filtering` search parameter holds the shared query's rules, validated
   by `filteringSchema` in `calendar-search.schemas.ts`: a value that fails shows the error
-  screen, and nothing is dropped or translated. `toEventFilterInput` in `calendar-events-api.utilities.ts` sends them into the shared filter tree with `toQueryInput`, leaving out the date rule and unfinished rules. The API takes 64 filter nodes, so `refuseBrokenLink` refuses a filter of more than `FILTER_NODE_LIMIT` (41), leaving room for the days and a week's spans, and the Filter strip stops there. A month the filters empty says so apart from one with no events at all.
+  screen, and nothing is dropped or translated. `toEventFilterInput` in `calendar-events-api.utilities.ts` sends them into the shared filter tree with `toQueryInput`, leaving out the date rule and unfinished rules. The API takes 256 filter nodes, so `refuseBrokenLink` refuses a filter of more than `FILTER_NODE_LIMIT` (233), leaving room for the days and a week's spans, and the Filter strip stops there. A month the filters empty says so apart from one with no events at all.
 
 ### Link keys
 

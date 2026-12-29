@@ -15,8 +15,8 @@ export const EVENT_TIES: QuerySqlMap["ties"] = [
   "e.id",
 ];
 
-/** What a sort field's name starts with, apart from a filter's. */
-export const SORTED_PREFIX = "sorted-";
+/** What a sort field's name starts with: no filter's slug holds a slash. */
+export const SORTED_PREFIX = "sorted/";
 
 /** The event's columns a sort orders by. */
 export const SORTED_COLUMNS: ReadonlyMap<string, QuerySqlStorage> = new Map([

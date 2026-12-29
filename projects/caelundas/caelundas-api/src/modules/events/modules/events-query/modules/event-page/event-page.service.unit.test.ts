@@ -204,18 +204,17 @@ describe(EventPageService, () => {
     expect(parameters).toStrictEqual([5, 10]);
   });
 
-  it("refuses a filter the builder cannot read", async () => {
+  it.each([
+    ["the builder cannot read", { field: "text", operator: "is" }],
+    ["on a sort field", { field: "sorted-name", operator: "contains" }],
+  ] as const)("refuses a filter %s", async (_name, condition) => {
     expect.hasAssertions();
 
     const service = await create();
 
     await expect(
       service.compile(
-        await query({
-          filter: {
-            condition: { field: "text", operator: "is", values: ["a"] },
-          },
-        }),
+        await query({ filter: { condition: { ...condition, values: ["a"] } } }),
       ),
     ).rejects.toThrow(BadRequestException);
   });

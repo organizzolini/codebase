@@ -662,10 +662,10 @@ describe("index", () => {
         {
           field: "body",
           operator: "IS",
-          values: Array.from({ length: 60 }, (_, index) => `body-${index}`),
+          values: Array.from({ length: 240 }, (_, index) => `body-${index}`),
         },
       ]),
-      "filtering: A filter holds at most 41 rules and values.",
+      "filtering: A filter holds at most 233 rules and values.",
     ],
     [
       "an attribute grouped at two levels",

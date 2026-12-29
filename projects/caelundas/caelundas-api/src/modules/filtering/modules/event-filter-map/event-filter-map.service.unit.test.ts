@@ -234,7 +234,7 @@ describe(EventFilterMapService, () => {
       "it takes two YYYY-MM-DD days in order",
     ],
     ["hour", "between", ["9", "4"], "it takes two numbers in order"],
-    ["hour", "between", ["soon", "4"], "soon is not a double precision value."],
+    ["hour", "between", ["soon", "4"], "soon is not a number."],
     ["hour", "contains", ["4"], "contains does not apply to hour."],
     ["hour", "any", [], 'A filter on "hour" does not take "any".'],
     ["hour", "is", ["soon"], "it takes time keys"],
@@ -242,12 +242,7 @@ describe(EventFilterMapService, () => {
     ["weekday", "at-least", ["1"], 'does not take "at-least"'],
     ["month", "contains", ["x"], 'does not take "contains"'],
     ["month", "is", ["body-mars"], "it takes time keys"],
-    [
-      "duration",
-      "between",
-      ["2026-03-01", ""],
-      "2026-03-01 is not a double precision value.",
-    ],
+    ["duration", "between", ["2026-03-01", ""], "2026-03-01 is not a number."],
     ["text", "is", ["x"], 'A filter on "text" does not take "is".'],
     ["text", "contains", [" "], "it takes one text that is not blank"],
   ])(

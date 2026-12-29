@@ -62,7 +62,7 @@ export class EventsQueryService {
   // 🔏 Private Methods
 
   /** What the sort and the measures read of each event's links, as columns. */
-  private compileCarried(
+  private compileLinkColumns(
     { index, sort }: EventsQuery,
     measures: readonly CatalogMeasure[],
     binder: EventsBinder,
@@ -335,7 +335,7 @@ export class EventsQueryService {
       metrics,
       read.catalog,
     );
-    const { columns, places } = this.compileCarried(read, measures, binder);
+    const { columns, places } = this.compileLinkColumns(read, measures, binder);
     const filtering = await this.compileFiltering(query, binder, columns);
     const { sort, sql } = this.compileGroups(read, {
       binder,
