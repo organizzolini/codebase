@@ -169,6 +169,24 @@ describe(LoggerService, () => {
       emitWarningSpy.mockRestore();
     });
 
+    it("stays quiet when asked again, its lines already going there", async () => {
+      overrideEnvironment({ LOG_LEVEL: "silent", NODE_ENV: "development" });
+      vi.resetModules();
+      const { LoggerService: LoggerServiceForEnvironment } =
+        await import("./logger.service");
+      const emitWarningSpy = vi
+        .spyOn(process, "emitWarning")
+        .mockReturnValue(undefined);
+
+      LoggerServiceForEnvironment.logToStandardError();
+      new LoggerServiceForEnvironment().setContext("AskedTwiceContext");
+      LoggerServiceForEnvironment.logToStandardError();
+
+      expect(emitWarningSpy).not.toHaveBeenCalled();
+
+      emitWarningSpy.mockRestore();
+    });
+
     it("initializes logger in production mode with explicit log level", async () => {
       overrideEnvironment({
         LOG_LEVEL: "debug",

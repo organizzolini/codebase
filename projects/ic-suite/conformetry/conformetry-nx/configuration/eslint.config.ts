@@ -24,6 +24,7 @@ export default [
             "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
+            "jiti",
             "pino",
             "pino-pretty",
             "reflect-metadata",

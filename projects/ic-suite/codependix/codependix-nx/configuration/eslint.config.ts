@@ -13,9 +13,12 @@ export default [
         {
           // processes is inlined, bringing semver and zod. typescript is core's peer, and the rest serve tests.
           ignoredDependencies: [
+            "@codebase/observability",
             "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
+            "pino",
+            "pino-pretty",
             "reflect-metadata",
             "semver",
             "typescript",

@@ -43,6 +43,9 @@ export class LoggerService
   /** Built lazily, so `logToStandardError` can still set the destination. */
   private static rootLogger: pino.Logger | undefined;
 
+  /** Whether `rootLogger` was built for standard error. */
+  private static rootWritesToStandardError = false;
+
   private child: pino.Logger = LoggerService.root;
 
   // 🔑 Public Fields
@@ -84,6 +87,8 @@ export class LoggerService
    * command whose stdout is its result. Call it first; later calls only warn.
    */
   static logToStandardError(): void {
+    if (LoggerService.rootWritesToStandardError) return;
+
     if (LoggerService.rootLogger !== undefined) {
       process.emitWarning(
         "LoggerService.logToStandardError() was called after the first log line, so log lines still go to standard output and anything piping that stream will read them as data. Call it as the first statement of the application's bootstrap.",
@@ -190,7 +195,11 @@ export class LoggerService
 
   /** The pino instance every logger's child is taken from. */
   private static get root(): pino.Logger {
-    LoggerService.rootLogger ??= LoggerService.createRootLogger();
+    if (LoggerService.rootLogger === undefined) {
+      LoggerService.rootWritesToStandardError =
+        LoggerService.writesToStandardError;
+      LoggerService.rootLogger = LoggerService.createRootLogger();
+    }
 
     return LoggerService.rootLogger;
   }

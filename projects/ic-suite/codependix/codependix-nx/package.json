@@ -11,12 +11,15 @@
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
     "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Nx plugin that checks codependix boundaries per project and compares dependencies between refs",
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",

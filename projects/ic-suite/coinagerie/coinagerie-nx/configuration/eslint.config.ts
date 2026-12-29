@@ -17,10 +17,13 @@ export default [
           // vitest: referenced via tsconfig "types" array; it's a devDependency and
           // the @nx/dependency-checks rule misidentifies it as a production dependency.
           ignoredDependencies: [
+            "@codebase/observability",
             "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "ignore",
+            "pino",
+            "pino-pretty",
             "reflect-metadata",
             "semver",
             "vitest",

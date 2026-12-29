@@ -3,6 +3,7 @@
     "@codebase/testing": "workspace:*",
     "@nestjs/common": "catalog:",
     "ignore": "catalog:",
+    "jiti": "catalog:",
     "semver": "catalog:",
     "tslib": "catalog:",
     "zod": "catalog:"
