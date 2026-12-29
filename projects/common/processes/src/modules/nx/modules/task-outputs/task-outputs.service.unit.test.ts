@@ -159,13 +159,16 @@ describe(TaskOutputsService, () => {
       expect(execute).not.toHaveBeenCalled();
     });
 
-    it("lists only what Nx ignores outside a repository", () => {
+    it("lists every file, and says why, outside a repository, where Nx still reads `.gitignore`", () => {
       const folder = createTemporaryDirectory("no-repository");
-      writeFileTree(folder, { ".nxignore": "ignored.md\n" });
+      writeFileTree(folder, { ".gitignore": "ignored.md\n" });
 
       expect(
         service.listIgnored(["words.md", "ignored.md"], folder),
-      ).toStrictEqual({ files: new Set(["ignored.md"]), problem: undefined });
+      ).toStrictEqual({
+        files: new Set(["ignored.md", "words.md"]),
+        problem: expect.stringContaining("not a git repository") as string,
+      });
     });
 
     it.each([

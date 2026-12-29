@@ -9,7 +9,6 @@ import { GIT_LOCATION_VARIABLES } from "../../../snapshots/snapshots.constants";
 
 import {
   CHECK_IGNORE_ARGUMENTS,
-  NO_REPOSITORY,
   NX_IGNORE_FILENAME,
 } from "./task-outputs.constants";
 
@@ -57,7 +56,7 @@ export class TaskOutputsService {
   }
 
   /**
-   * The files git ignores, asked at once. None outside a repository; every one when git cannot say.
+   * The files git ignores, asked at once: every one when it cannot say, as outside a repository, where Nx still heeds a `.gitignore`.
    */
   private listIgnoredByGit(
     files: readonly string[],
@@ -66,10 +65,7 @@ export class TaskOutputsService {
     const { failure, status, stderr, stdout } = this.execution.execute(
       ["git", "-C", workspaceRoot, ...CHECK_IGNORE_ARGUMENTS],
       {
-        env: {
-          ...this.execution.readEnvironmentWithout(GIT_LOCATION_VARIABLES),
-          LC_ALL: "C",
-        },
+        env: this.execution.readEnvironmentWithout(GIT_LOCATION_VARIABLES),
         input: files.join("\0"),
         replaceEnvironment: true,
       },
@@ -83,12 +79,10 @@ export class TaskOutputsService {
       };
     }
 
-    return stderr.includes(NO_REPOSITORY)
-      ? { files: new Set(), problem: undefined }
-      : {
-          files: new Set(files),
-          problem: stderr.trim() || String(failure?.message),
-        };
+    return {
+      files: new Set(files),
+      problem: stderr.trim() || String(failure?.message),
+    };
   }
 
   // 🌎 Public Methods

@@ -60,7 +60,7 @@ const { after, before } = await sidesService.exchange({
 
 `ConfigurationSourcesService.list(configurationPath)` names a configuration and every file it imports, however far, by absolute path, so that a plugin can make each an input. Types and installed packages are left out. It reads the imports without running them, so one whose name is built at run time is missed.
 
-`TaskOutputsService.toOutput({ file, projectRoot, workspaceRoot })` words a file a task writes as an Nx output (`{projectRoot}/…` or `{workspaceRoot}/…`), or gives nothing for one outside the workspace. `listIgnored(files, workspaceRoot)` names those git or a `.nxignore` ignores: Nx hashes none of them, so a task that edits one must not be cached.
+`TaskOutputsService.toOutput({ file, projectRoot, workspaceRoot })` words a file a task writes as an Nx output (`{projectRoot}/…` or `{workspaceRoot}/…`), or gives nothing for one outside the workspace. `listIgnored(files, workspaceRoot)` names those git or a `.nxignore` ignores: Nx hashes none of them, so a task that edits one must not be cached. When git cannot say, as outside a repository, it names every file and gives git's words as the `problem`.
 
 `NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts. Every command runs the Nx installed in the workspace with `node`, so none assumes a package manager.
 

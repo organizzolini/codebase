@@ -9,7 +9,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **feed**: Writes the input to a child's standard input and closes it.
 - **fstat**: Node's `fstatSync`, which says what an open descriptor holds, so a path is never asked about and then read.
 - **heap**: The memory V8 keeps a process's objects in; `SidesService` gives each side `HEAP_SHARE` of what there is.
-- **lc**: As in `LC_ALL`, the variable set to `C` so git answers untranslated and its message can be recognized.
 - **lf**: A line feed, git's `core.eol=lf`; also LFS, git's large file storage, in `GIT_LFS_SKIP_SMUDGE`.
 - **likeness**: How surely two project folders on a branch's two sides are one project, scored by `likenessOf` from their names, places, and moved files; zero is two projects.
 - **locator**: The service that finds a command on `PATH` and reports the platform, `LocatorService`.
