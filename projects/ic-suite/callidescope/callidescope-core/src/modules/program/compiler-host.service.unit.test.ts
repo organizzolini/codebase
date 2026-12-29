@@ -1,4 +1,4 @@
-import { rm, writeFile } from "node:fs/promises";
+import { rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import ts from "typescript";
@@ -140,17 +140,19 @@ describe(CompilerHostService, () => {
 
   it("remembers a real path across hosts", async () => {
     const filePath = await writeSource("export const a = 1;\n");
-    const subject = new CompilerHostService();
     const workspaceRoot = path.dirname(filePath);
+    const linkPath = path.join(workspaceRoot, "link.ts");
+    await symlink(filePath, linkPath);
+    const subject = new CompilerHostService();
     const host = subject.createHost({ options: OPTIONS, workspaceRoot });
+    const realPath = host.realpath?.(linkPath);
 
-    const realPath = host.realpath?.(filePath);
+    expect(path.basename(realPath ?? "")).toBe("a.ts");
 
-    await rm(filePath);
+    await rm(linkPath);
 
     const later = subject.createHost({ options: OPTIONS, workspaceRoot });
 
-    expect(realPath).toBeDefined();
-    expect(later.realpath?.(filePath)).toBe(realPath);
+    expect(later.realpath?.(linkPath)).toBe(realPath);
   });
 });
