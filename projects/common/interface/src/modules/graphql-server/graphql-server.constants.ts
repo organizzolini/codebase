@@ -5,7 +5,7 @@ import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 
 // 🔑 Public Constants
 
-/** How every API serves GraphQL; a site sends reads started together as one request. */
+/** How every API serves GraphQL, lists of queries in a request included. */
 export const GRAPHQL_SERVER_OPTIONS: ApolloDriverConfig = {
   allowBatchedHttpRequests: true,
   autoSchemaFile: true,
