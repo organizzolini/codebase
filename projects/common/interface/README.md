@@ -76,8 +76,20 @@ heading:
   "filtering": {
     "root": {
       "and": [
-        { "condition": { "field": "abundance", "operator": "IS", "values": ["perfect"] } },
-        { "condition": { "field": "divisor-sum", "operator": "BETWEEN", "values": ["", "100"] } }
+        {
+          "condition": {
+            "field": "abundance",
+            "operator": "IS",
+            "values": ["perfect"]
+          }
+        },
+        {
+          "condition": {
+            "field": "divisor-sum",
+            "operator": "BETWEEN",
+            "values": ["", "100"]
+          }
+        }
       ]
     }
   },
@@ -134,12 +146,6 @@ The catalog behind the query above holds, among others:
 `QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
 parents, and named in others') in grouping or sorting levels with its attributes.
 
-## Start
-
-```bash
-nx run interface:start
-```
-
 ## Testing
 
 From `@codebase/interface/testing`:
@@ -156,13 +162,3 @@ From `@codebase/interface/testing`:
   see [Shared Module Registry](../testing/AGENTS.md#shared-module-registry).
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
-
-## Test
-
-```bash
-nx run interface:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../../configuration/ic-suite/conformetry-templates/nestjs-command-project) conformetry template.
