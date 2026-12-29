@@ -78,7 +78,7 @@ Two things differ from every other example here:
     {
       "plugin": "@conformetry/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/conformetry.config.ts",
+        "configurationPath": "conformetry.config.ts",
         "validateTargetName": "conformetry-validate"
       }
     }
@@ -137,7 +137,7 @@ commands that hash what Nx may leave out:
     "{workspaceRoot}/configuration/ic-suite/conformetry-templates/nestjs-service-module/**/*"
   ],
   "options": {
-    "configurationPath": "configuration/ic-suite/conformetry.config.ts"
+    "configurationPath": "conformetry.config.ts"
   }
 }
 ```
