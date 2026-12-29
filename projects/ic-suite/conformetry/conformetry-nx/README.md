@@ -135,18 +135,33 @@ contents of each count even where git or Nx ignores the file, a link leads to
 it, another project holds it, it is outside the workspace, or the `default`
 input leaves it out. Two things do not:
 
-- A new file that git or Nx ignores, while the Nx daemon runs, as the daemon
-  watches no ignored file. `nx reset` has it look again. An edit to one it has
+- A new file the Nx daemon does not watch, while it runs: one that git or Nx
+  ignores, or one outside the workspace that a link leads to. It goes unseen
+  until `nx reset` or a change to a tracked file. An edit to a file already
   seen, or its removal, always counts.
 - The Python interpreter, for which `--skip-nx-cache` checks again.
 
+The inferred `inputs` are what makes this true, so a cached target without them
+is refused rather than checked:
+
+- **`inputs` overridden**, in `targetDefaults` or by the project: add `"..."`,
+  which keeps the inferred ones, as in
+  `"inputs": ["...", "{workspaceRoot}/extra.txt"]`.
+- **A target written by hand** with `"executor": "@conformetry/nx:validate"` must
+  not be cached. Use the inferred one, or leave out `cache`, which runs the
+  check every time.
+
+Nx starts the hashing commands through `cmd.exe` on Windows. Before Nx 23.2 it
+passes them on with their quotes broken, so there a cached pass can outlive a
+change: use Nx 23.2 or later, or set `"cache": false` on the target.
+
 The report goes to standard output and log lines go to standard error.
 
-| Executor option     | Purpose                                                                                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configurationPath` | The configuration to check against. Each target has the one of its registration in `nx.json`; a run that names another is refused, as a cached result depends on the target's |
-| `languages`         | Restrict the run to named validators; all run when omitted                                                                                                                    |
-| `threshold`         | Lowest score an instance may have, from 0 to 1, where neither its group nor its generator sets one; `1` when omitted. A blank value is refused                                |
+| Executor option     | Purpose                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath` | The configuration to check against. Each target has the one of its registration in `nx.json`; a cached run that names another is refused, as its result depends on the target's |
+| `languages`         | Restrict the run to named validators; all run when omitted                                                                                                                      |
+| `threshold`         | Lowest score an instance may have, from 0 to 1, where neither its group nor its generator sets one; `1` when omitted. A blank value is refused                                  |
 
 An option the executor does not have is refused.
 

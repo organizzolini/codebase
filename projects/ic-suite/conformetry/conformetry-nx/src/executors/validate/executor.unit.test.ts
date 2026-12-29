@@ -86,48 +86,20 @@ describe(validateExecutor, () => {
     expect(result).toStrictEqual({ success: true });
   });
 
-  it("checks against the configuration of its target alone", async () => {
-    const context = {
-      ...createContext({ projectName: "widgets" }),
-      target: { options: { configurationPath: "a.json" } },
-    };
+  it("passes on its target, whose cached result must cover the run", async () => {
+    const target = { cache: true, inputs: ["default"] };
 
-    await validateExecutor({ configurationPath: "a.json" }, context);
+    await validateExecutor(
+      { configurationPath: "a.json" },
+      { ...createContext({ projectName: "widgets" }), target },
+    );
 
     expect(runValidation).toHaveBeenCalledWith(
-      expect.objectContaining({ options: { configurationPath: "a.json" } }),
+      expect.objectContaining({
+        options: { configurationPath: "a.json" },
+        target,
+      }),
     );
-    await expect(
-      validateExecutor({ configurationPath: "b.json" }, context),
-    ).rejects.toThrow("so b.json was not read. Register @conformetry/nx once");
-  });
-
-  it.each([
-    ["a.json", undefined],
-    ["a.json", ["{projectRoot}/**/*", "{workspaceRoot}/a.json"]],
-    ["./a.json", ["{workspaceRoot}/a.json"]],
-    // Nx takes no input outside the workspace, so a command hashes that one.
-    ["../a.json", ["{projectRoot}/**/*"]],
-  ])("checks against %s where the inputs are %j", async (file, inputs) => {
-    const options = { configurationPath: file };
-
-    await expect(
-      validateExecutor(options, {
-        ...createContext({ projectName: "widgets" }),
-        target: { options, ...(inputs === undefined ? {} : { inputs }) },
-      }),
-    ).resolves.toStrictEqual({ success: true });
-  });
-
-  it("refuses a configuration a project puts on a target inferred from another", async () => {
-    const options = { configurationPath: "b.json" };
-
-    await expect(
-      validateExecutor(options, {
-        ...createContext({ projectName: "widgets" }),
-        target: { inputs: ["{workspaceRoot}/a.json"], options },
-      }),
-    ).rejects.toThrow("so b.json was not read");
   });
 
   it("passes a language filter through when the caller set one", async () => {

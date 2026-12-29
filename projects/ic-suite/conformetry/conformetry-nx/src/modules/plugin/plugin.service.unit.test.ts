@@ -27,7 +27,7 @@ import { PluginService } from "./plugin.service";
 
 import type { ProjectScope } from "../instances/instances.types";
 import type { InferredTarget } from "./plugin.types";
-import type { Tree } from "@nx/devkit";
+import type { TargetConfiguration, Tree } from "@nx/devkit";
 import type { MockInstance } from "vitest";
 
 const WIDGETS: ProjectScope = {
@@ -347,9 +347,9 @@ describe(PluginService, () => {
             "{workspaceRoot}/conformetry.config.json",
             "{workspaceRoot}/.conformetry/nx-generators/**/*",
             "{workspaceRoot}/templates/widget/**/*",
-            { runtime: expect.stringContaining("node -e '") as string },
+            { runtime: expect.stringContaining('node -e "') as string },
             // The instance's files, whatever Nx sees of them.
-            { runtime: expect.stringContaining("node -e '") as string },
+            { runtime: expect.stringContaining('node -e "') as string },
           ],
           options,
         },
@@ -597,6 +597,31 @@ describe(PluginService, () => {
           workspaceRoot: root,
         }),
       ).resolves.toMatchObject({ ok: false });
+    });
+  });
+
+  describe("runValidation for a target of Nx", () => {
+    it("runs the target it infers, and refuses one whose cached pass would outlive a change", async () => {
+      const targets = await service.inferTargets({
+        options,
+        projectConfigurationFiles: ["packages/widgets/project.json"],
+        workspaceRoot,
+      });
+      const target = targets.get("packages/widgets")?.["conformetry-validate"];
+      const run = async (
+        overrides: Partial<TargetConfiguration>,
+      ): Promise<unknown> =>
+        service.runValidation({
+          options,
+          projectRoot: WIDGETS.root,
+          target: { ...target, ...overrides },
+          workspaceRoot,
+        });
+
+      await expect(run({})).resolves.toHaveProperty("report");
+      await expect(run({ inputs: ["default"] })).rejects.toThrow(
+        "nothing was checked",
+      );
     });
   });
 

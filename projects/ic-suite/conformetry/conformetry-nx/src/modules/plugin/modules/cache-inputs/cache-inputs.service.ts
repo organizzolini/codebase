@@ -13,11 +13,13 @@ import { ConfigurationSourcesService } from "@codebase/processes";
 import { DEFAULT_OUTPUT_PATH } from "../../../generator/generator.constants";
 
 import {
+  CONFIGURATION_MARK,
   CONTENT_HASH_SOURCE,
-  FILES_PER_COMMAND,
+  MAXIMUM_COMMAND_LENGTH,
 } from "./cache-inputs.constants";
 
 import type {
+  AssertInputsInferredArguments,
   InferredInput,
   ListCacheInputsArguments,
 } from "./cache-inputs.types";
@@ -44,17 +46,39 @@ export class CacheInputsService {
   // 🔏 Private Methods
 
   /**
-   * Builds the command that digests a seed with files and folders.
+   * Builds the commands that digest a seed with files and folders.
    *
-   * A Node program runs everywhere; base64 keeps paths out of the shell.
+   * `sh` and `cmd.exe` read double quotes alike; base64 holds nothing they expand.
    */
-  private buildHashCommand(locations: readonly string[], seed = ""): string {
+  private buildHashCommands(
+    locations: readonly string[],
+    seed = "",
+    mark = "",
+  ): InferredInput[] {
+    if (locations.length === 0) return [];
+
     const program = CONTENT_HASH_SOURCE.replace("LOCATIONS", () =>
       JSON.stringify(locations),
     ).replace("SEED", () => JSON.stringify(seed));
     const encoded = gzipSync(program).toString("base64");
+    const runtime = `node -e "eval(require('zlib').unzipSync(Buffer.from('${encoded}','base64')).toString())" ${mark}`;
 
-    return `node -e 'eval(require("zlib").unzipSync(Buffer.from("${encoded}","base64")).toString())'`;
+    if (runtime.length <= MAXIMUM_COMMAND_LENGTH || locations.length === 1) {
+      return [{ runtime: runtime.trimEnd() }];
+    }
+
+    const middle = Math.ceil(locations.length / 2);
+
+    return [locations.slice(0, middle), locations.slice(middle)].flatMap(
+      (half) => this.buildHashCommands(half, seed, mark),
+    );
+  }
+
+  /** Names the configuration a command was inferred from, in letters no shell expands. */
+  private buildMark(configurationPath: string, workspaceRoot: string): string {
+    const file = this.readWorkspacePath(configurationPath, workspaceRoot);
+
+    return `${CONFIGURATION_MARK}${Buffer.from(file).toString("base64url")}`;
   }
 
   /** What every project's validation reads, and the project's own files. */
@@ -76,14 +100,13 @@ export class CacheInputsService {
         .filter((file) => !file.startsWith("../"))
         .map((file) => `{workspaceRoot}/${file}`),
       ...folders.map((folder) => `{workspaceRoot}/${folder}/**/*`),
-      {
-        runtime: this.buildHashCommand(
-          [...sources, ...folders],
-          createHash("sha256")
-            .update(JSON.stringify(args.expectedPlugin))
-            .digest("base64"),
-        ),
-      },
+      ...this.buildHashCommands(
+        [...sources, ...folders],
+        createHash("sha256")
+          .update(JSON.stringify(args.expectedPlugin))
+          .digest("base64"),
+        this.buildMark(args.configurationPath, args.workspaceRoot),
+      ),
     ];
   }
 
@@ -93,6 +116,34 @@ export class CacheInputsService {
   }
 
   // 🌎 Public Methods
+
+  /** Refuses a target whose cached result would outlive what the run reads. */
+  public assertInputsInferred(args: AssertInputsInferredArguments): void {
+    const { configurationPath, target, workspaceRoot } = args;
+
+    // Nx reuses no result of a target that does not ask it to.
+    if (target?.cache !== true) return;
+
+    const marks = (target.inputs ?? []).flatMap((input) =>
+      typeof input === "object" && "runtime" in input
+        ? input.runtime.split(" ").slice(-1)
+        : [],
+    );
+
+    if (marks.includes(this.buildMark(configurationPath, workspaceRoot))) {
+      return;
+    }
+
+    if (marks.some((mark) => mark.startsWith(CONFIGURATION_MARK))) {
+      throw new Error(
+        `The target's cached result depends on another configuration, so ${this.readWorkspacePath(configurationPath, workspaceRoot)} was not read. Register @conformetry/nx once more in nx.json, with that configurationPath and a validateTargetName of its own.`,
+      );
+    }
+
+    throw new Error(
+      'The target is cached, but its `inputs` lack those @conformetry/nx infers, so a cached pass would outlive a change, and nothing was checked. If nx.json or the project overrides the `inputs` of an inferred target, add "..." to them, which keeps the inferred ones. If the target is written by hand, use the inferred one, or set its `cache` to false.',
+    );
+  }
 
   /** The inputs of each project's validation, by the project's folder. */
   public list(args: ListCacheInputsArguments): Map<string, InferredInput[]> {
@@ -108,22 +159,7 @@ export class CacheInputsService {
           .findDescribedFiles({ instances, templates })
           .map((file) => this.readWorkspacePath(file, args.workspaceRoot));
 
-        return [
-          projectRoot,
-          [
-            ...shared,
-            ...files
-              .filter((_file, index) => index % FILES_PER_COMMAND === 0)
-              .map((_file, index) => ({
-                runtime: this.buildHashCommand(
-                  files.slice(
-                    index * FILES_PER_COMMAND,
-                    (index + 1) * FILES_PER_COMMAND,
-                  ),
-                ),
-              })),
-          ],
-        ];
+        return [projectRoot, [...shared, ...this.buildHashCommands(files)]];
       }),
     );
   }

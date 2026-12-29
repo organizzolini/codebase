@@ -648,6 +648,76 @@ module.exports.createNodesV2 = ["**/marked.json", (files) => files.map((file) =>
     expect(swapped.exitCode).not.toBe(0);
   }, 900_000);
 
+  it("refuses a cached target without the inputs it infers, and keeps no pass over a changed template", async () => {
+    expect.hasAssertions();
+
+    const register = (inputs: string[]): string =>
+      JSON.stringify({
+        plugins: [
+          {
+            options: { configurationPath: "conformetry.config.json" },
+            plugin: "@conformetry/nx",
+          },
+        ],
+        targetDefaults: { "conformetry-validate": { inputs } },
+      });
+    const writeByHand = (cache: object): string =>
+      JSON.stringify({
+        targets: {
+          "by-hand": { executor: "@conformetry/nx:validate", ...cache },
+        },
+      });
+    const template = "templates/hello/{{nameKebabCase}}/{{nameKebabCase}}.md";
+    const conforming = "# {{namePascalCase}}\n\n## Usage\n";
+    const consumer = await createCommentedWorkspace(
+      {
+        "nx.json": register(["default"]),
+        "packages/docs/instances/gears/gears.md": "# Gears\n\n## Usage\n",
+        "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+        "packages/docs/project.json": writeByHand({ cache: true }),
+      },
+      { patterns: ["**/instances/*"] },
+    );
+    const run = async (target: string): Promise<CommandResult> =>
+      nx(["run", `docs:${target}`], consumer);
+
+    for (const target of ["conformetry-validate", "by-hand"]) {
+      const refused = await run(target);
+
+      expect(refused.stdout + refused.stderr).toContain('add "..." to them');
+      expect(refused.exitCode).not.toBe(0);
+    }
+
+    // The two ways out which that refusal names.
+    writeFileTree(consumer.directory, {
+      "nx.json": register(["...", "{workspaceRoot}/extra.txt"]),
+      "packages/docs/project.json": writeByHand({}),
+    });
+
+    for (const target of ["conformetry-validate", "by-hand"]) {
+      writeFileTree(consumer.directory, { [template]: conforming });
+      const passed = await run(target);
+
+      expect(passed.stdout).toContain("All checked files conform.");
+      expect(passed.exitCode).toBe(0);
+
+      const repeated = await run(target);
+
+      expect(repeated.exitCode).toBe(0);
+      expect(repeated.stdout.includes("from the cache")).toBe(
+        target === "conformetry-validate",
+      );
+
+      writeFileTree(consumer.directory, {
+        [template]: `${conforming}\n## License\n`,
+      });
+      const drifted = await run(target);
+
+      expect(drifted.stdout).toContain('Missing markdown heading: "License"');
+      expect(drifted.exitCode).not.toBe(0);
+    }
+  }, 900_000);
+
   it.each(["false", "true"])(
     "names the instances of the projects its registration excludes, and gives the root no target for them, with NX_DAEMON=%s",
     async (daemon) => {

@@ -3,7 +3,7 @@
 import type { InferredInput } from "./modules/cache-inputs/cache-inputs.types";
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
-import type { Tree } from "@nx/devkit";
+import type { TargetConfiguration, Tree } from "@nx/devkit";
 
 /** A target this plugin infers onto a project. */
 export interface InferredTarget {
@@ -44,6 +44,8 @@ export interface RunValidationArguments {
   readonly options: unknown;
   /** The project's folder, from the workspace root. */
   readonly projectRoot: string;
+  /** The target Nx runs this for, whose cached result must not outlive what is read. */
+  readonly target?: TargetConfiguration<unknown> | undefined;
   /** Run-level conformance floor, the weakest of the three; text from a command line. */
   readonly threshold?: number | string;
   readonly workspaceRoot: string;

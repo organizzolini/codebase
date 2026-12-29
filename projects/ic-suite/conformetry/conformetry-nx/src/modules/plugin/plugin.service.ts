@@ -389,6 +389,12 @@ export class PluginService {
       args.workspaceRoot,
       pluginOptions.configurationPath,
     );
+
+    this.cacheInputsService.assertInputsInferred({
+      configurationPath,
+      target: args.target,
+      workspaceRoot: args.workspaceRoot,
+    });
     await this.assertPluginInSync({
       configurationPath,
       workspaceRoot: args.workspaceRoot,

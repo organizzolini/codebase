@@ -18,6 +18,7 @@ import { CacheInputsService } from "./cache-inputs.service";
 
 import type { InferredInput } from "./cache-inputs.types";
 import type { ConformetryConfiguration } from "@conformetry/interface";
+import type { TargetConfiguration } from "@nx/devkit";
 
 const CONFIGURATION: ConformetryConfiguration = {
   generators: [
@@ -33,6 +34,16 @@ const OPTIONS = {
     TemplateDiscoveryModule,
   ],
 };
+
+/** Splits a command as `cmd.exe` and then Node's C runtime do, once sure that neither expands any of it. */
+function splitCommand(command: string): string[] {
+  expect(command).not.toMatch(/[%!\\]/u);
+  expect(command.replaceAll(/"[^"]*"/gu, "")).not.toMatch(/["&<>^|]/u);
+
+  return (command.match(/(?:"[^"]*"|[^\s"])+/gu) ?? []).map((word) =>
+    word.replaceAll('"', ""),
+  );
+}
 
 describe(CacheInputsService, () => {
   let service: CacheInputsService;
@@ -114,13 +125,17 @@ export const generators = [{ hooks: { postGenerate } }];`,
       "{workspaceRoot}/.conformetry/nx-generators/**/*",
       "{workspaceRoot}/templates/widget/**/*",
       "{workspaceRoot}/templates/missing/**/*",
-      { runtime: expect.stringMatching(/^node -e '[^']+'$/u) as string },
+      {
+        runtime: expect.stringMatching(
+          /^node -e "[^"]+" conformetry:[\w-]+$/u,
+        ) as string,
+      },
     ]);
   });
 
   it("names no path of this machine, so a shared cache still hits", () => {
     const [, encoded = ""] =
-      /from\("([^"]+)"/u.exec(readCommands(list())[0] ?? "") ?? [];
+      /from\('([^']+)'/u.exec(readCommands(list())[0] ?? "") ?? [];
 
     const program = unzipSync(Buffer.from(encoded, "base64")).toString();
 
@@ -190,13 +205,39 @@ export const generators = [{ hooks: { postGenerate } }];`,
     expect(hash(list("{}", names))).not.toBe(before);
   });
 
+  it("changes with a file while another cannot be read", () => {
+    symlinkSync("nowhere", path.join(root, "templates/widget/broken.ts"));
+
+    const before = hash();
+
+    writeFileTree(root, { "templates/widget/settings.json": "// Edited" });
+
+    expect(hash()).not.toBe(before);
+  });
+
+  it("reads the same to sh as to cmd.exe", () => {
+    writeFileTree(root, { "packages/a/gears/a.ts": "a" });
+
+    const inputs = list("{}", ["gears"]);
+    const digests = readCommands(inputs).map((command) => {
+      const [program, ...args] = splitCommand(command);
+
+      expect(program).toBe("node");
+
+      return execFileSync(process.execPath, args, {
+        cwd: root,
+        encoding: "utf8",
+      });
+    });
+
+    expect(digests).toHaveLength(2);
+    expect(digests.join("\n")).toBe(hash(inputs));
+  });
+
   it("splits many files over commands a Windows shell can still take", () => {
     // Digests, as names a compression cannot shorten much.
-    const names = Array.from({ length: 201 }, (_name, index) =>
-      createHash("sha256")
-        .update(String(index))
-        .digest("base64url")
-        .slice(0, 24),
+    const names = Array.from({ length: 601 }, (_name, index) =>
+      createHash("sha256").update(String(index)).digest("base64url"),
     );
 
     writeFileTree(
@@ -206,11 +247,76 @@ export const generators = [{ hooks: { postGenerate } }];`,
       ),
     );
 
-    const [, ...commands] = readCommands(list("{}", names));
+    const inputs = list("{}", names);
+    const [, ...commands] = readCommands(inputs);
 
-    expect(commands).toHaveLength(2);
+    expect(commands.length).toBeGreaterThan(1);
     expect(Math.max(...commands.map((command) => command.length))).toBeLessThan(
       8191,
     );
+
+    for (const name of [names[0], names.at(-1)]) {
+      const before = hash(inputs);
+
+      writeFileTree(root, { [`packages/a/${name}/a.ts`]: "// Edited" });
+
+      expect(hash(inputs)).not.toBe(before);
+    }
+  });
+
+  describe("assertInputsInferred", () => {
+    /** Checks a run of a target against a configuration. */
+    function checkRun(
+      target: TargetConfiguration | undefined,
+      file = "app/conformetry.config.ts",
+    ): void {
+      service.assertInputsInferred({
+        configurationPath: path.join(root, file),
+        target,
+        workspaceRoot: root,
+      });
+    }
+
+    it.each([
+      ["no target", undefined],
+      ["a target that caches nothing", {}],
+      ["a target told to cache nothing", { cache: false, inputs: ["default"] }],
+    ])("lets %s run, against any configuration", (_case, target) => {
+      expect(() => {
+        checkRun(target);
+        checkRun(target, "other.config.ts");
+      }).not.toThrow();
+    });
+
+    it.each([
+      ["alone", []],
+      ["among others", ["default", { runtime: "node --version" }]],
+    ])(
+      "lets a cached target with the inferred inputs run, %s",
+      (_case, more) => {
+        expect(() => {
+          checkRun({ cache: true, inputs: [...list(), ...more] });
+        }).not.toThrow();
+      },
+    );
+
+    it.each([
+      ["none", undefined],
+      ["its own", ["default", { runtime: "node --version" }]],
+      // The file alone, without the templates and instances.
+      ["the configuration", ["{workspaceRoot}/app/conformetry.config.ts"]],
+    ])("refuses a cached target whose inputs are %s", (_case, inputs) => {
+      expect(() => {
+        checkRun({ cache: true, ...(inputs === undefined ? {} : { inputs }) });
+      }).toThrow(/overrides the `inputs` .* add "\.\.\." .* `cache` to false/u);
+    });
+
+    it("refuses a configuration other than the one a cached target was inferred from", () => {
+      expect(() => {
+        checkRun({ cache: true, inputs: list() }, "other.config.ts");
+      }).toThrow(
+        "so other.config.ts was not read. Register @conformetry/nx once more",
+      );
+    });
   });
 });

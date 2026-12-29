@@ -28,8 +28,14 @@ Each target checks against the `configurationPath` of its own registration, and
 refuses a run that names another. For a second configuration, register the
 plugin again with its own `configurationPath` and `validateTargetName`.
 
-A cached pass depends on every file it read, ignored ones included. Only a new
-ignored file goes unseen, while the Nx daemon runs: `nx reset` finds it.
+A cached pass depends on every file it read, ignored ones included. While the Nx
+daemon runs, a new file it does not watch, one that git or Nx ignores or one
+outside the workspace that a link leads to, goes unseen until `nx reset` or a
+change to a tracked file.
+
+A cached target without the inferred `inputs` is refused. Where they are
+overridden, add `"..."` to keep them. A target written by hand must not be
+cached: use the inferred one.
 
 ## Narrowing
 

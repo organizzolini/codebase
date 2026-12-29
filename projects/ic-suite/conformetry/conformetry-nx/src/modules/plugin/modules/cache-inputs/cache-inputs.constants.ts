@@ -2,9 +2,13 @@
 
 // 🔑 Public Constants
 
-/** How many files one command hashes, as Windows takes 8191 characters. */
-export const FILES_PER_COMMAND = 200;
+/** Marks an inferred command, before the configuration it was inferred from. */
+export const CONFIGURATION_MARK = "conformetry:";
 
+/** The longest command, as `cmd.exe` takes 8191 characters with what Nx adds. */
+export const MAXIMUM_COMMAND_LENGTH = 8000;
+
+// Nx hashes even a failed command by its output, so a failure prints what never repeats.
 /** Hashes a seed with files, and folders recursively in name order. */
 export const CONTENT_HASH_SOURCE = String.raw`
 const crypto = require("crypto");
@@ -17,13 +21,17 @@ const list = (location) =>
         .sort()
         .flatMap((name) => list(path.join(location, name)))
     : [location];
-const hash = crypto.createHash("sha256").update(SEED);
-for (const location of LOCATIONS) {
-  if (!fs.existsSync(location)) continue;
-  for (const file of list(location)) {
-    hash.update(file + "\0");
-    hash.update(fs.readFileSync(file));
+try {
+  const hash = crypto.createHash("sha256").update(SEED);
+  for (const location of LOCATIONS) {
+    if (!fs.existsSync(location)) continue;
+    for (const file of list(location)) {
+      hash.update(file + "\0");
+      hash.update(fs.readFileSync(file));
+    }
   }
+  process.stdout.write(hash.digest("base64"));
+} catch {
+  process.stdout.write(crypto.randomUUID());
 }
-process.stdout.write(hash.digest("base64"));
 `;
