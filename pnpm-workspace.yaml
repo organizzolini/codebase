@@ -258,11 +258,10 @@ catalog:
   "@types/compression": ^1.8.1
   "@tanstack/react-query": ^5.108.7
 catalogs:
-  # Only the ic-suite packages published to npm use this catalog
-  # (`catalog:ic-suite`). Their manifests must admit NestJS 11, because
-  # nest-commander pins a discovery package whose peers accept only 11, and a
-  # second copy of NestJS breaks every CLI's dependency injection.
-  # Each Nx and TypeScript major here was run with the packed packages.
+  # For the ic-suite packages published to npm alone. They must admit NestJS 11,
+  # because nest-commander pins a discovery package whose peers accept only 11,
+  # and a second NestJS breaks every CLI's dependency injection.
+  # Each Nx and TypeScript major was run with the packed packages.
   ic-suite:
     "@nestjs/common": ^11.1.21 || ^12.6.3
     "@nestjs/core": ^11.1.21 || ^12.6.3
