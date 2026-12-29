@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 
 import { AttributeRow } from "../attribute-row/attribute-row";
 
@@ -139,29 +139,39 @@ export function AttributeTree(
         const key = row.path.join("-");
 
         return (
-          <AttributeRow
-            key={key}
-            end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
-            highlighted={highlighted === position}
-            icon={toIcon?.(row.attribute)}
-            id={id === undefined ? undefined : `${id}-${key}`}
-            itemReference={itemReference}
-            onFocus={() => {
-              setActive({ at: position, key });
-            }}
-            onKeyDown={(event) => {
-              handleKeyDown(event, row);
-            }}
-            onOpen={(byKey) => {
-              actions.onOpen(row, byKey);
-            }}
-            onTick={() => {
-              actions.onTick(row);
-            }}
-            row={row}
-            tabIndex={position === stop ? 0 : -1}
-            view={view}
-          />
+          <Fragment key={key}>
+            {row.heading === undefined ? null : (
+              <div
+                className="text-muted-foreground px-2 pt-2 pb-1 text-xs font-medium"
+                data-testid="value-section"
+                role="presentation"
+              >
+                {row.heading}
+              </div>
+            )}
+            <AttributeRow
+              end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
+              highlighted={highlighted === position}
+              icon={toIcon?.(row.attribute)}
+              id={id === undefined ? undefined : `${id}-${key}`}
+              itemReference={itemReference}
+              onFocus={() => {
+                setActive({ at: position, key });
+              }}
+              onKeyDown={(event) => {
+                handleKeyDown(event, row);
+              }}
+              onOpen={(byKey) => {
+                actions.onOpen(row, byKey);
+              }}
+              onTick={() => {
+                actions.onTick(row);
+              }}
+              row={row}
+              tabIndex={position === stop ? 0 : -1}
+              view={view}
+            />
+          </Fragment>
         );
       })}
     </div>

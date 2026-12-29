@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { Fragment } from "react";
 
 import { Button } from "../../../../../../../../../../ui/button";
 import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
@@ -101,21 +102,30 @@ export function AttributeValues(
           role="group"
         >
           {values.map((value) => (
-            <AttributeRow
-              key={value.attribute.slug}
-              row={value}
-              view={view}
-            >
-              {(limited) => (
-                <SheetChip
-                  icon={toIcon?.(limited.attribute)}
-                  onTick={() => {
-                    actions.onTick(limited);
-                  }}
-                  row={limited}
-                />
+            <Fragment key={value.attribute.slug}>
+              {value.heading === undefined ? null : (
+                <div
+                  className="text-muted-foreground w-full pt-1 text-xs font-medium"
+                  data-testid="value-section"
+                >
+                  {value.heading}
+                </div>
               )}
-            </AttributeRow>
+              <AttributeRow
+                row={value}
+                view={view}
+              >
+                {(limited) => (
+                  <SheetChip
+                    icon={toIcon?.(limited.attribute)}
+                    onTick={() => {
+                      actions.onTick(limited);
+                    }}
+                    row={limited}
+                  />
+                )}
+              </AttributeRow>
+            </Fragment>
           ))}
         </div>
       ) : null}
