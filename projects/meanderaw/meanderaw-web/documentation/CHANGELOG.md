@@ -1,3 +1,10 @@
+## 0.0.12 (2026-12-29)
+
+### 🚀 Features
+
+- **meanderaw:** ✨ sort meanders into specific, well named patterns ([#4293](https://github.com/organizzolini/codebase/pull/4293), [#4284](https://github.com/organizzolini/codebase/issues/4284))
+- **presentation,caelundas:** ✨ share one query bar and its controls across every site ([#4303](https://github.com/organizzolini/codebase/pull/4303), [#4286](https://github.com/organizzolini/codebase/issues/4286))
+
 ## 0.0.11 (2026-12-29)
 
 This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.

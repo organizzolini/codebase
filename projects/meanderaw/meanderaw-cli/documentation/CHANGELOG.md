@@ -1,3 +1,13 @@
+## 0.0.17 (2026-12-29)
+
+### 🚀 Features
+
+- **meanderaw:** ✨ sort meanders into specific, well named patterns ([#4293](https://github.com/organizzolini/codebase/pull/4293), [#4284](https://github.com/organizzolini/codebase/issues/4284))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.36
+
 ## 0.0.16 (2026-12-29)
 
 ### 🧱 Updated Dependencies
