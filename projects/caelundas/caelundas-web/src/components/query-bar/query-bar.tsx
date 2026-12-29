@@ -58,7 +58,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const grouping = useGroupCapabilities(layout, facets);
   const { onChange: onLayoutChange } = useLayoutQuery();
   const { readLayoutOption } = useLayoutNames();
-  const router = useRouter();
+  const { buildLocation } = useRouter();
 
   // 🏗 Setup
   const value = { ...query.value, pagination: query.pagination };
@@ -83,7 +83,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // Asked as the View menu opens, so a sky change need not draw the bar again.
   const toHref = (next: QueryState): string =>
-    router.buildLocation({
+    buildLocation({
       from: "/",
       search: (previous) => query.toSearch(next, previous),
       to: "/",
