@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { INHERITED_ENVIRONMENT_KEYS } from "./command.constants";
 import {
   createCommand,
+  readTaskOutput,
   sanitizeEnvironment,
   withLocalBinaries,
   withoutNodeWarnings,
@@ -182,6 +183,29 @@ describe("command", () => {
       fs.rmSync(root, { force: true, recursive: true });
 
       expect(result).toMatchObject({ exitCode: 0, stdout: "local" });
+    });
+  });
+
+  describe(readTaskOutput, () => {
+    it.each([
+      [
+        "a task that passed",
+        "\n> nx run a:check\n\nReport\n\n> quoted\n\n\n\n NX   Successfully ran target check for project a\n\n\n  Run duration:      1s\n",
+        "Report\n\n> quoted",
+      ],
+      [
+        "a task that failed",
+        "\n> nx run a:check\n\n\n> a:check\nReport\n\n\n  Run duration:      1s\n",
+        "Report",
+      ],
+      [
+        "a log line",
+        "\n> nx run a:check\n\nINFO: b\nReport\n",
+        "INFO: b\nReport",
+      ],
+      ["a silent task", "\n> nx run a:check\n\n\n\n", ""],
+    ])("keeps all that %s printed", (_case, stdout, expected) => {
+      expect(readTaskOutput(stdout)).toBe(expected);
     });
   });
 
