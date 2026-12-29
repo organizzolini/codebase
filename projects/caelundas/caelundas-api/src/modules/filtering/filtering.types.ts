@@ -1,4 +1,5 @@
 import type { DATE_PERIODS } from "./filtering.constants";
+import type { QuerySqlBinder } from "@codebase/persistence";
 
 // 🏷️ Types
 
@@ -10,9 +11,9 @@ export type DateRange = readonly [string, string];
 
 /** A filter as SQL, with the values its placeholders name. */
 export interface FilterSql {
+  binder: QuerySqlBinder;
   /** Null when there is no filter. */
   condition: null | string;
-  parameters: unknown[];
 }
 
 /** A parsed time key and the value or date range it tests. */

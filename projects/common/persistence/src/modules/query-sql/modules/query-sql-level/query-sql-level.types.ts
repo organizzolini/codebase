@@ -12,13 +12,39 @@ export interface HeadedSql {
   readonly items: string;
 }
 
-/** How a grouped key is ordered and written. */
-export interface KeyWriting {
+/** What an attribute's headings are joined to records from. */
+export interface HeadingContext {
+  /** The name the headings are joined as, as SQL. */
+  readonly alias: string;
+
+  readonly binder: QuerySqlBinder;
+
+  /** Its `items` are the records to head. */
+  readonly map: QuerySqlMap;
+}
+
+/** The one key that heads a record, and how it is written. */
+export interface HeadingKey {
   /** The key's `collate` clause, or nothing. */
   readonly collation: string;
 
-  /** The key's term as its slug. */
+  /** The key's term over a record. */
+  readonly key: string;
+
+  /** A key's term as its slug. */
   readonly slug: (key: string) => string;
+}
+
+/** The headings each record falls under, a row for each. */
+export interface HeadingSql {
+  /** What follows the records' `from`, or nothing. */
+  readonly join: string;
+
+  /** The term ordering the heading, null under none. */
+  readonly rank: string;
+
+  /** The heading's slug, null under none. */
+  readonly slug: string;
 }
 
 /** What a level's headings are compiled from. */

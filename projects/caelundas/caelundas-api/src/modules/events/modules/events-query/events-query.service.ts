@@ -1,10 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
+import { QuerySqlLevelService } from "@codebase/persistence";
+
 import { toOverlapSql } from "../../../filtering/filtering.constants";
 import { FilteringService } from "../../../filtering/filtering.service";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
-import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sql.service";
+import { GroupingMapService } from "../grouping/modules/grouping-map/grouping-map.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import {
@@ -52,10 +54,11 @@ export class EventsQueryService {
     private readonly eventPageService: EventPageService,
     private readonly eventsSpanService: EventsSpanService,
     private readonly filteringService: FilteringService,
-    private readonly groupingSqlService: GroupingSqlService,
+    private readonly groupingMapService: GroupingMapService,
     private readonly groupOrderService: GroupOrderService,
     private readonly measuresService: MeasuresService,
     private readonly measureSqlService: MeasureSqlService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
     private readonly sortingService: SortingService,
   ) {}
 
@@ -67,7 +70,7 @@ export class EventsQueryService {
 
   /** What `grouping` selects of each event: its keys and what is measured. */
   private compileColumns(
-    { grouping, index }: EventsQuery,
+    { index }: EventsQuery,
     { links, places }: GroupsContext,
     {
       columns,
@@ -83,9 +86,6 @@ export class EventsQueryService {
 
     return [
       "e.*",
-      ...grouping.map(
-        (_, at) => `coalesce(g${String(at)}.group_key, '') as k${String(at)}`,
-      ),
       this.eventsSpanService.compileInstants(),
       ...columns,
       ...progressive,
@@ -104,23 +104,33 @@ export class EventsQueryService {
   ): { length: string; sql: string } {
     const { grouping, index } = query;
     const spanned = this.compileSpanned(query, measures, context);
-    const relations = this.groupingSqlService.compile(grouping, {
+    const map = this.groupingMapService.mapOf({
+      events: "filtering",
+      grouping,
       index,
-      parameters: context.parameters,
-      source: { events: "filtering", links: context.links },
+      links: context.links,
     });
+    const headings = grouping.map(({ field }, at) =>
+      this.querySqlLevelService.compileHeadingJoin(field, {
+        alias: `g${String(at)}`,
+        binder: context.binder,
+        map,
+      }),
+    );
     const columns = this.compileColumns(query, context, {
-      columns: spanned.columns,
+      columns: [
+        ...headings.map(
+          ({ slug }, at) => `coalesce(${slug}, '') as k${String(at)}`,
+        ),
+        ...spanned.columns,
+      ],
       measures,
     });
-    const joins = relations.map(
-      (relation, at) =>
-        ` left join (${relation}) as g${String(at)} on g${String(at)}.event_id = e.id`,
-    );
+    const joins = headings.map(({ join }) => join).join("");
 
     return {
       length: spanned.length,
-      sql: `select ${columns.join(", ")} from filtering e${joins.join("")}${spanned.join}${context.placed("e")}`,
+      sql: `select ${columns.join(", ")} from ${map.items.from}${joins}${spanned.join}${context.placed("e")}`,
     };
   }
 
@@ -284,7 +294,7 @@ export class EventsQueryService {
     const days = this.eventsSpanService.compileDays(
       query.spanDates,
       "filtering",
-      context.parameters,
+      context.binder,
     );
     const span = this.eventsSpanService.compileSpan(days, context.zone);
 
@@ -342,15 +352,19 @@ export class EventsQueryService {
     }
 
     const match = await this.match(query);
-    const { parameters } = match;
+    const { binder } = match;
     const links = match.narrowed ? FILTERED_LINKS : EVERY_LINK;
     // The whole set is one row, which no sort orders.
     const read = ungrouped ? { ...query, sort: [] } : query;
-    const context = { links, parameters, ...this.toPlaces(read, links) };
+    const context = { binder, links, ...this.toPlaces(read, links) };
     const filtering = `with filtering as materialized (${match.sql})`;
     const rest = this.compileGroups(read, context);
 
-    return { parameters, sort: rest.sort, sql: `${filtering}${rest.sql}` };
+    return {
+      parameters: [...binder.parameters],
+      sort: rest.sort,
+      sql: `${filtering}${rest.sql}`,
+    };
   }
 
   /**
@@ -363,14 +377,13 @@ export class EventsQueryService {
     index: AttributeIndex,
   ): Promise<EventsStatement> {
     const match = await this.match({ dates, filter, index });
-    const { parameters } = match;
     // Unfiltered, every link counts, so the events need not be read.
     const [filtering, links] = match.narrowed
       ? [`filtering as materialized (${match.sql}), `, FILTERED_LINKS]
       : ["", EVERY_LINK];
 
     return {
-      parameters,
+      parameters: [...match.binder.parameters],
       // One row an attribute.
       sort: ["attribute_id"],
       sql: `with ${filtering}measures as (${toFacetCountsSql(links)}) select attribute_id, count from measures`,
@@ -379,7 +392,7 @@ export class EventsQueryService {
 
   /**
    * The events meeting the filter, as a relation over `calendar_events e`, with
-   * the values its placeholders name. Later clauses push theirs after.
+   * the values its placeholders name. Later clauses bind theirs after.
    */
   public async match({
     dates,
@@ -388,10 +401,10 @@ export class EventsQueryService {
   }: Readonly<
     Pick<EventsQuery, "dates" | "filter" | "index">
   >): Promise<EventsMatch> {
-    const { condition, parameters } = await this.filteringService.compile(
-      filter,
-      { dates, index },
-    );
+    const { binder, condition } = await this.filteringService.compile(filter, {
+      dates,
+      index,
+    });
     // Plain, ahead of the filter, so DuckLake skips the files outside the days.
     const conditions = [
       ...(dates === null ? [] : [toOverlapSql("e", dates)]),
@@ -401,8 +414,8 @@ export class EventsQueryService {
       conditions.length === 0 ? "" : ` where ${conditions.join(" and ")}`;
 
     return {
+      binder,
       narrowed: conditions.length > 0,
-      parameters,
       sql: `${FILTERING_SELECT}${where}`,
     };
   }
