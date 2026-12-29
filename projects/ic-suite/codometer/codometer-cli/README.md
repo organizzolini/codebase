@@ -183,7 +183,9 @@ and executions for the notebook analyzer itself.
 
 Python analysis runs through an interpreter, `python3` by default. Point it
 elsewhere with `python: { command: "uv run python" }` when Python lives in a
-virtual environment.
+virtual environment. A repository with Python files or notebooks and no working
+interpreter fails the input that holds them, naming that option, rather than
+reporting no Python.
 
 ## Inputs
 

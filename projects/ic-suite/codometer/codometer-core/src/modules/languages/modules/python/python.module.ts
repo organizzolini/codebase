@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
-
 import { PythonService } from "./python.service";
 
 /**
@@ -10,7 +8,7 @@ import { PythonService } from "./python.service";
 @Module({
   controllers: [],
   exports: [PythonService],
-  imports: [LoggerModule],
+  imports: [],
   providers: [PythonService],
 })
 export class PythonModule {}

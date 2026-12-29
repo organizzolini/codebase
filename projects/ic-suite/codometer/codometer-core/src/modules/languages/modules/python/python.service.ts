@@ -1,14 +1,12 @@
 import { execSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
-
-import { EMPTY_PYTHON_RESULT } from "./python.constants";
+import { EMPTY_PYTHON_RESULT, PythonAnalysisError } from "./python.constants";
 
 import type {
   AnalyzePythonArguments,
@@ -25,20 +23,29 @@ import type {
 export class PythonService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(PythonService.name);
-  }
+  constructor() {}
 
   // 🔐 Private Fields
 
-  private readonly scriptPath = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "python.service.py",
+  /** The script, which ships beside the built code. */
+  private readonly scriptPath = path.join(
+    path.dirname(
+      createRequire(import.meta.url).resolve("@codometer/core/package.json"),
+    ),
+    "src/modules/languages/modules/python/python.service.py",
   );
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Why a run failed: the last line it wrote, else what stopped it. */
+  private readReason(error: unknown): string {
+    const written =
+      error instanceof Error && "stderr" in error ? String(error.stderr) : "";
+
+    return written.trim().split("\n").at(-1) || String(error);
+  }
 
   /**
    * Runs the script over the files. Away from the measured folder it takes absolute paths, and its answers are turned back.
@@ -57,6 +64,7 @@ export class PythonService {
       cwd: commandDirectory ?? workingDirectory,
       encoding: "utf8",
       input: [...given.keys()].join("\n"),
+      stdio: "pipe",
     });
     const result = JSON.parse(output.trim()) as PythonResult;
 
@@ -84,11 +92,7 @@ export class PythonService {
     try {
       return this.runScript(args);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`🐍 Skipped Python analysis`, undefined, {
-        reason: message,
-      });
-      return { ...EMPTY_PYTHON_RESULT, commentTokens: [] };
+      throw new PythonAnalysisError(args.command, this.readReason(error));
     }
   }
 

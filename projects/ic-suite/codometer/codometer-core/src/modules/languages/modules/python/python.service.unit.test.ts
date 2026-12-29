@@ -3,14 +3,12 @@ import { existsSync } from "node:fs";
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EMPTY_PYTHON_RESULT } from "./python.constants";
+import { EMPTY_PYTHON_RESULT, PythonAnalysisError } from "./python.constants";
 import { PythonService } from "./python.service";
 
 import type * as Testing from "@codebase/testing";
-import type { DeepMocked } from "@golevelup/ts-vitest";
 
 vi.mock("node:child_process", async (importOriginal) => {
   const { mockChildProcess } =
@@ -23,13 +21,11 @@ const execSyncMock = vi.mocked(execSync);
 
 describe(PythonService, () => {
   let service: PythonService;
-  let loggerService: DeepMocked<LoggerService>;
 
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(PythonService);
+    const { instance } = await buildTestingModule(PythonService);
 
     service = instance;
-    loggerService = await module.resolve(LoggerService);
   });
 
   beforeEach(() => {
@@ -93,7 +89,12 @@ describe(PythonService, () => {
 
     expect(execSyncMock).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("uv run python"),
-      { cwd: "/repo", encoding: "utf8", input: "/snapshot/src/app.py" },
+      {
+        cwd: "/repo",
+        encoding: "utf8",
+        input: "/snapshot/src/app.py",
+        stdio: "pipe",
+      },
     );
     expect(result.commentTokens.map(({ file }) => file)).toStrictEqual([
       "src/app.py",
@@ -130,6 +131,7 @@ describe(PythonService, () => {
         cwd: "/repo",
         encoding: "utf8",
         input: "src/app.py",
+        stdio: "pipe",
       },
     );
     expect(result).toStrictEqual({
@@ -148,72 +150,38 @@ describe(PythonService, () => {
     });
   });
 
-  it("returns empty metrics and logs a warning when execution fails", () => {
-    execSyncMock.mockImplementation(() => {
-      throw new Error("failed to execute");
-    });
+  it.each([
+    [
+      "says why the interpreter failed, by its last line",
+      Object.assign(new Error("Command failed: uv run python"), {
+        stderr: "Traceback\nuv: not found\n",
+      }),
+      "uv: not found",
+    ],
+    [
+      "says why nothing ran",
+      new Error("spawnSync ENOENT"),
+      "Error: spawnSync ENOENT",
+    ],
+  ])(
+    "%s, and what to set, rather than counting zero",
+    (_case, thrown, reason) => {
+      execSyncMock.mockImplementation(() => {
+        throw thrown;
+      });
 
-    const result = service.analyze({
-      command: "uv run python",
-      pythonFiles: ["src/app.py"],
-      workingDirectory: "/repo",
-    });
-
-    expect(result).toStrictEqual({
-      classes: 0,
-      commentLines: 0,
-      comments: 0,
-      commentTokens: [],
-      constants: 0,
-      decorators: 0,
-      docstringLines: 0,
-      docstrings: 0,
-      files: 0,
-      functions: 0,
-      imports: 0,
-      lines: 0,
-      protocols: 0,
-    });
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🐍 Skipped Python analysis",
-      undefined,
-      expect.any(Object),
-    );
-  });
-
-  it("handles non-Error exceptions gracefully", () => {
-    execSyncMock.mockImplementation(() => {
-      // oxlint-disable-next-line @typescript-eslint/only-throw-error
-      throw "string error";
-    });
-
-    const result = service.analyze({
-      command: "uv run python",
-      pythonFiles: ["src/app.py"],
-      workingDirectory: "/repo",
-    });
-
-    expect(result).toStrictEqual({
-      classes: 0,
-      commentLines: 0,
-      comments: 0,
-      commentTokens: [],
-      constants: 0,
-      decorators: 0,
-      docstringLines: 0,
-      docstrings: 0,
-      files: 0,
-      functions: 0,
-      imports: 0,
-      lines: 0,
-      protocols: 0,
-    });
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🐍 Skipped Python analysis",
-      undefined,
-      expect.any(Object),
-    );
-  });
+      expect(() =>
+        service.analyze({
+          command: "uv run python",
+          pythonFiles: ["src/app.py"],
+          workingDirectory: "/repo",
+        }),
+      ).toThrow(new PythonAnalysisError("uv run python", reason));
+      expect(
+        new PythonAnalysisError("uv run python", reason).message,
+      ).toContain("set `python: { command }`");
+    },
+  );
 
   it("returns empty metrics for no source text", () => {
     const result = service.analyzeContents({

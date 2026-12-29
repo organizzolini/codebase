@@ -48,7 +48,8 @@
     "dist",
     "documentation/CHANGELOG.md",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "src/modules/languages/modules/python/*.py"
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/codometer/codometer-core#readme",
   "keywords": [

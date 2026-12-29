@@ -133,6 +133,49 @@ describe("the packed codometer command", () => {
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
   });
 
+  it("measures Python by the script it ships, and names the option for a missing interpreter", async () => {
+    expect.hasAssertions();
+
+    const project = createTemporaryDirectory("codometer-packed-python");
+    const configuration = path.join(project, "codometer.config.json");
+    const measure = [
+      "measure",
+      "--config",
+      "codometer.config.json",
+      "--format",
+      "json",
+      "--output-json",
+      "codometer-report.json",
+    ];
+
+    fs.writeFileSync(
+      path.join(project, "app.py"),
+      "class App:\n    pass  # nothing yet\n",
+    );
+    fs.writeFileSync(configuration, JSON.stringify({ format: "json" }));
+
+    const working = await packed.run(project, measure);
+
+    expect(working.exitCode).toBe(0);
+    expect(
+      (JSON.parse(working.stdout) as CodometerReport).targets
+        .flatMap(({ metrics }) => metrics)
+        .find((metric) => metric.path === "python.classes")?.value,
+    ).toBe(1);
+
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({ format: "json", python: { command: "no-such-python" } }),
+    );
+
+    const missing = await packed.run(project, measure);
+
+    expect(missing.exitCode).toBe(1);
+    expect(missing.stderr + missing.stdout).toMatch(
+      /no-such-python.*set `python: \{ command \}`/su,
+    );
+  });
+
   it("prints JSON alone on standard output while core and output log", async () => {
     expect.hasAssertions();
 

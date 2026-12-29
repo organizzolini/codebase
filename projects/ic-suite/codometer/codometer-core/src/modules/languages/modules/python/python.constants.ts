@@ -19,3 +19,15 @@ export const EMPTY_PYTHON_RESULT: PythonResult = {
   lines: 0,
   protocols: 0,
 };
+
+// 🚨 Errors
+
+/** Raised when Python files could not be measured, which counting none would hide. */
+export class PythonAnalysisError extends Error {
+  constructor(command: string, reason: string) {
+    super(
+      `could not measure Python with \`${command}\`: ${reason}. Install Python 3, or set \`python: { command }\` in the codometer configuration to the command that starts it, such as \`uv run python\`.`,
+    );
+    this.name = "PythonAnalysisError";
+  }
+}
