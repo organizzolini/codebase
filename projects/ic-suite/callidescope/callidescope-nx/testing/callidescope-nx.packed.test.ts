@@ -8,6 +8,7 @@ import {
   createCommand,
   findUndeclaredImports,
   installedVersion,
+  readTaskOutput,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
 
@@ -231,6 +232,8 @@ describe("the callidescope plugin installed from a registry", () => {
     const result = await runTarget("healthy:callidescope-measure");
 
     expect(result.exitCode).toBe(0);
+    expect(readTaskOutput(result.stdout)).toBe("");
+    expect(result.stderr).toContain("Tracing a workspace");
   });
 
   it("fails the check of a project over its depth limit", async () => {
@@ -239,9 +242,11 @@ describe("the callidescope plugin installed from a registry", () => {
     const result = await runTarget("broken:callidescope-measure");
 
     expect(result.exitCode).not.toBe(0);
-    expect(result.stdout + result.stderr).toContain(
-      "Call stacks over the depth limit (1)",
+    // The report from its first line to its last, and no log line.
+    expect(readTaskOutput(result.stdout)).toMatch(
+      /^## Call stacks over the depth limit \(1\)\n[^{]*\n## Callables over the breadth limit \(0\)\n\nNone\.$/u,
     );
+    expect(result.stderr).toContain("Tracing a workspace");
   });
 
   it("checks a package of the workspace with no project.json, and leaves out a stray manifest", async () => {
@@ -287,6 +292,17 @@ describe("the callidescope plugin installed from a registry", () => {
 
     expect(compared.exitCode).toBe(0);
     expect(compared.stdout).toContain("**Call stacks:** 1 deeper");
+
+    // A static run has Nx print all a task wrote, logs too, to standard output.
+    const plain = await single
+      .command("nx", ["run", "single:callidescope-compare"])
+      .withEnvironment({ NX_DAEMON: "false" })
+      .withTimeout(240_000)
+      .run();
+
+    expect(readTaskOutput(plain.stdout)).toMatch(/^## 🔬 Callidescope\n/u);
+    expect(plain.stdout).not.toContain('"context"');
+    expect(plain.stderr).toContain("Built call graph edges");
 
     writeFileTree(single.directory, {
       "callidescope.config.js": projectConfiguration(1),
