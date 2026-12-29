@@ -246,18 +246,20 @@ describe(QuerySheet, () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it("is as tall as a phone's content, up to a limit", async () => {
+    it("leaves its height to the drawer, as tall as its content up to a limit", async () => {
       show();
       await openTab("Group");
 
-      const { className } = sheet();
-
-      // The popup's own height rule, which the sheet leaves alone.
-      expect(className).toContain(
-        "[--drawer-content-height:var(--drawer-height,auto)]",
+      const heights = sheet().className.match(
+        /\[--drawer-content-(?:max-)?height:[^\]]+\]/gu,
       );
-      expect(className).not.toContain("[--drawer-content-height:90dvh]");
-      expect(className).toContain("[--drawer-content-max-height:90dvh]");
+
+      expect(heights).toStrictEqual([
+        "[--drawer-content-height:var(--drawer-height,auto)]",
+        "[--drawer-content-max-height:calc(100dvh-6rem)]",
+        // Only for a drawer with snap points.
+        "[--drawer-content-height:100dvh]",
+      ]);
     });
 
     it("switches tabs without closing", async () => {

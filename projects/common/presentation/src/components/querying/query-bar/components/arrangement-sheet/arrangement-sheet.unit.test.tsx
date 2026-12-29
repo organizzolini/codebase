@@ -74,14 +74,18 @@ describe(ArrangementSheet, () => {
     });
   });
 
-  it("closes by a page's own words in place of its total", async () => {
-    draw({ closeLabel: "Show 3 events", total: 14 });
+  it.each<[string, Partial<ArrangementSheetProperties>]>([
+    ["Show 14 results", { total: 14 }],
+    [
+      "Show 14 results",
+      { total: 14, value: { ...EMPTY, grouping: { levels: ["shape"] } } },
+    ],
+    ["Show results", {}],
+  ])("closes by %s, grouped or not", async (label, properties) => {
+    draw(properties);
     await openRest();
 
-    expect(screen.getByRole("button", { name: "Show 3 events" })).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "Show 14 results" }),
-    ).toBeNull();
+    expect(screen.getByRole("button", { name: label })).toBeDefined();
   });
 
   it("says a page's hint in the Group list alone", async () => {

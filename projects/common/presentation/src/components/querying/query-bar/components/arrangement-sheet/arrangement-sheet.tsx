@@ -37,8 +37,6 @@ export interface ArrangementSheetProperties extends Pick<
 > {
   catalog: QueryCatalog;
   className?: string | undefined;
-  /** A page's own words for the closing button, in place of the total's. */
-  closeLabel?: QuerySheetProperties["closeLabel"];
   /** The date range, drawn first in Filter. */
   date?: QuerySheetProperties["date"];
   /** A page's own rows of Display. */
@@ -51,7 +49,7 @@ export interface ArrangementSheetProperties extends Pick<
   locked?: QuerySheetProperties["locked"];
   /** How the listed strips' menus search and open. */
   menus?: QueryMenuOptions | undefined;
-  /** How many rows there are, which the closing button says. */
+  /** How many results, or groups of them, the closing button says. */
   total?: number | undefined;
   /** A phone's bar, or buttons beside a drawer. */
   variant: "bottom" | "side";
@@ -108,7 +106,7 @@ export function ArrangementSheet(
       canExpand={properties.canExpand}
       catalog={catalog}
       className={className}
-      closeLabel={properties.closeLabel ?? toCloseLabel(value, total)}
+      closeLabel={toCloseLabel(total)}
       date={properties.date}
       entries={[...listed, ...(properties.entries ?? [])]}
       failedAttributes={properties.failedAttributes}
