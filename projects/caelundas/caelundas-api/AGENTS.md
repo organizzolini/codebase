@@ -17,7 +17,7 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
   - `calendar-events/` — serves `calendarEvents` (`CalendarEventsResolver`) and imports `calendar-events-read/` (`CalendarEventsReadService`) and `calendar-attributes/` (`CalendarAttributesResolver`) for `attributes`: composes `events`, `filtering`, `grouping`, `sorting`, `selection`, `pagination`, `measures`, and `attributes`, `calendar-events/modules/calendar-events-input/` (`CalendarEventsInputService`) validates the shared `query` (with `metrics`) and the `attributes` `filtering`, adds the opened `path`'s conditions to the filter tree, reads the grouping and the sorting, writes each root out as its attributes through `calendar-events-roots/` (`CalendarEventsRootsService`), and refuses a bare `start` or `end` grouping, a value used as a level or sort, and a field filtered by; `calendar-events/modules/calendar-events-read/` (`CalendarEventsReadModule`, `CalendarEventsReadService`) runs the query: one page of events or of groups; `calendar-events/modules/calendar-attributes/` (`CalendarAttributesModule`, `CalendarAttributesResolver`, `CalendarAttributesService`) serves the `attributes` query.
   - `grouping/` — validates grouping levels, enforces `isGroupable`, and names each group key (`GroupingService`), with `grouping-map/` (`GroupingMapService`: says how each level is stored, which `persistence`'s `QuerySqlLevelService.compileHeadingJoin` turns into SQL).
   - `pagination/` (`PaginationService`: validates `PaginationInput` and slices top-level rows into `groupPage` when grouped or `eventPage` otherwise), `selection/` (`SelectionService`: enforces `isSelectable`, validates columns `name`, `start`, `end`, `duration`, and filters returned event columns and attributes), and `sorting/` (`SortingService`: resolves each sort level, enforces `isSortable`, and places a field's values in rank order).
-- `filtering/` — compiles the filter tree through `QuerySqlFilterService.compileFilter` of [`@codebase/persistence`](../../common/persistence/README.md) and reads the days that bound it (`FilteringService`: `compile`, `readDates`). `event-filter-map/` / `EventFilterMapService` says how each field is stored; `events-binder/` / `EventsBinder` binds a statement's values and collects the `events` and `links` it reads; `event-filter-time-keys/` parses time keys and `event-filter-values/` reads values. An attribute's `isFilterable` flag only shapes the Filter menu: no filter is rejected for it.
+- `filtering/` — compiles the filter tree through `QuerySqlFilterService.compileFilter` of [`@codebase/persistence`](../../common/persistence/README.md) and reads the days that bound it (`FilteringService`: `compile`, `readDates`). `event-filter-map/` / `EventFilterMapService` says how each field is stored; `events-binder/` / `EventsBinder` binds a statement's values and says where its events and their links are read; `event-filter-time-keys/` parses time keys and `event-filter-values/` reads values. An attribute's `isFilterable` flag only shapes the Filter menu: no filter is rejected for it.
 - `health/` — serves `health` (`HealthResolver`, `HealthService`).
 - `metrics/` — serves `metrics`, the metric and measure catalog query (`MetricsResolver`). `metrics/modules/` holds `measures/` (`MeasuresService`, with `catalog-builder/` / `CatalogBuilderService`) for loading `measures`, `metrics`, and `metric_expressions` and compiling expressions to SQL, with `measure-sql/` (`MeasureSqlService`: writes the select of one `measures` CTE, computing the 18 measures in `MEASURE_REGISTRY`).
 - `skyfield/` — serves `skyfield`, the real sky for a place and moment as equatorial data (right ascension and declination, every curve sampled at most a degree apart); how it is drawn is the reader's own choice, so no input describes a color, a size, or a view. `SkyfieldCatalogService` reads the stars, constellations, and borders from Postgres once at startup and computes everything no query changes; `SkyfieldSkyService` answers each query from that catalog, adding the parts of the ecliptic, the wheel, and the bodies the input asks for.
@@ -29,13 +29,7 @@ Module edges run one way: `calendar-events` reads `events`, `filtering`, `pagina
 
 ## Filtering
 
-Every field is a `custom` storage in the shared builder's map, attributes included. Its `link` storage compiles to a correlated `exists` in a `coalesce`, which DuckDB runs slower than `e.id in (select …)` over the attribute links. On the development data (28,537 events, 382,206 links), best of eight alternating reads against the joins before it:
-
-| Attributes compiled as                   | Change in read time                         |
-| ---------------------------------------- | ------------------------------------------- |
-| `link`                                   | up to +19% (`or` of attributes over a year) |
-| `link`, without the builder's `coalesce` | up to +20%, on a date-bounded `or` only     |
-| `custom`, `in (select …)`                | -10% to +6%                                 |
+An attribute is a `link` storage in the shared builder's map, its values' trailing numbers (Harmonic 6) being the `numbers` it compares. What an event's own columns answer, such as a day, an hour or text, is a `custom` one, which hands a plain comparison back to the builder as a `column`. The builder reads the links once a statement, a bit a rule: on 1,500,000 synthetic events, a month grouped by body takes 0.2 s under one rule, 0.4 s under 200 and 0.9 s under 1,000, where a subquery a rule ran out of memory at 64.
 
 Keep the dates of a `date` rule, or of top-level time keys, as a plain condition ahead of the filter: the builder wraps each condition in `coalesce`, so only the plain one lets DuckLake skip files.
 
@@ -47,15 +41,16 @@ An `attributes` read is one statement over `caelundas_analytical`: the counts. A
 with events as (select … from calendar_events e where <the days>),
 links as (select l.calendar_event_id, l.attribute_id from events e
   join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start
-  where l.attribute_id in (values …)),
-filtering as materialized (select … from events e where <the filter>),
+  where l.attribute_id in (…)),
+filtering as materialized (select … from events e
+  left join (<one pass over the links>) as held_1 on … where <the filter>),
 grouping as materialized (select e.*, k0, k1, … from filtering e …),
 measures as (select k0, k1, … from grouping group by k0, k1),
 metrics as (…), sorting as (…), pagination as (… limit … offset …)
 select * from pagination
 ```
 
-With no dates, `links` reads `calendar_event_attributes` without the events. The links are entity-attribute-value rows, so a statement scans them once: every clause that reads attributes, the filter, a level, a sort or a count, takes them from `EventsBinder.link`, which adds the ids to the one `links` list. An id is a value's: a field is written out as its values from the `AttributeIndex`, so no read joins `attribute_trees`. Only `unique-attributes` and the attribute counts, which read every attribute, go to `calendar_event_attributes` themselves.
+With no dates there is no `links`, and `EventsBinder.links` names `calendar_event_attributes` itself. The links are entity-attribute-value rows, so what the filter, a sort and the progressive measures ask of them is answered in the one pass of `binder.joins`, in `filtering`; a level and a distinct count join them again. Every uuid bound is an attribute, so `EventsBinder` narrows `links` to those. An id is a value's: a field is written out as its values from the `AttributeIndex`, so no read joins `attribute_trees`. Only `unique-attributes` and the attribute counts, which read every attribute, go to `calendar_event_attributes` themselves.
 
 Best of the shapes tried, on 1,500,000 synthetic events with 20,200,000 links, median of five on pg_ducklake 1.1.0 rather than the production image, with the same answers as the statements before it, which joined `attribute_trees` and bounded the links by two subqueries a condition:
 
@@ -68,7 +63,7 @@ Best of the shapes tried, on 1,500,000 synthetic events with 20,200,000 links, m
 | A year of aspects, two levels        | 946 ms  | 406 ms               |
 | Every attribute's count, undated     | 4105 ms | 62 ms                |
 
-Keep `in (values …)` on `links`: DuckDB guesses a join to the same list keeps every link, and then builds its hash table on the larger side.
+Keep the ids in a `where` beside each join to them, as the shared builder does: the join alone reads every file of the links, which made the slowest whole-calendar read take 4.4 s, not 1.7 s.
 
 The whole set stops at `metrics`. Never keep a second form of a statement or an in-memory filter, group, measure or order: change the compilers.
 
@@ -80,7 +75,7 @@ The whole set stops at `metrics`. Never keep a second form of a statement or an 
 | A page of events | `compilePage`, sorting included (`EventPageService`) | Same speed                                          |
 | Groups           | Our statement                                        | `compileLevel` cannot say them, or says them slower |
 
-`compilePage` takes the filter's map with a `sortKey` a sort field. The days stay a plain condition inside `events`, ahead of the filter, and the map's `paging` reads a page past the last as the last. Best of three alternating runs over the ten built-in views and the development data, against the statement before it:
+`compilePage` takes the filter's map, and a `column` or `number` storage a sort field. The days stay a plain condition inside `events`, ahead of the filter, and the map's `paging` reads a page past the last as the last. Best of three alternating runs over the ten built-in views and the development data, against the statement before it:
 
 | Events pages                | Before  | `compilePage` |
 | --------------------------- | ------- | ------------- |
@@ -101,7 +96,7 @@ The whole set stops at `metrics`. Never keep a second form of a statement or an 
 
 Its gain on a time step is about 10 ms, only unfiltered (under an attribute filter the two are within 6 ms), on the first page in the default order: it cannot read a page past the end as the last in one statement, or sort by anything but the count. So groups keep one form.
 
-The SQL must parse in both Postgres and DuckDB. Write attribute ids in as `values` rows, as `EventsBinder` does, never bound in an `in (...)` list (pg_duckdb loses the parameter types), type a selected parameter with a cast from text to another type, and inline, not bind, text a function takes, such as the zone: one parameter DuckDB cannot type leaves every output column untyped, which pg_duckdb refuses. Compare days as dates, so DuckLake skips files.
+The SQL must parse in both Postgres and DuckDB. Bind through `EventsBinder.bind`, which casts from text (pg_duckdb loses a parameter's type otherwise), type a selected parameter with a cast from text to another type, and inline, not bind, text a function takes, such as the zone: one parameter DuckDB cannot type leaves every output column untyped, which pg_duckdb refuses. Compare days as dates, so DuckLake skips files.
 
 - **pg_duckdb corrupts its heap** on some shapes: run `events.module.integration.test.ts`, which replays the month view that killed production, on every change to the statements.
 - **The 384 MB cap** (`duckdb.max_memory`) is held by operators, not rows: count numbers, never text, distinct.
@@ -113,7 +108,7 @@ The analytical tables are filled by ingest, so a write shows up only after its n
 
 The queries are `calendarEvents`, `attributes`, `metrics`, `skyfield` and `health`. `calendarEvents` takes the shared `query: QueryInput!` and `metrics: [String!]`, and `attributes` takes `filtering: FilteringInput`. A request may hold a list of them (`allowBatchedHttpRequests`), each answered in its place, failures too. `queryInputSchema` from `@codebase/interface` checks them, built once in `calendar-events.constants.ts` with this API's limits (16 levels, a page of 25,000 groups or 1000 events, 128 metrics), and a bad one is a `BadRequestException`:
 
-- **`filtering`**: one tree of `and`, `or`, `not` and `condition` nodes, at most 8 deep and 64 nodes (a value counts as a node, a `BETWEEN`'s two do not); `not` is the only negative. A field is an attribute (`IS` its values, or the field itself for any of them; `ALL_OF` each of them; `ANY` a value of it but none of those named, each of which must be its own; numbered values such as Harmonic also compare as numbers), `date` (`BETWEEN` two local days, either open, the events overlapping them, so two one-day rules keep the events running through both), `hour` and `duration` (number operators, with no bounds: an hour past 23 matches nothing, and a reversed `hour` range is refused; `duration` also takes its unit values as an attribute does), `weekday` (`IS`, or `ANY` but those named), `text` (`CONTAINS`), or a grouping step (`day`, `end-week` and the rest, `IS` their keys). `ANY` on a root is `ANY` on each of its attributes with values (`expandRootFilters`), an exception hiding everything that holds it; one none of them lists is refused. A rule the compiler cannot read is refused with its reason, never left out.
+- **`filtering`**: one tree of `and`, `or`, `not` and `condition` nodes, at most 8 deep and 256 nodes (a value counts as a node, a `BETWEEN`'s two do not); `not` is the only negative. A field is an attribute (`IS` its values, or the field itself for any of them; `ALL_OF` each of them; `ANY` a value of it but none of those named, each of which must be its own; numbered values such as Harmonic also compare as numbers), `date` (`BETWEEN` two local days, either open, the events overlapping them, so two one-day rules keep the events running through both), `hour` and `duration` (number operators, with no bounds: an hour past 23 matches nothing, and a reversed `hour` range is refused; `duration` also takes its unit values as an attribute does), `weekday` (`IS`, or `ANY` but those named), `text` (`CONTAINS`), or a grouping step (`day`, `end-week` and the rest, `IS` their keys). `ANY` on a root is `ANY` on each of its attributes with values (`expandRootFilters`), an exception hiding everything that holds it; one none of them lists is refused. A rule the compiler cannot read is refused with its reason, never left out.
 - **`grouping`**: `levels`, one slug each (a field, a time step or a root), a root standing for its groupable attributes, `start` and `end` among them by their first step, at most 16 in all; answered together, a group per combination of keys.
 - **`path`**: the opened headings, outermost first (`sign/sign-aries`, or `sign/other` for Other), at most one a level. The levels below them are grouped; with none left, the events are listed.
 - **`sorting`**: `levels` of `field` and `order`, a root standing for its sortable attributes. A field is, first match wins, `group`, `name`, `count`, `duration`, `start`, `end`, a sortable attribute, or, for groups and the whole set, a metric slug. Events ignore `group` and `count`.

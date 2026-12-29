@@ -61,35 +61,39 @@ export class EventsQueryService {
 
   // 🔏 Private Methods
 
-  /** What `grouping` selects of each event: its keys and what is measured. */
-  private compileColumns(
-    { index }: EventsQuery,
-    { binder, places }: GroupsContext,
-    {
-      columns,
-      measures,
-    }: Readonly<{
-      columns: readonly string[];
-      measures: readonly CatalogMeasure[];
-    }>,
-  ): string[] {
-    const progressive = measures.some(({ progressiveOnly }) => progressiveOnly)
-      ? [this.measureSqlService.compileProgressive(index, binder)]
-      : [];
+  /** What the sort and the measures read of each event's links, as columns. */
+  private compileCarried(
+    { index, sort }: EventsQuery,
+    measures: readonly CatalogMeasure[],
+    binder: EventsBinder,
+  ): { columns: string[]; places: ReadonlyMap<string, string> } {
+    const placed = [...this.sortingService.placesOf(sort, index)].map(
+      ([attribute, places], at) => ({
+        attribute,
+        name: `place${String(at)}`,
+        places,
+      }),
+    );
 
-    return [
-      "e.*",
-      this.eventsSpanService.compileInstants(),
-      ...columns,
-      ...progressive,
-      ...places.values(),
-    ];
+    return {
+      columns: [
+        ...(measures.some(({ progressiveOnly }) => progressiveOnly)
+          ? [this.measureSqlService.compileProgressive(index, binder)]
+          : []),
+        ...placed.map(
+          ({ name, places }) =>
+            `${binder.least(binder.links, places)} as ${name}`,
+        ),
+      ],
+      places: new Map(placed.map(({ attribute, name }) => [attribute, name])),
+    };
   }
 
-  /** `filtering`: the events meeting the filter. */
+  /** `filtering`: the events meeting the filter, each with the columns. */
   private async compileFiltering(
     { filter, index }: Pick<EventsQuery, "filter" | "index">,
     binder: EventsBinder,
+    columns: readonly string[] = [],
   ): Promise<string> {
     const condition = await this.filteringService.compile(
       filter,
@@ -97,7 +101,7 @@ export class EventsQueryService {
       binder,
     );
 
-    return `filtering as materialized (select ${EVENT_COLUMNS_SQL} from events e where ${condition})`;
+    return `filtering as materialized (select ${[EVENT_COLUMNS_SQL, ...columns].join(", ")} from events e${binder.joins("e.id")} where ${condition})`;
   }
 
   /**
@@ -106,11 +110,10 @@ export class EventsQueryService {
    */
   private compileGrouping(
     query: EventsQuery,
-    measures: readonly CatalogMeasure[],
     context: GroupsContext,
   ): { length: string; sql: string } {
     const { grouping, index } = query;
-    const spanned = this.compileSpanned(query, measures, context);
+    const spanned = this.compileSpanned(query, context);
     const map = this.groupingMapService.mapOf(grouping, index, context.binder);
     const headings = grouping.map(({ field }, at) =>
       this.querySqlLevelService.compileHeadingJoin(field, {
@@ -119,20 +122,19 @@ export class EventsQueryService {
         map,
       }),
     );
-    const columns = this.compileColumns(query, context, {
-      columns: [
-        ...headings.map(
-          ({ slug }, at) => `coalesce(${slug}, '') as k${String(at)}`,
-        ),
-        ...spanned.columns,
-      ],
-      measures,
-    });
+    const columns = [
+      "e.*",
+      this.eventsSpanService.compileInstants(),
+      ...headings.map(
+        ({ slug }, at) => `coalesce(${slug}, '') as k${String(at)}`,
+      ),
+      ...spanned.columns,
+    ];
     const joins = headings.map(({ join }) => join).join("");
 
     return {
       length: spanned.length,
-      sql: `select ${columns.join(", ")} from ${map.items.from}${joins}${spanned.join}${context.joined}`,
+      sql: `select ${columns.join(", ")} from ${map.items.from}${joins}${spanned.join}`,
     };
   }
 
@@ -144,14 +146,10 @@ export class EventsQueryService {
     query: EventsQuery,
     context: GroupsContext,
   ): EventsClauses {
-    const metrics = this.listMetrics(query);
-    const measures = this.measuresService.collectMeasures(
-      metrics,
-      query.catalog,
-    );
-    const grouped = this.compileGrouping(query, measures, context);
+    const { metrics } = context;
+    const grouped = this.compileGrouping(query, context);
     const keys = query.grouping.map((_, at) => `k${String(at)}`);
-    const measured = this.compileMeasures(query, measures, {
+    const measured = this.compileMeasures(query, {
       ...context,
       spanLength: grouped.length,
     });
@@ -185,7 +183,6 @@ export class EventsQueryService {
   /** `measures`: each group of `grouping`, measured. */
   private compileMeasures(
     query: EventsQuery,
-    measures: readonly CatalogMeasure[],
     context: GroupsContext & Readonly<{ spanLength: string }>,
   ): MeasureSqlRelation {
     return this.measureSqlService.compile({
@@ -194,7 +191,7 @@ export class EventsQueryService {
       columns: query.columns,
       index: query.index,
       keys: query.grouping.map((_, at) => `k${String(at)}`),
-      measures,
+      measures: context.measures,
       places: context.places,
       sorts: new Set(query.sort.map(({ kind }) => kind)),
       spanLength: context.spanLength,
@@ -283,10 +280,11 @@ export class EventsQueryService {
    */
   private compileSpanned(
     query: EventsQuery,
-    measures: readonly CatalogMeasure[],
     context: GroupsContext,
   ): SpannedClauses {
-    if (!measures.some(({ aggregate }) => SPAN_AGGREGATES.has(aggregate))) {
+    if (
+      !context.measures.some(({ aggregate }) => SPAN_AGGREGATES.has(aggregate))
+    ) {
       return { columns: [], join: "", length: "0" };
     }
 
@@ -332,10 +330,18 @@ export class EventsQueryService {
     // The whole set is one row, which no sort orders.
     const read = ungrouped ? { ...query, sort: [] } : query;
     const binder = new EventsBinder(query.dates);
-    const filtering = await this.compileFiltering(query, binder);
+    const metrics = this.listMetrics(read);
+    const measures = this.measuresService.collectMeasures(
+      metrics,
+      read.catalog,
+    );
+    const { columns, places } = this.compileCarried(read, measures, binder);
+    const filtering = await this.compileFiltering(query, binder, columns);
     const { sort, sql } = this.compileGroups(read, {
-      ...this.sortingService.compilePlaces(read.sort, read.index, binder),
       binder,
+      measures,
+      metrics,
+      places,
       // DuckDB loses every column's type over a bound zone, so it is written in.
       zone: `'${query.zone.replaceAll("'", "''")}'`,
     });

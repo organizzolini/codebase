@@ -140,8 +140,10 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql.split("as place0")).toHaveLength(2);
-    expect(sql).toContain(`coalesce(place0, ${Number.MAX_SAFE_INTEGER})`);
+    expect(sql.split(`as "number_0"`)).toHaveLength(2);
+    expect(sql).toContain(
+      `coalesce(held_1."number_0", ${Number.MAX_SAFE_INTEGER})`,
+    );
     // The links of the days alone, so other years' files are skipped.
     expect(sql).toContain("from events e join calendar_event_attributes l");
   });
@@ -156,8 +158,8 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql).toContain("place0");
-    expect(sql).toContain("from calendar_event_attributes l where");
+    expect(sql).toContain("number_0");
+    expect(sql).toContain("from calendar_event_attributes as");
   });
 
   it("leaves out a sort by a value, which places no event", async () => {
@@ -170,7 +172,7 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql).not.toContain("place0");
+    expect(sql).not.toContain("number_0");
   });
 
   it("keeps the days a plain condition ahead of the filter, and binds every value", async () => {

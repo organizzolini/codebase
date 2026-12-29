@@ -81,11 +81,12 @@ describe(FilteringService, { timeout: 60_000 }, () => {
     const condition = await module
       .get(FilteringService, { strict: false })
       .compile(root, index, binder);
+    const joins = binder.joins("e.id");
     const rows = await analyticalIngestService.query<{ name: string }>(
       dataSource,
       {
         sort: ["e.name"],
-        sql: `with ${binder.expressions.join(", ")} select e.name from events e where ${condition}`,
+        sql: `with ${binder.expressions.join(", ")} select e.name from events e${joins} where ${condition}`,
       },
       [...binder.parameters],
     );
