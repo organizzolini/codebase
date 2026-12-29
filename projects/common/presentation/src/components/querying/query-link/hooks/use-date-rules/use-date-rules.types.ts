@@ -17,7 +17,7 @@ export interface UseDateRulesResult {
   readLinkDays: (
     filter: readonly QueryFilterRule[] | undefined,
   ) => LinkDays | undefined;
-  /** The rules with these days' one last, in place of any there was. */
+  /** The rules with these days' one last, replacing any other. */
   toDatedRules: (
     filter: readonly QueryFilterRule[] | undefined,
     dates: LinkDays | undefined,

@@ -5,6 +5,20 @@ import type {
 
 // 🏷️ Types
 
+/** The columns a link stands for, and the sorts needing none. */
+export interface StatedColumnsDefaults<TSize extends number> {
+  columns: readonly string[];
+  isKeptSort: (field: string) => boolean;
+  pageSize: TSize;
+}
+
+/** What a change of columns turns on. */
+export type StatedColumnsParts<TSize extends number> = Pick<
+  QueryState,
+  "selecting" | "sorting"
+> &
+  Pick<StatedQueryParts<TSize>, "pagination">;
+
 /** What a link stands for where it names nothing. */
 export interface StatedQueryDefaults<TSize extends number> {
   grouping: readonly string[];
@@ -12,7 +26,7 @@ export interface StatedQueryDefaults<TSize extends number> {
   sorting: readonly QuerySortLevel[];
 }
 
-/** What a changed result turns on, and the page it is read at. */
+/** What a changed result turns on, and its page. */
 export type StatedQueryParts<TSize extends number> = Pick<
   QueryState,
   "filtering" | "grouping" | "sorting"
@@ -22,30 +36,25 @@ export type StatedQueryParts<TSize extends number> = Pick<
  * A query written as briefly as a link can.
  */
 export interface UseStatedQueryResult {
-  /** The sorts by a column still shown, or by what needs none. */
-  dropHiddenSorts: <TSort extends QuerySortLevel>(
-    sorts: readonly TSort[] | undefined,
+  /** The first page of these columns, sorted by none now hidden. */
+  toColumnsQuery: <TSize extends number>(
+    previous: Readonly<StatedColumnsParts<TSize>>,
     columns: readonly string[],
-    isKept: (field: string) => boolean,
-  ) => TSort[];
-  /** The query without the parts naming nothing, a filter of no rules one. */
+    defaults: Readonly<StatedColumnsDefaults<TSize>>,
+  ) => StatedColumnsParts<TSize>;
+  /** The query without its empty parts, a filter of no rules included. */
   toNamedParts: <TQuery extends Partial<QueryState>>(
     query: Readonly<TQuery>,
   ) => TQuery;
-  /** The filter, grouping and sort, none for a default, and the page, the first after a change. */
+  /** The query without defaults, on the first page after a change. */
   toStatedQuery: <TSize extends number>(
     previous: Readonly<StatedQueryParts<TSize>>,
     next: Readonly<Pick<QueryState, "filtering" | "grouping" | "sorting">>,
     defaults: Readonly<StatedQueryDefaults<TSize>>,
   ) => StatedQueryParts<TSize>;
-  /** The selection; none when it names nothing but the default columns. */
-  toStatedSelecting: (
-    columns: readonly string[],
-    metrics: readonly string[] | undefined,
-    standard: readonly string[],
-  ) => QueryState["selecting"];
-  /** The display options with a layout's ticks in place of those it shows, the hidden ones kept; ticking one of `exclusive` clears the rest. */
+  /** The display options after a layout's ticks, those it hides kept. */
   toTickedDisplay: <TSlug extends string>(options: {
+    /** Options of which one is ticked at most. */
     exclusive: ReadonlySet<string>;
     linked: readonly TSlug[];
     shown: readonly TSlug[];

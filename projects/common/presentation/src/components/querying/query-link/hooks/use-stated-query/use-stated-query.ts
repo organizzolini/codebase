@@ -2,10 +2,7 @@ import { useCallback } from "react";
 
 import { useQueryCatalog } from "../use-query-catalog/use-query-catalog";
 
-import type {
-  QuerySortLevel,
-  QueryState,
-} from "../../../query-bar/query-bar.types";
+import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { UseStatedQueryResult } from "./use-stated-query.types";
 
 // 🧩 Hook
@@ -43,35 +40,35 @@ export function useStatedQuery(): UseStatedQueryResult {
     [toFirstPage, toStatedLevels],
   );
 
+  const toColumnsQuery = useCallback<UseStatedQueryResult["toColumnsQuery"]>(
+    (previous, columns, defaults) => {
+      const drawn = columns.length === 0 ? defaults.columns : columns;
+      const metrics = previous.selecting?.metrics;
+      const sorts = previous.sorting?.levels.filter(
+        ({ field }) => drawn.includes(field) || defaults.isKeptSort(field),
+      );
+
+      return {
+        pagination: toFirstPage(previous.pagination, defaults.pageSize),
+        selecting: toStatedSelecting(columns, metrics, defaults.columns),
+        sorting: toStatedLevels(sorts),
+      };
+    },
+    [toFirstPage, toStatedLevels],
+  );
+
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    dropHiddenSorts,
+    toColumnsQuery,
     toNamedParts,
     toStatedQuery,
-    toStatedSelecting,
     toTickedDisplay,
   };
 }
 
 // 🔏 Private Functions
-
-/** The sorts by a column still shown, or by what needs none. */
-function dropHiddenSorts<TSort extends QuerySortLevel>(
-  sorts: readonly TSort[] | undefined,
-  columns: readonly string[],
-  isKept: (field: string) => boolean,
-): TSort[] {
-  const shown: TSort[] = [];
-
-  // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const sort of sorts ?? []) {
-    if (columns.includes(sort.field) || isKept(sort.field)) shown.push(sort);
-  }
-
-  return shown;
-}
 
 /** The query without the parts naming nothing. */
 function toNamedParts<TQuery extends Partial<QueryState>>(

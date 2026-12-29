@@ -16,19 +16,18 @@ const dateRule = (...values: readonly string[]): QueryFilterRule => ({
   values,
 });
 const MARCH = dateRule("2026-03-04", "2026-03-20");
-const { readLinkDays, toDatedRules, toDatesSearch } = renderHook(() =>
-  useDateRules(),
-).result.current;
+const { result: dates } = renderHook(() => useDateRules());
+const { readLinkDays, toDatedRules, toDatesSearch } = dates.current;
 
 describe(useDateRules, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useDateRules());
 
-    expect(result.current).toStrictEqual({
-      readLinkDays: expect.any(Function),
-      toDatedRules: expect.any(Function),
-      toDatesSearch: expect.any(Function),
-    });
+    expect(Object.keys(result.current)).toStrictEqual([
+      "readLinkDays",
+      "toDatedRules",
+      "toDatesSearch",
+    ]);
   });
 
   it("keeps its functions across a rerender", () => {

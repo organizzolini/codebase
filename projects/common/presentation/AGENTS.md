@@ -162,8 +162,8 @@ in Group, `toHref` links each view, and `ownStrips` with the sheet's `entries` a
 controls the shared bar knows nothing of. The sheet lists the same strips.
 
 **A page's own link.** `useStatedQuery` leaves defaults and empty parts out of a
-link, returns to the first page after a change, drops the sorts of hidden columns,
-and keeps the display options a layout hides. The days shown are one rule of the
+link, returns to the first page after a change, and drops the sorts of hidden
+columns, and keeps the display options a layout hides. The days shown are one rule of the
 field `date`: `readDates` and `readRules` tell it from the others, `useDateRules`
 replaces it. `toKnownQuery` cuts a preset view down to the attributes there are,
 and `findCountFailure` and `findOrderFailure` say what is wrong with a comparison.

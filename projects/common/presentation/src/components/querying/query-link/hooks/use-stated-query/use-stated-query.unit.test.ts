@@ -19,13 +19,8 @@ const DEFAULTS: StatedQueryDefaults<number> = {
   pageSize: 100,
   sorting: [BY_NAME],
 };
-const {
-  dropHiddenSorts,
-  toNamedParts,
-  toStatedQuery,
-  toStatedSelecting,
-  toTickedDisplay,
-} = renderHook(() => useStatedQuery()).result.current;
+const { toColumnsQuery, toNamedParts, toStatedQuery, toTickedDisplay } =
+  renderHook(() => useStatedQuery()).result.current;
 
 describe(useStatedQuery, () => {
   it("keeps its functions across a rerender", () => {
@@ -37,14 +32,41 @@ describe(useStatedQuery, () => {
     expect(result.current.toStatedQuery).toBe(first);
   });
 
-  describe("dropHiddenSorts", () => {
-    it("keeps a shown column's sort, and one that needs no column", () => {
-      const sorts = [BY_NAME, BY_SIZE, { ...BY_NAME, field: "count" }];
+  describe("toColumnsQuery", () => {
+    const COUNT = { ...BY_NAME, field: "count" };
+    const defaults = {
+      columns: ["name"],
+      isKeptSort: (field: string) => field === "count",
+      pageSize: 100,
+    };
 
+    it("keeps a shown column's sort, and one that needs no column", () => {
+      const previous = {
+        pagination: { page: 3, size: 25 },
+        sorting: { levels: [BY_NAME, BY_SIZE, COUNT] },
+      };
+
+      expect(toColumnsQuery(previous, ["size"], defaults)).toStrictEqual({
+        pagination: { page: 1, size: 25 },
+        selecting: { attributes: ["size"] },
+        sorting: { levels: [BY_SIZE, COUNT] },
+      });
+      expect(toColumnsQuery(previous, [], defaults).sorting).toStrictEqual({
+        levels: [BY_NAME, COUNT],
+      });
+    });
+
+    it("names no selection for the default columns, unless a metric is", () => {
+      const selecting = { attributes: ["size"], metrics: ["count"] };
+
+      expect(toColumnsQuery({}, ["name"], defaults)).toStrictEqual({
+        pagination: undefined,
+        selecting: undefined,
+        sorting: undefined,
+      });
       expect(
-        dropHiddenSorts(sorts, ["name"], (field) => field === "count"),
-      ).toStrictEqual([BY_NAME, { ...BY_NAME, field: "count" }]);
-      expect(dropHiddenSorts(undefined, [], () => true)).toStrictEqual([]);
+        toColumnsQuery({ selecting }, ["name"], defaults).selecting,
+      ).toStrictEqual({ attributes: [], metrics: ["count"] });
     });
   });
 
@@ -99,20 +121,6 @@ describe(useStatedQuery, () => {
       expect(
         toStatedQuery(previous, next, DEFAULTS).pagination,
       ).toBeUndefined();
-    });
-  });
-
-  describe("toStatedSelecting", () => {
-    it("is none for no column or the default ones, unless a metric is named", () => {
-      expect(toStatedSelecting([], undefined, ["name"])).toBeUndefined();
-      expect(toStatedSelecting(["name"], undefined, ["name"])).toBeUndefined();
-      expect(toStatedSelecting(["name"], ["count"], ["name"])).toStrictEqual({
-        attributes: [],
-        metrics: ["count"],
-      });
-      expect(toStatedSelecting(["size"], undefined, ["name"])).toStrictEqual({
-        attributes: ["size"],
-      });
     });
   });
 
