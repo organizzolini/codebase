@@ -1,13 +1,13 @@
-import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
-import { CorsModule } from "@codebase/interface";
+import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./{{nameKebabCase}}.constants";
+
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 
 /**
  * Root NestJS application module for the {{namePascalCase}} GraphQL API.
@@ -20,13 +20,7 @@ import { environmentSchema } from "./{{nameKebabCase}}.constants";
       validate: (config: Record<string, unknown>) =>
         environmentSchema.parse(config),
     }),
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: true,
-      driver: ApolloDriver,
-      playground: false,
-      sortSchema: true,
-      plugins: [ApolloServerPluginLandingPageLocalDefault()],
-    }),
+    GraphQLModule.forRoot<ApolloDriverConfig>({ ...GRAPHQL_SERVER_OPTIONS }),
     CorsModule,
     LoggerModule,
   ],
