@@ -1,4 +1,5 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
+import { GraphQLError } from "graphql";
 
 import { NumberedPageInfo, PageInfo } from "./graphql-server.entities";
 
@@ -9,7 +10,26 @@ import type {
   NumberedPage,
 } from "./graphql-server.types";
 
+// 🔐 Private Constants
+
+/** The most operations one request may list; they start together. */
+const MAXIMUM_LISTED_OPERATIONS = 10;
+
 // 🌎 Public Functions
+
+/** Makes the context a request's operations share, refusing too long a list of them. */
+export function createContext({
+  req,
+}: Readonly<{ req: { body?: object | unknown[] } }>): object {
+  if (Array.isArray(req.body) && req.body.length > MAXIMUM_LISTED_OPERATIONS) {
+    throw new GraphQLError(
+      `One request may list ${MAXIMUM_LISTED_OPERATIONS} operations. Send the rest in another.`,
+      { extensions: { code: "BAD_REQUEST", http: { status: 400 } } },
+    );
+  }
+
+  return {};
+}
 
 /**
  * Mixin type factory producing a Relay Edge ObjectType for GraphQL schema generation,
