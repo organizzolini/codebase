@@ -964,7 +964,7 @@ describe("meanders query end-to-end suite", () => {
 
     expect(body.data).toBeUndefined();
     expect(body.errors?.map(({ message }) => message)).toStrictEqual([
-      "One operation may ask for meanders once. Send each in its own request.",
+      "One operation may ask for meanders once. Send each in an operation of its own.",
     ]);
   });
 
