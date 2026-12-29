@@ -160,6 +160,20 @@ describe("calendar views", () => {
     }, BUILDER_WAIT);
   });
 
+  // A percentage of a phone's height, a minimum alone, is nothing to touch.
+  it("takes touches over the whole screen of a phone's skyfield", async () => {
+    setViewportWidth(375);
+    await renderCalendarRoute("/?layout=skyfield");
+    const surface = await screen.findByTestId("skyfield-explorer-surface");
+
+    expect(surface.className).toContain("fixed inset-0");
+    expect(surface.className).not.toContain("size-full");
+
+    await resizeTo(1280);
+
+    expect(surface.className).toContain("relative size-full");
+  });
+
   it("opens on the table on a phone and on the month wider", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
