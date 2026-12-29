@@ -78,7 +78,7 @@ export class FilteringService {
   public async build<Built>(
     { dates, index }: { dates: DateRange | null; index: AttributeIndex },
     run: (map: QuerySqlMap, binder: QuerySqlBinder) => Promise<Built>,
-  ): Promise<{ built: Built; parameters: unknown[] }> {
+  ): Promise<{ binder: QuerySqlBinder; built: Built }> {
     const binder = new QuerySqlBinder();
     const map = this.eventFilterMapService.mapOf(
       index,
@@ -86,9 +86,7 @@ export class FilteringService {
     );
 
     try {
-      const built = await run(map, binder);
-
-      return { built, parameters: [...binder.parameters] };
+      return { binder, built: await run(map, binder) };
     } catch (error) {
       // The builder's refusal of a field or an operator is the reader's fault.
       if (error instanceof RangeError) {
@@ -104,15 +102,13 @@ export class FilteringService {
     root: null | QuerySqlNode,
     options: { dates: DateRange | null; index: AttributeIndex },
   ): Promise<FilterSql> {
-    if (root === null) return { condition: null, parameters: [] };
+    if (root === null) return { binder: new QuerySqlBinder(), condition: null };
 
-    const { built, parameters } = await this.build(
-      options,
-      async (map, binder) =>
-        this.querySqlFilterService.compileFilter(root, map, binder),
+    const { binder, built } = await this.build(options, async (map, binding) =>
+      this.querySqlFilterService.compileFilter(root, map, binding),
     );
 
-    return { condition: built, parameters };
+    return { binder, condition: built };
   }
 
   /**

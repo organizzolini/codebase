@@ -23,7 +23,7 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, display in place.
+ * Reads the link as the shared strips' state and writes their changes, all but the display as history entries.
  */
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
@@ -61,7 +61,8 @@ export function useCalendarQuery(
   };
 
   // 💪 Handlers
-  // A new view, selection, grouping or sort is a history entry; a look or a filter is not.
+  // A new view, selection, filter, grouping or sort is a history entry; a look
+  // is not.
   const onChange: UseCalendarQueryResult["onChange"] = (next, edit) => {
     void navigate({
       replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
@@ -142,12 +143,13 @@ function readLayoutColumns(
 
 /** What of a state, when it changes, is a new history entry. */
 function toEntry({
+  filtering,
   grouping,
   selecting,
   sorting,
   viewing,
 }: QueryState): unknown[] {
-  return [grouping, selecting, sorting, viewing];
+  return [filtering?.rules ?? [], grouping, selecting, sorting, viewing];
 }
 
 /** The Display strip's one facet: which symbols are drawn, a press switching them. */

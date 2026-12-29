@@ -5,6 +5,8 @@ import type { LibrarySourceRange } from "./modules/library-sources/library-sourc
 
 /** Optional provider filters and position bounds; `true` for a bare filter. */
 export interface LibraryCommandOptions extends LibrarySourceRange {
+  /** Take a filter left out as "All" rather than ask for it. */
+  all?: boolean;
   author?: CommandOptionValue;
   provider?: CommandOptionValue;
   text?: CommandOptionValue;

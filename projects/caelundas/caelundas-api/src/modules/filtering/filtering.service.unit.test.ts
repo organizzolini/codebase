@@ -114,7 +114,10 @@ describe(FilteringService, () => {
 
       await expect(
         service.compile(null, { dates: null, index }),
-      ).resolves.toStrictEqual({ condition: null, parameters: [] });
+      ).resolves.toMatchObject({
+        binder: { parameters: [] },
+        condition: null,
+      });
     });
 
     it("refuses a node that filters nothing, as the reader's fault", async () => {

@@ -102,7 +102,7 @@ them identical to upstream; compose them from code outside those directories.
 
 `QueryBar` (in `src/components/querying/`, written by hand) edits a `QueryState`
 against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input.
-Its `PageStrip` takes the rows' `total` to show the last page and stop the next
+Its page strip takes the rows' `total` to show the last page and stop the next
 button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names none.
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them in branches, and a menu search draws its first 200 matches: thousands of rows freeze a browser.
@@ -153,7 +153,20 @@ never sends), draws `QuerySheet` in the strips' place; only the search box stays
 Compact's buttons are where the strips were, and a phone's bar follows the
 results. Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
-sheet's closing button.
+sheet's closing button, which calls groups and rows alike "results". The sheet sets no
+height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
+
+A page adds to the bar rather than building its own: `date` (the days shown,
+first in Filter), `displayRows` (its own rows and facets of Display), `locked`
+levels and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
+`ownStrips` after the last, whose place in a sheet its `entries` take. `STRIP_ICONS`
+and `STRIP_MENUS` hold every strip's icon and menu search, the same on every site
+and in the sheet; `icons={false}` draws no icon in either.
+
+**And and or.** Each filter after the first says how it joins the one before
+(`QueryFacetModel`'s `join`): "or" within an `either`, else "and", also after the
+days. Every "or" applies before an "and", which nothing but the words says, so
+draw the two alike: inline between facets, and on the line between a sheet's rows.
 
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
 `withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
@@ -161,8 +174,8 @@ so that all share one read key. The bar never removes the last rule meeting one:
 route a new way of changing rules through `useAttributePicks`' `keepRequired`.
 
 A range rule with `negated` holds everything not in `[start, end)`, records with
-no value included: the API gets the range under a `not`. A `ViewStrip` given
-`toHref` draws each view's row as a link to the query it sets, a plain click still
+no value included: the API gets the range under a `not`. A bar given
+`toHref` draws each view's row as a link to the query it sets, asked for as the menu opens, a plain click still
 calling `onChange`.
 
 **Grouping.** `levels` are one attribute or grouping step each, and only say how
@@ -185,7 +198,7 @@ name; one not itself selectable is a branch whose box picks its values.
 every leaf beneath. A view's `query` is what picking it sets, and the strip says
 Custom once filter, group, sort or another slice it sets differs.
 
-**Date range.** `useDateFacet`'s `toDateFacet` makes a strip's facet of the days shown, from a
+**Date range.** The bar's `date` leads the filter strip with the days shown, a
 `FilterDateRange`: back, the range button, forward, and Today while
 `navigation.isToday` is not set. With a `picker`, the range button opens the date
 picker, by day, week, month or year, none smaller than `smallest`; every pick
@@ -197,17 +210,16 @@ This month, This year). The last three also hand `onApply` a `word` (`this-week`
 with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
 `RELATIVE_PERIODS` check one read back.
 
-**Your own strips.** An application composes the exported strips, `QueryStrip`
-or `QueryMenuTree` instead of `QueryBar`. The group, sort and filter strips are
-`AttributeQueryStrip`, told which by `strip`; group takes a `hint`, its opener's
-tooltip, and `canCollapse` and `canExpand`. The other strips take `facets.before`
-and `facets.after`; the layout and display strips take `items`, rows appended to
-their opener's menu; only the catalog's picks reach the query. The display strip
+**Your own strips.** `QueryBar` alone is exported, never its strips. A strip only one site
+has is a `QueryStrip` or `QueryMenuTree` of its own, given as `ownStrips`. Group takes a `hint`, its
+opener's tooltip, `locked` facets, and `canCollapse` and `canExpand`; Filter leads with `date`.
+Display takes `displayRows`: `facets.before` and `facets.after`, and `items`, rows appended to
+its opener's menu; only the catalog's picks reach the query. It
 ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
 The display strip ticks its picks in its menu alone, with no facet of its own.
 
-The layout, display, view and select strips take `menus`: a search `placeholder`,
+The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 `focusSearch` for its search box where nothing else focuses it.
@@ -230,7 +242,8 @@ a plain button with `onPress`. With `actions`, the name opens the facet's
 `FacetActions`: `{ strip: "select" }` takes them from `options`, with `menu`
 behind Replace.
 
-**Attribute menu.** `AttributeMenu`'s value inputs write only comparisons the
+**Attribute menu.** `AttributeMenu` opens with every column showing, on `opensOn`,
+else the first pick, else the first attribute offered. Its value inputs write only comparisons the
 attribute's `operators` list (absent: between for numbers and days, is for
 text), negatives by `negated`, either end of a between open. A number, text or
 date that lists `ANY` also offers any value and no value, which take no input.

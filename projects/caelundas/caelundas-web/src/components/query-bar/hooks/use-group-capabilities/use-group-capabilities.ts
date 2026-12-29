@@ -93,8 +93,8 @@ export function useGroupCapabilities(
   return {
     canCollapse,
     canExpand,
-    facets: locked,
     hint: hasRows ? undefined : COLOR_HINT,
+    locked,
     onCollapseAll,
     onExpandAll,
   };

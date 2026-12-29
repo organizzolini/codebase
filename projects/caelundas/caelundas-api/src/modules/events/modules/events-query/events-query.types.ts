@@ -7,7 +7,11 @@ import type {
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel } from "../sorting/sorting.types";
-import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
+import type {
+  AnalyticalSort,
+  QuerySqlBinder,
+  QuerySqlNode,
+} from "@codebase/persistence";
 
 // 🏷️ Types
 
@@ -16,10 +20,10 @@ export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
 
 /** The events a read matches, as a SQL relation. */
 export interface EventsMatch {
+  /** The values the SQL's placeholders name; later clauses bind theirs too. */
+  binder: QuerySqlBinder;
   /** Whether a date or a filter narrows it from every event. */
   narrowed: boolean;
-  /** The values the SQL's placeholders name. */
-  parameters: unknown[];
   sql: string;
 }
 
@@ -60,9 +64,9 @@ export interface EventsStatement {
 
 /** What the clauses of one statement compile with. */
 export interface EventsStatementContext {
+  binder: QuerySqlBinder;
   /** The attribute links of the filtered events, as a relation. */
   links: string;
-  parameters: unknown[];
   /** The join giving the sort attributes' columns, over `alias`, or nothing. */
   placed: (alias: string) => string;
   /** Each sort attribute's column of an event's least place under it. */

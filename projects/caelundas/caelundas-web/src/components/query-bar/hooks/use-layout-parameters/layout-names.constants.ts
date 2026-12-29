@@ -144,9 +144,6 @@ export const LAYOUT_MENU = [
   "skyfield",
 ] as const;
 
-/** What the layout search asks for. */
-export const LAYOUT_PLACEHOLDER = "Search layouts...";
-
 /**
  * A layout as a row of the Layout menu.
  */

@@ -76,7 +76,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
     root: QuerySqlNode,
   ): Promise<{ condition: null | string; names: string[] }> {
     const { dataSource, module } = application.database;
-    const { condition, parameters } = await module
+    const { binder, condition } = await module
       .get(FilteringService, { strict: false })
       .compile(root, { dates: null, index });
     const rows = await analyticalIngestService.query<{ name: string }>(
@@ -85,7 +85,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
         sort: ["e.name"],
         sql: `select e.name from calendar_events e where ${condition ?? "true"}`,
       },
-      parameters,
+      binder.parameters,
     );
 
     return { condition, names: rows.map(({ name }) => name).toSorted() };
@@ -244,7 +244,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
       const root = { and: [within, filter] };
       const matched = await compiler.match({ dates, filter: root, index });
       const rows = await events.query<{ name: string }>({
-        parameters: matched.parameters,
+        parameters: [...matched.binder.parameters],
         sort: ["e.id"],
         sql: matched.sql,
       });

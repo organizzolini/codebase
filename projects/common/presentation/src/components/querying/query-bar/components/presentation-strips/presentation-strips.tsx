@@ -8,6 +8,7 @@ import type {
   QueryBarPickStripProperties,
   QueryBarStripProperties,
 } from "../../query-bar.types";
+import type { ViewStripProperties } from "./components/view-strip/view-strip";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,13 +18,19 @@ export interface PresentationStripsProperties extends Omit<
   QueryBarStripProperties,
   "className" | "facets" | "icon"
 > {
-  /** A page's own rows of Display. */
+  /** A page's own rows and facets of Display. */
   displayRows?:
-    | Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked">
+    | Pick<
+        QueryBarPickStripProperties,
+        "facets" | "items" | "onPick" | "picked"
+      >
     | undefined;
+  /** The strips left out. */
+  hidden?: readonly string[] | undefined;
   icons?: QueryBarIcons | undefined;
   /** Draws this strip alone. */
   only?: "display" | "layout" | "select" | "view" | undefined;
+  toHref?: ViewStripProperties["toHref"];
 }
 
 // 🧩 Component
@@ -34,13 +41,21 @@ export interface PresentationStripsProperties extends Omit<
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
 ): ReactNode {
-  const { displayRows, icons, only, ...strip } = properties;
+  const {
+    displayRows,
+    hidden = [],
+    icons,
+    only,
+    toHref,
+    ...strip
+  } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const isDrawn = (name: PresentationStripsProperties["only"]): boolean =>
-    only === undefined || only === name;
+  const isDrawn = (
+    name: NonNullable<PresentationStripsProperties["only"]>,
+  ): boolean => (only === undefined || only === name) && !hidden.includes(name);
 
   // 💪 Handlers
 
@@ -68,6 +83,7 @@ export function PresentationStrips(
         <ViewStrip
           {...strip}
           icon={icons?.view}
+          toHref={toHref}
         />
       )}
       {isDrawn("select") && (

@@ -246,6 +246,22 @@ describe(QuerySheet, () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
+    it("leaves its height to the drawer, as tall as its content up to a limit", async () => {
+      show();
+      await openTab("Group");
+
+      const heights = sheet().className.match(
+        /\[--drawer-content-(?:max-)?height:[^\]]+\]/gu,
+      );
+
+      expect(heights).toStrictEqual([
+        "[--drawer-content-height:var(--drawer-height,auto)]",
+        "[--drawer-content-max-height:calc(100dvh-6rem)]",
+        // Only for a drawer with snap points.
+        "[--drawer-content-height:100dvh]",
+      ]);
+    });
+
     it("switches tabs without closing", async () => {
       show();
       await openTab("Group");
@@ -337,7 +353,7 @@ describe(QuerySheet, () => {
       ).toContain("descending");
     });
 
-    it("draws the parts of an or together, with or between them", async () => {
+    it("draws the parts of an or together, the word joining each filter", async () => {
       show({ query: PICKED });
       await openTab("Filter");
 
@@ -347,9 +363,16 @@ describe(QuerySheet, () => {
 
       expect(items).toStrictEqual([
         ["status", "is any of", "open"].join(""),
-        ["shape", "is any of", "round", "or", "color", "is any of", "red"].join(
-          "",
-        ),
+        [
+          "and",
+          "shape",
+          "is any of",
+          "round",
+          "or",
+          "color",
+          "is any of",
+          "red",
+        ].join(""),
       ]);
     });
 

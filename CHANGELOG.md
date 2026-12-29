@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.20.0](https://github.com/organizzolini/codebase/compare/v8.19.0...v8.20.0) (2026-12-29)
+
+### ✨ Features
+
+* **lexico-cli:** ✨ run the whole ingestion unattended ([#4288](https://github.com/organizzolini/codebase/issues/4288)) ([02a13c8](https://github.com/organizzolini/codebase/commit/02a13c80b3d9554bf089c5da8e2dbcf625a9da97)), closes [#4281](https://github.com/organizzolini/codebase/issues/4281)
+
+### 🐛 Bug Fixes
+
+* **caelundas,presentation:** 💄 fit phone sheets to their content and count their results ([#4297](https://github.com/organizzolini/codebase/issues/4297)) ([02c05aa](https://github.com/organizzolini/codebase/commit/02c05aad369b2c630e0bacb7e67239b7c76be59b)), closes [#4289](https://github.com/organizzolini/codebase/issues/4289)
+
+### ♻️ Code Refactoring
+
+* **caelundas,persistence:** ♻️ group events through the shared query builder ([#4290](https://github.com/organizzolini/codebase/issues/4290)) ([879e86c](https://github.com/organizzolini/codebase/commit/879e86ca7f1435a35804cc4797b74dd410591cb9)), closes [#4279](https://github.com/organizzolini/codebase/issues/4279), references [#3981](https://github.com/organizzolini/codebase/issues/3981)
+
+## [8.19.0](https://github.com/organizzolini/codebase/compare/v8.18.0...v8.19.0) (2026-12-29)
+
+### ✨ Features
+
+* **caelundas:** ✨ show simple and compound aspects in one aspects view ([#4241](https://github.com/organizzolini/codebase/issues/4241)) ([4d6888d](https://github.com/organizzolini/codebase/commit/4d6888dbd013a1c291521dba3ddc5ac66e15e1c9)), closes [#4240](https://github.com/organizzolini/codebase/issues/4240)
+* **processes,codometer:** ✨ share branch snapshots and pull request comments ([#4087](https://github.com/organizzolini/codebase/issues/4087)) ([6f6b46e](https://github.com/organizzolini/codebase/commit/6f6b46e89b88f1112bc0cfa388dfd5d4496100c6)), closes [#4048](https://github.com/organizzolini/codebase/issues/4048), references [#4046](https://github.com/organizzolini/codebase/issues/4046)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 restore the timeline's year, month, week and day ([#4276](https://github.com/organizzolini/codebase/issues/4276)) ([822fff9](https://github.com/organizzolini/codebase/commit/822fff97fbb7c7ef48774a390a5785b1fba9dbca)), closes [#4255](https://github.com/organizzolini/codebase/issues/4255), references [#3898](https://github.com/organizzolini/codebase/issues/3898) [#3482](https://github.com/organizzolini/codebase/issues/3482) [#3898](https://github.com/organizzolini/codebase/issues/3898) [#3898](https://github.com/organizzolini/codebase/issues/3898)
+* **caelundas:** 💄 draw the Group strip's periods with their own glyphs ([#4285](https://github.com/organizzolini/codebase/issues/4285)) ([744c3ba](https://github.com/organizzolini/codebase/commit/744c3bae1755701d86fd9871f0e2066fd75709d1)), closes [#4283](https://github.com/organizzolini/codebase/issues/4283)
+
+### ⚡ Performance Improvements
+
+* **codependix:** ⚡️ build import graphs from each project's own files ([#4275](https://github.com/organizzolini/codebase/issues/4275)) ([0553377](https://github.com/organizzolini/codebase/commit/0553377b51095246a921b99f4e7fe7bb4c49a7fa)), closes [#4256](https://github.com/organizzolini/codebase/issues/4256), references [#4197](https://github.com/organizzolini/codebase/issues/4197)
+* **deployment,deployments:** ⚡️ push images in parallel and stop waiting on npm and docker ([#4278](https://github.com/organizzolini/codebase/issues/4278)) ([5c22249](https://github.com/organizzolini/codebase/commit/5c22249e79f98a80d9d0bcb6f6abe76b9296b6ec)), closes [#4258](https://github.com/organizzolini/codebase/issues/4258), references [#4197](https://github.com/organizzolini/codebase/issues/4197)
+
+### ♻️ Code Refactoring
+
+* **caelundas,presentation,meanderaw:** ♻️ share the query link's logic and move it into hooks ([#4250](https://github.com/organizzolini/codebase/issues/4250)) ([60da7d0](https://github.com/organizzolini/codebase/commit/60da7d0cf7b06fbbe0451426ebee6b5f466fd7ef)), closes [#4249](https://github.com/organizzolini/codebase/issues/4249), references [#4204](https://github.com/organizzolini/codebase/issues/4204) [#4225](https://github.com/organizzolini/codebase/issues/4225) [#4252](https://github.com/organizzolini/codebase/issues/4252)
+
 ## [8.18.0](https://github.com/organizzolini/codebase/compare/v8.17.2...v8.18.0) (2026-12-27)
 
 ### ✨ Features
