@@ -19,6 +19,13 @@ export function getDefaultLayout(isWide: boolean): LayoutName {
 }
 
 /**
+ * Whether a layout is under the menu's Database, which shows 366 days at most.
+ */
+export function isDatabaseLayout(layout: LayoutName | undefined): boolean {
+  return isPagedLayout(layout) || isMetricLayout(layout);
+}
+
+/**
  * Whether a layout reads only its events starting or ending on shown days: the week and the day.
  */
 export function isEdgesLayout(layout: LayoutName | undefined): boolean {
@@ -47,13 +54,6 @@ export function isPagedLayout(
     layout !== undefined &&
     (PAGED_LAYOUTS as readonly string[]).includes(layout)
   );
-}
-
-/**
- * Whether a layout shows 366 days at most: every Database layout.
- */
-export function isYearBounded(layout: LayoutName | undefined): boolean {
-  return isPagedLayout(layout) || isMetricLayout(layout);
 }
 
 /**

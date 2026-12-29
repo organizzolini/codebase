@@ -70,7 +70,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🌎 Public Functions
 
 /**
- * Reads the period's events: the table's page, or every page of a flat layout; none for a grouped or metric one.
+ * Reads the period's events: the table's or list's page, or every page of a flat layout; none for a grouped or metric one.
  */
 export async function readEvents(
   client: QueryClient,
@@ -93,10 +93,7 @@ export async function readEvents(
   }
 
   // A layout that reads groups, and the metric layouts, load no events: their groups, or their numbers, are what they draw.
-  if (
-    isGroupedLayout(search, context.grouping) ||
-    isMetricLayout(search.layout)
-  ) {
+  if (isLoadedWithoutEvents(search, context.grouping)) {
     return { events: [], page: null };
   }
 
@@ -218,7 +215,7 @@ export function resolveTreeInputs(
 
 // 🔏 Private Functions
 
-/** Whether the layout draws a tree of groups the loader read: table, timeline, month, year, charts, totals. */
+/** Whether the layout draws a tree of groups the loader read: all but the week, day and skyfield. */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: LevelsGrouping,
@@ -232,6 +229,14 @@ function isGroupedLayout(
       isMetricLayout(search.layout)) &&
     grouping.levels.length > 0
   );
+}
+
+/** Whether the layout loads no events, drawing groups or metrics. */
+function isLoadedWithoutEvents(
+  search: CalendarSearch,
+  grouping: LevelsGrouping,
+): boolean {
+  return isGroupedLayout(search, grouping) || isMetricLayout(search.layout);
 }
 
 /** Refuses a level naming an earlier level's attribute, as one of its values does. */

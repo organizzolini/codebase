@@ -665,7 +665,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   rule is written. Calendar layouts snap the rule to their period when the layout
   changes or the days are edited (`useCalendarDays`' `snapDates`); the table, List, Charts, Totals, timeline and
   skyfield keep the range. The table, List, Charts and Totals take at most 366 days
-  (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
+  (`isDatabaseLayout`): `snapDates` caps what a control writes, and the schema refuses a longer
   link. No click may write a link the schema refuses, so every control writes through the
   strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter

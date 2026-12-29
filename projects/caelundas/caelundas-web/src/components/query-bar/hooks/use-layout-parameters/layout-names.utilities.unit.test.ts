@@ -4,9 +4,9 @@ import { setViewportWidth } from "../../../../../testing/browser/viewport";
 
 import { LAYOUT_NAMES } from "./layout-names.constants";
 import {
+  isDatabaseLayout,
   isMetricLayout,
   isPagedLayout,
-  isYearBounded,
   readOpeningLayout,
 } from "./layout-names.utilities";
 
@@ -64,14 +64,11 @@ describe("layout-names utilities", () => {
     });
   });
 
-  describe(isYearBounded, () => {
+  describe(isDatabaseLayout, () => {
     it("is true for every Database layout", () => {
-      expect(LAYOUT_NAMES.filter((view) => isYearBounded(view))).toStrictEqual([
-        "table",
-        "list",
-        "charts",
-        "totals",
-      ]);
+      expect(
+        LAYOUT_NAMES.filter((view) => isDatabaseLayout(view)),
+      ).toStrictEqual(["table", "list", "charts", "totals"]);
     });
   });
 });

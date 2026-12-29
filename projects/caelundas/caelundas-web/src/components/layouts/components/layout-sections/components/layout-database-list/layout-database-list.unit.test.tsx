@@ -90,7 +90,18 @@ describe(LayoutDatabaseList, () => {
   });
 
   it("applies its class name", () => {
-    renderList({ className: "layout-database-list" });
+    render(
+      <LayoutDatabaseList
+        anchor={new Date("2026-03-01T12:00:00.000Z")}
+        className="layout-database-list"
+        events={[]}
+        facets={[]}
+        grouping={{ levels: [] }}
+        onNavigationChange={() => {}}
+        timeZone="UTC"
+        tree={null}
+      />,
+    );
 
     expect(screen.getByTestId("layout-database-list").className).toBe(
       "layout-database-list",

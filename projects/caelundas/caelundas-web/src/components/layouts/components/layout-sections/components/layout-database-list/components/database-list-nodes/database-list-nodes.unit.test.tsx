@@ -108,7 +108,18 @@ function renderNodes(
 
 describe(DatabaseListNodes, () => {
   it("applies its class name", () => {
-    renderNodes([], { className: "database-list-nodes" });
+    render(
+      <DatabaseListNodes
+        className="database-list-nodes"
+        columns={[]}
+        levelIcons={[]}
+        nodeColors={undefined}
+        nodes={[]}
+        onMore={() => {}}
+        onToggle={() => {}}
+        timeZone="UTC"
+      />,
+    );
 
     expect(screen.getByTestId("database-list-nodes").className).toBe(
       "database-list-nodes",

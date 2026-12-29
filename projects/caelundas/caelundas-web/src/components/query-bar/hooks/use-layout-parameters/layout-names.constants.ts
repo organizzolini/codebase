@@ -218,7 +218,7 @@ export const LAYOUT_PERIODS: Readonly<
 export const METRIC_LAYOUTS = ["charts", "totals"] as const;
 
 /**
- * The layouts that list the events a page at a time, with the columns picked.
+ * The layouts listing events a page at a time, with picked columns.
  */
 export const PAGED_LAYOUTS = ["table", "list"] as const;
 

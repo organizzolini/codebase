@@ -11,7 +11,6 @@ import {
 } from "../../../use-layout-parameters/layout-names.utilities";
 
 import type { AttributeFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { LayoutContext } from "./use-calendar-catalog.types";
 import type { Attribute } from "@codebase/presentation";
 
@@ -47,7 +46,7 @@ export function toLayoutAttributes(
     }
 
     attributes.push({
-      ...toLayoutAttribute(row, { isValue, layout, shown, steps }),
+      ...toLayoutAttribute(row, { isPaged, isValue, shown, steps }),
       isSortable: isSortableOn(row, { isMetric, isPaged, isValue, shown }),
     });
   }
@@ -83,19 +82,18 @@ function isSortableOn(
 function toLayoutAttribute(
   row: AttributeFieldsFragment,
   {
+    isPaged,
     isValue,
-    layout,
     shown,
     steps,
   }: Readonly<{
+    isPaged: boolean;
     isValue: boolean;
-    layout: LayoutName;
     shown: ReadonlySet<string>;
     /** The grouping steps the layout offers. */
     steps: AttributeFieldsFragment["groupingSteps"];
   }>,
 ): Attribute {
-  const isPaged = isPagedLayout(layout);
   return {
     ...row,
     groupingSteps: steps,

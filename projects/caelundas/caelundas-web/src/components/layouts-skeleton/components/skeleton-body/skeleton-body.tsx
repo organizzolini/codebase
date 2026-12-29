@@ -1,3 +1,4 @@
+import { isMetricLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { COLUMN_COUNTS } from "../../layouts-skeleton.constants";
 import { LayoutCalendarSkeleton } from "../layout-calendar-skeleton/layout-calendar-skeleton";
 import { LayoutDatabaseTableSkeleton } from "../layout-database-table-skeleton/layout-database-table-skeleton";
@@ -38,17 +39,20 @@ export function SkeletonBody(
 
   if (layout === "calendar-day" || layout === "calendar-week") {
     content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
-  } else if (layout === "charts" || layout === "totals") {
+  } else if (layout === "list" || isMetricLayout(layout)) {
     content = (
       <div className="min-h-0 flex-1 overflow-hidden">
-        <LayoutSkeleton layout={layout} />
+        {layout === "list" ? (
+          <LayoutDatabaseListSkeleton />
+        ) : (
+          <LayoutSkeleton layout={layout} />
+        )}
       </div>
     );
   } else {
     const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
       "calendar-month": () => <LayoutCalendarSkeleton />,
       "calendar-year": () => <LayoutCalendarYearSkeleton />,
-      list: () => <LayoutDatabaseListSkeleton />,
       table: () => <LayoutDatabaseTableSkeleton />,
       timeline: () => <LayoutTimelineSkeleton />,
     };

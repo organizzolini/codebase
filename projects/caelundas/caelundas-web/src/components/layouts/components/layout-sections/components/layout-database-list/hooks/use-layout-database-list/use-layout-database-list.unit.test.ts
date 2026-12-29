@@ -44,6 +44,12 @@ const OPTIONS = {
 };
 
 describe(useLayoutDatabaseList, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLayoutDatabaseList(OPTIONS, []));
+
+    expect(result.current).toStrictEqual({ nodeColors: undefined, nodes: [] });
+  });
+
   it("nests each row in the group above it", () => {
     const rows = [
       group("a", 0),

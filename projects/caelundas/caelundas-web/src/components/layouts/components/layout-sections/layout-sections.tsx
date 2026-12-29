@@ -23,7 +23,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * Grouped events rendered as a database table, a list of cards or a Gantt timeline.
+ * Grouped events as a table, a card list or a timeline.
  */
 export interface LayoutSectionsProperties {
   anchor: Date;
