@@ -146,12 +146,10 @@ function buildSubject(args: {
       componentTemplatesService,
       args.fixture.edges,
       new ReactGraphService(
-        componentGraphService,
         new ComponentMeasurementService(
           componentGraphService,
           new ComponentTreeService(childrenService),
         ),
-        domGraphService,
         new DomMeasurementService(
           domGraphService,
           new DomTreeService(childrenService),
@@ -190,7 +188,7 @@ async function measure(args: {
   projectLimits?: ProjectLimitsLookup;
 }): Promise<CallidescopeMeasurement> {
   const projectProgram = buildFixtureProgram(args.files);
-  const fixture = buildFixtureServices({ projectProgram });
+  const fixture = buildFixtureServices();
   const configuration = args.configuration ?? buildConfiguration();
   const fileFilter = { isExcluded: (): boolean => false };
   vi.spyOn(fixture.fileFilter, "buildProjectFileFilter").mockReturnValue(

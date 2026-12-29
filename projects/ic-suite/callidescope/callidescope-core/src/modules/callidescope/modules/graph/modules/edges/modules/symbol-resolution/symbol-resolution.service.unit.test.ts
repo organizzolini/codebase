@@ -47,7 +47,6 @@ function resolveFirstCall(source: string): ResolvedCallSite {
   const external = new ExternalService();
 
   external.configure({
-    ownedFilePaths: projectProgram.ownedFilePaths,
     workspaceRoot: "/workspace",
   });
 
@@ -74,7 +73,6 @@ function resolveFirstConstruction(source: string): ResolvedCallSite {
   const external = new ExternalService();
 
   external.configure({
-    ownedFilePaths: projectProgram.ownedFilePaths,
     workspaceRoot: "/workspace",
   });
 
@@ -128,7 +126,6 @@ describe(SymbolResolutionService, () => {
     const external = new ExternalService();
 
     external.configure({
-      ownedFilePaths: projectProgram.ownedFilePaths,
       workspaceRoot: "/workspace",
     });
 

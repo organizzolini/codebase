@@ -2,7 +2,7 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import ts from "typescript";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -17,14 +17,6 @@ const OPTIONS: ts.CompilerOptions = {
 };
 
 describe(CompilerHostService, () => {
-  let service: CompilerHostService;
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(CompilerHostService, {
-      imports: [...ANALYSIS_MODULES],
-    }));
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CompilerHostService, {
       imports: [...ANALYSIS_MODULES],
@@ -111,22 +103,6 @@ describe(CompilerHostService, () => {
     ).toBeUndefined();
   });
 
-  it("parses again after the cache is cleared", async () => {
-    const filePath = await writeSource("export const a = 1;\n");
-    const subject = new CompilerHostService();
-    const workspaceRoot = path.dirname(filePath);
-    const host = subject.createHost({ options: OPTIONS, workspaceRoot });
-    const first = host.getSourceFile(filePath, ts.ScriptTarget.ES2022);
-
-    subject.clear();
-
-    expect(
-      service
-        .createHost({ options: OPTIONS, workspaceRoot })
-        .getSourceFile(filePath, ts.ScriptTarget.ES2022),
-    ).not.toBe(first);
-  });
-
   it("remembers whether a file existed across hosts", async () => {
     // Module resolution asks this of the same paths once per program, which is
     // where a cold run spent most of its time.
@@ -162,22 +138,19 @@ describe(CompilerHostService, () => {
     expect(later.readFile(filePath)).toBe("export const a = 1;\n");
   });
 
-  it("remembers a real path, and forgets every answer on clear", async () => {
+  it("remembers a real path across hosts", async () => {
     const filePath = await writeSource("export const a = 1;\n");
     const subject = new CompilerHostService();
     const workspaceRoot = path.dirname(filePath);
     const host = subject.createHost({ options: OPTIONS, workspaceRoot });
 
-    expect(host.realpath?.(filePath)).toBeDefined();
-    expect(host.fileExists(filePath)).toBe(true);
+    const realPath = host.realpath?.(filePath);
 
     await rm(filePath);
-    subject.clear();
 
-    expect(
-      subject
-        .createHost({ options: OPTIONS, workspaceRoot })
-        .fileExists(filePath),
-    ).toBe(false);
+    const later = subject.createHost({ options: OPTIONS, workspaceRoot });
+
+    expect(realPath).toBeDefined();
+    expect(later.realpath?.(filePath)).toBe(realPath);
   });
 });
