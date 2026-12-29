@@ -51,6 +51,9 @@ export default {
 
 Every `.gitignore` git would honor is honored, and the files a run writes are
 never scanned. A glossary block that cannot be fully parsed is never written.
+A run that finds no file to read, as under a mistyped `include`, fails and
+writes nothing. `compare` fails likewise for a side that holds the project; one
+that does not has no words.
 
 Name directories to check or write several projects at once, each with the
 configuration at the same path inside it. It prints a JSON array of verdicts and

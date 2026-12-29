@@ -1,7 +1,10 @@
 import { ConfigurationModule } from "@coinagerie/input";
 import { Module } from "@nestjs/common";
 
-import { TaskOutputsModule } from "@codebase/processes";
+import {
+  ConfigurationSourcesModule,
+  TaskOutputsModule,
+} from "@codebase/processes";
 
 import { TargetsService } from "./targets.service";
 
@@ -9,7 +12,7 @@ import { TargetsService } from "./targets.service";
 @Module({
   controllers: [],
   exports: [TargetsService],
-  imports: [ConfigurationModule, TaskOutputsModule],
+  imports: [ConfigurationModule, ConfigurationSourcesModule, TaskOutputsModule],
   providers: [TargetsService],
 })
 export class TargetsModule {}

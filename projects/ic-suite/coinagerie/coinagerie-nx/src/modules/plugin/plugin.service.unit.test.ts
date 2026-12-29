@@ -2,6 +2,7 @@ import { ConfigurationService } from "@coinagerie/input";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  ConfigurationSourcesService,
   ExecutionService,
   TaskOutputsService,
   WorkspaceProjectService,
@@ -21,6 +22,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 const DEPENDENCIES = {
   providers: [
     ConfigurationService,
+    ConfigurationSourcesService,
     ExecutionService,
     OptionsService,
     TargetsService,
@@ -213,6 +215,7 @@ describe(PluginService, () => {
         "coinagerie-compare": {
           cache: false,
           executor: "@coinagerie/nx:compare",
+          inputs: ["default", "^default"],
           options: {
             projectConfigurationPath: "coinagerie.config.ts",
             projectDirectory: "packages/alpha",
@@ -358,6 +361,7 @@ describe(PluginService, () => {
           "coinagerie-compare": {
             cache: false,
             executor: "@coinagerie/nx:compare",
+            inputs: ["default", "^default"],
             options: { projectConfigurationPath: "coinagerie.config.ts" },
           },
         });

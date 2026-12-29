@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { createTemporaryDirectory } from "@codebase/testing";
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   installedVersion,
@@ -51,12 +51,29 @@ describe("the coinagerie plugin installed from a registry", () => {
     );
   }
 
+  /** Installs the plugin, configured at a path, into a workspace of its own. */
+  async function createWorkspace(
+    configurationPath: string,
+  ): Promise<ConsumerWorkspace> {
+    const created = await registry.runner.createWorkspace({
+      dependencies: { nx: installedVersion(WORKSPACE_ROOT, "nx") },
+      packages: ["@coinagerie/nx"],
+    });
+    created.registerPlugin("@coinagerie/nx", {
+      configurationPath,
+      projectConfigurationPath: "coinagerie.config.mjs",
+    });
+
+    return created;
+  }
+
   /** Runs `nx run <target>` with the daemon off and room for a cold start. */
   async function runTarget(
     target: string,
     args: readonly string[] = [],
+    consumer = workspace,
   ): Promise<CommandResult> {
-    return workspace
+    return consumer
       .command("nx", ["run", target, "--skipNxCache", ...args])
       .withEnvironment({ NX_DAEMON: "false" })
       .withTimeout(240_000)
@@ -64,17 +81,48 @@ describe("the coinagerie plugin installed from a registry", () => {
   }
 
   /** As `runTarget`, answered from the cache where Nx has it. */
-  async function runCached(target: string): Promise<CommandResult> {
-    return workspace
+  async function runCached(
+    target: string,
+    consumer = workspace,
+  ): Promise<CommandResult> {
+    return consumer
       .command("nx", ["run", target])
       .withEnvironment({ NX_DAEMON: "false" })
       .withTimeout(240_000)
       .run();
   }
 
-  /** Runs git in the workspace, as a user of its own. */
-  async function git(...args: readonly string[]): Promise<CommandResult> {
-    return workspace
+  /** Makes everything a workspace holds what `origin/release`, its base, holds. */
+  async function commitRelease(consumer: ConsumerWorkspace): Promise<void> {
+    writeFileTree(consumer.directory, { ".gitignore": "node_modules\n.nx\n" });
+    // The workspace's own base, which this checkout has of origin alone.
+    const configuration = path.join(consumer.directory, "nx.json");
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
+        defaultBase: "release",
+      }),
+    );
+
+    for (const args of [
+      ["init", "--initial-branch", "work"],
+      ["add", "--all"],
+      ["commit", "--message", "release"],
+      ["update-ref", "refs/remotes/origin/release", "HEAD"],
+    ]) {
+      const result = await git(consumer, ...args);
+
+      expect(result).toMatchObject({ exitCode: 0 });
+    }
+  }
+
+  /** Runs git in a workspace, as a user of its own. */
+  async function git(
+    consumer: ConsumerWorkspace,
+    ...args: readonly string[]
+  ): Promise<CommandResult> {
+    return consumer
       .command("git", [
         "-c",
         "user.name=Test",
@@ -88,14 +136,7 @@ describe("the coinagerie plugin installed from a registry", () => {
   }
 
   beforeAll(async () => {
-    workspace = await registry.runner.createWorkspace({
-      dependencies: { nx: installedVersion(WORKSPACE_ROOT, "nx") },
-      packages: ["@coinagerie/nx"],
-    });
-    workspace.registerPlugin("@coinagerie/nx", {
-      configurationPath: "tools/coinagerie.workspace.mjs",
-      projectConfigurationPath: "coinagerie.config.mjs",
-    });
+    workspace = await createWorkspace("tools/coinagerie.workspace.mjs");
     writeProject("documented");
     writeProject("undocumented");
     fs.mkdirSync(path.join(workspace.directory, "tools"));
@@ -166,23 +207,7 @@ describe("the coinagerie plugin installed from a registry", () => {
   it("reports how a branch changed a project's words since nx.json's defaultBase", async () => {
     expect.hasAssertions();
 
-    fs.writeFileSync(
-      path.join(workspace.directory, ".gitignore"),
-      "node_modules\n.nx\n",
-    );
-    // The workspace's own base, which this checkout has of origin alone.
-    const configuration = path.join(workspace.directory, "nx.json");
-    fs.writeFileSync(
-      configuration,
-      JSON.stringify({
-        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
-        defaultBase: "release",
-      }),
-    );
-    await git("init", "--initial-branch", "work");
-    await git("add", "--all");
-    await git("commit", "--message", "release");
-    await git("update-ref", "refs/remotes/origin/release", "HEAD");
+    await commitRelease(workspace);
     fs.writeFileSync(
       path.join(workspace.directory, "packages/documented/src/moon.ts"),
       "export const gibbous = 1;\n",
@@ -209,6 +234,105 @@ describe("the coinagerie plugin installed from a registry", () => {
     expect(result).toMatchObject({ exitCode: 0 });
     expect(result.stdout).toContain("undocumented");
   }, 900_000);
+
+  it("measures packages only a package.json declares, anew when a file their configuration imports changes", async () => {
+    expect.hasAssertions();
+
+    const packages = await createWorkspace("packages/shared/words.mjs");
+    const { directory } = packages;
+    const words = (excluded: readonly string[]): string =>
+      `export default { exclude: { words: ${JSON.stringify(excluded)} } };\n`;
+    const measure = "@shop/orders:coinagerie-measure";
+
+    fs.appendFileSync(
+      path.join(directory, "pnpm-workspace.yaml"),
+      '\npackages:\n  - "packages/*"\n',
+    );
+    writeFileTree(directory, {
+      "fixtures/stray/coinagerie.config.mjs": "export default {};\n",
+      "fixtures/stray/package.json": JSON.stringify({ name: "stray" }),
+      "packages/orders/coinagerie.config.mjs": `import shared from "../shared/words.mjs";
+export default { ...shared, outputs: [{ path: "GLOSSARY.md", type: "markdown" }] };
+`,
+      "packages/orders/package.json": JSON.stringify({ name: "@shop/orders" }),
+      "packages/orders/src/orbit-planner.ts":
+        "export const orbitPlanner = 1;\n",
+      "packages/shared/package.json": JSON.stringify({ name: "@shop/shared" }),
+      "packages/shared/words.mjs": words(["planner"]),
+    });
+    await commitRelease(packages);
+
+    const listed = await packages
+      .command("nx", ["show", "projects", "--json"])
+      .withEnvironment({ NX_DAEMON: "false" })
+      .withTimeout(240_000)
+      .run();
+
+    expect(listed.stdout).not.toContain("stray");
+
+    await runTarget(measure, ["--write"], packages);
+    await runCached(measure, packages);
+
+    await expect(runCached(measure, packages)).resolves.toMatchObject({
+      exitCode: 0,
+      stdout: expect.stringContaining(
+        "Nx read the output from the cache",
+      ) as string,
+    });
+
+    writeFileTree(directory, { "packages/shared/words.mjs": words([]) });
+    const edited = await runCached(measure, packages);
+
+    expect(edited.exitCode).not.toBe(0);
+    expect(edited.stdout).toContain("missing: planner");
+
+    // It compares every project the imported file affects, though it holds none.
+    const compared = await runTarget(
+      "@shop/shared:coinagerie-compare",
+      [],
+      packages,
+    );
+
+    expect(compared).toMatchObject({ exitCode: 0 });
+    expect(compared.stdout).toContain("planner");
+  }, 1_200_000);
+
+  it("measures and compares the one project of a workspace, at its root", async () => {
+    expect.hasAssertions();
+
+    const single = await createWorkspace("coinagerie.config.mjs");
+    const manifest = path.join(single.directory, "package.json");
+
+    writeFileTree(single.directory, {
+      "coinagerie.config.mjs":
+        'export default { outputs: [{ path: "GLOSSARY.md", type: "markdown" }] };\n',
+      "package.json": JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(manifest, "utf8")) as object),
+        name: "single",
+        nx: {},
+      }),
+      "src/orbit-planner.ts": "export const orbitPlanner = 1;\n",
+    });
+    await commitRelease(single);
+    await runTarget("single:coinagerie-measure", ["--write"], single);
+
+    await expect(
+      runTarget("single:coinagerie-measure", [], single),
+    ).resolves.toMatchObject({ exitCode: 0 });
+
+    writeFileTree(single.directory, {
+      "src/index.ts": "export const gibbous = 1;\n",
+    });
+    const measured = await runTarget("single:coinagerie-measure", [], single);
+
+    expect(measured.exitCode).not.toBe(0);
+    expect(measured.stdout).toContain("missing: gibbous, index");
+
+    const compared = await runTarget("single:coinagerie-compare", [], single);
+
+    expect(compared).toMatchObject({ exitCode: 0 });
+    expect(compared.stdout).toContain("**gibbous**, **index**");
+  }, 1_200_000);
 
   it("declares every package its published code imports", () => {
     // pnpm links only the plugin at the root; its packages sit in its store.

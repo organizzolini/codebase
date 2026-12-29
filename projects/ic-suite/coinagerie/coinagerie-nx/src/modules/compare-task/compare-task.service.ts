@@ -4,7 +4,6 @@ import { Injectable } from "@nestjs/common";
 
 import { ComparisonDeliveryService } from "@codebase/processes";
 
-import { NO_AFFECTED_PROJECTS } from "./modules/affected-projects/affected-projects.constants";
 import { AffectedProjectsService } from "./modules/affected-projects/affected-projects.service";
 
 import type { CompareTaskArguments } from "./compare-task.types";
@@ -46,14 +45,6 @@ export class CompareTaskService {
       }),
       nothingChanged: NOTHING_CHANGED,
     });
-  }
-
-  /** Says no project is affected, leaving any report file empty. */
-  private async deliverNothing(
-    destination: ComparisonDestination,
-  ): Promise<void> {
-    process.stdout.write(NO_AFFECTED_PROJECTS);
-    await this.comparisonDeliveryService.deliverNothing(destination);
   }
 
   /**
@@ -109,7 +100,7 @@ export class CompareTaskService {
     const selection = this.selectComparison(args);
 
     await (selection === undefined
-      ? this.deliverNothing(destination)
+      ? this.comparisonDeliveryService.deliverNothing(destination)
       : this.compareAndDeliver({ destination, selection }));
   }
 }

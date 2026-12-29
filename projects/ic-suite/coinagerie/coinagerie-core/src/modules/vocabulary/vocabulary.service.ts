@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { InvalidConfigurationError } from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 
 import { LanguagesService } from "../languages/languages.service";
@@ -76,6 +77,25 @@ export class VocabularyService {
     return excluded;
   }
 
+  /** The files to read; none is refused, since every definition would be stale. */
+  private listFiles(configuration: ResolvedCoinagerieConfiguration): string[] {
+    const files = this.discoveryService.discover({
+      directory: configuration.directory,
+      exclude: configuration.exclude.paths,
+      include: configuration.include,
+      skip: configuration.outputs.map((output) => output.path),
+    });
+
+    if (files.length === 0) {
+      throw new InvalidConfigurationError(
+        configuration.configurationPath,
+        `No file is left to read under \`include\`: ${configuration.include.join(", ")}`,
+      );
+    }
+
+    return files;
+  }
+
   /** Whether a pattern leaves out a word: it matches the word or its headword. */
   private matchesPattern(
     word: string,
@@ -95,12 +115,6 @@ export class VocabularyService {
   async collect(
     configuration: ResolvedCoinagerieConfiguration,
   ): Promise<string[]> {
-    const files = this.discoveryService.discover({
-      directory: configuration.directory,
-      exclude: configuration.exclude.paths,
-      include: configuration.include,
-      skip: configuration.outputs.map((output) => output.path),
-    });
     const excluded = this.excludedHeadwords(configuration);
     const patterns = configuration.exclude.patterns;
     const words = new Set<string>();
@@ -109,7 +123,7 @@ export class VocabularyService {
 
     // One file at a time: reading every file at once opens them all at once,
     // which exhausts the file descriptors of a large repository.
-    for (const relativePath of files) {
+    for (const relativePath of this.listFiles(configuration)) {
       for (const word of await this.collectFile(
         configuration.directory,
         relativePath,

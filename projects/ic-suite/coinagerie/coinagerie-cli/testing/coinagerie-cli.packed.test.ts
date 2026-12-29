@@ -206,6 +206,29 @@ describe("the packed coinagerie command", () => {
     expect(stale.stderr).toContain("comet");
   });
 
+  it.each(["--check", "--write"])(
+    "refuses a %s that reads no file, naming the include, and writes nothing",
+    async (mode) => {
+      expect.hasAssertions();
+
+      const directory = writeProject();
+      const glossary = path.join(directory, "WORDS.json");
+      fs.writeFileSync(glossary, '{ "orbit": "A path around." }\n');
+
+      const result = await measure(directory, [
+        "--include",
+        "missing/**",
+        "--output-json",
+        "WORDS.json",
+        mode,
+      ]);
+
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain("missing/**");
+      expect(fs.readFileSync(glossary, "utf8")).toContain("A path around.");
+    },
+  );
+
   it("compares a workspace below its repository's root with origin's default branch", async () => {
     expect.hasAssertions();
 
@@ -236,6 +259,15 @@ describe("the packed coinagerie command", () => {
 
     expect(unchanged.exitCode).toBe(0);
     expect(unchanged.stdout).toBe("No words changed.");
+
+    writeFileTree(directory, {
+      "app/coinagerie.config.mjs":
+        'export default { include: ["missing/**"] };\n',
+    });
+    const unread = await compare();
+
+    expect(unread.exitCode).toBe(1);
+    expect(unread.stderr).toContain("missing/**");
   });
 
   it("types a configuration imported from its interface package", async () => {

@@ -2,7 +2,11 @@ import { ConfigurationService } from "@coinagerie/input";
 import { logger } from "@nx/devkit";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, TaskOutputsService } from "@codebase/processes";
+import {
+  ConfigurationSourcesService,
+  ExecutionService,
+  TaskOutputsService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
@@ -10,24 +14,29 @@ import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
 import { TargetsService } from "./targets.service";
 
 import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
-import type { InferredTarget } from "../../plugin.types";
+import type { InferredTarget, InferredTargets } from "../../plugin.types";
 
 const CONFIGURATION_PATH = "configuration/coinagerie.config.mjs";
 
 /** What the TargetsService is built with. */
 const DEPENDENCIES = {
-  providers: [ConfigurationService, ExecutionService, TaskOutputsService],
+  providers: [
+    ConfigurationService,
+    ConfigurationSourcesService,
+    ExecutionService,
+    TaskOutputsService,
+  ],
 };
 
 describe(TargetsService, () => {
   let service: TargetsService;
   let workspace: FakeWorkspace | undefined;
 
-  /** The measure of `packages/alpha`, whose configuration holds `source`. */
-  async function measureOf(
+  /** The targets of `packages/alpha`, whose configuration holds `source`. */
+  async function targetsOf(
     source: string,
     files: Record<string, string> = {},
-  ): Promise<InferredTarget | undefined> {
+  ): Promise<InferredTargets | undefined> {
     workspace = createFakeWorkspace({
       ...files,
       [`packages/alpha/${CONFIGURATION_PATH}`]: source,
@@ -46,7 +55,17 @@ describe(TargetsService, () => {
       workspaceRoot: workspace.root,
     });
 
-    return targets.get("packages/alpha")?.["measure"];
+    return targets.get("packages/alpha");
+  }
+
+  /** Their measure alone. */
+  async function measureOf(
+    source: string,
+    files?: Record<string, string>,
+  ): Promise<InferredTarget | undefined> {
+    const targets = await targetsOf(source, files);
+
+    return targets?.["measure"];
   }
 
   beforeAll(async () => {
@@ -100,6 +119,47 @@ describe(TargetsService, () => {
       "{projectRoot}/**/*",
       "{workspaceRoot}/packages/words.json",
     ]);
+  });
+
+  it("hashes what the configuration imports from outside its project, for both targets", async () => {
+    const targets = await targetsOf(
+      'import shared from "../../../shared/words.mjs";\nexport default shared;',
+      {
+        "shared/more.mjs": "export default [];",
+        "shared/words.mjs":
+          'import words from "./more.mjs";\nexport default { exclude: { words } };',
+      },
+    );
+    const imported = [
+      "{workspaceRoot}/shared/words.mjs",
+      "{workspaceRoot}/shared/more.mjs",
+    ];
+
+    expect(targets?.["measure"]).toMatchObject({
+      cache: true,
+      inputs: [
+        `{projectRoot}/${CONFIGURATION_PATH}`,
+        "{projectRoot}/**/*",
+        ...imported,
+      ],
+    });
+    expect(targets?.["compare"]?.inputs).toStrictEqual([
+      "default",
+      "^default",
+      ...imported,
+    ]);
+  });
+
+  it("caches no measure whose configuration imports a file git ignores", async () => {
+    await expect(
+      measureOf(
+        'import shared from "../../../shared/words.mjs";\nexport default shared;',
+        {
+          ".gitignore": "shared\n",
+          "shared/words.mjs": "export default {};",
+        },
+      ),
+    ).resolves.toHaveProperty("cache", false);
   });
 
   it.each([

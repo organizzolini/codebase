@@ -53,19 +53,20 @@ searched for, and a registration without the option fails the graph with
 one kept outside the project is a cache input of the measure too. The measure
 is never cached, so each run reads the glossary as it is, where:
 
-- a `.gitignore` or `.nxignore` matches a glossary: Nx does not hash an ignored
-  file, so a cached run could restore an old one over a newer one;
+- a `.gitignore` or `.nxignore` matches a glossary, the configuration or a file it
+  imports: Nx does not hash an ignored file, so a cached run could restore an old
+  glossary over a newer one, or miss an edit;
 - the workspace is no git repository, or git fails, so nothing says what is
   ignored, which is warned about;
-- a glossary is outside the workspace, where Nx neither hashes nor restores;
+- one of those is outside the workspace, where Nx neither hashes nor restores;
 - the configuration cannot be read, which is warned about.
 
 `coinagerie-compare` takes `--base`, `--head`, `--output`, and
 `--maximumCharacters`, as `coinagerie compare` does. In the project holding
 `configurationPath`, it covers every project `nx affected` names, and every one
 that lost its configuration; no affected project says so and passes. A head
-other than the one checked out is refused there. List that configuration in
-`inputs`, so that a change to it affects every project.
+other than the one checked out is refused there. An edit to a file its
+configuration imports affects a project.
 
 `--base` defaults to `defaultBase` in `nx.json`, else origin's default branch,
 else `main`. A local branch of the name wins over
@@ -103,8 +104,9 @@ or run `coinagerie compare` from `@coinagerie/cli`.
 `checkTargetName` was renamed to `measureTargetName`: setting it fails, naming
 the new one.
 
-The configuration file at that path and every file in the project are cache inputs. A file
-the project does not hold but its configuration reads, such as a parent
+The configuration file at that path, every file it imports and every file in the
+project are cache inputs. A file
+the project does not hold but its configuration reads some other way, such as a parent
 glossary behind `exclude.words`, goes in `inputs`: editing it re-runs the measure,
 and a path under `{workspaceRoot}` also makes `nx affected` select every project
 that declares it. One project can add its own in `project.json` with the
