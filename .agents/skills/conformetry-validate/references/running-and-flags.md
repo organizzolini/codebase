@@ -11,7 +11,7 @@ Without Nx, the command-line host does the same, given `--config <path>` — the
 flag is required and no default file is assumed:
 
 ```bash
-conformetry validate --config configuration/ic-suite/conformetry.config.ts
+conformetry validate --config conformetry.config.ts
 ```
 
 In Nx the path comes from the `configurationPath` option of the `@conformetry/nx`
@@ -46,8 +46,8 @@ naming which templates to measure against. The language names are `typescript`,
 as `languages`. Narrowing is for iterating; let the full run be the gate.
 
 ```bash
-conformetry validate --config configuration/ic-suite/conformetry.config.ts --templates nestjs-service-module
-conformetry validate --config configuration/ic-suite/conformetry.config.ts --templates nestjs-service-module --languages typescript
+conformetry validate --config conformetry.config.ts --templates nestjs-service-module
+conformetry validate --config conformetry.config.ts --templates nestjs-service-module --languages typescript
 ```
 
 `--templates` and `--instances` narrow opposite halves of the pairing and the

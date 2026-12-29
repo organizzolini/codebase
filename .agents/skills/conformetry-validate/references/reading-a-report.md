@@ -10,7 +10,7 @@ compared, and every difference with a suggested fix:
 ```text
   1. file: orders.service.ts — 13/14 requirements met (92.9%)
      Instance: packages/widgets/src/modules/orders/orders.service.ts
-     Template: configuration/ic-suite/conformetry-templates/nestjs-service-module/…
+     Template: templates/nestjs-service-module/…
 
      1. Missing Decorator "Injectable"
         Instance: Line 12, Column 1
@@ -66,7 +66,7 @@ are the hardest to act on from the report alone. Diagnose them by asking which
 templates explain the path:
 
 ```bash
-conformetry templates --config configuration/ic-suite/conformetry.config.ts --instances packages/widgets/src/modules/orders
+conformetry templates --config conformetry.config.ts --instances packages/widgets/src/modules/orders
 ```
 
 ```text
@@ -86,8 +86,8 @@ The complement asks the other direction — what generated code exists, and what
 each piece answers to:
 
 ```bash
-conformetry instances --config configuration/ic-suite/conformetry.config.ts
-conformetry instances --config configuration/ic-suite/conformetry.config.ts --templates nestjs-service-module
+conformetry instances --config conformetry.config.ts
+conformetry instances --config conformetry.config.ts --templates nestjs-service-module
 ```
 
 Each path it prints is usable as `--instances` above, and `--templates` lists
