@@ -9,7 +9,7 @@ export const CONFIGURATION_MARK = "conformetry:";
 export const MAXIMUM_COMMAND_LENGTH = 8000;
 
 // Nx hashes even a failed command by its output, so a failure prints what never repeats.
-/** Hashes a seed with files, links to nothing by their target, and folders recursively. */
+/** Hashes a seed with files, dangling links by target, and folders recursively. */
 export const CONTENT_HASH_SOURCE = String.raw`
 const crypto = require("crypto");
 const fs = require("fs");

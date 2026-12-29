@@ -10,7 +10,7 @@ export interface ConfigurationInputs {
 
 /** Arguments for listing the configurations each project's tasks read. */
 export interface ListConfigurationInputsArguments<Project> {
-  /** Absolute paths, by whatever stands for a project. One that is no file is left out. */
+  /** Absolute paths by project, leaving out one that is no file. */
   readonly configurations: ReadonlyMap<Project, readonly string[]>;
   /** Absolute. */
   readonly workspaceRoot: string;
@@ -18,7 +18,7 @@ export interface ListConfigurationInputsArguments<Project> {
 
 /** The configurations of every project asked about. */
 export interface ListedConfigurationInputs<Project> {
-  /** Why git could not say what it ignores, so that none is tracked. */
+  /** Why git could not say what it ignores, tracking none. */
   readonly problem: string | undefined;
   readonly projects: ReadonlyMap<Project, ConfigurationInputs>;
 }

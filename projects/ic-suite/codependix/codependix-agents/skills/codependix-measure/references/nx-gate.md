@@ -26,9 +26,10 @@ for every project except the workspace root, declared by a `project.json` or a
 required, and the last two must match the workspace configuration.
 `measureTargetName` defaults to `codependix-measure`, `compareTargetName` to
 `codependix-compare`; the retired `gateTargetName` is refused. Measure executor options are
-`configuration` (a different configuration path, not Nx's own flag),
-`projects`, `tags`, and `dependencies` (`false` judges the project alone). NestJS
-modules are imported with no loader of yours: see [failures.md](failures.md).
+`configuration` (required on a target written by hand; the workspace
+configuration's path, not Nx's own flag), `projects`, `tags`, and
+`dependencies` (`false` judges the project alone). NestJS modules are imported
+with no loader of yours: see [failures.md](failures.md).
 
 A gate says what the command line does: `Judged nothing at <levels>` for a level
 at which its project has no graph, and a failure when no project of the workspace

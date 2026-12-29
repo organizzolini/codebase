@@ -122,9 +122,6 @@ describe(compareExecutor, () => {
     expect(
       comparisonDeliveryService.deliverNothing,
     ).toHaveBeenCalledExactlyOnceWith(DESTINATION);
-    expect(comparisonDeliveryService.deliverNothing).toHaveBeenCalledWith(
-      DESTINATION,
-    );
     expect(branchComparisonService.compareReferences).not.toHaveBeenCalled();
   });
 });
