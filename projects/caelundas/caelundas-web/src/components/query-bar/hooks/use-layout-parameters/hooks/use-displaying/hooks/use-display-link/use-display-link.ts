@@ -1,6 +1,4 @@
-import { useCallback } from "react";
-
-import { expandGrouping, useStatedQuery } from "@codebase/presentation";
+import { expandGrouping } from "@codebase/presentation";
 
 import {
   ALL_DAY_SLUGS,
@@ -16,7 +14,10 @@ import type { AllDayMode } from "../../../../../../../layouts/components/layout-
 import type { LayoutName } from "../../../../layout-names.types";
 import type { DisplaySlug } from "../../../../use-layout-parameters.types";
 import type { CalendarSearch } from "../../../use-layout-query/calendar-search.types";
-import type { UseDisplayLinkResult } from "./use-display-link.types";
+import type {
+  DisplayContext,
+  UseDisplayLinkResult,
+} from "./use-display-link.types";
 
 // 🧩 Hook
 
@@ -25,33 +26,10 @@ import type { UseDisplayLinkResult } from "./use-display-link.types";
  */
 export function useDisplayLink(): UseDisplayLinkResult {
   // 🪝 Hooks
-  const { toTickedDisplay } = useStatedQuery();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  // What the layout hides stays, and an untouched display keeps its spelling.
-  const toDisplaySearch = useCallback<UseDisplayLinkResult["toDisplaySearch"]>(
-    (previous, display, { attributes, layout }) => {
-      const grouping = expandGrouping(
-        toLayoutAttributes(attributes, { layout }),
-        previous.grouping,
-      );
-      const shown = toShownDisplay(previous, layout, grouping);
-
-      if (isSame(display, shown)) return previous.display;
-
-      return toDisplayValue(
-        toTickedDisplay({
-          exclusive: ALL_DAY_SLUGS,
-          linked: previous.display ?? defaultDisplay(),
-          shown,
-          ticked: toKnownSlugs(display),
-        }),
-      );
-    },
-    [toTickedDisplay],
-  );
 
   // ♻️ Lifecycle
 
@@ -78,6 +56,30 @@ function toAllDayDisplay(
   return toDisplayValue(next);
 }
 
+/** The link's `display` after the strip's change; what the layout hides stays. */
+function toDisplaySearch(
+  previous: Readonly<CalendarSearch>,
+  display: readonly string[],
+  { attributes, layout, toTickedDisplay }: DisplayContext,
+): DisplaySlug[] | undefined {
+  const grouping = expandGrouping(
+    toLayoutAttributes(attributes, { layout }),
+    previous.grouping,
+  );
+  const shown = toShownDisplay(previous, layout, grouping);
+
+  if (isSame(display, shown)) return previous.display;
+
+  return toDisplayValue(
+    toTickedDisplay({
+      exclusive: ALL_DAY_SLUGS,
+      linked: previous.display ?? defaultDisplay(),
+      shown,
+      ticked: toKnownSlugs(display),
+    }),
+  );
+}
+
 /** A `display` as the link writes it: none for the default. */
 function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
@@ -85,9 +87,14 @@ function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
 
 /** The names that are display options. */
 function toKnownSlugs(names: readonly string[]): DisplaySlug[] {
-  return names.flatMap(
-    (name) => DISPLAY_SLUGS.find((known) => known === name) ?? [],
-  );
+  const slugs: DisplaySlug[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const name of names) {
+    for (const slug of DISPLAY_SLUGS) if (slug === name) slugs.push(slug);
+  }
+
+  return slugs;
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */

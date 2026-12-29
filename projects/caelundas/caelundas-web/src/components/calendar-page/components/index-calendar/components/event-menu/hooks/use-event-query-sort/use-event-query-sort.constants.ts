@@ -1,5 +1,7 @@
 import type { EventFieldLook } from "./use-event-query-sort.types";
 
+// 🔐 Private Constants
+
 // 🔑 Public Constants
 
 /** How the Sort menu draws each event field, in menu order. */

@@ -11,6 +11,17 @@ describe(useQueryStrips, () => {
   ): ReturnType<typeof useQueryStrips> =>
     renderHook(() => useQueryStrips(properties)).result.current;
 
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useQueryStrips({ isPaged: false, layout: "timeline" }),
+    );
+
+    expect(result.current).toStrictEqual({
+      stripMenus: expect.any(Object),
+      strips: ["layout", "display", "view", "group", "sort", "filter"],
+    });
+  });
+
   it("draws Group, Sort and Filter last, on a layout with nothing to select", () => {
     expect(read({ isPaged: true, layout: "timeline" }).strips).toStrictEqual([
       "layout",

@@ -6,7 +6,6 @@ import {
   readRules,
   toStatedRules,
   useDateRules,
-  useQueryCatalog,
   useShownView,
   useStatedQuery,
 } from "@codebase/presentation";
@@ -28,7 +27,6 @@ import {
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
 import { useDisplayLink } from "../../../use-layout-parameters/hooks/use-displaying/hooks/use-display-link/use-display-link";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
-import { listKnownViews } from "../../use-calendar-query.utilities";
 import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.utilities";
 
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
@@ -53,8 +51,7 @@ import type {
  */
 export function useQueryLink(): UseQueryLinkResult {
   // 🪝 Hooks
-  const { toFirstPage, toStatedLevels } = useQueryCatalog();
-  const { dropHiddenSorts, toNamedParts, toStatedQuery, toStatedSelecting } =
+  const { toColumnsQuery, toNamedParts, toStatedQuery, toTickedDisplay } =
     useStatedQuery();
   const { findMatchingView } = useShownView();
   const { readLinkDays, toDatedRules } = useDateRules();
@@ -63,7 +60,7 @@ export function useQueryLink(): UseQueryLinkResult {
 
   // 🏗 Setup
   const toCalendarQuery = useCallback<UseQueryLinkResult["toCalendarQuery"]>(
-    (search, { attributes, fields, layout, metricCatalog }) => {
+    (search, { attributes, layout, metricCatalog, views }) => {
       const { filtering, grouping, sorting } = search;
       const selecting = toSelecting(
         search.selecting,
@@ -88,36 +85,29 @@ export function useQueryLink(): UseQueryLinkResult {
         sorting,
       });
       const view = findMatchingView(
-        listKnownViews(fields).map(({ id, search: named }) => ({
+        views.map(({ id, search: named }) => ({
           query: toNamedParts(named),
           slug: id,
         })),
         // A sort of no levels is none.
-        { ...query, sorting: toStatedLevels(sorting?.levels) },
+        sorting?.levels.length === 0 ? { ...query, sorting: undefined } : query,
       );
 
       return view === undefined ? query : { ...query, viewing: { view } };
     },
-    [findMatchingView, toNamedParts, toShownDisplay, toStatedLevels],
+    [findMatchingView, toNamedParts, toShownDisplay],
   );
   // Metrics stay, a hidden column's sort goes, and the first page returns.
   const toColumnsSearch = useCallback<UseQueryLinkResult["toColumnsSearch"]>(
-    (previous, columns, catalog) => {
-      const metrics = previous.selecting?.metrics;
-      const sort = dropHiddenSorts(
-        previous.sorting?.levels,
-        columns.length === 0 ? DEFAULT_COLUMN_IDS : columns,
-        (field) => isKeptSort(field, catalog),
-      );
-
-      return {
-        ...previous,
-        pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
-        selecting: toStatedSelecting(columns, metrics, DEFAULT_COLUMN_IDS),
-        sorting: toStatedLevels(sort),
-      };
-    },
-    [dropHiddenSorts, toFirstPage, toStatedLevels, toStatedSelecting],
+    (previous, columns, catalog) => ({
+      ...previous,
+      ...toColumnsQuery(previous, columns, {
+        columns: DEFAULT_COLUMN_IDS,
+        isKeptSort: (field) => isKeptSort(field, catalog),
+        pageSize: DEFAULT_PAGE_SIZE,
+      }),
+    }),
+    [toColumnsQuery],
   );
   // A new grouping, sort or column returns to the first page.
   const toQueryString = useCallback<UseQueryLinkResult["toQueryString"]>(
@@ -137,6 +127,7 @@ export function useQueryLink(): UseQueryLinkResult {
           display: toDisplaySearch(previous, state.display, {
             attributes,
             layout,
+            toTickedDisplay,
           }),
         },
         state,
@@ -164,6 +155,7 @@ export function useQueryLink(): UseQueryLinkResult {
       toDatedRules,
       toDisplaySearch,
       toStatedQuery,
+      toTickedDisplay,
     ],
   );
 

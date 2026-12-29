@@ -1,5 +1,3 @@
-import { defaultStringifySearch, useRouter } from "@tanstack/react-router";
-
 import { QueryBar as SharedQueryBar } from "@codebase/presentation";
 
 import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
@@ -57,7 +55,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const { onChange: onLayoutChange } = useLayoutQuery();
   const { readLayoutOption } = useLayoutNames();
   const strips = useQueryStrips({ isPaged: Boolean(page), layout });
-  const router = useRouter();
 
   // 🏗 Setup
   const value = { ...query.value, pagination: query.pagination };
@@ -79,25 +76,22 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     }
   };
 
-  // Read as a menu asks, so a moving sky never draws the bar again.
-  const toHref = (next: QueryState): string => {
-    const previous = router.state.matches.at(-1)?.search ?? {};
-
-    return `/${defaultStringifySearch(query.toSearch(next, previous))}`;
-  };
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
 
   // 🎨 Markup
   return (
-    <div className="contents">
+    <div
+      className={className}
+      data-testid="query-bar"
+    >
       <SharedQueryBar
         {...grouping}
         {...strips}
         catalog={catalog}
-        className={className}
+        className="contents"
+        data-testid="shared-query-bar"
         date={date}
         displayRows={sky}
         facets={{ display: { after: [query.symbolsFacet] } }}
@@ -105,7 +99,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         locked={locked}
         menus={DISPLAY_MENUS}
         onChange={handleChange}
-        toHref={toHref}
+        toHref={query.toHref}
         total={layout === "table" ? page?.total : undefined}
         value={value}
       />

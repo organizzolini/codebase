@@ -1,4 +1,9 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import {
+  defaultStringifySearch,
+  useNavigate,
+  useRouter,
+  useSearch,
+} from "@tanstack/react-router";
 import { Shapes, Smile } from "lucide-react";
 import { createElement, useMemo } from "react";
 
@@ -10,8 +15,10 @@ import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
+import { listKnownViews } from "./use-calendar-query.utilities";
 
 import type {
+  LinkRouter,
   UseCalendarQueryProperties,
   UseCalendarQueryResult,
 } from "./use-calendar-query.types";
@@ -29,6 +36,7 @@ export function useCalendarQuery(
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const router: LinkRouter = useRouter();
   const search = useSearch({
     from: "/",
     select: (current) => ({
@@ -43,14 +51,25 @@ export function useCalendarQuery(
     structuralSharing: true,
   });
   const { catalog: metricCatalog } = useMetricCatalog();
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  // Worked out here, as the link's own hooks would pass the depth limit.
+  const context = useMemo(() => {
+    const fields = createEventGroupFields(facets);
+
+    return {
+      attributes,
+      fields,
+      layout,
+      metricCatalog,
+      views: listKnownViews(fields),
+    };
+  }, [attributes, facets, layout, metricCatalog]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
   const { readTimelineScale } = useCalendarDays();
   const { toLayoutOptionSlug } = useLayoutNames();
 
   // 🏗 Setup
   const value = {
-    ...toCalendarQuery(search, { attributes, fields, layout, metricCatalog }),
+    ...toCalendarQuery(search, context),
     layout: toLayoutOptionSlug(
       layout,
       readTimelineScale(search.filtering?.rules),
@@ -65,10 +84,7 @@ export function useCalendarQuery(
       search: (previous) =>
         toQueryString(next, {
           ...edit,
-          attributes,
-          fields,
-          layout,
-          metricCatalog,
+          ...context,
           previous,
         }),
     });
@@ -95,14 +111,15 @@ export function useCalendarQuery(
       }),
     });
   };
-  const toSearch: UseCalendarQueryResult["toSearch"] = (next, previous) =>
-    toQueryString(next, {
-      attributes,
-      fields,
-      layout,
-      metricCatalog,
-      previous,
+  // Read as a menu asks, so a moving sky never draws the bar again.
+  const toHref: UseCalendarQueryResult["toHref"] = (next) => {
+    const written = toQueryString(next, {
+      ...context,
+      previous: router.state.matches.at(-1)?.search ?? search,
     });
+
+    return `/${defaultStringifySearch(written)}`;
+  };
   const onColumnsChange: UseCalendarQueryResult["onColumnsChange"] = (
     columns,
   ) => {
@@ -123,7 +140,7 @@ export function useCalendarQuery(
     onPageChange,
     pagination: search.pagination ?? defaultPage(),
     symbolsFacet: toSymbolsFacet(value, onChange),
-    toSearch,
+    toHref,
     value,
   };
 }

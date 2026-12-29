@@ -6,6 +6,13 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
 
+/** The router's links, the one drawn last. */
+export interface LinkRouter {
+  readonly state: {
+    readonly matches: readonly { readonly search: CalendarSearch }[];
+  };
+}
+
 /** The data and layout the link is read against. */
 export interface UseCalendarQueryProperties {
   /** The attributes query's rows. */
@@ -34,8 +41,8 @@ export interface UseCalendarQueryResult {
   pagination: NonNullable<QueryState["pagination"]>;
   /** The Display strip's symbols facet. */
   symbolsFacet: QueryFacetModel;
-  /** The link a state would write over the previous one. */
-  toSearch: (next: QueryState, previous: CalendarSearch) => CalendarSearch;
+  /** The address a state would write over the link as it is now. */
+  toHref: (next: QueryState) => string;
   /** What the link holds now. */
   value: QueryState;
 }

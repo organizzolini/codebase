@@ -44,7 +44,7 @@ describe(useCalendarQuery, () => {
       onPageChange: expect.any(Function),
       pagination: { page: 1, size: 100 },
       symbolsFacet: expect.objectContaining({ key: "symbols" }),
-      toSearch: expect.any(Function),
+      toHref: expect.any(Function),
       value: expect.objectContaining({ layout: "table" }),
     });
   });
@@ -180,11 +180,11 @@ describe(useCalendarQuery, () => {
     expect(result.current.value.viewing).toBeUndefined();
   });
 
-  it("writes a state over a previous link, keeping its other keys", async () => {
-    const { result } = await renderCalendarQuery({});
+  it("writes a state over the link as it is now, keeping its other keys", async () => {
+    const { result } = await renderCalendarQuery({ "skyfield.lat": 10 });
 
-    expect(
-      result.current.toSearch(result.current.value, { "skyfield.lat": 10 }),
-    ).toMatchObject({ "skyfield.lat": 10 });
+    expect(result.current.toHref(result.current.value)).toContain(
+      "skyfield.lat=10",
+    );
   });
 });
