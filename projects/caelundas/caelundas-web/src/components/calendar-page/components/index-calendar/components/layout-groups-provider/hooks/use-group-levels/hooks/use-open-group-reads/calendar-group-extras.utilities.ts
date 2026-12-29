@@ -1,87 +1,72 @@
-import { OTHER_PATH_KEY } from "../../../../../../../../../calendar-frame/events-api.constants";
-
 import {
-  applySpanCounts,
-  countPeriods,
-  planCountReads,
-  readPeriodEdges,
-  toPeriodRead,
-  toSpanRead,
-} from "./calendar-group-plan.utilities";
+  OTHER_PATH_KEY,
+  PERIOD_READ_LEVELS,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
+import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { listClauses } from "../../calendar-events-api.utilities";
 
 import type {
   CalendarEventsCall,
-  CalendarEventsRead,
   CalendarGroupRead,
-  CountSlot,
+  EventSpan,
   GroupExtras,
-  GroupPageRead,
+  GroupNodeRead,
   OpenGroupStep,
+  PeriodCount,
+  PeriodWindow,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 
 // 🌎 Public Functions
 
-/** Applies each level's period and span counts to their nodes. */
-export function applyExtraAnswers(
-  batch: Readonly<{
-    counted: readonly CalendarEventsRead[];
-    countSlots: readonly CountSlot[];
-  }>,
-  answers: readonly CalendarEventsRead[],
+/** Gives each group its counts by day or month, from the first read's rows, and through each span, from the last's. */
+export function applyCounts(
+  nodes: readonly GroupNodeRead[],
+  reads: readonly (readonly CalendarGroupRead[])[],
+  extras: GroupExtras | undefined,
 ): void {
-  const groups = Array.from([...batch.counted, ...answers], readGroupNodes);
+  const { periods, spans } = extras ?? {};
+  const byPeriod = indexRows(reads[0]);
+  const byDay = indexRows(reads.at(-1));
+  const windows = periods ? listPeriods(periods) : [];
 
-  for (const { periods } of batch.countSlots) {
-    if (periods === null) continue;
+  for (const node of nodes) {
+    if (periods) {
+      const counts = countSpans(byPeriod.get(node.key) ?? [], windows);
 
-    const starts = readPeriodEdges(groups, periods.starts);
-    const ends = readPeriodEdges(groups, periods.ends);
+      node.periodCounts = toPeriodCounts(windows, counts);
+    }
 
-    for (const [key, counts] of periods.byKey) {
-      const edges = {
-        ends: ends.get(key) ?? new Map<string, number>(),
-        starts: starts.get(key) ?? new Map<string, number>(),
-      };
-
-      counts.push(...countPeriods(edges, periods.window));
+    if (spans) {
+      node.spanCounts = countSpans(byDay.get(node.key) ?? [], spans);
     }
   }
-
-  applySpanCounts(batch.countSlots, groups);
 }
 
-/** Builds the further count calls for a wave's levels. */
-export function buildExtraCalls(
-  {
-    extras,
-    levels,
-  }: Readonly<{
-    extras: GroupExtras | undefined;
-    levels: readonly GroupPageRead[];
-  }>,
-  first: Readonly<{
-    answers: readonly CalendarEventsRead[];
-    calls: readonly CalendarEventsCall[];
-    slots: readonly { countFrom: number; countTo: number; parent: string }[];
-  }>,
-): {
-  calls: CalendarEventsCall[];
-  counted: readonly CalendarEventsRead[];
-  countSlots: CountSlot[];
-} {
-  const calls: CalendarEventsCall[] = [];
-  const countSlots: CountSlot[] = [];
+/** A group's events running through both ends of each span, from the periods they start and end in. */
+export function countSpans(
+  rows: readonly CalendarGroupRead[],
+  spans: readonly EventSpan[],
+): number[] {
+  const counts: number[] = [];
 
-  for (const page of levels) {
-    const reads = planCountReads(calls, first, page.parent);
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const { first, last } of spans) {
+    let count = 0;
 
-    countSlots.push({
-      periods: toPeriodRead(page.nodes, reads, extras),
-      spans: toSpanRead(page.nodes, reads, extras),
-    });
+    for (const { periods, values } of rows) {
+      if (
+        periods &&
+        periods.start <= first &&
+        (periods.end === null || periods.end >= last)
+      ) {
+        count += Number(values[0]?.value);
+      }
+    }
+
+    counts.push(count);
   }
 
-  return { calls, counted: first.answers, countSlots };
+  return counts;
 }
 
 /** Parses a client group id (`/0:a/1:b` or `/0:`) into its ancestor key steps. */
@@ -95,6 +80,26 @@ export function parseGroupPath(parentId: string): OpenGroupStep[] {
   }
 
   return steps;
+}
+
+/** The reads a level's groups are counted from: one by day gives the spans too, while months leave them another. */
+export function toCountCalls(
+  { query }: CalendarEventsCall,
+  extras: GroupExtras | undefined,
+): CalendarEventsCall[] {
+  const { periods, spans } = extras ?? {};
+  const calls: CalendarEventsCall[] = [];
+
+  if (periods) calls.push(toCountCall(query, periods.by));
+
+  if (spans && periods?.by !== "day") {
+    const running = toSpanningFilter(listNarrowest(spans));
+    const root = { and: [...listClauses(query.filtering?.root), running] };
+
+    calls.push(toCountCall({ ...query, filtering: { root } }, "day"));
+  }
+
+  return calls;
 }
 
 /** The API's path of the opened headings: each level and its key, `other` for those in none. */
@@ -114,9 +119,84 @@ export function toPathSlugs(
 
 // 🔏 Private Functions
 
-/** Reads group nodes from an optional `CalendarEventsRead` answer. */
-function readGroupNodes(
-  answer: CalendarEventsRead | undefined,
-): readonly CalendarGroupRead[] {
-  return answer?.groupPage?.nodes ?? [];
+/** Each group's rows of a count read, by its key. */
+function indexRows(
+  rows: readonly CalendarGroupRead[] = [],
+): Map<null | string, CalendarGroupRead[]> {
+  const byKey = new Map<null | string, CalendarGroupRead[]>();
+
+  for (const row of rows) {
+    const kept = byKey.get(row.key);
+
+    if (kept) kept.push(row);
+    else byKey.set(row.key, [row]);
+  }
+
+  return byKey;
+}
+
+/** The ends of the spans that hold no other: an event running through a wider one runs through these. */
+function listNarrowest(spans: readonly EventSpan[]): [string, string][] {
+  const narrowest: [string, string][] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const { first, last } of spans) {
+    let held = 0;
+
+    // Each holds itself.
+    for (const other of spans) {
+      if (other.first >= first && other.last <= last) held += 1;
+    }
+
+    if (held === 1) narrowest.push([first, last]);
+  }
+
+  return narrowest;
+}
+
+/** Each day or month of a window, as a span of its own. */
+function listPeriods({ by, first, last }: PeriodWindow): EventSpan[] {
+  const periods: EventSpan[] = [];
+  const at = new Date(first);
+
+  for (let period = first; period <= last;) {
+    periods.push({ first: period, last: period });
+
+    if (by === "month") at.setUTCMonth(at.getUTCMonth() + 1);
+    else at.setUTCDate(at.getUTCDate() + 1);
+
+    period = at.toISOString().slice(0, first.length);
+  }
+
+  return periods;
+}
+
+/** The read counting a level's groups by the periods their events start and end in. */
+function toCountCall(
+  {
+    selecting: _selecting,
+    sorting: _sorting,
+    ...query
+  }: CalendarEventsCall["query"],
+  by: PeriodWindow["by"],
+): CalendarEventsCall {
+  const levels = [...(query.grouping?.levels ?? []), ...PERIOD_READ_LEVELS[by]];
+
+  return { metrics: ["events"], query: { ...query, grouping: { levels } } };
+}
+
+/** The periods a group ran in, by each one's count. */
+function toPeriodCounts(
+  periods: readonly EventSpan[],
+  counts: readonly number[],
+): PeriodCount[] {
+  const running: PeriodCount[] = [];
+
+  for (const [at, { first: period }] of periods.entries()) {
+    const count = counts[at] ?? 0;
+
+    if (count > 0) running.push({ count, period });
+  }
+
+  return running;
 }

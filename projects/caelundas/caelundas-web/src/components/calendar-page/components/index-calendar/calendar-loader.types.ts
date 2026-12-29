@@ -28,7 +28,6 @@ export interface CalendarData {
    * Every metric there is, which tells a link's metrics from its attributes.
    */
   catalog: MetricCatalog;
-  dataset: EventsDataset | null;
   /**
    * Set only when no events were found.
    */
@@ -62,6 +61,10 @@ export interface CalendarData {
    * The ungrouped table's page place; null on other layouts and grouped tables.
    */
   page: null | PageData;
+  /**
+   * The data's own time zone.
+   */
+  timezone: string;
 }
 
 /**
@@ -85,7 +88,6 @@ export type CalendarEmptiness =
  * What names empty days, besides the events.
  */
 export interface EmptinessContext {
-  dataset: EventsDataset | null;
   /**
    * The filter as the API reads it; null when none.
    */

@@ -236,8 +236,8 @@ describe("calendar metrics", () => {
             { field: "events", value: 4 },
             { field: "total-duration", value: 120 },
           ]),
+          whole([{ field: "events", value: 1 }]),
         ),
-        toReadResponse(whole([{ field: "events", value: 1 }])),
       );
 
       const loaded = await readLayoutMetrics(

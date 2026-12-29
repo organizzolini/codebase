@@ -77,10 +77,9 @@ export async function readEveryEvent(
 }
 
 /**
- * The filter narrowed to events through a whole week: those that overlap both its first and its last day.
+ * The filter an event meets by running through a whole week: it overlaps both its first and its last day.
  */
 export function toSpanningFilter(
-  filter: null | QueryFilterNode | undefined,
   weeks: readonly (readonly [string, string])[],
 ): QueryFilterNode {
   const spans: QueryFilterNode[] = [];
@@ -103,7 +102,7 @@ export function toSpanningFilter(
     spans.push(...(rules.length === 1 ? rules : [{ and: rules }]));
   }
 
-  return { and: [...listClauses(filter), { or: spans }] };
+  return { or: spans };
 }
 
 // 🔏 Private Functions

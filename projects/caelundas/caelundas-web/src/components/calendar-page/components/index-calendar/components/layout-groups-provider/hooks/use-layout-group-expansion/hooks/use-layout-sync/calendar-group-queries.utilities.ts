@@ -1,4 +1,3 @@
-import { toEventSelectInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toMonthSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.utilities";
 import { toYearSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
@@ -6,6 +5,7 @@ import {
   CALENDAR_PAGE_SIZE,
   DEFAULT_PAGE_SIZE,
 } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
+import { toEventSelectInput } from "../../../../../../../../../query-bar/query-string.utilities";
 import {
   getLayoutDays,
   getMonthGrid,
@@ -13,10 +13,14 @@ import {
   toDays,
   toRangeDates,
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { listClauses } from "../../../use-group-levels/calendar-events-api.utilities";
 import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type {
+  EventSpan,
+  LevelsGrouping,
+} from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
@@ -91,14 +95,7 @@ export function toCalendarInputQuery(
     return query;
   }
 
-  const ends: [string, string][] = [];
-
-  // The week's own span, listed last, adds no event its days' lack, only filter nodes, which the API caps.
-  for (const { first, last } of spans.length > 1 ? spans.slice(0, -1) : spans) {
-    ends.push([first, last]);
-  }
-
-  return { ...query, leaf: { filter: toSpanningFilter(query.filter, ends) } };
+  return { ...query, leaf: toThroughLeaf(query.filter, spans) };
 }
 
 /**
@@ -186,3 +183,18 @@ export function toTimelineInputQuery(
 }
 
 // 🔏 Private Functions
+
+/** An open group's read of the events running through its days' spans. */
+function toThroughLeaf(
+  filter: GroupLevelsQuery["filter"],
+  spans: readonly EventSpan[],
+): NonNullable<GroupLevelsQuery["leaf"]> {
+  const ends: [string, string][] = [];
+
+  // The week's own span, listed last, adds no event its days' lack, only filter nodes, which the API caps.
+  for (const { first, last } of spans.length > 1 ? spans.slice(0, -1) : spans) {
+    ends.push([first, last]);
+  }
+
+  return { filter: { and: [...listClauses(filter), toSpanningFilter(ends)] } };
+}

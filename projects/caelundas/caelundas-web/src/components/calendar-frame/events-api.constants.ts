@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated/operations";
+import type { WaitingOperation } from "./events-api.types";
 
 // 🔐 Private Constants
 
@@ -43,8 +44,25 @@ export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
   502, 503, 504,
 ]);
 
+/** How long a batched operation waits for others to share its request. */
+export const BATCH_MILLISECONDS = 5;
+
+/** The most operations one request holds, well within the API's 100 KB. */
+export const MAXIMUM_BATCH_SIZE = 10;
+
+/** The operations the next batched requests take. */
+export const WAITING_OPERATIONS: WaitingOperation[] = [];
+
+/** One operation's data and first error. */
+const operationSchema = z
+  .object({
+    data: z.unknown().optional(),
+    errors: z.array(z.object({ message: z.string() })).optional(),
+  })
+  .transform(({ data, errors }) => ({ data, message: errors?.[0]?.message }));
+
 /**
- * Reads a response's data and first error, neither when not GraphQL.
+ * Reads each operation a response answers, none when not GraphQL.
  */
 export const responseSchema = z
   .string()
@@ -58,13 +76,12 @@ export const responseSchema = z
     }
   })
   .pipe(
-    z.object({
-      data: z.unknown().optional(),
-      errors: z.array(z.object({ message: z.string() })).optional(),
-    }),
+    z.union([
+      z.array(operationSchema),
+      operationSchema.transform((answer) => [answer]),
+    ]),
   )
-  .transform(({ data, errors }) => ({ data, message: errors?.[0]?.message }))
-  .catch({ data: undefined, message: undefined });
+  .catch([]);
 
 /**
  * Validates a `calendarEvents` response's data.
@@ -98,7 +115,7 @@ export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** The levels counting days or months: by start, then by end. */
+/** The levels counting days or months, by start and by end. */
 export const PERIOD_READ_LEVELS = {
   day: ["day", "end-day"],
   month: ["month", "end-month"],
@@ -110,8 +127,8 @@ export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";
 
-/** The most groups one day or span count read asks for. */
-export const COUNT_PAGE_SIZE = 1000;
+/** The most groups one count read asks for: the API's most. */
+export const COUNT_PAGE_SIZE = 25_000;
 
 /** The path key of a level's Other group. */
 export const OTHER_PATH_KEY = "other";

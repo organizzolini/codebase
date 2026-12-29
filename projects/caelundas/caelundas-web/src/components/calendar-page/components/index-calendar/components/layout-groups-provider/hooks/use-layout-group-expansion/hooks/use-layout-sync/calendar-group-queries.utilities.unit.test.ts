@@ -132,17 +132,19 @@ describe("calendar group queries utilities", () => {
         ],
       });
       // Its open groups read by the days' spans alone, which hold the week's events too.
-      expect(query.leaf?.filter).toStrictEqual(
-        toSpanningFilter(null, [
-          ["2026-02-28", "2026-03-02"],
-          ["2026-03-01", "2026-03-03"],
-          ["2026-03-02", "2026-03-04"],
-          ["2026-03-03", "2026-03-05"],
-          ["2026-03-04", "2026-03-06"],
-          ["2026-03-05", "2026-03-07"],
-          ["2026-03-06", "2026-03-08"],
-        ]),
-      );
+      expect(query.leaf?.filter).toStrictEqual({
+        and: [
+          toSpanningFilter([
+            ["2026-02-28", "2026-03-02"],
+            ["2026-03-01", "2026-03-03"],
+            ["2026-03-02", "2026-03-04"],
+            ["2026-03-03", "2026-03-05"],
+            ["2026-03-04", "2026-03-06"],
+            ["2026-03-05", "2026-03-07"],
+            ["2026-03-06", "2026-03-08"],
+          ]),
+        ],
+      });
     });
 
     it("counts the day's events running through it", () => {
@@ -157,9 +159,9 @@ describe("calendar group queries utilities", () => {
         spans: [{ first: "2026-03-03", last: "2026-03-05" }],
       });
       // Its open groups read the events that overlap both ends of that span.
-      expect(query.leaf?.filter).toStrictEqual(
-        toSpanningFilter(null, [["2026-03-03", "2026-03-05"]]),
-      );
+      expect(query.leaf?.filter).toStrictEqual({
+        and: [toSpanningFilter([["2026-03-03", "2026-03-05"]])],
+      });
     });
 
     it("counts each group's events on every day, and reads no selection, in pages as large as a calendar's", () => {

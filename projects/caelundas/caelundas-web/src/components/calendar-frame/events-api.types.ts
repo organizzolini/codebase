@@ -12,10 +12,17 @@ import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
 
-/** The attributes query's rows, and the facets they fold into. */
+/** One GraphQL operation to send. */
+export interface ApiOperation {
+  query: string;
+  variables: Record<string, unknown>;
+}
+
+/** The attributes query's rows, their facets, and the data's zone. */
 export interface AttributeAnswer {
   attributes: AttributeFieldsFragment[];
   facets: FacetFieldsFragment[];
+  timezone: string;
 }
 
 /**
@@ -33,6 +40,7 @@ export type AttributeMenuFlag =
 export interface BatchTarget {
   page: number;
   parent: string;
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -115,23 +123,9 @@ export interface CalendarGroupPageRead {
 export interface CalendarGroupRead {
   key: null | string;
   label: string;
-  /** The day, `2026-03-15`, or month, `2026-03`, on a read by one; null is open. */
-  period?: null | string;
+  /** The days or months a count read's events start and end in. */
+  periods?: { end: null | string; start: string };
   values: MetricValue[];
-}
-
-/**
- * A level's count reads, and where their counts go.
- */
-export interface CountSlot {
-  /** Where each group's start and end periods were read, when counted. */
-  periods: null | {
-    byKey: Map<null | string, PeriodCount[]>;
-    ends: number[];
-    starts: number[];
-    window: PeriodWindow;
-  };
-  spans: { byKey: Map<null | string, number[]>; reads: number[][] };
 }
 
 /**
@@ -252,13 +246,6 @@ export interface GroupBatchRead {
   events: { parent: string; read: EventPageRead }[];
   levels: GroupPageRead[];
 }
-
-/**
- * A count read's query, which groups.
- */
-export type GroupedCallQuery = CalendarEventsCall["query"] & {
-  grouping: NonNullable<CalendarEventsCall["query"]["grouping"]>;
-};
 
 /**
  * Extra counts and metrics for a group read.
@@ -414,9 +401,6 @@ export interface MetricValue {
  */
 export interface OpenGroupCallContext {
   base: CalendarEventsVariables;
-  /** What the level's count reads count. */
-  extras?: GroupExtras | undefined;
-  grouping?: LevelsGrouping | undefined;
   isLeaf?: boolean | undefined;
   pagination?: PageQuery | undefined;
 }
@@ -489,3 +473,10 @@ export type SortWrite = (
     sort: readonly SortLevelInput[],
   ) => readonly SortLevelInput[] | undefined,
 ) => void;
+
+/** An operation waiting for the next batched request. */
+export interface WaitingOperation {
+  operation: ApiOperation;
+  resolve: (answer: Promise<unknown>) => void;
+  signal: AbortSignal | undefined;
+}
