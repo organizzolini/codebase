@@ -87,10 +87,10 @@ function createBatch(url: string): SendOperation {
         waiting.push({ operation, resolve, signal });
       }),
       // A cancelled read ends at once, though others may keep its request.
-      new Promise<never>((_resolve, reject) => {
-        signal?.addEventListener("abort", () => {
-          reject(signal.reason as Error);
-        });
+      new Promise((resolve) => {
+        signal?.addEventListener("abort", resolve);
+      }).then((): undefined => {
+        signal?.throwIfAborted();
       }),
     ]);
   };
