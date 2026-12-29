@@ -8,6 +8,7 @@ import { writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   installedVersion,
+  readTaskOutput,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
 
@@ -127,6 +128,7 @@ describe("the codependix plugin installed from a registry", () => {
     const result = await runTarget("b:codependix-measure");
 
     expect(result.exitCode).toBe(0);
+    expect(readTaskOutput(result.stdout)).toBe("");
   });
 
   it("fails the gate of a project that crosses a forbidden boundary", async () => {
@@ -135,7 +137,9 @@ describe("the codependix plugin installed from a registry", () => {
     const result = await runTarget("a:codependix-measure");
 
     expect(result.exitCode).not.toBe(0);
-    expect(result.stdout + result.stderr).toContain("a-is-a-leaf");
+    expect(readTaskOutput(result.stdout)).toBe(
+      "nxProjects a: a-is-a-leaf: a must not depend on b.",
+    );
   });
 
   // The layout the README shows, whose configuration the root project holds.
@@ -148,6 +152,17 @@ describe("the codependix plugin installed from a registry", () => {
       packages: ["@codependix/nx"],
     });
     const configurationPath = "configuration/ic-suite/codependix.config.ts";
+    const configuration = (exclude: readonly string[]): string =>
+      `export default ${JSON.stringify({
+        boundaries: {
+          fileImports: {
+            typescript: [{ kind: "acyclic", name: "no-file-cycles" }],
+          },
+        },
+        exclude,
+        projectConfigurationPath: "codependix.config.ts",
+        projectTsconfigPath: "tsconfig.json",
+      })};\n`;
     const cycle = (folder: string): Record<string, string> => ({
       [`${folder}/first.ts`]: 'import "./second";\n',
       [`${folder}/second.ts`]: 'import "./first";\n',
@@ -158,15 +173,7 @@ describe("the codependix plugin installed from a registry", () => {
       projectTsconfigPath: "tsconfig.json",
     });
     writeFileTree(root.directory, {
-      [configurationPath]: `export default ${JSON.stringify({
-        boundaries: {
-          fileImports: {
-            typescript: [{ kind: "acyclic", name: "no-file-cycles" }],
-          },
-        },
-        projectConfigurationPath: "codependix.config.ts",
-        projectTsconfigPath: "tsconfig.json",
-      })};\n`,
+      [configurationPath]: configuration([]),
       "packages/a/project.json": JSON.stringify({ name: "a" }),
       "project.json": JSON.stringify({ name: "whole" }),
       "src/index.ts": "export {};\n",
@@ -190,6 +197,22 @@ describe("the codependix plugin installed from a registry", () => {
 
     expect(failed.exitCode).not.toBe(0);
     expect(failed.stdout + failed.stderr).toContain("src/first.ts");
+
+    // One run that logs, to see its log line stay out of the report.
+    writeFileTree(root.directory, {
+      [configurationPath]: configuration(["a"]),
+      "packages/a/tsconfig.json": "{}",
+    });
+    const excluded = await root
+      .command("nx", ["run", "a:codependix-measure"])
+      .withEnvironment({ NX_DAEMON: "false" })
+      .withTimeout(240_000)
+      .run();
+
+    expect(excluded.stderr).toContain("Judged no project that `exclude` names");
+    expect(readTaskOutput(excluded.stdout)).toBe(
+      "Judged nothing at typescript, where there is no graph for a.",
+    );
   });
 
   // An npm or Yarn workspace, where nothing but a `package.json` declares a project.
