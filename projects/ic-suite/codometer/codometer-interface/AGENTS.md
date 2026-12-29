@@ -6,3 +6,13 @@ The contracts leaf of the codometer package graph: the report and statistics sha
 
 - `codometer-interface/` — `codometer-interface.types.ts` declares the report, change report, metric, limit, and per-language statistics shapes, and `codometer-interface.constants.ts` holds `CODOMETER_SEVERITIES`, `CODOMETER_SYMBOL_KINDS`, and the `ConfigurationFileNotFoundError` family.
 - `configuration/` — `configuration.types.ts` declares `CodometerConfiguration` with its inputs, limits, outputs, change types, and `write` hook types, and `configuration.constants.ts` holds the analysis, change kind, compression, format, and documentation-unit vocabularies and the `CHECK_*` and `FORMAT_*` names.
+
+## Test
+
+```bash
+nx run codometer-interface:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.
