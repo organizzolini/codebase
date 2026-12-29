@@ -171,9 +171,7 @@ function initializeScanState(
     excludedBodySlugs,
     hasExplicitBodyFilter: /(?:^| )body-/u.test(joinedIncluded),
     hasExplicitSignFilter:
-      /(?:^| )(?:sign-(?!portion|division)|element-|modality-)/u.test(
-        joinedIncluded,
-      ),
+      /(?:^| )(?:sign-(?!portion)|element-|modality-)/u.test(joinedIncluded),
     signSlugs: new Set(isAlmanac ? ZODIAC_SIGN_SLUGS : undefined),
     wheelTokens: new Set(isAlmanac ? ["quarters", "eighths", "helios"] : []),
   };
@@ -270,7 +268,7 @@ function seedSignHint(state: SkyfieldAlmanacScanState, key: string): void {
   if (ZODIAC_SIGN_SLUGS.has(slug)) {
     state.signSlugs.add(slug);
   } else if (
-    (key.startsWith("sign-portion") || key === "event-subtype-sign-transit") &&
+    (key.startsWith("sign-portion") || key === "event-type-sign") &&
     !state.hasExplicitSignFilter
   ) {
     for (const signSlug of ZODIAC_SIGN_SLUGS) {

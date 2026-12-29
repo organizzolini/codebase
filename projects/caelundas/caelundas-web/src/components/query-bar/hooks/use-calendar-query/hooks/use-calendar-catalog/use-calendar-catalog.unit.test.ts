@@ -34,29 +34,23 @@ const WITHOUT_MOON_OR_MINOR = [
   ["body", "not IS", ["body-moon"]],
 ];
 
-/** The rule keeping events of some kinds. */
-function kinds(...names: string[]): unknown[] {
-  return ["event-subtype", "IS", names.map((name) => `event-subtype-${name}`)];
+/** The rule keeping events of a type. */
+function type(name: string): unknown[] {
+  return ["event-type", "IS", [`event-type-${name}`]];
 }
 
 /** What each view but All Events holds: its rules, groups and sorts. */
 const LINKS = [
   {
-    fields: ["event-subtype", "body"],
+    fields: ["aspect-type", "body"],
     id: "aspects",
-    rules: [
-      kinds("simple-aspect", "compound-aspect"),
-      ...WITHOUT_MOON_OR_MINOR,
-    ],
-    sort: ["event-subtype"],
+    rules: [type("aspect"), ...WITHOUT_MOON_OR_MINOR],
+    sort: ["aspect-type"],
   },
   {
     fields: ["sign", "body"],
     id: OPENING_VIEW_ID,
-    rules: [
-      kinds("sign-transit"),
-      ["sign-portion", "IS", ["sign-portion-whole"]],
-    ],
+    rules: [type("sign"), ["sign-portion", "IS", ["sign-portion-whole"]]],
   },
   {
     fields: ["direction"],
@@ -64,29 +58,29 @@ const LINKS = [
     rules: [["direction", "IS", ["direction"]]],
   },
   {
-    fields: ["event-subtype", "year-division"],
+    fields: ["year-division"],
     id: "solar",
-    rules: [kinds("solar-year", "solar-apsis")],
+    rules: [type("solar")],
   },
   {
-    fields: ["event-subtype"],
+    fields: ["body"],
     id: "terrestrial",
-    rules: [kinds("solar-day", "lunar-day", "twilight")],
+    rules: [type("terrestrial")],
   },
   {
-    fields: ["event-subtype"],
+    fields: ["lunar-phase"],
     id: "lunar",
-    rules: [kinds("lunar-phase", "lunar-apsis")],
+    rules: [type("lunar")],
   },
   {
-    fields: ["synodic-stage", "body"],
+    fields: ["synodic-phase", "body"],
     id: "synodic",
-    rules: [kinds("synodic-phase")],
+    rules: [["synodic-phase", "IS", ["synodic-phase"]]],
   },
   {
-    fields: ["eclipse"],
+    fields: ["eclipse-type"],
     id: "eclipses",
-    rules: [["eclipse", "IS", ["eclipse"]]],
+    rules: [type("eclipse")],
   },
 ];
 
@@ -227,9 +221,7 @@ describe(useCalendarCatalog, () => {
       );
 
       expect(keys.size).toBeGreaterThan(0);
-      expect(written(/["'`](event-subtype-[a-z-]+)["'`]/gu)).not.toStrictEqual(
-        [],
-      );
+      expect(written(/["'`](event-type-[a-z-]+)["'`]/gu)).not.toStrictEqual([]);
       expect(unknown).toStrictEqual([]);
     });
 
@@ -319,9 +311,26 @@ describe(useCalendarCatalog, () => {
       const [eclipses, everything] = toCatalog({
         facets: [
           facet({
-            id: "eclipse",
-            name: "Eclipse",
-            values: [facetValue({ count: 1, id: "eclipse", name: "Eclipse" })],
+            id: "event-type",
+            name: "Event Type",
+            values: [
+              facetValue({
+                count: 1,
+                id: "event-type-eclipse",
+                name: "Eclipse",
+              }),
+            ],
+          }),
+          facet({
+            id: "eclipse-type",
+            name: "Eclipse Type",
+            values: [
+              facetValue({
+                count: 1,
+                id: "eclipse-type-total-solar",
+                name: "Total Solar",
+              }),
+            ],
           }),
         ],
       }).views.toSorted((left, right) => right.slug.localeCompare(left.slug));
@@ -333,7 +342,7 @@ describe(useCalendarCatalog, () => {
       });
       expect(everything?.query).not.toHaveProperty("filtering");
       expect(eclipses).toMatchObject({
-        query: { grouping: { levels: ["eclipse"] } },
+        query: { grouping: { levels: ["eclipse-type"] } },
         slug: "eclipses",
       });
     });

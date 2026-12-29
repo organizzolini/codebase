@@ -298,7 +298,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   of an attribute whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji
   it is drawn under the emojis setting too. Any other attribute (Dignity, Duration) keeps a plain icon, and no lucide icon leads two attributes. A point that belongs to a body joins
   the two symbols, as in ♂☊ for Mars's north node. Both maps key by name, or by `Field / Value`
-  where a name alone is ambiguous (`Lunar Apsis / Advancing`). `useAttributeGlyph` reads the
+  where a name alone is ambiguous (`Lunar Apsides / Advancing`). `useAttributeGlyph` reads the
   attribute's key before its label.
 - **Shared event symbols.** Events that share a symbol are told apart by name:
   `FILE_BY_EVENT_NAME` draws a one-symbol event (Winter, Post-Beltane), and
@@ -623,9 +623,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   (`listKnownViews`). Every view but All Events also omits
   `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
   transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects
-  holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Event Subtype, then
-  Body, each kind naming its aspects in a field of its own; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
-  by, but Aspects by Event Subtype alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
+  holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Aspect Type, then
+  Body; Synodic by Synodic Phase, then Body; Solar by Year Division and Lunar by Lunar Phase, their apsides under Other. Each sorts by the fields it groups
+  by, but Aspects by Aspect Type alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad`, after
   reading the attributes (`readOpeningView`); an omitted `filtering` when `grouping` or
@@ -694,7 +694,7 @@ keys (`filtering`, `grouping`, `sorting`, `selecting`,
 `pagination`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names an attribute, it
 uses the field's or value's key (such as `sign`, `sign-aries` or
-`synodic-stage-conjunction`), never a
+`synodic-phase-morning-rise`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
 (`toMetricSort`, while `dropMetricSorts` omits it from API calls). The link's `sorting.levels` are the API's own
@@ -705,7 +705,7 @@ through `useQueryLink`'s `toCalendarQuery` and `toQueryString` and offered by `u
 and attribute keys, `metrics` metric slugs, each in the order shown. A layout reads
 only its own kind and shows its defaults when the link names none. **The metrics table alone says what
 is a metric**: `isMetricName` asks the catalog the API reads from it, and nothing
-guesses by the shape of a name, as attribute keys such as `event-subtype` are hyphenated
+guesses by the shape of a name, as attribute keys such as `event-type` are hyphenated
 too. The duration metric is written `total-duration`, since `duration` is the
 column.
 

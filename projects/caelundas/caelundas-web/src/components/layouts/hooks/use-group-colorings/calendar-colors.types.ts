@@ -6,5 +6,7 @@
 export interface EventColorRule {
   color: string;
   label: string;
+  /** A value, or an attribute with any of its values. */
   path: string;
+  without?: string;
 }

@@ -1,4 +1,4 @@
-[Aspect](#aspect) · [Sign](#sign) · [Terrestrial](#terrestrial) · [Eclipse](#eclipse) · [Body](#body) · [Solar](#solar) · [Planetary](#planetary) · [Event](#event) · [Lunar](#lunar)
+[Aspect](#aspect) · [Sign](#sign) · [Terrestrial](#terrestrial-eclipse) · [Eclipse](#terrestrial-eclipse) · [Body](#body) · [Solar](#solar) · [Event](#event) · [Planetary](#planetary-lunar) · [Lunar](#planetary-lunar)
 
 ## Aspect
 
@@ -23,11 +23,12 @@ Aspect [triangle] — Angles between bodies and the patterns they make.
 │   ├── Biquintile [gem] — Bodies 144° apart: a creative, gifted link.
 │   ├── Parallel [move-vertical] — Equal declinations: acts like a conjunction.
 │   └── Contraparallel [move-vertical] — Declinations equal and opposite: acts like an opposition.
-├── Aspect Rank [medal] — How much weight tradition gives a simple aspect.
+├── Aspect Type [medal] — Whether an aspect is major, minor, specialty, of declination or compound.
 │   ├── Major [star] — The five classical aspects.
 │   ├── Minor [sparkle] — Aspects of the second rank.
 │   ├── Specialty [gem] — Rare aspects of higher harmonics.
-│   └── Declination [move-vertical] — Aspects of declination, north and south of the equator.
+│   ├── Declination [move-vertical] — Aspects of declination, north and south of the equator.
+│   └── Compound [hexagon] — Patterns of three or more bodies linked by aspects.
 ├── Compound Aspect [hexagon] — Patterns of three or more bodies linked by aspects.
 │   ├── Grand Trine [triangle] — Three bodies 120° apart: a closed triangle of ease.
 │   ├── Hammer [triangle] — Two bodies in square, both sesquiquadrate a third: Thor's hammer.
@@ -145,10 +146,6 @@ Sign [stars] — The signs of the zodiac and their qualities.
 │   ├── Detriment [trending-down] — The planet sits opposite its home sign: weak.
 │   ├── Fall [arrow-down] — The planet sits opposite its exaltation: lowered.
 │   └── Peregrine [compass] — The planet holds no dignity or debility in the sign.
-├── Sign Division [columns-3] — How a sign is divided: not at all, into decans or into halves.
-│   ├── Whole Sign [log-in] — A body entering a whole sign or staying in it.
-│   ├── Decans [layers] — The thirds of a sign, ten degrees each.
-│   └── Halves [split] — The halves of a sign, fifteen degrees each.
 └── Sign Portion [chart-pie] — The part of a sign a body is in: the whole, a decan or a half.
     ├── Whole [log-in] — A body entering a whole sign or staying in it.
     ├── First Decan [layers] — The first ten degrees of a sign.
@@ -158,7 +155,7 @@ Sign [stars] — The signs of the zodiac and their qualities.
     └── Second Half [split] — The last fifteen degrees of a sign.
 ```
 
-## Terrestrial
+## Terrestrial, Eclipse
 
 ```text
 Terrestrial [sunrise] — The days of the Sun and the Moon, and twilight.
@@ -167,7 +164,7 @@ Terrestrial [sunrise] — The days of the Sun and the Moon, and twilight.
 │   ├── Solar Zenith [arrow-up-to-line] — The Sun's highest point.
 │   ├── Sunset [sunset] — The Sun crosses the horizon downward.
 │   ├── Solar Nadir [arrow-down-to-line] — The Sun's lowest point.
-│   ├── Daylight [sun] — The Sun is above the horizon.
+│   ├── Daylight [sun] — From civil dawn to civil dusk: the Sun is up, or no more than 6° below the horizon.
 │   └── Night [moon] — The Sun is more than 18° below the horizon.
 ├── Lunar Day [moon] — The Moon's day: rise, zenith, set and nadir.
 │   ├── Moonrise [sunrise] — The Moon crosses the horizon upward.
@@ -185,22 +182,16 @@ Terrestrial [sunrise] — The days of the Sun and the Moon, and twilight.
     ├── Astronomical Dusk [sunset] — The Sun is 18° below the horizon, setting: the sky is fully dark.
     ├── Astronomical Twilight [cloud-sun] — The span between 18° and 12° below the horizon.
     └── Nautical Twilight [cloud-sun] — The span between 12° and 6° below the horizon.
-```
-
-## Eclipse
-
-```text
 Eclipse [eclipse] — Eclipses of the Sun and the Moon.
-├── Eclipse [eclipse] — Solar and lunar eclipses.
-│   ├── Solar Eclipse [sun] — The Moon covers the Sun.
-│   └── Lunar Eclipse [moon] — The Earth's shadow falls on the Moon.
-├── Eclipse Type [blend] — How much of the Sun or Moon is covered.
-│   ├── Total [circle] — The whole Sun or Moon is covered.
-│   ├── Annular [sun] — The Moon is too far to cover the Sun, leaving a ring.
-│   ├── Hybrid [sun] — The eclipse shifts between annular and total along its path.
-│   ├── Partial [contrast] — Only part of the Sun or Moon is covered.
-│   └── Penumbral [moon] — The Moon passes through the outer edge of the Earth's shadow.
-├── Eclipse Frame [scan] — What an eclipse is measured from.
+├── Eclipse Type [blend] — Whether the Sun or the Moon is eclipsed, and how much of it.
+│   ├── Total Solar [circle] — The Moon covers the whole Sun.
+│   ├── Annular Solar [sun] — The Moon is too far to cover the Sun, leaving a ring.
+│   ├── Hybrid Solar [sun] — The eclipse shifts between annular and total along its path.
+│   ├── Partial Solar [contrast] — The Moon covers part of the Sun.
+│   ├── Total Lunar [circle] — The Earth's shadow covers the whole Moon.
+│   ├── Partial Lunar [contrast] — The Earth's shadow covers part of the Moon.
+│   └── Penumbral Lunar [moon] — The Moon passes through the outer edge of the Earth's shadow.
+├── Eclipse Viewpoint [scan] — Where an eclipse is seen from.
 │   ├── Geocentric [globe] — From the Earth's center.
 │   └── Topocentric [map-pin] — From the observer's place.
 └── Eclipse Stage [hourglass] — Where an eclipse is: beginning, maximum or ending.
@@ -332,11 +323,9 @@ Body [globe] — The bodies an event involves and their kinds.
 Solar [sun] — The Sun's year.
 ├── Year Division [divide] — How finely the Sun's year is cut.
 │   ├── Halves [lightbulb] — The half years by daylight: growing or shrinking days, longer or shorter than nights.
-│   ├── Quarters [calendar-clock] — The four turning points of the year: the solstices and equinoxes.
-│   ├── Eighths [calendar-check] — The four days midway between a solstice and an equinox.
-│   ├── Wheel Eighths [ship-wheel] — The eight spans between neighboring named points of the year.
-│   ├── Hexadecans [grid-2x2] — The sixteen divisions of the year.
-│   └── Wheel Sixteenths [ruler] — The sixteen spans between the year's points, each after a named point or before the next.
+│   ├── Quarters [calendar-clock] — The four turning points of the year, the solstices and equinoxes, and the seasons between them.
+│   ├── Eighths [calendar-check] — The four days midway between a solstice and an equinox, and the eight spans between the year's named points.
+│   └── Sixteenths [grid-2x2] — The eight hexadecans, midway between the year's named points, and the sixteen spans they bound.
 ├── Year Event [calendar-heart] — A point or span of the Sun's year.
 │   ├── Brightening [lightbulb] — Days are growing longer.
 │   ├── Brighter [lightbulb] — Days are longer than nights.
@@ -391,36 +380,47 @@ Solar [sun] — The Sun's year.
 │   ├── Summer [sun] — The season from the summer solstice to the autumn equinox.
 │   ├── Autumn [leaf] — The season from the autumn equinox to the winter solstice.
 │   └── Winter [snowflake] — The season from the winter solstice to the spring equinox.
-└── Solar Apsis [sun-dim] — The Earth's distance from the Sun: its nearest and farthest points, and the spans between.
+└── Solar Apsides [sun-dim] — The Earth's distance from the Sun: its nearest and farthest points, and the spans between.
     ├── Perihelion [arrow-down-left] — The Earth is nearest the Sun.
     ├── Aphelion [arrow-up-right] — The Earth is farthest from the Sun.
     ├── Advancing [arrow-right] — The Earth is drawing nearer the Sun.
     └── Retreating [arrow-left] — The Earth is drawing farther from the Sun.
 ```
 
-## Planetary
+## Event
+
+```text
+Event [calendar] — The event itself: its kind, how it unfolds and how long it lasts.
+├── Event Type [tags] — What kind of event it is.
+│   ├── Sign [stars] — Transits of bodies through the signs.
+│   ├── Aspect [triangle] — Simple aspects and compound aspect patterns.
+│   ├── Solar [sun] — The Sun's year and the Earth's distance from the Sun.
+│   ├── Lunar [moon] — The Moon's phases and its distance from the Earth.
+│   ├── Terrestrial [sunrise] — The days of the Sun and the Moon, and twilight.
+│   ├── Planetary [orbit] — Planets' directions and their phases with the Sun.
+│   └── Eclipse [eclipse] — Solar and lunar eclipses.
+├── Temporality [timer] — Whether an event is an instant or progresses over time.
+│   ├── Perfective [zap] — An instant in time.
+│   ├── Boundary [ban] — A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.
+│   └── Progressive [hourglass] — Progressing over a duration of time; its attributes say how long, by the largest unit it reaches.
+└── Duration [timer-reset] — How long an event lasts, by the largest unit it reaches.
+    ├── Minutes [timer] — A minute to under an hour.
+    ├── Hours [clock] — An hour to under a day.
+    ├── Days [sun] — A day to under a week.
+    ├── Weeks [calendar-days] — A week to under thirty days.
+    ├── Months [calendar-range] — Thirty days to under a year of 365.
+    ├── Years [calendar] — A year of 365 days to under ten years.
+    ├── Decades [history] — Ten years to under a hundred.
+    └── Centuries [landmark] — A hundred years or more.
+```
+
+## Planetary, Lunar
 
 ```text
 Planetary [orbit] — The planets' motions and their cycles with the Sun.
-├── Direction [compass] — A planet's apparent direction against the stars.
-│   ├── Retrograde [rotate-ccw] — The span a planet moves backward.
-│   └── Prograde [rotate-cw] — The span a planet moves forward.
-├── Station [circle-dot] — The instant a planet turns from one direction to the other.
-│   ├── Stations Retrograde [rotate-ccw] — The planet turns to move backward.
-│   └── Stations Prograde [rotate-cw] — The planet turns to move forward.
-├── Synodic Cycle [refresh-cw] — Whose cycle of visibility with the Sun a phase belongs to.
-│   ├── Mercurian [refresh-cw] — Mercury's cycle of visibility with the Sun.
-│   ├── Venusian [refresh-cw] — Venus's cycle of visibility with the Sun.
-│   └── Martian [refresh-cw] — Mars's cycle of visibility with the Sun.
-├── Synodic Stage [milestone] — The stage of a planet's cycle with the Sun.
-│   ├── Conjunction [merge] — The planet lines up with the Sun, hidden in its glare.
-│   ├── Rise and Set [sun-moon] — The planet rises or sets with the Sun's light.
-│   ├── Visibility [eye] — The span the planet is seen at one end of the day.
-│   ├── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
-│   ├── Elongation [move-horizontal] — The planet stands farthest from the Sun.
-│   ├── Brightest [sparkles] — The planet shines at its brightest.
-│   ├── Opposition [refresh-cw] — The planet is opposite the Sun.
-│   └── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
+├── Direction [compass] — The way a planet moves against the stars, or turns to move at a station.
+│   ├── Retrograde [rotate-ccw] — The planet moves backward, or turns backward at a station.
+│   └── Prograde [rotate-cw] — The planet moves forward, or turns forward at a station.
 └── Synodic Phase [locate] — The phase of a planet's cycle with the Sun.
     ├── Inferior Conjunction [merge] — The planet passes between the Earth and the Sun.
     ├── Solar Conjunction [merge] — Mars passes behind the Sun, at its farthest.
@@ -440,54 +440,8 @@ Planetary [orbit] — The planets' motions and their cycles with the Sun.
     ├── Solar Opposition [refresh-cw] — Mars stands opposite the Sun, at its nearest and its brightest.
     ├── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
     └── Morning Closing [fold-horizontal] — The span from greatest elongation to set, as the planet closes on the Sun.
-```
-
-## Event
-
-```text
-Event [calendar] — The event itself: its kind, how it unfolds and how long it lasts.
-├── Event Type [tags] — What kind of event it is.
-│   ├── Sign [stars] — Transits of bodies through the signs.
-│   ├── Aspect [triangle] — Simple aspects and compound aspect patterns.
-│   ├── Solar [sun] — The Sun's year and the Earth's distance from the Sun.
-│   ├── Lunar [moon] — The Moon's phases and its distance from the Earth.
-│   ├── Terrestrial [sunrise] — The days of the Sun and the Moon, and twilight.
-│   ├── Planetary [orbit] — Planets' directions and their phases with the Sun.
-│   └── Eclipse [eclipse] — Solar and lunar eclipses.
-├── Event Subtype [tag] — The finer kind of an event, such as a sign transit or a lunar phase.
-│   ├── Sign Transit [route] — A body moving through a sign, a decan, or a half, as an instant or a span.
-│   ├── Simple Aspect [triangle] — Aspects between two bodies.
-│   ├── Compound Aspect [hexagon] — Patterns of three or more bodies linked by aspects.
-│   ├── Direction [compass] — A planet's apparent direction against the stars.
-│   ├── Synodic Phase [refresh-cw] — The phases of Mercury, Venus and Mars in their cycles with the Sun.
-│   ├── Solar Year [sun] — The Sun's year.
-│   ├── Solar Apsis [sun-dim] — The Earth's distance from the Sun: its nearest and farthest points, and the spans between.
-│   ├── Lunar Phase [moon-star] — The Moon's phases through the month.
-│   ├── Lunar Apsis [orbit] — The Moon's nearest and farthest points from the Earth.
-│   ├── Solar Day [sun] — The Sun's day: rise, zenith, set and nadir.
-│   ├── Lunar Day [moon] — The Moon's day: rise, zenith, set and nadir.
-│   ├── Twilight [cloud-sun] — The stages between day and night.
-│   └── Eclipse [eclipse] — Solar and lunar eclipses.
-├── Temporality [timer] — Whether an event is an instant or progresses over time.
-│   ├── Perfective [zap] — An instant in time.
-│   ├── Boundary [ban] — A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.
-│   └── Progressive [hourglass] — Progressing over a duration of time; its attributes say how long, by the largest unit it reaches.
-└── Duration [timer-reset] — How long an event lasts, by the largest unit it reaches.
-    ├── Minutes [timer] — A minute to under an hour.
-    ├── Hours [clock] — An hour to under a day.
-    ├── Days [sun] — A day to under a week.
-    ├── Weeks [calendar-days] — A week to under thirty days.
-    ├── Months [calendar-range] — Thirty days to under a year of 365.
-    ├── Years [calendar] — A year of 365 days to under ten years.
-    ├── Decades [history] — Ten years to under a hundred.
-    └── Centuries [landmark] — A hundred years or more.
-```
-
-## Lunar
-
-```text
 Lunar [moon] — The Moon's month.
-├── Moon Phase [moon-star] — The Moon's phases through the month.
+├── Lunar Phase [moon-star] — The Moon's phases through the month.
 │   ├── New [circle-dot] — The Moon is between the Earth and the Sun, dark.
 │   ├── Waxing Crescent [moon-star] — A thin crescent, growing from new.
 │   ├── First Quarter [contrast] — Half the Moon is lit, waxing.
@@ -496,7 +450,7 @@ Lunar [moon] — The Moon's month.
 │   ├── Waning Gibbous [moon-star] — More than half lit, shrinking from full.
 │   ├── Last Quarter [moon-star] — Half the Moon is lit, waning.
 │   └── Waning Crescent [moon-star] — A thin crescent, shrinking to new.
-└── Lunar Apsis [orbit] — The Moon's nearest and farthest points from the Earth.
+└── Lunar Apsides [orbit] — The Moon's nearest and farthest points from the Earth.
     ├── Perigee [arrow-down] — The Moon is nearest the Earth.
     ├── Apogee [arrow-up] — The Moon is farthest from the Earth.
     ├── Advancing [arrow-right] — The Moon is drawing nearer the Earth.

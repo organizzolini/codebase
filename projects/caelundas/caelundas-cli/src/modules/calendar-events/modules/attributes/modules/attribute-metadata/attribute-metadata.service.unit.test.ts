@@ -113,18 +113,15 @@ describe(AttributeMetadataService, () => {
   it("gives the fields with no earlier equivalent an icon no other attribute uses", () => {
     const icons = paths.map((path) => subject.attributeFields(path).icon);
     const shared = [
-      "Aspect Rank",
+      "Aspect Type",
       "Body Class",
       "Body Type",
       "Compound Size",
       "Duration",
       "Eclipse Type",
       "Event Type",
-      "Event Subtype",
-      "Sign Division",
       "Sign Portion",
       "Synodic Phase",
-      "Synodic Stage",
       "Year Division",
       "Year Event",
     ].filter(

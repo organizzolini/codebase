@@ -173,28 +173,18 @@ function recordBodyEvents(
     bodySlugs,
   }: Readonly<{ activeMs: number; bodySlugs: readonly string[] }>,
 ): void {
-  // A dignity holds for the stay in its sign, not the hours around an ingress.
-  const prefixes =
-    event.start.getTime() <= activeMs && activeMs < event.end.getTime()
-      ? SKYFIELD_STAY_EVENT_PREFIXES
-      : SKYFIELD_BODY_EVENT_PREFIXES;
+  for (const { kind, slug } of toBodyEvents(event, activeMs)) {
+    if (kind === "synodic") {
+      addAllowedBodySlugs(state, ["sun"]);
+    }
 
-  for (const { id } of event.attributes) {
-    for (const [prefix, kind] of prefixes) {
-      if (id.startsWith(prefix)) {
-        if (kind === "synodic") {
-          addAllowedBodySlugs(state, ["sun"]);
-        }
-
-        for (const body of bodySlugs) {
-          attachBodyEvent(state, body, {
-            eventId: event.id,
-            kind,
-            name: event.name,
-            slug: id.slice(prefix.length),
-          });
-        }
-      }
+    for (const body of bodySlugs) {
+      attachBodyEvent(state, body, {
+        eventId: event.id,
+        kind,
+        name: event.name,
+        slug,
+      });
     }
   }
 }
@@ -264,34 +254,34 @@ function recordLuminaryEvents(
   event: Readonly<CalendarEventRecord>,
 ): void {
   for (const { id: attributeId } of event.attributes) {
-    if (attributeId.startsWith("moon-phase-")) {
+    if (attributeId.startsWith("lunar-phase-")) {
       addAllowedBodySlugs(state, ["sun"]);
       attachBodyEvent(state, "moon", {
         eventId: event.id,
         kind: "lunar_phase",
         name: event.name,
-        slug: attributeId.slice("moon-phase-".length),
+        slug: attributeId.slice("lunar-phase-".length),
       });
-    } else if (attributeId.startsWith("lunar-apsis-")) {
+    } else if (attributeId.startsWith("lunar-apsides-")) {
       addAllowedBodySlugs(state, ["lunar_perigee", "lunar_apogee"]);
       attachBodyEvent(state, "moon", {
         eventId: event.id,
         kind: "lunar_apsis",
         name: event.name,
-        slug: attributeId.slice("lunar-apsis-".length),
+        slug: attributeId.slice("lunar-apsides-".length),
       });
-    } else if (attributeId.startsWith("solar-apsis-")) {
+    } else if (attributeId.startsWith("solar-apsides-")) {
       state.wheelTokens.add("helios");
       attachBodyEvent(state, "sun", {
         eventId: event.id,
         kind: "helios",
         name: event.name,
-        slug: attributeId.slice("solar-apsis-".length),
+        slug: attributeId.slice("solar-apsides-".length),
       });
-    } else if (attributeId === "eclipse-solar-eclipse") {
+    } else if (/^eclipse-type-.*-solar$/u.test(attributeId)) {
       addAllowedBodySlugs(state, SKYFIELD_ECLIPSE_BODY_SLUGS);
       recordEclipseAttribute(state, event, "solar");
-    } else if (attributeId === "eclipse-lunar-eclipse") {
+    } else if (/^eclipse-type-.*-lunar$/u.test(attributeId)) {
       addAllowedBodySlugs(state, SKYFIELD_ECLIPSE_BODY_SLUGS);
       recordEclipseAttribute(state, event, "lunar");
     }
@@ -342,4 +332,29 @@ function recordYearlyToken(
       }
     }
   }
+}
+
+/** The motion, synodic phase and dignity an event gives its bodies. */
+function toBodyEvents(
+  event: Readonly<CalendarEventRecord>,
+  activeMs: number,
+): Pick<SkyfieldBodyEventDetail, "kind" | "slug">[] {
+  // A dignity holds for the stay in its sign, not the hours around an ingress.
+  const prefixes =
+    event.start.getTime() <= activeMs && activeMs < event.end.getTime()
+      ? SKYFIELD_STAY_EVENT_PREFIXES
+      : SKYFIELD_BODY_EVENT_PREFIXES;
+  // A planet's turn draws as a station, not as the motion it begins.
+  const turn = event.attributes.some(({ id }) => id === "temporality-boundary")
+    ? "stations-"
+    : "";
+
+  return event.attributes.flatMap(({ id }) =>
+    prefixes
+      .filter(([prefix]) => id.startsWith(prefix))
+      .map(([prefix, kind]) => ({
+        kind,
+        slug: `${kind === "motion" ? turn : ""}${id.slice(prefix.length)}`,
+      })),
+  );
 }

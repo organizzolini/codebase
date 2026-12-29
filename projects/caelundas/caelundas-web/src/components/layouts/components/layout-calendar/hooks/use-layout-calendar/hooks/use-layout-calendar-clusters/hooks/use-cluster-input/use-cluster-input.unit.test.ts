@@ -14,24 +14,24 @@ import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 import { useClusterInput } from "./use-cluster-input";
 
 const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
-  "Direction",
+  "Planetary",
   "Eclipse",
 ]);
 const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
   .current;
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = { levels: ["event-subtype"] };
+const GROUPING = { levels: ["event-type"] };
 const SUBTYPES = createEventGroupFields([
   facet({
-    id: "event-subtype",
-    name: "Event Subtype",
+    id: "event-type",
+    name: "Event Type",
     values: [
       facetValue({
         count: 1,
-        id: "event-subtype-direction",
-        name: "Direction",
+        id: "event-type-planetary",
+        name: "Planetary",
       }),
-      facetValue({ count: 1, id: "event-subtype-eclipse", name: "Eclipse" }),
+      facetValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
     ],
   }),
 ]);
@@ -74,14 +74,14 @@ describe(useClusterInput, () => {
     const { result } = renderHook(() => useClusterInput(OPTIONS));
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
-      id: "/0:event-subtype-direction",
-      key: "event-subtype-direction",
-      label: "Direction",
+      id: "/0:event-type-planetary",
+      key: "event-type-planetary",
+      label: "Planetary",
     });
   });
 
   it("takes the group the tree has first, whatever the event's own order", () => {
-    const groups = ["event-subtype-eclipse", "event-subtype-direction"].map(
+    const groups = ["event-type-eclipse", "event-type-planetary"].map(
       (key) => ({
         children: null,
         count: 1,
@@ -97,7 +97,7 @@ describe(useClusterInput, () => {
       useClusterInput({ ...OPTIONS, groups }),
     );
 
-    expect(result.current.groupOf(BOTH).key).toBe("event-subtype-eclipse");
+    expect(result.current.groupOf(BOTH).key).toBe("event-type-eclipse");
   });
 
   it("names a derived time group by its formatted heading", () => {
@@ -165,21 +165,21 @@ describe(useClusterInput, () => {
       createEventGroupFields(await findFixtureFacets()),
     );
     const square = createRecord("square", "2026-03-04T10:00:00Z", undefined, [
-      "Simple Aspect",
+      "Aspect",
     ]);
     const { result } = renderHook(() =>
       useClusterInput({
         ...OPTIONS,
         attributes,
         events: [square],
-        grouping: { levels: ["event-subtype"] },
+        grouping: { levels: ["event-type"] },
       }),
     );
 
     expect(result.current.groupOf(square)).toStrictEqual({
-      id: "/0:event-subtype-simple-aspect",
-      key: "event-subtype-simple-aspect",
-      label: "Simple Aspect",
+      id: "/0:event-type-aspect",
+      key: "event-type-aspect",
+      label: "Aspect",
     });
   });
 });

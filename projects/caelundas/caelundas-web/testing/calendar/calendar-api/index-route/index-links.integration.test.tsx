@@ -246,11 +246,11 @@ describe("index", () => {
       // The month's groups are read under the new filter before any is opened, since opening one writes the link and would race the filter's own write.
       await waitFor(() => {
         expect(
-          screen.queryAllByRole("button", { name: /^Direction, / }).length,
+          screen.queryAllByRole("button", { name: /^Planetary, / }).length,
         ).toBeGreaterThan(0);
-        // Mercury has no simple aspect, which the unfiltered month's groups held.
+        // Mercury has no aspect, which the unfiltered month's groups held.
         expect(
-          screen.queryAllByRole("button", { name: /^Simple Aspect, / }),
+          screen.queryAllByRole("button", { name: /^Aspect, / }),
         ).toHaveLength(0);
       }, BUILDER_WAIT);
 
@@ -294,11 +294,7 @@ describe("index", () => {
 
       // The month's groups are read under the looser filter before any is opened, since opening one writes the link and would race the filter's own write.
       await expect(
-        screen.findAllByRole(
-          "button",
-          { name: /^Simple Aspect, / },
-          BUILDER_WAIT,
-        ),
+        screen.findAllByRole("button", { name: /^Aspect, / }, BUILDER_WAIT),
       ).resolves.not.toHaveLength(0);
 
       // Read afresh, since a slow reload may have drawn a new toolbar.
