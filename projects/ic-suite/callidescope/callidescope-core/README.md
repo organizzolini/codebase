@@ -5,16 +5,18 @@
 **Builds the call graph from traced TypeScript source and measures its depth and breadth.**
 
 This package is the analysis layer of the
-[`@callidescope/cli`](../callidescope-cli/README.md) package graph: it depends
-on [`@callidescope/interface`](../callidescope-interface/README.md), the graph's
-leaf, [`@callidescope/input`](../callidescope-input/README.md) and
-[`@callidescope/output`](../callidescope-output/README.md), and
-`@codebase/observability` and `@codebase/processes`, both bundled into it. It owns the whole run; the `cli` and `nx` hosts only
+[`@callidescope/cli`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-cli/README.md) package graph: it depends
+on [`@callidescope/interface`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-interface/README.md), the graph's
+leaf, [`@callidescope/input`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-input/README.md) and
+[`@callidescope/output`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-output/README.md). It owns the whole run; the `cli` and `nx` hosts only
 wrap it.
 
 ```bash
 npm install --save-dev @callidescope/core
 ```
+
+It needs TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later).
+TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 ## What This Package Owns
 
@@ -29,7 +31,7 @@ npm install --save-dev @callidescope/core
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
 - **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) `limits` (lists every project's resolved limits) and `call-stacks` (reads a run into named callables and their deepest paths) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
-- **`comparison`** — compares two measurements, and two refs, over the run above; it exports the `NOTHING_CHANGED` sentence, which `callidescope-cli` and `callidescope-nx` give to `ComparisonDeliveryService` of `@codebase/processes`, the service that checks a report's destination and writes or prints it
+- **`comparison`** — compares two measurements, and two refs, over the run above; it exports the `NOTHING_CHANGED` sentence, which `callidescope-cli` and `callidescope-nx` give to `ComparisonDeliveryService`, the service that checks a report's destination and writes or prints it
 
 ## Comparing the call stacks of two refs
 
@@ -89,13 +91,3 @@ paths are reported even below the configured limit and do not fail a gate on
 their own. A metric path through one is a lower bound, printed as `≥ n`.
 Each result carries its owning Nx project and root callable, so scoped gates
 select findings by explicit project ownership rather than source-path prefixes.
-
-## Test
-
-```bash
-nx run callidescope-core:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
