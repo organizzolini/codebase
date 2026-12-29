@@ -480,8 +480,11 @@ export class PathsService {
       tree: args.tree,
     });
     const projectRootPath = path.resolve(args.workspaceRoot, project.root);
-    const instances = await this.instancesService.findProjectInstances({
-      configurationPath: args.configurationPath,
+    const instances = this.instancesService.findProjectInstances({
+      configuration:
+        await this.configurationService.loadConformetryConfiguration(
+          args.configurationPath,
+        ),
       project,
       workspaceRoot: args.workspaceRoot,
     });

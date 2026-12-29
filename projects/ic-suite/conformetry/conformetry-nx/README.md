@@ -42,9 +42,12 @@ no filename is searched for. A plugin entry without it fails with a
 option, and so does the bootstrap, which reads it from `nx.json`. The executor
 and the `sync` generator take the same path as a `configuration` option, which
 wins over the registration when both are set. The path is relative to the
-workspace root, whatever directory a command runs from. The plugin matches
-project manifests, never the configuration, whose name is an option no glob can
-hold, so an edit to the configuration alone does not re-run inference.
+workspace root, whatever directory a command runs from.
+
+An edited configuration, or file it imports, is read again with the Nx daemon
+and without it, since Nx runs plugins in a new process for each project graph.
+Only JavaScript or JSON it imports, edited within about a second of the last
+graph or with `NX_ISOLATE_PLUGINS=false`, can be missed: run `nx reset`.
 
 Then type your configuration as `ConformetryNxConfiguration` rather than
 `ConformetryConfiguration`, so instance groups are checked against what Nx can
@@ -113,7 +116,19 @@ An instance belongs to the deepest project holding it, so a root with projects
 beneath it gets the target only for files of its own.
 
 A project whose instance groups locate nothing gets no target. Running the
-executor on it says that nothing was checked.
+executor on it says that nothing was checked, as it does when `languages` fits
+none of the project's files.
+
+An instance no project holds is checked by no target, and a warning names it
+while Nx builds its graph. A project Nx leaves out, such as one in `.nxignore`,
+holds nothing: its instances belong to the project above it. One that the
+plugin's `exclude` in `nx.json` matches still holds its instances, unchecked.
+
+A cached result is reused only while the project's files, the configuration, all
+it imports, the template folders and the emitted plugin stay as they were, even
+where git ignores one or it is outside the workspace.
+
+The report goes to standard output and log lines go to standard error.
 
 | Executor option | Purpose                                                                                                                                             |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

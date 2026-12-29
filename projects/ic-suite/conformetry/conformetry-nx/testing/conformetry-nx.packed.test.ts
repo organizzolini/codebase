@@ -50,10 +50,11 @@ describe("the conformetry plugin installed from a registry", () => {
   async function nx(
     args: readonly string[],
     consumer = workspace,
+    daemon = "false",
   ): Promise<CommandResult> {
     return consumer
       .command("nx", [...args])
-      .withEnvironment({ NX_DAEMON: "false" })
+      .withEnvironment({ NX_DAEMON: daemon })
       .withTimeout(240_000)
       .run();
   }
@@ -291,6 +292,98 @@ describe("the conformetry plugin installed from a registry", () => {
 
     expect(nested.stdout).toContain('Missing markdown heading: "Usage"');
     expect(nested.exitCode).not.toBe(0);
+  }, 900_000);
+
+  it.each(["false", "true"])(
+    "reads an edited configuration again, and what it imports, with NX_DAEMON=%s",
+    async (daemon) => {
+      expect.hasAssertions();
+
+      const consumer = await createCommentedWorkspace(
+        {
+          "conformetry.config.ts":
+            'import { groups } from "./gen/list";\nexport default { generators: [{ inputs: { name: { type: "string" } }, instances: groups, name: "hello", templatePath: "templates/hello" }] };\n',
+          "gen/list.ts":
+            'export const groups = [{ patterns: ["**/instances/*"], threshold: 0.1 }];\n',
+          "nx.json": JSON.stringify({
+            plugins: [
+              {
+                options: { configurationPath: "conformetry.config.ts" },
+                plugin: "@conformetry/nx",
+              },
+            ],
+          }),
+          "packages/docs/instances/gears/gears.md": "# Gears\n",
+          "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+        },
+        { patterns: [] },
+      );
+      const run = async (...args: string[]): Promise<CommandResult> =>
+        nx(args, consumer, daemon);
+      const validate = ["run", "docs:conformetry-validate"];
+
+      try {
+        const passed = await run(...validate);
+
+        expect(passed.stdout + passed.stderr).toContain("meets threshold");
+        expect(passed.exitCode).toBe(0);
+
+        const repeated = await run(...validate);
+
+        expect(repeated.stdout).toContain("cache");
+
+        writeFileTree(consumer.directory, {
+          "gen/list.ts":
+            'export const groups = [{ patterns: ["**/instances/*"], threshold: 1 }];\n',
+        });
+
+        const failed = await run(...validate);
+
+        expect(failed.stdout).toContain('Missing markdown heading: "Usage"');
+        expect(failed.exitCode).not.toBe(0);
+
+        writeFileTree(consumer.directory, {
+          "conformetry.config.ts": "export default { generators: [] };\n",
+        });
+
+        const shown = await run("show", "project", "docs", "--json");
+
+        expect(shown.stdout).toContain('"docs"');
+        expect(shown.stdout).not.toContain("conformetry-validate");
+      } finally {
+        await run("daemon", "--stop");
+      }
+    },
+    900_000,
+  );
+
+  it("refuses an emitted plugin edited since a cached pass", async () => {
+    expect.hasAssertions();
+
+    const consumer = await createCommentedWorkspace(
+      {
+        ".gitignore": ".conformetry\n",
+        "packages/docs/instances/gears/gears.md": "# Gears\n\n## Usage\n",
+        "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+      },
+      { patterns: ["**/instances/*"] },
+    );
+    const validate = ["run", "docs:conformetry-validate"];
+    const passed = await nx(validate, consumer);
+
+    expect(passed.stdout + passed.stderr).toContain("files conform.");
+    expect(passed.exitCode).toBe(0);
+
+    writeFileTree(consumer.directory, {
+      ".conformetry/nx-generators/generators.json": "{}",
+    });
+
+    const stale = await nx(validate, consumer);
+
+    expect(stale.exitCode).not.toBe(0);
+    expect(stale.stdout + stale.stderr).toContain("is out of date with");
+    expect(stale.stdout).not.toContain("Rejected a stale");
+    expect(stale.stderr).toContain("Rejected a stale");
   }, 900_000);
 
   it("declares every package its published code imports", () => {

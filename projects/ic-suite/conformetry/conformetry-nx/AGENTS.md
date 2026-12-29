@@ -6,8 +6,8 @@ Nx plugin providing dynamic generator scaffolding and conformance verification t
 
 - `adapter/` — Backs generation with an Nx `Tree` instead of the filesystem (`AdapterService`).
 - `generator/` — Derives an Nx generator plugin from the conformetry configuration (`GeneratorService`). `generator/modules/bootstrap/` emits it and links it for Nx at install time (`BootstrapService`).
-- `instances/` — Resolves a project's instance groups from Nx tags and hands them to core's discovery (`InstancesService`).
+- `instances/` — Resolves a project's instance groups from Nx tags and hands them to core's discovery, giving each instance to the deepest project around it and naming those no project holds (`InstancesService`).
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
 - `paths/` — Decides where a generator writes, by reading the workspace it writes into (`PathsService`). `paths/modules/patterns/` matches directories against the patterns a generator's instances use (`PatternsService`).
-- `plugin/` — The plugin's whole surface: infer targets, generate, validate (`PluginService`). `plugin/modules/projects/` finds the workspace's projects as Nx does and merges each one's `project.json` and `package.json` (`ProjectsService`).
+- `plugin/` — The plugin's whole surface: infer targets, generate, validate (`PluginService`). `plugin/modules/cache-inputs/` lists what a cached validation depends on: the configuration, what it imports, the templates, and the emitted plugin (`CacheInputsService`). `plugin/modules/projects/` finds the workspace's projects as Nx does and merges each one's `project.json` and `package.json` (`ProjectsService`).
 - `scope/` — Reads an instance group as Nx resolves it (`ScopeService`).

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { InstanceDiscoveryModule } from "@conformetry/core";
-import { ConfigurationModule } from "@conformetry/input";
+import { ConfigurationModule, ConfigurationService } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { WorkspaceProjectModule } from "@codebase/processes";
@@ -67,6 +67,7 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
 
 describe(InstancesService, () => {
   const readWorkspaceRoot = useTemporaryDirectory("nx-workspace");
+  let load: ConfigurationService["loadConformetryConfiguration"];
   let service: InstancesService;
   let workspaceRoot: string;
 
@@ -81,6 +82,10 @@ describe(InstancesService, () => {
     });
 
     service = built.instance;
+    load = async (configurationPath) =>
+      built.module
+        .get(ConfigurationService)
+        .loadConformetryConfiguration(configurationPath);
     workspaceRoot = readWorkspaceRoot();
     await populateWorkspace(workspaceRoot);
   });
@@ -126,19 +131,21 @@ describe(InstancesService, () => {
           "utf8",
         );
 
-        await expect(
+        expect(
           service.findProjectInstances({
-            configurationPath,
+            configuration: await load(configurationPath),
             project: PROJECT,
             workspaceRoot,
           }),
-        ).resolves.toStrictEqual([]);
+        ).toStrictEqual([]);
       },
     );
 
     it("keeps only the instances inside the project", async () => {
-      const instances = await service.findProjectInstances({
-        configurationPath: path.join(workspaceRoot, "conformetry.config.json"),
+      const instances = service.findProjectInstances({
+        configuration: await load(
+          path.join(workspaceRoot, "conformetry.config.json"),
+        ),
         project: PROJECT,
         workspaceRoot,
       });
@@ -165,8 +172,10 @@ describe(InstancesService, () => {
         "utf8",
       );
 
-      const instances = await service.findProjectInstances({
-        configurationPath: path.join(workspaceRoot, "workspace.config.json"),
+      const instances = service.findProjectInstances({
+        configuration: await load(
+          path.join(workspaceRoot, "workspace.config.json"),
+        ),
         project: PROJECT,
         workspaceRoot,
       });
@@ -196,8 +205,10 @@ describe(InstancesService, () => {
         "utf8",
       );
 
-      const instances = await service.findProjectInstances({
-        configurationPath: path.join(workspaceRoot, "threshold.config.json"),
+      const instances = service.findProjectInstances({
+        configuration: await load(
+          path.join(workspaceRoot, "threshold.config.json"),
+        ),
         project: PROJECT,
         workspaceRoot,
       });
@@ -207,8 +218,10 @@ describe(InstancesService, () => {
 
     it("leaves the threshold unset when the group declares none", async () => {
       // Unset rather than defaulted to 1, so a run-level flag still applies.
-      const instances = await service.findProjectInstances({
-        configurationPath: path.join(workspaceRoot, "conformetry.config.json"),
+      const instances = service.findProjectInstances({
+        configuration: await load(
+          path.join(workspaceRoot, "conformetry.config.json"),
+        ),
         project: PROJECT,
         workspaceRoot,
       });
@@ -252,8 +265,8 @@ describe(InstancesService, () => {
         "utf8",
       );
 
-      const instances = await service.findProjectInstances({
-        configurationPath: path.join(root, "conformetry.config.json"),
+      const instances = service.findProjectInstances({
+        configuration: await load(path.join(root, "conformetry.config.json")),
         project: PROJECT,
         workspaceRoot: root,
       });
@@ -292,8 +305,10 @@ describe(InstancesService, () => {
           "src/modules/outer/outer.ts": "",
         });
 
-        const instances = await service.findProjectInstances({
-          configurationPath: path.join(nestedRoot, "conformetry.config.json"),
+        const instances = service.findProjectInstances({
+          configuration: await load(
+            path.join(nestedRoot, "conformetry.config.json"),
+          ),
           project: { ...PROJECT, root },
           workspaceRoot: nestedRoot,
         });
@@ -325,8 +340,10 @@ describe(InstancesService, () => {
     });
 
     it("skips groups whose tags the project does not carry", async () => {
-      const instances = await service.findProjectInstances({
-        configurationPath: path.join(workspaceRoot, "conformetry.config.json"),
+      const instances = service.findProjectInstances({
+        configuration: await load(
+          path.join(workspaceRoot, "conformetry.config.json"),
+        ),
         project: { ...PROJECT, tags: ["type:application"] },
         workspaceRoot,
       });

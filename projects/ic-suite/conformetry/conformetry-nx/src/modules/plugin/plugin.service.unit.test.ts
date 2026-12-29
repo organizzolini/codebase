@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { GenerationService } from "@conformetry/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { createTree } from "nx/src/generators/testing-utils/create-tree";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import {
@@ -277,11 +277,14 @@ describe(PluginService, () => {
       // A target there would duplicate every other project's work.
       const targets = await service.inferTargets({
         options,
-        projectConfigurationFiles: ["project.json"],
+        projectConfigurationFiles: [
+          "packages/widgets/project.json",
+          "project.json",
+        ],
         workspaceRoot,
       });
 
-      expect(targets.size).toBe(0);
+      expect([...targets.keys()]).toStrictEqual(["packages/widgets"]);
     });
 
     it.each([
@@ -338,7 +341,7 @@ describe(PluginService, () => {
           // a workspace hides from Nx.
           inputs: [
             "default",
-            `{workspaceRoot}/${options.configurationPath}`,
+            "{workspaceRoot}/conformetry.config.json",
             "{workspaceRoot}/.conformetry/nx-generators/**/*",
             "{workspaceRoot}/templates/widget/**/*",
             { runtime: expect.stringContaining("node -e '") as string },
@@ -356,6 +359,46 @@ describe(PluginService, () => {
       });
 
       expect(targets.get("packages/widgets")).toBeDefined();
+    });
+
+    it("runs again when a file the configuration imports changes, or the emitted plugin", async () => {
+      const root = createTemporaryDirectory("nx-imports");
+
+      writeFileTree(root, {
+        ".conformetry/nx-generators/generators.json": "{}",
+        "conformetry.config.ts":
+          'import { generators } from "./gen/list";\nexport default { generators };',
+        "gen/list.ts": `export const generators = [
+  { instances: [{ patterns: ["instances/*"] }], name: "a", templatePath: "templates/a" },
+];`,
+        "instances/gears/gears.md": "",
+        "project.json": "{}",
+      });
+
+      const targets = await service.inferTargets({
+        options: { configurationPath: "conformetry.config.ts" },
+        projectConfigurationFiles: ["project.json"],
+        workspaceRoot: root,
+      });
+      const inputs = targets.get(".")?.["conformetry-validate"]?.inputs ?? [];
+      const command = inputs.find((input) => typeof input === "object");
+      const hash = (): string =>
+        execFileSync("sh", ["-c", command?.runtime ?? ""], {
+          cwd: root,
+          encoding: "utf8",
+        });
+      const digests = [hash()];
+
+      for (const file of [
+        "gen/list.ts",
+        ".conformetry/nx-generators/generators.json",
+      ]) {
+        writeFileTree(root, { [file]: "// Edited" });
+        digests.push(hash());
+      }
+
+      expect(inputs).toContain("{workspaceRoot}/gen/list.ts");
+      expect(new Set(digests).size).toBe(3);
     });
 
     it("infers nothing onto a project with no instances", async () => {
@@ -781,68 +824,6 @@ describe(PluginService, () => {
       ).rejects.toThrow(
         'the "configuration" option, or the "configurationPath" option of the @conformetry/nx plugin in nx.json,',
       );
-    });
-  });
-
-  describe("buildTemplateHashCommand", () => {
-    let root: string;
-
-    beforeEach(() => {
-      root = createTemporaryDirectory("template-hash");
-      mkdirSync(path.join(root, "templates/widget/{{name}}"), {
-        recursive: true,
-      });
-      writeFileSync(path.join(root, "templates/widget/{{name}}/a.ts"), "a");
-      writeFileSync(path.join(root, "templates/widget/settings.json"), "{}");
-    });
-
-    function hash(templatePaths = ["templates/widget"]): string {
-      return execFileSync(
-        process.execPath,
-        ["-e", service.buildTemplateHashProgram(templatePaths)],
-        { cwd: root, encoding: "utf8" },
-      );
-    }
-
-    it("prints the same digest for the same contents", () => {
-      expect(hash()).toMatch(/^[A-Za-z0-9+/]{43}=$/);
-      expect(hash()).toBe(hash());
-    });
-
-    it("changes when a file is edited", () => {
-      const before = hash();
-
-      writeFileSync(
-        path.join(root, "templates/widget/settings.json"),
-        '{"a":1}',
-      );
-
-      expect(hash()).not.toBe(before);
-    });
-
-    it("changes when a file is added or removed", () => {
-      const before = hash();
-
-      writeFileSync(path.join(root, "templates/widget/b.ts"), "b");
-      const added = hash();
-      rmSync(path.join(root, "templates/widget/b.ts"));
-
-      expect(added).not.toBe(before);
-      expect(hash()).toBe(before);
-    });
-
-    it("skips a template folder that does not exist", () => {
-      expect(hash(["templates/widget", "templates/missing"])).toBe(hash());
-    });
-
-    it("survives a quote in a path", () => {
-      expect(() => hash(["it's"])).not.toThrow();
-    });
-
-    it("keeps a quote in a path out of the shell command", () => {
-      const command = service.buildTemplateHashCommand(["it's"]);
-
-      expect(command).toMatch(/^node -e '[^']+'$/);
     });
   });
 });

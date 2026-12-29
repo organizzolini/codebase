@@ -538,7 +538,7 @@ describe(PathsService, () => {
         createMock<InstancesService>({
           findProjectInstances: vi
             .fn<InstancesService["findProjectInstances"]>()
-            .mockResolvedValue(instances),
+            .mockReturnValue(instances),
         }),
         createMock<ConfigurationService>(),
         directoriesService,

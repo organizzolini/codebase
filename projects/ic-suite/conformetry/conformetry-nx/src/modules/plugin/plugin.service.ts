@@ -5,7 +5,7 @@ import { RunService, TemplateDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
-import { readJsonFile } from "@nx/devkit";
+import { logger as nxLogger, readJsonFile } from "@nx/devkit";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -25,8 +25,9 @@ import {
 import { OptionsService } from "../options/options.service";
 import { PathsService } from "../paths/paths.service";
 
+import { CacheInputsService } from "./modules/cache-inputs/cache-inputs.service";
 import { ProjectsService } from "./modules/projects/projects.service";
-import { TEMPLATE_HASH_SOURCE } from "./plugin.constants";
+import { NAMED_INSTANCE_COUNT } from "./plugin.constants";
 
 import type { ConformetryPluginOptions } from "../options/options.types";
 import type {
@@ -52,6 +53,7 @@ export class PluginService {
 
   constructor(
     private readonly adapterService: AdapterService,
+    private readonly cacheInputsService: CacheInputsService,
     private readonly instancesService: InstancesService,
     private readonly configurationService: ConfigurationService,
     private readonly generatorService: GeneratorService,
@@ -218,55 +220,19 @@ export class PluginService {
     );
   }
 
-  /**
-   * Inputs that invalidate validation when a template changes.
-   *
-   * Template files sit outside the configuration, so cache hits would survive edits.
-   */
-  private async resolveTemplateInputs(args: {
-    configurationPath: string;
-  }): Promise<(string | { runtime: string })[]> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
-    const templatePaths = [
-      ...new Set(
-        configuration.generators.map((generator) => generator.templatePath),
-      ),
-    ];
+  /** Says which instances no project holds, since no target then checks them. */
+  private warnOfUncheckedInstances(instances: readonly string[]): void {
+    if (instances.length === 0) return;
 
-    return [
-      ...templatePaths.map(
-        (templatePath) => `{workspaceRoot}/${templatePath}/**/*`,
-      ),
-      { runtime: this.buildTemplateHashCommand(templatePaths) },
-    ];
+    const named = instances.slice(0, NAMED_INSTANCE_COUNT);
+    const others = instances.length - named.length;
+
+    nxLogger.warn(
+      `👔 Left ${instances.length} instances unchecked, as no project holds them: ${named.join(", ")}${others === 0 ? "" : ` and ${others} more`}. Declare a project around them, or exclude them from their instance group.`,
+    );
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Builds the command that digests the template folders.
-   *
-   * A Node program, not `find` and `shasum`, so it behaves the same everywhere.
-   * The program travels base64-encoded, so no path can alter the shell command.
-   */
-  public buildTemplateHashCommand(templatePaths: string[]): string {
-    const encoded = Buffer.from(
-      this.buildTemplateHashProgram(templatePaths),
-    ).toString("base64");
-
-    return `node -e 'eval(Buffer.from("${encoded}","base64").toString())'`;
-  }
-
-  /** Builds the Node program that prints one digest of the template folders. */
-  public buildTemplateHashProgram(templatePaths: string[]): string {
-    return TEMPLATE_HASH_SOURCE.replace(
-      "DIRECTORIES",
-      JSON.stringify(templatePaths),
-    );
-  }
 
   /**
    * Infers a validation target onto each project with instances.
@@ -284,21 +250,31 @@ export class PluginService {
       args.workspaceRoot,
       pluginOptions.configurationPath,
     );
-    const templateInputs = await this.resolveTemplateInputs({
-      configurationPath,
-    });
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
-    const discoveryCache = new Map<string, Instance[]>();
-
-    for (const project of this.projectsService.readProjects({
+    const configuration =
+      await this.configurationService.loadConformetryConfiguration(
+        configurationPath,
+      );
+    const projects = this.projectsService.readProjects({
       files: args.projectConfigurationFiles,
       workspaceRoot: args.workspaceRoot,
-    })) {
-      const instances = await this.instancesService.findProjectInstances({
-        configurationPath,
-        discoveryCache,
+    });
+    const search = {
+      configuration,
+      discoveryCache: new Map<string, Instance[]>(),
+      projectRoots: projects.map(({ root }) => root),
+      workspaceRoot: args.workspaceRoot,
+    };
+    const inputs = this.cacheInputsService.list({
+      configuration,
+      configurationPath,
+      workspaceRoot: args.workspaceRoot,
+    });
+    const targetsByProjectRoot = new Map<string, InferredTargets>();
+
+    for (const project of projects) {
+      const instances = this.instancesService.findProjectInstances({
+        ...search,
         project,
-        workspaceRoot: args.workspaceRoot,
       });
 
       if (instances.length === 0) {
@@ -309,21 +285,15 @@ export class PluginService {
         [pluginOptions.validateTargetName]: {
           cache: true,
           executor: `${CONFORMETRY_NX_PLUGIN_NAME}:validate`,
-          // The executor refuses to run against a drifted plugin, so the
-          // configuration and the emitted plugin are inputs: without them a
-          // cache hit would skip that check entirely. Every configured
-          // template folder, and a hash of their contents, joins them for the
-          // same reason — see `resolveTemplateInputs`.
-          inputs: [
-            "default",
-            `{workspaceRoot}/${pluginOptions.configurationPath}`,
-            `{workspaceRoot}/${DEFAULT_OUTPUT_PATH}/**/*`,
-            ...templateInputs,
-          ],
+          inputs,
           options: {},
         },
       });
     }
+
+    this.warnOfUncheckedInstances(
+      this.instancesService.findUncheckedInstances(search),
+    );
 
     return targetsByProjectRoot;
   }
@@ -404,8 +374,12 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const instances = await this.instancesService.findProjectInstances({
-      configurationPath,
+    const configuration =
+      await this.configurationService.loadConformetryConfiguration(
+        configurationPath,
+      );
+    const instances = this.instancesService.findProjectInstances({
+      configuration,
       project: args.project,
       workspaceRoot: args.workspaceRoot,
     });
@@ -422,10 +396,7 @@ export class PluginService {
     }
 
     const result = this.runService.validateInstances({
-      configuration:
-        await this.configurationService.loadConformetryConfiguration(
-          configurationPath,
-        ),
+      configuration,
       instances,
       languageNames: args.languageNames,
       threshold: args.threshold,

@@ -1,6 +1,7 @@
 // 🏷️ Types
 
 import type { ProjectScope } from "../instances/instances.types";
+import type { InferredInput } from "./modules/cache-inputs/cache-inputs.types";
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
 import type { Tree } from "@nx/devkit";
@@ -9,11 +10,8 @@ import type { Tree } from "@nx/devkit";
 export interface InferredTarget {
   readonly cache: boolean;
   readonly executor: string;
-  /**
-   * What must invalidate the cached result: files and globs, or the output of
-   * a command (`runtime`).
-   */
-  readonly inputs?: (string | { readonly runtime: string })[];
+  /** What must invalidate the cached result. */
+  readonly inputs?: InferredInput[];
   readonly options: Record<string, unknown>;
 }
 

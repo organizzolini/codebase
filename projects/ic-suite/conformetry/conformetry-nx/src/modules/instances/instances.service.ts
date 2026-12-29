@@ -1,7 +1,6 @@
 import path from "node:path";
 
 import { InstanceDiscoveryService } from "@conformetry/core";
-import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import { WorkspaceProjectService } from "@codebase/processes";
@@ -10,7 +9,7 @@ import { ScopeService } from "../scope/scope.service";
 
 import type {
   FindProjectInstancesArguments,
-  ProjectScope,
+  FindUncheckedInstancesArguments,
 } from "./instances.types";
 import type { Instance } from "@conformetry/core";
 
@@ -24,7 +23,6 @@ export class InstancesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly configurationService: ConfigurationService,
     private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly scopeService: ScopeService,
     private readonly workspaceProjectService: WorkspaceProjectService,
@@ -36,42 +34,24 @@ export class InstancesService {
 
   // 🔏 Private Methods
 
-  /** Drops what a project nested inside this one holds, since that one answers for it. */
-  private keepOwnInstances(args: {
-    instances: Instance[];
-    project: ProjectScope;
-    workspaceRoot: string;
-  }): Instance[] {
-    const { project, workspaceRoot } = args;
-    const holders = this.workspaceProjectService.findHolders({
-      folders: args.instances.map((instance) => {
-        return this.readFolder({ instance, workspaceRoot });
-      }),
-      workspaceRoot,
-    });
-
-    return args.instances.filter((instance) => {
-      const holder = holders.get(this.readFolder({ instance, workspaceRoot }));
-      const relativeHolder = path.posix.relative(
-        project.root,
-        holder ?? project.root,
-      );
-
-      return relativeHolder === "" || relativeHolder.startsWith("..");
-    });
-  }
-
-  /** Where an instance sits, from the workspace root, as Nx spells a folder. */
-  private readFolder(args: {
+  /** The deepest project whose folder holds an instance, if any does. */
+  private findHolder(args: {
     instance: Instance;
+    projectRoots: readonly string[];
     workspaceRoot: string;
-  }): string {
-    const folder = path.relative(
-      args.workspaceRoot,
-      path.join(args.instance.path, args.instance.name),
-    );
+  }): string | undefined {
+    const folder = path
+      .relative(
+        args.workspaceRoot,
+        this.instanceDiscoveryService.readFolder(args.instance),
+      )
+      .replaceAll("\\", "/");
+    const [deepest] = args.projectRoots
+      .map((root) => ({ below: path.posix.relative(root, folder), root }))
+      .filter(({ below }) => below !== ".." && !below.startsWith("../"))
+      .toSorted((left, right) => left.below.length - right.below.length);
 
-    return folder === "" ? "." : folder.replaceAll("\\", "/");
+    return deepest?.root;
   }
 
   // 🌎 Public Methods
@@ -81,31 +61,64 @@ export class InstancesService {
    *
    * Globs stay workspace-relative. An instance belongs to the deepest project holding it.
    */
-  public async findProjectInstances(
-    args: FindProjectInstancesArguments,
-  ): Promise<Instance[]> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
+  public findProjectInstances(args: FindProjectInstancesArguments): Instance[] {
+    const { configuration, project, workspaceRoot } = args;
+    const projectRoots = [
+      // Another plugin may have declared this one.
+      project.root,
+      ...(args.projectRoots ??
+        this.workspaceProjectService.listProjects(workspaceRoot)),
+    ];
+
+    return this.instanceDiscoveryService
+      .findGroupInstances({
+        cache: args.discoveryCache,
+        groups: configuration.generators
+          .flatMap((generator) => generator.instances)
+          .flatMap((group) => {
+            // A tagged group is read inside the project; an untagged one is the
+            // workspace glob any host resolves. Both come back as globs.
+            return this.scopeService.resolveGroup({ group, project });
+          }),
+        rootPath: path.resolve(workspaceRoot, project.root),
+        workingDirectory: workspaceRoot,
+      })
+      .filter((instance) => {
+        return (
+          this.findHolder({ instance, projectRoots, workspaceRoot }) ===
+          project.root
+        );
+      });
+  }
+
+  /** The instances no project holds, which no target can validate, by workspace path. */
+  public findUncheckedInstances(
+    args: FindUncheckedInstancesArguments,
+  ): string[] {
+    const { configuration, workspaceRoot } = args;
+    const projectRoots =
+      args.projectRoots ??
+      this.workspaceProjectService.listProjects(workspaceRoot);
+
+    return this.instanceDiscoveryService
+      .findGroupInstances({
+        cache: args.discoveryCache,
+        // A tagged group is read inside a project alone.
+        groups: this.instanceDiscoveryService.readWorkspaceGroups(
+          configuration.generators.flatMap((generator) => generator.instances),
+        ),
+        // A glob may reach outside the workspace.
+        rootPath: path.parse(workspaceRoot).root,
+        workingDirectory: workspaceRoot,
+      })
+      .filter((instance) => {
+        return (
+          this.findHolder({ instance, projectRoots, workspaceRoot }) ===
+          undefined
+        );
+      })
+      .map((instance) =>
+        path.relative(workspaceRoot, path.join(instance.path, instance.name)),
       );
-    const projectRootPath = path.resolve(args.workspaceRoot, args.project.root);
-
-    const instances = this.instanceDiscoveryService.findGroupInstances({
-      cache: args.discoveryCache,
-      groups: configuration.generators
-        .flatMap((generator) => generator.instances)
-        .flatMap((group) => {
-          // A tagged group is read inside the project; an untagged one is the
-          // workspace glob any host resolves. Both come back as globs.
-          return this.scopeService.resolveGroup({
-            group,
-            project: args.project,
-          });
-        }),
-      rootPath: projectRootPath,
-      workingDirectory: args.workspaceRoot,
-    });
-
-    return this.keepOwnInstances({ ...args, instances });
   }
 }
