@@ -11,3 +11,13 @@ Nx plugin providing dynamic generator scaffolding and conformance verification t
 - `paths/` — Decides where a generator writes, by reading the workspace it writes into (`PathsService`). `paths/modules/patterns/` matches directories against the patterns a generator's instances use (`PatternsService`).
 - `plugin/` — The plugin's whole surface: infer targets, generate, validate (`PluginService`). `plugin/modules/cache-inputs/` lists what a cached validation depends on: the configuration, what it imports, the templates, the emitted plugin and the one expected, and every instance file, never only those Nx is thought to miss (`CacheInputsService`); whatever the executor comes to read belongs there too, and it refuses a cached target without these inputs. `plugin/modules/projects/` finds the workspace's projects as Nx does and merges each one's `project.json` and `package.json` (`ProjectsService`).
 - `scope/` — Reads an instance group as Nx resolves it (`ScopeService`).
+
+## Test
+
+```bash
+nx run conformetry-nx:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

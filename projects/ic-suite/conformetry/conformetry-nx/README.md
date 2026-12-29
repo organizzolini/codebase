@@ -10,8 +10,12 @@ and a cached validation target inferred onto every project that holds
 instances.
 
 ```bash
-npm install --save-dev @conformetry/nx
+npm install --save-dev @conformetry/nx @nx/devkit@<version of nx>
 ```
+
+It needs Nx 23 (23.2.0 or later) or 24, and `@nx/devkit` at the version of
+your `nx`. It brings its own TypeScript, so the one your workspace has does not
+matter.
 
 ## Setup
 
@@ -23,7 +27,7 @@ Register the plugin in `nx.json` and wire the bootstrap into `postinstall`:
     {
       "plugin": "@conformetry/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/conformetry.config.ts",
+        "configurationPath": "conformetry.config.ts",
         "validateTargetName": "conformetry-validate"
       }
     }
@@ -39,10 +43,11 @@ Register the plugin in `nx.json` and wire the bootstrap into `postinstall`:
 The `configurationPath` option is **required**: no default file is assumed and
 no filename is searched for. A plugin entry without it fails with a
 `ConfigurationPathRequiredError` from `@conformetry/interface` naming the
-option, and so does the bootstrap, which reads it from `nx.json`. The executor
-and the `sync` generator take the same path as a `configuration` option, which
-wins over the registration when both are set. The path is relative to the
-workspace root, whatever directory a command runs from.
+option, and so does the bootstrap, which reads it from `nx.json`. Each inferred
+target checks against the path of its own registration. Only the `sync`
+generator takes a `configuration` option, which wins over the registration when
+both are set. The path is relative to the workspace root, whatever directory a
+command runs from.
 
 An edited configuration, or file it imports, is read again with the Nx daemon
 and without it, since Nx runs plugins in a new process for each project graph.
@@ -90,7 +95,7 @@ emitted plugin.
 ## Generating
 
 ```bash
-nx g conformetry:nestjs-service-module --name=billing --project=lexico
+nx g conformetry:nestjs-service-module --name=billing --project=<project>
 ```
 
 Nx prompts for missing inputs from the generator's own schema and writes
@@ -151,10 +156,6 @@ is refused rather than checked:
   not be cached. Use the inferred one, or leave out `cache`, which runs the
   check every time.
 
-Nx starts the hashing commands through `cmd.exe` on Windows. Before Nx 23.2 it
-passes them on with their quotes broken, so there a cached pass can outlive a
-change: use Nx 23.2 or later, or set `"cache": false` on the target.
-
 The report goes to standard output and log lines go to standard error.
 
 | Executor option     | Purpose                                                                                                                                                                         |
@@ -199,16 +200,6 @@ to the projects the template suits.
 instance-group types, and the NestJS services behind them (`PluginService`,
 `AdapterService`, `InstancesService`, `ScopeService`, `OptionsService`).
 
-## Test
-
-```bash
-nx run conformetry-nx:vitest
-```
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).
