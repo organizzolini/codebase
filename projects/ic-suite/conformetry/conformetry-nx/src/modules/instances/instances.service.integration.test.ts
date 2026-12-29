@@ -1,5 +1,5 @@
 import { logger } from "@nx/devkit";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 
@@ -78,6 +78,11 @@ describe("the project answering for an instance", () => {
     return pluginService.runValidation({ options: {}, project, workspaceRoot });
   }
 
+  beforeAll(() => {
+    // The daemon would answer for this repository.
+    vi.stubEnv("NX_DAEMON", "false");
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -146,9 +151,32 @@ describe("the project answering for an instance", () => {
     ).resolves.toStrictEqual(["packages/a"]);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(
-        /6 instances.*no project.*loose\/instances\/a, .*loose\/instances\/e and 1 more/u,
+        /6 instances .*no project.*loose\/instances\/a, .*loose\/instances\/e and 1 more/u,
       ),
     );
+  });
+
+  it("is the one the registration leaves out, whose instances are named", async () => {
+    const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);
+    const workspaceRoot = await createWorkspace(
+      {
+        "packages/b/instances/gears/gears.md": "# Gears\n",
+        "packages/b/project.json": '{"name":"b"}',
+        "project.json": '{"name":"whole"}',
+      },
+      { patterns: ["**/instances/*"], template: "folder" },
+    );
+
+    // Nx hands over no manifest that the registration's `exclude` matches.
+    await expect(infer(workspaceRoot, ["project.json"])).resolves.toStrictEqual(
+      [],
+    );
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/1 instance .*packages\/b\/instances\/gears/u),
+    );
+    await expect(validate(workspaceRoot, ROOT)).resolves.toMatchObject({
+      report: expect.stringContaining("nothing was checked") as string,
+    });
   });
 
   it("says nothing when every instance is held", async () => {

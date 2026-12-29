@@ -8,6 +8,7 @@ import { WorkspaceProjectService } from "@codebase/processes";
 import { ScopeService } from "../scope/scope.service";
 
 import type {
+  FindInstancesByProjectArguments,
   FindProjectInstancesArguments,
   FindUncheckedInstancesArguments,
 } from "./instances.types";
@@ -54,7 +55,48 @@ export class InstancesService {
     return deepest?.root;
   }
 
+  /** The instances no project holds. */
+  private findOrphanInstances({
+    configuration,
+    discoveryCache,
+    projectRoots,
+    workspaceRoot,
+  }: Omit<FindUncheckedInstancesArguments, "excludedProjects">): Instance[] {
+    return this.instanceDiscoveryService
+      .findGroupInstances({
+        cache: discoveryCache,
+        // A tagged group is read inside a project alone.
+        groups: this.instanceDiscoveryService.readWorkspaceGroups(
+          configuration.generators.flatMap((generator) => generator.instances),
+        ),
+        // A glob may reach outside the workspace.
+        rootPath: path.parse(workspaceRoot).root,
+        workingDirectory: workspaceRoot,
+      })
+      .filter(
+        (instance) =>
+          this.findHolder({ instance, projectRoots, workspaceRoot }) ===
+          undefined,
+      );
+  }
+
   // 🌎 Public Methods
+
+  /** The instances of each project that has any, by the project's folder. */
+  public findInstancesByProject({
+    projects,
+    ...search
+  }: FindInstancesByProjectArguments): Map<string, Instance[]> {
+    const found = new Map<string, Instance[]>();
+
+    for (const project of projects) {
+      const instances = this.findProjectInstances({ ...search, project });
+
+      if (instances.length > 0) found.set(project.root, instances);
+    }
+
+    return found;
+  }
 
   /**
    * Expands the instance groups that apply to a project.
@@ -91,34 +133,22 @@ export class InstancesService {
       });
   }
 
-  /** The instances no project holds, which no target can validate, by workspace path. */
+  /** The instances no target checks, by workspace path: those of no project, then those of a project left out. */
   public findUncheckedInstances(
     args: FindUncheckedInstancesArguments,
   ): string[] {
-    const { configuration, workspaceRoot } = args;
-    const projectRoots =
-      args.projectRoots ??
-      this.workspaceProjectService.listProjects(workspaceRoot);
+    const { excludedProjects, ...search } = args;
 
-    return this.instanceDiscoveryService
-      .findGroupInstances({
-        cache: args.discoveryCache,
-        // A tagged group is read inside a project alone.
-        groups: this.instanceDiscoveryService.readWorkspaceGroups(
-          configuration.generators.flatMap((generator) => generator.instances),
-        ),
-        // A glob may reach outside the workspace.
-        rootPath: path.parse(workspaceRoot).root,
-        workingDirectory: workspaceRoot,
-      })
-      .filter((instance) => {
-        return (
-          this.findHolder({ instance, projectRoots, workspaceRoot }) ===
-          undefined
-        );
-      })
-      .map((instance) =>
-        path.relative(workspaceRoot, path.join(instance.path, instance.name)),
-      );
+    return [
+      ...this.findOrphanInstances(search),
+      ...excludedProjects.flatMap((project) =>
+        this.findProjectInstances({ ...search, project }),
+      ),
+    ].map((instance) =>
+      path.relative(
+        args.workspaceRoot,
+        path.join(instance.path, instance.name),
+      ),
+    );
   }
 }

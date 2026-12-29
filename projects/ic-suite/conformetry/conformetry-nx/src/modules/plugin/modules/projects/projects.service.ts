@@ -16,6 +16,7 @@ import {
 import type { ProjectScope } from "../../../instances/instances.types";
 import type {
   FindProjectArguments,
+  MatchedProjects,
   ReadProjectArguments,
   ReadProjectsArguments,
 } from "./projects.types";
@@ -117,12 +118,28 @@ export class ProjectsService {
       .toSorted((left, right) => left.name.localeCompare(right.name));
   }
 
-  /** The projects declared by the manifests Nx matched, one for a folder with both. */
-  public readProjects(args: ReadProjectsArguments): ProjectScope[] {
-    return this.workspaceProjectService
-      .findProjects(args)
-      .map((root) =>
-        this.readProject({ root, workspaceRoot: args.workspaceRoot }),
-      );
+  /**
+   * The projects whose manifests Nx matched, one a folder, and the rest.
+   *
+   * Nx matches none that the registration's `exclude` names.
+   */
+  public async readProjects(
+    args: ReadProjectsArguments,
+  ): Promise<MatchedProjects> {
+    const { workspaceRoot } = args;
+    const matched = this.workspaceProjectService.findProjects(args);
+    const current =
+      await this.workspaceProjectService.listCurrentProjects(workspaceRoot);
+    const excluded = current.filter((root) => !matched.includes(root));
+
+    return {
+      excludedProjects: excluded.map((root) =>
+        this.readProject({ root, workspaceRoot }),
+      ),
+      projectRoots: [...matched, ...excluded],
+      projects: matched.map((root) =>
+        this.readProject({ root, workspaceRoot }),
+      ),
+    };
   }
 }

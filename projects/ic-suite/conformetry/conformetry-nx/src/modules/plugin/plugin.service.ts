@@ -18,7 +18,6 @@ import { GeneratorService } from "../generator/generator.service";
 import { InstancesService } from "../instances/instances.service";
 import {
   CONFORMETRY_NX_PLUGIN_NAME,
-  EXECUTION_OPTION_SURFACE,
   NX_CONFIGURATION_FILENAME,
   PLUGIN_OPTION_SURFACE,
 } from "../options/options.constants";
@@ -29,10 +28,17 @@ import { CacheInputsService } from "./modules/cache-inputs/cache-inputs.service"
 import { ProjectsService } from "./modules/projects/projects.service";
 import { NAMED_INSTANCE_COUNT } from "./plugin.constants";
 
+import type { EmittedFile } from "../generator/generator.types";
+import type {
+  FindUncheckedInstancesArguments,
+  ProjectScope,
+} from "../instances/instances.types";
 import type { ConformetryPluginOptions } from "../options/options.types";
+import type { InferredInput } from "./modules/cache-inputs/cache-inputs.types";
 import type {
   InferredTargets,
   InferTargetsArguments,
+  ListInputsArguments,
   RunGeneratorArguments,
   RunValidationArguments,
   RunValidationResult,
@@ -82,12 +88,10 @@ export class PluginService {
     configurationPath: string;
     workspaceRoot: string;
   }): Promise<void> {
-    const emittedFiles = await this.generatorService.emitPlugin({
-      configurationPath: args.configurationPath,
-      outputPath: DEFAULT_OUTPUT_PATH,
-      packageName: DEFAULT_PACKAGE_NAME,
-      projects: this.projectsService.listWorkspaceProjects(args.workspaceRoot),
-    });
+    const emittedFiles = await this.emitExpectedPlugin(
+      args.configurationPath,
+      this.projectsService.listWorkspaceProjects(args.workspaceRoot),
+    );
 
     for (const emittedFile of emittedFiles) {
       const absolutePath = path.resolve(
@@ -152,6 +156,48 @@ export class PluginService {
     }
   }
 
+  /** The generator plugin these projects should have on disk. */
+  private async emitExpectedPlugin(
+    configurationPath: string,
+    projects: ProjectScope[],
+  ): Promise<EmittedFile[]> {
+    return this.generatorService.emitPlugin({
+      configurationPath,
+      outputPath: DEFAULT_OUTPUT_PATH,
+      packageName: DEFAULT_PACKAGE_NAME,
+      projects,
+    });
+  }
+
+  /** What the validation of each project with instances reads. */
+  private async listInputs({
+    configuration,
+    configurationPath,
+    instances,
+    matched: { excludedProjects, projectRoots, projects },
+    workspaceRoot,
+  }: ListInputsArguments): Promise<Map<string, InferredInput[]>> {
+    const shared = this.cacheInputsService.list({
+      configuration,
+      configurationPath,
+      expectedPlugin: await this.emitExpectedPlugin(configurationPath, [
+        ...projects,
+        ...excludedProjects,
+      ]),
+      workspaceRoot,
+    });
+    const own = this.cacheInputsService.listOfInstances({
+      configuration,
+      instances,
+      projectRoots,
+      workspaceRoot,
+    });
+
+    return new Map(
+      [...own].map(([root, inputs]) => [root, [...shared, ...inputs]]),
+    );
+  }
+
   /** Reads the workspace's `nx.json`, or nothing when there is none. */
   private readNxConfiguration(workspaceRoot: string): unknown {
     const nxConfigurationPath = path.resolve(
@@ -195,9 +241,7 @@ export class PluginService {
    * Nx passes options to `createNodes` but not to a generator, so `nx.json` supplies the path.
    */
   private resolveOptions(args: {
-    configuration?: string;
     options: unknown;
-    surface?: string;
     workspaceRoot: string;
   }): ConformetryPluginOptions {
     const registered = this.optionsService.readRegisteredConfigurationPath(
@@ -212,23 +256,24 @@ export class PluginService {
       {
         ...(registered === undefined ? {} : { configurationPath: registered }),
         ...passed,
-        ...(args.configuration === undefined
-          ? {}
-          : { configurationPath: args.configuration }),
       },
-      args.surface ?? PLUGIN_OPTION_SURFACE,
+      PLUGIN_OPTION_SURFACE,
     );
   }
 
-  /** Says which instances no project holds, since no target then checks them. */
-  private warnOfUncheckedInstances(instances: readonly string[]): void {
+  /** Says which instances no target checks. */
+  private warnOfUncheckedInstances(
+    args: FindUncheckedInstancesArguments,
+  ): void {
+    const instances = this.instancesService.findUncheckedInstances(args);
+
     if (instances.length === 0) return;
 
     const named = instances.slice(0, NAMED_INSTANCE_COUNT);
     const others = instances.length - named.length;
 
     nxLogger.warn(
-      `👔 Left ${instances.length} instances unchecked, as no project holds them: ${named.join(", ")}${others === 0 ? "" : ` and ${others} more`}. Declare a project around them, or exclude them from their instance group.`,
+      `👔 Left ${instances.length} ${instances.length === 1 ? "instance" : "instances"} unchecked, as no project given to @conformetry/nx holds them: ${named.join(", ")}${others === 0 ? "" : ` and ${others} more`}. Declare a project around them, let the plugin's registration in nx.json include theirs, or exclude them from their instance group.`,
     );
   }
 
@@ -254,48 +299,40 @@ export class PluginService {
       await this.configurationService.loadConformetryConfiguration(
         configurationPath,
       );
-    const projects = this.projectsService.readProjects({
+    const matched = await this.projectsService.readProjects({
       files: args.projectConfigurationFiles,
       workspaceRoot: args.workspaceRoot,
     });
     const search = {
       configuration,
       discoveryCache: new Map<string, Instance[]>(),
-      projectRoots: projects.map(({ root }) => root),
       workspaceRoot: args.workspaceRoot,
+      ...matched,
     };
-    const inputs = this.cacheInputsService.list({
+
+    this.warnOfUncheckedInstances(search);
+
+    const inputsByProject = await this.listInputs({
       configuration,
       configurationPath,
+      instances: this.instancesService.findInstancesByProject(search),
+      matched,
       workspaceRoot: args.workspaceRoot,
     });
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
 
-    for (const project of projects) {
-      const instances = this.instancesService.findProjectInstances({
-        ...search,
-        project,
-      });
-
-      if (instances.length === 0) {
-        continue;
-      }
-
-      targetsByProjectRoot.set(project.root, {
-        [pluginOptions.validateTargetName]: {
-          cache: true,
-          executor: `${CONFORMETRY_NX_PLUGIN_NAME}:validate`,
-          inputs,
-          options: {},
+    return new Map(
+      [...inputsByProject].map(([projectRoot, inputs]) => [
+        projectRoot,
+        {
+          [pluginOptions.validateTargetName]: {
+            cache: true,
+            executor: `${CONFORMETRY_NX_PLUGIN_NAME}:validate`,
+            inputs,
+            options: {},
+          },
         },
-      });
-    }
-
-    this.warnOfUncheckedInstances(
-      this.instancesService.findUncheckedInstances(search),
+      ]),
     );
-
-    return targetsByProjectRoot;
   }
 
   /**
@@ -357,12 +394,14 @@ export class PluginService {
   public async runValidation(
     args: RunValidationArguments,
   ): Promise<RunValidationResult> {
+    const threshold =
+      args.threshold === undefined
+        ? undefined
+        : this.configurationService.parseThresholdOption(
+            String(args.threshold),
+          );
     const pluginOptions = this.resolveOptions({
-      ...(args.configuration === undefined
-        ? {}
-        : { configuration: args.configuration }),
       options: args.options,
-      surface: EXECUTION_OPTION_SURFACE,
       workspaceRoot: args.workspaceRoot,
     });
     const configurationPath = path.resolve(
@@ -399,7 +438,7 @@ export class PluginService {
       configuration,
       instances,
       languageNames: args.languageNames,
-      threshold: args.threshold,
+      threshold,
       workingDirectory: args.workspaceRoot,
     });
 

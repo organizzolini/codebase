@@ -2,9 +2,16 @@ import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import path from "node:path";
 
+import {
+  InstanceDiscoveryModule,
+  TemplateDiscoveryModule,
+} from "@conformetry/core";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { ConfigurationSourcesModule } from "@codebase/processes";
+import {
+  ConfigurationSourcesModule,
+  TaskOutputsModule,
+} from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -20,34 +27,67 @@ const CONFIGURATION: ConformetryConfiguration = {
   ],
 };
 
-const OPTIONS = { imports: [ConfigurationSourcesModule] };
+const OPTIONS = {
+  imports: [
+    ConfigurationSourcesModule,
+    InstanceDiscoveryModule,
+    TaskOutputsModule,
+    TemplateDiscoveryModule,
+  ],
+};
 
 describe(CacheInputsService, () => {
   let service: CacheInputsService;
   let root: string;
 
-  function list(
-    configurationPath = "app/conformetry.config.ts",
-  ): InferredInput[] {
+  function list(plugin = "{}"): InferredInput[] {
     return service.list({
       configuration: CONFIGURATION,
-      configurationPath: path.join(root, configurationPath),
+      configurationPath: path.join(root, "app/conformetry.config.ts"),
+      expectedPlugin: [{ content: plugin, filePath: "generators.json" }],
       workspaceRoot: root,
     });
   }
 
-  /** The command Nx runs for its output, which is what it hashes. */
-  function readCommand(): string {
-    const runtime = list().find((input) => typeof input === "object");
-
-    return runtime?.runtime ?? "";
+  /** The commands Nx runs for their output, which is what it hashes. */
+  function readCommands(inputs: InferredInput[]): string[] {
+    return inputs.flatMap((input) =>
+      typeof input === "object" ? [input.runtime] : [],
+    );
   }
 
-  function hash(): string {
-    return execFileSync("sh", ["-c", readCommand()], {
-      cwd: root,
-      encoding: "utf8",
-    });
+  function hash(inputs = list()): string {
+    return readCommands(inputs)
+      .map((command) =>
+        execFileSync("sh", ["-c", command], { cwd: root, encoding: "utf8" }),
+      )
+      .join("\n");
+  }
+
+  /** The inputs of the instances named, in one project. */
+  function listOfInstances(
+    names: string[],
+    projectRoots = ["packages/a"],
+  ): InferredInput[] {
+    return (
+      service
+        .listOfInstances({
+          configuration: CONFIGURATION,
+          instances: new Map([
+            [
+              "packages/a",
+              names.map((name) => ({
+                name,
+                path: path.join(root, "packages/a"),
+                substitutions: { name },
+              })),
+            ],
+          ]),
+          projectRoots,
+          workspaceRoot: root,
+        })
+        .get("packages/a") ?? []
+    );
   }
 
   beforeAll(async () => {
@@ -82,7 +122,7 @@ export const generators = [{ hooks: { postGenerate } }];`,
 
   it("names the configuration, what it imports, the emitted plugin and the templates", () => {
     expect(list()).toStrictEqual([
-      "default",
+      "{projectRoot}/**/*",
       "{workspaceRoot}/app/conformetry.config.ts",
       "{workspaceRoot}/gen/list.ts",
       "{workspaceRoot}/gen/hooks.ts",
@@ -94,7 +134,8 @@ export const generators = [{ hooks: { postGenerate } }];`,
   });
 
   it("names no path of this machine, so a shared cache still hits", () => {
-    const [, encoded = ""] = /"([\w+/=]+)"/u.exec(readCommand()) ?? [];
+    const [, encoded = ""] =
+      /"([\w+/=]+)"/u.exec(readCommands(list())[0] ?? "") ?? [];
 
     expect(Buffer.from(encoded, "base64").toString()).not.toContain(root);
   });
@@ -126,5 +167,73 @@ export const generators = [{ hooks: { postGenerate } }];`,
     rmSync(path.join(root, "templates/widget/settings.json"));
 
     expect(hash()).not.toBe(before);
+  });
+
+  it("changes with the plugin a validation expects to be emitted", () => {
+    expect(hash(list("[]"))).not.toBe(hash());
+  });
+
+  describe("listOfInstances", () => {
+    /** Has git ignore some files, in the workspace itself. */
+    function ignore(rules: string): void {
+      execFileSync("git", ["init", "--quiet", root]);
+      writeFileTree(root, { ".gitignore": rules });
+    }
+
+    beforeEach(() => {
+      writeFileTree(root, {
+        "packages/a/gears/a.ts": "a",
+        "packages/a/gears/other.ts": "b",
+      });
+    });
+
+    it("adds nothing for files Nx hashes itself", () => {
+      ignore("other.ts\n");
+
+      expect(listOfInstances(["gears"])).toStrictEqual([]);
+    }, 30_000);
+
+    it.each([
+      ["git", ".gitignore", ["packages/a"]],
+      ["Nx", ".nxignore", ["packages/a"]],
+      ["a project beneath", "", ["packages/a", "packages/a/gears"]],
+    ])(
+      "changes with a described file that %s keeps from the project",
+      (_case, rules, projectRoots) => {
+        ignore("");
+        if (rules !== "") writeFileTree(root, { [rules]: "gears\n" });
+
+        const before = hash(listOfInstances(["gears"], projectRoots));
+
+        writeFileTree(root, { "packages/a/gears/other.ts": "// Edited" });
+
+        expect(before).not.toBe("");
+        expect(hash(listOfInstances(["gears"], projectRoots))).toBe(before);
+
+        writeFileTree(root, { "packages/a/gears/a.ts": "// Edited" });
+
+        expect(hash(listOfInstances(["gears"], projectRoots))).not.toBe(before);
+      },
+      30_000,
+    );
+
+    it("splits many files over commands a Windows shell can still take", () => {
+      const names = Array.from({ length: 41 }, (_name, index) => `n${index}`);
+
+      ignore("packages\n");
+      writeFileTree(
+        root,
+        Object.fromEntries(
+          names.map((name) => [`packages/a/${name}/a.ts`, name]),
+        ),
+      );
+
+      const commands = readCommands(listOfInstances(names));
+
+      expect(commands).toHaveLength(2);
+      expect(
+        Math.max(...commands.map((command) => command.length)),
+      ).toBeLessThan(8191);
+    }, 30_000);
   });
 });

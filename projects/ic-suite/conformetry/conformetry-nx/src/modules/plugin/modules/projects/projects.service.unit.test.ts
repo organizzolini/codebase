@@ -1,5 +1,5 @@
 import { FsTree } from "nx/src/generators/tree";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WorkspaceProjectModule } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
@@ -21,6 +21,11 @@ describe(ProjectsService, () => {
     }));
   });
 
+  beforeEach(() => {
+    // The daemon would answer for this repository.
+    vi.stubEnv("NX_DAEMON", "false");
+  });
+
   /** Writes a workspace of the given files. */
   function createWorkspace(files: Record<string, string>): string {
     const workspaceRoot = createTemporaryDirectory("nx-projects");
@@ -31,9 +36,9 @@ describe(ProjectsService, () => {
   }
 
   /** Reads the one project of a workspace, declared by the given manifests. */
-  function readWidget(
+  async function readWidget(
     manifests: Record<string, string>,
-  ): ProjectScope | undefined {
+  ): Promise<ProjectScope | undefined> {
     const files = Object.fromEntries(
       Object.entries(manifests).map(([filename, content]) => [
         `packages/Widget/${filename}`,
@@ -41,10 +46,12 @@ describe(ProjectsService, () => {
       ]),
     );
 
-    return service.readProjects({
+    const { projects } = await service.readProjects({
       files: Object.keys(files),
       workspaceRoot: createWorkspace(files),
-    })[0];
+    });
+
+    return projects[0];
   }
 
   it("resolves with its dependencies", async () => {
@@ -125,13 +132,37 @@ describe(ProjectsService, () => {
   });
 
   describe("readProjects", () => {
-    it("reads a project.json holding comments and a trailing comma", () => {
-      expect(
+    it("reads the projects beside those Nx matched, too", async () => {
+      const workspaceRoot = createTemporaryDirectory("excluded-projects");
+
+      writeFileTree(workspaceRoot, {
+        ".nxignore": "packages/ignored\n",
+        "packages/a/project.json": "{}",
+        "packages/b/project.json": '{"tags":["kind:docs"]}',
+        "packages/ignored/project.json": "{}",
+      });
+
+      await expect(
+        service.readProjects({
+          files: ["packages/a/project.json"],
+          workspaceRoot,
+        }),
+      ).resolves.toStrictEqual({
+        excludedProjects: [
+          { name: "b", root: "packages/b", tags: ["kind:docs"] },
+        ],
+        projectRoots: ["packages/a", "packages/b"],
+        projects: [{ name: "a", root: "packages/a", tags: [] }],
+      });
+    });
+
+    it("reads a project.json holding comments and a trailing comma", async () => {
+      await expect(
         readWidget({
           "project.json":
             '{\n  // The name\n  "name": "widget",\n  "tags": ["kind:docs",],\n}',
         }),
-      ).toStrictEqual({
+      ).resolves.toStrictEqual({
         name: "widget",
         root: "packages/Widget",
         tags: ["kind:docs"],
@@ -161,54 +192,60 @@ describe(ProjectsService, () => {
         { "package.json": '{"name":"@acme/widget"}', "project.json": "{}" },
       ],
       ["the folder", "widget", { "project.json": "{}" }],
-    ])("names a project after %s", (_source, name, manifests) => {
-      expect(readWidget(manifests)?.name).toBe(name);
+    ])("names a project after %s", async (_source, name, manifests) => {
+      await expect(readWidget(manifests)).resolves.toMatchObject({ name });
     });
 
-    it("adds the tags of both manifests up, as Nx does", () => {
-      expect(
+    it("adds the tags of both manifests up, as Nx does", async () => {
+      await expect(
         readWidget({
           "package.json":
             '{"keywords":["gears"],"nx":{"tags":["shared","from-package"]}}',
           "project.json": '{"tags":["shared","from-project"]}',
-        })?.tags,
-      ).toStrictEqual([
-        "npm:public",
-        "npm:gears",
-        "shared",
-        "from-package",
-        "from-project",
-      ]);
+        }),
+      ).resolves.toMatchObject({
+        tags: [
+          "npm:public",
+          "npm:gears",
+          "shared",
+          "from-package",
+          "from-project",
+        ],
+      });
     });
 
-    it("reads a folder with both manifests once, and leaves other packages out", () => {
+    it("reads a folder with both manifests once, and leaves other packages out", async () => {
       const files = {
         "fixtures/sample/package.json": '{"name":"sample"}',
         "packages/widget/package.json": "{}",
         "packages/widget/project.json": "{}",
       };
 
-      expect(
-        service
-          .readProjects({
-            files: Object.keys(files),
-            workspaceRoot: createWorkspace(files),
-          })
-          .map((project) => project.root),
-      ).toStrictEqual(["packages/widget"]);
+      const { projects } = await service.readProjects({
+        files: Object.keys(files),
+        workspaceRoot: createWorkspace(files),
+      });
+
+      expect(projects.map((project) => project.root)).toStrictEqual([
+        "packages/widget",
+      ]);
     });
 
     it.each([
       ["no object", '"nope"', []],
       ["a name and tags of other types", '{"name":7,"tags":"nope"}', []],
       ["some tags that are no text", '{"tags":["keep",7,null]}', ["keep"]],
-    ])("survives manifests holding %s", (_case, content, tags) => {
-      expect(readWidget({ "project.json": content })).toStrictEqual({
+    ])("survives manifests holding %s", async (_case, content, tags) => {
+      await expect(
+        readWidget({ "project.json": content }),
+      ).resolves.toStrictEqual({
         name: "widget",
         root: "packages/Widget",
         tags,
       });
-      expect(readWidget({ "package.json": content })?.name).toBe("widget");
+      await expect(
+        readWidget({ "package.json": content }),
+      ).resolves.toMatchObject({ name: "widget" });
     });
   });
 });

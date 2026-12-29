@@ -2,7 +2,10 @@
 
 import type { ProjectScope } from "../instances/instances.types";
 import type { InferredInput } from "./modules/cache-inputs/cache-inputs.types";
+import type { MatchedProjects } from "./modules/projects/projects.types";
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
+import type { Instance } from "@conformetry/core";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 import type { INestApplicationContext } from "@nestjs/common";
 import type { Tree } from "@nx/devkit";
 
@@ -26,6 +29,17 @@ export interface InferTargetsArguments {
   readonly workspaceRoot: string;
 }
 
+/** Arguments for listing what each project's validation reads. */
+export interface ListInputsArguments {
+  readonly configuration: ConformetryConfiguration;
+  /** Absolute path of the file `configuration` was loaded from. */
+  readonly configurationPath: string;
+  /** By the folder of the project they belong to. */
+  readonly instances: ReadonlyMap<string, readonly Instance[]>;
+  readonly matched: MatchedProjects;
+  readonly workspaceRoot: string;
+}
+
 /** `globalThis`, widened with the slot the plugin caches its context in. */
 export type PluginContextGlobal = typeof globalThis & {
   [PLUGIN_CONTEXT_GLOBAL_KEY]?: Promise<INestApplicationContext>;
@@ -41,13 +55,11 @@ export interface RunGeneratorArguments {
 
 /** Arguments for validating one project. */
 export interface RunValidationArguments {
-  /** The executor's `configuration` option, taking precedence over `nx.json`. */
-  readonly configuration?: string;
   readonly languageNames?: string[];
   readonly options: unknown;
   readonly project: ProjectScope;
-  /** Run-level conformance floor; the weakest of the three threshold levels. */
-  readonly threshold?: number;
+  /** Run-level conformance floor, the weakest of the three; text from a command line. */
+  readonly threshold?: number | string;
   readonly workspaceRoot: string;
 }
 

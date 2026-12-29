@@ -122,18 +122,29 @@ none of the project's files.
 An instance no project holds is checked by no target, and a warning names it
 while Nx builds its graph. A project Nx leaves out, such as one in `.nxignore`,
 holds nothing: its instances belong to the project above it. One that the
-plugin's `exclude` in `nx.json` matches still holds its instances, unchecked.
+plugin's `exclude` in `nx.json` matches still holds its instances, so no target
+checks them, the root's included, and the same warning names them.
 
-A cached result is reused only while the project's files, the configuration, all
-it imports, the template folders and the emitted plugin stay as they were, even
-where git ignores one or it is outside the workspace.
+A cached result is reused only while everything the validation reads stays as it
+was: the project's files, its instances, the configuration, all it imports, the
+template folders and the emitted plugin, even where git or Nx ignores one or it
+is outside the workspace, and the projects that shape the emitted plugin. What a
+workspace leaves out of its `default` input still counts. Two things do not:
+
+- A new file that git or Nx ignores, while the Nx daemon runs, as the daemon
+  watches no ignored file. `nx reset` has it look again. An edit to one, or its
+  removal, always counts.
+- The Python interpreter, for which `--skip-nx-cache` checks again.
 
 The report goes to standard output and log lines go to standard error.
 
-| Executor option | Purpose                                                                                                                                             |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configuration` | Configuration file, workspace-root relative. Taken from the `configurationPath` plugin option in `nx.json` when omitted; one of the two is required |
-| `languages`     | Restrict the run to named validators; all run when omitted                                                                                          |
+| Executor option | Purpose                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `languages`     | Restrict the run to named validators; all run when omitted                                                                                     |
+| `threshold`     | Lowest score an instance may have, from 0 to 1, where neither its group nor its generator sets one; `1` when omitted. A blank value is refused |
+
+The configuration is always the one `configurationPath` in `nx.json` names, since
+a cached result depends on it. An option the executor does not have is refused.
 
 ## Tag-scoped instances
 

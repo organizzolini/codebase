@@ -112,17 +112,6 @@ describe(validateExecutor, () => {
     );
   });
 
-  it("passes the configuration option through when the caller set one", async () => {
-    await validateExecutor(
-      { configuration: "other/conformetry.config.ts" },
-      createContext({ projectName: "widgets" }),
-    );
-
-    expect(runValidation).toHaveBeenCalledWith(
-      expect.objectContaining({ configuration: "other/conformetry.config.ts" }),
-    );
-  });
-
   it("passes a language filter through when the caller set one", async () => {
     await validateExecutor(
       { languages: ["typescript"] },
@@ -134,16 +123,19 @@ describe(validateExecutor, () => {
     );
   });
 
-  it("passes a run-level threshold through when the caller set one", async () => {
-    await validateExecutor(
-      { threshold: 0.9 },
-      createContext({ projectName: "widgets" }),
-    );
+  it.each([0.9, ""])(
+    "passes the threshold %j through as set",
+    async (threshold) => {
+      await validateExecutor(
+        { threshold },
+        createContext({ projectName: "widgets" }),
+      );
 
-    expect(runValidation).toHaveBeenCalledWith(
-      expect.objectContaining({ threshold: 0.9 }),
-    );
-  });
+      expect(runValidation).toHaveBeenCalledWith(
+        expect.objectContaining({ threshold }),
+      );
+    },
+  );
 
   it("fails the task when an instance does not conform", async () => {
     runValidation.mockResolvedValue({ ok: false, report: "1 finding." });

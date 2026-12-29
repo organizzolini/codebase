@@ -195,6 +195,8 @@ describe(PluginService, () => {
   let workspaceRoot: string;
 
   beforeAll(async () => {
+    // The daemon would answer for this repository.
+    vi.stubEnv("NX_DAEMON", "false");
     errorSpy = vi
       .spyOn(LoggerService.prototype, "error")
       .mockImplementation(() => {});
@@ -340,10 +342,12 @@ describe(PluginService, () => {
           // The template hash reads the disk, so it also sees template files
           // a workspace hides from Nx.
           inputs: [
-            "default",
+            "{projectRoot}/**/*",
             "{workspaceRoot}/conformetry.config.json",
             "{workspaceRoot}/.conformetry/nx-generators/**/*",
             "{workspaceRoot}/templates/widget/**/*",
+            { runtime: expect.stringContaining("node -e '") as string },
+            // The instance's files, since no repository says that Nx sees them.
             { runtime: expect.stringContaining("node -e '") as string },
           ],
           options: {},
@@ -399,6 +403,45 @@ describe(PluginService, () => {
 
       expect(inputs).toContain("{workspaceRoot}/gen/list.ts");
       expect(new Set(digests).size).toBe(3);
+    });
+
+    it("runs again when a project joins those a generator offers", async () => {
+      const root = createTemporaryDirectory("nx-offers");
+      const read = async (...names: string[]): Promise<unknown> => {
+        const targets = await service.inferTargets({
+          options: { configurationPath: "conformetry.config.json" },
+          projectConfigurationFiles: names.map(
+            (name) => `packages/${name}/project.json`,
+          ),
+          workspaceRoot: root,
+        });
+
+        return targets.get("packages/a")?.["conformetry-validate"]?.inputs;
+      };
+
+      writeFileTree(root, {
+        "conformetry.config.json": JSON.stringify({
+          generators: [
+            {
+              inputs: { project: { type: "string" } },
+              instances: [{ patterns: ["instances/*"], tags: ["kind:docs"] }],
+              name: "a",
+              templatePath: "templates/a",
+            },
+          ],
+        }),
+        "packages/a/instances/gears/gears.md": "",
+        "packages/a/project.json": '{"name":"a","tags":["kind:docs"]}',
+      });
+
+      const before = await read("a");
+
+      writeFileTree(root, {
+        "packages/b/project.json": '{"name":"b","tags":["kind:docs"]}',
+      });
+
+      expect(before).toBeDefined();
+      await expect(read("a", "b")).resolves.not.toStrictEqual(before);
     });
 
     it("infers nothing onto a project with no instances", async () => {
@@ -472,6 +515,22 @@ describe(PluginService, () => {
   });
 
   describe("runValidation with a threshold", () => {
+    it.each([
+      ["", "--threshold must not be empty"],
+      [" ", "--threshold must not be empty"],
+      ["lots", "between 0 and 1"],
+      [1.5, "between 0 and 1"],
+    ])("refuses %j", async (threshold, refusal) => {
+      await expect(
+        service.runValidation({
+          options,
+          project: WIDGETS,
+          threshold,
+          workspaceRoot,
+        }),
+      ).rejects.toThrow(refusal);
+    });
+
     it("passes the caller's threshold through", async () => {
       const result = await service.runValidation({
         options,
@@ -785,34 +844,7 @@ describe(PluginService, () => {
       ).rejects.toThrow("which does not exist");
     });
 
-    it("lets the executor's configuration option win over the registration", async () => {
-      const configurationPath = path.join(workspaceRoot, "missing.config.json");
-
-      await writeFile(
-        configurationPath,
-        JSON.stringify({
-          generators: [
-            {
-              instances: [{ patterns: ["packages/*/src/modules/*"] }],
-              name: "widget",
-              templatePath: "templates/not-there",
-            },
-          ],
-        }),
-        "utf8",
-      );
-
-      await expect(
-        service.runValidation({
-          configuration: configurationPath,
-          options: {},
-          project: WIDGETS,
-          workspaceRoot,
-        }),
-      ).rejects.toThrow("which does not exist");
-    });
-
-    it("refuses to run when neither the options nor nx.json name a configuration path", async () => {
+    it("refuses to run when nx.json does not name a configuration path", async () => {
       const bareRoot = createTemporaryDirectory("bare");
 
       await expect(
@@ -822,7 +854,7 @@ describe(PluginService, () => {
           workspaceRoot: bareRoot,
         }),
       ).rejects.toThrow(
-        'the "configuration" option, or the "configurationPath" option of the @conformetry/nx plugin in nx.json,',
+        'the "configurationPath" option of the @conformetry/nx plugin in nx.json',
       );
     });
   });

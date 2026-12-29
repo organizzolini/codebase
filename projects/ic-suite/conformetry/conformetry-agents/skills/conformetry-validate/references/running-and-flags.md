@@ -19,8 +19,12 @@ plugin in `nx.json`. A run with no path is refused with a
 `ConfigurationPathRequiredError`.
 
 Under Nx, a run also refuses while the emitted plugin is stale (fix: `nx sync`)
-or a generator's template folder does not exist. A warning that no project holds
-an instance means no target checks it: declare a project around it.
+or a generator's template folder does not exist. A warning that an instance is
+left unchecked means no target checks it: declare a project around it, or stop
+the plugin's registration in `nx.json` from excluding the project it is in.
+
+A cached pass depends on every file it read, ignored ones included. Only a new
+ignored file goes unseen, while the Nx daemon runs: `nx reset` finds it.
 
 ## Narrowing
 

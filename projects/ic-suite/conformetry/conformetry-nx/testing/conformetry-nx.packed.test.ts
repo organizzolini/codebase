@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -7,6 +8,7 @@ import { writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   installedVersion,
+  readTaskOutput,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
 
@@ -197,6 +199,8 @@ describe("the conformetry plugin installed from a registry", () => {
     const validated = await nx(["run", "docs:conformetry-validate"]);
 
     expect(validated.exitCode).toBe(0);
+    expect(readTaskOutput(validated.stdout)).toBe("All checked files conform.");
+    expect(validated.stderr).toContain("Validated conformetry instances");
   }, 900_000);
 
   it("fails the validation of an instance that drifted from its template", async () => {
@@ -385,6 +389,218 @@ describe("the conformetry plugin installed from a registry", () => {
     expect(stale.stdout).not.toContain("Rejected a stale");
     expect(stale.stderr).toContain("Rejected a stale");
   }, 900_000);
+
+  it.each(["false", "true"])(
+    "checks an edited instance again, whatever Nx hashes, with NX_DAEMON=%s",
+    async (daemon) => {
+      expect.hasAssertions();
+
+      const conforming = "# Fix\n\n## Usage\n";
+      const instances = {
+        "git-ignored": "packages/git-ignored/instances/fix/fix.md",
+        "not-an-input": "packages/not-an-input/instances/fix/fix.md",
+        "nx-ignored": "packages/nx-ignored/fixtures/f/instances/fix/fix.md",
+      };
+      const names = Object.keys(instances);
+      const consumer = await createCommentedWorkspace(
+        {
+          ...Object.fromEntries(
+            Object.values(instances).map((file) => [file, conforming]),
+          ),
+          ...Object.fromEntries(
+            names.map((name) => [
+              `packages/${name}/package.json`,
+              JSON.stringify({ name }),
+            ]),
+          ),
+          ".gitignore": "packages/git-ignored/instances\nnode_modules\n.nx\n",
+          ".nxignore": "packages/nx-ignored/fixtures\n",
+          "nx.json": JSON.stringify({
+            namedInputs: {
+              default: ["{projectRoot}/**/*", "!{projectRoot}/instances/**"],
+            },
+            plugins: [
+              {
+                options: { configurationPath: "conformetry.config.json" },
+                plugin: "@conformetry/nx",
+              },
+            ],
+          }),
+          "packages/nx-ignored/fixtures/f/package.json": '{"name":"f"}',
+        },
+        { patterns: ["packages/**/instances/*"] },
+      );
+
+      execFileSync("git", ["init", "--quiet", consumer.directory]);
+
+      const validate = async (): Promise<CommandResult> =>
+        nx(
+          ["run-many", "--target=conformetry-validate", "--outputStyle=static"],
+          consumer,
+          daemon,
+        );
+
+      try {
+        const passed = await validate();
+
+        expect(passed.stdout + passed.stderr).toContain(
+          "target conformetry-validate for 3 projects",
+        );
+        expect(passed.exitCode).toBe(0);
+
+        const repeated = await validate();
+
+        expect(repeated.stdout).toContain("for 3 out of 3 tasks");
+
+        for (const [name, file] of Object.entries(instances)) {
+          writeFileTree(consumer.directory, { [file]: "# Fix\n" });
+
+          const failed = await validate();
+
+          expect(failed.stdout).toContain('Missing markdown heading: "Usage"');
+          expect(failed.stdout + failed.stderr).toContain(
+            `- ${name}:conformetry-validate`,
+          );
+          expect(failed.exitCode).not.toBe(0);
+
+          writeFileTree(consumer.directory, { [file]: conforming });
+        }
+
+        const restored = await validate();
+
+        expect(restored.stdout).toContain("for 3 out of 3 tasks");
+
+        writeFileTree(consumer.directory, {
+          "packages/git-ignored/instances/new/new.md": "# New\n",
+        });
+        // The daemon watches no ignored file, so it learns of a new one here.
+        await nx(["reset", "--only-daemon"], consumer, daemon);
+
+        const added = await validate();
+
+        expect(added.stdout).toContain('Missing markdown heading: "Usage"');
+        expect(added.exitCode).not.toBe(0);
+      } finally {
+        await nx(["daemon", "--stop"], consumer, daemon);
+      }
+    },
+    900_000,
+  );
+
+  it("refuses a blank threshold, and reads the one it is given", async () => {
+    expect.hasAssertions();
+
+    const consumer = await createCommentedWorkspace(
+      {
+        "packages/docs/instances/gears/gears.md": "# Gears\n",
+        "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+      },
+      { patterns: ["**/instances/*"] },
+    );
+    const validate = async (threshold: string): Promise<CommandResult> =>
+      nx(
+        ["run", "docs:conformetry-validate", `--threshold=${threshold}`],
+        consumer,
+      );
+
+    for (const [threshold, refusal] of [
+      ["", "must not be empty"],
+      ["lots", "between 0 and 1"],
+      ["1.5", "between 0 and 1"],
+    ] as const) {
+      const refused = await validate(threshold);
+
+      expect(refused.stdout + refused.stderr).toContain(refusal);
+      expect(refused.stdout).not.toContain("meets threshold");
+      expect(refused.exitCode).not.toBe(0);
+    }
+
+    const lenient = await validate("0.1");
+
+    expect(lenient.stdout).toContain("meets threshold 10.0%");
+    expect(lenient.exitCode).toBe(0);
+
+    const strict = await validate("0.9");
+
+    expect(strict.stdout).toContain('Missing markdown heading: "Usage"');
+    expect(strict.exitCode).not.toBe(0);
+  }, 900_000);
+
+  it("refuses an option it does not have, such as a configuration of its own", async () => {
+    expect.hasAssertions();
+
+    const consumer = await createCommentedWorkspace(
+      {
+        "packages/docs/instances/gears/gears.md": "# Gears\n\n## Usage\n",
+        "packages/docs/package.json": JSON.stringify({ name: "docs" }),
+        "packages/docs/project.json": JSON.stringify({
+          targets: {
+            "conformetry-validate": {
+              options: { configuration: "conformetry.config.json" },
+            },
+          },
+        }),
+      },
+      { patterns: ["**/instances/*"] },
+    );
+    const refused = await nx(["run", "docs:conformetry-validate"], consumer);
+
+    expect(refused.stdout + refused.stderr).toContain(
+      "'configuration' is not found in schema",
+    );
+    expect(refused.exitCode).not.toBe(0);
+  }, 900_000);
+
+  it.each(["false", "true"])(
+    "names the instances of the projects its registration excludes, and gives the root no target for them, with NX_DAEMON=%s",
+    async (daemon) => {
+      expect.hasAssertions();
+
+      const consumer = await createCommentedWorkspace(
+        {
+          "nx.json": JSON.stringify({
+            plugins: [
+              {
+                exclude: ["packages/**"],
+                options: { configurationPath: "conformetry.config.json" },
+                plugin: "@conformetry/nx",
+              },
+            ],
+          }),
+          "project.json": "{}",
+        },
+        { patterns: ["**/instances/*"] },
+      );
+
+      try {
+        for (const name of ["b", "c"]) {
+          writeFileTree(consumer.directory, {
+            [`packages/${name}/instances/gears/gears.md`]: "# Gears\n",
+            [`packages/${name}/package.json`]: JSON.stringify({ name }),
+          });
+
+          const shown = await nx(
+            ["show", "project", "whole", "--json"],
+            consumer,
+            daemon,
+          );
+
+          expect(shown.stdout).toContain('"whole"');
+          expect(shown.stdout).not.toContain("conformetry-validate");
+
+          // The daemon keeps what a plugin says to itself.
+          const said = `${shown.stdout}${shown.stderr}`;
+
+          expect(said.includes(`packages/${name}/instances/gears`)).toBe(
+            daemon === "false",
+          );
+        }
+      } finally {
+        await nx(["daemon", "--stop"], consumer, daemon);
+      }
+    },
+    900_000,
+  );
 
   it("declares every package its published code imports", () => {
     // pnpm links only the plugin at the root; its packages sit in its store.
