@@ -205,7 +205,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
 - **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.
 - **nadir**: Event name for the lowest point of the Sun or a planet below the horizon, shown with a down-arrow icon.
-- **narrowest**: Of the spans a year counts, those holding no other, its quarters, whose events are the only ones read by day.
+- **narrowest**: Of the spans a read counts, those holding no other: a year's quarters, or a week's days.
 - **nautical**: Sun-altitude twilight events, the Dawn, Dusk and Evening variants, each mapped to its own SVG icon.
 - **nebula**: A cloud of gas and dust in space, as in the Crab Nebula and Orion Nebula deep-sky points.
 - **neptune**: A planet whose glyph and icon label its events, as in Moon sextile Neptune.

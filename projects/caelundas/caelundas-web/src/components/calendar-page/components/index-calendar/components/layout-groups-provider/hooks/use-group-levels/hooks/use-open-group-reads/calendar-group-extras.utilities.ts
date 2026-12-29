@@ -82,7 +82,7 @@ export function parseGroupPath(parentId: string): OpenGroupStep[] {
   return steps;
 }
 
-/** The reads a level's groups are counted from: one by day gives the spans too, while months leave them another. */
+/** The reads a level's groups are counted from: one by day gives the spans too, else they take one of their own. */
 export function toCountCalls(
   { query }: CalendarEventsCall,
   extras: GroupExtras | undefined,

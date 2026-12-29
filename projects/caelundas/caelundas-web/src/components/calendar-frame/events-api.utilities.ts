@@ -317,7 +317,7 @@ async function postOperations(
   return operations.map((_operation, at) => {
     const { data, message } = answers[at] ?? {};
 
-    return response.ok && message === undefined && data !== undefined
+    return response.status < 500 && message === undefined && data !== undefined
       ? data
       : new Error(
           message ??
@@ -344,8 +344,8 @@ async function sendTogether(
   operation: ApiOperation,
   signal?: AbortSignal,
 ): Promise<unknown> {
-  if (WAITING_OPERATIONS.length === 0)
-    setTimeout(sendWaiting, BATCH_MILLISECONDS);
+  // The first timer sends all that wait; the others then find nothing.
+  setTimeout(sendWaiting, BATCH_MILLISECONDS);
 
   return new Promise((resolve) => {
     WAITING_OPERATIONS.push({ operation, resolve, signal });
@@ -354,6 +354,7 @@ async function sendTogether(
 
 /** Sends the operations waiting, in as few requests as the API takes; a request stops once nothing in it is wanted. */
 function sendWaiting(): void {
+  // An aborted one goes unanswered: the query client has already rejected its read.
   const wanted = WAITING_OPERATIONS.splice(0).filter(
     ({ signal }) => !signal?.aborted,
   );

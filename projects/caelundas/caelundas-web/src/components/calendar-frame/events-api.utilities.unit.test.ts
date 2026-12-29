@@ -74,7 +74,7 @@ function stubHanging(): AbortSignal[] {
 }
 
 /** Stands in for the API, answering each operation of a request by its page, but a page in `failing`. */
-function stubPages(failing: readonly number[] = []): unknown[] {
+function stubPages(failing: readonly number[] = [], status = 200): unknown[] {
   const bodies: unknown[] = [];
 
   vi.stubGlobal(
@@ -103,7 +103,9 @@ function stubPages(failing: readonly number[] = []): unknown[] {
 
       bodies.push(body);
 
-      return Response.json(Array.isArray(body) ? answers : answers[0]);
+      return Response.json(Array.isArray(body) ? answers : answers[0], {
+        status,
+      });
     }),
   );
 
@@ -587,23 +589,27 @@ describe("events api", () => {
       ]);
     });
 
-    it("fail only the read whose operation the API refuses", async () => {
-      stubPages([2]);
-      const reads = await Promise.allSettled(
-        [1, 2, 3].map(async (page) =>
-          readCalendarEvents(client, [toPage(page)]),
-        ),
-      );
+    // The API gives the whole request the status of an operation it cannot run.
+    it.each([200, 400])(
+      "fail only the read whose operation the API refuses, with status %i",
+      async (status) => {
+        stubPages([2], status);
+        const reads = await Promise.allSettled(
+          [1, 2, 3].map(async (page) =>
+            readCalendarEvents(client, [toPage(page)]),
+          ),
+        );
 
-      expect(reads.map(({ status }) => status)).toStrictEqual([
-        "fulfilled",
-        "rejected",
-        "fulfilled",
-      ]);
-      expect(reads[1]).toMatchObject({
-        reason: new Error("No page 2"),
-      });
-    });
+        expect(reads.map(({ status }) => status)).toStrictEqual([
+          "fulfilled",
+          "rejected",
+          "fulfilled",
+        ]);
+        expect(reads[1]).toMatchObject({
+          reason: new Error("No page 2"),
+        });
+      },
+    );
 
     it("leave out a read no longer wanted when the request goes", async () => {
       const bodies = stubPages();

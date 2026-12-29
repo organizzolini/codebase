@@ -1,11 +1,10 @@
-import { getResponse, http, HttpResponse } from "msw";
+import { getResponse, http, HttpResponse, RequestHandler } from "msw";
 import { graphql } from "msw/graphql";
+import { z } from "zod";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "../../src/components/calendar-frame/events-api.constants";
-
-import type { RequestHandler } from "msw";
 
 /** The caelundas API's GraphQL endpoint, answered by typed test handlers. */
 export const caelundasApi = graphql.link(DEFAULT_CAELUNDAS_API_URL);
@@ -14,18 +13,20 @@ export const caelundasApi = graphql.link(DEFAULT_CAELUNDAS_API_URL);
  * Serves handlers as the API does: one operation a request, or a list, each answered in its place.
  */
 export function serveCaelundasApi(
-  ...handlers: readonly RequestHandler[]
+  ...handlers: Parameters<typeof serveGraphqlApi>
 ): void {
   serveGraphqlApi(
     http.post(DEFAULT_CAELUNDAS_API_URL, async ({ request }) => {
-      const body: unknown = await request.clone().json();
+      const { data: operations } = z
+        .array(z.unknown())
+        .safeParse(await request.clone().json());
 
-      if (!Array.isArray(body)) return;
+      if (!operations) return;
 
       const answers = await Promise.all(
-        body.map(async (operation: unknown): Promise<unknown> => {
+        operations.map(async (operation): Promise<unknown> => {
           const response = await getResponse(
-            [...handlers],
+            handlers.filter((handler) => handler instanceof RequestHandler),
             new Request(request.url, {
               body: JSON.stringify(operation),
               headers: request.headers,

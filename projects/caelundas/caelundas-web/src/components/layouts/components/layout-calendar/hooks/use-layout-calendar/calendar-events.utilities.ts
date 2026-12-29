@@ -77,15 +77,15 @@ export async function readEveryEvent(
 }
 
 /**
- * The filter an event meets by running through a whole week: it overlaps both its first and its last day.
+ * The filter an event meets by running through one of the spans: it overlaps both its first and its last day.
  */
 export function toSpanningFilter(
-  weeks: readonly (readonly [string, string])[],
+  spans: readonly (readonly [string, string])[],
 ): QueryFilterNode {
-  const spans: QueryFilterNode[] = [];
+  const through: QueryFilterNode[] = [];
 
   // Loops rather than mapping callbacks keep the call stacks shallow.
-  for (const ends of weeks) {
+  for (const ends of spans) {
     const rules: QueryFilterNode[] = [];
 
     // One day is one rule, which the request's node cap counts.
@@ -99,10 +99,10 @@ export function toSpanningFilter(
       });
     }
 
-    spans.push(...(rules.length === 1 ? rules : [{ and: rules }]));
+    through.push(...(rules.length === 1 ? rules : [{ and: rules }]));
   }
 
-  return { or: spans };
+  return { or: through };
 }
 
 // 🔏 Private Functions
