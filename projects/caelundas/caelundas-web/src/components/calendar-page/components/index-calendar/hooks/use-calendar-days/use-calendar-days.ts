@@ -1,14 +1,16 @@
 import { useCallback } from "react";
 
-import { toRelativeRange } from "@codebase/presentation";
+import { readDates, toRelativeRange } from "@codebase/presentation";
 
 import { CALENDAR_PERIODS } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
 
 import { OFFSET_FORMATS, WEEK_DAYS } from "./calendar-days.constants";
 import {
   addCalendarDays,
+  fitScale,
   formatCalendarDate,
   framedDay,
   getTimelineDays,
@@ -17,12 +19,12 @@ import {
 } from "./calendar-days.utilities";
 
 import type { DateSpan } from "../../../../../calendar-frame/events-api.types";
-import type { LinkDays } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
+import type { LinkDays, QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -83,6 +85,7 @@ export function useCalendarDays(): UseCalendarDaysResult {
     getZonedMidnight,
     isWholeMonth,
     periodDates,
+    readTimelineScale,
     snapDates,
     snapLinkDays,
   };
@@ -126,6 +129,15 @@ function periodDates(
         : getTimelineDays(layout === "timeline" ? scale : "month", anchor);
 
   return toDays(span);
+}
+
+/** The timeline's scale over the link's days. */
+function readTimelineScale(
+  filter: readonly QueryFilterRule[] | undefined,
+): TimelineScale {
+  const dates = readDates(filter);
+
+  return dates === undefined ? DEFAULT_TIMELINE_SCALE : fitScale(dates);
 }
 
 /**

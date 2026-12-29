@@ -2,9 +2,9 @@ import { createElement, use, useCallback, useMemo } from "react";
 
 import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useCalendarDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
 import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
 
@@ -32,7 +32,7 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
-  const { readTimelineScale } = useDateRules();
+  const { readTimelineScale } = useCalendarDays();
   const scale = readTimelineScale(linked.filtering?.rules);
 
   // 🏗 Setup
