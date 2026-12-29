@@ -15,6 +15,7 @@ import { useMenuNavigation } from "./hooks/use-menu-navigation/use-menu-navigati
 import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
 import type {
   Attribute,
+  AttributeIndex,
   AttributeRowActions,
   AttributeStrip,
   RenderValuePanel,
@@ -38,7 +39,7 @@ export interface AttributeMenuProperties {
   onClose?: (() => void) | undefined;
   /** Told of an attribute opened in Filter, to read its values. */
   onOpen?: ((slug: string) => void) | undefined;
-  /** The attribute, or root, open at first. */
+  /** The attribute, or root, open at first; else the first picked or offered. */
   opensOn?: string | undefined;
   /** With its view's own filters filled in. */
   query: QueryState;
@@ -85,7 +86,8 @@ export function AttributeMenu(
     index,
     onClose: properties.onClose,
     onOpen,
-    opensOn: properties.opensOn,
+    opensOn:
+      properties.opensOn ?? toOpeningAttribute(index, { either, query, strip }),
     strip,
   });
 
@@ -184,4 +186,41 @@ export function AttributeMenu(
       }}
     </AttributeState>
   );
+}
+
+// 🔏 Private Functions
+
+/** What shows every column: the first pick's, else the first root's. */
+function toOpeningAttribute(
+  index: AttributeIndex,
+  opened: Readonly<Pick<AttributeMenuProperties, "either" | "query" | "strip">>,
+): string | undefined {
+  const { either, query, strip } = opened;
+  const { filtering, grouping, sorting } = query;
+  const picked = {
+    filter: filtering?.rules.find((rule) => rule.either === either)?.field,
+    group: grouping?.levels[0],
+    sort: sorting?.levels[0]?.field,
+  }[strip];
+  // A step's filter is picked on its attribute.
+  const own = index.ranged.get(picked ?? "") ?? picked ?? "";
+
+  const offered = index.offered[strip];
+  // A link may hold a pick its strip offers no more, which has no row here.
+  const isOffered = offered.has(index.steps.get(own) ?? own);
+  const roots = index.roots.map(({ slug }) => slug);
+  const isRoot = roots.includes(own);
+
+  if (isOffered && !isRoot) return own;
+
+  // A root may be offered itself and hold nothing that is, so its child tells.
+  for (const root of isRoot ? [own, ...roots] : roots) {
+    const child = index.children
+      .get(root)
+      ?.find(({ slug }) => offered.has(slug));
+
+    if (child !== undefined) return strip === "filter" ? child.slug : root;
+  }
+
+  return undefined;
 }

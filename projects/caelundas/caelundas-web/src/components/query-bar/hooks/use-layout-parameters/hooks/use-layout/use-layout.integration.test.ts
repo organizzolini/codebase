@@ -149,9 +149,12 @@ describe("date range facet in the Filter strip", () => {
     );
     await findToolbar();
     fireEvent.click(
-      within(await screen.findByTestId("filter-strip")).getByRole("button", {
-        name: /^March 2026$/u,
-      }),
+      within(await screen.findByRole("group", { name: "Filter" })).getByRole(
+        "button",
+        {
+          name: /^March 2026$/u,
+        },
+      ),
     );
     const picker = within(await screen.findByTestId("date-picker-panel"));
 
@@ -168,7 +171,9 @@ describe("date range facet in the Filter strip", () => {
       `/?layout=calendar-month&${dateParameter("2026-03-15")}`,
     );
     await findToolbar();
-    const filterStrip = within(await screen.findByTestId("filter-strip"));
+    const filterStrip = within(
+      await screen.findByRole("group", { name: "Filter" }),
+    );
 
     fireEvent.click(filterStrip.getByRole("button", { name: /^March 2026$/u }));
 
@@ -201,9 +206,12 @@ describe("date range facet in the Filter strip", () => {
     );
     await findToolbar();
     fireEvent.click(
-      within(await screen.findByTestId("filter-strip")).getByRole("button", {
-        name: "Next",
-      }),
+      within(await screen.findByRole("group", { name: "Filter" })).getByRole(
+        "button",
+        {
+          name: "Next",
+        },
+      ),
     );
 
     await waitFor(() => {
@@ -219,9 +227,12 @@ describe("date range facet in the Filter strip", () => {
     );
     await findToolbar();
     fireEvent.click(
-      within(await screen.findByTestId("filter-strip")).getByRole("button", {
-        name: "Today",
-      }),
+      within(await screen.findByRole("group", { name: "Filter" })).getByRole(
+        "button",
+        {
+          name: "Today",
+        },
+      ),
     );
 
     await waitFor(() => {

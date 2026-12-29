@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 
 import { DataSource } from "typeorm";
 import { afterEach, beforeEach, onTestFinished, vi } from "vitest";
@@ -27,6 +28,9 @@ export interface SpawnedProcess {
   readonly args: readonly string[];
   readonly environment: NodeJS.ProcessEnv | undefined;
   readonly file: string;
+
+  /** What each `--file=<path>` it was handed held, by file name. */
+  readonly files: Readonly<Record<string, string>>;
 
   /**
    * What the `--use-list=<path>` file it was handed held when it started;
@@ -103,6 +107,7 @@ export function mockProcesses(outcome: ProcessOutcome = {}): SpawnedProcess[] {
         args,
         environment: options.env,
         file,
+        files: filesOf(args),
         useList: useListOf(args),
       });
       // A pg_dump that succeeds has written the file it was given.
@@ -145,6 +150,17 @@ export function mockStandardInputTerminal(): (isTerminal: boolean) => void {
       }
     });
   };
+}
+
+/** The contents of the `--file` files in `args` that exist, by file name. */
+function filesOf(args: readonly string[]): Record<string, string> {
+  const files = args
+    .filter((argument) => argument.startsWith("--file="))
+    .map((argument) => argument.slice("--file=".length))
+    .filter((file) => fs.existsSync(file));
+  return Object.fromEntries(
+    files.map((file) => [path.basename(file), fs.readFileSync(file, "utf8")]),
+  );
 }
 
 /**

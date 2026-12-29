@@ -92,7 +92,7 @@ async function renderStrip(
 }
 
 function strip(): HTMLElement {
-  return screen.getByTestId("sort-strip");
+  return screen.getByRole("group", { name: "Sort" });
 }
 
 /** The link's selection of these names: its columns and attributes apart from its metrics. */
@@ -311,7 +311,7 @@ describe("query strips", () => {
       await renderStrip();
 
       await openStripMenu("Filter");
-      fireEvent.change(screen.getByRole("combobox"), {
+      fireEvent.change(screen.getByRole("combobox", { name: "Search" }), {
         target: { value: "mars" },
       });
 
@@ -325,7 +325,7 @@ describe("query strips", () => {
     }
 
     function groupStrip(): HTMLElement {
-      return screen.getByTestId("group-strip");
+      return screen.getByRole("group", { name: "Group" });
     }
 
     it("offers no Remove on the default grouping's only level", async () => {
@@ -389,7 +389,7 @@ describe("query strips", () => {
     }
 
     function selectStrip(): HTMLElement {
-      return screen.getByTestId("select-strip");
+      return screen.getByRole("group", { name: "Select" });
     }
 
     function facetNames(): (null | string)[] {
@@ -421,7 +421,7 @@ describe("query strips", () => {
     it("is drawn only where there is something to select", async () => {
       await renderSelect(undefined, "timeline");
 
-      expect(screen.queryByTestId("select-strip")).toBeNull();
+      expect(screen.queryByRole("group", { name: "Select" })).toBeNull();
     });
 
     it("shows the default columns, each with its glyph, and a value with its field", async () => {

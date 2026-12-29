@@ -1,6 +1,6 @@
 import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../query-link/hooks/use-query-slices/use-query-slices";
-import { CUSTOM_VIEW } from "../../query-bar.constants";
+import { CUSTOM_VIEW, STRIP_ICONS } from "../../query-bar.constants";
 import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { useSelectMenu } from "../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 import { useShownView } from "../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
@@ -10,7 +10,7 @@ import { SheetStrips } from "./components/sheet-strips/sheet-strips";
 import { useSheetEntries } from "./hooks/use-sheet-entries/use-sheet-entries";
 
 import type { QueryMenuOptions } from "../../../query-strip/query-strip.types";
-import type { QueryCatalog } from "../../query-bar.types";
+import type { QueryBarIcons, QueryCatalog } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type { AttributeQueryStripProperties } from "../attribute-query-strip/attribute-query-strip";
 import type { PresentationStripsProperties } from "../presentation-strips/presentation-strips";
@@ -45,6 +45,8 @@ export interface ArrangementSheetProperties extends Pick<
   entries?: readonly QuerySheetEntry[] | undefined;
   /** The strips a page does not draw now. */
   hidden?: readonly (AttributeStrip | SheetSettingName)[] | undefined;
+  /** The strips' icons; their own without it. */
+  icons?: QueryBarIcons | undefined;
   /** The levels a page sets itself, drawn locked in Group. */
   locked?: QuerySheetProperties["locked"];
   /** How the listed strips' menus search and open. */
@@ -64,7 +66,7 @@ export function ArrangementSheet(
   properties: Readonly<ArrangementSheetProperties>,
 ): ReactNode {
   const { catalog, className, total, value, variant } = properties;
-  const { displayRows, hidden = [] } = properties;
+  const { displayRows, hidden = [], icons = STRIP_ICONS } = properties;
 
   // 🪝 Hooks
   const attributeIndex = useAttributeIndex();
@@ -83,7 +85,7 @@ export function ArrangementSheet(
   const bound = { catalog, menus, onChange, total, value };
   const choices = toSharedChoices(catalog, attributeIndex);
   const listed = toSheetEntries(
-    { catalog, choices, hidden, nameOf, value, view },
+    { catalog, choices, hidden, icons, nameOf, value, view },
     (setting) => (
       <SheetSetting
         {...bound}
@@ -111,6 +113,7 @@ export function ArrangementSheet(
       entries={[...listed, ...(properties.entries ?? [])]}
       failedAttributes={properties.failedAttributes}
       hint={properties.hint}
+      icons={icons}
       locked={properties.locked}
       onChange={onChange}
       onCollapseAll={properties.onCollapseAll}

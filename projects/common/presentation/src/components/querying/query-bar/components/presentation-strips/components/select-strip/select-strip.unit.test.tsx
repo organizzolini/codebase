@@ -260,7 +260,7 @@ describe("select strip", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Replace…" }));
       // Listed by heading, as any selection is.
       const tree = await screen.findByRole("tree");
-      const parity = open(tree, /^Fields/, /^Parity/);
+      const parity = open(tree, /^Parity/);
 
       fireEvent.click(row(parity, /^Even/));
 

@@ -116,9 +116,17 @@ describe("postgresql-import --dry-run", () => {
 
     expect(result.exitCode).toBe(0);
     expect(output).toContain(says);
-    expect(spawned.map(({ args }) => args[0])).toStrictEqual([
-      "--version",
-      "--list",
+    expect(
+      spawned.map(({ args, file: tool }) => [tool, args[0]]),
+    ).toStrictEqual([
+      ["pg_restore", "--version"],
+      ...(options.includes("--ddl")
+        ? [
+            ["pg_dump", "--version"],
+            ["psql", "--version"],
+          ]
+        : []),
+      ["pg_restore", "--list"],
     ]);
   });
 

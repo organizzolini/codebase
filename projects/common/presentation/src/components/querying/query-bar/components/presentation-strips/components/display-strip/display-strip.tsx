@@ -1,7 +1,6 @@
-import { SlidersHorizontal } from "lucide-react";
-
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
+import { STRIP_ICONS, STRIP_MENUS } from "../../../../query-bar.constants";
 
 import type {
   QueryBarPickStripProperties,
@@ -23,7 +22,7 @@ export function DisplayStrip(
   const {
     catalog,
     className,
-    icon = SlidersHorizontal,
+    icon = STRIP_ICONS.display,
     items: added = [],
     onChange,
     onPick,
@@ -60,7 +59,7 @@ export function DisplayStrip(
       added={properties.facets}
       caller={{ items: added, onPick, picked }}
       className={className}
-      menus={properties.menus}
+      menus={{ ...STRIP_MENUS.display, ...properties.menus }}
       model={{
         facets: [],
         icon,

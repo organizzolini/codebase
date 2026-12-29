@@ -275,7 +275,11 @@ describe("index", () => {
         ]),
       );
 
-      const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
+      const pills = await screen.findByRole(
+        "group",
+        { name: "Filter" },
+        BUILDER_WAIT,
+      );
 
       await within(pills).findByText("Body", {}, BUILDER_WAIT);
 
@@ -408,7 +412,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(
-        within(screen.getByTestId("group-strip")).getByText("Sign"),
+        within(screen.getByRole("group", { name: "Group" })).getByText("Sign"),
       ).toBeDefined();
     }, BUILDER_WAIT);
     observer.disconnect();
@@ -425,7 +429,11 @@ describe("index", () => {
       `/?${monthParameter("2026-03-04")}&layout=table&grouping=${group}`,
     );
 
-    const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    const strip = await screen.findByRole(
+      "group",
+      { name: "Group" },
+      BUILDER_WAIT,
+    );
 
     await within(strip).findByRole("button", { name: "Start" }, BUILDER_WAIT);
 
@@ -439,7 +447,7 @@ describe("index", () => {
     await renderCalendarRoute("/?layout=table");
     const router = getRenderedRouter();
 
-    await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    await screen.findByRole("group", { name: "Group" }, BUILDER_WAIT);
     await runPageClock(500);
 
     expect(router.state.location.search).toMatchObject({ layout: "table" });

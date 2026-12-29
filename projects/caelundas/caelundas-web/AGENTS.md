@@ -104,7 +104,7 @@ src/
                                  # event-card, event-row-list, pill, and attribute-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
     page-not-found/
-    query-bar/                   # The query bar: presentation's strips on the calendar's catalog
+    query-bar/                   # The query bar: presentation's over the calendar's catalog, the sky's strips
                                  # (components/) and the link's hooks (hooks/)
   graphql/
     operations/                  # One .graphql document per query
@@ -220,7 +220,7 @@ leaves, each day row never under 6rem, so only a window or phone too short for
 that scrolls the page) under a toolbar of two
 rows: today, previous and next and the
 period's title at the right; then the query bar, whose strips are Layout, Display, View,
-Page, Select, Group, Sort and Filter, each a labelled row of facets (the
+Select, Group, Sort, Filter and Page, each a labelled row of facets (the
 Layout strip lists the layouts). A phone, or Compact query controls, has the sheet
 instead (see **The bar and the sheet** below). Times render in the zone the dataset's events carry.
 
@@ -273,13 +273,16 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **Group and Filter are unlinked.** Grouping writes `grouping` alone and
   filtering writes `filtering` alone; an event with no value at a level shows
   under Other. A view names in its own filter what it narrows to.
-- **The strips are presentation's.** The query bar keeps no strip, facet or
-  menu tree of its own: it composes the exported strips of
+- **The bar is presentation's.** `QueryBar` is the shared one of
   [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
   calendar's catalog (`useCalendarCatalog`) and query state (`useCalendarQuery`).
-  Rows, boxes, search keys and facets behave as that file says;
-  `query-string.constants.ts` sets each strip's `menus`. What a strip lacks is
-  added there, not here.
+  Strip order, icons, menus, search keys and facets are as that file says. Here
+  are only what the site adds, through the shared bar's properties: the days, the sky's rows,
+  the symbols facet, the layout's locked levels, the strips a layout has no use for
+  (`useHiddenStrips`) and `SkyfieldStrips`. What a strip lacks is added there, not here.
+- **History.** Through the bar, a new layout, view, selection, filter, grouping, sort, page or range of
+  days is a history entry, and `display` is written in place. The View menu's links are built as it opens
+  (`toHref`), so the bar never subscribes to the sky's keys.
 - **The Display strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
@@ -308,7 +311,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - Unselecting a table column also drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
-  `compact`), `CompactBar` draws presentation's `ArrangementSheet`: Group, Filter and Sort, with the date range
+  `compact`), the shared bar draws its sheet: Group, Filter and Sort, with the date range
   first in Filter, and the layout, Display's rows, View, Select, Page and the skyfield's controls behind the
   fourth button. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
   keeps only Filter. The closing button reads "Show N results" on every layout: `findTotal` counts the
@@ -478,7 +481,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   kept by what it sends. The table, Charts and Totals show the date rule's days,
   else the month holding today, up to 366 days; the arrows step a whole month, or
   a range by its own length.
-- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`pagination`, a page from 1 and a size, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's page size.
+- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`pagination`, a page from 1 and a size, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (last, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's page size.
 - **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
   the query each layout's tree is read by, and none for an ungrouped load: the
   year's, month's, week's and day's are read every page (`toCalendarInputQuery`), the year's and month's with their
@@ -605,7 +608,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Group, Sort and Filter strips are presentation's `AttributeQueryStrip` over `useCalendarCatalog`, with
+- The Group, Sort and Filter strips are the shared bar's over `useCalendarCatalog`, with
   the date range first in Filter. A rule with no value yet is kept in the link and not sent. Hour, Weekday
   and Text are rows of `attributes` only Filter takes.
 - The View strip's views (`calendar-views.constants.ts`: Aspects,
@@ -663,10 +666,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   changes or the days are edited (`useCalendarDays`' `snapDates`); the table, Charts, Totals, timeline and
   skyfield keep the range. The table, Charts and Totals take at most 366 days
   (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
-  link. No click may write a link the schema refuses, so every control writes through the
-  strips' one `onChange`, never a writer of its own. The timeline's
+  link. No click may write a link the schema refuses, so no control writes days without that
+  cap. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows: presentation's `useDateFacet`. `calendarEvents` and `attributes` receive the visible
+  strip, holds the picker and the arrows: the shared bar's, from `date`. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` condition first in `filtering`.
   The date rule's `values` may instead be one word (`this-week`, `this-month`,
   `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the

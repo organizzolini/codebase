@@ -8,6 +8,7 @@ import type {
   RenderValuePanel,
 } from "../attribute-menu/attribute-menu.types";
 import type { FilterDateRange } from "../date-facet/date-facet.types";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -46,6 +47,7 @@ export interface QuerySheetBinding {
 
 /** One of the rest: its name, setting and drawing. */
 export interface QuerySheetEntry {
+  icon?: LucideIcon | null | undefined;
   label: string;
   render: () => ReactNode;
   value?: ReactNode;

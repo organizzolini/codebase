@@ -88,13 +88,13 @@ function tick(row: HTMLElement): void {
   );
 }
 
-/** Presses each named row of a menu in turn, and returns the last. */
+/** Presses each named row of a menu not yet open in turn, and returns the last. */
 function walk(menu: HTMLElement, ...names: string[]): HTMLElement {
   let row = menu;
 
   for (const name of names) {
     row = within(menu).getByRole("treeitem", { name });
-    fireEvent.click(row);
+    if (row.getAttribute("aria-expanded") !== "true") fireEvent.click(row);
   }
 
   return row;

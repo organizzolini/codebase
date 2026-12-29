@@ -90,4 +90,11 @@ export const PATH_COUNTS = [
     key: "tileCrossingCycleCount",
     name: "Tile Crossing Cycle Count",
   },
+  {
+    description:
+      "How many connected components run the length of the band, each joined to its own copy in the next repeat. Two repeats side by side hold such a component once and any other component twice.",
+    formula: String.raw`2\,b_0(G_{\text{band}}) - b_0(G_{\text{two repeats}})`,
+    key: "runningPieceCount",
+    name: "Running Piece Count",
+  },
 ] as const satisfies readonly PathCount[];
