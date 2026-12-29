@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { ConditionOperator, SortOrder } from "@codebase/interface";
+import {
+  ConditionOperator,
+  FILTER_MAXIMUM_NODES,
+  SortOrder,
+} from "@codebase/interface";
 import { Meander } from "@codebase/meanderaw-db";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -1246,13 +1250,15 @@ describe("meanders query end-to-end suite", () => {
   it("counts a root's filter as sent against the filter limit", async () => {
     expect.hasAssertions();
 
-    // The limit of 64 nodes exactly: the tree's root, three conditions of no
-    // value and 30 of one. The root written out would pass it.
+    // The limit exactly: the tree's root, three conditions of no value and the
+    // rest of one. The root written out would pass it.
     const full: Node = {
       and: [
         EVERY_ROW,
         when("seed-root", "ANY"),
-        ...Array.from({ length: 30 }, () => when("rows", "AT_LEAST", "1")),
+        ...Array.from({ length: (FILTER_MAXIMUM_NODES - 4) / 2 }, () =>
+          when("rows", "AT_LEAST", "1"),
+        ),
         when("columns", "ANY"),
       ],
     };
