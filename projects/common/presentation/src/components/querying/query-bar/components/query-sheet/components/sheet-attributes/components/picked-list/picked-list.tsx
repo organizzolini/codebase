@@ -6,7 +6,10 @@ import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attri
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
-import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QueryJoinWord,
+} from "../../../../../../../query-strip/query-strip.types";
 import type { QueryState } from "../../../../../../query-bar.types";
 import type {
   AttributeIndex,
@@ -79,6 +82,8 @@ export function PickedList(
   const isDated =
     strip === "filter" && either === undefined && date !== undefined;
   const { after = [], before = [] } = (strip === "group" && locked) || {};
+  /** Words, not plain lines, part the filters. */
+  const isParted = strip === "filter" && either === undefined;
   const said = strip === "group" ? hint : undefined;
   const isEmpty =
     groups.length + after.length + before.length === 0 && said === undefined;
@@ -139,18 +144,15 @@ export function PickedList(
         said={said}
       />
       {before.map((level) => toLocked(level))}
-      {groups.map(({ key, picks }) => (
+      {groups.map(({ key, picks }, place) => (
         <li
           key={key}
-          className="border-b px-2 last:border-b-0"
+          className={cn("px-2", !isParted && "border-b last:border-b-0")}
         >
+          {isParted && (place > 0 || isDated) ? <JoinWord word="and" /> : null}
           {picks.map((pick, part) => (
             <Fragment key={pick.key}>
-              {part === 0 ? null : (
-                <span className="text-primary block text-sm font-semibold">
-                  or
-                </span>
-              )}
+              {part === 0 ? null : <JoinWord word="or" />}
               <PickedFacet
                 {...shared}
                 onOnly={() => {
@@ -176,6 +178,20 @@ export function PickedList(
 
 // 🔏 Private Functions
 
+/** The word that joins two filters, on the line between them. */
+function JoinWord({ word }: Readonly<{ word: QueryJoinWord }>): ReactNode {
+  return (
+    <span
+      className="before:bg-border after:bg-border flex items-center px-2 before:h-px before:flex-1 after:h-px after:flex-1"
+      data-testid="join-word"
+    >
+      <span className="rounded-md border px-2 py-0.5 text-xs font-medium uppercase">
+        {word}
+      </span>
+    </span>
+  );
+}
+
 /** What leads the picks: the days shown, and the strip's hint. */
 function PickedNotes({
   date,
@@ -187,7 +203,7 @@ function PickedNotes({
   return (
     <>
       {date === undefined ? null : (
-        <li className="border-b last:border-b-0">
+        <li>
           <DateRow date={date} />
         </li>
       )}

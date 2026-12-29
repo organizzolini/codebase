@@ -13,6 +13,8 @@ export interface QueryFacetModel extends QueryFacetSegmentModel {
    * its `menu` is what Replace opens.
    */
   actions?: FacetSource | undefined;
+  /** The word drawn between this facet and the one before. */
+  join?: QueryJoinWord | undefined;
   /**
    * Why the facet cannot change; it draws locked, without menus or segments.
    */
@@ -79,6 +81,9 @@ export interface QueryFacetSegmentModel {
    */
   title?: string | undefined;
 }
+
+/** How a filter joins the one before it; every "or" applies before an "and". */
+export type QueryJoinWord = "and" | "or";
 
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;

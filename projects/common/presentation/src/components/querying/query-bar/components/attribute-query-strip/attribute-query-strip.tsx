@@ -124,6 +124,7 @@ export function AttributeQueryStrip(
   const facets = toFacets({
     catalog,
     editedAt: filter.editedAt,
+    isFollowing: (properties.facets?.before ?? []).length > 0,
     names,
     onValues: (edited, isOpen) => {
       filter.setEdited(isOpen ? edited : undefined);

@@ -16,6 +16,7 @@ import {
 
 import { AttributeQueryStrip } from "./attribute-query-strip";
 
+import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
@@ -44,6 +45,16 @@ function buttons(): string[] {
     .map((button) => button.getAttribute("aria-label") ?? button.textContent);
 }
 
+/** The word before each facet. */
+function joins(): (string | undefined)[] {
+  return screen
+    .getAllByTestId("query-facet")
+    .map(
+      (facet) =>
+        facet.querySelector('[data-slot="query-facet-join"]')?.textContent,
+    );
+}
+
 /** Presses Escape in what is open. */
 async function escape(): Promise<void> {
   fireEvent.keyDown(document.activeElement ?? document.body, {
@@ -59,6 +70,7 @@ function Harness(
   properties: Readonly<{
     canCollapse?: (level: number) => boolean;
     catalog?: Partial<QueryCatalog>;
+    facets?: QueryStripAdditions;
     initial?: Partial<QueryState>;
     /** Takes a change later, as a router does. */
     isLate?: boolean;
@@ -75,6 +87,7 @@ function Harness(
     <AttributeQueryStrip
       canCollapse={properties.canCollapse}
       catalog={{ ...CATALOG, ...properties.catalog }}
+      facets={properties.facets}
       onChange={(next) => {
         emitted.push(next);
         if (properties.isLate) setTimeout(setValue, 0, next);
@@ -219,8 +232,75 @@ describe(AttributeQueryStrip, () => {
 
     expect(
       buttons().filter((name) => /color|shape|place/.test(name)),
-    ).toStrictEqual(["color", "or shape", "place"]);
+    ).toStrictEqual(["color", "shape", "place"]);
+    expect(joins()).toStrictEqual([undefined, "or", "and"]);
     expect(emitted.at(-1)?.filtering?.rules[0]?.either).toBe("or-1");
+  });
+
+  describe("the words between filters", () => {
+    const PLACED = {
+      field: "place",
+      operator: "IS",
+      values: ["north"],
+    } as const;
+    const ROUND = {
+      field: "shape",
+      operator: "IS",
+      values: ["round"],
+    } as const;
+    const either = "a";
+
+    it.each([
+      ["none before the first", [RED], [undefined]],
+      ["and between plain filters", [RED, PLACED], [undefined, "and"]],
+      [
+        "or within an or, and between two of them",
+        [
+          { ...RED, either },
+          { ...PLACED, either },
+          { ...ROUND, either: "b" },
+          { ...RED, either: "b" },
+          PLACED,
+        ],
+        [undefined, "or", "and", "or", "and"],
+      ],
+    ])("draws %s", (_words, rules, expected) => {
+      render(
+        <Harness
+          initial={{ filtering: { rules } }}
+          strip="filter"
+        />,
+      );
+
+      expect(joins()).toStrictEqual(expected);
+      // A word is no button.
+      expect(
+        buttons().filter((name) => /^(?:and|or)/iu.test(name)),
+      ).toStrictEqual([]);
+    });
+
+    it("draws and after a page's own facet, such as the days", () => {
+      render(
+        <Harness
+          facets={{ before: [{ key: "days", label: "December" }] }}
+          initial={{ filtering: { rules: [RED] } }}
+          strip="filter"
+        />,
+      );
+
+      expect(joins()).toStrictEqual([undefined, "and"]);
+    });
+
+    it("draws none between groups", () => {
+      render(
+        <Harness
+          initial={{ grouping: { levels: ["color", "shape"] } }}
+          strip="group"
+        />,
+      );
+
+      expect(joins()).toStrictEqual([undefined, undefined]);
+    });
   });
 
   it("leaves a plain filter when an or closes with no tick", async () => {
@@ -269,7 +349,8 @@ describe(AttributeQueryStrip, () => {
       tick("round");
 
       await waitFor(() => {
-        expect(buttons()).toContain("or shape");
+        expect(buttons()).toContain("shape");
+        expect(joins()).toStrictEqual([undefined, "or"]);
       });
     },
   );
