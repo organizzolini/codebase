@@ -1,3 +1,13 @@
+## 0.0.11 (2026-12-29)
+
+### 🚀 Features
+
+- **processes,codometer:** ✨ share branch snapshots and pull request comments ([#4087](https://github.com/organizzolini/codebase/pull/4087), [#4048](https://github.com/organizzolini/codebase/issues/4048))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.34
+
 ## 0.0.10 (2026-12-27)
 
 ### 💅 Refactors

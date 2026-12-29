@@ -1,3 +1,18 @@
+## 0.0.105 (2026-12-29)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show simple and compound aspects in one aspects view ([#4241](https://github.com/organizzolini/codebase/pull/4241), [#4240](https://github.com/organizzolini/codebase/issues/4240))
+
+### 🩹 Fixes
+
+- **caelundas:** 💄 draw the Group strip's periods with their own glyphs ([#4285](https://github.com/organizzolini/codebase/pull/4285), [#4283](https://github.com/organizzolini/codebase/issues/4283))
+- **caelundas:** 🐛 restore the timeline's year, month, week and day ([#4276](https://github.com/organizzolini/codebase/pull/4276), [#4255](https://github.com/organizzolini/codebase/issues/4255))
+
+### 💅 Refactors
+
+- **caelundas,presentation,meanderaw:** ♻️ share the query link's logic and move it into hooks ([#4250](https://github.com/organizzolini/codebase/pull/4250), [#4249](https://github.com/organizzolini/codebase/issues/4249))
+
 ## 0.0.104 (2026-12-27)
 
 ### 🚀 Features
