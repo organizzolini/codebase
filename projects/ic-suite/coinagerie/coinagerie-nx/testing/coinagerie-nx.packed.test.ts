@@ -7,6 +7,7 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import {
   findUndeclaredImports,
   installedVersion,
+  readTaskOutput,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
 
@@ -120,6 +121,7 @@ describe("the coinagerie plugin installed from a registry", () => {
     const result = await runTarget("documented:coinagerie-measure");
 
     expect(result.exitCode).toBe(0);
+    expect(readTaskOutput(result.stdout)).toBe("");
   }, 900_000);
 
   it("fails the check of a project whose glossary lacks its words", async () => {
@@ -128,7 +130,9 @@ describe("the coinagerie plugin installed from a registry", () => {
     const result = await runTarget("undocumented:coinagerie-measure");
 
     expect(result.exitCode).not.toBe(0);
-    expect(result.stdout + result.stderr).toContain("orbit");
+    expect(readTaskOutput(result.stdout)).toMatch(
+      /^🪙 Found a glossary out of step with the code: \S+\n {2}missing: [\w, ]*orbit[\w, ]*\n {2}stale:$/u,
+    );
   });
 
   it("checks a glossary outside the workspace anew each time", async () => {
@@ -187,7 +191,10 @@ describe("the coinagerie plugin installed from a registry", () => {
     const result = await runTarget("documented:coinagerie-compare");
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("**gibbous**");
+    expect(readTaskOutput(result.stdout)).toMatch(
+      /^## 🪙 Coinagerie\n[^]*\*\*gibbous\*\*, \*\*moon\*\*$/u,
+    );
+    expect(result.stdout).not.toContain('"context"');
   });
 
   it("compares a workspace that lost a project, from one with no configuration of its own", async () => {
