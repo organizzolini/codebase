@@ -20,6 +20,7 @@ import type {
   AnalyzePythonContentsArguments,
   PythonResult,
 } from "./python.types";
+import type { SpawnSyncReturns } from "node:child_process";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -46,41 +47,49 @@ export class PythonService {
 
   // 🔏 Private Methods
 
-  /** Starts the script, and gives what it wrote or throws why it could not. */
-  private execute(command: string, cwd: string, input: string): string {
-    // Through a shell, since the command may hold arguments of its own.
-    const { error, signal, status, stderr, stdout } = spawnSync(
-      `${command} -c "${PYTHON_PROGRAM}"`,
-      {
-        cwd,
-        encoding: "utf8",
-        env: { ...process.env, [PYTHON_SCRIPT_VARIABLE]: this.scriptPath },
-        input,
-        maxBuffer: MAXIMUM_RESULT_BYTES,
-        shell: true,
-      },
-    );
+  /**
+   * Says how a run ended without a result. Unread input gives an error too, so only the status and signal tell whether it started.
+   */
+  private buildRunError(
+    command: string,
+    { error, signal, status, stderr }: SpawnSyncReturns<string>,
+  ): PythonAnalysisError {
+    const written = stderr.trim().split("\n").at(-1);
 
-    if (error !== undefined) {
-      const isStarted = "code" in error && error.code === "ENOBUFS";
-
-      throw new PythonAnalysisError(command, error.message, isStarted);
-    }
-
-    if (status !== 0) {
-      const stopped =
-        status === null
-          ? `it was stopped by ${String(signal)}`
-          : `it exited with status ${status}`;
-
-      throw new PythonAnalysisError(
+    if (status !== null) {
+      return new PythonAnalysisError(
         command,
-        stderr.trim().split("\n").at(-1) || stopped,
-        status === null || !NOT_STARTED_STATUSES.has(status),
+        written || `it exited with status ${status}`,
+        !NOT_STARTED_STATUSES.has(status),
       );
     }
 
-    return stdout;
+    const detail = error?.message ?? written;
+
+    return signal === null
+      ? new PythonAnalysisError(command, String(detail), false)
+      : new PythonAnalysisError(
+          command,
+          `it was stopped by ${signal}${detail ? `: ${detail}` : ""}`,
+          true,
+        );
+  }
+
+  /** Starts the script, and gives what it wrote or throws why it could not. */
+  private execute(command: string, cwd: string, input: string): string {
+    // Through a shell, since the command may hold arguments of its own.
+    const result = spawnSync(`${command} -c "${PYTHON_PROGRAM}"`, {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, [PYTHON_SCRIPT_VARIABLE]: this.scriptPath },
+      input,
+      maxBuffer: MAXIMUM_RESULT_BYTES,
+      shell: true,
+    });
+
+    if (result.status !== 0) throw this.buildRunError(command, result);
+
+    return result.stdout;
   }
 
   /** Reads what the script wrote. */

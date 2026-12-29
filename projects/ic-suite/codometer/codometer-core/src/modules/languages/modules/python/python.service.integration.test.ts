@@ -34,6 +34,22 @@ describe(
       expect(result.comments).toBe(comments);
     });
 
+    it("gives the reason of a command that stops before it reads a long list", () => {
+      const pythonFiles = Array.from(
+        { length: 2500 },
+        (_file, index) => `${"folder/".repeat(10)}file-${index}.py`,
+      );
+
+      // Node also reports EPIPE here, which says nothing of the cause.
+      expect(() =>
+        service.analyze({
+          command: "echo 'no such environment' >&2; exit 1;",
+          pythonFiles,
+          workingDirectory: createTemporaryDirectory("python-unread"),
+        }),
+      ).toThrow(/: no such environment\.$/u);
+    });
+
     it("loads no module from the measured folder", () => {
       const workingDirectory = createTemporaryDirectory("python-names");
       const source = 'raise SystemExit("loaded")\n';

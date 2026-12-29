@@ -243,9 +243,10 @@ describe(PythonService, () => {
         error: Object.assign(new Error("spawnSync /bin/sh ENOBUFS"), {
           code: "ENOBUFS",
         }),
+        signal: "SIGTERM",
         status: null,
       },
-      "spawnSync /bin/sh ENOBUFS",
+      "it was stopped by SIGTERM: spawnSync /bin/sh ENOBUFS",
     ],
     ["writes no result", { stdout: "" }, "Unexpected end of JSON input"],
   ])(

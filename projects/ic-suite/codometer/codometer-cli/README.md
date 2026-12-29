@@ -186,6 +186,9 @@ elsewhere with `python: { command: "uv run python" }` when Python lives in a
 virtual environment. A repository with Python files or notebooks and no working
 interpreter fails the input that holds them, rather than reporting no Python.
 The failure says why, and names that option when the command could not start.
+The command is given `-c` and a short program after its own arguments, as
+Python takes them, so a script that starts Python must accept them and pass them
+on, such as with `exec python3 "$@"`.
 
 ## Inputs
 
