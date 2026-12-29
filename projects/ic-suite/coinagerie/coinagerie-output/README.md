@@ -15,13 +15,3 @@ the counts, then the words that moved, were redefined, were created and were
 deleted. A new word with no definition stands first, marked undefined, since
 someone has to write it. A definition keeps its code spans; the rest of its
 markup is escaped. An empty comparison renders as nothing.
-
-## Test
-
-```bash
-nx run coinagerie-output:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.

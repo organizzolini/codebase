@@ -9,3 +9,13 @@ Renders and parses the markdown and JSON glossaries and compares them with the v
 - `delivery/` — Checks and writes every configured glossary destination (`DeliveryService`).
 - `json/` — Renders and parses the JSON glossary: a flat object sorted by word, each value a definition or empty (`JsonService`).
 - `markdown/` — Renders, parses, and splices the markdown glossary block: a `## 🪙 Coinagerie` heading, an optional description, and one `- **word**: definition` bullet per word, between anchors (`MarkdownService`).
+
+## Test
+
+```bash
+nx run coinagerie-output:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.
