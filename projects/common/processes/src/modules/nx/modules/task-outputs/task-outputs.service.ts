@@ -93,6 +93,16 @@ export class TaskOutputsService {
 
   // 🌎 Public Methods
 
+  /** Whether Nx can cache a task writing these: it sees every one, so it restores none over a newer copy. */
+  canRestore(
+    outputs: readonly (TaskOutput | undefined)[],
+    ignored: ReadonlySet<string>,
+  ): boolean {
+    return outputs.every(
+      (output) => output !== undefined && !ignored.has(output.path),
+    );
+  }
+
   /** The files git or Nx ignores, all told from the workspace root. */
   listIgnored(files: readonly string[], workspaceRoot: string): IgnoredFiles {
     if (files.length === 0) return { files: new Set(), problem: undefined };

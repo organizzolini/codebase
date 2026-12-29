@@ -97,6 +97,21 @@ describe(TaskOutputsService, () => {
     );
   });
 
+  describe("canRestore", () => {
+    const words = { output: "{projectRoot}/words.md", path: "app/words.md" };
+
+    it.each([
+      ["no file", [], true],
+      ["files Nx sees", [words], true],
+      ["a file outside the workspace", [words, undefined], false],
+      ["an ignored file", [{ ...words, path: "app/ignored.md" }], false],
+    ])("answers for %s", (_case, outputs, expected) => {
+      expect(service.canRestore(outputs, new Set(["app/ignored.md"]))).toBe(
+        expected,
+      );
+    });
+  });
+
   describe("listIgnored", PROCESSES, () => {
     it("lists what the ignore rules of any folder match, and nothing else", () => {
       const root = createRepository({
