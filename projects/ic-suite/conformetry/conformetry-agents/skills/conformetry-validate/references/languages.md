@@ -54,7 +54,8 @@ compared.
 file.** Comparison runs in a subprocess, and a missing or broken interpreter is
 reported as a difference that fails at any threshold. Install `python3`, or set
 `python: { command: "uv run python" }` in the configuration, and re-run; do not
-edit the template.
+edit the template. When Python started but gave no result, the message holds the
+reason instead.
 
 ## JSON — `.json`, `.jsonc`
 

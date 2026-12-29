@@ -9,7 +9,10 @@ import { ScoringService } from "../../../scoring/scoring.service";
 
 import {
   DEFAULT_BRIDGE_WEIGHT,
+  MAXIMUM_RESULT_BYTES,
+  NOT_STARTED_STATUSES,
   PYTHON_BRIDGE_PROGRAM,
+  PYTHON_FAILED_FIX,
   PYTHON_ROOT_VARIABLE,
   PYTHON_UNAVAILABLE_FIX,
 } from "./python-bridge.constants";
@@ -21,6 +24,7 @@ import type {
   RunPythonBridgeArguments,
 } from "./python-bridge.types";
 import type { ConformetryDifference } from "@conformetry/interface";
+import type { SpawnSyncReturns } from "node:child_process";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -59,18 +63,48 @@ export class PythonBridgeService {
    *
    * The instance fails whatever its score, as the file went unchecked.
    */
-  private buildBridgeError(message: string): DocumentValidationResult {
+  private buildBridgeError(
+    message: string,
+    isStarted: boolean,
+  ): DocumentValidationResult {
     return {
       differences: [
         {
           differenceType: "unchecked",
-          fix: PYTHON_UNAVAILABLE_FIX,
+          fix: isStarted ? PYTHON_FAILED_FIX : PYTHON_UNAVAILABLE_FIX,
           language: "python",
           message,
         },
       ],
       totalWeight: 1,
     };
+  }
+
+  /**
+   * Says how a run ended without a result.
+   *
+   * Leaving input unread gives an error too, so only the status and signal tell whether it started.
+   */
+  private buildRunError(
+    command: string,
+    { error, signal, status, stderr, stdout }: SpawnSyncReturns<string>,
+  ): DocumentValidationResult {
+    if (status !== null) {
+      return this.buildBridgeError(
+        `Could not check Python with ${command}, which exited with status ${status}: ${stderr || stdout}`,
+        !NOT_STARTED_STATUSES.has(status),
+      );
+    }
+
+    return signal === null
+      ? this.buildBridgeError(
+          `Could not run ${command}: ${String(error?.message)}`,
+          false,
+        )
+      : this.buildBridgeError(
+          `Could not check Python with ${command}, which was stopped by ${signal}: ${error?.message ?? stderr}`,
+          true,
+        );
   }
 
   /** Reads the optional location fields, omitting any the bridge left out. */
@@ -159,20 +193,13 @@ export class PythonBridgeService {
         encoding: "utf8",
         env: { ...process.env, [PYTHON_ROOT_VARIABLE]: this.pythonRootPath },
         input: JSON.stringify(document),
+        maxBuffer: MAXIMUM_RESULT_BYTES,
         shell: true,
       },
     );
 
-    if (result.error !== undefined) {
-      return this.buildBridgeError(
-        `Could not run ${python.command}: ${result.error.message}`,
-      );
-    }
-
     if (result.status !== 0) {
-      return this.buildBridgeError(
-        `Could not check Python with ${python.command}, which exited with status ${String(result.status)}: ${result.stderr || result.stdout}`,
-      );
+      return this.buildRunError(python.command, result);
     }
 
     try {
@@ -194,6 +221,7 @@ export class PythonBridgeService {
     } catch {
       return this.buildBridgeError(
         "Python validator returned output that could not be parsed.",
+        true,
       );
     }
   }

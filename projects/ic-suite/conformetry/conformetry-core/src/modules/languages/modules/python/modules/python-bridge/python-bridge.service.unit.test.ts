@@ -147,6 +147,69 @@ describe(PythonBridgeService, () => {
       expect(difference?.message).toContain("no-such-python");
       expect(difference?.fix).toContain("python: { command }");
     });
+
+    it.each([
+      ["was not found", 127],
+      ["may not be run", 126],
+    ])("names the option for a command that %s", (_case, status) => {
+      expect(check(`exit ${status};`)[0]?.fix).toContain("python: { command }");
+    });
+
+    it.each([
+      ["failed", "exit 3;", "exited with status 3"],
+      ["was stopped", "kill -9 $$;", "was stopped by SIGKILL"],
+      ["wrote no result", "echo broken #", "could not be parsed"],
+    ])(
+      "tells nobody to install a Python that started and %s",
+      (_case, command, reason) => {
+        const [difference] = check(command);
+
+        expect(difference?.message).toContain(reason);
+        expect(difference?.fix).not.toContain("Install Python");
+      },
+    );
+
+    it("reads a result over the megabyte Node allows by default", () => {
+      const count = 8000;
+      const template = Array.from(
+        { length: count },
+        (_import, index) => `import module_${index}\n`,
+      ).join("");
+      const { differences } = service.validatePythonSource({
+        filename: "alpha.py",
+        instance: "",
+        python: { command: "python3", workingDirectory: readWorkspace() },
+        template,
+      });
+
+      expect(JSON.stringify(differences).length).toBeGreaterThan(1024 * 1024);
+      expect(differences).toHaveLength(count);
+    }, 60_000);
+
+    it("gives the reason of a command that stops before it reads a long input", () => {
+      const [difference] = service.validatePythonSource({
+        filename: "alpha.py",
+        instance: "# long\n".repeat(50_000),
+        python: {
+          command: "echo 'no such environment' >&2; exit 1;",
+          workingDirectory: readWorkspace(),
+        },
+        template: "import os\n",
+      }).differences;
+
+      // Node also reports EPIPE here, which says nothing of the cause.
+      expect(difference?.message).toContain("no such environment");
+      expect(difference?.message).toContain("exited with status 1");
+      expect(difference?.fix).not.toContain("Install Python");
+    });
+
+    it("says that a result is too large, not that Python is missing", () => {
+      const [difference] = check("yes | head -c 70000000 #");
+
+      expect(difference?.differenceType).toBe("unchecked");
+      expect(difference?.message).toContain("ENOBUFS");
+      expect(difference?.fix).not.toContain("Install Python");
+    }, 60_000);
   });
 
   it("keeps the folder it is installed in out of the shell", () => {
