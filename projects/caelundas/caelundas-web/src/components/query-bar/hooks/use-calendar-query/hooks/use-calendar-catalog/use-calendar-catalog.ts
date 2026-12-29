@@ -21,7 +21,6 @@ import {
 import { defaultGroup } from "../../../../query-string.utilities";
 import { isComparable } from "../../../use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { LAYOUT_OPTIONS } from "../../../use-layout-parameters/layout-names.constants";
 import {
   isMetricLayout,
   isPagedLayout,
@@ -29,6 +28,7 @@ import {
 import { listKnownViews } from "../../use-calendar-query.utilities";
 
 import { toLayoutAttributes } from "./calendar-attributes.utilities";
+import { LAYOUT_OPTIONS } from "./calendar-layouts.constants";
 
 import type {
   CalendarCatalogSources,

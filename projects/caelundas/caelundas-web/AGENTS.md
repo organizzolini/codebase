@@ -230,6 +230,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   layout is added or cut there. A map keyed by layout then fails to compile until it has the new one, but a
   list or a comparison (`layout === "calendar-month"`) misses it in silence, so search for a similar layout's
   name and decide each place. The `layout` search parameter holds the one picked.
+  Their icons and the menu's rows are in the catalog's `calendar-layouts.constants.ts`: Year, Month, Week
+  and Day draw their period's artwork, in the Layout strip and the date labels' menu alike.
   The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.

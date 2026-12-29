@@ -19,8 +19,8 @@ export function useTimeLabelLevels(): UseTimeLabelLevelsResult {
   // 🏗 Setup
   const listTimeLabelLevelItems = useCallback(
     (current: TimeLabelLevel): TimeLabelLevelItem[] =>
-      OPENABLE_LEVELS.map(({ Icon, label, level }) => ({
-        Icon,
+      OPENABLE_LEVELS.map(({ icon, label, level }) => ({
+        icon,
         isCurrent: level === current,
         label: level === current ? `${label} (current)` : label,
         level,

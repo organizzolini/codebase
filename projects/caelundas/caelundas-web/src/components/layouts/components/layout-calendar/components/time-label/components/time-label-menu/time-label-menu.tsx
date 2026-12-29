@@ -73,7 +73,7 @@ export function TimeLabelMenu(
         >
           {listTimeLabelLevelItems(current)
             .filter(({ isCurrent }) => !isCurrent)
-            .map(({ Icon, label, level }) => (
+            .map(({ icon, label, level }) => (
               <ContextMenuItem
                 key={level}
                 aria-label={
@@ -85,7 +85,7 @@ export function TimeLabelMenu(
               >
                 <TimeLabelOption
                   className="flex items-center gap-1.5"
-                  Icon={Icon}
+                  icon={icon}
                   label={label}
                 />
               </ContextMenuItem>

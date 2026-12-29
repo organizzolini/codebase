@@ -1,4 +1,4 @@
-import { LAYOUT_ICONS } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { LAYOUT_ICONS } from "../../../../../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants";
 
 // 🔐 Private Constants
 
@@ -20,8 +20,8 @@ export const TIME_LABEL_LEVELS = [
  * The levels a time label's menu opens, with their layouts' icons.
  */
 export const OPENABLE_LEVELS = [
-  { Icon: LAYOUT_ICONS["calendar-day"], label: "Open day", level: "day" },
-  { Icon: LAYOUT_ICONS["calendar-week"], label: "Open week", level: "week" },
-  { Icon: LAYOUT_ICONS["calendar-month"], label: "Open month", level: "month" },
-  { Icon: LAYOUT_ICONS["calendar-year"], label: "Open year", level: "year" },
+  { icon: LAYOUT_ICONS["calendar-day"], label: "Open day", level: "day" },
+  { icon: LAYOUT_ICONS["calendar-week"], label: "Open week", level: "week" },
+  { icon: LAYOUT_ICONS["calendar-month"], label: "Open month", level: "month" },
+  { icon: LAYOUT_ICONS["calendar-year"], label: "Open year", level: "year" },
 ] as const;

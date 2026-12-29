@@ -44,6 +44,24 @@ describe(TimeLabelMenu, () => {
     ).toStrictEqual(["Open day", "Open month", "Open year"]);
   });
 
+  it("draws each level with its period's glyph", async () => {
+    await openMenu({ current: "hour" });
+
+    expect(
+      screen
+        .getAllByRole("menuitem")
+        .map(
+          (item) =>
+            item.querySelector<HTMLElement>("[data-icon]")?.dataset["icon"],
+        ),
+    ).toStrictEqual([
+      "days-icon.svg",
+      "weeks-icon.svg",
+      "months-icon.svg",
+      "years-icon.svg",
+    ]);
+  });
+
   it("lists every level it opens for a level it does not open", async () => {
     await openMenu({ current: "hour" });
 
