@@ -143,7 +143,11 @@ export class AttributePathsService {
   private timePaths(event: ClassifiableEvent): AttributePath[] {
     const minutes = (event.end.valueOf() - event.start.valueOf()) / 60_000;
 
-    if (event.tags.includes("Boundary")) {
+    // A station only ever starts a period, so it is one before the run tags it.
+    if (
+      event.tags.includes("Boundary") ||
+      (minutes === 0 && event.tags.includes("Direction"))
+    ) {
       return [["Temporality", "Boundary"]];
     }
 

@@ -239,7 +239,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sextuple**: Compound aspect of six bodies, the family tag a hexagram carries.
 - **shadow**: Umbra or penumbra cone that Earth or the Moon casts, whose geometry decides eclipse type and the totality of each eclipse.
 - **shapley**: The Shapley Attractor, a supercluster in Centaurus tracked as a deep-sky point.
-- **sixteenth**:
+- **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
 - **sky**: The skyfield module's catalog of stars, constellations, and figure lines, and the command that renders that stored sky.
 - **skyfield**: The command that ingests the star catalog and constellation figures.
 - **social**:

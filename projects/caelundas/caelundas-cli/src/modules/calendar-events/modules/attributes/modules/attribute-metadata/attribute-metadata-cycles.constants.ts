@@ -24,7 +24,7 @@ import type {
 
 // 🔐 Private Constants
 
-/** The headings of the synodic phases, in the order a cycle reaches them. */
+/** The synodic phases' headings, in the order a cycle reaches them. */
 const SYNODIC_STAGES = [
   "Conjunction",
   "Rise and Set",

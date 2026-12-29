@@ -158,7 +158,7 @@ describe(AttributePathsService, () => {
           "Body: Chiron",
           "Direction: Retrograde",
           "Event Type: Planetary",
-          "Temporality: Perfective",
+          "Temporality: Boundary",
         ],
       ],
       [

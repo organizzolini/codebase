@@ -40,7 +40,7 @@ import {
   symbolByMartianPhase,
 } from "../../src/modules/perfective/symbol-perfective.constants";
 
-/** Tag sets one kind of detector emits, with its name and Event Type. */
+/** Tag sets a kind of detector emits, its name and Event Type. */
 export type DetectorTags = readonly [
   kind: string,
   type: string,

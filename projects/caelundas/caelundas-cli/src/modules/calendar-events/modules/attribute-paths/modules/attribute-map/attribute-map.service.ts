@@ -87,6 +87,15 @@ export class AttributeMapService {
 
   // 🔏 Private Methods
 
+  /** An aspect stage, which the raw `Perfective` names Exact. */
+  private aspectStages(): AttributeMap {
+    return {
+      Dissolving: [["Aspect Stage", "Dissolving"]],
+      Forming: [["Aspect Stage", "Forming"]],
+      Perfective: [["Aspect Stage", "Exact"]],
+    };
+  }
+
   /** The type of a simple aspect, the one its class names. */
   private aspectType(aspect: string): string {
     if ((majorAspects as readonly string[]).includes(aspect)) {
@@ -96,15 +105,6 @@ export class AttributeMapService {
     return (minorAspects as readonly string[]).includes(aspect)
       ? "Minor"
       : "Specialty";
-  }
-
-  /** An aspect stage, which the raw `Perfective` names Exact. */
-  private aspectStages(): AttributeMap {
-    return {
-      Dissolving: [["Aspect Stage", "Dissolving"]],
-      Forming: [["Aspect Stage", "Forming"]],
-      Perfective: [["Aspect Stage", "Exact"]],
-    };
   }
 
   /** A simple or declination aspect's name, type, nature and harmonic. */
