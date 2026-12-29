@@ -20,6 +20,10 @@ export const CALENDAR_EVENTS_QUERY_DESCRIPTION =
 export const CALENDAR_EVENTS_METRICS_DESCRIPTION =
   "Metric slugs to measure: each group's, or the whole set's when ungrouped.";
 
+/** GraphQL description for the zone of an answer. */
+export const TIMEZONE_DESCRIPTION =
+  "The IANA time zone every answer is in: always America/New_York.";
+
 /** GraphQL description for the filtering argument of attributes. */
 export const ATTRIBUTES_FILTERING_DESCRIPTION = "The events each value counts.";
 
