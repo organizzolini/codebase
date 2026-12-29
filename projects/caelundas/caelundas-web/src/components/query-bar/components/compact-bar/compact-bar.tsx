@@ -5,6 +5,8 @@ import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layo
 import { DISPLAY_MENUS } from "../../query-string.constants";
 import { SkyfieldStrips } from "../skyfield-strips/skyfield-strips";
 
+import { useEventCount } from "./hooks/use-event-count/use-event-count";
+
 import type { PageData } from "../../../calendar-frame/events-api.types";
 import type { UseCalendarQueryResult } from "../../hooks/use-calendar-query/use-calendar-query.types";
 import type { UseGroupCapabilitiesResult } from "../../hooks/use-group-capabilities/use-group-capabilities.types";
@@ -52,7 +54,8 @@ export function CompactBar(
   const { onFollow, page, query, sky, variant } = properties;
 
   // 🪝 Hooks
-  const { onChange: onLayoutChange } = useLayoutQuery();
+  const { onChange: onLayoutChange, value: link } = useLayoutQuery();
+  const { showLabel } = useEventCount(link);
   const { readLayoutOption } = useLayoutNames();
 
   // 🏗 Setup
@@ -94,6 +97,7 @@ export function CompactBar(
         canExpand={grouping.canExpand}
         catalog={catalog}
         className="contents"
+        closeLabel={showLabel}
         date={date}
         displayRows={{
           items: sky.items,
