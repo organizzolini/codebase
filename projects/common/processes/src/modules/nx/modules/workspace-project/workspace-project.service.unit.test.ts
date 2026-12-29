@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -140,7 +140,10 @@ describe(WorkspaceProjectService, () => {
     ).toStrictEqual(expected);
   });
 
-  it("lists the projects of the files Nx reads", () => {
+  it("lists the projects of the files Nx reads", async () => {
+    // The daemon would answer for this repository.
+    vi.stubEnv("NX_DAEMON", "false");
+
     const workspaceRoot = createWorkspace({
       ".gitignore": "generated\n",
       ".nxignore": "templates/**/project.json\n",
@@ -154,11 +157,13 @@ describe(WorkspaceProjectService, () => {
       "tools/package.json": "{}",
     });
 
-    expect(service.listProjects(workspaceRoot).toSorted()).toStrictEqual([
-      ".",
-      "packages/alpha",
-      "tools",
-    ]);
+    const projects = service.listProjects(workspaceRoot).toSorted();
+
+    expect(projects).toStrictEqual([".", "packages/alpha", "tools"]);
+
+    const current = await service.listCurrentProjects(workspaceRoot);
+
+    expect(current.toSorted()).toStrictEqual(projects);
   });
 
   it("names the installed Nx when it cannot list files", () => {

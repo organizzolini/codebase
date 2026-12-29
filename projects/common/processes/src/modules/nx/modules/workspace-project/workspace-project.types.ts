@@ -31,6 +31,10 @@ export interface PackageJsonPlugin {
 
 /** What this module calls of Nx's own file listing. */
 export interface WorkspaceContext {
+  globWithWorkspaceContext: (
+    workspaceRoot: string,
+    globs: string[],
+  ) => Promise<string[]>;
   globWithWorkspaceContextSync: (
     workspaceRoot: string,
     globs: string[],

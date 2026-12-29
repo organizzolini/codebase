@@ -151,8 +151,27 @@ export class WorkspaceProjectService {
   }
 
   /**
-   * The folder of every project, for a caller Nx hands no files. A plugin's `createNodes`
-   * uses its own, as a worker's list is stale.
+   * The folder of every project, asked of the daemon when one runs, as a plugin worker's own
+   * list is stale.
+   */
+  async listCurrentProjects(workspaceRoot: string): Promise<string[]> {
+    const { globWithWorkspaceContext } = this.loadFromNx<WorkspaceContext>({
+      functionNames: ["globWithWorkspaceContext"],
+      module: WORKSPACE_CONTEXT,
+      workspaceRoot,
+    });
+
+    return this.findProjects({
+      files: await globWithWorkspaceContext(workspaceRoot, [
+        PROJECT_MANIFEST_GLOB,
+      ]),
+      workspaceRoot,
+    });
+  }
+
+  /**
+   * The folder of every project, for a caller Nx hands no files. It starts no daemon, and a
+   * plugin's `createNodes` needs `listCurrentProjects`.
    */
   listProjects(workspaceRoot: string): string[] {
     const { globWithWorkspaceContextSync } = this.loadFromNx<WorkspaceContext>({
