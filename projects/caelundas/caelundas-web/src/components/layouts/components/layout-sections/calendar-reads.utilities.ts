@@ -26,6 +26,7 @@ import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-para
 import {
   isEdgesLayout,
   isMetricLayout,
+  isPagedLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { FILTER_NODE_LIMIT } from "../../../query-bar/query-string.constants";
 import {
@@ -99,7 +100,7 @@ export async function readEvents(
     return { events: [], page: null };
   }
 
-  if (search.layout === "table") {
+  if (isPagedLayout(search.layout)) {
     return findEventPage(
       client,
       {
@@ -224,7 +225,7 @@ function isGroupedLayout(
 ): boolean {
   return (
     (search.layout === undefined ||
-      search.layout === "table" ||
+      isPagedLayout(search.layout) ||
       search.layout === "timeline" ||
       search.layout === "calendar-month" ||
       search.layout === "calendar-year" ||
@@ -330,7 +331,7 @@ function toQueriedGrouping(
 ): LevelsGrouping {
   const { grouping, isDefaultGrouping, layout } = context;
   const isSectioned =
-    layout === "timeline" || layout === "table" || isMetricLayout(layout);
+    layout === "timeline" || isPagedLayout(layout) || isMetricLayout(layout);
 
   return isDefaultGrouping && layout !== undefined && !isSectioned
     ? { levels: grouping.levels.slice(0, 1) }
@@ -358,13 +359,12 @@ function toQueries(
     filter: context.filter,
     grouping: toQueriedGrouping(context),
     // The table selects its columns and their values, and every attribute when colors read them; other layouts select nothing.
-    select:
-      search.layout === "table"
-        ? toEventSelectInput(
-            readSelectedColumns(search.selecting),
-            readDisplay(search.display).colors,
-          )
-        : undefined,
+    select: isPagedLayout(search.layout)
+      ? toEventSelectInput(
+          readSelectedColumns(search.selecting),
+          readDisplay(search.display).colors,
+        )
+      : undefined,
     sort: sort.length > 0 ? sort : undefined,
   };
 }

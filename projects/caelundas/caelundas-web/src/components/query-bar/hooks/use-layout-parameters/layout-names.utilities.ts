@@ -1,8 +1,12 @@
 import { readWideViewport } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport.utilities";
 
-import { METRIC_LAYOUTS } from "./layout-names.constants";
+import { METRIC_LAYOUTS, PAGED_LAYOUTS } from "./layout-names.constants";
 
-import type { LayoutName, MetricLayoutName } from "./layout-names.types";
+import type {
+  LayoutName,
+  MetricLayoutName,
+  PagedLayoutName,
+} from "./layout-names.types";
 
 // 🌎 Public Functions
 
@@ -34,10 +38,22 @@ export function isMetricLayout(
 }
 
 /**
- * Whether a layout shows 366 days at most: the table, Charts and Totals.
+ * Whether a layout lists its events a page at a time: the table and the list.
+ */
+export function isPagedLayout(
+  layout: LayoutName | undefined,
+): layout is PagedLayoutName {
+  return (
+    layout !== undefined &&
+    (PAGED_LAYOUTS as readonly string[]).includes(layout)
+  );
+}
+
+/**
+ * Whether a layout shows 366 days at most: every Database layout.
  */
 export function isYearBounded(layout: LayoutName | undefined): boolean {
-  return layout === "table" || isMetricLayout(layout);
+  return isPagedLayout(layout) || isMetricLayout(layout);
 }
 
 /**

@@ -6,7 +6,10 @@ import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants"
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
 import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../use-layout-parameters/layout-names.utilities";
 
 import {
   COLOR_HINT,
@@ -64,7 +67,7 @@ export function useGroupCapabilities(
   }, [facets, layout, scale]);
   // Month, week and day have no rows to section: the first group only colors.
   const hasRows =
-    layout === "table" || layout === "timeline" || isMetricLayout(layout);
+    isPagedLayout(layout) || layout === "timeline" || isMetricLayout(layout);
 
   // 💪 Handlers
   const canCollapse = useCallback(

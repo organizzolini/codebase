@@ -298,6 +298,12 @@ describe("index", () => {
         /March/u,
       ],
       [
+        "list",
+        createLevelsLink("list", { extra: `&${columns}`, open: [YEAR] }),
+        YEAR,
+        /March/u,
+      ],
+      [
         "charts",
         createLevelsLink("charts", {
           extra: `&${selectingParameter(["events"])}`,

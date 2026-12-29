@@ -8,6 +8,7 @@ import { PAGE_SIZES } from "../../query-string.constants";
 import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
+import { isPagedLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
 
@@ -116,8 +117,9 @@ export function useCalendarQuery(
 
   // 🎁 Result
   return {
-    columns:
-      layout === "table" ? readSelectedColumns(search.selecting) : undefined,
+    columns: isPagedLayout(layout)
+      ? readSelectedColumns(search.selecting)
+      : undefined,
     onChange,
     onColumnsChange,
     onPageChange,

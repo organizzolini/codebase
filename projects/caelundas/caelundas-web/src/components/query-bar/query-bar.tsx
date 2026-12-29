@@ -14,6 +14,7 @@ import { ViewStrip } from "./components/view-strip/view-strip";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
+import { isPagedLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 import { DISPLAY_MENUS } from "./query-string.constants";
 
@@ -124,7 +125,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             catalog={offered}
             query={query}
           />
-          {layout === "table" && page ? (
+          {isPagedLayout(layout) && page ? (
             <PageStrip
               catalog={offered}
               page={page}

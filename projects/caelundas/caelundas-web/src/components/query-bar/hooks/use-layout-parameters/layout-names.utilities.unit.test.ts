@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setViewportWidth } from "../../../../../testing/browser/viewport";
 
 import { LAYOUT_NAMES } from "./layout-names.constants";
-import { isMetricLayout, readOpeningLayout } from "./layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+  isYearBounded,
+  readOpeningLayout,
+} from "./layout-names.utilities";
 
 describe("layout-names utilities", () => {
   describe(readOpeningLayout, () => {
@@ -43,6 +48,30 @@ describe("layout-names utilities", () => {
 
     it("is false for no view", () => {
       expect(isMetricLayout(undefined)).toBe(false);
+    });
+  });
+
+  describe(isPagedLayout, () => {
+    it("is true for the Table and the List only", () => {
+      expect(LAYOUT_NAMES.filter((view) => isPagedLayout(view))).toStrictEqual([
+        "table",
+        "list",
+      ]);
+    });
+
+    it("is false for no view", () => {
+      expect(isPagedLayout(undefined)).toBe(false);
+    });
+  });
+
+  describe(isYearBounded, () => {
+    it("is true for every Database layout", () => {
+      expect(LAYOUT_NAMES.filter((view) => isYearBounded(view))).toStrictEqual([
+        "table",
+        "list",
+        "charts",
+        "totals",
+      ]);
     });
   });
 });

@@ -1,3 +1,4 @@
+import { isPagedLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { TOP_LEVEL } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type { PageData } from "../../../calendar-frame/events-api.types";
@@ -49,7 +50,7 @@ function findPagePlace(
   }
 
   // A load that was for another layout holds that layout's groups, which are not the page the table stands on.
-  return layout === "table" && loaded.layout === layout
+  return isPagedLayout(layout) && loaded.layout === layout
     ? (loaded.groups?.store.levels.get(TOP_LEVEL)?.page ?? null)
     : null;
 }

@@ -32,6 +32,7 @@ describe(SkeletonBody, () => {
   });
 
   it.each([
+    ["list", "layout-database-list-skeleton"],
     ["table", "layout-database-table-skeleton"],
     ["timeline", "layout-timeline-skeleton"],
     ["charts", "layout-skeleton"],
