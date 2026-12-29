@@ -645,7 +645,7 @@ describe(useQueryLink, () => {
 
     it("takes an attribute field's sort away with its column", () => {
       expect(sortsLeft(["body"], ["name"])).toBeUndefined();
-      expect(sortsLeft(["event-subtype"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["event-type"], ["name"])).toBeUndefined();
       expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 

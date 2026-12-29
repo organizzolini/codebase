@@ -78,6 +78,7 @@ export type {
 } from "./components/querying/query-menu-tree/query-menu-tree.types";
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
+export * from "./components/querying/query-results/components/heading-level/components/heading-item/heading-item";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
 export type {

@@ -33,8 +33,8 @@ describe("calendar query rules", () => {
         view(
           [
             "body",
-            "event-subtype",
-            "event-subtype-sign-transit",
+            "event-type",
+            "event-type-sign",
             "sign",
             "sign-portion",
             "sign-portion-whole",
@@ -45,7 +45,7 @@ describe("calendar query rules", () => {
         // No moment carries Boundary, so none needs omitting.
         filtering: {
           rules: [
-            filterRule("event-subtype", "IS", ["event-subtype-sign-transit"]),
+            filterRule("event-type", "IS", ["event-type-sign"]),
             filterRule("sign-portion", "IS", ["sign-portion-whole"]),
           ],
         },
@@ -61,7 +61,7 @@ describe("calendar query rules", () => {
 
     it("leaves out a view that could show nothing", () => {
       expect(view(["sign"], "signs")).toBeUndefined();
-      expect(view(["eclipse_solar"], "eclipses")).toBeUndefined();
+      expect(view(["eclipse-type"], "eclipses")).toBeUndefined();
     });
 
     it("changes nothing when the database has every attribute", () => {

@@ -34,9 +34,9 @@ const SIGNS_SEARCH: ViewSearch = {
   filtering: {
     rules: [
       {
-        field: "event-subtype",
+        field: "event-type",
         operator: "IS",
-        values: ["event-subtype-sign-transit"],
+        values: ["event-type-sign"],
       },
       {
         field: "sign-portion",
@@ -64,7 +64,7 @@ export const OPENING_VIEW_ID = "signs";
 export const VIEWS: readonly ViewLink[] = [
   {
     description:
-      "Every simple and compound aspect of the Sun and planets, by kind, then body.",
+      "Every simple and compound aspect of the Sun and planets, by type, then body.",
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
@@ -72,21 +72,17 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-subtype",
+            field: "event-type",
             operator: "IS",
-            values: [
-              "event-subtype-simple-aspect",
-              "event-subtype-compound-aspect",
-            ],
+            values: ["event-type-aspect"],
           },
           ...ONLY_SUN_AND_PLANETS,
           WITHOUT_BOUNDARIES,
         ],
       },
-      // Each kind names its aspects in a field of its own, so grouping by either leaves the other kind under Other.
-      grouping: { levels: ["event-subtype", "body"] },
+      grouping: { levels: ["aspect-type", "body"] },
       // Sorting by body would place each body by its aspects' other bodies.
-      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
+      sorting: { levels: [{ field: "aspect-type", order: "ASCENDING" }] },
     },
   },
   {
@@ -127,20 +123,16 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-subtype",
+            field: "event-type",
             operator: "IS",
-            values: ["event-subtype-solar-year", "event-subtype-solar-apsis"],
+            values: ["event-type-solar"],
           },
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["event-subtype", "year-division"] },
-      sorting: {
-        levels: [
-          { field: "event-subtype", order: "ASCENDING" },
-          { field: "year-division", order: "ASCENDING" },
-        ],
-      },
+      // The apsides divide no year, so they fall under Other.
+      grouping: { levels: ["year-division"] },
+      sorting: { levels: [{ field: "year-division", order: "ASCENDING" }] },
     },
   },
   {
@@ -152,19 +144,15 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-subtype",
+            field: "event-type",
             operator: "IS",
-            values: [
-              "event-subtype-solar-day",
-              "event-subtype-lunar-day",
-              "event-subtype-twilight",
-            ],
+            values: ["event-type-terrestrial"],
           },
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["event-subtype"] },
-      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
+      grouping: { levels: ["body"] },
+      sorting: { levels: [{ field: "body", order: "ASCENDING" }] },
     },
   },
   {
@@ -177,20 +165,21 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-subtype",
+            field: "event-type",
             operator: "IS",
-            values: ["event-subtype-lunar-phase", "event-subtype-lunar-apsis"],
+            values: ["event-type-lunar"],
           },
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["event-subtype"] },
-      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
+      // The apsides are no phase, so they fall under Other.
+      grouping: { levels: ["lunar-phase"] },
+      sorting: { levels: [{ field: "lunar-phase", order: "ASCENDING" }] },
     },
   },
   {
     description:
-      "Mercury's, Venus's and Mars's synodic cycles, by stage: conjunction, rise and set, visibility, elongation, brightest, opposition.",
+      "Mercury's, Venus's and Mars's synodic cycles, by phase: conjunction, rise and set, visibility, elongation, brightest, opposition.",
     icon: "refresh-cw",
     id: "synodic",
     name: "Synodic",
@@ -198,24 +187,24 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-subtype",
+            field: "synodic-phase",
             operator: "IS",
-            values: ["event-subtype-synodic-phase"],
+            values: ["synodic-phase"],
           },
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["synodic-stage", "body"] },
+      grouping: { levels: ["synodic-phase", "body"] },
       sorting: {
         levels: [
-          { field: "synodic-stage", order: "ASCENDING" },
+          { field: "synodic-phase", order: "ASCENDING" },
           { field: "body", order: "ASCENDING" },
         ],
       },
     },
   },
   {
-    description: "Solar and lunar eclipses, by kind, frame and phase.",
+    description: "Solar and lunar eclipses, by type.",
     icon: "eclipse",
     id: "eclipses",
     name: "Eclipses",
@@ -223,15 +212,15 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "eclipse",
+            field: "event-type",
             operator: "IS",
-            values: ["eclipse"],
+            values: ["event-type-eclipse"],
           },
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["eclipse"] },
-      sorting: { levels: [{ field: "eclipse", order: "ASCENDING" }] },
+      grouping: { levels: ["eclipse-type"] },
+      sorting: { levels: [{ field: "eclipse-type", order: "ASCENDING" }] },
     },
   },
   {

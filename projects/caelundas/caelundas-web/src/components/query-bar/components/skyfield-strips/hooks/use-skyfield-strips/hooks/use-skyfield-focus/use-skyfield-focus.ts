@@ -5,7 +5,7 @@ import { AttributeLead } from "../../../../../../../calendar-page/components/ind
 import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
-import { LAYOUT_ICONS } from "../../../../../../hooks/use-layout-parameters/layout-names.constants";
+import { LAYOUT_ICONS } from "../../../../../../hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants";
 import { useSkyfieldHiddenRows } from "../use-skyfield-hidden-rows/use-skyfield-hidden-rows";
 
 import {
@@ -50,7 +50,7 @@ export function useSkyfieldFocus(
     }
 
     if (target === undefined) {
-      return createElement(LAYOUT_ICONS.skyfield, { "aria-hidden": "true" });
+      return LAYOUT_ICONS.skyfield;
     }
 
     return target.kind === "body" || target.kind === "sign"

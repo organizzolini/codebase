@@ -17,6 +17,8 @@ describe(useHiddenStrips, () => {
     ["calendar-week", PAGE, ["select", "page"]],
     ["charts", PAGE, ["page"]],
     ["table", null, ["page"]],
+    ["list", PAGE, []],
+    ["list", null, ["page"]],
   ] as const)("leaves out what the %s has no use for", (layout, page, left) => {
     const { result } = renderHook(() => useHiddenStrips(layout, page));
 

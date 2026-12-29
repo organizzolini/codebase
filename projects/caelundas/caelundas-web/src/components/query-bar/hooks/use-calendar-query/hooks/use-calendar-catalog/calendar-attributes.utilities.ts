@@ -5,10 +5,12 @@
 import { NAME_COLUMN, ROOT_PREFIX } from "../../../../query-string.constants";
 import { getSelectedColumnIds } from "../../../../query-string.utilities";
 import { isOfferedGroup } from "../../../use-group-query/event-group-layouts.utilities";
-import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../../../use-layout-parameters/layout-names.utilities";
 
 import type { AttributeFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { LayoutContext } from "./use-calendar-catalog.types";
 import type { Attribute } from "@codebase/presentation";
 
@@ -21,7 +23,7 @@ export function toLayoutAttributes(
   rows: readonly AttributeFieldsFragment[],
   { columns, layout = "calendar-month" }: LayoutContext,
 ): Attribute[] {
-  const isTable = layout === "table";
+  const isPaged = isPagedLayout(layout);
   const isMetric = isMetricLayout(layout);
   const shown = new Set(getSelectedColumnIds(columns));
   const attributes: Attribute[] = [];
@@ -44,12 +46,12 @@ export function toLayoutAttributes(
     }
 
     attributes.push({
-      ...toLayoutAttribute(row, { isValue, layout, shown, steps }),
-      isSortable: isSortableOn(row, { isMetric, isTable, isValue, shown }),
+      ...toLayoutAttribute(row, { isPaged, isValue, shown, steps }),
+      isSortable: isSortableOn(row, { isMetric, isPaged, isValue, shown }),
     });
   }
 
-  if (isTable) attributes.push(toNameColumn(shown));
+  if (isPaged) attributes.push(toNameColumn(shown));
 
   return attributes;
 }
@@ -61,38 +63,37 @@ function isSortableOn(
   { isSortable, slug }: AttributeFieldsFragment,
   {
     isMetric,
-    isTable,
+    isPaged,
     isValue,
     shown,
   }: Readonly<{
     isMetric: boolean;
-    isTable: boolean;
+    isPaged: boolean;
     isValue: boolean;
     shown: ReadonlySet<string>;
   }>,
 ): boolean {
   if (isValue || isMetric) return false;
 
-  return isSortable && (!isTable || shown.has(slug));
+  return isSortable && (!isPaged || shown.has(slug));
 }
 
 /** An attribute or value of a root's, with what the layout lets it do. */
 function toLayoutAttribute(
   row: AttributeFieldsFragment,
   {
+    isPaged,
     isValue,
-    layout,
     shown,
     steps,
   }: Readonly<{
+    isPaged: boolean;
     isValue: boolean;
-    layout: LayoutName;
     shown: ReadonlySet<string>;
     /** The grouping steps the layout offers. */
     steps: AttributeFieldsFragment["groupingSteps"];
   }>,
 ): Attribute {
-  const isTable = layout === "table";
   return {
     ...row,
     groupingSteps: steps,
@@ -100,7 +101,7 @@ function toLayoutAttribute(
     isGroupable:
       row.isGroupable && (row.groupingSteps.length === 0 || steps.length > 0),
     // A value is no column, but one the link selects is offered, to be named.
-    isSelectable: isTable && (isValue ? shown.has(row.slug) : row.isSelectable),
+    isSelectable: isPaged && (isValue ? shown.has(row.slug) : row.isSelectable),
   };
 }
 

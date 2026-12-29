@@ -1,6 +1,9 @@
 import { createContext } from "react";
 
-import { FILE_BY_EVENT_NAME } from "../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
+import {
+  FILE_BY_ECLIPSE,
+  FILE_BY_EVENT_NAME,
+} from "../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 
 // 🔐 Private Constants
 
@@ -65,10 +68,12 @@ export const AttributeIconsContext =
  * An attribute's own icon file, its symbol being shared or missing.
  */
 export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
+  ...FILE_BY_ECLIPSE,
   ...FILE_BY_EVENT_NAME,
   // Fields and event types whose lucide icons another attribute leads with
   "Aspect Nature": "neutral-nature-icon.svg",
   "Aspect Stage": "aspect-exact-icon.svg",
+  Compound: "hexagram-icon.svg",
   "Compound Aspect": "hexagram-icon.svg",
   "Deep Sky": "andromeda-galaxy-icon.svg",
   Eclipse: "total-solar-eclipse-icon.svg",
@@ -92,14 +97,11 @@ export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "Trans-Neptunian": "trans-neptunian-icon.svg",
   "Trans Neptunian": "trans-neptunian-icon.svg",
   // Planets' directions and their phases with the Sun
-  Closing: "closing-icon.svg",
   Direction: "direction-icon.svg",
   "Evening Closing": "evening-closing-icon.svg",
   "Evening Widening": "evening-widening-icon.svg",
   "Morning Closing": "morning-closing-icon.svg",
   "Morning Widening": "morning-widening-icon.svg",
-  Station: "station-icon.svg",
-  Widening: "widening-icon.svg",
   // Parts of a sign, what signs imply, and dignities
   Detriment: "detriment-icon.svg",
   Domicile: "domicile-icon.svg",
@@ -114,16 +116,10 @@ export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "Second Half": "second-half-icon.svg",
   "Sign Polarity": "polarity-icon.svg",
   "Third Decan": "third-decan-icon.svg",
-  // Eclipses by type and stage
+  // Eclipses by stage
   "Eclipse Stage / Beginning": "eclipse-beginning-icon.svg",
   "Eclipse Stage / Ending": "eclipse-ending-icon.svg",
   "Eclipse Stage / Maximum": "eclipse-maximum-icon.svg",
-  "Eclipse Type / Annular": "annular-solar-eclipse-icon.svg",
-  "Eclipse Type / Hybrid": "hybrid-solar-eclipse-icon.svg",
-  "Eclipse Type / Partial": "partial-solar-eclipse-icon.svg",
-  "Eclipse Type / Penumbral": "penumbral-lunar-eclipse-icon.svg",
-  "Eclipse Type / Total": "total-solar-eclipse-icon.svg",
-  "Event Subtype / Eclipse": "total-solar-eclipse-icon.svg",
   "Event Type / Eclipse": "total-solar-eclipse-icon.svg",
   // How long an event lasts
   Boundary: "boundary-icon.svg",
@@ -151,11 +147,10 @@ export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Darkening: "darkening-icon.svg",
   Darker: "darker-icon.svg",
   Eighths: "eighths-icon.svg",
-  "Event Subtype / Lunar Phase": "lunar-phase-icon.svg",
-  Hexadecans: "hexadecan-icon.svg",
-  "Moon Phase": "lunar-phase-icon.svg",
+  "Lunar Phase": "lunar-phase-icon.svg",
   Quarters: "quarters-icon.svg",
   Season: "seasons-icon.svg",
+  Sixteenths: "hexadecan-icon.svg",
   // The year's season spans, drawn as their seasons
   "Autumn Season": "autumn-icon.svg",
   "Spring Season": "spring-icon.svg",
@@ -291,21 +286,12 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Negative: "⚋",
   Positive: "⚊",
   Water: "🜄",
-  // The planets' cycles: their markers, directions and the aspects of their stages
-  Conjunction: "☌",
-  Martian: "♂",
-  Mercurian: "☿",
-  Opposition: "☍",
+  // The planets' directions
   Prograde: "↪️",
   Retrograde: "↩️",
-  "Stations Prograde": "↪️",
-  "Stations Retrograde": "↩️",
-  Venusian: "♀",
   // The planets' phases with the Sun, with the symbols their events carry
-  Brightest: "🔆",
   "Eastern Brightest": "🔆",
   "Eastern Elongation": "📏➡️",
-  Elongation: "📏",
   "Evening Rise": "🌇↥",
   "Evening Set": "🌇↧",
   "Evening Visibility": "🌇",
@@ -313,17 +299,14 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "Morning Rise": "🌄↥",
   "Morning Set": "🌄↧",
   "Morning Visibility": "🌄",
-  "Rise and Set": "↥↧",
   "Solar Conjunction": "🌕☌",
   "Solar Opposition": "🌕☍",
   "Superior Conjunction": "🌕☌",
-  Visibility: "🌄🌇",
   "Western Brightest": "🔆",
   "Western Elongation": "📏⬅️",
-  // The Sun's and the Moon's days and eclipses, told apart by the luminary
+  // The Sun's and the Moon's days, and where an eclipse is seen from
   Geocentric: "🌐",
   "Lunar Day": "🌙",
-  "Lunar Eclipse": "🌙🐉",
   "Lunar Nadir": "🌙⏬",
   "Lunar Zenith": "🌙⏫",
   "Moon Down": "🌑",
@@ -331,7 +314,6 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Moonset: "🌙🔽",
   "Moon Up": "🌙",
   "Solar Day": "☀️",
-  "Solar Eclipse": "☀️🐉",
   "Solar Nadir": "☀️⏬",
   "Solar Zenith": "☀️⏫",
   Sunrise: "☀️🔼",
@@ -340,13 +322,13 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   // The Sun's nearing and leaving of the Earth
   Aphelion: "☀️❄️",
   Perihelion: "☀️🔥",
-  "Solar Apsis": "☀️🔥❄️",
-  "Solar Apsis / Advancing": "☀️🔥",
-  "Solar Apsis / Retreating": "☀️❄️",
+  "Solar Apsides": "☀️🔥❄️",
+  "Solar Apsides / Advancing": "☀️🔥",
+  "Solar Apsides / Retreating": "☀️❄️",
   // The Moon's nearing and leaving of the Earth, by the apsis it moves toward
-  "Lunar Apsis": "🔥❄️",
-  "Lunar Apsis / Advancing": "🌝",
-  "Lunar Apsis / Retreating": "🌚",
+  "Lunar Apsides": "🔥❄️",
+  "Lunar Apsides / Advancing": "🌝",
+  "Lunar Apsides / Retreating": "🌚",
   // Moon phases and the Moon's apsides
   Apogee: "🌚",
   "First Quarter": "🌓",
@@ -368,7 +350,6 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "First Hexadecan": "🌳",
   "Ninth Hexadecan": "🍁",
   "Seventh Hexadecan": "🎑",
-  "Solar Year": "☀️",
   "Third Hexadecan": "🌻",
   "Thirteenth Hexadecan": "❄️",
   // The spans leaving and nearing those days
@@ -383,7 +364,6 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "First Half": "→⛰",
   "Second Decan": "2️⃣",
   "Second Half": "⛰→",
-  "Sign Transit": "→",
   "Third Decan": "3️⃣",
   Whole: "→",
   // The twilights, with the symbols their events carry

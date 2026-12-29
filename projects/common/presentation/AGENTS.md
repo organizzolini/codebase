@@ -123,7 +123,8 @@ A page with its own link format writes it with `useQueryCatalog`'s
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
 how a row is drawn, and `useResults` what it remembers and the total, on the
-first drawing too if the client holds it. Reads go through the TanStack Query
+first drawing too if the client holds it. `HeadingItem`, one heading as a row or a
+card, is exported for a page that reads its groups itself, as Caelundas's List does. Reads go through the TanStack Query
 client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.

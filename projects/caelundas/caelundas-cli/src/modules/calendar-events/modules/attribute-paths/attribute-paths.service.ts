@@ -5,10 +5,9 @@ import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-
 
 import {
   DURATION_UNITS,
-  EVENT_TYPE_BY_SUBTYPE,
-  SIGN_DIVISION_BY_PORTION,
   SIGNS_BY_DIGNITY_BY_PLANET,
 } from "./attribute-values.constants";
+import { ECLIPSE_TYPE_NAMES } from "./modules/attribute-map/attribute-map.constants";
 import { AttributeMapService } from "./modules/attribute-map/attribute-map.service";
 
 import type {
@@ -66,31 +65,18 @@ export class AttributePathsService {
     return [["Dignity", dignity]];
   }
 
-  /** The value a map implies from another; throws when it has none. */
-  private implied(
-    values: Readonly<Record<string, string>>,
-    value: string,
-  ): string {
-    const found = values[value];
+  /** An eclipse's type: how much is covered, then whether of the Sun or Moon. */
+  private eclipsePaths(rawTags: ReadonlySet<string>): AttributePath[] {
+    const type = ECLIPSE_TYPE_NAMES.find((name) => rawTags.has(name));
 
-    if (found === undefined) {
-      throw new Error(`🚫 Nothing is implied by "${value}".`);
-    }
-
-    return found;
-  }
-
-  /** The Event Type each subtype is a kind of, and the Sign Division of each portion. */
-  private impliedPaths(paths: readonly AttributePath[]): AttributePath[] {
-    return paths.flatMap(([attribute, value = ""]): AttributePath[] => {
-      if (attribute === "Event Subtype") {
-        return [["Event Type", this.implied(EVENT_TYPE_BY_SUBTYPE, value)]];
-      }
-
-      return attribute === "Sign Portion"
-        ? [["Sign Division", this.implied(SIGN_DIVISION_BY_PORTION, value)]]
-        : [];
-    });
+    return !rawTags.has("Eclipse") || type === undefined
+      ? []
+      : [
+          [
+            "Eclipse Type",
+            `${type} ${rawTags.has("Solar") ? "Solar" : "Lunar"}`,
+          ],
+        ];
   }
 
   /**
@@ -140,13 +126,12 @@ export class AttributePathsService {
   private seasonSpanPaths(paths: readonly AttributePath[]): AttributePath[] {
     const season = paths.find(([field]) => field === "Season")?.[1];
     const isNamed = paths.some(
-      ([field]) => field === "Year Event" || field === "Solar Apsis",
+      ([field]) => field === "Year Event" || field === "Solar Apsides",
     );
 
     return season === undefined || isNamed
       ? []
       : [
-          ["Event Subtype", "Solar Year"],
           ["Year Event", `${season} Season`],
           ["Year Division", "Quarters"],
         ];
@@ -158,7 +143,11 @@ export class AttributePathsService {
   private timePaths(event: ClassifiableEvent): AttributePath[] {
     const minutes = (event.end.valueOf() - event.start.valueOf()) / 60_000;
 
-    if (event.tags.includes("Boundary")) {
+    // A station only ever starts a period, so it is one before the run tags it.
+    if (
+      event.tags.includes("Boundary") ||
+      (minutes === 0 && event.tags.includes("Direction"))
+    ) {
       return [["Temporality", "Boundary"]];
     }
 
@@ -222,15 +211,15 @@ export class AttributePathsService {
   public classifyEvent(event: ClassifiableEvent): AttributePath[] {
     const rawTags = new Set(event.tags);
     const mapped = this.mappedPaths(rawTags);
-    const named = [
-      ...mapped,
-      ...this.ingressPaths(rawTags),
-      ...this.seasonSpanPaths(mapped),
-    ];
-
     return _.sortBy(
       _.uniqBy(
-        [...named, ...this.impliedPaths(named), ...this.timePaths(event)],
+        [
+          ...mapped,
+          ...this.eclipsePaths(rawTags),
+          ...this.ingressPaths(rawTags),
+          ...this.seasonSpanPaths(mapped),
+          ...this.timePaths(event),
+        ],
         (path) => this.attributePathKey(path),
       ),
       (path) => this.attributePathKey(path),

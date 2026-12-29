@@ -33,22 +33,22 @@ const KEY_PARAMETERS: readonly {
   {
     change: { display: [] },
     name: "colors",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { selecting: { attributes: ["start"] } },
     name: "select",
-    reads: ["table", ...METRIC_LAYOUTS],
+    reads: ["table", "list", ...METRIC_LAYOUTS],
   },
   {
     change: { pagination: { page: 2, size: 100 } },
     name: "page",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { pagination: { page: 1, size: 250 } },
     name: "size",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { display: ["colors", "compare"] },
@@ -287,7 +287,7 @@ describe("calendar search", () => {
 
       it("offers each attribute field with its heading and values, then the derived fields", () => {
         expect(fields.map(({ id }) => id)).toStrictEqual([
-          "event-subtype",
+          "event-type",
           "body",
           "body-type",
           "body-polarity",
@@ -318,7 +318,7 @@ describe("calendar search", () => {
           isDefault: false,
           section: "Body",
         });
-        expect(fieldOf("event-subtype").isDefault).toBe(true);
+        expect(fieldOf("event-type").isDefault).toBe(true);
         expect(fieldOf("body").values.map((value) => value.id)).toStrictEqual([
           "body-sun",
           "body-mercury",

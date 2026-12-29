@@ -40,6 +40,22 @@ function boxState(
   return count === covered?.length ? "on" : "partial";
 }
 
+/** Rows with a heading on each value that starts a section. */
+function headSections(rows: readonly AttributeRowModel[]): AttributeRowModel[] {
+  // An attribute's section is its root, and a search's trail says a value's.
+  const sections = rows.map(({ attribute, path, trail }) =>
+    path.length > 2 && trail === undefined
+      ? (attribute.section ?? undefined)
+      : undefined,
+  );
+
+  return rows.map((row, at) =>
+    sections[at] === undefined || sections[at] === sections[at - 1]
+      ? row
+      : { ...row, heading: sections[at] },
+  );
+}
+
 /** How many are picked beneath, ranges and typed filters too, or that an input has one. */
 function toBeneath(
   { either, index, picked, query, strip }: AttributeView,
@@ -203,7 +219,7 @@ function toRows(
     });
   }
 
-  return rows;
+  return headSections(rows);
 }
 
 /** Why a box standing for the default sort alone cannot be cleared. */

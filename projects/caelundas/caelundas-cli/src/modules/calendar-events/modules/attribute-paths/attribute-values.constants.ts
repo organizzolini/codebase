@@ -92,18 +92,18 @@ export const DIVISION_AND_SEASON_BY_SOLAR_CYCLE_POINT: Readonly<
 > = {
   "Autumnal Equinox": ["Quarters", "Autumn"],
   Beltane: ["Eighths", "Spring"],
-  "Eleventh Hexadecan": ["Hexadecans", "Autumn"],
-  "Fifteenth Hexadecan": ["Hexadecans", "Winter"],
-  "Fifth Hexadecan": ["Hexadecans", "Summer"],
-  "First Hexadecan": ["Hexadecans", "Spring"],
+  "Eleventh Hexadecan": ["Sixteenths", "Autumn"],
+  "Fifteenth Hexadecan": ["Sixteenths", "Winter"],
+  "Fifth Hexadecan": ["Sixteenths", "Summer"],
+  "First Hexadecan": ["Sixteenths", "Spring"],
   Imbolc: ["Eighths", "Winter"],
   Lammas: ["Eighths", "Summer"],
-  "Ninth Hexadecan": ["Hexadecans", "Autumn"],
+  "Ninth Hexadecan": ["Sixteenths", "Autumn"],
   Samhain: ["Eighths", "Autumn"],
-  "Seventh Hexadecan": ["Hexadecans", "Summer"],
+  "Seventh Hexadecan": ["Sixteenths", "Summer"],
   "Summer Solstice": ["Quarters", "Summer"],
-  "Third Hexadecan": ["Hexadecans", "Spring"],
-  "Thirteenth Hexadecan": ["Hexadecans", "Winter"],
+  "Third Hexadecan": ["Sixteenths", "Spring"],
+  "Thirteenth Hexadecan": ["Sixteenths", "Winter"],
   "Vernal Equinox": ["Quarters", "Spring"],
   "Winter Solstice": ["Quarters", "Winter"],
 };
@@ -408,33 +408,6 @@ export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Stellium: ["Neutral", 1],
   "T Square": ["Hard", 4],
   Yod: ["Neutral", 12],
-};
-
-/** The Event Type each Event Subtype is a kind of. */
-export const EVENT_TYPE_BY_SUBTYPE: Readonly<Record<string, string>> = {
-  "Compound Aspect": "Aspect",
-  Direction: "Planetary",
-  Eclipse: "Eclipse",
-  "Lunar Apsis": "Lunar",
-  "Lunar Day": "Terrestrial",
-  "Lunar Phase": "Lunar",
-  "Sign Transit": "Sign",
-  "Simple Aspect": "Aspect",
-  "Solar Apsis": "Solar",
-  "Solar Day": "Terrestrial",
-  "Solar Year": "Solar",
-  "Synodic Phase": "Planetary",
-  Twilight: "Terrestrial",
-};
-
-/** The Sign Division each Sign Portion is a part of. */
-export const SIGN_DIVISION_BY_PORTION: Readonly<Record<string, string>> = {
-  "First Decan": "Decans",
-  "First Half": "Halves",
-  "Second Decan": "Decans",
-  "Second Half": "Halves",
-  "Third Decan": "Decans",
-  Whole: "Whole Sign",
 };
 
 /**
