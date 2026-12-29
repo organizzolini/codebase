@@ -193,7 +193,10 @@ export const generators = [{ hooks: { postGenerate } }];`,
   it("splits many files over commands a Windows shell can still take", () => {
     // Digests, as names a compression cannot shorten much.
     const names = Array.from({ length: 201 }, (_name, index) =>
-      createHash("sha256").update(String(index)).digest("hex").slice(0, 24),
+      createHash("sha256")
+        .update(String(index))
+        .digest("base64url")
+        .slice(0, 24),
     );
 
     writeFileTree(
