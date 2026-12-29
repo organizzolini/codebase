@@ -768,7 +768,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:conformetry-nx"] },
         kind: "allow",
         message:
-          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and the Nx plugin is a second entrypoint at the same layer as the command-line host rather than a layer of its own.",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and the Nx plugin is a second entrypoint at the same layer as the command-line host rather than a layer of its own, one that finds the workspace's projects through the shared processes package.",
         name: "conformetry-nx-layer",
         to: {
           tags: [
@@ -778,6 +778,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:conformetry-interface",
             "name:conformetry-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },

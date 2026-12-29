@@ -624,6 +624,7 @@ const MODULE_BOUNDARIES = {
         "name:conformetry-interface",
         "name:conformetry-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:conformetry-nx",
