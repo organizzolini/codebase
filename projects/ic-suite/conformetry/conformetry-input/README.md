@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@conformetry/input?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/input)
 
-**The configuration reference for [Conformetry](../conformetry-cli/README.md).**
+**The configuration reference for [Conformetry](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-cli/README.md).**
 
 `@conformetry/input` reads a repository's `conformetry.config.*`, checks
 it, and turns it into the three things the rest of the toolchain works from:
@@ -68,14 +68,14 @@ directory at the command line.
 
 ### Generator fields
 
-| Field          | Required | Purpose                                                                                                                    |
-| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | ✅       | How the generator is addressed, and the filename it is emitted under                                                       |
-| `templatePath` | ✅       | The template folder, relative to the workspace root                                                                        |
-| `inputs`       |          | The values it substitutes, as JSON Schema fragments                                                                        |
-| `instances`    |          | Where this generator's output already lives                                                                                |
-| `description`  |          | Shown when a host lists or prompts for generators                                                                          |
-| `hooks`        |          | `preGenerate` and `postGenerate` functions run around the render; see [`@conformetry/core`](../conformetry-core/README.md) |
+| Field          | Required | Purpose                                                                                                                                                                                                   |
+| -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | ✅       | How the generator is addressed, and the filename it is emitted under                                                                                                                                      |
+| `templatePath` | ✅       | The template folder, relative to the workspace root                                                                                                                                                       |
+| `inputs`       |          | The values it substitutes, as JSON Schema fragments                                                                                                                                                       |
+| `instances`    |          | Where this generator's output already lives                                                                                                                                                               |
+| `description`  |          | Shown when a host lists or prompts for generators                                                                                                                                                         |
+| `hooks`        |          | `preGenerate` and `postGenerate` functions run around the render; see [`@conformetry/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-core/README.md) |
 
 Both `inputs` and `instances` may be omitted. A generator with neither renders
 a fixed template nobody validates, which is legal.
@@ -138,17 +138,17 @@ apart.
 > instance path, and a value supplied here always wins. Generation has no
 > instance to read, so there a placeholder nobody supplied still raises
 > `MissingSubstitutionError` — see
-> [`@conformetry/core`](../conformetry-core/README.md) for why, and
+> [`@conformetry/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-core/README.md) for why, and
 > for the section syntax a template uses to make a placeholder optional.
 
 `exclude` drops any instance whose own path — the directory a pattern found, or
 the files of a file instance — matches one of its globs, whether or not the
 group has `tags`. It is how vendored or generated code living beside real
 instances, such as shadcn's component output, is left out of validation:
-`exclude: ["projects/lexico/lexico-web/src/components/ui/**"]`.
+`exclude: ["packages/web/src/components/ui/**"]`.
 
 `tags` is carried through untouched by this package, which has no notion of a
-host to match labels against. [`@conformetry/nx`](../conformetry-nx/README.md)
+host to match labels against. [`@conformetry/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-nx/README.md)
 reads them as Nx project tags and resolves each group's globs _inside_ every
 matching project; another host is free to read them as something else. A group
 naming only `tags` is legal — it selects without locating, which is what a
@@ -303,16 +303,6 @@ Loading a configuration file is the one job `ConfigurationService` holds
 itself; everything that touches paths is a one-line hand-off to the
 collaborator that owns it.
 
-## Test
-
-```bash
-nx run conformetry-input:vitest
-```
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).
