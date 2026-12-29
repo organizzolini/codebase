@@ -336,6 +336,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   other controls. On a phone the week also scrolls sideways with a sticky
   hour column (the time grid in page scroll mode inside a scrolling content
   area), and the query bar ends the page, below the layout.
+  A phone's layout has only a minimum height (`PHONE_LAYOUT_CLASS_NAME`), so a
+  child's percentage height, such as `size-full`, resolves to 0 there: give it
+  a box of its own, and measure it in a browser, since jsdom has no layout.
 - One toolbar sits above every view and is never remounted by a change of
   view, so the focus on its view selector survives it: each view reports how
   it moves (`onNavigationChange`), because only a child of the vendored
