@@ -11,10 +11,9 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // Ignored as build-time or test-only: pino rides inside observability, which Vite
-          // inlined, as it does processes with its semver; testing and ts-vitest serve tests; reflect-metadata is needed at runtime,
-          // yet only the test setup imports it; vitest is referenced via tsconfig "types",
-          // which the rule misreads as production use.
+          // Build-time or test-only: Vite inlined observability, with pino, and processes, with
+          // semver; testing and ts-vitest serve tests; only the test setup imports reflect-metadata,
+          // needed at runtime; tsconfig "types" names vitest, which the rule misreads as production use.
           ignoredDependencies: [
             "@codebase/observability",
             "@codebase/processes",

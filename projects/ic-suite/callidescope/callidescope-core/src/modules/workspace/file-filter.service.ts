@@ -112,8 +112,8 @@ export class FileFilterService {
   }
 
   /**
-   * Whether a glob matches a path, a folder's leading dot like any other character. Node's
-   * own matcher has no `*` or `**` match one, so it is asked about names without one too.
+   * Whether a glob matches a path, leading dots included. Node's matcher has no star match one, so
+   * it is also asked without them.
    */
   private matchesGlob(filePath: string, glob: string): boolean {
     return (

@@ -30,9 +30,10 @@ for their code, and every one of them leaves a leaf with no limit that binds:
 
 That last row is the real workspace, and the number is pinned by the single
 deepest stack anywhere in it. The motivating measurement behind all of this was
-`codometer-changes`: ten frames of its own, held to seventeen, which was to say
-held to nothing. It now declares those ten in a
-[`callidescope.config.ts`](../../../../../codometer/codometer-changes/callidescope.config.ts) of
+the project that compared codometer's reports: ten frames of its own, held to
+seventeen, which was to say held to nothing. It is now part of `codometer-core`,
+which declares fourteen in a
+[`callidescope.config.ts`](../../../../../codometer/codometer-core/configuration/callidescope.config.ts) of
 its own, which is this example's argument having been acted on rather than an
 argument it has stopped needing to make — every leaf added after it starts out
 in the row above.

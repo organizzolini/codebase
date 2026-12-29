@@ -2,10 +2,10 @@
 
 // 🔑 Public Constants
 
-/** Stands in for a leading dot, which no glob of Node's matches by a star. */
+/** Stands in for a leading dot, which no star of Node's matches. */
 export const DOT_STAND_IN = "\u0001";
 
-/** Matches the dot a name starts with, in a path or in a glob and its groups. */
+/** Matches the dot a name starts with, in a path or glob. */
 export const LEADING_DOT_PATTERN = /(?<=^|[/{,(|])\./gu;
 
 /** Folders no scan enters: git's own, and installed packages. */

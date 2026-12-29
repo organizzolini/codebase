@@ -609,8 +609,8 @@ to find is cut on a word and marked `…`.
 **Shortening applies to the printed tree only.** The JSON report carries every
 comment in full, because a machine reading it has no line width to respect.
 
-Annotations are read only for the frames a report actually prints, not for all
-4,727 callables. Rendering a type is the one genuinely costly thing the checker
+Annotations are read only for the frames a report actually prints, not for
+every callable. Rendering a type is the one genuinely costly thing the checker
 does, and reports touch a few hundred frames.
 
 ## How it follows a call

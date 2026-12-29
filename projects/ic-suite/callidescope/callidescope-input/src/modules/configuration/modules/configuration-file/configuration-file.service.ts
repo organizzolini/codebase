@@ -113,7 +113,8 @@ export class ConfigurationFileService {
   }
 
   /**
-   * The globs every exclusion starts from: dependencies, and the defaults unless replaced. The one for hidden folders bars no file, so it is told apart.
+   * The globs every exclusion starts from: dependencies, and the defaults unless replaced. The
+   * hidden-folder one bars no file, so it is told apart.
    */
   private resolveDefaultExclude(
     defaultExclude: readonly string[] = DEFAULT_EXCLUDE_GLOBS,

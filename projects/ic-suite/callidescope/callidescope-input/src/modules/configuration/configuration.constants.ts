@@ -108,11 +108,7 @@ export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
 /** Excluded whatever a configuration says: installed packages are no project's own code. */
 export const DEPENDENCY_EXCLUDE_GLOBS = ["**/node_modules/**"] as const;
 
-/**
- * Keeps the search for projects out of folders whose name starts with a dot.
- *
- * Among the default exclusions it bars projects alone: a project's own tsconfig may name files there, such as `.storybook`.
- */
+/** Bars projects alone: a tsconfig may name files there, such as `.storybook`. */
 export const HIDDEN_FOLDERS_GLOB = "**/.*/**";
 
 /** Hidden, cache and generated folders, left out unless `defaultExclude` replaces them. */

@@ -37,8 +37,8 @@ export class AffectedProjectsService {
   // 🔏 Private Methods
 
   /**
-   * Whether the branch may have changed that a run traces the root: by what the configuration
-   * excludes, by the root's own configuration, or by a project beneath it that came or went.
+   * Whether the branch may have changed that a run traces the root: by exclusions, its own
+   * configuration, or a project that came or went.
    */
   private changesRoot(branch: Branch): boolean {
     const { changes, configuration, programPath, workspaceRoot } = branch;
@@ -64,8 +64,8 @@ export class AffectedProjectsService {
   }
 
   /**
-   * Whether a side of the branch may trace the workspace root, for the comparison to settle.
-   * Nx names no root whose files became those of projects beneath it.
+   * Whether a side may trace the workspace root, for the comparison to settle. Nx names no root
+   * whose files moved to projects beneath.
    */
   private comparesRoot(branch: Branch): boolean {
     const { configuration, configurationPath, programPath, workspaceRoot } =

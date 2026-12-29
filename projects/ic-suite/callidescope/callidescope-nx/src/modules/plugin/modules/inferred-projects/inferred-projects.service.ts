@@ -87,8 +87,8 @@ export class InferredProjectsService {
   }
 
   /**
-   * Whether the workspace configuration has a run trace a project holding a program. The root
-   * is traced for its own files alone, or not at all.
+   * Whether the workspace configuration has a run trace a project holding a program. The root is
+   * traced for its own files or not.
    */
   private coversProject(
     args: ReadInferredProjectsArguments & {
