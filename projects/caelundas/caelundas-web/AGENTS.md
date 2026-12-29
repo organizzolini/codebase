@@ -311,8 +311,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `compact`), `CompactBar` draws presentation's `ArrangementSheet`: Group, Filter and Sort, with the date range
   first in Filter, and the layout, Display's rows, View, Select, Page and the skyfield's controls behind the
   fourth button. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
-  keeps only Filter. The closing button reads "Show N events" on every layout: `useEventCount` counts the shown
-  days' events that match the filters.
+  keeps only Filter. The closing button reads "Show N results" on every layout: `findTotal` counts the
+  groups of the load's top level, or its events when it read no groups.
 - **Deviations from the query spec (#2755).** `selecting` and `metrics` are sent only for the table layout (`toQueries`), since month, week and timeline need
   names, times and attributes whatever the Select strip says. A metric sort is applied
   only on the metric layouts: `dropMetricSorts` leaves metric sorts out of the

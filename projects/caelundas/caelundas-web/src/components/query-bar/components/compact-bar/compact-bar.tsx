@@ -5,8 +5,6 @@ import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layo
 import { DISPLAY_MENUS } from "../../query-string.constants";
 import { SkyfieldStrips } from "../skyfield-strips/skyfield-strips";
 
-import { useEventCount } from "./hooks/use-event-count/use-event-count";
-
 import type { PageData } from "../../../calendar-frame/events-api.types";
 import type { UseCalendarQueryResult } from "../../hooks/use-calendar-query/use-calendar-query.types";
 import type { UseGroupCapabilitiesResult } from "../../hooks/use-group-capabilities/use-group-capabilities.types";
@@ -38,6 +36,8 @@ export interface CompactBarProperties {
     "onChange" | "onPageChange" | "pagination" | "value"
   >;
   sky: UseSkyRowsResult;
+  /** How many results the layout draws, which the closing button says. */
+  total?: number | undefined;
   /** A phone's bar, or buttons beside a drawer. */
   variant: "bottom" | "side";
 }
@@ -51,11 +51,10 @@ export function CompactBar(
   properties: Readonly<CompactBarProperties>,
 ): ReactNode {
   const { catalog, className, date, grouping, layout } = properties;
-  const { onFollow, page, query, sky, variant } = properties;
+  const { onFollow, page, query, sky, total, variant } = properties;
 
   // 🪝 Hooks
-  const { onChange: onLayoutChange, value: link } = useLayoutQuery();
-  const { showLabel } = useEventCount(link);
+  const { onChange: onLayoutChange } = useLayoutQuery();
   const { readLayoutOption } = useLayoutNames();
 
   // 🏗 Setup
@@ -97,7 +96,6 @@ export function CompactBar(
         canExpand={grouping.canExpand}
         catalog={catalog}
         className="contents"
-        closeLabel={showLabel}
         date={date}
         displayRows={{
           items: sky.items,
@@ -128,7 +126,7 @@ export function CompactBar(
         onCollapseAll={grouping.onCollapseAll}
         onExpandAll={grouping.onExpandAll}
         renderValuePanel={(binding) => <ValuePanel {...binding} />}
-        total={isPaged ? page?.total : undefined}
+        total={total}
         value={value}
         variant={variant}
       />

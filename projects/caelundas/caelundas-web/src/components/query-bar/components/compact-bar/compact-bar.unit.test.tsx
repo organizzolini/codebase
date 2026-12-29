@@ -80,30 +80,21 @@ describe(CompactBar, () => {
     await expect(openRest()).resolves.toStrictEqual(["Layout"]);
   });
 
-  it.each([
-    ["timeline", {}],
-    ["table", { grouping: { levels: ["type"] } }],
-    ["skyfield", {}],
-  ] as const)(
-    "counts events on the button that closes the %s's sheet",
-    async (layout, slices) => {
+  it.each(["timeline", "table", "skyfield"] as const)(
+    "counts the results on the button that closes the %s's sheet",
+    async (layout) => {
       await renderWithSearch(
         <CompactBar
           {...PROPERTIES}
           layout={layout}
-          page={{ count: 1, page: 1, size: 100, total: 14 }}
-          query={{
-            ...PROPERTIES.query,
-            value: { ...PROPERTIES.query.value, ...slices },
-          }}
+          total={14}
         />,
-        { layout },
       );
       await openRest();
 
-      await expect(
-        screen.findByRole("button", { name: /^Show \d+ events?$/u }),
-      ).resolves.toBeDefined();
+      expect(
+        screen.getByRole("button", { name: "Show 14 results" }),
+      ).toBeDefined();
     },
   );
 
