@@ -291,12 +291,20 @@ describe(TargetsService, () => {
     [
       "in a folder it weighs",
       "dist/app/**",
+      "dist/app/report.json",
+      [
+        built("dist/app/!(report.json)"),
+        built("dist/app/!(report.json)/**/*"),
+        "{workspaceRoot}/dist/app/**",
+        "!{workspaceRoot}/dist/app/report.json",
+      ],
+    ],
+    [
+      "deeper in a folder it weighs, but for a build's output",
+      "dist/app/**",
       "dist/app/a/report.json",
       [
-        built("dist/app/!(a)"),
-        built("dist/app/!(a)/**/*"),
-        built("dist/app/a/!(report.json)"),
-        built("dist/app/a/!(report.json)/**/*"),
+        built("dist/app/**"),
         "{workspaceRoot}/dist/app/**",
         "!{workspaceRoot}/dist/app/a/report.json",
       ],

@@ -11,6 +11,7 @@ import { GLOB_CHARACTERS, InputNotBuiltError } from "./weighed-files.constants";
 import type {
   CheckBuiltArguments,
   ListGlobsArguments,
+  NotBuiltFile,
 } from "./weighed-files.types";
 import type { ResolvedCodometerInput } from "@codometer/input";
 
@@ -33,30 +34,35 @@ export class WeighedFilesService {
 
   // 🔏 Private Methods
 
-  /** The first glob of an input that matches no file, where no output could hold one. */
+  /** The first glob of an input that matches no file, where no output could hold one. Only a size needs one. */
   private findNeverBuilt(
     input: ResolvedCodometerInput,
     { outputs, projectRoot, workspaceRoot }: CheckBuiltArguments,
-  ): string | undefined {
+  ): NotBuiltFile | undefined {
+    if (!input.analyses.includes("size")) return undefined;
+
     const globs = this.listGlobs({
       inputs: [input],
       projectRoot,
       workspaceRoot,
     });
 
-    return globs.some((glob) =>
+    const [file] = globs;
+    const isBuilt = globs.some((glob) =>
       outputs.some((output) => this.overlaps(glob, output)),
-    )
+    );
+
+    return isBuilt || file === undefined
       ? undefined
-      : globs[0];
+      : { file, problem: undefined };
   }
 
-  /** A file, or a glob matching none, that an input weighs and no output holds. */
+  /** A file, or a glob matching none, that an input measures and no output holds. */
   private findNotBuilt(
     input: ResolvedCodometerInput,
     written: ReadonlySet<string>,
     args: CheckBuiltArguments,
-  ): string | undefined {
+  ): NotBuiltFile | undefined {
     const { projectRoot, workspaceRoot } = args;
     const files = this.inputsService
       .matchFiles({
@@ -78,16 +84,18 @@ export class WeighedFilesService {
   private findOld(
     files: readonly string[],
     { outputs, workspaceRoot }: CheckBuiltArguments,
-  ): string | undefined {
+  ): NotBuiltFile | undefined {
     const notWritten = files.filter(
       (file) => !outputs.some((output) => this.holds(output, file)),
     );
-    const { files: ignored } = this.taskOutputsService.listIgnored(
+    const { files: ignored, problem } = this.taskOutputsService.listIgnored(
       notWritten,
       workspaceRoot,
     );
 
-    return [...ignored][0];
+    const [file] = ignored;
+
+    return file === undefined ? undefined : { file, problem };
   }
 
   /** Whether an output, a path or a glob of files or folders, holds a file. */
@@ -131,12 +139,10 @@ export class WeighedFilesService {
     );
 
     for (const input of inputs) {
-      // The rest are counted, and matching no file fails only a limit of theirs.
-      const isWeighed =
-        input.name !== DEFAULT_INPUT_NAME && input.analyses.includes("size");
-      const notBuilt = isWeighed
-        ? this.findNotBuilt(input, written, args)
-        : undefined;
+      const notBuilt =
+        input.name === DEFAULT_INPUT_NAME
+          ? undefined
+          : this.findNotBuilt(input, written, args);
 
       if (notBuilt !== undefined) {
         throw new InputNotBuiltError(input.name, notBuilt);

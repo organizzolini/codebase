@@ -1,3 +1,5 @@
+import type { NotBuiltFile } from "./weighed-files.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -7,11 +9,16 @@ export const GLOB_CHARACTERS = /[!()*+?@[\]{}]/u;
 
 // 🚨 Errors
 
-/** Raised when a task weighs files that nothing it waits for writes, so they may be old. */
+/** Raised when a task measures files that nothing it waits for writes, so they may be old. */
 export class InputNotBuiltError extends Error {
-  constructor(input: string, file: string) {
+  constructor(input: string, { file, problem }: NotBuiltFile) {
+    const reason =
+      problem === undefined
+        ? "so what it holds may be old"
+        : `and git could not say whether it is source: ${problem}. If it is, measure it in a git repository. If not, it may be old`;
+
     super(
-      `The "${input}" input weighs ${file}, which no target this one waits for writes, so its size may be old. Name the target that builds it in \`buildTargetName\`, an option of @codometer/nx, and the files it writes in that target's \`outputs\`. To weigh whatever is there, uncached, set \`buildTargetName: false\`.`,
+      `The "${input}" input measures ${file}, which no target this one waits for writes, ${reason}. Name the target that builds it in \`buildTargetName\`, an option of @codometer/nx, and the files it writes in that target's \`outputs\`. To measure whatever is there, uncached, set \`buildTargetName: false\`.`,
     );
     this.name = "InputNotBuiltError";
   }

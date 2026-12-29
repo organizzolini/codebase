@@ -18,3 +18,10 @@ export interface ListGlobsArguments {
   readonly projectRoot: string;
   readonly workspaceRoot: string;
 }
+
+/** A file, or a glob matching none, that no task writes. */
+export interface NotBuiltFile {
+  readonly file: string;
+  /** Why git could not say whether it is source, if it could not. */
+  readonly problem: string | undefined;
+}

@@ -13,6 +13,10 @@ import type {
   ConsumerWorkspace,
 } from "@codebase/testing/end-to-end";
 
+/** A build from a file no measure hashes. */
+const compileTo = (folder: string): string =>
+  `node -e "fs.mkdirSync('${folder}',{recursive:true});fs.copyFileSync('code.txt','${folder}/a.js')"`;
+
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
 /**
@@ -113,9 +117,6 @@ describe("the codometer plugin in a workspace laid out another way", () => {
         },
       ],
     };
-    // Built from a file no measure hashes.
-    const compileTo = (folder: string): string =>
-      `node -e "fs.mkdirSync('${folder}',{recursive:true});fs.copyFileSync('code.txt','${folder}/a.js')"`;
     // As this repository's bundles are: built outside their own project.
     const plain = {
       ...configuration,
@@ -340,6 +341,55 @@ describe("the codometer plugin in a workspace laid out another way", () => {
 
     expect(grown.stdout).not.toContain(cached);
     expect(read(report)).toContain('"value": 20');
+  }, 900_000);
+
+  it("passes no breached limit from the cache where an input counts what no target builds", async () => {
+    expect.hasAssertions();
+
+    const target = "counted:codometer-measure-build";
+    const constants = (count: number): string =>
+      Array.from(
+        { length: count },
+        (_constant, index) => `export const c${index} = 1;\n`,
+      ).join("");
+    write({
+      "packages/counted/out/a.js": constants(1),
+      "packages/counted/package.json": { name: "counted" },
+      "packages/counted/sizes.config.mjs": `export default ${JSON.stringify({
+        format: "json",
+        inputs: [
+          { analyses: ["language"], include: ["out/**/*.js"], name: "Out" },
+        ],
+        limits: [{ metric: "Out.javascript.constants", value: 2 }],
+      })};\n`,
+    });
+    const first = await runTarget(target);
+
+    expect(first.exitCode).not.toBe(0);
+
+    write({ "packages/counted/out/a.js": constants(4) });
+    const grown = await runTarget(target);
+
+    expect(grown.exitCode).not.toBe(0);
+    expect(grown.stdout + grown.stderr).toContain("may be old");
+
+    // Built, it is measured, and the limit judges each build.
+    write({
+      "packages/counted/code.txt": constants(1),
+      "packages/counted/package.json": {
+        name: "counted",
+        nx: {},
+        scripts: { compile: compileTo("out") },
+      },
+    });
+
+    await expect(runTarget(target)).resolves.toMatchObject({ exitCode: 0 });
+
+    write({ "packages/counted/code.txt": constants(4) });
+    const breached = await runTarget(target);
+
+    expect(breached.exitCode).not.toBe(0);
+    expect(breached.stdout).toContain("constants");
   }, 900_000);
 
   it("fails a project that weighs what no target builds, naming the option", async () => {

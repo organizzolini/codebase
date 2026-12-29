@@ -1,6 +1,6 @@
 import { InputsModule } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ExecutionService, TaskOutputsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -57,6 +57,7 @@ describe(WeighedFilesService, () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     workspace?.remove();
     workspace = undefined;
   });
@@ -102,22 +103,52 @@ describe(WeighedFilesService, () => {
     await expect(check(include, outputs, files)).resolves.toBeUndefined();
   });
 
-  it("passes an input that weighs nothing, whatever its files", async () => {
-    const inputs = ["src/**/*.sql", "out/**"].map((include) => ({
-      analyses: ["language"],
-      include: [include],
-      name: include,
-    }));
+  /** Checks a project that counts, but sizes nothing, in `include`. */
+  async function checkCounted(include: string): Promise<void> {
+    const input = { analyses: ["language"], include: [include], name: "Out" };
+
+    await check(undefined, [], {
+      "packages/app/codometer.config.json": JSON.stringify({
+        format: "json",
+        inputs: [input],
+      }),
+      "packages/app/out/a.js": "1",
+    });
+  }
+
+  it("passes an input that sizes nothing and matches no file", async () => {
+    await expect(checkCounted("src/**/*.sql")).resolves.toBeUndefined();
+  });
+
+  it("refuses an input that sizes nothing and counts what no task wrote", async () => {
+    await expect(checkCounted("out/**")).rejects.toThrow(
+      'The "Out" input measures packages/app/out/a.js, which no target this one waits for writes',
+    );
+  });
+
+  it("says why nothing tells source from a build outside a repository", async () => {
+    workspace = createFakeWorkspace({
+      "packages/app/codometer.config.json": JSON.stringify({
+        format: "json",
+        inputs: [{ analyses: ["size"], include: ["src/**"], name: "Source" }],
+      }),
+      "packages/app/src/a.js": "1",
+    });
+    vi.spyOn(TaskOutputsService.prototype, "listIgnored").mockReturnValue({
+      files: new Set(["packages/app/src/a.js"]),
+      problem: "fatal: not a git repository",
+    });
 
     await expect(
-      check(undefined, [], {
-        "packages/app/codometer.config.json": JSON.stringify({
-          format: "json",
-          inputs,
-        }),
-        "packages/app/out/a.js": "1",
+      service.checkBuilt({
+        configurationPath: `${workspace.root}/packages/app/codometer.config.json`,
+        outputs: [],
+        projectRoot: "packages/app",
+        workspaceRoot: workspace.root,
       }),
-    ).resolves.toBeUndefined();
+    ).rejects.toThrow(
+      "git could not say whether it is source: fatal: not a git repository",
+    );
   });
 
   it.each<[string, string, string[], Record<string, string>, string]>([
@@ -140,7 +171,7 @@ describe(WeighedFilesService, () => {
     "refuses a project weighing %s",
     async (_case, include, outputs, files, named) => {
       await expect(check(include, outputs, files)).rejects.toThrow(
-        `The "Out" input weighs ${named}, which no target this one waits for writes`,
+        `The "Out" input measures ${named}, which no target this one waits for writes`,
       );
       await expect(check(include, outputs, files)).rejects.toThrow(
         "buildTargetName",

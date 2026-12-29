@@ -31,9 +31,9 @@ export class WeighedInputsService {
   }
 
   /**
-   * A glob without the report. Nx takes no `!` for another task's files, so a folder is split around each step to it.
+   * A whole folder without the report directly in it. Nx takes no `!` for another task's files, and no glob names one deeper.
    */
-  private splitAround(glob: string, report: string | undefined): string[] {
+  private leaveOut(glob: string, report: string | undefined): string[] {
     const folder = this.weighedFilesService.readFolder(glob);
     const isWhole = ["**", "**/*"].some(
       (rest) => path.posix.join(folder, rest) === glob,
@@ -42,23 +42,15 @@ export class WeighedInputsService {
     if (
       report === undefined ||
       !isWhole ||
-      !this.isAbove(glob, report) ||
+      path.posix.dirname(report) !== folder ||
       GLOB_CHARACTERS.test(report)
     ) {
       return [glob];
     }
 
-    const steps = path.posix.relative(folder, report).split("/");
+    const others = path.posix.join(folder, `!(${path.posix.basename(report)})`);
 
-    return steps.flatMap((step, depth) => {
-      const others = path.posix.join(
-        folder,
-        ...steps.slice(0, depth),
-        `!(${step})`,
-      );
-
-      return [others, `${others}/**/*`];
-    });
+    return [others, `${others}/**/*`];
   }
 
   // 🌎 Public Methods
@@ -72,7 +64,7 @@ export class WeighedInputsService {
 
     return [
       ...globs.flatMap((glob): PluginInput[] => [
-        ...this.splitAround(glob, report).map((part) => ({
+        ...this.leaveOut(glob, report).map((part) => ({
           dependentTasksOutputFiles: part,
           transitive: true,
         })),

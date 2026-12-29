@@ -82,12 +82,14 @@ output at all has no `write`.
 
 A project whose configuration weighs a build must have that build run first. The
 executor looks at every task `codometer-measure-build` waits for, `build` and
-any other its `dependsOn` adds, and fails when a file an input with the `size`
-analysis weighs is in none of their declared `outputs`, or there is none, since
-such a file may be old. An input without that analysis is not looked at. Name the target that
-builds it in `buildTargetName`, and declare the `outputs` of one that has none,
+any other its `dependsOn` adds, and fails when a file any input measures is in
+none of their declared `outputs`, since such a file may be old. An input that
+matches no file fails there only when it has the `size` analysis. Name the
+target that builds it in `buildTargetName`, and declare the `outputs` of one that has none,
 such as a `package.json` script. Files that git holds need no build, nor does a
-project that weighs nothing; outside a git repository, every weighed file does. To weigh what Nx does not build, set
+project that measures only its source; outside a git repository, where nothing
+says which files those are, every measured file does, and the failure gives
+git's reason. To weigh what Nx does not build, set
 `"buildTargetName": false`: `codometer-measure-build` then waits for nothing,
 weighs whatever is there, and is never cached.
 
@@ -161,9 +163,11 @@ the project and of its dependencies. Without the option that is `production`
 where `nx.json` defines it, else Nx's own `default`, every file. The markdown it
 writes is always an input too, as are the output it weighs and every file of the
 projects inside its folder, whose source its report counts. Its JSON is not one,
-even in a folder it weighs. Only where a build declares the JSON's folder as its
-own output, and a glob narrower than the folder weighs the JSON, does writing it
-re-run the measurement once. Both targets hash the configuration and every file it imports, wherever in
+even in a folder it weighs, but for one case. Nx hashes what a build writes by
+globs that cannot leave out any one file: where a build declares a folder as its
+output, and the JSON is weighed there other than directly in a folder weighed
+whole, such as `out/reports/sizes.json` by `out/**`, a changed JSON re-runs the
+measurement once more. The result is the same, never an old one. Both targets hash the configuration and every file it imports, wherever in
 the workspace those are, except what an installed package holds. Any other file a configuration reads, such as an ignore file, goes in
 `inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
 also makes `nx affected` select every project that declares it.
