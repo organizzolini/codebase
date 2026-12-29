@@ -171,9 +171,7 @@ function initializeScanState(
     excludedBodySlugs,
     hasExplicitBodyFilter: /(?:^| )body-/u.test(joinedIncluded),
     hasExplicitSignFilter:
-      /(?:^| )(?:sign-(?!portion|division)|element-|modality-)/u.test(
-        joinedIncluded,
-      ),
+      /(?:^| )(?:sign-(?!portion)|element-|modality-)/u.test(joinedIncluded),
     signSlugs: new Set(isAlmanac ? ZODIAC_SIGN_SLUGS : undefined),
     wheelTokens: new Set(isAlmanac ? ["quarters", "eighths", "helios"] : []),
   };

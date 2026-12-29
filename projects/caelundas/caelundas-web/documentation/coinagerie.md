@@ -351,7 +351,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **viewpoint**: Where an eclipse is seen from, held by the Eclipse Viewpoint attribute: the Earth's center or the observer's place.
 - **vigintile**: A 18-degree aspect, a twentieth-harmonic division, which no code in this project uses.
 - **virgo**: Zodiac sign of the maiden, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
-- **visibility**: Eclipse filter field saying whether an eclipse is measured from Earth center or the observer.
+- **visibility**: The span a planet is seen in the evening or the morning, one of the stages Synodic Phase lists its values under.
 - **visible**: Shown on screen, such as the visible rows the virtual list computes for its window.
 - **warm**:
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.

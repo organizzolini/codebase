@@ -307,7 +307,9 @@ describe(useSkyfieldAlmanac, () => {
     expect(activeInterval.wheel).toContain("intervals");
 
     // Synodic filter seeds Sun, Mercury, Venus, Mars; range-window bodies stay plotted when inactive at timeMs
-    const synodicFilter = [filterRule("event-type", "IS", ["synodic-phase"])];
+    const synodicFilter = [
+      filterRule("synodic-phase", "IS", ["synodic-phase"]),
+    ];
     const synodicGap = scanSkyfieldCalendarEvents(
       [
         makeEvent(

@@ -173,34 +173,18 @@ function recordBodyEvents(
     bodySlugs,
   }: Readonly<{ activeMs: number; bodySlugs: readonly string[] }>,
 ): void {
-  // A dignity holds for the stay in its sign, not the hours around an ingress.
-  const prefixes =
-    event.start.getTime() <= activeMs && activeMs < event.end.getTime()
-      ? SKYFIELD_STAY_EVENT_PREFIXES
-      : SKYFIELD_BODY_EVENT_PREFIXES;
-  const isBoundary = event.attributes.some(
-    ({ id }) => id === "temporality-boundary",
-  );
+  for (const { kind, slug } of toBodyEvents(event, activeMs)) {
+    if (kind === "synodic") {
+      addAllowedBodySlugs(state, ["sun"]);
+    }
 
-  for (const { id } of event.attributes) {
-    for (const [prefix, kind] of prefixes) {
-      if (id.startsWith(prefix)) {
-        if (kind === "synodic") {
-          addAllowedBodySlugs(state, ["sun"]);
-        }
-
-        // A planet's turn draws as a station, not as the motion it begins.
-        const slug = `${kind === "motion" && isBoundary ? "stations-" : ""}${id.slice(prefix.length)}`;
-
-        for (const body of bodySlugs) {
-          attachBodyEvent(state, body, {
-            eventId: event.id,
-            kind,
-            name: event.name,
-            slug,
-          });
-        }
-      }
+    for (const body of bodySlugs) {
+      attachBodyEvent(state, body, {
+        eventId: event.id,
+        kind,
+        name: event.name,
+        slug,
+      });
     }
   }
 }
@@ -348,4 +332,29 @@ function recordYearlyToken(
       }
     }
   }
+}
+
+/** The motion, synodic phase and dignity an event gives its bodies. */
+function toBodyEvents(
+  event: Readonly<CalendarEventRecord>,
+  activeMs: number,
+): Pick<SkyfieldBodyEventDetail, "kind" | "slug">[] {
+  // A dignity holds for the stay in its sign, not the hours around an ingress.
+  const prefixes =
+    event.start.getTime() <= activeMs && activeMs < event.end.getTime()
+      ? SKYFIELD_STAY_EVENT_PREFIXES
+      : SKYFIELD_BODY_EVENT_PREFIXES;
+  // A planet's turn draws as a station, not as the motion it begins.
+  const turn = event.attributes.some(({ id }) => id === "temporality-boundary")
+    ? "stations-"
+    : "";
+
+  return event.attributes.flatMap(({ id }) =>
+    prefixes
+      .filter(([prefix]) => id.startsWith(prefix))
+      .map(([prefix, kind]) => ({
+        kind,
+        slug: `${kind === "motion" ? turn : ""}${id.slice(prefix.length)}`,
+      })),
+  );
 }
