@@ -16,6 +16,7 @@ export default [
           // @golevelup/ts-vitest: a devDependency used only in test files.
           // pino, pino-pretty: runtime dependencies of the inlined observability package;
           // pino-pretty is loaded by runtime string.
+          // typescript: the peer of @codependix/input.
           // vitest: named in tsconfig "types"; this rule misreads it as a production dependency.
           ignoredDependencies: [
             "@codebase/observability",
@@ -26,6 +27,7 @@ export default [
             "pino-pretty",
             "reflect-metadata",
             "semver",
+            "typescript",
             "vitest",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],

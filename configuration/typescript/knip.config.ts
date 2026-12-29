@@ -480,7 +480,9 @@ const config: KnipConfig = {
     // callidescope packages: the call-stack linting CLI and the configuration
     // it reads.
     "projects/ic-suite/callidescope/callidescope-cli": {
+      // `zod` is imported only by the inlined processes package.
       entry: ["src/callidescope-cli.repl.ts"],
+      ignoreDependencies: ["zod"],
       project: "src/**/*.ts",
     },
     "projects/ic-suite/callidescope/callidescope-input": {
@@ -536,7 +538,9 @@ const config: KnipConfig = {
 
     // coinagerie packages: the vocabulary CLI, booted by its main and its repl
     "projects/ic-suite/coinagerie/coinagerie-cli": {
+      // `zod` is imported only by the inlined processes package.
       entry: ["src/coinagerie-cli.repl.ts"],
+      ignoreDependencies: ["zod"],
       project: "src/**/*.ts",
     },
 
@@ -561,6 +565,10 @@ const config: KnipConfig = {
         "reflect-metadata",
       ],
       project: "testing/**/*.ts",
+    },
+    "projects/ic-suite/codependix/codependix-cli": {
+      // `zod` is imported only by the inlined processes package.
+      ignoreDependencies: ["zod"],
     },
     "projects/ic-suite/codependix/codependix-nx": {
       // Nx loads executors by name from `executors.json`, so each is a root.

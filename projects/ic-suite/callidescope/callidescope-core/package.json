@@ -53,7 +53,7 @@
   "main": "src/index.ts",
   "name": "@callidescope/core",
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",

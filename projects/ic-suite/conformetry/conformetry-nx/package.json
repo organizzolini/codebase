@@ -12,7 +12,6 @@
     "@conformetry/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
     "jiti": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
@@ -26,6 +25,7 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -70,6 +70,9 @@
   "nx": {
     "executors": "./executors.json",
     "generators": "./generators.json"
+  },
+  "peerDependencies": {
+    "@nx/devkit": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",

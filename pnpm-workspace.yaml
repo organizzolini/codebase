@@ -262,9 +262,12 @@ catalogs:
   # (`catalog:ic-suite`). Their manifests must admit NestJS 11, because
   # nest-commander pins a discovery package whose peers accept only 11, and a
   # second copy of NestJS breaks every CLI's dependency injection.
+  # Each Nx and TypeScript major here was run with the packed packages.
   ic-suite:
     "@nestjs/common": ^11.1.21 || ^12.6.3
     "@nestjs/core": ^11.1.21 || ^12.6.3
+    "@nx/devkit": ^23.2.0 || ^24.0.0
+    typescript: ^5.0.2 || ^6.0.2
 patchedDependencies:
   "@semantic-release/git@11.0.1": patches/@semantic-release__git@11.0.1.patch
   domutils@4.1.2: patches/domutils@4.1.2.patch

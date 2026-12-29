@@ -10,7 +10,6 @@
     "@callidescope/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
@@ -24,6 +23,7 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -64,7 +64,8 @@
     "executors": "./executors.json"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "@nx/devkit": "catalog:ic-suite",
+    "typescript": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",

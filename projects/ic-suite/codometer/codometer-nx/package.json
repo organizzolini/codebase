@@ -9,7 +9,6 @@
     "@codometer/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
     "ignore": "catalog:",
     "jiti": "catalog:",
     "pino": "catalog:",
@@ -23,6 +22,7 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -56,6 +56,9 @@
   "name": "@codometer/nx",
   "nx": {
     "executors": "./executors.json"
+  },
+  "peerDependencies": {
+    "@nx/devkit": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",

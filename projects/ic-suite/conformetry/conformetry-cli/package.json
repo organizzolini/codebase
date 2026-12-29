@@ -10,13 +10,11 @@
     "@conformetry/core": "workspace:*",
     "@conformetry/input": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
-    "reflect-metadata": "catalog:",
-    "zod": "catalog:"
+    "reflect-metadata": "catalog:"
   },
   "description": "Command-line toolchain for scaffolding code from templates and holding implementations to them",
   "devDependencies": {

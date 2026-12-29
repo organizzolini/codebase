@@ -46,7 +46,7 @@
   "main": "src/index.ts",
   "name": "@codependix/input",
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",
