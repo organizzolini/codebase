@@ -1932,6 +1932,9 @@ importers:
 
   projects/common/interface:
     dependencies:
+      '@apollo/server':
+        specifier: 'catalog:'
+        version: 6.0.1(graphql@17.1.0)(supports-color@8.1.1)
       '@codebase/observability':
         specifier: workspace:*
         version: link:../observability
@@ -1941,6 +1944,9 @@ importers:
       '@graphql-codegen/cli':
         specifier: 'catalog:'
         version: 8.0.0(@types/node@26.6.12)(graphql@17.1.0)(typescript@6.0.3)
+      '@nestjs/apollo':
+        specifier: 'catalog:'
+        version: 14.2.2(@apollo/server@6.0.1(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@2.0.0(@apollo/server@6.0.1(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
