@@ -44,7 +44,7 @@ export function LayoutSkyfield(
   const {
     anchor = DEFAULT_SKYFIELD_ANCHOR,
     className,
-    compact = false,
+    compact,
     events = [],
     lastDay,
     onNavigationChange,
