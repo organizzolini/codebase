@@ -176,6 +176,46 @@ describe("the packed codometer command", () => {
     );
   });
 
+  it("measures Python from an install whose path a shell would expand", () => {
+    const install = path.join(
+      createTemporaryDirectory("codometer-packed-path"),
+      'a $HOME "quoted" folder',
+    );
+    const project = createTemporaryDirectory("codometer-packed-elsewhere");
+    fs.cpSync(packed.directory, install, {
+      recursive: true,
+      verbatimSymlinks: true,
+    });
+    fs.writeFileSync(path.join(project, "app.py"), "class App:\n    pass\n");
+    fs.writeFileSync(
+      path.join(project, "codometer.config.json"),
+      JSON.stringify({ format: "json" }),
+    );
+
+    const cli = path.join(install, "node_modules/@codometer/cli");
+    const { bin } = JSON.parse(
+      fs.readFileSync(path.join(cli, "package.json"), "utf8"),
+    ) as { bin: { codometer: string } };
+    const output = execFileSync(
+      process.execPath,
+      [
+        path.join(cli, bin.codometer),
+        "measure",
+        "--config",
+        "codometer.config.json",
+        "--format",
+        "json",
+      ],
+      { cwd: project, encoding: "utf8" },
+    );
+
+    expect(
+      (JSON.parse(output) as CodometerReport).targets
+        .flatMap(({ metrics }) => metrics)
+        .find((metric) => metric.path === "python.classes")?.value,
+    ).toBe(1);
+  }, 300_000);
+
   it("prints JSON alone on standard output while core and output log", async () => {
     expect.hasAssertions();
 
