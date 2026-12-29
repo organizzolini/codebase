@@ -1,6 +1,6 @@
 import type { ItemSearch } from "../items/items.types";
-import type { Branch } from "../snapshots/snapshots.types";
 import type { DecideArguments } from "./modules/decisions/decisions.types";
+import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type { ChangedItem, ReportFailure } from "@codometer/interface";
 

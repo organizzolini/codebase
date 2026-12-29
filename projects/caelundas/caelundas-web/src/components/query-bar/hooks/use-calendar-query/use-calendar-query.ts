@@ -2,10 +2,12 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Shapes, Smile } from "lucide-react";
 import { createElement, useMemo } from "react";
 
+import { useLayoutNames } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { PAGE_SIZES } from "../../query-string.constants";
 import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
 
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
 
@@ -43,14 +45,17 @@ export function useCalendarQuery(
   const { catalog: metricCatalog } = useMetricCatalog();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
+  const { readTimelineScale } = useDateRules();
+  const { toLayoutOptionSlug } = useLayoutNames();
 
   // 🏗 Setup
-  const value = toCalendarQuery(search, {
-    attributes,
-    fields,
-    layout,
-    metricCatalog,
-  });
+  const value = {
+    ...toCalendarQuery(search, { attributes, fields, layout, metricCatalog }),
+    layout: toLayoutOptionSlug(
+      layout,
+      readTimelineScale(search.filtering?.rules),
+    ),
+  };
 
   // 💪 Handlers
   // A new view, selection, grouping or sort is a history entry; a look or a filter is not.

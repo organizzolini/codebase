@@ -10,7 +10,8 @@ import { useDateRules } from "./use-date-rules";
 
 const SUN = filterRule("body", "IS", ["body_sun"]);
 const MARCH = dateRule("2026-03-04", "2026-03-20");
-const { toDatesSearch } = renderHook(() => useDateRules()).result.current;
+const { readTimelineScale, toDatesSearch } = renderHook(() => useDateRules())
+  .result.current;
 
 describe(useDateRules, () => {
   it("returns its result", () => {
@@ -18,6 +19,7 @@ describe(useDateRules, () => {
 
     expect(result.current).toStrictEqual({
       readLinkDays: expect.any(Function),
+      readTimelineScale: expect.any(Function),
       toDateRule: expect.any(Function),
       toDatesSearch: expect.any(Function),
     });
@@ -31,6 +33,18 @@ describe(useDateRules, () => {
 
     expect(result.current.toDatesSearch).toBe(first.toDatesSearch);
     expect(result.current.toDateRule).toBe(first.toDateRule);
+  });
+
+  describe("readTimelineScale", () => {
+    it("is the smallest scale holding the link's days", () => {
+      expect(readTimelineScale([dateRule("2026-03-01", "2026-03-07")])).toBe(
+        "week",
+      );
+    });
+
+    it("is the month for a link naming no days", () => {
+      expect(readTimelineScale([SUN])).toBe("month");
+    });
   });
 
   describe("toDatesSearch", () => {

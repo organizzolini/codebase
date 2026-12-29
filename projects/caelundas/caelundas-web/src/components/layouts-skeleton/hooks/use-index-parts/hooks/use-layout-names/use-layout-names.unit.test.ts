@@ -5,6 +5,7 @@ import {
   LAYOUT_LABELS,
   LAYOUT_NAMES,
   LAYOUT_PERIODS,
+  TIMELINE_SCALES,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
 import { useLayoutNames } from "./use-layout-names";
@@ -15,8 +16,9 @@ describe(useLayoutNames, () => {
 
     expect(result.current).toStrictEqual({
       getDefaultLayout: expect.any(Function),
-      parseLayoutName: expect.any(Function),
+      readLayoutOption: expect.any(Function),
       toEventCalendarView: expect.any(Function),
+      toLayoutOptionSlug: expect.any(Function),
     });
   });
 
@@ -35,21 +37,38 @@ describe(useLayoutNames, () => {
     expect(toEventCalendarView("calendar-week")).toBe("week");
   });
 
-  describe("parseLayoutName", () => {
-    const { parseLayoutName } = renderHook(() => useLayoutNames()).result
-      .current;
+  describe("readLayoutOption", () => {
+    const { readLayoutOption, toLayoutOptionSlug } = renderHook(() =>
+      useLayoutNames(),
+    ).result.current;
+
+    it.each(TIMELINE_SCALES)("reads the timeline's %s back", (scale) => {
+      const slug = toLayoutOptionSlug("timeline", scale);
+
+      expect(slug).toBe(`timeline-${scale}`);
+      expect(readLayoutOption(slug)).toStrictEqual({
+        layout: "timeline",
+        scale,
+      });
+    });
+
+    it("reads any other row as its layout, with no scale", () => {
+      expect(toLayoutOptionSlug("calendar-week", "week")).toBe("calendar-week");
+      expect(readLayoutOption("calendar-week")).toStrictEqual({
+        layout: "calendar-week",
+      });
+    });
 
     it("reads the Charts and the Totals, after the table", () => {
-      expect(parseLayoutName("charts")).toBe("charts");
-      expect(parseLayoutName("totals")).toBe("totals");
+      expect(readLayoutOption("charts").layout).toBe("charts");
+      expect(readLayoutOption("totals").layout).toBe("totals");
       expect(LAYOUT_NAMES.indexOf("charts")).toBe(
         LAYOUT_NAMES.indexOf("table") + 1,
       );
     });
 
-    it("reads nothing from a name in capitals or from what is no text", () => {
-      expect(parseLayoutName("CHARTS")).toBeUndefined();
-      expect(parseLayoutName(3)).toBeUndefined();
+    it("reads nothing from a name in capitals", () => {
+      expect(readLayoutOption("CHARTS").layout).toBeUndefined();
     });
 
     it("names them for the toolbar and for an empty notice", () => {

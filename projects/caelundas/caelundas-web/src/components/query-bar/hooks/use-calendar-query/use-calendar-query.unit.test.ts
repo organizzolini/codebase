@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { periodRule } from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 
 import { useCalendarQuery } from "./use-calendar-query";
@@ -55,6 +56,24 @@ describe(useCalendarQuery, () => {
     });
 
     expect(result.current.value.sorting).toStrictEqual({ levels: sort });
+  });
+
+  it("names the timeline's row by the period its days fit", async () => {
+    const { wrapper } = await createSearchWrapper({
+      filtering: { rules: [periodRule("this-week")] },
+      layout: "timeline",
+    });
+    const { result } = renderHook(
+      () =>
+        useCalendarQuery({ attributes: [], facets: [], layout: "timeline" }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current.value.layout).toBe("timeline-week");
   });
 
   it("writes a new sort and returns to the first page", async () => {

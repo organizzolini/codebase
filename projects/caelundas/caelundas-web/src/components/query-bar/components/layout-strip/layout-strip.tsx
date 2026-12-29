@@ -25,14 +25,14 @@ export function LayoutStrip(
   const { catalog, className = "contents", value } = properties;
 
   // 🪝 Hooks
-  const { parseLayoutName } = useLayoutNames();
+  const { readLayoutOption } = useLayoutNames();
   const { onChange } = useLayoutQuery();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const handleChange = (next: QueryState): void => {
-    onChange({ layout: parseLayoutName(next.layout) });
+    onChange(readLayoutOption(next.layout));
   };
 
   // ♻️ Lifecycle

@@ -1,3 +1,4 @@
+import type { TimelineScale } from "../../../../layout-names.types";
 import type { CalendarSearch } from "../../../use-layout-query/calendar-search.types";
 import type { LinkDays } from "../../use-layout.types";
 import type { QueryFilterRule } from "@codebase/presentation";
@@ -12,6 +13,10 @@ export interface UseDateRulesResult {
   readLinkDays: (
     filter: readonly QueryFilterRule[] | undefined,
   ) => LinkDays | undefined;
+  /** The timeline's scale over the link's days. */
+  readTimelineScale: (
+    filter: readonly QueryFilterRule[] | undefined,
+  ) => TimelineScale;
   /** The rule keeping the events that run on these days. */
   toDateRule: (dates: LinkDays) => QueryFilterRule;
   /** The link showing these days. */

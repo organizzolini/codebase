@@ -73,6 +73,18 @@ describe(createProcessesFake, () => {
     ]);
   });
 
+  it("asks the responder about a command with no script", () => {
+    expect.hasAssertions();
+
+    const fake = createProcessesFake();
+
+    fake.script(["git", "log"], { stdout: "scripted" });
+    fake.execution.respond((command) => ({ stdout: command.join("+") }));
+
+    expect(fake.execution.execute(["git", "log"]).stdout).toBe("scripted");
+    expect(fake.execution.execute(["git", "status"]).stdout).toBe("git+status");
+  });
+
   it("answers an unscripted command with success", () => {
     expect.hasAssertions();
 

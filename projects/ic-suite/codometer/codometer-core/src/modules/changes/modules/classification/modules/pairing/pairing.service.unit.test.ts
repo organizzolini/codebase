@@ -3,6 +3,7 @@ import path from "node:path";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ExecutionService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
@@ -11,7 +12,6 @@ import { SyntaxService } from "../../../../../syntax/syntax.service";
 import { ItemsService } from "../../../items/items.service";
 import { NamesService } from "../../../items/modules/names/names.service";
 import { ProjectsService } from "../../../projects/projects.service";
-import { SnapshotsService } from "../../../snapshots/snapshots.service";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
@@ -19,7 +19,7 @@ import { OwnershipService } from "../ownership/ownership.service";
 import { PairingService } from "./pairing.service";
 
 import type { TreeItem } from "../../../items/items.types";
-import type { ChangedFile } from "../../../snapshots/snapshots.types";
+import type { ChangedFile } from "@codebase/processes";
 import type { ResolvedCodometerChangeType } from "@codometer/input";
 
 const PROVIDERS = [
@@ -30,6 +30,7 @@ const PROVIDERS = [
   OwnershipService,
   ProjectsService,
   ScriptSyntaxService,
+  ExecutionService,
   SnapshotsService,
   SyntaxService,
 ];

@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ExecutionService } from "../execution/execution.service";
+import { ExecutionService } from "../../../execution/execution.service";
 
 import { NxExecutorService } from "./nx-executor.service";
 
-import type { ExecutionResult } from "../execution/execution.types";
+import type { ExecutionResult } from "../../../execution/execution.types";
 import type {
   NxBatchParameters,
   NxExecutorContext,
