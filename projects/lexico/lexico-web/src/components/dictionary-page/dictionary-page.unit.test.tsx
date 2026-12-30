@@ -364,6 +364,17 @@ describe(DictionaryPage, () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
+  it("draws no translations section on the card of a lemma without any", async () => {
+    const api = serveDictionaryApi();
+    api.lemmas = [toLemma("rosa", { translations: null })];
+    renderPage({ layout: "list", selecting: { attributes: ["translations"] } });
+
+    const card = await screen.findByTestId("lexeme-card");
+
+    expect(within(card).queryByText("Translations")).toBeNull();
+    expect(within(card).queryByText("rosa, rosae")).toBeNull();
+  });
+
   it("opens a group to its lemmas, sending the path", async () => {
     const api = serveDictionaryApi();
     renderPage({ grouping: { levels: ["part-of-speech"] } });

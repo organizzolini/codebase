@@ -2,12 +2,12 @@ import { useCallback, useState } from "react";
 
 import { cn } from "@codebase/presentation";
 
-import { LexemeSection } from "../lexeme-section/lexeme-section";
+import { LexemeSection } from "../../../lexeme-section/lexeme-section";
 
 import { useClippedCount } from "./hooks/use-clipped-count/use-clipped-count";
 import { NEXT_STATE, PREVIEW_CLASS } from "./lexeme-translations.constants";
 
-import type { SectionState } from "../lexeme-section/lexeme-section.types";
+import type { SectionState } from "../../../lexeme-section/lexeme-section.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

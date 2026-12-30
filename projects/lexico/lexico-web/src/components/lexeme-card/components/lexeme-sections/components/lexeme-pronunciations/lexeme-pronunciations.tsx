@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { LexemeSection } from "../lexeme-section/lexeme-section";
+import { LexemeSection } from "../../../lexeme-section/lexeme-section";
 
 import type { LexemePronunciation } from "./lexeme-pronunciations.types";
 import type { ReactNode } from "react";

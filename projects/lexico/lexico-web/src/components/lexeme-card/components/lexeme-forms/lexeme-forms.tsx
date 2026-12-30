@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { LexemeSection } from "../lexeme-sections/components/lexeme-section/lexeme-section";
+import { LexemeSection } from "../lexeme-section/lexeme-section";
 
 import { FormsOfKind } from "./components/forms-of-kind/forms-of-kind";
 import { TABLE_KINDS } from "./lexeme-forms.constants";

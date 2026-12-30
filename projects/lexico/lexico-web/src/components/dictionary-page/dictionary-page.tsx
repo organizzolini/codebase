@@ -11,8 +11,8 @@ import { LexemeMatch } from "../lexeme-card/components/lexeme-header/components/
 import { useLexemeSections } from "../lexeme-card/components/lexeme-sections/hooks/use-lexeme-sections/use-lexeme-sections";
 import { LexemeSections } from "../lexeme-card/components/lexeme-sections/lexeme-sections";
 import { useLexemeWords } from "../lexeme-card/hooks/use-lexeme-words/use-lexeme-words";
+import { LexemeCard } from "../lexeme-card/lexeme-card";
 
-import { LemmaEntry } from "./components/lemma-entry/lemma-entry";
 import { LemmaHeading } from "./components/lemma-heading/lemma-heading";
 import { NOUN } from "./dictionary-page.constants";
 import { useDictionaryFailure } from "./hooks/use-dictionary-failure/use-dictionary-failure";
@@ -129,8 +129,9 @@ export function DictionaryPage(
             readLevel={readLevel}
             readRows={toRowsReader(catalog)}
             renderCard={(result) => (
-              <LemmaEntry
-                columns={columns}
+              <LexemeCard
+                loadForms={loadForms}
+                parts={parts}
                 result={result}
               />
             )}

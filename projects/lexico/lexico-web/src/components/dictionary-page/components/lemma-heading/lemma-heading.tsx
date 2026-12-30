@@ -29,20 +29,14 @@ export function LemmaHeading(
   const { className, columns, result, translations } = properties;
 
   // 🪝 Hooks
-  const { describeInflection } = useLexemeHeader();
-  const { chooseHeading, describePartOfSpeech } = useLexemeWords();
+  const { describeHeading } = useLexemeHeader();
+  const { chooseHeading } = useLexemeWords();
 
   // 🏗 Setup
-  const { lemma, partOfSpeech } = result;
-  const { inflection, principalParts } = chooseHeading(
-    result,
-    new Set(columns),
-  );
-  const title = principalParts.length === 0 ? lemma : principalParts.join(", ");
-  const details = [
-    describePartOfSpeech(partOfSpeech),
-    ...describeInflection(partOfSpeech, inflection),
-  ];
+  const { details, title } = describeHeading({
+    ...result,
+    ...chooseHeading(result, new Set(columns)),
+  });
 
   // 💪 Handlers
 
@@ -57,7 +51,7 @@ export function LemmaHeading(
       data-testid="lemma-heading"
     >
       <span className="font-medium">{title}</span>{" "}
-      <span className="text-muted-foreground">{details.join(", ")}</span>
+      <span className="text-muted-foreground">{details}</span>
       {translations ? (
         <div className="truncate text-muted-foreground">{translations}</div>
       ) : null}

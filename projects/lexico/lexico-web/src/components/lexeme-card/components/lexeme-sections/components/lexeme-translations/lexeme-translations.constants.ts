@@ -1,4 +1,4 @@
-import type { SectionState } from "../lexeme-section/lexeme-section.types";
+import type { SectionState } from "../../../lexeme-section/lexeme-section.types";
 
 // 🔐 Private Constants
 
