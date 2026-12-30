@@ -54,7 +54,7 @@ describe("calendar search schemas", () => {
 
     it("reads again what it read, so a written link round trips", () => {
       const search = {
-        display: ["compare", "emojis", "all-day-expanded"],
+        display: ["compare", "emojis", "icons"],
         filtering: { rules: [dateRule("2026-03-01", "2026-04-30")] },
         grouping: { levels: ["type"] },
         layout: "table",
@@ -236,19 +236,17 @@ describe("calendar search schemas", () => {
 
     it("reads the display's names, an empty list turning everything off", () => {
       expect(read({ display: [] })["display"]).toStrictEqual([]);
-      expect(
-        read({ display: ["emojis", "all-day-contracted"] })["display"],
-      ).toStrictEqual(["emojis", "all-day-contracted"]);
+      expect(read({ display: ["emojis", "icons"] })["display"]).toStrictEqual([
+        "emojis",
+        "icons",
+      ]);
     });
 
     it.each([
       { display: "colors", name: "a lone name" },
       { display: ["glyphs"], name: "an unknown name" },
       { display: ["colors", "colors"], name: "a name twice" },
-      {
-        display: ["all-day-contracted", "all-day-expanded"],
-        name: "both all-day states",
-      },
+      { display: ["all-day-expanded"], name: "an all-day state" },
     ])("rejects a display holding $name", ({ display }) => {
       expect(() => read({ display })).toThrow(/display/u);
     });

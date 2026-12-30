@@ -95,10 +95,10 @@ describe(useGroupCapabilities, () => {
 
   it.each([
     { after: ["Year", "Month"], scale: "year" },
-    { after: ["Month", "Day"], scale: "month" },
-    { after: ["Week", "Day"], scale: "week" },
+    { after: ["Month", "Week", "Day"], scale: "month" },
+    { after: ["Month", "Week", "Day"], scale: "week" },
     { after: ["Day"], scale: "day" },
-    { after: ["Month", "Day"], scale: undefined },
+    { after: ["Month", "Week", "Day"], scale: undefined },
   ] as const)(
     "puts the timeline's periods at scale $scale after the user's groups",
     async ({ after, scale }) => {
@@ -211,11 +211,12 @@ describe(useGroupCapabilities, () => {
       "Month",
     ]);
     await expect(scaleOf(periodRule("this-week"))).resolves.toStrictEqual([
+      "Month",
       "Week",
       "Day",
     ]);
     await expect(
       scaleOf(filterRule("body", "IS", ["body_sun"])),
-    ).resolves.toStrictEqual(["Month", "Day"]);
+    ).resolves.toStrictEqual(["Month", "Week", "Day"]);
   });
 });

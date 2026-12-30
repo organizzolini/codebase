@@ -1,5 +1,4 @@
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { layoutNameSchema } from "../../layout-names.constants";
 import { useLayoutQuery } from "../use-layout-query/use-layout-query";
 
 import type { UseLayoutResult } from "./use-layout.types";
@@ -11,7 +10,7 @@ import type { UseLayoutResult } from "./use-layout.types";
  */
 export function useLayout(timeZone: string): UseLayoutResult {
   // 🪝 Hooks
-  const { onChange: write } = useLayoutQuery();
+  const { onChange: write, value } = useLayoutQuery();
   const { formatCalendarDate, snapLinkDays } = useCalendarDays();
 
   // 🏗 Setup
@@ -25,13 +24,13 @@ export function useLayout(timeZone: string): UseLayoutResult {
     handleDateChange: (date) => {
       write({ day: formatCalendarDate(date, timeZone) });
     },
-    // A new history entry, so back returns to the layout above; everything else in the link stays.
+    // A new history entry, so back returns to the layout before; the timeline stays one, at another scale.
     handleDayOpen: (level, day) => {
-      const opened = layoutNameSchema.safeParse(`calendar-${level}`);
-
-      if (opened.success) {
-        write({ day, layout: opened.data });
-      }
+      write(
+        value.layout === "timeline"
+          ? { day, scale: level }
+          : { day, layout: `calendar-${level}` },
+      );
     },
     handleLayoutChange: (layout) => {
       write({ layout });
