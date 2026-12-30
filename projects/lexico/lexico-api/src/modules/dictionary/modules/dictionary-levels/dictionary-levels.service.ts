@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { QueryPathsService } from "@codebase/interface";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
@@ -31,6 +32,7 @@ export class DictionaryLevelsService {
     private readonly requestsService: DictionaryRequestsService,
     private readonly attributesService: AttributesService,
     private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly queryPathsService: QueryPathsService,
     private readonly querySqlGroupingService: QuerySqlGroupingService,
   ) {}
 
@@ -40,15 +42,70 @@ export class DictionaryLevelsService {
 
   // 🔏 Private Methods
 
-  /** A page of one level's headings, from one statement. */
+  /** A page's rows as the level's headings, each named by its option. */
+  private headingsOf(
+    level: string,
+    rows: readonly DictionaryLevelRow[],
+  ): GraphQLData<LevelPage>["headings"] {
+    const options = this.attributesService.headingOptionsOf(level);
+
+    return rows.flatMap(({ count, slug }) =>
+      options
+        .filter((option) => option.slug === slug)
+        .map((option) => ({
+          count: Number(count),
+          filter: `${level}/${option.slug}`,
+          metrics: [],
+          name: option.name,
+          note: option.note ?? null,
+        })),
+    );
+  }
+
+  /** A page for each query, alike but for their paths. */
+  private async pagesOf(
+    inputs: readonly GraphQLData<QueryInput>[],
+  ): Promise<GraphQLData<LevelPage>[]> {
+    const requests = inputs.map((input) => this.requestsService.read(input));
+    const request = this.queryPathsService.firstOf(requests);
+    const level = request.levels[request.path.length];
+
+    if (level === undefined) {
+      // A bad filter is refused at every depth.
+      this.filteringService.check(request.filtering);
+
+      return requests.map(({ pagination }) => ({
+        headings: [],
+        pageInfo: { ...pagination, total: 0 },
+      }));
+    }
+
+    const rows = await this.rowsOf(
+      level,
+      request,
+      requests.map(({ path }) => path),
+    );
+
+    return this.queryPathsService.rowsOf(rows, requests.length).map((own) => ({
+      headings: this.headingsOf(level, own),
+      pageInfo: {
+        ...request.pagination,
+        total: own[0]?.total ?? 0,
+      },
+    }));
+  }
+
+  /** A page of one level's headings for each path, from one statement. */
   private async rowsOf(
     level: string,
     { filtering, pagination, path, sorts }: DictionaryRequest,
+    paths: readonly DictionaryRequest["path"][],
   ): Promise<DictionaryLevelRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, map } = await this.filteringService.prepare(
       filtering,
       binder,
+      // Every path opens the same attributes.
       [level, ...path.map(({ field }) => field)],
     );
     const statement = await this.querySqlGroupingService.compileLevel(
@@ -60,7 +117,7 @@ export class DictionaryLevelsService {
           limit: pagination.size,
           offset: (pagination.page - 1) * pagination.size,
         },
-        paths: [path],
+        paths,
       },
       map,
       binder,
@@ -82,36 +139,17 @@ export class DictionaryLevelsService {
   public async level(
     input: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<LevelPage>> {
-    const request = this.requestsService.read(input);
-    const level = request.levels[request.path.length];
+    return this.queryPathsService.firstOf(await this.pagesOf([input]));
+  }
 
-    if (level === undefined) {
-      // A bad filter is refused at every depth.
-      this.filteringService.check(request.filtering);
-
-      return { headings: [], pageInfo: { ...request.pagination, total: 0 } };
-    }
-
-    const rows = await this.rowsOf(level, request);
-
-    const options = this.attributesService.headingOptionsOf(level);
-
-    return {
-      headings: rows.flatMap(({ count, slug }) =>
-        options
-          .filter((option) => option.slug === slug)
-          .map((option) => ({
-            count: Number(count),
-            filter: `${level}/${option.slug}`,
-            metrics: [],
-            name: option.name,
-            note: option.note ?? null,
-          })),
-      ),
-      pageInfo: {
-        ...request.pagination,
-        total: rows[0]?.total ?? 0,
-      },
-    };
+  /**
+   * What `level` answers for each path, all from one statement.
+   * @throws as `level` does, or BAD_USER_INPUT for bad paths.
+   */
+  public async levelByPath(
+    input: GraphQLData<QueryInput>,
+    paths: readonly (readonly string[])[],
+  ): Promise<GraphQLData<LevelPage>[]> {
+    return this.pagesOf(this.queryPathsService.queriesOf(input, paths));
   }
 }

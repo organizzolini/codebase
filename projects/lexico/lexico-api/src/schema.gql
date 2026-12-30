@@ -880,9 +880,19 @@ type Query {
   dictionaryLemmas(query: QueryInput!): DictionaryLemmaPage!
 
   """
+  What `dictionaryLemmas` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.
+  """
+  dictionaryLemmasByPath(paths: [[String!]!]!, query: QueryInput!): [DictionaryLemmaPage!]!
+
+  """
   One page of headings: the options of the level the path opens, with how many lemmas each holds.
   """
   dictionaryLevel(query: QueryInput!): LevelPage!
+
+  """
+  What `dictionaryLevel` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.
+  """
+  dictionaryLevelByPath(paths: [[String!]!]!, query: QueryInput!): [LevelPage!]!
 
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!

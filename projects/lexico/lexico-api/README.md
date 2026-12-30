@@ -57,6 +57,11 @@ headings, and `dictionaryLemmas` the lemmas there, as many as that heading
 counted. `selecting` names the
 parts `dictionaryLemmas` returns; without it, all of them.
 
+`dictionaryLevelByPath` and `dictionaryLemmasByPath` answer the same for several
+opened headings at once, from one statement: `paths` holds 1 to 32 paths, all
+equally deep, the query then has no `path`, and the answers come in the order of
+the paths.
+
 `sorting` takes `lemma`, the default without a ranked filter and alphabetical,
 `frequency`, `relevance` and, for headings, `count`. A root there stands for
 its attributes that sort, each in the root's order, and `any` on a root in

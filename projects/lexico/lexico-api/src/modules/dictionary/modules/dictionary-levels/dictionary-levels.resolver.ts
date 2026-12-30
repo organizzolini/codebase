@@ -34,6 +34,21 @@ export class DictionaryLevelsResolver {
     return this.dictionaryLevelsService.level(query);
   }
 
+  /** The same page for each of several opened paths. */
+  @Query(() => [LevelPage], {
+    description:
+      "What `dictionaryLevel` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.",
+    name: "dictionaryLevelByPath",
+  })
+  public async dictionaryLevelByPath(
+    @Arguments("query", { type: () => QueryInput })
+    query: GraphQLData<QueryInput>,
+    @Arguments("paths", { type: () => [[String]] })
+    paths: string[][],
+  ): Promise<GraphQLData<LevelPage>[]> {
+    return this.dictionaryLevelsService.levelByPath(query, paths);
+  }
+
   // 🖋️ Mutations
 
   // 🔗 Relations

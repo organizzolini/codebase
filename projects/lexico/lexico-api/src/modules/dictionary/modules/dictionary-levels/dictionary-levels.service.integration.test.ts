@@ -485,6 +485,46 @@ describe("dictionary levels integration suite", () => {
     expect(found.pageInfo).toStrictEqual({ page, size: 3, total: 4 });
   });
 
+  it.each<[string, object, string[][]]>([
+    [
+      "every heading, one path holding nothing",
+      { grouping: { levels: ["part-of-speech", "gender"] } },
+      [
+        ["part-of-speech/noun"],
+        ["part-of-speech/conjunction"],
+        ["part-of-speech/adjective"],
+      ],
+    ],
+    [
+      "a second page two levels deep, under a filter",
+      {
+        filtering: { root: where("text", CONTAINS, "a") },
+        grouping: { levels: ["declension", "gender", "first-letter"] },
+        pagination: { page: 2, size: 1 },
+        sorting: { levels: [{ field: "count", order: "descending" }] },
+      },
+      [
+        ["declension/first-declension", "gender/feminine"],
+        ["declension/third-declension", "gender/masculine"],
+      ],
+    ],
+    [
+      "paths as deep as the levels",
+      { grouping: { levels: ["gender"] } },
+      [["gender/neuter"], ["gender/other"]],
+    ],
+  ])("reads %s, as each path alone", async (_name, input, paths) => {
+    expect.hasAssertions();
+
+    const alone = await Promise.all(
+      paths.map(async (path) => service.level(query({ ...input, path }))),
+    );
+
+    await expect(
+      service.levelByPath(query(input), paths),
+    ).resolves.toStrictEqual(alone);
+  });
+
   it.each([where("forms", IS, "amorem"), where("text", CONTAINS, "puell")])(
     "groups the lemmas a condition does not match, %o",
     async (condition) => {

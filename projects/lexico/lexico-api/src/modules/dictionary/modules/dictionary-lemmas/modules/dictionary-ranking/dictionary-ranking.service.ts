@@ -42,18 +42,17 @@ export class DictionaryRankingService {
 
   // 🌎 Public Methods
 
-  /** The page's ids, scores and total, even past the end. */
-  public async rank({
-    filtering,
-    pagination,
-    path,
-    sorts,
-  }: DictionaryRequest): Promise<DictionaryPageRow[]> {
+  /** Each path's page of ids, scores and total, even past the end. */
+  public async rank(
+    { filtering, pagination, path, sorts }: DictionaryRequest,
+    paths: readonly DictionaryRequest["path"][],
+  ): Promise<DictionaryPageRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, latinScore, map, score } =
       await this.filteringService.prepare(
         filtering,
         binder,
+        // Every path opens the same attributes.
         path.map(({ field }) => field),
       );
     const statement = await this.querySqlPaginationService.compilePage(
@@ -64,7 +63,7 @@ export class DictionaryRankingService {
           limit: pagination.size,
           offset: (pagination.page - 1) * pagination.size,
         },
-        paths: [path],
+        paths,
         sorting: this.sortingOf(sorts),
       },
       map,

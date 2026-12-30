@@ -496,6 +496,60 @@ describe("dictionary lemmas integration suite", () => {
       });
     });
 
+    it.each<[string, object, string[][]]>([
+      [
+        "two paths alike and one holding nothing",
+        { grouping },
+        [
+          ["part-of-speech/noun"],
+          ["part-of-speech/adverb"],
+          ["part-of-speech/noun"],
+        ],
+      ],
+      [
+        "a second page two levels deep",
+        {
+          grouping,
+          pagination: { page: 2, size: 1 },
+          ...sorted(["lemma", "descending"]),
+        },
+        [
+          ["part-of-speech/noun", "gender/other"],
+          ["part-of-speech/verb", "gender/other"],
+          ["part-of-speech/noun", "gender/masculine"],
+        ],
+      ],
+      [
+        "ranked matches with an enclitic",
+        {
+          filtering: { root: where("text", MATCHES, "amoque") },
+          grouping,
+          selecting: { attributes: ["etymology", "translations"] },
+        },
+        [["part-of-speech/verb"], ["part-of-speech/conjunction"]],
+      ],
+    ])("reads %s as each alone", async (_name, input, paths) => {
+      expect.hasAssertions();
+
+      const alone = await Promise.all(
+        paths.map(async (path) => service.lemmas(query({ ...input, path }))),
+      );
+
+      await expect(
+        service.lemmasByPath(query(input), paths),
+      ).resolves.toStrictEqual(alone);
+      expect(alone.some(({ lemmas: found }) => found.length > 0)).toBe(true);
+    });
+
+    it("refuses paths of several depths", async () => {
+      await expect(
+        service.lemmasByPath(query({ grouping }), [
+          ["part-of-speech/noun"],
+          ["part-of-speech/noun", "gender/other"],
+        ]),
+      ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
+    });
+
     it.each([
       [{ grouping, path: ["part-of-speech/nope"] }, "NOT_FOUND"],
       [{ grouping, path: ["shade/red"] }, "NOT_FOUND"],
