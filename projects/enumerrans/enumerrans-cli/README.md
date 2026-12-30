@@ -82,7 +82,7 @@ Start a run from Actions, then **enumerrans-cli**, then **Run workflow**. Its in
 `enumerrans_production`, so fill `staging` first, check it, then run `production`.
 
 Each run is one transaction, so the site shows the old data until the new data is
-complete. Do not copy staging to production with `promote-data` or
+complete. Do not copy staging to production with `copy-data` or
 `enumerrans-db:sync`: a merge deletes nothing, so a number would keep a tag it has lost,
 and `--mode replace` blocks every reader of the tables until it ends.
 
