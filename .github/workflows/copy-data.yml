@@ -1,0 +1,82 @@
+name: 🪞 copy-data
+
+run-name: 🪞 Copy ${{ inputs.project }}, ${{ inputs.direction }}, by ${{ inputs.mode }}${{ inputs.dry-run && ' (dry run)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: The project whose database to copy. Fill enumerrans production with its own workflow instead.
+        required: true
+        type: choice
+        options:
+          - caelundas
+          - enumerrans
+          - lexico
+          - meanderaw
+      direction:
+        description: Which database to read, and which to write.
+        required: true
+        type: choice
+        options:
+          - staging-to-production
+          - production-to-staging
+      mode:
+        description: >-
+          merge inserts new rows, updates changed ones and deletes none; replace drops the target's tables and creates
+          them again, leaving exactly the source's rows.
+        required: true
+        default: merge
+        type: choice
+        options:
+          - merge
+          - replace
+      dry-run:
+        description: Only log what the copy would change. Clear it to copy.
+        required: true
+        default: true
+        type: boolean
+      tables:
+        description: The tables to copy, separated by spaces; empty copies every one.
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    name: 🪞 copy-data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🛳️ Setup Cluster
+        uses: ./.github/actions/setup-cluster
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      # Inputs arrive through `env:`, never spliced into the script. A green run means the Job was created, not that it
+      # finished: the step summary shows how to follow it. It fails while another of the project's Jobs runs.
+      - name: 🚀 Start copy-data
+        shell: bash
+        env:
+          DIRECTION: ${{ inputs.direction }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          MODE: ${{ inputs.mode }}
+          PROJECT: ${{ inputs.project }}
+          TABLES: ${{ inputs.tables }}
+        run: |
+          options=()
+          if [ "$DRY_RUN" = "true" ]; then options+=("--dry-run"); fi
+          read -ra tables <<< "$TABLES"
+          for table in "${tables[@]}"; do options+=("--table=$table"); done
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts copy-data \
+            --project "$PROJECT" --mode "$MODE" \
+            --source "${DIRECTION%-to-*}" --target "${DIRECTION#*-to-}" \
+            "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

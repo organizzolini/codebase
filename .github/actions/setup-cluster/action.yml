@@ -1,6 +1,6 @@
 name: 🛳️ Setup Cluster
 description: |
-  Everything `deployment.main.ts ingest-data` needs: the deployment project's
+  Everything `ingest-data` and `copy-data` need: the deployment project's
   dependencies and a kubectl context (requires checkout first)
 
 inputs:
