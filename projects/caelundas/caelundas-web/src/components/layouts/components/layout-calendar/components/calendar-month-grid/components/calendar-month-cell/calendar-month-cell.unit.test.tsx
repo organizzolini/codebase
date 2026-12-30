@@ -88,7 +88,7 @@ describe(CalendarMonthCell, () => {
   it("shows the day's number and the groups with events that day, with their counts that day", () => {
     renderCell();
 
-    expect(screen.getByText("Tue 10")).toBeDefined();
+    expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
     expect(
       screen.getAllByTestId("pill-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
@@ -100,7 +100,7 @@ describe(CalendarMonthCell, () => {
   it("draws placeholders under its number while the groups load", () => {
     renderCell({ grouping: { levels: ["body"] }, groups: null });
 
-    expect(screen.getByText("Tue 10")).toBeDefined();
+    expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
     expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);
     expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });

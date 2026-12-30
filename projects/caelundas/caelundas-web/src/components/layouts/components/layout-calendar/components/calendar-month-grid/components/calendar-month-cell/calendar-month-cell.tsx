@@ -6,7 +6,6 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import {
@@ -16,6 +15,8 @@ import {
   TODAY_PILL_CLASS_NAME,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
+
+import { CalendarDayName } from "./components/calendar-day-name/calendar-day-name";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
@@ -60,7 +61,6 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useEventFormat();
   const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
   const { hidden, shown } = useMemo(() => {
     const groups = toCellGroups(day, week);
@@ -77,7 +77,7 @@ export function CalendarMonthCell(
       className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
       data-slot="event-calendar-month-day-number"
     >
-      {formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC")}
+      <CalendarDayName day={day} />
     </span>
   );
 

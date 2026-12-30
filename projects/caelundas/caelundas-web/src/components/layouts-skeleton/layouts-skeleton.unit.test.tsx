@@ -118,7 +118,7 @@ describe(LayoutsSkeleton, () => {
       />,
     );
 
-    expect(screen.getByText(date)).toBeDefined();
+    expect(screen.getByRole("status").textContent).toContain(date);
   });
 
   it("writes no date in the shell the build draws, whose day is not the reader's", () => {

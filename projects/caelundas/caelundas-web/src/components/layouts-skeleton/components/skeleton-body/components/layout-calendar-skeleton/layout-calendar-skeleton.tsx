@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useEventFormat } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { CalendarDayName } from "../../../../../layouts/components/layout-calendar/components/calendar-month-grid/components/calendar-month-cell/components/calendar-day-name/calendar-day-name";
 import {
   MONTH_CELL_CLASS_NAME,
   MONTH_CLASS_NAME,
@@ -39,7 +39,6 @@ export function LayoutCalendarSkeleton(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useEventFormat();
   const { getWeekNumber } = useWeekNumber();
   const { firstDay, lastDay, weeks } = useMemo(
     () => getMonthGrid(anchor),
@@ -95,9 +94,11 @@ export function LayoutCalendarSkeleton(
                 <SkeletonDate
                   className="flex shrink-0 justify-end"
                   isToday={day === today}
-                  label={toLabel(
-                    formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC"),
-                  )}
+                  label={
+                    today === undefined ? undefined : (
+                      <CalendarDayName day={day} />
+                    )
+                  }
                 />
                 <SkeletonPills />
               </div>

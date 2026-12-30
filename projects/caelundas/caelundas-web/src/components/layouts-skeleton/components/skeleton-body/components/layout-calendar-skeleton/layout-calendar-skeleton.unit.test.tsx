@@ -48,7 +48,11 @@ describe(LayoutCalendarSkeleton, () => {
     expect(days[0]?.dataset["outside"]).toBe("true");
     expect(days[2]?.dataset["outside"]).toBeUndefined();
     expect(days.at(-1)?.textContent).toBe("Sat 2");
-    expect(screen.getByText("Wed 30").className).toContain("bg-primary");
+    expect(
+      days
+        .filter((day) => day.querySelector(".bg-primary") !== null)
+        .map((day) => day.textContent),
+    ).toStrictEqual(["Wed 30"]);
   });
 
   it("draws pills in every day", () => {

@@ -18,7 +18,7 @@ export interface SkeletonDateProperties {
   /**
    * What the pill says; a block stands in for it when unknown.
    */
-  label: string | undefined;
+  label: ReactNode;
 }
 
 // 🧩 Component
