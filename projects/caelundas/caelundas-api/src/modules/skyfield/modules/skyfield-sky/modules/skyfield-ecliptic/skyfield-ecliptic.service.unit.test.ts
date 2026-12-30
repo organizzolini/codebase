@@ -78,6 +78,47 @@ describe(SkyfieldEclipticService, () => {
   });
 
   it.each([
+    ["first_decan", 5, 3.5],
+    ["second_decan", 15, 3.5],
+    ["third_decan", 25, 3.5],
+    ["first_half", 7.5, -3.5],
+    ["second_half", 22.5, -3.5],
+  ])(
+    "puts the %s glyph in the middle of its part of each sign",
+    (portion, degrees, latitude) => {
+      const { signPortionLabels } = service.build(
+        new Set(["aries", portion, "taurus"]),
+        false,
+      );
+
+      expect(signPortionLabels).toStrictEqual([
+        { point: service.toPoint(degrees, latitude), portion },
+        { point: service.toPoint(30 + degrees, latitude), portion },
+      ]);
+    },
+  );
+
+  it("names no portion when only the ticks are asked for", () => {
+    const { signPortionLabels } = service.build(
+      new Set(["all", "decans", "halves"]),
+      false,
+    );
+
+    expect(signPortionLabels).toStrictEqual([]);
+  });
+
+  it("ticks a named portion's kind within the signs shown alone", () => {
+    const { signSubdivisions } = service.build(
+      new Set(["first_half", "taurus", "third_decan"]),
+      false,
+    );
+
+    expect(signSubdivisions.map(([start]) => start)).toStrictEqual(
+      [40, 45, 50].map((longitude) => service.toPoint(longitude, -4.5)),
+    );
+  });
+
+  it.each([
     [["decans"], 24],
     [["halves"], 12],
     [["decans", "halves"], 36],
