@@ -11,7 +11,11 @@ import {
 } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { GRAPHQL_SERVER_OPTIONS, QueryRootsService } from "@codebase/interface";
+import {
+  GRAPHQL_SERVER_OPTIONS,
+  QueryPathsService,
+  QueryRootsService,
+} from "@codebase/interface";
 import {
   AnalyticalIngestService,
   QuerySqlFilteringService,
@@ -78,6 +82,7 @@ describe(AttributesResolver, () => {
         QuerySqlPaginationService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });

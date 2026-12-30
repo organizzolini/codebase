@@ -26,8 +26,8 @@ export interface NumbersQueryRequest {
   /** Metric slugs, measured per heading. */
   readonly metrics?: readonly string[];
   readonly page: { readonly limit: number; readonly offset: number };
-  /** The `group/filter` headings opened. */
-  readonly path?: readonly string[];
+  /** The `group/filter` headings of each path opened, all equally deep. */
+  readonly paths?: readonly (readonly string[])[];
   readonly sorting?: readonly NumbersSorting[];
 }
 

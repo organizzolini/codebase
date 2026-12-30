@@ -16,6 +16,7 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_LEVELS,
+  QueryPathsService,
   QueryRootsService,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -70,6 +71,7 @@ const PROVIDERS = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QueryPathsService,
   QueryRootsService,
 ];
 
@@ -178,7 +180,7 @@ describe(AttributesService, () => {
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService, {
-      providers: [QueryRootsService],
+      providers: [QueryPathsService, QueryRootsService],
     }));
     ({ instance: numbersService } = await buildTestingModule(NumbersService, {
       providers: [
@@ -239,10 +241,12 @@ describe(AttributesService, () => {
     operators: readonly ConditionOperator[],
   ): Promise<string[]> => {
     const isGroupable = await isAccepted(() => {
-      const { request } = requestsService.toQueryRequest({
-        grouping: { levels: [slug] },
-        pagination: { page: 1, size: 1 },
-      });
+      const { request } = requestsService.toQueryRequest([
+        {
+          grouping: { levels: [slug] },
+          pagination: { page: 1, size: 1 },
+        },
+      ]);
 
       return numbersCheckService.check(request);
     });
@@ -444,6 +448,7 @@ describe(AttributesService, () => {
         QuerySqlPaginationService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });

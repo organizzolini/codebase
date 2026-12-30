@@ -8,6 +8,8 @@ export interface LevelRow {
   readonly count: null | number;
   /** How many numbers the path holds, whatever headings are chosen. */
   readonly items: number;
+  /** The place of the path answered. */
+  readonly path: number;
   readonly [metric: string]: null | number | string;
   readonly slug: null | string;
   /** How many headings have numbers. */
@@ -23,6 +25,8 @@ export type NumbersRelation =
 export interface NumbersRow {
   /** Null when the page holds no number; a `bigint`, so maybe text. */
   readonly id: null | number | string;
+  /** The place of the path answered. */
+  readonly path: number;
   /** How many numbers are kept. */
   readonly total: number;
 }

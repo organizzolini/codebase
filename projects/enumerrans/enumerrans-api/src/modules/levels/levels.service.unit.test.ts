@@ -2,7 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -50,6 +50,7 @@ const build = async (): Promise<LevelsService> => {
       BucketsService,
       RequestsService,
       AnalyticalIngestService,
+      QueryPathsService,
       QueryRootsService,
     ],
   });
@@ -62,6 +63,7 @@ const PAGE = { pagination: { page: 2, size: 5 } };
 const row = (slug: null | string, extra: Partial<LevelRow> = {}): LevelRow => ({
   count: 4,
   items: 9,
+  path: 0,
   slug,
   total: 9,
   ...extra,
@@ -73,7 +75,7 @@ describe(LevelsService, () => {
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService, {
-      providers: [QueryRootsService],
+      providers: [QueryPathsService, QueryRootsService],
     }));
     service = await build();
   });
@@ -97,6 +99,7 @@ describe(LevelsService, () => {
         BucketsService,
         RequestsService,
         AnalyticalIngestService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });
@@ -110,36 +113,41 @@ describe(LevelsService, () => {
         count: 4,
         items: 7,
         "mean-divisor-sum": 2.5,
+        path: 0,
         slug: "composite",
         total: 9,
       },
     ]);
 
     await expect(
-      service.page(
+      service.pages(
         requestsService.toQueryRequest(
-          {
-            ...PAGE,
-            grouping: { levels: ["abundance", "primality"] },
-            path: ["abundance/abundant"],
-          },
+          [
+            {
+              ...PAGE,
+              grouping: { levels: ["abundance", "primality"] },
+              path: ["abundance/abundant"],
+            },
+          ],
           ["mean-divisor-sum"],
         ),
       ),
-    ).resolves.toMatchObject({
-      groups: {
-        headings: [
-          {
-            count: 4,
-            filter: "primality/composite",
-            metrics: [{ slug: "mean-divisor-sum", value: 2.5 }],
-            name: "Composite",
-          },
-        ],
-        pageInfo: { page: 2, size: 5, total: 9 },
+    ).resolves.toMatchObject([
+      {
+        groups: {
+          headings: [
+            {
+              count: 4,
+              filter: "primality/composite",
+              metrics: [{ slug: "mean-divisor-sum", value: 2.5 }],
+              name: "Composite",
+            },
+          ],
+          pageInfo: { page: 2, size: 5, total: 9 },
+        },
+        items: 7,
       },
-      items: 7,
-    });
+    ]);
     expect(statement).toHaveBeenCalledExactlyOnceWith(
       "statement\norder by position",
       [1],
@@ -148,7 +156,7 @@ describe(LevelsService, () => {
       expect.objectContaining({
         metrics: ["mean-divisor-sum"],
         page: { limit: 5, offset: 5 },
-        path: ["abundance/abundant"],
+        paths: [["abundance/abundant"]],
       }),
     );
     expect(setting).toHaveBeenCalledWith(
@@ -160,11 +168,13 @@ describe(LevelsService, () => {
     statement.mockReturnValue([]);
 
     await expect(
-      service.page(requestsService.toQueryRequest(PAGE)),
-    ).resolves.toStrictEqual({
-      groups: { headings: [], pageInfo: { page: 2, size: 5, total: 0 } },
-      items: 0,
-    });
+      service.pages(requestsService.toQueryRequest([PAGE])),
+    ).resolves.toStrictEqual([
+      {
+        groups: { headings: [], pageInfo: { page: 2, size: 5, total: 0 } },
+        items: 0,
+      },
+    ]);
   });
 
   describe("headingsOf", () => {

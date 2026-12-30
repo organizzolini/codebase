@@ -2,7 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -35,14 +35,14 @@ const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
 const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
   (rows) => rows[0]?.total ?? 0,
 );
-const levelPage = vi.fn<LevelsService["page"]>();
+const levelPages = vi.fn<LevelsService["pages"]>();
 const query =
   vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
 
 const build = async (): Promise<NumbersService> => {
   const { instance } = await buildTestingModule(NumbersService, {
     providers: [
-      { provide: LevelsService, useValue: { page: levelPage } },
+      { provide: LevelsService, useValue: { pages: levelPages } },
       { provide: NumbersQueryService, useValue: { compileNumbers, totalOf } },
       {
         provide: getDataSourceToken(),
@@ -54,6 +54,7 @@ const build = async (): Promise<NumbersService> => {
       },
       RequestsService,
       AnalyticalIngestService,
+      QueryPathsService,
       QueryRootsService,
     ],
   });
@@ -78,7 +79,7 @@ describe(NumbersService, () => {
     statement.mockReset();
     setting.mockReset();
     compileNumbers.mockReset();
-    levelPage.mockReset();
+    levelPages.mockReset();
     compileNumbers.mockResolvedValue({
       parameters: [],
       sort: ["position"],
@@ -94,6 +95,7 @@ describe(NumbersService, () => {
         { provide: getDataSourceToken(), useValue: {} },
         RequestsService,
         AnalyticalIngestService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });
@@ -161,27 +163,31 @@ describe(NumbersService, () => {
     });
   });
 
-  describe("numbers", () => {
+  describe("pages", () => {
     it("pages the numbers of its one analytical statement", async () => {
       statement.mockReturnValue([
-        { id: "3", total: 25 },
-        { id: "5", total: 25 },
+        { id: "3", path: 0, total: 25 },
+        { id: "5", path: 0, total: 25 },
       ]);
       answer([{ value: "3" }, { value: "5" }], []);
 
       await expect(
-        service.numbers({
-          pagination: { page: 2, size: 2 },
-          selecting: { attributes: [] },
-        }),
-      ).resolves.toStrictEqual({
-        groups: null,
-        numbers: [
-          { fields: [], tags: [], value: 3 },
-          { fields: [], tags: [], value: 5 },
-        ],
-        pageInfo: { page: 2, size: 2, total: 25 },
-      });
+        service.pages([
+          {
+            pagination: { page: 2, size: 2 },
+            selecting: { attributes: [] },
+          },
+        ]),
+      ).resolves.toStrictEqual([
+        {
+          groups: null,
+          numbers: [
+            { fields: [], tags: [], value: 3 },
+            { fields: [], tags: [], value: 5 },
+          ],
+          pageInfo: { page: 2, size: 2, total: 25 },
+        },
+      ]);
       expect(statement).toHaveBeenCalledTimes(1);
       expect(compileNumbers).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ page: { limit: 2, offset: 2 } }),
@@ -191,17 +197,54 @@ describe(NumbersService, () => {
       );
     });
 
+    it("reads the numbers of every path once, a number on two among them", async () => {
+      statement.mockReturnValue([
+        { id: "3", path: 0, total: 2 },
+        { id: "5", path: 0, total: 2 },
+        { id: null, path: 1, total: 0 },
+        { id: "5", path: 2, total: 1 },
+      ]);
+      answer([{ value: "3" }, { value: "5" }], []);
+
+      const pages = await service.pages(
+        [["primality/prime"], ["primality/unit"], ["primality/prime"]].map(
+          (path) => ({
+            grouping: { levels: ["primality"] },
+            pagination: { page: 1, size: 2 },
+            path,
+            selecting: { attributes: [] },
+          }),
+        ),
+      );
+
+      expect(
+        pages.map(({ numbers, pageInfo }) => [
+          pageInfo.total,
+          numbers?.map(({ value }) => value),
+        ]),
+      ).toStrictEqual([
+        [2, [3, 5]],
+        [0, []],
+        [1, [5]],
+      ]);
+      expect(statement).toHaveBeenCalledTimes(1);
+      expect(query).toHaveBeenCalledTimes(2);
+      expect(query).toHaveBeenCalledWith(expect.any(String), [[3, 5]]);
+    });
+
     it("holds no number for the one row of an empty page", async () => {
-      statement.mockReturnValue([{ id: null, total: 25 }]);
+      statement.mockReturnValue([{ id: null, path: 0, total: 25 }]);
       answer([], []);
 
       await expect(
-        service.numbers({ pagination: { page: 9, size: 5 } }),
-      ).resolves.toStrictEqual({
-        groups: null,
-        numbers: [],
-        pageInfo: { page: 9, size: 5, total: 25 },
-      });
+        service.pages([{ pagination: { page: 9, size: 5 } }]),
+      ).resolves.toStrictEqual([
+        {
+          groups: null,
+          numbers: [],
+          pageInfo: { page: 9, size: 5, total: 25 },
+        },
+      ]);
     });
 
     it.each([
@@ -212,23 +255,27 @@ describe(NumbersService, () => {
         headings: [],
         pageInfo: { page: 1, size: 5, total: 3 },
       };
-      levelPage.mockResolvedValue({ groups, items: 40 });
+      levelPages.mockResolvedValue([{ groups, items: 40 }]);
 
       await expect(
-        service.numbers(
-          {
-            grouping: { levels: ["primality", "abundance"] },
-            pagination: { page: 1, size: 5 },
-            ...(path === undefined ? {} : { path }),
-          },
+        service.pages(
+          [
+            {
+              grouping: { levels: ["primality", "abundance"] },
+              pagination: { page: 1, size: 5 },
+              ...(path === undefined ? {} : { path }),
+            },
+          ],
           ["mean-divisor-sum"],
         ),
-      ).resolves.toStrictEqual({
-        groups,
-        numbers: null,
-        pageInfo: { page: 1, size: 5, total: 40 },
-      });
-      expect(levelPage).toHaveBeenCalledExactlyOnceWith(
+      ).resolves.toStrictEqual([
+        {
+          groups,
+          numbers: null,
+          pageInfo: { page: 1, size: 5, total: 40 },
+        },
+      ]);
+      expect(levelPages).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           request: expect.objectContaining({
             metrics: ["mean-divisor-sum"],
@@ -240,13 +287,15 @@ describe(NumbersService, () => {
 
     it("refuses an unknown selected attribute at a level of headings", async () => {
       await expect(
-        service.numbers({
-          grouping: { levels: ["primality"] },
-          pagination: { page: 1, size: 5 },
-          selecting: { attributes: ["no-such"] },
-        }),
+        service.pages([
+          {
+            grouping: { levels: ["primality"] },
+            pagination: { page: 1, size: 5 },
+            selecting: { attributes: ["no-such"] },
+          },
+        ]),
       ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
-      expect(levelPage).not.toHaveBeenCalled();
+      expect(levelPages).not.toHaveBeenCalled();
     });
 
     it("turns a refused statement into BAD_USER_INPUT", async () => {
@@ -255,7 +304,7 @@ describe(NumbersService, () => {
       });
 
       await expect(
-        service.numbers({ pagination: { page: 1, size: 2 } }),
+        service.pages([{ pagination: { page: 1, size: 2 } }]),
       ).rejects.toMatchObject({
         extensions: { code: "BAD_USER_INPUT" },
       });

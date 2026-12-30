@@ -1,7 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { ConditionOperator, QueryRootsService } from "@codebase/interface";
+import {
+  ConditionOperator,
+  QueryPathsService,
+  QueryRootsService,
+} from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RequestsService } from "../../../requests/requests.service";
@@ -23,6 +27,7 @@ const PROVIDERS = [
   NumbersMapService,
   NumbersPagingService,
   RequestsService,
+  QueryPathsService,
   QueryRootsService,
 ];
 
@@ -33,7 +38,11 @@ function asked(
   filter: FilterTreeNode | undefined,
   path: readonly string[],
 ): NumbersQueryRequest {
-  return { ...(filter === undefined ? {} : { filter }), page: PAGE, path };
+  return {
+    ...(filter === undefined ? {} : { filter }),
+    page: PAGE,
+    paths: [path],
+  };
 }
 
 /** A leaf. */
@@ -53,7 +62,7 @@ describe(NumbersCheckService, () => {
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService, {
-      providers: [QueryRootsService],
+      providers: [QueryPathsService, QueryRootsService],
     }));
     ({ instance: service } = await buildTestingModule(NumbersCheckService, {
       providers: PROVIDERS,
@@ -215,10 +224,10 @@ describe(NumbersCheckService, () => {
     });
 
     expect(() =>
-      instance.check({ page: PAGE, path: ["abundant-type/weird"] }),
+      instance.check({ page: PAGE, paths: [["abundant-type/weird"]] }),
     ).not.toThrow();
     expect(() =>
-      instance.check({ page: PAGE, path: ["abundance/prime"] }),
+      instance.check({ page: PAGE, paths: [["abundance/prime"]] }),
     ).toThrow("prime is not a value of abundance.");
   });
 

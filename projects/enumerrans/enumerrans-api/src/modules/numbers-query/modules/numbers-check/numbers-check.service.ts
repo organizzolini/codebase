@@ -192,11 +192,11 @@ export class NumbersCheckService {
     filter,
     levels = [],
     metrics = [],
-    path = [],
+    paths = [],
     sorting = [],
   }: NumbersQueryRequest): ReturnType<NumbersCheckService["sortsOf"]> {
     if (filter !== undefined) this.checkFilter(filter);
-    for (const heading of path) this.checkHeading(heading);
+    for (const heading of paths.flat()) this.checkHeading(heading);
     for (const level of levels) this.checkLevel(level);
     this.requestsService.metricsOf(metrics);
 

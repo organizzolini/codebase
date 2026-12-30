@@ -137,7 +137,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     return analytical;
   }
 
-  /** The level's rows, without the numbers its path holds. */
+  /** The level's rows, without its path or the numbers it holds. */
   async function level(
     request: Partial<NumbersQueryRequest>,
   ): Promise<LevelRow[]> {
@@ -146,7 +146,9 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     return rows.map(
       (row) =>
         Object.fromEntries(
-          Object.entries(row).filter(([column]) => column !== "items"),
+          Object.entries(row).filter(
+            ([column]) => column !== "items" && column !== "path",
+          ),
         ) as LevelRow,
     );
   }
@@ -222,10 +224,12 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
           values: exceptions,
         },
       };
-      const { request } = requestsService.toQueryRequest({
-        filtering: { root: isReversed ? { not: condition } : condition },
-        pagination: { page: 1, size: 1 },
-      });
+      const { request } = requestsService.toQueryRequest([
+        {
+          filtering: { root: isReversed ? { not: condition } : condition },
+          pagination: { page: 1, size: 1 },
+        },
+      ]);
       const { total } = await numbers(
         request.filter === undefined ? {} : { filter: request.filter },
       );
@@ -285,7 +289,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         for (const [heading, count] of found) {
           const opened = await numbers({
             levels: [slug],
-            path: [`${slug}/${heading}`],
+            paths: [[`${slug}/${heading}`]],
           });
 
           expect(opened.total).toBe(count);
@@ -424,14 +428,33 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       const levels = ["primality", "abundance"];
 
       await expect(
-        headings({ levels, path: ["primality/prime"] }),
+        headings({ levels, paths: [["primality/prime"]] }),
       ).resolves.toStrictEqual([["deficient", 62]]);
       await expect(
-        level({ levels, path: ["primality/prime", "abundance/deficient"] }),
+        level({ levels, paths: [["primality/prime", "abundance/deficient"]] }),
       ).resolves.toStrictEqual([{ count: null, slug: null, total: 0 }]);
       await expect(level({})).resolves.toStrictEqual([
         { count: null, slug: null, total: 0 },
       ]);
+    });
+
+    it("answers an unreached level once for each path", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        levelWithItems({
+          levels: ["primality"],
+          paths: [["primality/prime"], ["primality/composite"]],
+        }),
+      ).resolves.toStrictEqual(
+        [0, 1].map((path) => ({
+          count: null,
+          items: 0,
+          path,
+          slug: null,
+          total: 0,
+        })),
+      );
     });
 
     it("leaves out headings with no numbers", async () => {
@@ -453,7 +476,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         {
           filter: between("divisor-sum", "0", "300"),
           levels: ["primality", "abundance"],
-          path: ["primality/composite"],
+          paths: [["primality/composite"]],
         },
       ],
       [
@@ -466,10 +489,10 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         expect.hasAssertions();
 
         const [row] = await levelWithItems(request);
-        const { filter, path } = request;
+        const { filter, paths } = request;
         const listed = await numbers({
           ...(filter === undefined ? {} : { filter }),
-          ...(path === undefined ? {} : { levels: request.levels, path }),
+          ...(paths === undefined ? {} : { levels: request.levels, paths }),
         });
 
         expect(row?.items).toBe(listed.total);
@@ -761,7 +784,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
 
     it.each([
       { levels: ["primality", "nothing"] },
-      { path: ["primality/nothing"] },
+      { paths: [["primality/nothing"]] },
       { metrics: ["nothing"] },
       { sorting: [{ field: "nothing", order: "ascending" as const }] },
     ])("finds nothing named in %j", async (request) => {

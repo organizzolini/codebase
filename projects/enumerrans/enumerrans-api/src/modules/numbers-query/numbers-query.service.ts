@@ -36,24 +36,34 @@ export class NumbersQueryService {
 
   // 🔏 Private Methods
 
-  /** An unreached level: one row with no heading and no items. */
-  private emptyLevel({ metrics = [] }: NumbersQueryRequest): NumbersStatement {
+  /** An unreached level: one row a path, with no heading and no items. */
+  private emptyLevel({
+    metrics = [],
+    paths = [[]],
+  }: NumbersQueryRequest): NumbersStatement {
     const columns = [...new Set(metrics)].map(
       (slug) => `, null::double precision as "${slug}"`,
     );
+    const places = paths.map((_path, at) => `(${String(at)})`);
 
     return {
       parameters: [],
-      // One row.
-      sort: [`"total"`],
-      sql: `select 0 as "total", 0 as "items", null::text as "slug", null::integer as "count"${columns.join("")}`,
+      sort: [`"path"`],
+      sql: `select "path", 0 as "total", 0 as "items", null::text as "slug", null::integer as "count"${columns.join("")} from (values ${places.join(", ")}) as "opened"("path")`,
     };
+  }
+
+  /** Each path's headings as the builder reads them. */
+  private pathsOf({
+    paths = [[]],
+  }: NumbersQueryRequest): ReturnType<NumbersQueryService["headingOf"]>[][] {
+    return paths.map((path) => path.map((heading) => this.headingOf(heading)));
   }
 
   // 🌎 Public Methods
 
   /**
-   * A page of the reached level's headings: `total`, `items`, `slug`, `count`, metrics.
+   * A page of headings a path: `path`, `total`, `items`, `slug`, `count`, metrics.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
   public async compileLevel(
@@ -61,9 +71,10 @@ export class NumbersQueryService {
     relation: NumbersRelation = "enumerrans_analytical.numbers",
   ): Promise<NumbersStatement> {
     const { count } = this.numbersCheckService.check(request);
-    const { filter, levels = [], page } = request;
-    const { metrics = [], path = [] } = request;
-    const level = levels[path.length];
+    const { filter, levels = [], metrics = [], page } = request;
+    const paths = this.pathsOf(request);
+    // Equally deep, so every path opens the same level.
+    const level = levels[paths[0]?.length ?? 0];
     if (level === undefined) return this.emptyLevel(request);
     const map = this.numbersMapService.mapOf(relation, level);
     const binder = new QuerySqlBinder();
@@ -76,7 +87,7 @@ export class NumbersQueryService {
           .map((metric) => this.numbersMapService.metricOf(metric)),
         order: count?.order,
         page,
-        paths: [path.map((heading) => this.headingOf(heading))],
+        paths,
       },
       map,
       binder,
@@ -86,7 +97,7 @@ export class NumbersQueryService {
   }
 
   /**
-   * A page of the numbers kept: a `total` and `id` per row.
+   * A page of numbers a path: `path`, `total` and `id`.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
   public async compileNumbers(
@@ -94,13 +105,13 @@ export class NumbersQueryService {
     relation: NumbersRelation = "enumerrans_analytical.numbers",
   ): Promise<NumbersStatement> {
     const { number } = this.numbersCheckService.check(request);
-    const { filter, page, path = [] } = request;
+    const { filter, page } = request;
     const binder = new QuerySqlBinder();
     const statement = await this.querySqlPaginationService.compilePage(
       {
         filter,
         page,
-        paths: [path.map((heading) => this.headingOf(heading))],
+        paths: this.pathsOf(request),
         sorting: number === undefined ? [] : [number],
       },
       this.numbersMapService.mapOf(relation),

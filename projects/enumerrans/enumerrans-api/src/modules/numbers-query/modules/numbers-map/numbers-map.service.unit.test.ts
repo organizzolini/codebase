@@ -7,7 +7,7 @@ import {
   MEASURES,
   METRICS,
 } from "@codebase/enumerrans-core";
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -25,6 +25,7 @@ const PROVIDERS = [
   FractionService,
   NumbersPagingService,
   RequestsService,
+  QueryPathsService,
   QueryRootsService,
 ];
 

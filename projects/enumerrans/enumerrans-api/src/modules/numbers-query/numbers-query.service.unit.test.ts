@@ -1,7 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { ConditionOperator, QueryRootsService } from "@codebase/interface";
+import {
+  ConditionOperator,
+  QueryPathsService,
+  QueryRootsService,
+} from "@codebase/interface";
 import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -33,6 +37,7 @@ const PROVIDERS = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QueryPathsService,
   QueryRootsService,
 ];
 
@@ -75,7 +80,6 @@ describe(NumbersQueryService, () => {
       "grouping",
       "headed",
       "metrics",
-      "pagination",
     ]);
     expect(statement.sql).not.toContain("union");
     expect(statement.sql).not.toContain("primality");
@@ -146,6 +150,7 @@ describe(NumbersQueryService, () => {
 
     expect(clausesOf(statement)).toStrictEqual([
       "sorting",
+      "kept",
       "bucketed",
       "histogram",
       "pagination",
@@ -158,7 +163,7 @@ describe(NumbersQueryService, () => {
     [
       "a level",
       async () => service.compileLevel({ levels: ["primality"], page }),
-      [`p."rank" is null`, `p."rank"`, `p."slug"`],
+      [`p."path"`, `p."rank" is null`, `p."rank"`, `p."slug"`],
     ],
     [
       "a level sorted by count",
@@ -168,17 +173,23 @@ describe(NumbersQueryService, () => {
           page,
           sorting: [{ field: "count", order: "descending" }],
         }),
-      [`p."rank" is null`, `p."count" desc`, `p."rank"`, `p."slug"`],
+      [
+        `p."path"`,
+        `p."rank" is null`,
+        `p."count" desc`,
+        `p."rank"`,
+        `p."slug"`,
+      ],
     ],
     [
       "a level past the last",
       async () => service.compileLevel({ page }),
-      [`"total"`],
+      [`"path"`],
     ],
     [
       "a page of numbers",
       async () => service.compileNumbers({ page }),
-      [`p."position"`, `p."id"`],
+      [`p."path"`, `p."position"`, `p."id"`],
     ],
   ])(
     "gives the statement of %s a final sort no two rows tie on",
@@ -209,7 +220,7 @@ describe(NumbersQueryService, () => {
     });
 
     expect(sql).toContain(
-      `"sorting" as (select n."value" as "id", n."aliquot_sum" as "key_1" from enumerrans_analytical.numbers as n where`,
+      `"sorting" as (select 0 as "path", n."value" as "id", n."aliquot_sum" as "key_1" from enumerrans_analytical.numbers as n where`,
     );
     expect(parameters).toStrictEqual([2, 20, 10]);
   });

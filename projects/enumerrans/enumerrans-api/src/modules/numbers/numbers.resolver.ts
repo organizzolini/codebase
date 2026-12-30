@@ -1,6 +1,6 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { QueryInput } from "@codebase/interface";
+import { QueryInput, QueryPathsService } from "@codebase/interface";
 
 import { NumbersPageEntity } from "./numbers.entities";
 import { NumbersService } from "./numbers.service";
@@ -8,13 +8,16 @@ import { NumbersService } from "./numbers.service";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Serves the numbers query.
+ * Serves the numbers and numbersByPath queries.
  */
 @Resolver()
 export class NumbersResolver {
   // 🏗 Dependency Injection
 
-  constructor(private readonly numbersService: NumbersService) {}
+  constructor(
+    private readonly numbersService: NumbersService,
+    private readonly queryPathsService: QueryPathsService,
+  ) {}
 
   // 🔎 Queries
 
@@ -30,7 +33,29 @@ export class NumbersResolver {
     @Arguments("metrics", { nullable: true, type: () => [String] })
     metrics?: null | string[],
   ): Promise<GraphQLData<NumbersPageEntity>> {
-    return this.numbersService.numbers(query, metrics ?? []);
+    const pages = await this.numbersService.pages([query], metrics ?? []);
+
+    return this.queryPathsService.firstOf(pages);
+  }
+
+  /** The same page for each of several opened paths. */
+  @Query(() => [NumbersPageEntity], {
+    description:
+      "What `numbers` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.",
+    name: "numbersByPath",
+  })
+  public async numbersByPath(
+    @Arguments("query", { type: () => QueryInput })
+    query: GraphQLData<QueryInput>,
+    @Arguments("paths", { type: () => [[String]] })
+    paths: string[][],
+    @Arguments("metrics", { nullable: true, type: () => [String] })
+    metrics?: null | string[],
+  ): Promise<GraphQLData<NumbersPageEntity>[]> {
+    return this.numbersService.pages(
+      this.queryPathsService.queriesOf(query, paths),
+      metrics ?? [],
+    );
   }
 
   // 🖋️ Mutations

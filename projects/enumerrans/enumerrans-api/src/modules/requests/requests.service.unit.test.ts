@@ -2,14 +2,14 @@ import { GraphQLError } from "graphql";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RequestsService } from "./requests.service";
 
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
-const PROVIDERS = [QueryRootsService];
+const PROVIDERS = [QueryPathsService, QueryRootsService];
 
 const PAGE = { page: 3, size: 10 };
 
@@ -53,7 +53,7 @@ describe(RequestsService, () => {
   const requestOf = (
     query: Partial<GraphQLData<QueryInput>>,
   ): ReturnType<RequestsService["toQueryRequest"]> =>
-    service.toQueryRequest({ pagination: PAGE, ...query });
+    service.toQueryRequest([{ pagination: PAGE, ...query }]);
 
   describe("toQueryRequest", () => {
     it("turns the page into a limit and an offset, everything else empty", () => {
@@ -63,7 +63,7 @@ describe(RequestsService, () => {
           levels: [],
           metrics: [],
           page: { limit: 10, offset: 20 },
-          path: [],
+          paths: [[]],
           sorting: [],
         },
       });
@@ -78,15 +78,17 @@ describe(RequestsService, () => {
         },
       };
       const { request } = service.toQueryRequest(
-        {
-          filtering: { root },
-          grouping: {
-            levels: ["primality", "abundance"],
+        [
+          {
+            filtering: { root },
+            grouping: {
+              levels: ["primality", "abundance"],
+            },
+            pagination: PAGE,
+            path: ["primality/prime"],
+            sorting: { levels: [{ field: "count", order: "descending" }] },
           },
-          pagination: PAGE,
-          path: ["primality/prime"],
-          sorting: { levels: [{ field: "count", order: "descending" }] },
-        },
+        ],
         ["mean-divisor-sum"],
       );
 
@@ -95,7 +97,7 @@ describe(RequestsService, () => {
         levels: ["primality", "abundance"],
         metrics: ["mean-divisor-sum"],
         page: { limit: 10, offset: 20 },
-        path: ["primality/prime"],
+        paths: [["primality/prime"]],
         sorting: [{ field: "count", order: "descending" }],
       });
     });
