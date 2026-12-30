@@ -658,11 +658,15 @@ function toAttributeRow(
 
   return {
     count,
+    defaultFilter:
+      attribute.defaultValues === undefined
+        ? null
+        : { operator: "IS", values: [...attribute.defaultValues] },
     groupingSteps: [],
     icon: attribute.icon ?? null,
     isDisabled: false,
     isFilterable: flags.isFilterable,
-    isFilteringRequired: false,
+    isFilteringRequired: attribute.defaultValues !== undefined,
     isGroupable: flags.isGroupable,
     isGroupingDefault: flags.isDefaultGroup,
     isMultivalued: isField,

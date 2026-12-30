@@ -448,7 +448,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   children, so tests and standalone uses are unchanged. Group appends the item
   as the innermost facet through `moveToEnd` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
-  value to its field's `IS_ANY_OF` rule, or removes it when it is ticked. Timings
+  value to its field's `IS_ANY_OF` rule, or removes it when it is ticked. The bodies'
+  default is no pick (`listChosenRules`), so the first body picked replaces it. Timings
   group by every start and end period; sort by Start, End and Duration; and
   filter only by the day (the Date rule, overlapping), the start's weekday and
   hour, and the duration, as the other periods have no filter field. Hover
@@ -651,8 +652,16 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad` (`readOpeningView`),
   which waits for no read: while the attributes are unread the link takes the whole view, the loader reads what
-  the database has of it (`toKnownView`), and `useKnownView` then rewrites the link in place. A link edited before then is the reader's own and is not trimmed, so it is refused where it names an attribute the database lacks. An omitted `filtering` when `grouping` or
-  `sorting` is set means unfiltered.
+  the database has of it (`toCompleteLink`), and `useCompleteLink` then rewrites the link in place. A link edited before then is the reader's own and is not trimmed, so it is refused where it names an attribute the database lacks. An omitted `filtering` when `grouping` or
+  `sorting` is set means the required filters alone.
+- **The bodies are always filtered**, as the days are. `attributes` marks Body with
+  `isFilteringRequired` and a `defaultFilter`, the Sun, Moon and planets. `toCompleteLink` gives a
+  link that has no rule on Body that default, in the loader's reads and then, by `useCompleteLink`,
+  in the link, so whatever reads the link agrees; the layouts show their skeleton until it does.
+  `listKnownViews` gives it to each view but Aspects, whose rule on the Moon counts, and
+  `toQueryString` to whatever a strip, menu or Clear filters writes. Only a plain, finished rule on
+  Body itself counts, "is any" and a negated one included; Body Type and Body Class do not.
+  The Skyfield draws the bodies it names, and all the signs and the wheel unless another rule names something.
 - A link holds keys, a root's, an attribute's or a value's, everywhere (filter fields and
   values, `grouping`, `sorting` `field`, `selecting` and `open` group ids), and display
   `name`s come from the API. `caelundas-api` rejects an attribute that
@@ -695,7 +704,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the
   covered dates. It is announced as a status. When the filters are what
-  emptied the period, "No events match the filters" offers Clear filters.
+  emptied the period, "No events match the filters" offers Clear filters,
+  which leaves the days and the default bodies; the notice asks whether those hold an event.
   While a reload runs the page is marked busy and the notice waits.
 - **The period is a filter.** The link's one `date` rule names the days shown: there
   is no other date key. With none, the layout's period holding today is shown and no

@@ -11,7 +11,11 @@ import type { LoadedMetrics } from "../../../layouts/components/layout-database-
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
-import type { QueryFilterNode, QueryFilterRule } from "@codebase/presentation";
+import type {
+  QueryFilterNode,
+  QueryFilterRule,
+  RequiredFilter,
+} from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -88,11 +92,12 @@ export type CalendarEmptiness =
  * What names empty days, besides the events.
  */
 export interface EmptinessContext {
+  /** The attributes, whose required filters clearing leaves. */
+  attributes: readonly RequiredFilter[];
   /**
    * The filter as the API reads it; null when none.
    */
   filter: null | QueryFilterNode;
-  filtered: boolean;
   /** Aborts the probe with its load. */
   signal?: AbortSignal | undefined;
   visible: DateSpan;

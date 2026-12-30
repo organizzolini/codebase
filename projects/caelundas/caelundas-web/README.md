@@ -86,7 +86,8 @@ does not know shows its refusal.
 
 `filtering` is `{"rules":[…]}`, each rule `{"field","operator","values"}`, and
 `"negated":true` where it excludes. Events must match every rule, save that rules
-sharing an `"either"` name need only one of them. The fields are an attribute or
+sharing an `"either"` name need only one of them. A link with no rule on `body`
+is given one on the Sun, Moon and planets, once the page has read the attributes. The fields are an attribute or
 its root (`ALL_OF`, `ANY`, `IS`), `weekday` (`ANY` or `IS`, `weekday-0` to
 `weekday-6`), `text` (`CONTAINS`, one value), `hour` (`ANY`, `IS` or a comparison),
 `duration` (`ALL_OF`, `ANY` or `IS` of its units, or a comparison of minutes) and
