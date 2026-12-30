@@ -42,7 +42,7 @@ export function DictionaryPage(
 
   // 🪝 Hooks
   const { describeFailure } = useDictionaryFailure();
-  const { readLevel, toRowsReader } = useDictionaryReads();
+  const { readLevel, readRows } = useDictionaryReads();
   const query = useDictionaryQuery({ catalog, onChange, value });
 
   // 🏗 Setup
@@ -87,7 +87,7 @@ export function DictionaryPage(
             onChange={handleChange}
             onTotal={query.onTotal}
             readLevel={readLevel}
-            readRows={toRowsReader(catalog)}
+            readRows={readRows}
             renderCard={(result) => (
               <LemmaEntry
                 columns={columns}

@@ -46,7 +46,7 @@ export function useDictionaryQuery(
   const { recordSearch } = useLookupHistory();
 
   // 🏗 Setup
-  const search = findSearch(catalog, value);
+  const search = findSearch(value);
   const columns = shown.selecting.attributes;
   const { depth, headers } = toResultsShape(catalog, shown, nameOf);
   const unknownError = toUnknownError(catalog, value, findUnknownSlug);
