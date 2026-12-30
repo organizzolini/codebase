@@ -3,11 +3,12 @@ import type { UseDisplaySkyResult } from "../use-display-sky/use-display-sky.typ
 
 // 🏷️ Types
 
-/** Inputs for building the skyfield's own Display rows. */
+/** Inputs for building the skyfield's Display rows. */
 export interface UseSkyfieldDisplayParameters {
-  enabled?: boolean | undefined;
+  /** Whether the sky is behind a layout, not the layout itself. */
+  isBackdrop: boolean;
   sky: Readonly<UseDisplaySkyResult>;
 }
 
-/** The skyfield's own Display rows. */
+/** The skyfield's Display rows. */
 export type UseSkyfieldDisplayResult = UseSkyRowsResult;

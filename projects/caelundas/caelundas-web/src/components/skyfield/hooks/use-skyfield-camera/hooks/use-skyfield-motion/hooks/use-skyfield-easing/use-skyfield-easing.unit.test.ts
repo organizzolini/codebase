@@ -52,14 +52,8 @@ describe(useSkyfieldEasing, () => {
       );
     });
 
-    it.each([
-      ["without a sky", undefined],
-      [
-        "about a pole below the window's middle",
-        { bottomAltitudeDegrees: 45, latitudeDegrees: 40 },
-      ],
-    ])("stays still %s", (_case, options) => {
-      const motion = createMotionState(options);
+    it("stays still without a sky", () => {
+      const motion = createMotionState();
 
       expect(driftSidereal(motion, 1)).toBe(true);
       expect(motion.currentSidereal).toBe(120);

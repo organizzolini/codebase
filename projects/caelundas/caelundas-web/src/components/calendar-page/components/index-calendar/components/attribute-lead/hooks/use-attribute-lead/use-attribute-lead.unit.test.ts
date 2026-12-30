@@ -77,6 +77,16 @@ describe(useAttributeLead, () => {
     },
   );
 
+  it("leads the Earth by its globe, and the element that shares its name by its own symbol", () => {
+    expect(leadOf("earth", "Earth")).toMatchObject({ value: "🌍" });
+
+    const { result } = renderHook(() =>
+      useAttributeLead("earth", "Element Earth", "element-earth"),
+    );
+
+    expect(result.current.lead).toStrictEqual({ kind: "glyph", value: "🜃" });
+  });
+
   it("names no lucide icon for two attributes", () => {
     const icons = Object.values(ICON_BY_ATTRIBUTE_NAME);
 

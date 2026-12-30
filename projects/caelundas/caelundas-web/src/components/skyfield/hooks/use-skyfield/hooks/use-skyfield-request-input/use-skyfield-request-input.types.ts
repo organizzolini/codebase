@@ -13,6 +13,10 @@ export interface SkyfieldRequestInputParameters {
    */
   currentTimeMs: number;
   /**
+   * Whether a sky has arrived.
+   */
+  hasSky: boolean;
+  /**
    * Whether no sky is drawn.
    */
   hidden: boolean;
@@ -39,6 +43,6 @@ export interface UseSkyfieldRequestInputResult {
    */
   resolveSkyfieldTimeMs: (
     skyDate: string | undefined,
-    playbackTimeMs: number | undefined,
+    playbackTimeMs?: number,
   ) => number;
 }

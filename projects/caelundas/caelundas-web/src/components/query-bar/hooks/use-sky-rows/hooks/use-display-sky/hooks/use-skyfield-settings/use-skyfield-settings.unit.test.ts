@@ -34,20 +34,15 @@ vi.mock(import("@tanstack/react-router"), () => ({
 
 describe(useSkyfieldSettings, () => {
   it("returns its result", () => {
-    router.search = { "skyfield.lat": 51.5 };
+    router.search = { "skyfield.lon": 51.5 };
 
     const { result } = renderHook(() => useSkyfieldSettings());
 
     expect(result.current).toStrictEqual({
       change: expect.any(Function),
-      constellations: expect.any(Array),
-      settings: expect.objectContaining({ latitudeDegrees: 51.5 }),
+      settings: expect.objectContaining({ longitudeDegrees: 51.5 }),
     });
     expect(result.current.settings.constellations).toStrictEqual(["all"]);
-    expect(result.current.constellations).toHaveLength(88);
-    expect(
-      result.current.constellations.filter(({ zodiac }) => zodiac),
-    ).toHaveLength(12);
   });
 
   it("writes a change over the link, replacing its history entry", () => {

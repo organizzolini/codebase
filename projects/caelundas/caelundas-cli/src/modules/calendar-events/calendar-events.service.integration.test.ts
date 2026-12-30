@@ -804,7 +804,8 @@ describe(
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from attributes`);
         await database.dataSource.query(`delete from calendar_events`);
-        // The names, the merges, the levels, the rename, the body links, the section column, the event move.
+        // The names, the Earth, the merges, the levels, the rename, the body links, the section column, the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();

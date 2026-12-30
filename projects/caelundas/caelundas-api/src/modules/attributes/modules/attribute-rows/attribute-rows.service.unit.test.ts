@@ -164,7 +164,7 @@ describe(AttributeRowsService, () => {
       count: null,
       isDisabled: false,
       isFilterable: true,
-      isFilteringRequired: false,
+      isFilteringRequired: true,
       isGroupable: true,
       isGroupingDefault: true,
       isGroupingRequired: false,
@@ -184,6 +184,40 @@ describe(AttributeRowsService, () => {
       isSortable: true,
       operators: [],
     });
+  });
+
+  it("requires a filter on the body, starting on the luminaries and planets there are", async () => {
+    expect.hasAssertions();
+
+    const { bySlug, rows } = await readRows();
+
+    expect(bySlug.get("body")?.defaultFilter).toStrictEqual({
+      operator: "is",
+      values: ["body-sun", "body-moon"],
+    });
+    expect(
+      rows
+        .filter(({ isFilteringRequired }) => isFilteringRequired)
+        .map(({ slug }) => slug),
+    ).toStrictEqual(["body"]);
+  });
+
+  it("requires no body where none of the default ones is stored", async () => {
+    expect.hasAssertions();
+
+    const index = await createAttributeIndex([
+      {
+        children: [{ id: "earth", key: "body-earth", name: "Earth" }],
+        id: "body",
+        name: "Body",
+      },
+    ]);
+    const body = new AttributeRowsService()
+      .toRows({ index })
+      .find(({ slug }) => slug === "body");
+
+    expect(body?.isFilteringRequired).toBe(false);
+    expect(body?.defaultFilter).toBeUndefined();
   });
 
   it("offers start and end as dates grouped by period, shown unpicked", async () => {

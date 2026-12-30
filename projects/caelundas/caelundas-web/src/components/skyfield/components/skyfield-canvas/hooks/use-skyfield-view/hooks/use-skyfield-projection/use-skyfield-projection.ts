@@ -1,8 +1,8 @@
 import {
+  BACKDROP_FIELD_OF_VIEW_DEGREES,
   DEFAULT_OBSERVER,
-  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
+  DEFAULT_OPTIONS,
   OBLIQUITY_DEGREES,
-  POLE_MARGIN_DEGREES,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import { RADIANS_PER_DEGREE } from "../../../../skyfield-canvas.constants";
 import {
@@ -84,32 +84,31 @@ function blendFrames(
   };
 }
 
-/** The backdrop: the window's height spans the field of view, pole above. */
+/** The backdrop: the window's height spans the field of view about the ecliptic, which it follows as the sky turns. */
 function computeBackdropView(
   settings: Readonly<{
-    bottomAltitudeDegrees: number;
-    latitudeDegrees: number;
     siderealDegrees: number;
     verticalFieldOfViewDegrees: number;
   }>,
   viewport: Viewport,
 ): SkyfieldFrame {
   // No helpers below: the camera loop is at the call depth limit.
-  const bottomAltitude = Math.min(
-    89,
-    Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, settings.bottomAltitudeDegrees),
-  );
-  const bottomPolar = settings.latitudeDegrees - bottomAltitude;
-  // The pole stays above the top edge.
-  const fieldOfView = Math.min(
-    90,
-    Math.max(2, settings.verticalFieldOfViewDegrees),
-    Math.max(2, bottomPolar - POLE_MARGIN_DEGREES),
-  );
+  const fieldOfView =
+    (BACKDROP_FIELD_OF_VIEW_DEGREES * settings.verticalFieldOfViewDegrees) /
+    DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
+  const reach = Math.min(90, Math.max(2, fieldOfView)) / 2;
+  // The ecliptic's declination at the window's middle, half a turn from hour 0.
+  const declination =
+    Math.atan(
+      -Math.tan(OBLIQUITY_DEGREES * RADIANS_PER_DEGREE) *
+        Math.sin(settings.siderealDegrees * RADIANS_PER_DEGREE),
+    ) / RADIANS_PER_DEGREE;
   // Half-angle tangents, the stereographic radii of the two edges.
   const half = RADIANS_PER_DEGREE / 2;
-  const topTangent = Math.tan((bottomPolar - fieldOfView) * half);
-  const scale = viewport.height / (Math.tan(bottomPolar * half) - topTangent);
+  const topTangent = Math.tan((90 - declination - reach) * half);
+  const scale =
+    viewport.height /
+    (Math.tan((90 - declination + reach) * half) - topTangent);
 
   return {
     center: { x: viewport.width / 2, y: viewport.height / 2 },

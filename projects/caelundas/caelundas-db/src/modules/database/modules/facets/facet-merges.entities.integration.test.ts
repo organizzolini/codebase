@@ -22,8 +22,8 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The migration under test. */
 const MIGRATION = "1798900000000";
 
-/** The migration after it, which renames some of its attributes. */
-const NEXT_MIGRATION = "1799100000000";
+/** The migration after it, which these tests leave pending. */
+const NEXT_MIGRATION = "1799000000000";
 
 /** Each root's attributes before the migration, whose rank is their order. */
 const FIELDS_BY_ROOT = [

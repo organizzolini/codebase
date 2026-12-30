@@ -171,15 +171,32 @@ describe("view strip utilities", () => {
       ).toStrictEqual([OTHER_ROWS, EVEN]);
     });
 
-    it("wins over the view's own rule on it", () => {
+    it("gives way to the view's own rule on it", () => {
       const view = {
         ...EVENS,
         query: { filtering: { rules: [ROWS, EVEN] } },
       };
+      const { filtering } = toViewed(value, view, new Set([OTHER_ROWS]));
 
+      expect(filtering?.rules).toStrictEqual([ROWS, EVEN]);
       expect(
-        toViewed(value, view, new Set([OTHER_ROWS])).filtering?.rules,
-      ).toStrictEqual([OTHER_ROWS, EVEN]);
+        toShownView(
+          [view],
+          { ...value, filtering, viewing: { view: "evens" } },
+          new Set([ROWS]),
+        ),
+      ).toBe("evens");
+      expect(
+        toShownView(
+          [view],
+          {
+            ...value,
+            filtering: { rules: [OTHER_ROWS, EVEN] },
+            viewing: { view: "evens" },
+          },
+          new Set([OTHER_ROWS]),
+        ),
+      ).toBeUndefined();
     });
 
     it("stays through a view that sets no filter", () => {

@@ -28,7 +28,7 @@ import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/compon
 import { toLayoutAttributes } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import {
   listAttributeKeys,
-  toKnownView,
+  toCompleteLink,
 } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
@@ -124,9 +124,9 @@ export async function loadCalendar(
     groups,
     metrics,
     describeLoad(client, search, {
+      attributes,
       events,
       filter: queries.filter,
-      filtered: queries.filter !== null,
       groups,
       signal,
       visible,
@@ -239,9 +239,9 @@ async function readBasics(
     ]);
 
   // Past here nothing sees a root: its attributes stand in its place.
-  // A view linked before the attributes were read is read as what is known of it.
+  // A link from before the attributes were read is read as what it is about to hold.
   const search = expandSearch(
-    { ...linked, ...toKnownView(linked, valuedAttributes) },
+    { ...linked, ...toCompleteLink(linked, valuedAttributes, attributes) },
     attributes,
   );
 
