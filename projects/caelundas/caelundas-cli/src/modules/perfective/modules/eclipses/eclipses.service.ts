@@ -11,12 +11,6 @@ import type {
   CoordinateEphemeris,
   DistanceEphemeris,
 } from "../../../ephemeris/ephemeris.types";
-import type { EclipsePhase } from "../../perfective.types";
-import type {
-  EclipseFrame,
-  LunarEclipseType,
-  SolarEclipseType,
-} from "./eclipses.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -41,30 +35,6 @@ export class EclipsesService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /**
-   * Creates a lunar eclipse calendar event.
-   */
-  buildLunarEclipseEvent(args: {
-    date: Moment;
-    frame: EclipseFrame;
-    phase: EclipsePhase;
-    type: LunarEclipseType;
-  }): DetectedCalendarEvent {
-    return this.eclipseEventService.buildLunarEclipseEvent(args);
-  }
-
-  /**
-   * Creates a solar eclipse calendar event.
-   */
-  buildSolarEclipseEvent(args: {
-    date: Moment;
-    frame: EclipseFrame;
-    phase: EclipsePhase;
-    type: SolarEclipseType;
-  }): DetectedCalendarEvent {
-    return this.eclipseEventService.buildSolarEclipseEvent(args);
-  }
 
   /**
    * Detects solar and lunar eclipse events at a specific minute.

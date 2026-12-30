@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../../../discover-affixes/discover-affixes.constants";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -12,9 +10,6 @@ export const CLUSTER_SLICE_WIDTH = 1024;
 /** Most passes that reassign senses to their nearest cluster. */
 export const MAX_SETTLE_PASSES = 20;
 
-/** Affixes a run takes unless it says otherwise. */
-export const DEFAULT_AFFIX_LIMIT = 100;
-
 /** Cosine at which two senses of a morpheme merge. */
 export const MERGE_SIMILARITY = 0.9;
 
@@ -24,16 +19,11 @@ export const SELECTED_SHARE = 0.25;
 /** Most embedded senses of one affix a run clusters. */
 export const DEFAULT_MAXIMUM_SENSES = 2000;
 
-/** What a clustering run is told; each field defaults. */
+/** What a clustering run is told; the model, and limits that default. */
 export const clusterAffixSensesInputSchema = z.strictObject({
-  embeddingModel: z.string().min(1).optional(),
-  form: z.string().min(1).optional(),
-  kind: z.enum(AFFIX_KINDS).optional(),
-  language: z.string().min(1).default("en"),
-  limit: z.int().min(1).default(DEFAULT_AFFIX_LIMIT),
+  embeddingModel: z.string().min(1),
   maximumSenses: z.int().min(1).default(DEFAULT_MAXIMUM_SENSES),
   minimumWords: z.int().min(1).default(2),
-  offset: z.int().min(0).default(0),
   threshold: z.number().min(-1).max(1).default(0.7),
 });
 
@@ -43,19 +33,19 @@ export const morphemeCursorSchema = z.strictObject({
   wordCount: z.int().min(0),
 });
 
-// $1 is the language, $2 and $3 the optional form and kind, $4 the limit, $5 the morphemes to skip, $6 and $7 the word count and id to go after.
-/** Prefixes and suffixes real splits use, most words first. */
-export const MORPHEMES_SQL = `
+// $1 is the language, $2 and $3 the optional form and kind, $4 and $5 the word count and id to go after.
+/** The next prefix or suffix real splits use, most words first. */
+export const NEXT_MORPHEME_SQL = `
   select f.id as "id", f.form, f.kind::text as kind, f.word_count::int as "wordCount"
     from morphemes f
    where f.language = $1
      and f.kind in ('prefix', 'suffix')
      and ($2::text is null or f.form = $2)
      and ($3::text is null or f.kind::text = $3)
-     and ($6::int is null or f.word_count < $6 or (f.word_count = $6 and f.id > $7::uuid))
+     and ($4::int is null or f.word_count < $4 or (f.word_count = $4 and f.id > $5::uuid))
      and exists (select 1 from word_morphemes m where m.morpheme_id = f.id)
    order by f.word_count desc, f.id
-  offset $5 limit $4`;
+   limit 1`;
 
 // $1 is the morpheme, $2 and $3 the model and dimensions the senses must carry, $4 the most to take.
 // The sample is the first $4 by the hash of the sense id, so a rerun takes the same ones.
@@ -73,15 +63,6 @@ export const SENSES_SQL = `
                    order by md5(t.id::text), t.id
                    limit $4)
    order by s.id`;
-
-/** Up to two distinct embeddings among a morpheme's split senses. */
-export const EMBEDDINGS_SQL = `
-  select distinct s.embedding_model as model, s.embedding_dimensions as dimensions,
-         s.embedding_version as version
-    from senses s
-   where s.embedding is not null
-     and s.word_id in (select m.word_id from word_morphemes m where m.morpheme_id = $1)
-   limit 2`;
 
 // $1 is the morpheme, $2 and $3 the model and dimensions the member senses must carry.
 /** Sets each induced sense to its members' normalized mean embedding. */

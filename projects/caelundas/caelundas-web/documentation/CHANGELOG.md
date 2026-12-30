@@ -1,3 +1,9 @@
+## 0.0.108 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,presentation:** ♻️ share the rules for a link's query ([#4314](https://github.com/organizzolini/codebase/pull/4314), [#4274](https://github.com/organizzolini/codebase/issues/4274))
+
 ## 0.0.107 (2026-12-29)
 
 ### 🚀 Features

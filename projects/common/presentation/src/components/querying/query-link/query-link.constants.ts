@@ -93,6 +93,9 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
 
 // 🔑 Public Constants
 
+/** The field of the one rule that holds the days shown. */
+export const DATE_FIELD = "date";
+
 /** The operators that score, so that relevance sorts. */
 export const SCORING_OPERATORS: ReadonlySet<string> = new Set([
   ...SCORED_OPERATORS,

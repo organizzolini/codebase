@@ -7,10 +7,13 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { serveReads, withClient } from "../../query-results.fixtures";
+import {
+  serveReads,
+  toRowsOptions,
+  withClient,
+} from "../../query-results.fixtures";
 
 import { useQueryRead } from "./use-query-read";
-import { toRowsOptions } from "./use-query-read.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { ReactNode } from "react";

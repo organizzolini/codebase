@@ -4,7 +4,6 @@ import type {
   AzimuthElevationEphemeris,
   AzimuthElevationEphemerisBody,
   CoordinateEphemeris,
-  CoordinateEphemerisBody,
   Coordinates,
   DistanceEphemeris,
   DistanceEphemerisBody,
@@ -225,25 +224,6 @@ describe("ephemeris.types", () => {
       expect(bodies).toHaveLength(5);
       expect(bodies).toContain("sun");
       expect(bodies).toContain("moon");
-    });
-
-    it("accepts all bodies for CoordinateEphemerisBody", () => {
-      expect.hasAssertions(); // CoordinateEphemerisBody is just Body, so any celestial body should work
-
-      const bodies: CoordinateEphemerisBody[] = [
-        "sun",
-        "mercury",
-        "venus",
-        "moon",
-        "mars",
-        "jupiter",
-        "saturn",
-        "uranus",
-        "neptune",
-        "pluto",
-      ];
-
-      expect(bodies.length).toBeGreaterThanOrEqual(10);
     });
   });
 });

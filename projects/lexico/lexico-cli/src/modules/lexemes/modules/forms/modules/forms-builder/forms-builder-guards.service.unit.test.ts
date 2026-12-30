@@ -19,13 +19,6 @@ describe(FormsBuilderGuardsService, () => {
     expect(instance).toBeInstanceOf(FormsBuilderGuardsService);
   });
 
-  it("should identify valid part of speech values", () => {
-    expect.hasAssertions();
-    expect(service.isPartOfSpeech("verb")).toBe(true);
-    expect(service.isPartOfSpeech("not-a-part-of-speech")).toBe(false);
-    expect(service.isPartOfSpeech(10)).toBe(false);
-  });
-
   it("should identify valid and invalid grammatical case values", () => {
     expect.hasAssertions();
     expect(service.isFormCase("nominative")).toBe(true);

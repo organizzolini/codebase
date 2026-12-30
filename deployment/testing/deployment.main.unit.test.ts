@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { HelmLintModule } from "../src/modules/helm-releases/modules/helm-lint/helm-lint.module";
 import type { HelmRenderModule } from "../src/modules/helm-releases/modules/helm-render/helm-render.module";
+import type { LandCommitModule } from "../src/modules/land-commit/land-commit.module";
 import type { PushImagesModule } from "../src/modules/push-images/push-images.module";
 import type { LinkPackagesModule } from "../src/modules/release-group/modules/link-packages/link-packages.module";
 import type { PublishPackagesModule } from "../src/modules/release-group/modules/publish-packages/publish-packages.module";
@@ -35,6 +36,7 @@ const tagPackagesModuleMock = createMock<TagPackagesModule>();
 const publishPackagesModuleMock = createMock<PublishPackagesModule>();
 const helmLintModuleMock = createMock<HelmLintModule>();
 const helmRenderModuleMock = createMock<HelmRenderModule>();
+const landCommitModuleMock = createMock<LandCommitModule>();
 const linkPackagesModuleMock = createMock<LinkPackagesModule>();
 
 vi.mock("nest-commander", () => ({
@@ -101,6 +103,12 @@ vi.mock(
     },
   }),
 );
+
+vi.mock("../src/modules/land-commit/land-commit.module", () => ({
+  LandCommitModule: function LandCommitModule() {
+    return landCommitModuleMock;
+  },
+}));
 
 vi.mock("../src/modules/push-images/push-images.module", () => ({
   PushImagesModule: function PushImagesModule() {

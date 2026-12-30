@@ -13,7 +13,7 @@ import type { QueryPageRead, UseQueryReadResult } from "./use-query-read.types";
  * Reads through the query client. Another page keeps the total while its own answer is awaited.
  */
 export function useQueryRead<TAnswer extends { total: number }>(
-  /** By `toLevelOptions` or `toRowsOptions`. */
+  /** By `toLevelRead` or `toRowsRead`. */
   options: QueryPageRead<TAnswer>,
   /** Told the total once read. */
   onTotal?: (total: number) => void,

@@ -139,11 +139,12 @@ describe(ScoreWordlikenessService, () => {
     expect(model.segments.size).toBe(summary.segments);
     expect(model.biphones.size).toBe(summary.biphones);
 
-    const attested = scoreWordlikenessService.scoreTranscription(
-      model,
-      "/ˈkæt/",
-    );
-    const absent = scoreWordlikenessService.scoreTranscription(model, "/ˈŋæŋ/");
+    const attested = scoreWordlikenessService.scoreSyllables(model, [
+      { coda: ["t"], nucleus: ["æ"], onset: ["k"] },
+    ]);
+    const absent = scoreWordlikenessService.scoreSyllables(model, [
+      { coda: ["ŋ"], nucleus: ["æ"], onset: ["ŋ"] },
+    ]);
 
     expect(attested.unseen).toBe(0);
     expect(absent.unseen).toBeGreaterThan(0);
