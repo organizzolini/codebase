@@ -29,7 +29,7 @@ describe(useDisplaySky, () => {
     expect(result.current.value).toContain("sky:boundaries");
   });
 
-  it("leaves unticked the boundaries and the lines the link turns off", async () => {
+  it("ticks neither the boundaries nor the lines once the link turns them off", async () => {
     const { wrapper } = await createSearchWrapper({
       layout: "table",
       "skyfield.boundaries": false,
