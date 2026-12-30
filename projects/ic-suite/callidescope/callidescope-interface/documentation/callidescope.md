@@ -2,17 +2,17 @@
 
 ## 🔬 Callidescope
 
-Call stacks traced through `projects/ic-suite/callidescope/callidescope-core`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
+Call stacks traced through `projects/ic-suite/callidescope/callidescope-interface`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1 |
-| Files | 11 |
+| Callables | 12 |
+| Files | 12 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 0 |
+| Unfollowable calls | 11 |
 
 ### Limits
 
@@ -21,7 +21,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Limit | Value |
 | --- | --- |
 | `maximumCallableDepth` | 17 |
-| `maximumCallableBreadth` | none |
+| `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 

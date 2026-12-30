@@ -66,11 +66,12 @@ export function CalendarDayHeading(
     >
       <CalendarPeriodButton
         isOpen={isOpen}
-        label={formatDayHeading(date, "UTC")}
-        name={formatDayName(date, "UTC")}
+        label={formatDayName(date, "UTC")}
         onToggle={toggle}
         target={{ current, day, onOpenDay }}
-      />
+      >
+        {formatDayHeading(date, "UTC")}
+      </CalendarPeriodButton>
     </div>
   );
 }

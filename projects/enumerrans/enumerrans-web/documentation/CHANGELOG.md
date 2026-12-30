@@ -1,3 +1,11 @@
+## 0.0.36 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ show every query strip on a phone and rebuild its skyfield controls ([#4368](https://github.com/organizzolini/codebase/pull/4368), [#4334](https://github.com/organizzolini/codebase/issues/4334))
+- **presentation,caelundas:** ✨ let any site send reads that start together as one request ([#4331](https://github.com/organizzolini/codebase/pull/4331), [#4327](https://github.com/organizzolini/codebase/issues/4327))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
 ## 0.0.35 (2026-12-30)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

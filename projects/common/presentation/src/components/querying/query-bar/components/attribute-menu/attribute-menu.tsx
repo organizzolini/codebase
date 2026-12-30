@@ -2,7 +2,6 @@ import { useEffect } from "react";
 
 import { QueryMenuReason } from "../../../query-menu-tree/components/query-menu-reason/query-menu-reason";
 import { QuerySearch } from "../../../query-menu-tree/components/query-search/query-search";
-import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
 import { STRIP_PLACEHOLDERS } from "../../query-bar.constants";
 
 import { AttributeColumns } from "./components/attribute-columns/attribute-columns";
@@ -32,6 +31,8 @@ export interface AttributeMenuProperties {
   either?: string | undefined;
   /** The attributes whose values could not be read; a press asks again. */
   failedAttributes?: readonly string[] | undefined;
+  /** Whether the rest of the attributes are on their way. */
+  isLoading?: boolean | undefined;
   limits?: QueryCatalogLimits | undefined;
   /** The attributes whose values are on their way. */
   loadingAttributes?: readonly string[] | undefined;
@@ -116,6 +117,7 @@ export function AttributeMenu(
       failedAttributes={failedAttributes}
       idPrefix={idPrefix}
       index={index}
+      isLoading={properties.isLoading}
       limits={limits}
       loadingAttributes={loadingAttributes}
       onChange={onChange}
@@ -123,7 +125,7 @@ export function AttributeMenu(
       search={search}
       strip={strip}
     >
-      {({ found, ids, onTick, view }) => {
+      {({ found, ids, onTick, reason, view }) => {
         const actions: AttributeRowActions = {
           ...navigation.actions,
           onOpen: navigation.show,
@@ -150,9 +152,7 @@ export function AttributeMenu(
               placeholder={STRIP_PLACEHOLDERS[strip]}
               query={search}
             />
-            <QueryMenuReason
-              reason={found.isCut ? QUERY_MENU_CUT_REASON : ""}
-            />
+            <QueryMenuReason reason={reason} />
             {search === "" ? (
               <AttributeColumns
                 actions={actions}

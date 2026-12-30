@@ -19,6 +19,10 @@ import type { ReactNode } from "react";
  * What a bar's or date's button opens, and its name.
  */
 export interface CalendarPeriodButtonProperties {
+  /**
+   * What the button says; its label when absent.
+   */
+  children?: ReactNode;
   className?: string;
   /**
    * Whether it is the period holding today, which is drawn filled.
@@ -29,13 +33,9 @@ export interface CalendarPeriodButtonProperties {
    */
   isOpen: boolean | undefined;
   /**
-   * What the button says and its label names; "All day" when absent.
+   * What it opens, named in full; "All day" when absent.
    */
   label?: string | undefined;
-  /**
-   * Its full name in the tooltip; the label when absent.
-   */
-  name?: string | undefined;
   onToggle: () => void;
   /**
    * The day its menu opens in the other layouts.
@@ -52,11 +52,11 @@ export function CalendarPeriodButton(
   properties: Readonly<CalendarPeriodButtonProperties>,
 ): ReactNode {
   const {
+    label = ALL_DAY_NAME,
+    children = label,
     className,
     isCurrent,
     isOpen,
-    label = ALL_DAY_NAME,
-    name = label,
     onToggle,
     target,
   } = properties;
@@ -67,7 +67,7 @@ export function CalendarPeriodButton(
   const Icon = isOpen === true ? ChevronDown : ChevronRight;
   const action =
     isOpen === undefined ? "" : `Click to ${isOpen ? "close" : "open"}. `;
-  const description = `${name}. ${action}Right-click for other layouts.`;
+  const description = `${label}. ${action}Right-click for other layouts.`;
 
   // 💪 Handlers
 
@@ -98,7 +98,7 @@ export function CalendarPeriodButton(
                 className="size-3 shrink-0"
               />
             )}
-            <span className="text-center">{label}</span>
+            <span className="text-center">{children}</span>
           </Button>
         </ContextMenuTrigger>
         <ContextMenuContent

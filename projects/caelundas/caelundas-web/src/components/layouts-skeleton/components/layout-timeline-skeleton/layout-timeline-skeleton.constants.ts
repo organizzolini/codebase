@@ -1,4 +1,3 @@
-import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LayoutTimelineSkeletonRow } from "./layout-timeline-skeleton.types";
 
 // 🔐 Private Constants
@@ -32,18 +31,7 @@ export const TIMELINE_ROWS: readonly LayoutTimelineSkeletonRow[] = Array.from(
 );
 
 /**
- * How many days the time scale names.
+ * The pill a header of the timeline is written in.
  */
-export const SCALE_COUNT = 14;
-
-/**
- * Each scale's header height and rows above its dates.
- */
-export const SCALE_HEADERS: Readonly<
-  Record<TimelineScale, { height: string; periods: readonly string[] }>
-> = {
-  day: { height: "h-16", periods: ["w-28"] },
-  month: { height: "h-24", periods: ["w-28", "w-32"] },
-  week: { height: "h-24", periods: ["w-28", "w-32"] },
-  year: { height: "h-32", periods: ["w-12", "w-16", "w-20"] },
-};
+export const HEADER_PILL_CLASS_NAME =
+  "bg-background text-foreground rounded-md border px-2 py-0.5";

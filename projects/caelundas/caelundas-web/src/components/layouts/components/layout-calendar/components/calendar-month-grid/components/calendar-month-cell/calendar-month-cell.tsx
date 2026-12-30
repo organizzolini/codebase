@@ -1,4 +1,4 @@
-import { use } from "react";
+import { use, useMemo } from "react";
 
 import {
   Popover,
@@ -8,6 +8,7 @@ import {
 
 import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
+import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarPeriodButton } from "../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
@@ -15,7 +16,8 @@ import {
   MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
-import { useCellGroups } from "../../hooks/use-cell-groups/use-cell-groups";
+
+import { CalendarDayName } from "./components/calendar-day-name/calendar-day-name";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../../layout-calendar.types";
@@ -43,7 +45,7 @@ export interface CalendarMonthCellProperties {
 // 🧩 Component
 
 /**
- * Renders a day cell: its date, a button opening and closing its groups, over those groups, which open in place.
+ * Renders a day cell: its date, a button opening and closing its groups, over those groups, which open in place, placeholders until counted.
  */
 export function CalendarMonthCell(
   properties: Readonly<CalendarMonthCellProperties>,
@@ -60,21 +62,23 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading, formatDayName } = useDayFormat();
-  const { groups } = useCellGroups({
-    groupColors,
-    leftOut: week,
-    period: day,
-    timeZone,
-  });
-  const { isOpen, toggle } = usePlaceOpening([{ groups, place: day }]);
+  const { formatDayName } = useDayFormat();
+  const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
   const { icons } = use(CalendarGroupsContext);
+  const { groups, hidden, shown } = useMemo(() => {
+    const cellGroups = toCellGroups(day, week);
+    // Icons are small enough to all show.
+    const cap = icons ? Infinity : MONTH_GROUP_CAP;
+
+    return {
+      groups: cellGroups,
+      hidden: cellGroups?.slice(cap) ?? [],
+      shown: cellGroups?.slice(0, cap) ?? null,
+    };
+  }, [day, icons, week, toCellGroups]);
+  const { isOpen, toggle } = usePlaceOpening([{ groups, place: day }]);
 
   // 🏗 Setup
-  // Icons are small enough to all show.
-  const cap = icons ? groups.length : MONTH_GROUP_CAP;
-  const hidden = groups.length - cap;
-  const date = new Date(`${day}T12:00:00.000Z`);
 
   // 💪 Handlers
 
@@ -93,20 +97,21 @@ export function CalendarMonthCell(
       role="gridcell"
     >
       <CalendarPeriodButton
-        className="max-md:[&_svg]:hidden max-w-full self-end"
+        className="max-md:[&_button]:px-1 max-md:[&_svg]:hidden max-[22rem]:[&_button]:px-0 max-w-full self-end"
         isCurrent={isToday}
         isOpen={isOpen}
-        label={formatDayHeading(date, "UTC")}
-        name={formatDayName(date, "UTC")}
+        label={formatDayName(new Date(`${day}T12:00:00.000Z`), "UTC")}
         onToggle={toggle}
         target={{ current: "month", day, onOpenDay }}
-      />
+      >
+        <CalendarDayName day={day} />
+      </CalendarPeriodButton>
       <CalendarOpenGroups
-        groups={groups.slice(0, cap)}
+        groups={shown}
         place={day}
         timeZone={timeZone}
       />
-      {hidden > 0 ? (
+      {hidden.length > 0 ? (
         <Popover>
           <PopoverTrigger
             render={
@@ -116,14 +121,14 @@ export function CalendarMonthCell(
               />
             }
           >
-            +{hidden} more groups
+            +{hidden.length} more groups
           </PopoverTrigger>
           <PopoverContent
             align="start"
             className="max-h-(--available-height) w-80 overflow-y-auto"
           >
             <CalendarOpenGroups
-              groups={groups.slice(cap)}
+              groups={hidden}
               place={day}
               timeZone={timeZone}
             />

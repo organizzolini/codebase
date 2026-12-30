@@ -103,7 +103,7 @@ src/
                                  # layout-sections (layout-database-list, layout-database-table,
                                  # layout-timeline, calendar-reads),
                                  # event-card, event-row-list, pill, and attribute-pills
-    layouts-skeleton/            # The skeleton each layout shows while it loads
+    layouts-skeleton/            # The skeleton each layout shows while it loads, and layout-loading, which draws it under the toolbar
     page-not-found/
     query-bar/                   # The query bar: presentation's over the calendar's catalog, the sky's strips
                                  # (components/) and the link's hooks (hooks/)
@@ -199,6 +199,10 @@ resets the view's keys: `sky:whole` on the way in, none on the way out.
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
+
+It waits for the first load unless passed `waitForLoad: false`. A test that opens a facet's menu there must
+send no event after picking from it: the document is drawn inside a `<div>` in its own `<body>`, in which React's
+event walk never ends once a menu has drawn in the body.
 
 A test never sleeps. It calls `installPageClock` from `testing/browser/page-clock.ts`
 before it renders, then `runPageClock(milliseconds)` where it would have waited: that
@@ -353,7 +357,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the level's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; each bar's button is the all-day row's, and each day's date is that button too, over its own cell. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the level's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's button (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; each bar's button is the all-day row's, and each day's date is that button too, over its own cell. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - The year is drawn by the app too (`LayoutCalendarYear`): three columns by four rows of months, with
@@ -361,7 +365,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   span. A bar draws the groups of the events running through its whole span, less those a wider bar
   draws, and one with none disappears. A month's cell (`CalendarYearCell`) draws every other event it
   holds, with no bar for one running through the month alone, so an event crossing months counts in
-  each. The figures are `spanCounts` (`toYearSpans`) and `periodCounts` keyed by month, counted from
+  each. Unread, each bar and month draws three placeholder pills, as the month layout's do. The figures are `spanCounts` (`toYearSpans`) and `periodCounts` keyed by month, counted from
   `month` and `end-month` as the month layout counts days, and its bars from a second read by day, of the
   events running through a quarter alone.
   A group's levels are read once for every place, but its events for the place it is open in alone
@@ -542,8 +546,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
 - `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
   `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
-  already read shows at once. The loader only awaits it,
-  for the router's skeleton on the first load; except on a preload,
+  already read shows at once. The loader starts it and awaits nothing, so the page and its controls
+  show at once; except on a preload,
   `beforeLoad` starts it (`primeCalendarPage`), as the router runs no loader for a link that arrives
   during the first load, and cancels the page loads nothing shows (`dropHiddenPages`). The page
   query never retries (each read does), and a failed page on screen is read again only by Retry.
@@ -631,8 +635,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   Body; Synodic by Synodic Phase, then Body; Solar by Year Division and Lunar by Lunar Phase, their apsides under Other. Each sorts by the fields it groups
   by, but Aspects by Aspect Type alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filtering`, `grouping` and
-  `sorting` redirects in place to Signs inside the route's `beforeLoad`, after
-  reading the attributes (`readOpeningView`); an omitted `filtering` when `grouping` or
+  `sorting` redirects in place to Signs inside the route's `beforeLoad` (`readOpeningView`),
+  which waits for no read: while the attributes are unread the link takes the whole view, the loader reads what
+  the database has of it (`toKnownView`), and `useKnownView` then rewrites the link in place. A link edited before then is the reader's own and is not trimmed, so it is refused where it names an attribute the database lacks. An omitted `filtering` when `grouping` or
   `sorting` is set means unfiltered.
 - A link holds keys, a root's, an attribute's or a value's, everywhere (filter fields and
   values, `grouping`, `sorting` `field`, `selecting` and `open` group ids), and display
@@ -655,9 +660,19 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   it because an open edge is on no day to group or filter by. "Ongoing" is another thing: a list row that
   began before the first day shown.
 
-- While the API answers, `LayoutSkeleton` stands in for the page: a
-  grid of days from a tablet's width, a list of rows on a phone, which opens
-  on the table.
+- **The controls never wait for the events.** Until the first load lands, `useShownPage` gives the page
+  a stand-in of the link alone, with the attributes and metrics once both are read, so the toolbar and
+  the query bar are the loaded page's own, never remounted, and an edit changes the query being loaded. Until the
+  attributes are read, the bar names the link's facets by presentation's `toLoadingCatalog`, offers
+  every view, and Charts and Totals select `UNREAD_CATALOG`'s defaults; a pager with no count reads "Page 1".
+- `LayoutLoading` draws the layout's skeleton under that toolbar, and mounts the layout's own navigation empty
+  and hidden, so the title and arrows work meanwhile. The skyfield draws itself and has no skeleton.
+  `LayoutsSkeleton` stands in for the whole page only while the route's code loads, and in the build's shell.
+  Neither knows the events, but both know the dates, so the year, month, week, day and timeline write
+  theirs (`useSkeletonDays` reads the link's date rule) and draw blocks only for events. The build's
+  shell names no dates, as its day is not the reader's: they appear once the page hydrates.
+  `LayoutTimelineSkeleton` also stands in a loaded timeline whose tree is unread. It writes the Gantt's
+  header itself (`useTimelineAxis`), since importing the Gantt would put it in the first load.
 - A failed load, including an API that cannot be reached, shows
   `LayoutError`, announced as an alert, with Retry. An answer that is not GraphQL, such as a gateway's
   error page, is named by its HTTP status (`queryApi`). A read that fails in a page load fails the

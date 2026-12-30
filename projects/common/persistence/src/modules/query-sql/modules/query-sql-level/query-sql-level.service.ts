@@ -349,15 +349,14 @@ left join "pagination" as p on true`,
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<AnalyticalStatement> {
-    const conditions = await Promise.all([
-      this.querySqlFilterService.compileFilter(query.filter, map, binder),
-      ...(query.path ?? []).map(async (heading) =>
-        this.querySqlFilterService.compileHeading(heading, map, binder),
-      ),
-    ]);
+    const condition = await this.querySqlFilterService.compileKeptCondition(
+      query,
+      map,
+      binder,
+    );
     const headed = this.headedSql(query.field, {
       binder,
-      condition: conditions.join(" and "),
+      condition,
       map,
       measures: this.measuresOf(query.metrics),
     });

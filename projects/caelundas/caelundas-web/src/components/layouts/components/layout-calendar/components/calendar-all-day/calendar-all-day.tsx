@@ -67,6 +67,7 @@ export function CalendarAllDay(
   // 🎨 Markup
   return (
     <div
+      aria-busy={columns.some((column) => column.groups === null)}
       className={className}
       data-testid="calendar-all-day"
     >

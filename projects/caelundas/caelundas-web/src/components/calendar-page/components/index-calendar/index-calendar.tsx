@@ -25,6 +25,8 @@ import type { ReactNode } from "react";
 export interface IndexCalendarProperties {
   className?: string;
   isFetching?: boolean;
+  /** Whether the page loads, with its attributes when there are none. */
+  isLoading?: boolean;
   isWide: boolean;
   layout: LayoutName;
   layoutHandlers: UseLayoutParametersResult;
@@ -43,7 +45,8 @@ export function IndexCalendar(
 ): ReactNode {
   const {
     className,
-    isFetching = false,
+    isFetching,
+    isLoading = false,
     isWide,
     layout,
     layoutHandlers,
@@ -56,6 +59,7 @@ export function IndexCalendar(
   const query = useCalendarQuery({
     attributes: loaded.attributes,
     facets: loaded.facets,
+    isUnread: isLoading && loaded.attributes.length === 0,
     layout,
   });
   const derived = useIndexCalendar({
@@ -112,6 +116,7 @@ export function IndexCalendar(
                 className="contents"
                 date={date}
                 facets={loaded.facets}
+                isLoading={isLoading}
                 layout={layout}
                 page={findPagePlace(loaded, layout)}
                 total={findTotal(loaded, layout)}
@@ -120,6 +125,8 @@ export function IndexCalendar(
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
             icons={derived.icons}
+            // The sky draws itself, with or without the events.
+            isLoading={isLoading && layout !== "skyfield"}
             lastDay={view.lastDay}
             layout={layout}
             loadedMetrics={shown.metrics}

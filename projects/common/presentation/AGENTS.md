@@ -129,6 +129,12 @@ client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.
 
+With a `detail`, a table's row opens into a second row under it, by its caret at
+the row's end or a press anywhere on it. `useResults` remembers which are open,
+by heading and `rowKey`, through a re-sort or page turn, and `renderCells` is
+told. A row whose `detail.render` gives `undefined` does not open. Cards ignore
+`detail`, and without it a table has no end column.
+
 A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
 many as its page size and 12 at most, hidden from assistive technology; the
 results are `aria-busy` and say Loading once. Only the total outlasts a page
@@ -145,6 +151,15 @@ Results. `toIcon` draws an attribute's icon in menus, facets and Select, and
 `isRanked: false` keeps relevance from ever being a sort. `menus`, `icons` and
 `failedAttributes` apply wherever a menu or opener is drawn. `onLoadOptions` is
 asked for a category with nothing beneath it.
+
+**While the catalog is read.** Never hide the bar behind a skeleton: draw the
+same page over `useCatalogQuery`, or, where a page reads more than its
+attributes, `useLoadingCatalog`'s `toLoadingCatalog(catalog, query)`, given the
+catalog of an empty answer. It names what the link picked by its slugs, so
+each facet shows and can be changed, and sets `isLoading`: the menus say the rest
+is loading, the search box holds its text, and `QueryResults` reads nothing and
+draws skeletons. Keep the page mounted when the catalog lands, so that an open
+menu and its search stay.
 
 **The bar.** `QueryBar` draws the search box, then Layout, Display, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
@@ -271,6 +286,11 @@ its helpers are leaves that loop rather than take callbacks, as a row's are.
 `AttributeRow` tries each tick itself to say why a limit refuses it. Whoever draws
 `FacetActions`, `FacetOperator` or `RowActions` calls `indexAttributes` once and
 passes the index.
+
+The menu's columns have a fixed width, so whatever stands beside a row's note
+narrows it and makes it wrap. Only the box, the "⋮" and the arrow do, centered on
+the row; the icon, the facts and `PickedCount` go on the name's line. Judge a change
+to the row by the row heights with values picked, a number filter set and a "⋮" shown.
 
 **Facet actions.** `useFacetEdits` gives what each action does (`moveLevel`,
 `keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query

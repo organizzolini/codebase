@@ -82,6 +82,8 @@ export interface QueryCatalog {
    * Sets of sorts of which one applies at a time.
    */
   exclusiveSorts?: readonly (readonly string[])[] | undefined;
+  /** Whether its attributes are still being read, as `useLoadingCatalog` says. */
+  isLoading?: boolean | undefined;
   /** False where nothing is ranked, so relevance is never a sort. */
   isRanked?: boolean | undefined;
   layouts: readonly QueryCatalogOption[];

@@ -21,6 +21,7 @@ describe(Layouts, () => {
         events={[]}
         facets={[]}
         grouping={{ levels: [] }}
+        layout="calendar-month"
         loadedMetrics={null}
         onDateChange={() => {}}
         timeZone="America/New_York"

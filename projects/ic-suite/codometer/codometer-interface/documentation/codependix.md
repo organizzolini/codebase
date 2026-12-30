@@ -8,24 +8,24 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   codometer_cli["codometer-cli"]
-  codometer_configuration["codometer-configuration"]
   codometer_core["codometer-core"]
   codometer_examples["codometer-examples"]
-  codometer_languages["codometer-languages"]
-  codometer_measurement["codometer-measurement"]
+  codometer_input["codometer-input"]
+  codometer_interface["codometer-interface"]
+  codometer_nx["codometer-nx"]
   codometer_output["codometer-output"]
   configuration["configuration"]
   testing["testing"]
-  codometer_cli --> codometer_core
-  codometer_configuration --> codometer_core
-  codometer_core --> configuration
-  codometer_core --> testing
-  codometer_examples --> codometer_core
-  codometer_languages --> codometer_core
-  codometer_measurement --> codometer_core
-  codometer_output --> codometer_core
+  codometer_cli --> codometer_interface
+  codometer_core --> codometer_interface
+  codometer_examples --> codometer_interface
+  codometer_input --> codometer_interface
+  codometer_interface --> configuration
+  codometer_interface --> testing
+  codometer_nx --> codometer_interface
+  codometer_output --> codometer_interface
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class codometer_core subject
+  class codometer_interface subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 
@@ -34,7 +34,7 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  CodometerCoreModule
+  CodometerInterfaceModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -52,19 +52,26 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_codometer_core_codometer_core_constants_ts["src/modules/codometer-core/codometer-core.constants.ts"]
-  file_src_modules_codometer_core_codometer_core_module_ts["src/modules/codometer-core/codometer-core.module.ts"]
-  file_src_modules_codometer_core_codometer_core_service_ts["src/modules/codometer-core/codometer-core.service.ts"]
-  file_src_modules_codometer_core_codometer_core_service_unit_test_ts["src/modules/codometer-core/codometer-core.service.unit.test.ts"]
-  file_src_modules_codometer_core_codometer_core_types_ts["src/modules/codometer-core/codometer-core.types.ts"]
+  file_src_modules_codometer_interface_codometer_interface_constants_ts["src/modules/codometer-interface/codometer-interface.constants.ts"]
+  file_src_modules_codometer_interface_codometer_interface_module_ts["src/modules/codometer-interface/codometer-interface.module.ts"]
+  file_src_modules_codometer_interface_codometer_interface_service_ts["src/modules/codometer-interface/codometer-interface.service.ts"]
+  file_src_modules_codometer_interface_codometer_interface_service_unit_test_ts["src/modules/codometer-interface/codometer-interface.service.unit.test.ts"]
+  file_src_modules_codometer_interface_codometer_interface_types_ts["src/modules/codometer-interface/codometer-interface.types.ts"]
+  file_src_modules_codometer_interface_configuration_constants_ts["src/modules/codometer-interface/configuration.constants.ts"]
+  file_src_modules_codometer_interface_configuration_types_ts["src/modules/codometer-interface/configuration.types.ts"]
   file_testing_code_statistics_code_statistics_utilities_ts["testing/code-statistics/code-statistics.utilities.ts"]
   file_testing_codometer_report_codometer_report_utilities_ts["testing/codometer-report/codometer-report.utilities.ts"]
   file_testing_index_ts["testing/index.ts"]
+  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_throw_unknown_throw_unknown_utilities_ts["testing/throw-unknown/throw-unknown.utilities.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_modules_codometer_core_codometer_core_constants_ts --> file_src_modules_codometer_core_codometer_core_types_ts
-  file_src_modules_codometer_core_codometer_core_module_ts --> file_src_modules_codometer_core_codometer_core_service_ts
-  file_src_modules_codometer_core_codometer_core_service_unit_test_ts --> file_src_modules_codometer_core_codometer_core_service_ts
+  file_src_modules_codometer_interface_codometer_interface_constants_ts --> file_src_modules_codometer_interface_codometer_interface_types_ts
+  file_src_modules_codometer_interface_codometer_interface_module_ts --> file_src_modules_codometer_interface_codometer_interface_service_ts
+  file_src_modules_codometer_interface_codometer_interface_service_unit_test_ts --> file_src_modules_codometer_interface_codometer_interface_service_ts
+  file_src_modules_codometer_interface_codometer_interface_types_ts --> file_src_modules_codometer_interface_codometer_interface_constants_ts
+  file_src_modules_codometer_interface_configuration_constants_ts --> file_src_modules_codometer_interface_codometer_interface_types_ts
+  file_src_modules_codometer_interface_configuration_constants_ts --> file_src_modules_codometer_interface_configuration_types_ts
+  file_src_modules_codometer_interface_configuration_types_ts --> file_src_modules_codometer_interface_codometer_interface_types_ts
   file_testing_code_statistics_code_statistics_utilities_ts --> file_src_index_ts
   file_testing_codometer_report_codometer_report_utilities_ts --> file_src_index_ts
 ```

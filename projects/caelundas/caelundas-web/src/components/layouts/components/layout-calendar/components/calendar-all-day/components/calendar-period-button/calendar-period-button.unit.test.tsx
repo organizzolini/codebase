@@ -73,7 +73,10 @@ describe(CalendarPeriodButton, () => {
   it("is named by its date in full, which its short label begins", () => {
     render(
       <CalendarPeriodButton
-        {...createProperties({ label: "Sun 21", name: "Sun 21, June 2026" })}
+        {...createProperties({
+          children: "Sun 21",
+          label: "Sun 21, June 2026",
+        })}
         isCurrent
       />,
     );

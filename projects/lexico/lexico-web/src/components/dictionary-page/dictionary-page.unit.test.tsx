@@ -1,6 +1,8 @@
-/* cspell:words rosarum */
+/* cspell:words rosae rosarum */
 
 import {
+  act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -8,9 +10,10 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
+import { matchMediaStandIn } from "@codebase/testing/react";
 
 import {
   DICTIONARY_ATTRIBUTES,
@@ -28,9 +31,32 @@ import type { ReactNode } from "react";
 
 const CATALOG = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 
+/** Every part a lemma can be selected to show. */
+const EVERY_PART = [
+  "etymology",
+  "pronunciation",
+  "inflected-forms",
+  "translations",
+  "principal-parts",
+  "inflection",
+  "frequency",
+];
+
+/** The caret of a lemma's row, once drawn. */
+async function findCaret(name = "rosa, noun"): Promise<HTMLElement> {
+  return screen.findByRole("button", { name: `Details of ${name}` });
+}
+
 /** The table's column headers. */
 function headers(): string[] {
   return screen.getAllByRole("columnheader").map((cell) => cell.textContent);
+}
+
+/** The labels of the sections drawn inside an element. */
+function labels(element: HTMLElement): string[] {
+  return within(element)
+    .getAllByTestId("lexeme-section")
+    .map((section) => within(section).getByRole("button").textContent);
 }
 
 /** The page over a query it keeps, as the route keeps it in the link. */
@@ -74,6 +100,10 @@ function strip(name: string): HTMLElement {
 }
 
 describe(DictionaryPage, () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("applies its class name", async () => {
     serveDictionaryApi();
 
@@ -105,101 +135,221 @@ describe(DictionaryPage, () => {
     }
   });
 
-  it("draws a table of the selected parts, as the card says them", async () => {
+  it("draws a table of one line a lemma, headed as its card is", async () => {
     const api = serveDictionaryApi();
     renderPage();
 
-    await screen.findByRole("rowheader", { name: /rosa/u });
+    const row = await screen.findByRole("rowheader");
 
-    expect(headers()).toStrictEqual([
-      "Lemma",
-      "Principal parts",
-      "Translations",
-      "Inflection",
-    ]);
-    expect(screen.getByRole("rowheader").textContent).toContain("noun");
-    expect(screen.getByRole("cell", { name: "rosa, rosae" })).toBeDefined();
-    expect(screen.getByText("rosa means")).toBeDefined();
+    expect(headers()).toStrictEqual(["Lemma", "Translations", "Details"]);
+    expect(within(row).getByText("rosa, rosae")).toBeDefined();
     expect(
-      screen.getByRole("cell", { name: "first declension, feminine" }),
+      within(row).getByText("noun, first declension, feminine"),
     ).toBeDefined();
+    expect(screen.getByRole("cell", { name: "rosa means" })).toBeDefined();
+    expect(screen.queryByTestId("lexeme-section")).toBeNull();
     expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({
       attributes: ["principal-parts", "translations", "inflection"],
     });
     expect(api.lemmaRequests[0]?.query).not.toHaveProperty("sorting");
   });
 
-  it("draws the other parts when selected, and asks for them", async () => {
+  it("gives frequency a column, and asks for the parts without one", async () => {
     const api = serveDictionaryApi();
-    const attributes = [
-      "frequency",
-      "etymology",
-      "pronunciation",
-      "inflected-forms",
-    ];
-    renderPage({ selecting: { attributes } });
-
-    await screen.findByRole("rowheader", { name: /rosa/u });
-
-    expect(headers()).toStrictEqual([
-      "Lemma",
-      "Frequency",
-      "Etymology",
-      "Pronunciation",
-      "Forms",
-    ]);
-    expect(screen.getByRole("cell", { name: "1,234" })).toBeDefined();
-    expect(screen.getByText("rosa comes from somewhere")).toBeDefined();
-    // Forms are read as a table opens, so no page waits for them.
-    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({
-      attributes: ["frequency", "etymology", "pronunciation"],
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /declension/iu }));
-
-    await expect(screen.findByText("rosarum")).resolves.toBeDefined();
-  });
-
-  it("draws nothing for a part a lemma lacks", async () => {
-    const api = serveDictionaryApi();
-    api.lemmas = [
-      toLemma("ab", {
-        etymology: null,
-        frequency: null,
-        inflection: null,
-        principalParts: { edges: [] },
-        pronunciation: null,
-        translations: null,
-      }),
-    ];
     renderPage({
       selecting: {
         attributes: [
-          "principal-parts",
-          "translations",
-          "inflection",
           "frequency",
           "etymology",
           "pronunciation",
+          "inflected-forms",
         ],
       },
     });
 
-    await screen.findByRole("rowheader", { name: /ab/u });
+    await screen.findByRole("rowheader", { name: "rosa noun" });
 
-    expect(
-      screen.getAllByRole("cell").map((cell) => cell.textContent),
-    ).toStrictEqual(["", "", "", "", "", ""]);
+    expect(headers()).toStrictEqual(["Lemma", "Frequency", "Details"]);
+    expect(screen.getByRole("cell", { name: "1,234" })).toBeDefined();
+    // Forms are read as a table opens, so no page waits for them.
+    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({
+      attributes: ["frequency", "etymology", "pronunciation"],
+    });
   });
 
-  it("says how a search matched a lemma", async () => {
+  it("draws the cells in the selection's order, empty for a part a lemma does not have", async () => {
+    const api = serveDictionaryApi();
+    api.lemmas = [
+      toLemma("rosa", {
+        translations: {
+          edges: [{ node: { data: "rose" } }, { node: { data: "rose bush" } }],
+        },
+      }),
+      toLemma("ab", { frequency: null, translations: null }),
+    ];
+    renderPage({ selecting: { attributes: ["frequency", "translations"] } });
+    await screen.findAllByRole("rowheader");
+
+    expect(headers()).toStrictEqual([
+      "Lemma",
+      "Frequency",
+      "Translations",
+      "Details",
+    ]);
+    expect(
+      screen.getAllByRole("cell").map((cell) => cell.textContent),
+    ).toStrictEqual(["1,234", "rose; rose bush", "", "", "", ""]);
+  });
+
+  it("moves the translations into the open row's section, and back", async () => {
+    serveDictionaryApi();
+    renderPage();
+    fireEvent.click(await findCaret());
+
+    expect(labels(screen.getByRole("table"))).toStrictEqual(["Translations"]);
+    expect(screen.getAllByText("rosa means")).toHaveLength(1);
+    expect(screen.queryByRole("cell", { name: "rosa means" })).toBeNull();
+
+    fireEvent.click(await findCaret());
+
+    expect(screen.queryByTestId("lexeme-section")).toBeNull();
+    expect(screen.getByRole("cell", { name: "rosa means" })).toBeDefined();
+  });
+
+  it.each([
+    [EVERY_PART],
+    [["pronunciation", "translations"]],
+    [["etymology", "inflected-forms", "frequency"]],
+  ])("opens a row into its card's sections for %j", async (attributes) => {
+    serveDictionaryApi();
+    renderPage({ layout: "list", selecting: { attributes } });
+    const ofCard = labels(await screen.findByTestId("lexeme-card"));
+    cleanup();
+
+    renderPage({ selecting: { attributes } });
+    fireEvent.click(await findCaret());
+
+    expect(labels(screen.getByRole("table"))).toStrictEqual(ofCard);
+  });
+
+  it("gives a caret only to a lemma with a selected section to show", async () => {
+    const api = serveDictionaryApi();
+    api.lemmas = [toLemma("ab", { translations: null })];
+    renderPage();
+    await screen.findByRole("rowheader");
+
+    expect(screen.queryByRole("button", { name: /^Details of/u })).toBeNull();
+
+    fireEvent.click(
+      within(strip("Select")).getByRole("button", { name: "Select" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("treeitem", { name: /^Etymology/u }),
+    );
+
+    await expect(findCaret("ab, noun")).resolves.toBeDefined();
+  });
+
+  it("reads a lemma's forms only once their section is opened", async () => {
+    const api = serveDictionaryApi();
+    const request = vi.spyOn(globalThis, "fetch");
+    renderPage({ selecting: { attributes: ["inflected-forms"] } });
+    fireEvent.click(await findCaret());
+    await settleGraphqlMockServer();
+
+    expect(api.lemmaRequests).toHaveLength(1);
+    expect(request).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "declension" }));
+
+    await expect(screen.findByText("rosarum")).resolves.toBeDefined();
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("ends a row with how a search matched, which does not open it", async () => {
     const api = serveDictionaryApi();
     api.lemmas = [toLemma("rosa", { match: FUZZY_MATCH })];
     renderPage();
+    const caret = await findCaret();
 
-    await screen.findByRole("rowheader", { name: /rosa/u });
+    fireEvent.click(
+      within(screen.getByTestId("lexeme-match")).getByRole("button", {
+        name: "Latin match",
+      }),
+    );
 
-    expect(screen.getByTestId("lexeme-match")).toBeDefined();
+    expect(caret.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByTestId("lexeme-section")).toBeNull();
+  });
+
+  it("moves translations under the heading on a phone, keeping an open row open", async () => {
+    const listeners = new Set<() => void>();
+    vi.spyOn(globalThis, "matchMedia").mockImplementation((query) =>
+      Object.assign(matchMediaStandIn(query), {
+        addEventListener: (_: string, listener: () => void) => {
+          listeners.add(listener);
+        },
+      }),
+    );
+    const api = serveDictionaryApi();
+    api.lemmas = [toLemma("rosa"), toLemma("mensa")];
+    renderPage();
+    const caret = await findCaret();
+    fireEvent.click(caret);
+
+    vi.spyOn(globalThis, "innerWidth", "get").mockReturnValue(390);
+    act(() => {
+      for (const listener of listeners) listener();
+    });
+
+    expect(headers()).toStrictEqual(["Lemma", "Details"]);
+    expect(caret.getAttribute("aria-expanded")).toBe("true");
+    expect(labels(screen.getByRole("table"))).toStrictEqual(["Translations"]);
+
+    const [open, closed] = screen.getAllByRole("rowheader");
+
+    expect(open?.textContent).not.toContain("rosa means");
+    expect(closed?.textContent).toContain("mensa means");
+    expect(screen.queryByRole("cell", { name: "mensa means" })).toBeNull();
+  });
+
+  it("leaves translations out of a phone's rows when they are not selected", async () => {
+    vi.spyOn(globalThis, "innerWidth", "get").mockReturnValue(390);
+    serveDictionaryApi();
+    renderPage({ selecting: { attributes: ["etymology"] } });
+
+    const row = await screen.findByRole("rowheader");
+
+    expect(row.textContent).toBe("rosa noun");
+  });
+
+  it.each([
+    ["alone", {}],
+    ["grouped", { grouping: { levels: ["part-of-speech"] } }],
+  ])("lines every row up with its headers, %s", async (_, state) => {
+    serveDictionaryApi();
+    renderPage({ ...state, selecting: { attributes: EVERY_PART } });
+    if ("grouping" in state) await press("Noun");
+    fireEvent.click(await findCaret());
+
+    const rows = screen.getAllByRole<HTMLTableRowElement>("row");
+    const names = [...(rows[0]?.cells ?? [])].map((cell) => cell.textContent);
+    const row = screen.getByRole("rowheader").closest("tr");
+
+    expect(names.slice(-4)).toStrictEqual([
+      "Lemma",
+      "Translations",
+      "Frequency",
+      "Details",
+    ]);
+    expect(row?.cells[names.indexOf("Lemma")]?.scope).toBe("row");
+    expect(row?.cells[names.indexOf("Frequency")]?.textContent).toBe("1,234");
+
+    for (const { cells } of rows) {
+      const width = [...cells].reduce((sum, cell) => sum + cell.colSpan, 0);
+
+      expect(width).toBe(names.length);
+    }
   });
 
   it("draws the lemma's card in a list, with the selected parts", async () => {
@@ -212,6 +362,17 @@ describe(DictionaryPage, () => {
     expect(within(card).getByText("rosa means")).toBeDefined();
     expect(within(card).queryByText("Etymology")).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("draws no translations section on the card of a lemma without any", async () => {
+    const api = serveDictionaryApi();
+    api.lemmas = [toLemma("rosa", { translations: null })];
+    renderPage({ layout: "list", selecting: { attributes: ["translations"] } });
+
+    const card = await screen.findByTestId("lexeme-card");
+
+    expect(within(card).queryByText("Translations")).toBeNull();
+    expect(within(card).queryByText("rosa, rosae")).toBeNull();
   });
 
   it("opens a group to its lemmas, sending the path", async () => {
@@ -318,7 +479,7 @@ describe(DictionaryPage, () => {
     await settleGraphqlMockServer();
   });
 
-  it("changes the columns and what is asked with the selection", async () => {
+  it("changes what a row opens into and what is asked with the selection", async () => {
     const api = serveDictionaryApi();
     renderPage();
     await screen.findByRole("rowheader", { name: /rosa/u });
@@ -335,10 +496,15 @@ describe(DictionaryPage, () => {
         "etymology",
       );
     });
-    await expect(
-      screen.findByText("rosa comes from somewhere"),
-    ).resolves.toBeDefined();
-    expect(headers()).toContain("Etymology");
+    fireEvent.click(await findCaret());
+
+    await waitFor(() => {
+      expect(labels(screen.getByRole("table"))).toStrictEqual([
+        "Translations",
+        "Etymology",
+      ]);
+    });
+    expect(headers()).toStrictEqual(["Lemma", "Translations", "Details"]);
   });
 
   it("never lets an older answer replace a newer one", async () => {

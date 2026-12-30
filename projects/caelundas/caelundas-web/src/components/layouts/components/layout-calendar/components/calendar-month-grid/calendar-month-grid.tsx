@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useSpanGroups } from "../../hooks/use-span-groups/use-span-groups";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { MONTH_CLASS_NAME } from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
@@ -48,11 +49,14 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getWeekNumber } = useWeekNumber();
   const grid = useMemo(() => getMonthGrid(anchor), [anchor]);
-  const month = useMemo(() => toGridSpan(grid), [grid]);
-  const weeks = useMemo(
-    () => grid.weeks.map((dates) => ({ dates, span: toWeekSpan(dates) })),
+  const { month, weeks } = useMemo(
+    () => ({
+      month: toGridSpan(grid),
+      weeks: grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
+    }),
     [grid],
   );
+  const { isUnread } = useSpanGroups({ groupColors, timeZone });
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -73,6 +77,7 @@ export function CalendarMonthGrid(
   // 🎨 Markup
   return (
     <div
+      aria-busy={isUnread([month])}
       aria-label={title}
       className={className}
       data-slot="event-calendar-month-view"
@@ -87,7 +92,7 @@ export function CalendarMonthGrid(
         target={{ current: "month", day: grid.firstDay, onOpenDay }}
         timeZone={timeZone}
       />
-      {weeks.map(({ dates, span }) => {
+      {weeks.map(({ days, span }) => {
         const sunday = span.first;
 
         return (
@@ -105,7 +110,7 @@ export function CalendarMonthGrid(
               target={{
                 current: "month",
                 // The week's first day of this month, so a year's first week opens its own year.
-                day: dates.find((day) => day >= grid.firstDay) ?? sunday,
+                day: days.find((day) => day >= grid.firstDay) ?? sunday,
                 onOpenDay,
               }}
               timeZone={timeZone}
@@ -115,7 +120,7 @@ export function CalendarMonthGrid(
               data-slot="event-calendar-month-row"
               role="row"
             >
-              {dates.map((day) => (
+              {days.map((day) => (
                 <CalendarMonthCell
                   key={day}
                   day={day}

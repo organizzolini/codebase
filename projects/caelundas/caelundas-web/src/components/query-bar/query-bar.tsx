@@ -1,7 +1,10 @@
 import { useRouter } from "@tanstack/react-router";
 import { Orbit } from "lucide-react";
 
-import { QueryBar as SharedQueryBar } from "@codebase/presentation";
+import {
+  QueryBar as SharedQueryBar,
+  useLoadingCatalog,
+} from "@codebase/presentation";
 
 import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 
@@ -33,6 +36,8 @@ export interface QueryBarProperties {
   /** The days the layout shows, drawn as the Filter strip's date range. */
   date?: FilterDateRange | undefined;
   facets: readonly FacetFieldsFragment[];
+  /** Whether the page loads, with its attributes when there are none. */
+  isLoading?: boolean | undefined;
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
@@ -44,20 +49,31 @@ export interface QueryBarProperties {
 
 /** Renders the shared query bar over the calendar's link, with the sky's own rows and strips. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { attributes, className, date, facets, layout, page, total } =
-    properties;
+  const {
+    attributes,
+    className,
+    date,
+    facets,
+    isLoading = false,
+    layout,
+    page,
+    total,
+  } = properties;
+  const isUnread = isLoading && attributes.length === 0;
 
   // 🪝 Hooks
-  const query = useCalendarQuery({ attributes, facets, layout });
+  const query = useCalendarQuery({ attributes, facets, isUnread, layout });
   const { catalog } = useCalendarCatalog({
     attributes,
     facets,
     grouping: query.value.grouping,
+    isUnread,
     layout,
     selecting: query.value.selecting,
     sorting: query.value.sorting?.levels,
   });
-  const { hidden } = useHiddenStrips(layout, page);
+  const { toLoadingCatalog } = useLoadingCatalog();
+  const { hidden } = useHiddenStrips(layout, page, isLoading);
   const sky = useSkyRows({ layout });
   const grouping = useGroupCapabilities(layout, facets);
   const { onChange: onLayoutChange } = useLayoutQuery();
@@ -105,7 +121,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     >
       <SharedQueryBar
         {...grouping}
-        catalog={catalog}
+        catalog={isUnread ? toLoadingCatalog(catalog, query.value) : catalog}
         className="contents"
         data-testid="shared-query-bar"
         date={date}
@@ -129,7 +145,8 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
         toHref={toHref}
-        total={total}
+        // No count is known before the events are.
+        total={isLoading ? undefined : total}
         value={value}
       />
     </div>

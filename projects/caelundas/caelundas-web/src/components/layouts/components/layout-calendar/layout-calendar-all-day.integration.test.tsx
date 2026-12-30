@@ -273,8 +273,7 @@ describe("the week draws the groups and events the API read", () => {
       expect(
         readColumns().map(
           (column) =>
-            within(column).queryByTestId("layout-group-placeholder")?.children
-              .length,
+            within(column).queryByTestId("skeleton-pills")?.children.length,
         ),
       ).toStrictEqual([3, 3, 3, 3, 3, 3, 3]);
     }, BUILDER_WAIT);
@@ -282,7 +281,7 @@ describe("the week draws the groups and events the API read", () => {
     held.release();
 
     await waitFor(() => {
-      expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+      expect(screen.queryByTestId("skeleton-pills")).toBeNull();
     }, BUILDER_WAIT);
     await findWeekPill("Mercury, 1 events");
   });

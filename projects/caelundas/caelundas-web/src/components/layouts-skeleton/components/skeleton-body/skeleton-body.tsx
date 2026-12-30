@@ -1,32 +1,26 @@
 import { isMetricLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { COLUMN_COUNTS } from "../../layouts-skeleton.constants";
-import { LayoutCalendarSkeleton } from "../layout-calendar-skeleton/layout-calendar-skeleton";
 import { LayoutDatabaseTableSkeleton } from "../layout-database-table-skeleton/layout-database-table-skeleton";
 import { LayoutSkeleton } from "../layout-skeleton/layout-skeleton";
 import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timeline-skeleton";
-import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
 
+import { LayoutCalendarSkeleton } from "./components/layout-calendar-skeleton/layout-calendar-skeleton";
 import { LayoutCalendarYearSkeleton } from "./components/layout-calendar-year-skeleton/layout-calendar-year-skeleton";
 import { LayoutDatabaseListSkeleton } from "./components/layout-database-list-skeleton/layout-database-list-skeleton";
+import { SkeletonColumns } from "./components/skeleton-columns/skeleton-columns";
 
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { SkeletonDays } from "../../layouts-skeleton.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The layout whose body the skeleton stands in for.
+ * The layout whose body it stands in for, and its days.
  */
 export interface SkeletonBodyProperties {
   className?: string;
+  days: SkeletonDays;
   layout: LayoutName;
-  /**
-   * The scale of a timeline; a month when absent.
-   */
-  scale?: TimelineScale | undefined;
 }
 
 // 🧩 Component
@@ -37,7 +31,7 @@ export interface SkeletonBodyProperties {
 export function SkeletonBody(
   properties: Readonly<SkeletonBodyProperties>,
 ): ReactNode {
-  const { className, layout, scale } = properties;
+  const { className, days, layout } = properties;
 
   // 🪝 Hooks
 
@@ -45,7 +39,12 @@ export function SkeletonBody(
   let content: ReactNode;
 
   if (layout === "calendar-day" || layout === "calendar-week") {
-    content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
+    content = (
+      <SkeletonColumns
+        days={days}
+        layout={layout}
+      />
+    );
   } else if (layout === "list" || isMetricLayout(layout)) {
     content = (
       <div className="min-h-0 flex-1 overflow-hidden">
@@ -58,10 +57,10 @@ export function SkeletonBody(
     );
   } else {
     const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
-      "calendar-month": () => <LayoutCalendarSkeleton />,
-      "calendar-year": () => <LayoutCalendarYearSkeleton />,
+      "calendar-month": () => <LayoutCalendarSkeleton days={days} />,
+      "calendar-year": () => <LayoutCalendarYearSkeleton days={days} />,
       table: () => <LayoutDatabaseTableSkeleton />,
-      timeline: () => <LayoutTimelineSkeleton scale={scale} />,
+      timeline: () => <LayoutTimelineSkeleton days={days} />,
     };
 
     content = simpleBodies[layout]?.() ?? null;

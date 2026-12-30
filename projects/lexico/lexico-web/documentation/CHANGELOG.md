@@ -1,3 +1,9 @@
+## 0.0.15 (2026-12-30)
+
+### 🚀 Features
+
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
 ## 0.0.14 (2026-12-30)
 
 This was a version bump only for lexico-web to align it with other projects, there were no code changes.

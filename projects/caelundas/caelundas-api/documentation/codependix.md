@@ -30,31 +30,33 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  AnalyticalIngestModule
+  AttributeRowsModule
+  AttributesModule
   CaelundasApiModule
-  CalendarEventsFilterModule
+  CalendarAttributesModule
   CalendarEventsInputModule
-  CalendarEventsMeasureModule
   CalendarEventsModule
   CalendarEventsReadModule
-  CalendarTagsModule
+  CalendarEventsRootsModule
   CatalogBuilderModule
   ConfigModule([ConfigModule])
   CorsModule
   DatabaseModule
-  EventFilterCalendarFieldsModule
-  EventFilterNumbersModule
-  EventFilterSqlModule
+  EventFilterMapModule
   EventFilterTimeKeysModule
   EventFilterValuesModule
+  EventPageModule
   EventsModule
-  FacetsModule
+  EventsQueryModule
+  EventsSpanModule
   FilteringModule
   GraphQLModule
   GraphQLSchemaBuilderModule
   GraphRepositoryModule
+  GroupingMapModule
   GroupingModule
-  GroupingPeriodsModule
-  GroupingSqlModule
+  GroupOrderModule
   HealthModule
   LoggerModule([LoggerModule])
   MeasuresModule
@@ -64,28 +66,28 @@ flowchart LR
   PaginationModule
   PostgresqlConnectionModule
   PostgresqlModule
+  QueryRootsModule
+  QuerySqlFilterModule
+  QuerySqlLevelModule
+  QuerySqlPageModule
   SelectionModule
-  SkyfieldAlmanacModule
-  SkyfieldAspectsModule
   SkyfieldBodiesModule
-  SkyfieldBoundariesModule
   SkyfieldCatalogModule
   SkyfieldColorsModule
-  SkyfieldCompoundAspectsModule
   SkyfieldEclipticModule
   SkyfieldInputModule
   SkyfieldLinesModule
   SkyfieldModule
-  SkyfieldOptionsModule
-  SkyfieldProjectionModule
   SkyfieldSiderealTimeModule
-  SkyfieldStarsModule
-  SkyfieldSvgModule
-  SkyfieldViewModule
+  SkyfieldSkyModule
+  SkyfieldWheelModule
   SortingModule
-  TagsModule
   TypeOrmModule
-  ZonedDaysModule
+  AttributesModule --> AnalyticalIngestModule
+  AttributesModule --> AttributeRowsModule
+  AttributesModule --> GraphRepositoryModule
+  AttributesModule --> NaturalOrderModule
+  CaelundasApiModule --> AttributesModule
   CaelundasApiModule --> CalendarEventsModule
   CaelundasApiModule --> CorsModule
   CaelundasApiModule --> DatabaseModule
@@ -96,100 +98,85 @@ flowchart LR
   CaelundasApiModule --> HealthModule
   CaelundasApiModule --> MetricsModule
   CaelundasApiModule --> SkyfieldModule
-  CaelundasApiModule --> TagsModule
-  CalendarEventsFilterModule --> GroupingPeriodsModule
-  CalendarEventsInputModule --> CalendarEventsFilterModule
-  CalendarEventsInputModule --> EventFilterCalendarFieldsModule
+  CalendarAttributesModule --> AttributesModule
+  CalendarAttributesModule --> CalendarEventsInputModule
+  CalendarAttributesModule --> EventsModule
+  CalendarAttributesModule --> MeasuresModule
+  CalendarEventsInputModule --> AttributesModule
+  CalendarEventsInputModule --> CalendarEventsRootsModule
   CalendarEventsInputModule --> FilteringModule
   CalendarEventsInputModule --> GroupingModule
-  CalendarEventsInputModule --> GroupingPeriodsModule
   CalendarEventsInputModule --> MeasuresModule
   CalendarEventsInputModule --> PaginationModule
   CalendarEventsInputModule --> SelectionModule
   CalendarEventsInputModule --> SortingModule
-  CalendarEventsMeasureModule --> EventsModule
-  CalendarEventsMeasureModule --> GroupingPeriodsModule
-  CalendarEventsMeasureModule --> MeasuresModule
-  CalendarEventsMeasureModule --> MeasureSqlModule
-  CalendarEventsMeasureModule --> SortingModule
-  CalendarEventsMeasureModule --> ZonedDaysModule
+  CalendarEventsModule --> CalendarAttributesModule
   CalendarEventsModule --> CalendarEventsReadModule
-  CalendarEventsModule --> CalendarTagsModule
+  CalendarEventsReadModule --> AttributesModule
   CalendarEventsReadModule --> CalendarEventsInputModule
-  CalendarEventsReadModule --> CalendarEventsMeasureModule
   CalendarEventsReadModule --> EventsModule
+  CalendarEventsReadModule --> EventsQueryModule
   CalendarEventsReadModule --> GroupingModule
-  CalendarEventsReadModule --> GroupingSqlModule
   CalendarEventsReadModule --> MeasuresModule
-  CalendarEventsReadModule --> NaturalOrderModule
   CalendarEventsReadModule --> PaginationModule
   CalendarEventsReadModule --> SelectionModule
   CalendarEventsReadModule --> SortingModule
-  CalendarEventsReadModule --> TagsModule
-  CalendarTagsModule --> CalendarEventsInputModule
-  CalendarTagsModule --> EventsModule
-  CalendarTagsModule --> MeasuresModule
-  CalendarTagsModule --> TagsModule
+  CalendarEventsRootsModule --> QueryRootsModule
   DatabaseModule --> GraphRepositoryModule
+  DatabaseModule --> PostgresqlConnectionModule
   DatabaseModule --> PostgresqlModule
   DatabaseModule --> TypeOrmModule
-  EventFilterCalendarFieldsModule --> EventFilterTimeKeysModule
-  EventFilterCalendarFieldsModule --> EventFilterValuesModule
-  EventFilterNumbersModule --> EventFilterValuesModule
-  EventFilterSqlModule --> EventFilterCalendarFieldsModule
-  EventFilterSqlModule --> EventFilterNumbersModule
-  EventFilterSqlModule --> EventFilterValuesModule
+  EventFilterMapModule --> EventFilterTimeKeysModule
+  EventFilterMapModule --> EventFilterValuesModule
+  EventFilterMapModule --> QuerySqlFilterModule
   EventFilterTimeKeysModule --> EventFilterValuesModule
-  EventsModule --> FilteringModule
-  EventsModule --> SortingModule
-  EventsModule --> TagsModule
+  EventPageModule --> FilteringModule
+  EventPageModule --> QuerySqlPageModule
+  EventPageModule --> SortingModule
+  EventsModule --> AnalyticalIngestModule
+  EventsModule --> AttributesModule
+  EventsModule --> EventsQueryModule
   EventsModule --> TypeOrmModule
-  FilteringModule --> EventFilterCalendarFieldsModule
-  FilteringModule --> EventFilterNumbersModule
-  FilteringModule --> EventFilterSqlModule
+  EventsQueryModule --> EventPageModule
+  EventsQueryModule --> EventsSpanModule
+  EventsQueryModule --> FilteringModule
+  EventsQueryModule --> GroupingMapModule
+  EventsQueryModule --> GroupOrderModule
+  EventsQueryModule --> MeasuresModule
+  EventsQueryModule --> MeasureSqlModule
+  EventsQueryModule --> QuerySqlLevelModule
+  EventsQueryModule --> SortingModule
+  FilteringModule --> EventFilterMapModule
+  FilteringModule --> EventFilterTimeKeysModule
   FilteringModule --> EventFilterValuesModule
+  FilteringModule --> QuerySqlFilterModule
   GraphQLModule --> GraphQLSchemaBuilderModule
-  GroupingModule --> GroupingPeriodsModule
-  GroupingModule --> GroupingSqlModule
-  GroupingModule --> TagsModule
-  GroupingSqlModule --> GroupingPeriodsModule
+  GroupingModule --> AttributesModule
+  GroupOrderModule --> GroupingModule
+  GroupOrderModule --> NaturalOrderModule
   MeasuresModule --> CatalogBuilderModule
   MeasuresModule --> TypeOrmModule
   MetricsModule --> MeasuresModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
-  SelectionModule --> TagsModule
-  SkyfieldAlmanacModule --> SkyfieldProjectionModule
-  SkyfieldAspectsModule --> SkyfieldCompoundAspectsModule
-  SkyfieldBoundariesModule --> SkyfieldColorsModule
-  SkyfieldBoundariesModule --> SkyfieldProjectionModule
-  SkyfieldCatalogModule --> SkyfieldAspectsModule
-  SkyfieldCatalogModule --> SkyfieldBodiesModule
-  SkyfieldCatalogModule --> SkyfieldInputModule
-  SkyfieldCatalogModule --> SkyfieldSiderealTimeModule
-  SkyfieldCatalogModule --> SkyfieldSvgModule
+  QuerySqlLevelModule --> QuerySqlFilterModule
+  QuerySqlPageModule --> QuerySqlFilterModule
+  SelectionModule --> AttributesModule
+  SkyfieldCatalogModule --> SkyfieldColorsModule
+  SkyfieldCatalogModule --> SkyfieldLinesModule
   SkyfieldCatalogModule --> TypeOrmModule
-  SkyfieldEclipticModule --> SkyfieldColorsModule
-  SkyfieldEclipticModule --> SkyfieldProjectionModule
-  SkyfieldInputModule --> SkyfieldColorsModule
-  SkyfieldLinesModule --> SkyfieldColorsModule
-  SkyfieldLinesModule --> SkyfieldProjectionModule
-  SkyfieldModule --> SkyfieldCatalogModule
-  SkyfieldStarsModule --> SkyfieldProjectionModule
-  SkyfieldSvgModule --> SkyfieldAlmanacModule
-  SkyfieldSvgModule --> SkyfieldBoundariesModule
-  SkyfieldSvgModule --> SkyfieldColorsModule
-  SkyfieldSvgModule --> SkyfieldEclipticModule
-  SkyfieldSvgModule --> SkyfieldLinesModule
-  SkyfieldSvgModule --> SkyfieldOptionsModule
-  SkyfieldSvgModule --> SkyfieldStarsModule
-  SkyfieldSvgModule --> SkyfieldViewModule
-  SkyfieldViewModule --> SkyfieldProjectionModule
+  SkyfieldEclipticModule --> SkyfieldLinesModule
+  SkyfieldModule --> SkyfieldSkyModule
+  SkyfieldSkyModule --> SkyfieldBodiesModule
+  SkyfieldSkyModule --> SkyfieldCatalogModule
+  SkyfieldSkyModule --> SkyfieldEclipticModule
+  SkyfieldSkyModule --> SkyfieldInputModule
+  SkyfieldSkyModule --> SkyfieldSiderealTimeModule
+  SkyfieldSkyModule --> SkyfieldWheelModule
+  SkyfieldWheelModule --> SkyfieldEclipticModule
+  SortingModule --> AttributesModule
+  SortingModule --> MeasuresModule
   SortingModule --> NaturalOrderModule
-  SortingModule --> TagsModule
-  TagsModule --> FacetsModule
-  TagsModule --> GraphRepositoryModule
-  TagsModule --> NaturalOrderModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -213,16 +200,29 @@ graph LR
   file_src_caelundas_api_module_ts["src/caelundas-api.module.ts"]
   file_src_caelundas_api_ts["src/caelundas-api.ts"]
   file_src_caelundas_api_unit_test_ts["src/caelundas-api.unit.test.ts"]
-  file_src_modules_cors_cors_module_ts["src/modules/cors/cors.module.ts"]
-  file_src_modules_cors_cors_service_end_to_end_test_ts["src/modules/cors/cors.service.end-to-end.test.ts"]
-  file_src_modules_cors_cors_service_ts["src/modules/cors/cors.service.ts"]
-  file_src_modules_cors_cors_service_unit_test_ts["src/modules/cors/cors.service.unit.test.ts"]
+  file_src_modules_attributes_attributes_constants_ts["src/modules/attributes/attributes.constants.ts"]
+  file_src_modules_attributes_attributes_module_ts["src/modules/attributes/attributes.module.ts"]
+  file_src_modules_attributes_attributes_service_ts["src/modules/attributes/attributes.service.ts"]
+  file_src_modules_attributes_attributes_service_unit_test_ts["src/modules/attributes/attributes.service.unit.test.ts"]
+  file_src_modules_attributes_attributes_types_ts["src/modules/attributes/attributes.types.ts"]
+  file_src_modules_attributes_attributes_utilities_ts["src/modules/attributes/attributes.utilities.ts"]
+  file_src_modules_attributes_attributes_utilities_unit_test_ts["src/modules/attributes/attributes.utilities.unit.test.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_constants_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.constants.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_module_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.module.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.service.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_unit_test_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.service.unit.test.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_types_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.types.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.utilities.ts"]
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_unit_test_ts["src/modules/attributes/modules/attribute-rows/attribute-rows.utilities.unit.test.ts"]
+  file_src_modules_attributes_modules_natural_order_natural_order_module_ts["src/modules/attributes/modules/natural-order/natural-order.module.ts"]
+  file_src_modules_attributes_modules_natural_order_natural_order_service_ts["src/modules/attributes/modules/natural-order/natural-order.service.ts"]
+  file_src_modules_attributes_modules_natural_order_natural_order_service_unit_test_ts["src/modules/attributes/modules/natural-order/natural-order.service.unit.test.ts"]
   file_src_modules_events_events_constants_ts["src/modules/events/events.constants.ts"]
   file_src_modules_events_events_entities_ts["src/modules/events/events.entities.ts"]
+  file_src_modules_events_events_module_integration_test_ts["src/modules/events/events.module.integration.test.ts"]
   file_src_modules_events_events_module_ts["src/modules/events/events.module.ts"]
   file_src_modules_events_events_service_ts["src/modules/events/events.service.ts"]
   file_src_modules_events_events_service_unit_test_ts["src/modules/events/events.service.unit.test.ts"]
-  file_src_modules_events_events_types_ts["src/modules/events/events.types.ts"]
   file_src_modules_events_modules_calendar_events_calendar_events_constants_ts["src/modules/events/modules/calendar-events/calendar-events.constants.ts"]
   file_src_modules_events_modules_calendar_events_calendar_events_entities_ts["src/modules/events/modules/calendar-events/calendar-events.entities.ts"]
   file_src_modules_events_modules_calendar_events_calendar_events_module_ts["src/modules/events/modules/calendar-events/calendar-events.module.ts"]
@@ -230,41 +230,54 @@ graph LR
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts["src/modules/events/modules/calendar-events/calendar-events.resolver.ts"]
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_unit_test_ts["src/modules/events/modules/calendar-events/calendar-events.resolver.unit.test.ts"]
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts["src/modules/events/modules/calendar-events/calendar-events.types.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_constants_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.constants.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_entities_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.entities.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.module.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_end_to_end_test_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.resolver.end-to-end.test.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.resolver.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.resolver.unit.test.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.service.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.service.unit.test.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_constants_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.constants.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.module.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_integration_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.integration.test.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.unit.test.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_module_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-filter/calendar-events-filter.module.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-filter/calendar-events-filter.service.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-filter/calendar-events-filter.service.unit.test.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts["src/modules/events/modules/calendar-events/modules/calendar-events-measure/calendar-events-measure.module.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts["src/modules/events/modules/calendar-events/modules/calendar-events-measure/calendar-events-measure.service.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-measure/calendar-events-measure.service.unit.test.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_module_ts["src/modules/events/modules/calendar-events/modules/calendar-events-measure/modules/zoned-days/zoned-days.module.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_ts["src/modules/events/modules/calendar-events/modules/calendar-events-measure/modules/zoned-days/zoned-days.service.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-measure/modules/zoned-days/zoned-days.service.unit.test.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_module_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.module.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts"]
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.unit.test.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts["src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.module.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.integration.test.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts["src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts"]
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.unit.test.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts["src/modules/events/modules/calendar-events/modules/calendar-tags/calendar-tags.module.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_end_to_end_test_ts["src/modules/events/modules/calendar-events/modules/calendar-tags/calendar-tags.resolver.end-to-end.test.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts["src/modules/events/modules/calendar-events/modules/calendar-tags/calendar-tags.resolver.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-tags/calendar-tags.resolver.unit.test.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts["src/modules/events/modules/calendar-events/modules/calendar-tags/calendar-tags.service.ts"]
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts["src/modules/events/modules/calendar-events/modules/calendar-tags/calendar-tags.service.unit.test.ts"]
+  file_src_modules_events_modules_events_query_events_query_constants_ts["src/modules/events/modules/events-query/events-query.constants.ts"]
+  file_src_modules_events_modules_events_query_events_query_module_ts["src/modules/events/modules/events-query/events-query.module.ts"]
+  file_src_modules_events_modules_events_query_events_query_service_ts["src/modules/events/modules/events-query/events-query.service.ts"]
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts["src/modules/events/modules/events-query/events-query.service.unit.test.ts"]
+  file_src_modules_events_modules_events_query_events_query_types_ts["src/modules/events/modules/events-query/events-query.types.ts"]
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_constants_ts["src/modules/events/modules/events-query/modules/event-page/event-page.constants.ts"]
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_module_ts["src/modules/events/modules/events-query/modules/event-page/event-page.module.ts"]
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts["src/modules/events/modules/events-query/modules/event-page/event-page.service.ts"]
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts["src/modules/events/modules/events-query/modules/event-page/event-page.service.unit.test.ts"]
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_constants_ts["src/modules/events/modules/events-query/modules/events-span/events-span.constants.ts"]
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_module_ts["src/modules/events/modules/events-query/modules/events-span/events-span.module.ts"]
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts["src/modules/events/modules/events-query/modules/events-span/events-span.service.ts"]
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_unit_test_ts["src/modules/events/modules/events-query/modules/events-span/events-span.service.unit.test.ts"]
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_constants_ts["src/modules/events/modules/events-query/modules/group-order/group-order.constants.ts"]
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_module_ts["src/modules/events/modules/events-query/modules/group-order/group-order.module.ts"]
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts["src/modules/events/modules/events-query/modules/group-order/group-order.service.ts"]
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_unit_test_ts["src/modules/events/modules/events-query/modules/group-order/group-order.service.unit.test.ts"]
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_types_ts["src/modules/events/modules/events-query/modules/group-order/group-order.types.ts"]
   file_src_modules_events_modules_grouping_grouping_constants_ts["src/modules/events/modules/grouping/grouping.constants.ts"]
   file_src_modules_events_modules_grouping_grouping_module_ts["src/modules/events/modules/grouping/grouping.module.ts"]
   file_src_modules_events_modules_grouping_grouping_service_ts["src/modules/events/modules/grouping/grouping.service.ts"]
   file_src_modules_events_modules_grouping_grouping_service_unit_test_ts["src/modules/events/modules/grouping/grouping.service.unit.test.ts"]
   file_src_modules_events_modules_grouping_grouping_types_ts["src/modules/events/modules/grouping/grouping.types.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts["src/modules/events/modules/grouping/modules/grouping-periods/grouping-periods.module.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts["src/modules/events/modules/grouping/modules/grouping-periods/grouping-periods.service.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_unit_test_ts["src/modules/events/modules/grouping/modules/grouping-periods/grouping-periods.service.unit.test.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_constants_ts["src/modules/events/modules/grouping/modules/grouping-sql/grouping-sql.constants.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_module_ts["src/modules/events/modules/grouping/modules/grouping-sql/grouping-sql.module.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts["src/modules/events/modules/grouping/modules/grouping-sql/grouping-sql.service.integration.test.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts["src/modules/events/modules/grouping/modules/grouping-sql/grouping-sql.service.ts"]
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_unit_test_ts["src/modules/events/modules/grouping/modules/grouping-sql/grouping-sql.service.unit.test.ts"]
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_constants_ts["src/modules/events/modules/grouping/modules/grouping-map/grouping-map.constants.ts"]
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_module_ts["src/modules/events/modules/grouping/modules/grouping-map/grouping-map.module.ts"]
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts["src/modules/events/modules/grouping/modules/grouping-map/grouping-map.service.integration.test.ts"]
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts["src/modules/events/modules/grouping/modules/grouping-map/grouping-map.service.ts"]
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_unit_test_ts["src/modules/events/modules/grouping/modules/grouping-map/grouping-map.service.unit.test.ts"]
   file_src_modules_events_modules_pagination_event_page_entities_ts["src/modules/events/modules/pagination/event-page.entities.ts"]
   file_src_modules_events_modules_pagination_pagination_constants_ts["src/modules/events/modules/pagination/pagination.constants.ts"]
   file_src_modules_events_modules_pagination_pagination_module_ts["src/modules/events/modules/pagination/pagination.module.ts"]
@@ -281,32 +294,23 @@ graph LR
   file_src_modules_events_modules_sorting_sorting_service_ts["src/modules/events/modules/sorting/sorting.service.ts"]
   file_src_modules_events_modules_sorting_sorting_service_unit_test_ts["src/modules/events/modules/sorting/sorting.service.unit.test.ts"]
   file_src_modules_events_modules_sorting_sorting_types_ts["src/modules/events/modules/sorting/sorting.types.ts"]
-  file_src_modules_filtering_event_filter_combinator_entities_ts["src/modules/filtering/event-filter-combinator.entities.ts"]
-  file_src_modules_filtering_event_filter_rule_entities_ts["src/modules/filtering/event-filter-rule.entities.ts"]
   file_src_modules_filtering_filtering_constants_ts["src/modules/filtering/filtering.constants.ts"]
   file_src_modules_filtering_filtering_module_ts["src/modules/filtering/filtering.module.ts"]
+  file_src_modules_filtering_filtering_service_integration_test_ts["src/modules/filtering/filtering.service.integration.test.ts"]
   file_src_modules_filtering_filtering_service_ts["src/modules/filtering/filtering.service.ts"]
   file_src_modules_filtering_filtering_service_unit_test_ts["src/modules/filtering/filtering.service.unit.test.ts"]
   file_src_modules_filtering_filtering_types_ts["src/modules/filtering/filtering.types.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts["src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts["src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.module.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts["src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_unit_test_ts["src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.unit.test.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_module_ts["src/modules/filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.module.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts["src/modules/filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service.ts"]
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts["src/modules/filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service.unit.test.ts"]
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_module_ts["src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.module.ts"]
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts["src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.service.ts"]
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_unit_test_ts["src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.service.unit.test.ts"]
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_constants_ts["src/modules/filtering/modules/event-filter-sql/event-filter-sql.constants.ts"]
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_module_ts["src/modules/filtering/modules/event-filter-sql/event-filter-sql.module.ts"]
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts["src/modules/filtering/modules/event-filter-sql/event-filter-sql.service.integration.test.ts"]
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts["src/modules/filtering/modules/event-filter-sql/event-filter-sql.service.ts"]
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts["src/modules/filtering/modules/event-filter-sql/event-filter-sql.service.unit.test.ts"]
-  file_src_modules_filtering_modules_event_filter_values_event_filter_values_constants_ts["src/modules/filtering/modules/event-filter-values/event-filter-values.constants.ts"]
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_module_ts["src/modules/filtering/modules/event-filter-map/event-filter-map.module.ts"]
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts["src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts"]
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_unit_test_ts["src/modules/filtering/modules/event-filter-map/event-filter-map.service.unit.test.ts"]
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_module_ts["src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.module.ts"]
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts["src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.ts"]
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts["src/modules/filtering/modules/event-filter-time-keys/event-filter-time-keys.service.unit.test.ts"]
   file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts["src/modules/filtering/modules/event-filter-values/event-filter-values.module.ts"]
   file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts["src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts"]
   file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_unit_test_ts["src/modules/filtering/modules/event-filter-values/event-filter-values.service.unit.test.ts"]
+  file_src_modules_filtering_modules_events_binder_events_binder_entities_ts["src/modules/filtering/modules/events-binder/events-binder.entities.ts"]
+  file_src_modules_filtering_modules_events_binder_events_binder_entities_unit_test_ts["src/modules/filtering/modules/events-binder/events-binder.entities.unit.test.ts"]
   file_src_modules_health_health_module_ts["src/modules/health/health.module.ts"]
   file_src_modules_health_health_resolver_end_to_end_test_ts["src/modules/health/health.resolver.end-to-end.test.ts"]
   file_src_modules_health_health_resolver_ts["src/modules/health/health.resolver.ts"]
@@ -337,95 +341,68 @@ graph LR
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts["src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.service.ts"]
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts["src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.service.unit.test.ts"]
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts["src/modules/metrics/modules/measures/modules/measure-sql/measure-sql.types.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_module_ts["src/modules/skyfield/modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts["src/modules/skyfield/modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_unit_test_ts["src/modules/skyfield/modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_types_ts["src/modules/skyfield/modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.types.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_ts["src/modules/skyfield/modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.utilities.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_unit_test_ts["src/modules/skyfield/modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.utilities.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_module_ts["src/modules/skyfield/modules/skyfield-aspects/skyfield-aspects.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts["src/modules/skyfield/modules/skyfield-aspects/skyfield-aspects.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_unit_test_ts["src/modules/skyfield/modules/skyfield-aspects/skyfield-aspects.service.unit.test.ts"]
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_constants_ts["src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.constants.ts"]
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_module_ts["src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.module.ts"]
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts["src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.ts"]
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_unit_test_ts["src/modules/skyfield/modules/skyfield-bodies/skyfield-bodies.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_module_ts["src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-colors/skyfield-colors.module.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_ts["src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-colors/skyfield-colors.service.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_unit_test_ts["src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-colors/skyfield-colors.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_module_ts["src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-lines/skyfield-lines.module.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts["src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-lines/skyfield-lines.service.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_unit_test_ts["src/modules/skyfield/modules/skyfield-catalog/modules/skyfield-lines/skyfield-lines.service.unit.test.ts"]
   file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts["src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.module.ts"]
   file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts["src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.service.ts"]
   file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts["src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts["src/modules/skyfield/modules/skyfield-colors/skyfield-colors.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts["src/modules/skyfield/modules/skyfield-colors/skyfield-colors.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_unit_test_ts["src/modules/skyfield/modules/skyfield-colors/skyfield-colors.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_types_ts["src/modules/skyfield/modules/skyfield-catalog/skyfield-catalog.types.ts"]
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_entities_ts["src/modules/skyfield/modules/skyfield-input/skyfield-input.entities.ts"]
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_module_ts["src/modules/skyfield/modules/skyfield-input/skyfield-input.module.ts"]
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts["src/modules/skyfield/modules/skyfield-input/skyfield-input.service.ts"]
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_unit_test_ts["src/modules/skyfield/modules/skyfield-input/skyfield-input.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_types_ts["src/modules/skyfield/modules/skyfield-input/skyfield-input.types.ts"]
   file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_module_ts["src/modules/skyfield/modules/skyfield-sidereal-time/skyfield-sidereal-time.module.ts"]
   file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts["src/modules/skyfield/modules/skyfield-sidereal-time/skyfield-sidereal-time.service.ts"]
   file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_unit_test_ts["src/modules/skyfield/modules/skyfield-sidereal-time/skyfield-sidereal-time.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_constants_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.constants.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-lines/skyfield-lines.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-lines/skyfield-lines.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-lines/skyfield-lines.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-options/skyfield-options.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-options/skyfield-options.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-options/skyfield-options.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-projection/skyfield-projection.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-projection/skyfield-projection.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-projection/skyfield-projection.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-stars/skyfield-stars.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-stars/skyfield-stars.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-stars/skyfield-stars.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_module_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-view/skyfield-view.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-view/skyfield-view.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/modules/skyfield-view/skyfield-view.service.unit.test.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts["src/modules/skyfield/modules/skyfield-svg/skyfield-svg.module.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts["src/modules/skyfield/modules/skyfield-svg/skyfield-svg.service.ts"]
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts["src/modules/skyfield/modules/skyfield-svg/skyfield-svg.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_constants_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-ecliptic/skyfield-ecliptic.constants.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-ecliptic/skyfield-ecliptic.module.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-ecliptic/skyfield-ecliptic.service.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-ecliptic/skyfield-ecliptic.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_constants_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-wheel/skyfield-wheel.constants.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_module_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-wheel/skyfield-wheel.module.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-wheel/skyfield-wheel.service.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_unit_test_ts["src/modules/skyfield/modules/skyfield-sky/modules/skyfield-wheel/skyfield-wheel.service.unit.test.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts["src/modules/skyfield/modules/skyfield-sky/skyfield-sky.entities.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts["src/modules/skyfield/modules/skyfield-sky/skyfield-sky.module.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts["src/modules/skyfield/modules/skyfield-sky/skyfield-sky.service.ts"]
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts["src/modules/skyfield/modules/skyfield-sky/skyfield-sky.service.unit.test.ts"]
   file_src_modules_skyfield_skyfield_constants_ts["src/modules/skyfield/skyfield.constants.ts"]
   file_src_modules_skyfield_skyfield_entities_ts["src/modules/skyfield/skyfield.entities.ts"]
   file_src_modules_skyfield_skyfield_module_ts["src/modules/skyfield/skyfield.module.ts"]
   file_src_modules_skyfield_skyfield_resolver_ts["src/modules/skyfield/skyfield.resolver.ts"]
   file_src_modules_skyfield_skyfield_resolver_unit_test_ts["src/modules/skyfield/skyfield.resolver.unit.test.ts"]
   file_src_modules_skyfield_skyfield_types_ts["src/modules/skyfield/skyfield.types.ts"]
-  file_src_modules_tags_modules_facets_event_facet_entities_ts["src/modules/tags/modules/facets/event-facet.entities.ts"]
-  file_src_modules_tags_modules_facets_facets_module_ts["src/modules/tags/modules/facets/facets.module.ts"]
-  file_src_modules_tags_modules_facets_facets_service_ts["src/modules/tags/modules/facets/facets.service.ts"]
-  file_src_modules_tags_modules_facets_facets_service_unit_test_ts["src/modules/tags/modules/facets/facets.service.unit.test.ts"]
-  file_src_modules_tags_modules_natural_order_natural_order_module_ts["src/modules/tags/modules/natural-order/natural-order.module.ts"]
-  file_src_modules_tags_modules_natural_order_natural_order_service_ts["src/modules/tags/modules/natural-order/natural-order.service.ts"]
-  file_src_modules_tags_modules_natural_order_natural_order_service_unit_test_ts["src/modules/tags/modules/natural-order/natural-order.service.unit.test.ts"]
-  file_src_modules_tags_modules_natural_order_natural_order_types_ts["src/modules/tags/modules/natural-order/natural-order.types.ts"]
-  file_src_modules_tags_tags_constants_ts["src/modules/tags/tags.constants.ts"]
-  file_src_modules_tags_tags_module_ts["src/modules/tags/tags.module.ts"]
-  file_src_modules_tags_tags_service_ts["src/modules/tags/tags.service.ts"]
-  file_src_modules_tags_tags_service_unit_test_ts["src/modules/tags/tags.service.unit.test.ts"]
-  file_src_modules_tags_tags_types_ts["src/modules/tags/tags.types.ts"]
+  file_testing_attributes_attribute_index_ts["testing/attributes/attribute-index.ts"]
+  file_testing_attributes_attribute_repository_ts["testing/attributes/attribute-repository.ts"]
   file_testing_calendar_event_rows_ts["testing/calendar-event-rows.ts"]
   file_testing_comparison_fixture_ts["testing/comparison/fixture.ts"]
+  file_testing_comparison_group_requests_ts["testing/comparison/group-requests.ts"]
+  file_testing_comparison_month_view_ts["testing/comparison/month-view.ts"]
+  file_testing_comparison_query_ts["testing/comparison/query.ts"]
+  file_testing_comparison_reads_ts["testing/comparison/reads.ts"]
   file_testing_comparison_requests_ts["testing/comparison/requests.ts"]
   file_testing_events_application_ts["testing/events-application.ts"]
+  file_testing_metrics_evaluate_expression_ts["testing/metrics/evaluate-expression.ts"]
   file_testing_metrics_metric_catalog_ts["testing/metrics/metric-catalog.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_no_database_no_database_constants_ts["testing/no-database/no-database.constants.ts"]
   file_testing_no_database_no_database_module_ts["testing/no-database/no-database.module.ts"]
   file_testing_rolldown_application_bundle_integration_test_ts["testing/rolldown-application-bundle.integration.test.ts"]
-  file_testing_tags_tag_index_ts["testing/tags/tag-index.ts"]
-  file_testing_tags_tag_repository_ts["testing/tags/tag-repository.ts"]
   file_src_caelundas_api_skyfield_end_to_end_test_ts --> file_src_caelundas_api_module_ts
   file_src_caelundas_api_skyfield_end_to_end_test_ts --> file_testing_no_database_no_database_module_ts
   file_src_caelundas_api_end_to_end_test_ts --> file_src_caelundas_api_constants_ts
+  file_src_caelundas_api_end_to_end_test_ts --> file_src_modules_health_health_module_ts
   file_src_caelundas_api_module_ts --> file_src_caelundas_api_constants_ts
-  file_src_caelundas_api_module_ts --> file_src_modules_cors_cors_module_ts
+  file_src_caelundas_api_module_ts --> file_src_modules_attributes_attributes_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_events_events_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_events_modules_calendar_events_calendar_events_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_events_modules_grouping_grouping_module_ts
@@ -433,59 +410,74 @@ graph LR
   file_src_caelundas_api_module_ts --> file_src_modules_health_health_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_metrics_metrics_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_skyfield_skyfield_module_ts
-  file_src_caelundas_api_module_ts --> file_src_modules_tags_tags_module_ts
   file_src_caelundas_api_ts --> file_src_caelundas_api_constants_ts
   file_src_caelundas_api_ts --> file_src_caelundas_api_module_ts
-  file_src_caelundas_api_ts --> file_src_modules_cors_cors_service_ts
-  file_src_caelundas_api_unit_test_ts --> file_src_modules_cors_cors_service_ts
-  file_src_modules_cors_cors_module_ts --> file_src_modules_cors_cors_service_ts
-  file_src_modules_cors_cors_service_end_to_end_test_ts --> file_src_modules_cors_cors_module_ts
-  file_src_modules_cors_cors_service_end_to_end_test_ts --> file_src_modules_cors_cors_service_ts
-  file_src_modules_cors_cors_service_end_to_end_test_ts --> file_src_modules_health_health_module_ts
-  file_src_modules_cors_cors_service_unit_test_ts --> file_src_modules_cors_cors_service_ts
-  file_src_modules_events_events_constants_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
+  file_src_modules_attributes_attributes_module_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_attributes_attributes_module_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_module_ts
+  file_src_modules_attributes_attributes_module_ts --> file_src_modules_attributes_modules_natural_order_natural_order_module_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_types_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
+  file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_attributes_attributes_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_attributes_attributes_utilities_unit_test_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_constants_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_constants_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_types_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_constants_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_module_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_constants_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_types_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_unit_test_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_types_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_types_ts
+  file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_unit_test_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_utilities_ts
+  file_src_modules_attributes_modules_natural_order_natural_order_module_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
+  file_src_modules_attributes_modules_natural_order_natural_order_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_attributes_modules_natural_order_natural_order_service_unit_test_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
+  file_src_modules_events_events_module_integration_test_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_src_modules_events_events_module_integration_test_ts --> file_testing_comparison_month_view_ts
+  file_src_modules_events_events_module_integration_test_ts --> file_testing_events_application_ts
+  file_src_modules_events_events_module_ts --> file_src_modules_attributes_attributes_module_ts
   file_src_modules_events_events_module_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_events_module_ts --> file_src_modules_events_modules_sorting_sorting_module_ts
-  file_src_modules_events_events_module_ts --> file_src_modules_filtering_filtering_module_ts
-  file_src_modules_events_events_module_ts --> file_src_modules_tags_tags_module_ts
+  file_src_modules_events_events_module_ts --> file_src_modules_events_modules_events_query_events_query_module_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
   file_src_modules_events_events_service_ts --> file_src_modules_events_events_constants_ts
   file_src_modules_events_events_service_ts --> file_src_modules_events_events_entities_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_events_events_types_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_events_modules_events_query_events_query_service_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
   file_src_modules_events_events_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_events_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_events_types_ts
-  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts
-  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
+  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_service_ts
+  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
+  file_src_modules_events_events_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
   file_src_modules_events_events_service_unit_test_ts --> file_testing_calendar_event_rows_ts
-  file_src_modules_events_events_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_events_types_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_entities_ts --> file_src_modules_events_events_entities_ts
+  file_src_modules_events_modules_calendar_events_calendar_events_constants_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
+  file_src_modules_events_modules_calendar_events_calendar_events_constants_ts --> file_src_modules_events_modules_pagination_pagination_constants_ts
   file_src_modules_events_modules_calendar_events_calendar_events_entities_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
   file_src_modules_events_modules_calendar_events_calendar_events_entities_ts --> file_src_modules_events_modules_pagination_event_page_entities_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_entities_ts --> file_src_modules_filtering_event_filter_combinator_entities_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_entities_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
   file_src_modules_events_modules_calendar_events_calendar_events_entities_ts --> file_src_modules_metrics_metrics_entities_ts
   file_src_modules_events_modules_calendar_events_calendar_events_module_ts --> file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts
+  file_src_modules_events_modules_calendar_events_calendar_events_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts
   file_src_modules_events_modules_calendar_events_calendar_events_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts
+  file_src_modules_events_modules_calendar_events_calendar_events_resolver_end_to_end_test_ts --> file_testing_attributes_attribute_repository_ts
+  file_src_modules_events_modules_calendar_events_calendar_events_resolver_end_to_end_test_ts --> file_testing_comparison_query_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_end_to_end_test_ts --> file_testing_events_application_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_resolver_end_to_end_test_ts --> file_testing_tags_tag_repository_ts
+  file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts --> file_src_modules_events_modules_calendar_events_calendar_events_entities_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_calendar_events_resolver_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
   file_src_modules_events_modules_calendar_events_calendar_events_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_events_events_types_ts
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_events_modules_calendar_events_calendar_events_entities_ts
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_events_modules_pagination_pagination_types_ts
@@ -493,366 +485,359 @@ graph LR
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_filtering_filtering_types_ts
   file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
-  file_src_modules_events_modules_calendar_events_calendar_events_types_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_constants_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_entities_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts --> file_src_modules_attributes_attributes_module_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts --> file_src_modules_events_events_module_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_end_to_end_test_ts --> file_testing_attributes_attribute_repository_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_end_to_end_test_ts --> file_testing_comparison_query_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_end_to_end_test_ts --> file_testing_events_application_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_entities_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_events_events_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_entities_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_events_modules_events_query_events_query_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_src_modules_events_events_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_attributes_calendar_attributes_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_attributes_attributes_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_module_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_grouping_grouping_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_pagination_pagination_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_selection_selection_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_events_modules_sorting_sorting_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_filtering_filtering_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_events_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_entities_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_integration_test_ts --> file_testing_attributes_attribute_repository_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_integration_test_ts --> file_testing_comparison_query_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_integration_test_ts --> file_testing_events_application_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_pagination_pagination_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_pagination_pagination_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_selection_selection_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_selection_selection_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_events_entities_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_pagination_pagination_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_selection_selection_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_event_filter_combinator_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_filtering_event_filter_combinator_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_unit_test_ts --> file_src_modules_filtering_event_filter_combinator_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_unit_test_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_events_events_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_events_modules_sorting_sorting_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_metrics_metrics_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_modules_zoned_days_zoned_days_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_unit_test_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_attributes_attributes_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_events_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_events_query_events_query_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_grouping_grouping_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_pagination_pagination_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_selection_selection_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_events_modules_sorting_sorting_module_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_tags_modules_natural_order_natural_order_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_module_ts --> file_src_modules_tags_tags_module_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_src_modules_events_events_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_testing_comparison_fixture_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_testing_comparison_group_requests_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_testing_comparison_query_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_testing_comparison_reads_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_testing_comparison_requests_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_integration_test_ts --> file_testing_events_application_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_events_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_events_query_events_query_constants_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_events_query_events_query_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_pagination_pagination_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_selection_selection_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_metrics_metrics_entities_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_events_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_filter_calendar_events_filter_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_measure_calendar_events_measure_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_modules_calendar_events_roots_calendar_events_roots_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_pagination_pagination_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_selection_selection_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
+  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
   file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_events_read_calendar_events_read_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts --> file_src_modules_events_events_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_module_ts --> file_src_modules_tags_tags_module_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_end_to_end_test_ts --> file_testing_events_application_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_end_to_end_test_ts --> file_testing_tags_tag_repository_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts --> file_src_modules_events_modules_calendar_events_calendar_events_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_resolver_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_events_events_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_events_modules_calendar_events_calendar_events_types_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_events_events_constants_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_events_events_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_events_input_calendar_events_input_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
-  file_src_modules_events_modules_calendar_events_modules_calendar_tags_calendar_tags_service_unit_test_ts --> file_testing_tags_tag_index_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_events_modules_events_query_events_query_service_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_events_modules_events_query_modules_event_page_event_page_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_events_modules_sorting_sorting_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_filtering_filtering_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
+  file_src_modules_events_modules_events_query_events_query_module_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_module_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_events_query_events_query_constants_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_pagination_pagination_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_filtering_filtering_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_filtering_filtering_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_events_query_events_query_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_events_modules_pagination_pagination_types_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_filtering_filtering_types_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_events_query_events_query_types_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_constants_ts --> file_src_modules_events_modules_events_query_events_query_constants_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_constants_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_module_ts --> file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_module_ts --> file_src_modules_events_modules_sorting_sorting_module_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_module_ts --> file_src_modules_filtering_filtering_module_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts --> file_src_modules_events_modules_events_query_modules_event_page_event_page_constants_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts --> file_src_modules_filtering_filtering_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_events_modules_events_query_events_query_types_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_event_page_event_page_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_filtering_filtering_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_events_query_modules_event_page_event_page_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_module_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_constants_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts --> file_src_modules_filtering_filtering_types_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_constants_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_events_span_events_span_service_ts
+  file_src_modules_events_modules_events_query_modules_events_span_events_span_service_unit_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_module_ts --> file_src_modules_attributes_modules_natural_order_natural_order_module_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_module_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_module_ts --> file_src_modules_events_modules_grouping_grouping_module_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_constants_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_service_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_unit_test_ts --> file_src_modules_events_modules_events_query_modules_group_order_group_order_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_types_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_types_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_events_query_modules_group_order_group_order_types_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
   file_src_modules_events_modules_grouping_grouping_constants_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_grouping_grouping_module_ts --> file_src_modules_attributes_attributes_module_ts
   file_src_modules_events_modules_grouping_grouping_module_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
-  file_src_modules_events_modules_grouping_grouping_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts
-  file_src_modules_events_modules_grouping_grouping_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_module_ts
-  file_src_modules_events_modules_grouping_grouping_module_ts --> file_src_modules_tags_tags_module_ts
+  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
   file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_grouping_grouping_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
   file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
   file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_modules_grouping_grouping_types_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
-  file_src_modules_events_modules_grouping_grouping_types_ts --> file_src_modules_metrics_metrics_entities_ts
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_constants_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_constants_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_constants_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_module_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_integration_test_ts --> file_testing_events_application_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_constants_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_constants_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_periods_grouping_periods_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_grouping_modules_grouping_sql_grouping_sql_service_unit_test_ts --> file_testing_tags_tag_index_ts
+  file_src_modules_events_modules_grouping_grouping_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_module_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_events_modules_grouping_grouping_service_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_filtering_filtering_service_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_integration_test_ts --> file_testing_events_application_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_constants_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_unit_test_ts --> file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_unit_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_events_modules_grouping_modules_grouping_map_grouping_map_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
   file_src_modules_events_modules_pagination_event_page_entities_ts --> file_src_modules_events_events_entities_ts
   file_src_modules_events_modules_pagination_pagination_module_ts --> file_src_modules_events_modules_pagination_pagination_service_ts
   file_src_modules_events_modules_pagination_pagination_service_ts --> file_src_modules_events_modules_pagination_pagination_constants_ts
   file_src_modules_events_modules_pagination_pagination_service_ts --> file_src_modules_events_modules_pagination_pagination_types_ts
   file_src_modules_events_modules_pagination_pagination_service_unit_test_ts --> file_src_modules_events_modules_pagination_pagination_service_ts
+  file_src_modules_events_modules_selection_selection_module_ts --> file_src_modules_attributes_attributes_module_ts
   file_src_modules_events_modules_selection_selection_module_ts --> file_src_modules_events_modules_selection_selection_service_ts
-  file_src_modules_events_modules_selection_selection_module_ts --> file_src_modules_tags_tags_module_ts
+  file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_events_events_entities_ts
   file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_events_modules_selection_selection_constants_ts
   file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_events_modules_selection_selection_types_ts
-  file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_tags_tags_constants_ts
-  file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_selection_selection_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_src_modules_events_events_entities_ts
   file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_src_modules_events_modules_selection_selection_service_ts
-  file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_testing_tags_tag_index_ts
+  file_src_modules_events_modules_selection_selection_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
   file_src_modules_events_modules_selection_selection_types_ts --> file_src_modules_events_modules_selection_selection_constants_ts
+  file_src_modules_events_modules_sorting_sorting_module_ts --> file_src_modules_attributes_attributes_module_ts
+  file_src_modules_events_modules_sorting_sorting_module_ts --> file_src_modules_attributes_modules_natural_order_natural_order_module_ts
   file_src_modules_events_modules_sorting_sorting_module_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
-  file_src_modules_events_modules_sorting_sorting_module_ts --> file_src_modules_tags_modules_natural_order_natural_order_module_ts
-  file_src_modules_events_modules_sorting_sorting_module_ts --> file_src_modules_tags_tags_module_ts
-  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_sorting_sorting_module_ts --> file_src_modules_metrics_modules_measures_measures_module_ts
+  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
   file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
-  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_tags_tags_constants_ts
-  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_events_events_entities_ts
-  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_events_modules_grouping_grouping_types_ts
+  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
+  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_sorting_sorting_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
+  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
   file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
   file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_service_ts
   file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_events_modules_sorting_sorting_types_ts
-  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_testing_tags_tag_index_ts
-  file_src_modules_events_modules_sorting_sorting_types_ts --> file_src_modules_events_events_entities_ts
+  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_events_modules_sorting_sorting_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
   file_src_modules_events_modules_sorting_sorting_types_ts --> file_src_modules_events_modules_sorting_sorting_constants_ts
+  file_src_modules_events_modules_sorting_sorting_types_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_src_modules_filtering_filtering_constants_ts --> file_src_modules_filtering_filtering_types_ts
   file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts
-  file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_module_ts
-  file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_module_ts
+  file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_module_ts
+  file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_module_ts
   file_src_modules_filtering_filtering_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
-  file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
+  file_src_modules_filtering_filtering_service_integration_test_ts --> file_src_modules_attributes_attributes_service_ts
+  file_src_modules_filtering_filtering_service_integration_test_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_filtering_filtering_service_integration_test_ts --> file_src_modules_filtering_filtering_service_ts
+  file_src_modules_filtering_filtering_service_integration_test_ts --> file_src_modules_filtering_filtering_types_ts
+  file_src_modules_filtering_filtering_service_integration_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_filtering_filtering_service_integration_test_ts --> file_testing_events_application_ts
+  file_src_modules_filtering_filtering_service_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_filtering_constants_ts
   file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
+  file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
   file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_event_filter_combinator_entities_ts
-  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
+  file_src_modules_filtering_filtering_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
   file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
-  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
+  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
   file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_filtering_types_ts --> file_src_modules_filtering_event_filter_combinator_entities_ts
-  file_src_modules_filtering_filtering_types_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_module_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_module_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_module_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_unit_test_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
-  file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_constants_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_module_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_module_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_module_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_module_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_module_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_src_modules_filtering_filtering_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_integration_test_ts --> file_testing_events_application_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_event_filter_rule_entities_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_event_filter_calendar_fields_constants_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_constants_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_src_modules_filtering_filtering_types_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_calendar_fields_modules_event_filter_time_keys_event_filter_time_keys_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_numbers_event_filter_numbers_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_filtering_modules_event_filter_sql_event_filter_sql_service_unit_test_ts --> file_testing_tags_tag_index_ts
+  file_src_modules_filtering_filtering_service_unit_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_filtering_filtering_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_filtering_filtering_types_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_module_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_module_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_module_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_unit_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_filtering_modules_event_filter_map_event_filter_map_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_module_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_filtering_types_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_ts
+  file_src_modules_filtering_modules_event_filter_time_keys_event_filter_time_keys_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
   file_src_modules_filtering_modules_event_filter_values_event_filter_values_module_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
-  file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_constants_ts
+  file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts --> file_src_modules_filtering_filtering_constants_ts
   file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_unit_test_ts --> file_src_modules_filtering_modules_event_filter_values_event_filter_values_service_ts
+  file_src_modules_filtering_modules_events_binder_events_binder_entities_ts --> file_src_modules_filtering_filtering_constants_ts
+  file_src_modules_filtering_modules_events_binder_events_binder_entities_ts --> file_src_modules_filtering_filtering_types_ts
+  file_src_modules_filtering_modules_events_binder_events_binder_entities_unit_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
   file_src_modules_health_health_module_ts --> file_src_modules_health_health_resolver_ts
   file_src_modules_health_health_module_ts --> file_src_modules_health_health_service_ts
   file_src_modules_health_health_resolver_end_to_end_test_ts --> file_src_modules_health_health_module_ts
@@ -873,11 +858,14 @@ graph LR
   file_src_modules_metrics_modules_measures_measures_constants_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_unit_entities_ts
   file_src_modules_metrics_modules_measures_measures_module_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
   file_src_modules_metrics_modules_measures_measures_module_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_catalog_builder_module_ts
+  file_src_modules_metrics_modules_measures_measures_service_end_to_end_test_ts --> file_testing_attributes_attribute_repository_ts
+  file_src_modules_metrics_modules_measures_measures_service_end_to_end_test_ts --> file_testing_comparison_query_ts
   file_src_modules_metrics_modules_measures_measures_service_end_to_end_test_ts --> file_testing_events_application_ts
-  file_src_modules_metrics_modules_measures_measures_service_end_to_end_test_ts --> file_testing_tags_tag_repository_ts
+  file_src_modules_metrics_modules_measures_measures_service_integration_test_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
   file_src_modules_metrics_modules_measures_measures_service_integration_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
   file_src_modules_metrics_modules_measures_measures_service_integration_test_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_src_modules_metrics_modules_measures_measures_service_integration_test_ts --> file_testing_events_application_ts
+  file_src_modules_metrics_modules_measures_measures_service_integration_test_ts --> file_testing_metrics_evaluate_expression_ts
   file_src_modules_metrics_modules_measures_measures_service_integration_test_ts --> file_testing_metrics_metric_catalog_ts
   file_src_modules_metrics_modules_measures_measures_service_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
   file_src_modules_metrics_modules_measures_measures_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
@@ -887,6 +875,7 @@ graph LR
   file_src_modules_metrics_modules_measures_measures_service_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_entities_ts
   file_src_modules_metrics_modules_measures_measures_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
   file_src_modules_metrics_modules_measures_measures_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
+  file_src_modules_metrics_modules_measures_measures_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_src_modules_metrics_modules_measures_measures_service_unit_test_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_catalog_builder_service_ts
   file_src_modules_metrics_modules_measures_measures_service_unit_test_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_unit_entities_ts
   file_src_modules_metrics_modules_measures_measures_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
@@ -903,251 +892,145 @@ graph LR
   file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_catalog_entities_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_measure_entities_ts
   file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_catalog_entities_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_entities_ts
   file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_entities_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_metric_unit_entities_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_constants_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_module_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_attributes_attributes_constants_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_events_modules_grouping_grouping_constants_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_metrics_modules_measures_measures_constants_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_constants_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts
-  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_tags_tags_constants_ts
-  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_testing_attributes_attribute_index_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_testing_metrics_metric_catalog_ts
-  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_service_unit_test_ts --> file_testing_tags_tag_index_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_src_modules_attributes_attributes_types_ts
+  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_src_modules_filtering_modules_events_binder_events_binder_entities_ts
   file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
-  file_src_modules_metrics_modules_measures_modules_measure_sql_measure_sql_types_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_module_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_types_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_utilities_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_module_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_module_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_module_ts --> file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_constants_ts --> file_src_modules_skyfield_skyfield_types_ts
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_module_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_constants_ts
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts --> file_src_modules_skyfield_skyfield_entities_ts
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts --> file_src_modules_skyfield_skyfield_types_ts
   file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_module_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_module_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_module_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_module_ts
   file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_module_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_module_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_entities_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_types_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts --> file_src_modules_skyfield_skyfield_entities_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_colors_skyfield_colors_service_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
   file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts
-  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_module_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_types_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts
+  file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_types_ts --> file_src_modules_skyfield_skyfield_entities_ts
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_module_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
-  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
+  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_types_ts
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
   file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
-  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_modules_skyfield_input_skyfield_input_types_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_entities_ts
   file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_module_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
   file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
   file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_constants_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_module_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_module_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
-  file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_module_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_module_ts --> file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts
-  file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_constants_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_constants_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_constants_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts --> file_src_modules_skyfield_skyfield_types_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_module_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_entities_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_types_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts --> file_src_modules_skyfield_skyfield_entities_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_modules_skyfield_lines_skyfield_lines_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_types_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_modules_skyfield_wheel_skyfield_wheel_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_skyfield_constants_ts
+  file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_unit_test_ts --> file_src_modules_skyfield_skyfield_types_ts
   file_src_modules_skyfield_skyfield_constants_ts --> file_src_modules_skyfield_skyfield_types_ts
-  file_src_modules_skyfield_skyfield_module_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_module_ts
+  file_src_modules_skyfield_skyfield_entities_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_entities_ts
+  file_src_modules_skyfield_skyfield_module_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_module_ts
   file_src_modules_skyfield_skyfield_module_ts --> file_src_modules_skyfield_skyfield_resolver_ts
-  file_src_modules_skyfield_skyfield_resolver_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts
   file_src_modules_skyfield_skyfield_resolver_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_entities_ts
+  file_src_modules_skyfield_skyfield_resolver_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts
   file_src_modules_skyfield_skyfield_resolver_ts --> file_src_modules_skyfield_skyfield_entities_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_modules_skyfield_compound_aspects_skyfield_compound_aspects_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_aspects_skyfield_aspects_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_bodies_skyfield_bodies_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_catalog_skyfield_catalog_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_colors_skyfield_colors_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_input_skyfield_input_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sidereal_time_skyfield_sidereal_time_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_almanac_skyfield_almanac_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_boundaries_skyfield_boundaries_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_ecliptic_skyfield_ecliptic_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_lines_skyfield_lines_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_options_skyfield_options_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_projection_skyfield_projection_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_stars_skyfield_stars_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_modules_skyfield_view_skyfield_view_service_ts
-  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_svg_skyfield_svg_service_ts
+  file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_modules_skyfield_sky_skyfield_sky_service_ts
   file_src_modules_skyfield_skyfield_resolver_unit_test_ts --> file_src_modules_skyfield_skyfield_resolver_ts
-  file_src_modules_tags_modules_facets_facets_module_ts --> file_src_modules_tags_modules_facets_facets_service_ts
-  file_src_modules_tags_modules_facets_facets_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_tags_modules_facets_facets_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_tags_modules_facets_facets_service_unit_test_ts --> file_src_modules_tags_modules_facets_facets_service_ts
-  file_src_modules_tags_modules_facets_facets_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_tags_modules_natural_order_natural_order_module_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_tags_modules_natural_order_natural_order_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_types_ts
-  file_src_modules_tags_modules_natural_order_natural_order_service_ts --> file_src_modules_tags_tags_constants_ts
-  file_src_modules_tags_modules_natural_order_natural_order_service_unit_test_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_tags_modules_natural_order_natural_order_service_unit_test_ts --> file_src_modules_tags_modules_natural_order_natural_order_types_ts
-  file_src_modules_tags_tags_module_ts --> file_src_modules_tags_modules_facets_facets_module_ts
-  file_src_modules_tags_tags_module_ts --> file_src_modules_tags_modules_natural_order_natural_order_module_ts
-  file_src_modules_tags_tags_module_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
-  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_modules_facets_facets_service_ts
-  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_modules_natural_order_natural_order_types_ts
-  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_tags_constants_ts
-  file_src_modules_tags_tags_service_ts --> file_src_modules_tags_tags_types_ts
-  file_src_modules_tags_tags_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
-  file_src_modules_tags_tags_service_unit_test_ts --> file_testing_tags_tag_index_ts
+  file_testing_attributes_attribute_index_ts --> file_src_modules_attributes_attributes_service_ts
+  file_testing_attributes_attribute_index_ts --> file_src_modules_attributes_attributes_types_ts
+  file_testing_attributes_attribute_index_ts --> file_src_modules_attributes_modules_attribute_rows_attribute_rows_service_ts
+  file_testing_attributes_attribute_index_ts --> file_src_modules_attributes_modules_natural_order_natural_order_service_ts
+  file_testing_comparison_fixture_ts --> file_testing_attributes_attribute_repository_ts
   file_testing_comparison_fixture_ts --> file_testing_events_application_ts
-  file_testing_comparison_fixture_ts --> file_testing_tags_tag_repository_ts
+  file_testing_comparison_group_requests_ts --> file_testing_comparison_requests_ts
+  file_testing_comparison_month_view_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_testing_comparison_month_view_ts --> file_testing_attributes_attribute_repository_ts
+  file_testing_comparison_month_view_ts --> file_testing_events_application_ts
+  file_testing_comparison_query_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_testing_comparison_reads_ts --> file_src_modules_attributes_attributes_utilities_ts
+  file_testing_comparison_reads_ts --> file_testing_comparison_query_ts
+  file_testing_comparison_reads_ts --> file_testing_events_application_ts
   file_testing_events_application_ts --> file_src_caelundas_api_constants_ts
   file_testing_events_application_ts --> file_src_modules_events_events_module_ts
   file_testing_events_application_ts --> file_src_modules_events_modules_calendar_events_calendar_events_module_ts
   file_testing_events_application_ts --> file_src_modules_events_modules_grouping_grouping_module_ts
   file_testing_events_application_ts --> file_src_modules_filtering_filtering_module_ts
   file_testing_events_application_ts --> file_src_modules_metrics_metrics_module_ts
+  file_testing_events_application_ts --> file_testing_attributes_attribute_repository_ts
   file_testing_events_application_ts --> file_testing_calendar_event_rows_ts
-  file_testing_events_application_ts --> file_testing_tags_tag_repository_ts
+  file_testing_metrics_evaluate_expression_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_testing_metrics_metric_catalog_ts --> file_src_modules_metrics_modules_measures_measures_service_ts
   file_testing_metrics_metric_catalog_ts --> file_src_modules_metrics_modules_measures_measures_types_ts
   file_testing_metrics_metric_catalog_ts --> file_src_modules_metrics_modules_measures_modules_catalog_builder_catalog_builder_service_ts
   file_testing_no_database_no_database_module_ts --> file_testing_no_database_no_database_constants_ts
   file_testing_rolldown_application_bundle_integration_test_ts --> file_configuration_rolldown_config_ts
-  file_testing_tags_tag_index_ts --> file_src_modules_tags_modules_facets_facets_service_ts
-  file_testing_tags_tag_index_ts --> file_src_modules_tags_modules_natural_order_natural_order_service_ts
-  file_testing_tags_tag_index_ts --> file_src_modules_tags_tags_service_ts
-  file_testing_tags_tag_index_ts --> file_src_modules_tags_tags_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

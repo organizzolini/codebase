@@ -11,6 +11,8 @@ import {
 } from "../components/calendar-page/calendar-page-query.utilities";
 import { useLinkError } from "../components/calendar-page/components/layout-error/hooks/use-link-error/use-link-error";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
+import { useKnownView } from "../components/calendar-page/hooks/use-known-view/use-known-view";
+import { useShownPage } from "../components/calendar-page/hooks/use-shown-page/use-shown-page";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import { MetricCatalogContext } from "../components/layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.constants";
@@ -27,18 +29,18 @@ import type { ReactNode } from "react";
 /**
  * The landing page.
  */
-// The calendar reads only in the browser: the events come from the Caelundas API, and a slow first load shows a skeleton.
+// The calendar reads only in the browser: the events come from the Caelundas API.
 //
-// The page is a query, so the loader only starts it; a later link keeps the page up while its answer loads.
+// The page is a query, so the loader only starts it: the controls stand over a skeleton until the first answer.
 export const Route = createFileRoute("/")({
-  beforeLoad: async ({ cause, context: { queryClient }, preload, search }) => {
+  beforeLoad: ({ cause, context: { queryClient }, preload, search }) => {
     if (
       cause !== "stay" &&
       search.filtering === undefined &&
       search.grouping === undefined &&
       search.sorting === undefined
     ) {
-      const view = await readOpeningView(queryClient, search);
+      const view = readOpeningView(queryClient, search);
 
       if (view !== undefined) {
         redirect({
@@ -64,12 +66,13 @@ export const Route = createFileRoute("/")({
   errorComponent: IndexFailure,
   // The tab is named for the application, not for the project it is built in.
   head: () => ({ meta: [{ title: "Caelundas" }] }),
-  // Awaited by the router, which shows the skeleton meanwhile.
-  loader: async ({ context: { queryClient }, location }) =>
-    primeCalendarPage(
+  // Started and not awaited: the page shows its controls, and a skeleton, meanwhile.
+  loader: ({ context: { queryClient }, location }) => {
+    void primeCalendarPage(
       queryClient,
       calendarPageOptions(queryClient, validateCalendarSearch(location.search)),
-    ),
+    );
+  },
   pendingComponent: IndexPending,
   pendingMs: 200,
   ssr: false,
@@ -140,6 +143,14 @@ function IndexPage(): ReactNode {
         : undefined,
   });
 
+  const { isLoading, loaded } = useShownPage({ data, search });
+  useKnownView({
+    // An unread answer has no attributes; a read one may have none either.
+    facets:
+      isLoading && loaded.attributes.length === 0 ? undefined : loaded.facets,
+    search,
+  });
+
   // 🏗 Setup
 
   // 💪 Handlers
@@ -158,15 +169,6 @@ function IndexPage(): ReactNode {
     );
   }
 
-  if (data === undefined) {
-    return (
-      <LayoutsSkeleton
-        filtering={search.filtering}
-        layout={search.layout}
-      />
-    );
-  }
-
   // 🎨 Markup
   return (
     <section
@@ -175,12 +177,13 @@ function IndexPage(): ReactNode {
     >
       <h1 className="sr-only">Caelundas</h1>
       {/* Above the page, whose own hooks tell metrics from attributes by it. */}
-      <MetricCatalogContext value={data.catalog}>
+      <MetricCatalogContext value={loaded.catalog}>
         <CalendarPage
           className="contents"
           isFetching={isFetching}
+          isLoading={isLoading}
           isWide={isWide}
-          loaded={data}
+          loaded={loaded}
         />
       </MetricCatalogContext>
     </section>
@@ -188,15 +191,15 @@ function IndexPage(): ReactNode {
 }
 
 /**
- * Renders the skeleton of the layout the link names while the first load runs.
+ * Renders the skeleton of the layout the link names while the page's own code loads.
  */
 function IndexPending(): ReactNode {
   const { filtering, layout } = Route.useSearch();
 
   return (
     <LayoutsSkeleton
-      filtering={filtering}
       layout={layout}
+      rules={filtering?.rules}
     />
   );
 }

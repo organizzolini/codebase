@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from "react";
 
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarPeriodBand } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
 import { useYearPeriods } from "../../hooks/use-year-periods/use-year-periods";
 import { MONTH_CLASS_NAME } from "../layout-calendar-month/layout-calendar-month.constants";
@@ -48,6 +49,7 @@ export function CalendarYearGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getYearGrid } = useYearPeriods();
   const grid = useMemo(() => getYearGrid(anchor), [anchor, getYearGrid]);
+  const { isUnread } = useSpanGroups({ groupColors, timeZone });
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -70,6 +72,7 @@ export function CalendarYearGrid(
   // 🎨 Markup
   return (
     <div
+      aria-busy={isUnread([grid.span])}
       aria-label={grid.label}
       className={className}
       data-testid="calendar-year-grid"

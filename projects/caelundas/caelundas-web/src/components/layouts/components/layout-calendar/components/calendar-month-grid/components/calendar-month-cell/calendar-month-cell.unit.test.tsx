@@ -9,7 +9,10 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 
 import { CalendarMonthCell } from "./calendar-month-cell";
 
-import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  LevelsGrouping,
+  LoadedGroup,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
@@ -37,6 +40,7 @@ function GroupsWrapper({
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
+    grouping?: LevelsGrouping;
     groups?: null | readonly LoadedGroup[];
     icons?: boolean;
     onOpenDay?: DayOpener | undefined;
@@ -45,6 +49,7 @@ function renderCell(
 ): void {
   render(
     <CalendarGroupsHarness
+      grouping={properties.grouping ?? { levels: [] }}
       groups={properties.groups === undefined ? GROUPS : properties.groups}
       icons={properties.icons ?? false}
       open={properties.open ?? []}
@@ -85,7 +90,7 @@ describe(CalendarMonthCell, () => {
   it("shows the day's number and the groups with events that day, with their counts that day", () => {
     renderCell();
 
-    expect(screen.getByText("Tue 10")).toBeDefined();
+    expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
     expect(
       screen.getAllByTestId("pill-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
@@ -98,9 +103,11 @@ describe(CalendarMonthCell, () => {
     ]);
   });
 
-  it("draws no pills while the groups load", () => {
-    renderCell({ groups: null });
+  it("draws placeholders under its number while the groups load", () => {
+    renderCell({ grouping: { levels: ["body"] }, groups: null });
 
+    expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
+    expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);
     expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });
 

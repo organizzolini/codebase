@@ -42,9 +42,7 @@ describe(CalendarAllDayCell, () => {
       />,
     );
 
-    expect(
-      screen.getByTestId("layout-group-placeholder").children,
-    ).toHaveLength(3);
+    expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);
   });
 
   it("draws its groups as pills once they are read", () => {

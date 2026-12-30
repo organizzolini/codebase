@@ -8,11 +8,12 @@ import {
 
 import { SheetAttributes } from "./sheet-attributes";
 
-const show = (onChange = vi.fn<() => void>()): void => {
+const show = (onChange = vi.fn<() => void>(), isLoading = false): void => {
   render(
     <SheetAttributes
       attributes={SAMPLE_ATTRIBUTES}
       className="sheet-attributes"
+      isLoading={isLoading}
       onChange={onChange}
       onScope={vi.fn<() => void>()}
       query={{ display: [], layout: "table" }}
@@ -62,5 +63,17 @@ describe(SheetAttributes, () => {
     fireEvent.keyDown(search, { key: "Enter" });
 
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the rest is loading, and so never that nothing matches", () => {
+    show(undefined, true);
+
+    expect(screen.getByText("Loading the rest…")).toBeDefined();
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "nothing" },
+    });
+
+    expect(screen.queryByText("No attributes match.")).toBeNull();
   });
 });

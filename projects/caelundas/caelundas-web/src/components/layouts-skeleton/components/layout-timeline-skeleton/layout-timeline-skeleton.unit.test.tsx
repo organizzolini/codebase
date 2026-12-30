@@ -1,12 +1,23 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { LayoutTimelineSkeleton } from "./layout-timeline-skeleton";
 import { TIMELINE_ROWS } from "./layout-timeline-skeleton.constants";
 
+const DAYS = {
+  anchor: new Date("2026-12-30T12:00:00.000Z"),
+  scale: "month",
+  today: "2026-12-30",
+} as const;
+
 describe(LayoutTimelineSkeleton, () => {
   it("applies its class name", () => {
-    render(<LayoutTimelineSkeleton className="layout-timeline-skeleton" />);
+    render(
+      <LayoutTimelineSkeleton
+        className="layout-timeline-skeleton"
+        days={DAYS}
+      />,
+    );
 
     expect(screen.getByTestId("layout-timeline-skeleton").className).toBe(
       "layout-timeline-skeleton",
@@ -14,7 +25,7 @@ describe(LayoutTimelineSkeleton, () => {
   });
 
   it("draws a group beside a bar for each row", () => {
-    render(<LayoutTimelineSkeleton />);
+    render(<LayoutTimelineSkeleton days={DAYS} />);
 
     expect(
       screen.getAllByTestId("layout-timeline-skeleton-group"),
@@ -24,23 +35,50 @@ describe(LayoutTimelineSkeleton, () => {
     );
   });
 
+  it("names the days it covers over the rows, and marks today", () => {
+    render(<LayoutTimelineSkeleton days={DAYS} />);
+
+    expect(screen.getByText("W50 Dec 6 - 12")).toBeDefined();
+    expect(screen.getByText("Tue 1")).toBeDefined();
+    expect(screen.getByText("Wed 30").dataset["today"]).toBe("true");
+    expect(screen.getByText("Groups")).toBeDefined();
+  });
+
   it.each([
-    ["day", "h-16", 1],
-    ["week", "h-24", 2],
-    ["month", "h-24", 2],
-    ["year", "h-32", 3],
-  ] as const)("draws the header of a %s", (scale, height, periods) => {
-    render(<LayoutTimelineSkeleton scale={scale} />);
+    ["day", 1],
+    ["week", 2],
+    ["month", 2],
+    ["year", 3],
+  ] as const)("stacks the headings of a %s over its columns", (scale, rows) => {
+    render(<LayoutTimelineSkeleton days={{ ...DAYS, scale }} />);
 
-    const header = screen.getByTestId("layout-timeline-skeleton-header");
+    expect(
+      screen.getAllByTestId("layout-timeline-skeleton-heading"),
+    ).toHaveLength(rows);
+  });
 
-    expect(header.className).toContain(height);
-    // The periods, then the row of dates.
-    expect(header.children).toHaveLength(periods + 1);
+  it("scrolls the days to the one it opens on", () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(3100);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    render(<LayoutTimelineSkeleton days={DAYS} />);
+
+    expect(
+      screen.getByTestId("layout-timeline-skeleton-axis").scrollLeft,
+    ).toBeGreaterThan(2850);
+
+    vi.restoreAllMocks();
+  });
+
+  it("draws blocks in place of days not known yet", () => {
+    render(<LayoutTimelineSkeleton days={{ ...DAYS, today: undefined }} />);
+
+    expect(
+      screen.getByTestId("layout-timeline-skeleton-axis").textContent,
+    ).toBe("");
   });
 
   it("indents each group by its depth", () => {
-    render(<LayoutTimelineSkeleton />);
+    render(<LayoutTimelineSkeleton days={DAYS} />);
 
     const [first, second] = screen
       .getAllByTestId("layout-timeline-skeleton-group")
@@ -51,7 +89,7 @@ describe(LayoutTimelineSkeleton, () => {
   });
 
   it("has no interactive element", () => {
-    render(<LayoutTimelineSkeleton />);
+    render(<LayoutTimelineSkeleton days={DAYS} />);
 
     expect(
       screen

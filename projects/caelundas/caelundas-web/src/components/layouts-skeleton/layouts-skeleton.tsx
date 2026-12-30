@@ -1,43 +1,45 @@
 import { useHydrated } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
-import { useCalendarDays } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-
 import { REDUCED_MOTION } from "./components/layout-skeleton/layout-skeleton.constants";
 import { SkeletonBody } from "./components/skeleton-body/skeleton-body";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { useLayoutNames } from "./hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useWideViewport } from "./hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport";
+import { useSkeletonDays } from "./hooks/use-skeleton-days/use-skeleton-days";
 import { useSkeletonWidth } from "./hooks/use-skeleton-width/use-skeleton-width";
 import { LAYOUTS } from "./layouts-skeleton.constants";
 
-import type { CalendarSearch } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The layout it stands in for; the default layout when absent.
+ * What the link says of the page the skeleton stands in for.
  */
 export interface LayoutsSkeletonProperties {
   className?: string;
   /**
-   * The link's filters, whose days set a timeline's scale.
+   * The layout it stands in for; the default layout when absent.
    */
-  filtering?: CalendarSearch["filtering"];
   layout?: LayoutName | undefined;
+  /**
+   * The link's filter, whose date rule names the days written; today's when absent.
+   */
+  rules?: readonly QueryFilterRule[] | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the shape of the layout the page opens on, shown while the events load.
+ * Renders the shape of the layout the page opens on, shown while the events load, with the dates the link already names.
  */
 export function LayoutsSkeleton(
   properties: Readonly<LayoutsSkeletonProperties>,
 ): ReactNode {
-  const { className, filtering, layout } = properties;
+  const { className, layout, rules } = properties;
 
   // 🪝 Hooks
   const { isWideViewport, subscribeToViewport } = useWideViewport();
@@ -53,10 +55,12 @@ export function LayoutsSkeleton(
   const isHydrated = useHydrated();
 
   const { getDefaultLayout } = useLayoutNames();
-  const { readTimelineScale } = useCalendarDays();
+
+  const shown = (isHydrated ? layout : undefined) ?? getDefaultLayout(isWide);
+  // The build's day is not the reader's, so dates wait for the shell too.
+  const days = useSkeletonDays({ isHydrated, layout: shown, rules });
 
   // 🏗 Setup
-  const shown = (isHydrated ? layout : undefined) ?? getDefaultLayout(isWide);
 
   // 💪 Handlers
 
@@ -81,8 +85,8 @@ export function LayoutsSkeleton(
         <span className="sr-only">Loading events</span>
         <SkeletonToolbar layout={shown} />
         <SkeletonBody
+          days={days}
           layout={shown}
-          scale={readTimelineScale(filtering?.rules)}
         />
       </div>
     </div>

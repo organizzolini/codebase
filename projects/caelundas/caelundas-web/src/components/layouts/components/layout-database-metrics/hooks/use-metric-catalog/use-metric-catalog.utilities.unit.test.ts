@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
 import { METRIC_CATALOG_FIXTURE } from "../../../../../../../testing/metrics/metric-catalog-fixture";
+import { DEFAULT_METRICS } from "../../layout-database-metrics.constants";
 
-import { EMPTY_CATALOG } from "./use-metric-catalog.constants";
+import { UNREAD_CATALOG } from "./use-metric-catalog.constants";
 import {
   buildMetricCatalog,
   dropMetricSorts,
@@ -109,10 +110,13 @@ describe("use-metric-catalog utilities", () => {
       );
     });
 
-    it("resolves to none until the catalog is read", () => {
+    it("resolves to the link's, else the layout's own, while the catalog is unread", () => {
       expect(
-        resolveMetrics(EMPTY_CATALOG, "totals", ["progressive-events"]),
-      ).toStrictEqual([]);
+        resolveMetrics(UNREAD_CATALOG, "totals", ["progressive-events"]),
+      ).toStrictEqual(["progressive-events"]);
+      expect(resolveMetrics(UNREAD_CATALOG, "charts")).toStrictEqual(
+        DEFAULT_METRICS.charts,
+      );
     });
   });
 

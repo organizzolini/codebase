@@ -1,6 +1,8 @@
+import { useMemo } from "react";
+
 import { usePlaceOpening } from "../../../../../../hooks/use-place-opening/use-place-opening";
+import { useSpanGroups } from "../../../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarPeriodButton } from "../../../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
-import { useCellGroups } from "../../../../../calendar-month-grid/hooks/use-cell-groups/use-cell-groups";
 import { CalendarOpenGroups } from "../../../../../calendar-open-groups/calendar-open-groups";
 import { MONTH_CELL_CLASS_NAME } from "../../../layout-calendar-month/layout-calendar-month.constants";
 
@@ -32,7 +34,7 @@ export interface CalendarYearCellProperties {
 // 🧩 Component
 
 /**
- * Renders a month of the year: a button opening and closing its groups, over the groups, which open in place.
+ * Renders a month of the year: a button opening and closing its groups, over the groups, which open in place, placeholders until counted.
  */
 export function CalendarYearCell(
   properties: Readonly<CalendarYearCellProperties>,
@@ -48,12 +50,11 @@ export function CalendarYearCell(
   } = properties;
 
   // 🪝 Hooks
-  const { groups } = useCellGroups({
-    groupColors,
-    leftOut: quarter,
-    period: month,
-    timeZone,
-  });
+  const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
+  const groups = useMemo(
+    () => toCellGroups(month, quarter),
+    [month, quarter, toCellGroups],
+  );
   const { isOpen, toggle } = usePlaceOpening([{ groups, place: month }]);
 
   // 🏗 Setup
@@ -83,11 +84,12 @@ export function CalendarYearCell(
         className="max-w-full self-end"
         isCurrent={isCurrent}
         isOpen={isOpen}
-        label={title.replace(/ \d+$/u, "")}
-        name={title}
+        label={title}
         onToggle={toggle}
         target={{ current: "year", day: firstDay, onOpenDay }}
-      />
+      >
+        {title.replace(/ \d+$/u, "")}
+      </CalendarPeriodButton>
       <CalendarOpenGroups
         groups={groups}
         place={month}

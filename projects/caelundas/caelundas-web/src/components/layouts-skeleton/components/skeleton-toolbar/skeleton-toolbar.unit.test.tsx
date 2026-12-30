@@ -28,14 +28,14 @@ describe(SkeletonToolbar, () => {
   });
 
   it.each([
-    ["table", "md:h-38"],
+    ["table", "md:h-47"],
     ["charts", "md:h-38"],
     ["totals", "md:h-38"],
-    ["calendar-month", "md:h-29"],
-    ["calendar-week", "md:h-29"],
-    ["timeline", "md:h-29"],
+    ["calendar-month", "md:h-38"],
+    ["calendar-week", "md:h-38"],
+    ["timeline", "md:h-38"],
   ] as const)(
-    "is hidden on a phone and holds the %s view's rows on a tablet",
+    "is hidden on a phone and holds the %s view's rows on a tablet, fewer on a desktop",
     (layout, height) => {
       render(<SkeletonToolbar layout={layout} />);
 
@@ -43,6 +43,8 @@ describe(SkeletonToolbar, () => {
 
       expect(className).toContain("hidden");
       expect(className).toContain(height);
+      expect(className).toContain("lg:h-29");
+      expect(className).toContain("h-20");
     },
   );
 });
