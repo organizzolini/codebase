@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.28.1](https://github.com/organizzolini/codebase/compare/v8.28.0...v8.28.1) (2026-12-30)
+
+### ⚡ Performance Improvements
+
+* **presentation:** ⚡️ send the groups opened together as one query ([#4452](https://github.com/organizzolini/codebase/issues/4452)) ([a7df330](https://github.com/organizzolini/codebase/commit/a7df33018df6d96fc68f6c54e3d15c7b01b7b2a1)), closes [#4423](https://github.com/organizzolini/codebase/issues/4423), references [#4451](https://github.com/organizzolini/codebase/issues/4451)
+
 ## [8.28.0](https://github.com/organizzolini/codebase/compare/v8.27.0...v8.28.0) (2026-12-30)
 
 ### ✨ Features

@@ -1,3 +1,9 @@
+## 0.0.108 (2026-12-30)
+
+### 🔥 Performance
+
+- **presentation:** ⚡️ send the groups opened together as one query ([#4452](https://github.com/organizzolini/codebase/pull/4452), [#4423](https://github.com/organizzolini/codebase/issues/4423))
+
 ## 0.0.107 (2026-12-30)
 
 ### 🔥 Performance
