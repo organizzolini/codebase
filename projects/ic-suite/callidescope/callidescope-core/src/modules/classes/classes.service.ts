@@ -1,75 +1,86 @@
 import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
+import { ProgramService } from "../program/program.service";
+
 import { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./classes.constants";
 import { ExternalService } from "./modules/external/external.service";
 
 import type { ProjectProgram } from "../program/program.types";
 import type {
-  BuildHierarchyArguments,
   ImplementationLookup,
+  ProgramClassIndex,
+  ResolveImplementationsArguments,
 } from "./classes.types";
 
 /**
  * Resolves an interface or abstract member to the classes that implement it.
  *
- * Asking the language service per call site costs minutes across a repository,
- * so this builds one index up front. It has to be structural, not nominal:
- * classes often satisfy an interface without writing `implements`.
+ * Only the classes of the caller's own program are candidates, indexed once per
+ * program. Matching is structural when no class says `implements`.
  */
 @Injectable()
 export class ClassesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly externalService: ExternalService) {}
+  constructor(
+    private readonly externalService: ExternalService,
+    private readonly programService: ProgramService,
+  ) {}
 
   // 🔐 Private Fields
 
-  /** Every traced class that declares a member of a given name. */
-  private readonly classesByMemberName = new Map<
-    string,
-    ts.ClassDeclaration[]
-  >();
-
-  /** Classes naming a base in an `implements` or `extends` clause. */
-  private readonly derivedByBaseName = new Map<string, ts.ClassDeclaration[]>();
-
-  private readonly lookupCache = new Map<string, ImplementationLookup>();
-
-  private readonly programByClass = new WeakMap<
-    ts.ClassDeclaration,
-    ProjectProgram
+  private readonly indexByProgram = new WeakMap<
+    ProjectProgram,
+    ProgramClassIndex
   >();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
+  /** Appends a class to the list stored under a key. */
+  private append(
+    index: Map<string, ts.ClassDeclaration[]>,
+    key: string,
+    declaration: ts.ClassDeclaration,
+  ): void {
+    const existing = index.get(key);
+
+    if (existing === undefined) {
+      index.set(key, [declaration]);
+    } else {
+      existing.push(declaration);
+    }
+  }
+
   /**
    * Walks the whole inheritance chain below a base, not just direct children,
    * since intermediate abstract classes would otherwise hide implementers.
    */
-  private collectDerived(ownerName: string): ts.ClassDeclaration[] {
-    const collected: ts.ClassDeclaration[] = [];
-    const pending = [ownerName];
-    const visited = new Set<string>([ownerName]);
+  private collectDerived(
+    index: ProgramClassIndex,
+    ownerKeys: readonly string[],
+  ): ts.ClassDeclaration[] {
+    const collected = new Set<ts.ClassDeclaration>();
+    const pending = [...ownerKeys];
 
     while (pending.length > 0) {
-      const current = pending.pop();
-
-      for (const derived of this.derivedByBaseName.get(current ?? "") ?? []) {
-        collected.push(derived);
-
-        const derivedName = derived.name?.text;
-
-        if (derivedName !== undefined && !visited.has(derivedName)) {
-          visited.add(derivedName);
-          pending.push(derivedName);
+      for (const derived of index.derivedByBaseKey.get(pending.pop() ?? "") ??
+        []) {
+        if (!collected.has(derived)) {
+          collected.add(derived);
+          pending.push(
+            this.formatDeclarationKey(
+              this.programService.toRealPath(derived.getSourceFile().fileName),
+              derived,
+            ),
+          );
         }
       }
     }
 
-    return collected;
+    return [...collected];
   }
 
   /** Keeps only classes whose instance type satisfies the declaring type. */
@@ -96,48 +107,101 @@ export class ClassesService {
     });
   }
 
-  /** Records one class under every base type it names. */
-  private indexHeritage(declaration: ts.ClassDeclaration): void {
-    for (const clause of declaration.heritageClauses ?? []) {
-      for (const typeNode of clause.types) {
-        const { expression } = typeNode;
+  /**
+   * Names a declaration by where it is written. One file can be two node objects,
+   * and two types can share a name.
+   */
+  private formatDeclarationKey(
+    realPath: string,
+    declaration: ts.Declaration,
+  ): string {
+    return `${realPath}#${String(declaration.getStart())}`;
+  }
 
-        if (!ts.isIdentifier(expression)) {
-          continue;
-        }
-
-        const existing = this.derivedByBaseName.get(expression.text);
-
-        if (existing === undefined) {
-          this.derivedByBaseName.set(expression.text, [declaration]);
-        } else {
-          existing.push(declaration);
-        }
+  /** Records one class under every member name it declares. */
+  private indexMembers(
+    index: ProgramClassIndex,
+    declaration: ts.ClassDeclaration,
+  ): void {
+    for (const member of declaration.members) {
+      if (member.name !== undefined && ts.isIdentifier(member.name)) {
+        this.append(index.classesByMemberName, member.name.text, declaration);
       }
     }
   }
 
-  /** Records one class under every member name it declares. */
-  private indexMembers(declaration: ts.ClassDeclaration): void {
-    for (const member of declaration.members) {
-      if (member.name === undefined || !ts.isIdentifier(member.name)) {
+  /** Indexes the classes one program holds, each file once. */
+  private indexProgram(
+    projectProgram: ProjectProgram,
+    checker: ts.TypeChecker,
+  ): ProgramClassIndex {
+    const index: ProgramClassIndex = {
+      classesByMemberName: new Map(),
+      derivedByBaseKey: new Map(),
+      lookupCache: new Map(),
+    };
+    const indexed = new Set<string>();
+
+    for (const sourceFile of projectProgram.program.getSourceFiles()) {
+      const realPath = this.programService.toRealPath(sourceFile.fileName);
+
+      if (
+        indexed.has(realPath) ||
+        this.externalService.isExternal(sourceFile)
+      ) {
         continue;
       }
 
-      const existing = this.classesByMemberName.get(member.name.text);
+      indexed.add(realPath);
 
-      if (existing === undefined) {
-        this.classesByMemberName.set(member.name.text, [declaration]);
-      } else {
-        existing.push(declaration);
+      for (const statement of sourceFile.statements) {
+        if (ts.isClassDeclaration(statement)) {
+          this.indexMembers(index, statement);
+
+          for (const base of this.readBaseDeclarations(checker, statement)) {
+            this.append(
+              index.derivedByBaseKey,
+              this.formatDeclarationKey(
+                this.programService.toRealPath(base.getSourceFile().fileName),
+                base,
+              ),
+              statement,
+            );
+          }
+        }
       }
     }
+
+    return index;
+  }
+
+  /** Reads the declarations of every base type a class names. */
+  private readBaseDeclarations(
+    checker: ts.TypeChecker,
+    declaration: ts.ClassDeclaration,
+  ): ts.Declaration[] {
+    const clauses = declaration.heritageClauses ?? [];
+
+    return clauses
+      .flatMap((clause) => [...clause.types])
+      .flatMap(({ expression }) => {
+        if (!ts.isIdentifier(expression)) {
+          return [];
+        }
+
+        const symbol = checker.getSymbolAtLocation(expression);
+        const base =
+          symbol !== undefined && (symbol.flags & ts.SymbolFlags.Alias) !== 0
+            ? checker.getAliasedSymbol(symbol)
+            : symbol;
+
+        return base?.declarations ?? [];
+      });
   }
 
   /** Reads one member's concrete declarations off a candidate class. */
   private readMemberDeclarations(args: {
     candidate: ts.ClassDeclaration;
-    checker: ts.TypeChecker;
     memberName: string;
   }): ts.Declaration[] {
     return args.candidate.members
@@ -157,58 +221,44 @@ export class ClassesService {
 
   // 🌎 Public Methods
 
-  /** Walks every traced class once, recording members and heritage. */
-  public build(args: BuildHierarchyArguments): void {
-    for (const projectProgram of args.programs) {
-      this.indexProgram(projectProgram);
-    }
-  }
-
-  /** Indexes the classes one program owns. */
-  public indexProgram(projectProgram: ProjectProgram): void {
-    for (const sourceFile of projectProgram.program.getSourceFiles()) {
-      if (this.externalService.isExternal(sourceFile)) {
-        continue;
-      }
-
-      for (const statement of sourceFile.statements) {
-        if (!ts.isClassDeclaration(statement)) {
-          continue;
-        }
-
-        this.programByClass.set(statement, projectProgram);
-        this.indexMembers(statement);
-        this.indexHeritage(statement);
-      }
-    }
-  }
-
   /**
-   * Finds the concrete declarations an interface member resolves to. Filtering by
-   * member name first keeps the assignability sweep cheap.
+   * Finds the concrete declarations an interface member resolves to, among the
+   * classes of the calling program.
    */
-  public resolveImplementations(args: {
-    checker: ts.TypeChecker;
-    memberName: string;
-    ownerName: string;
-    ownerSymbol: ts.Symbol;
-  }): ImplementationLookup {
-    const cacheKey = `${args.ownerName}#${args.memberName}`;
-    const cached = this.lookupCache.get(cacheKey);
+  public resolveImplementations(
+    args: ResolveImplementationsArguments,
+  ): ImplementationLookup {
+    const { checker, memberName, ownerSymbol, projectProgram } = args;
+    let index = this.indexByProgram.get(projectProgram);
+
+    if (index === undefined) {
+      index = this.indexProgram(projectProgram, checker);
+      this.indexByProgram.set(projectProgram, index);
+    }
+
+    const ownerKeys = (ownerSymbol.declarations ?? []).map((declaration) =>
+      this.formatDeclarationKey(
+        this.programService.toRealPath(declaration.getSourceFile().fileName),
+        declaration,
+      ),
+    );
+    const cacheKey = `${ownerKeys.join(" ")}#${memberName}`;
+    const cached = index.lookupCache.get(cacheKey);
 
     if (cached !== undefined) {
       return cached;
     }
 
-    const nominal = this.collectDerived(args.ownerName);
-    const byName = this.classesByMemberName.get(args.memberName) ?? [];
+    const nominal = this.collectDerived(index, ownerKeys);
+    const byName = index.classesByMemberName.get(memberName) ?? [];
+    // Filtering by member name first keeps the assignability sweep cheap.
     const candidates =
       nominal.length > 0
         ? nominal.filter((candidate) => byName.includes(candidate))
         : this.filterAssignable({
-            candidates: byName,
-            checker: args.checker,
-            ownerSymbol: args.ownerSymbol,
+            candidates: [...new Set(byName)],
+            checker,
+            ownerSymbol,
           });
 
     const lookup: ImplementationLookup =
@@ -216,17 +266,12 @@ export class ClassesService {
         ? { declarations: [], exceededCandidateLimit: true }
         : {
             declarations: candidates.flatMap((candidate) =>
-              this.readMemberDeclarations({
-                candidate,
-                checker:
-                  this.programByClass.get(candidate)?.checker ?? args.checker,
-                memberName: args.memberName,
-              }),
+              this.readMemberDeclarations({ candidate, memberName }),
             ),
             exceededCandidateLimit: false,
           };
 
-    this.lookupCache.set(cacheKey, lookup);
+    index.lookupCache.set(cacheKey, lookup);
 
     return lookup;
   }

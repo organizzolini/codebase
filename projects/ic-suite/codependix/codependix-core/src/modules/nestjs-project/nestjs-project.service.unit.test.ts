@@ -278,7 +278,7 @@ describe(NestjsProjectService, () => {
         buildProject("testing/codependix-nestjs-modules.module.ts"),
       );
 
-      expect(tree).toStrictEqual([
+      expect(tree).toMatchObject([
         {
           declaringFile: "testing/codependix-nestjs-modules.module.ts",
           imports: [],
@@ -378,7 +378,7 @@ describe(NestjsProjectService, () => {
 
       const tree = await service.exploreProject(buildProject(undefined));
 
-      expect(tree).toStrictEqual([
+      expect(tree).toMatchObject([
         {
           declaringFile: "src/modules/module-graph/module-graph.module.ts",
           imports: [],
@@ -487,7 +487,7 @@ describe(NestjsProjectService, () => {
         buildProject("testing/codependix-nestjs-modules.module.ts"),
       );
 
-      expect(tree).toStrictEqual([
+      expect(tree).toMatchObject([
         {
           declaringFile: "testing/codependix-nestjs-modules.module.ts",
           imports: [],

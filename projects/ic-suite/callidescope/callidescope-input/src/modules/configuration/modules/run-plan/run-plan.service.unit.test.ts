@@ -28,7 +28,7 @@ function buildConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -72,20 +72,38 @@ describe(RunPlanService, () => {
 
   // 🎛️ Reading the check set
 
-  it("gates nothing when the flag is absent", () => {
+  it("judges every limit on no flag, and no report", () => {
     const { errors, mode } = service.selectMode({});
 
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
-      checksBreadth: false,
-      checksComponentBreadth: false,
-      checksComponentDepth: false,
-      checksDepth: false,
-      checksDomBreadth: false,
-      checksDomDepth: false,
+      checksBreadth: true,
+      checksComponentBreadth: true,
+      checksComponentDepth: true,
+      checksDepth: true,
+      checksDomBreadth: true,
+      checksDomDepth: true,
       checksReports: false,
       writes: false,
     });
+  });
+
+  it.each([{ write: false }, { write: true }])(
+    "refuses --check with no value when writing is $write",
+    ({ write }) => {
+      const { errors } = service.selectMode({ check: true, write });
+
+      expect(errors).toStrictEqual([`--check needs a value. ${ACCEPTED}`]);
+    },
+  );
+
+  it("judges nothing when --write was given alone", () => {
+    const { errors, mode } = service.selectMode({ write: true });
+
+    expect(errors).toStrictEqual([]);
+    expect(mode.checksBreadth).toBe(false);
+    expect(mode.checksDepth).toBe(false);
+    expect(mode.writes).toBe(true);
   });
 
   it("gates breadth alone when breadth alone was named", () => {
@@ -150,16 +168,6 @@ describe(RunPlanService, () => {
     expect(errors).toStrictEqual([]);
     expect(mode.checksDepth).toBe(true);
     expect(mode.checksReports).toBe(true);
-  });
-
-  it("refuses a flag carrying no value", () => {
-    // Read as "gate everything" this used to be one flag over two findings,
-    // which is the conflation the set exists to undo.
-    const { errors, mode } = service.selectMode({ check: true });
-
-    expect(errors).toStrictEqual([`--check needs a value. ${ACCEPTED}`]);
-    expect(mode.checksDepth).toBe(false);
-    expect(mode.checksReports).toBe(false);
   });
 
   it("refuses an empty value", () => {
@@ -359,7 +367,7 @@ describe(RunPlanService, () => {
         exclude: undefined,
         excludeCallees: undefined,
         format: undefined,
-        includeExportedFunctions: undefined,
+        includeExports: undefined,
         includeOrphans: undefined,
         includeTests: undefined,
         json: undefined,

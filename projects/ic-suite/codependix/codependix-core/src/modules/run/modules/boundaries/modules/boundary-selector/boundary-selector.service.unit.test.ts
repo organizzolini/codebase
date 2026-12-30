@@ -14,12 +14,12 @@ const PROJECT_NODE: BoundaryNode = {
 };
 
 const FILE_NODE: BoundaryNode = {
-  id: "src/modules/map/map.types.ts",
-  path: "src/modules/map/map.types.ts",
+  id: "src/modules/measure/measure.types.ts",
+  path: "src/modules/measure/measure.types.ts",
   project: "codependix-cli",
 };
 
-const MODULE_NODE: BoundaryNode = { id: "MapModule" };
+const MODULE_NODE: BoundaryNode = { id: "MeasureModule" };
 
 describe(BoundarySelectorService, () => {
   let service: BoundarySelectorService;
@@ -76,13 +76,13 @@ describe(BoundarySelectorService, () => {
   it("selects every node when a scope names no selector", () => {
     expect(
       service.selectIds([PROJECT_NODE, MODULE_NODE], undefined),
-    ).toStrictEqual(new Set(["codependix-nx-projects", "MapModule"]));
+    ).toStrictEqual(new Set(["codependix-nx-projects", "MeasureModule"]));
   });
 
   it("selects only the nodes a scope claims", () => {
     expect(
       service.selectIds([PROJECT_NODE, FILE_NODE], { id: ["**/*.types.ts"] }),
-    ).toStrictEqual(new Set(["src/modules/map/map.types.ts"]));
+    ).toStrictEqual(new Set(["src/modules/measure/measure.types.ts"]));
   });
 
   it("selects nothing when a scope claims no node", () => {

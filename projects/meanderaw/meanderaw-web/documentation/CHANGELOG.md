@@ -1,3 +1,23 @@
+## 0.0.19 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+## 0.0.18 (2026-12-30)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.17 (2026-12-30)
+
+### 🩹 Fixes
+
+- **meanderaw,enumerrans:** 🐛 hydrate the shell the build drew before drawing the page ([#4422](https://github.com/organizzolini/codebase/pull/4422), [#4421](https://github.com/organizzolini/codebase/issues/4421))
+
+### 💅 Refactors
+
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+
 ## 0.0.16 (2026-12-30)
 
 ### 🚀 Features

@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { AddressModule } from "./modules/address/address.module";
+import { CompareTaskModule } from "./modules/compare-task/compare-task.module";
+import { MeasureTaskModule } from "./modules/measure-task/measure-task.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 import { ScopeModule } from "./modules/scope/scope.module";
 
@@ -15,8 +17,21 @@ import { ScopeModule } from "./modules/scope/scope.module";
  */
 @Module({
   controllers: [],
-  exports: [AddressModule, PluginModule, ScopeModule],
-  imports: [AddressModule, LoggerModule, PluginModule, ScopeModule],
+  exports: [
+    AddressModule,
+    CompareTaskModule,
+    MeasureTaskModule,
+    PluginModule,
+    ScopeModule,
+  ],
+  imports: [
+    AddressModule,
+    CompareTaskModule,
+    LoggerModule,
+    MeasureTaskModule,
+    PluginModule,
+    ScopeModule,
+  ],
   providers: [],
 })
 export class MainModule {}
