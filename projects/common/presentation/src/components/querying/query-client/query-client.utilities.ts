@@ -9,17 +9,19 @@ import {
   dataSchema,
   KEPT_READ_MILLISECONDS,
   MAXIMUM_BATCH_BYTES,
-  MAXIMUM_BATCH_READS,
+  MAXIMUM_BATCH_PATHS,
   MAXIMUM_RETRIES,
+  pathVariablesSchema,
   responseSchema,
   UNAVAILABLE_STATUSES,
 } from "./query-client.constants";
 
 import type {
-  ApiAnswer,
+  Api,
+  Operation,
   QueryApi,
-  SendOperation,
-  WaitingOperation,
+  ReadBatch,
+  WaitingRead,
 } from "./query-client.types";
 
 // 🌎 Public Functions
@@ -29,16 +31,17 @@ export function createApiReader({
   name = "The API",
   url,
 }: Readonly<{ name?: string; url: string }>): QueryApi {
-  const sendTogether = createBatch(url);
+  const api = { name, url };
+  const readTogether = createBatch(api);
 
-  return async (document, variables, read = {}) => {
-    const { isBatched = false, schema, signal } = read;
-    const operation = JSON.stringify({ query: print(document), variables });
-    const [answer] = isBatched
-      ? [await sendTogether(operation, signal)]
-      : await postOperations(url, [operation], signal);
+  return async (document, variables, { schema, signal } = {}) => {
+    const operation = { query: print(document), variables };
+    const [path] = pathVariablesSchema.safeParse(variables).data?.paths ?? [];
+    const data = await (path
+      ? readTogether({ operation, path, signal })
+      : postOperation(api, operation, signal));
 
-    return z.parse(schema ?? z.custom<never>(), readData(answer, name));
+    return z.parse(schema ?? z.custom<never>(), data);
   };
 }
 
@@ -72,19 +75,23 @@ export function isPassingFailure(error: unknown): boolean {
 
 // 🔏 Private Functions
 
-/** Makes what sends the operations given at about the same time in as few requests as the API takes. */
-function createBatch(url: string): SendOperation {
-  const waiting: WaitingOperation[] = [];
+/** Makes what reads one path, in one operation with the reads alike started at about the same time. */
+function createBatch(
+  api: Api,
+): (read: Omit<WaitingRead, "reject" | "resolve">) => Promise<unknown> {
+  const waiting: WaitingRead[] = [];
 
-  return async (operation, signal) => {
+  return async (read) => {
+    const { signal } = read;
+
     signal?.throwIfAborted();
     if (waiting.length === 0) {
-      setTimeout(sendWaiting, BATCH_MILLISECONDS, url, waiting);
+      setTimeout(sendReads, BATCH_MILLISECONDS, api, waiting);
     }
 
     return Promise.race([
-      new Promise<ApiAnswer | undefined>((resolve) => {
-        waiting.push({ operation, resolve, signal });
+      new Promise((resolve, reject) => {
+        waiting.push({ ...read, reject, resolve });
       }),
       // A cancelled read ends at once, though others may keep its request.
       new Promise((resolve) => {
@@ -101,15 +108,14 @@ function isRetried(failureCount: number, error: Error): boolean {
   return failureCount < MAXIMUM_RETRIES && isPassingFailure(error);
 }
 
-/** Posts operations in one request, for the answer to each. */
-async function postOperations(
-  url: string,
-  operations: readonly string[],
+/** Posts one operation, for its data. */
+async function postOperation(
+  { name, url }: Api,
+  operation: Operation,
   signal?: AbortSignal,
-): Promise<ApiAnswer[]> {
-  const isAlone = operations.length === 1;
+): Promise<Record<string, unknown>> {
   const response = await fetch(url, {
-    body: isAlone ? operations.join("") : `[${operations.join(",")}]`,
+    body: JSON.stringify(operation),
     headers: { "content-type": "application/json" },
     method: "POST",
     ...(signal && { signal }),
@@ -124,23 +130,14 @@ async function postOperations(
     if (!(error instanceof SyntaxError)) throw error;
   }
 
-  const answers = isAlone ? undefined : answersSchema.safeParse(body).data;
-
-  // A request refused as a whole answers every operation alike.
-  return operations.map((_operation, at) => ({
-    body: answers ? answers[at] : body,
-    status,
-  }));
-}
-
-/** The data an answer holds, or its error thrown. */
-function readData(answer: ApiAnswer | undefined, name: string): unknown {
-  const { body, status = 0 } = answer ?? {};
   const { data, errors } = responseSchema.safeParse(body).data ?? {};
   const error = errors?.[0];
 
   if (error) throw new ApiError(error.message, error.extensions?.code, status);
-  if (dataSchema.safeParse(data).success) return data;
+
+  const read = dataSchema.safeParse(data);
+
+  if (read.success) return read.data;
 
   throw new ApiError(
     UNAVAILABLE_STATUSES.has(status)
@@ -151,49 +148,99 @@ function readData(answer: ApiAnswer | undefined, name: string): unknown {
   );
 }
 
-/** Sends the operations still wanted; a request stops once nothing in it is. */
-function sendWaiting(url: string, waiting: WaitingOperation[]): void {
-  for (const batch of toBatches(waiting.splice(0))) {
-    const stop = new AbortController();
-    const answers = postOperations(
-      url,
-      batch.map(({ operation }) => operation),
+/** Sends one batch, settling its reads. A refused one is sent again a path at a time, so a bad path fails alone. */
+async function sendBatch(
+  api: Api,
+  { operation, paths, reads }: ReadBatch,
+): Promise<void> {
+  const stop = new AbortController();
+  const variables = { ...operation.variables, paths: [...paths.values()] };
+  const wanted = new Set(reads);
+
+  for (const read of reads) {
+    read.signal?.addEventListener("abort", () => {
+      wanted.delete(read);
+      if (wanted.size === 0) stop.abort();
+    });
+  }
+
+  try {
+    const data = await postOperation(
+      api,
+      { ...operation, variables },
       stop.signal,
     );
+    const places = [...paths.keys()];
 
-    for (const [at, { resolve, signal }] of batch.entries()) {
-      signal?.addEventListener("abort", () => {
-        if (batch.every((sent) => sent.signal?.aborted)) stop.abort();
-      });
-      resolve(answers.then((answered) => answered[at]));
+    for (const { path, resolve } of reads) {
+      resolve(toOwnData(data, places.indexOf(JSON.stringify(path))));
     }
+  } catch (error) {
+    if (paths.size > 1 && !isPassingFailure(error)) sendReads(api, reads, 1);
+    else for (const { reject } of reads) reject(error);
   }
 }
 
-/** The operations still wanted, split where a request would be too large. */
-function toBatches(waiting: readonly WaitingOperation[]): WaitingOperation[][] {
-  const batches: WaitingOperation[][] = [];
+/** Empties a list of reads, sending those still wanted, at most so many paths an operation. */
+function sendReads(
+  api: Api,
+  reads: WaitingRead[],
+  maximumPaths = MAXIMUM_BATCH_PATHS,
+): void {
+  for (const batch of toBatches(reads.splice(0), maximumPaths)) {
+    void sendBatch(api, batch);
+  }
+}
+
+/** The reads still wanted, those alike but for their path together, split where a request would be too large. */
+function toBatches(
+  reads: readonly WaitingRead[],
+  maximumPaths: number,
+): ReadBatch[] {
+  const batches: ReadBatch[] = [];
+  const open = new Map<string, ReadBatch>();
   const encoder = new TextEncoder();
-  let bytes = 0;
 
-  for (const entry of waiting) {
-    if (entry.signal?.aborted) continue;
+  for (const read of reads) {
+    if (read.signal?.aborted) continue;
 
-    const size = encoder.encode(entry.operation).length;
-    const batch = batches.at(-1);
+    const { operation, path } = read;
+    // An API answers only paths equally deep together.
+    const key = JSON.stringify([
+      operation.query,
+      { ...operation.variables, paths: path.length },
+    ]);
+    const text = JSON.stringify(path);
+    let batch = open.get(key);
 
     if (
-      batch &&
-      batch.length < MAXIMUM_BATCH_READS &&
-      bytes + size <= MAXIMUM_BATCH_BYTES
+      !batch ||
+      (!batch.paths.has(text) &&
+        (batch.paths.size === maximumPaths ||
+          encoder.encode([key, ...batch.paths.keys(), text].join(",")).length >
+            MAXIMUM_BATCH_BYTES))
     ) {
-      batch.push(entry);
-      bytes += size;
-    } else {
-      batches.push([entry]);
-      bytes = size;
+      batch = { operation, paths: new Map(), reads: [] };
+      batches.push(batch);
+      open.set(key, batch);
     }
+
+    batch.paths.set(text, path);
+    batch.reads.push(read);
   }
 
   return batches;
+}
+
+/** A batch's data as one of its paths alone is answered: each root list holds that path's element. */
+function toOwnData(
+  data: Readonly<Record<string, unknown>>,
+  place: number,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(data).map(([field, answers]) => [
+      field,
+      answersSchema.safeParse(answers).data?.slice(place, place + 1) ?? answers,
+    ]),
+  );
 }

@@ -84,7 +84,6 @@ export function calendarEventsOptions(
   return {
     queryFn: async ({ signal }): Promise<CalendarEventsRead> => {
       const { calendarEvents } = await queryApi(CalendarEventsDocument, call, {
-        isBatched: true,
         schema: calendarEventsSchema,
         signal,
       });
