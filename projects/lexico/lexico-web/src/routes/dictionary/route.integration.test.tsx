@@ -268,7 +268,10 @@ describe("route", () => {
     fireEvent.click(facet);
     fireEvent.click(await screen.findByRole("menuitem", { name: /Remove/u }));
     await waitFor(() => {
-      expect(router.state.location.search).not.toHaveProperty("grouping");
+      // Said outright, as whether there is a default is unread too.
+      expect(router.state.location.search).toHaveProperty("grouping", {
+        levels: [],
+      });
     });
 
     release();
