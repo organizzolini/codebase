@@ -1,8 +1,7 @@
 import { use } from "react";
 
+import { EventMenuItems } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/components/event-menu-items/event-menu-items";
 import { EventQueryContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.constants";
-
-import { EventMenuItems } from "./components/event-menu-items/event-menu-items";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";

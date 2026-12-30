@@ -1,11 +1,10 @@
 import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
+import { HOURS_PER_HALF_DAY } from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
 import type { DerivedPeriodId } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🔐 Private Constants
-
-const HOURS_PER_HALF_DAY = 12;
 
 // 🔑 Public Constants
 
