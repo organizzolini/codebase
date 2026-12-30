@@ -1,13 +1,13 @@
 import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
-import { EventMenuSubmenu } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/event-menu-submenu";
-import { useEventQueryFilter } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/use-event-query-filter";
-import { useEventQueryGroup } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group";
-import { useEventQuerySort } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-sort/use-event-query-sort";
-import { useMenuClick } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-menu-click/use-menu-click";
+import { useEventQueryFilter } from "../../hooks/use-event-query-filter/use-event-query-filter";
+import { useEventQueryGroup } from "../../hooks/use-event-query-group/use-event-query-group";
+import { useEventQuerySort } from "../../hooks/use-event-query-sort/use-event-query-sort";
+import { useMenuClick } from "../../hooks/use-menu-click/use-menu-click";
+import { EventMenuSubmenu } from "../event-menu-submenu/event-menu-submenu";
 
-import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { EventQueryValue } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { EventQueryValue } from "../../event-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

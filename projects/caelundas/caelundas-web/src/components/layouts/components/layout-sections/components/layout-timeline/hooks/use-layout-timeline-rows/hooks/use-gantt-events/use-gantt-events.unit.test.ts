@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
+
 import { useGanttEvents } from "./use-gantt-events";
 
 import type {
@@ -34,17 +38,12 @@ function node(id: string, events: CalendarEventRecord[]): LoadedGroup {
 function record(color: null | string): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, 0));
 
-  return {
-    attributes: [],
+  return createEventRecord({
     color,
-    durationMinutes: 0,
-    end: at,
     id: "event-0",
     name: "Event 0",
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 describe(useGanttEvents, () => {
@@ -60,15 +59,7 @@ describe(useGanttEvents, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGanttEvents());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.placeGroupRow).toBe(first.placeGroupRow);
-    expect(result.current.readLeafEvents).toBe(first.readLeafEvents);
-    expect(result.current.toGanttEvent).toBe(first.toGanttEvent);
-    expect(result.current.toPending).toBe(first.toPending);
+    expect(readChangedMembers(() => useGanttEvents())).toStrictEqual([]);
   });
 
   it("adds a group's row under its parent, noting its count and group", () => {

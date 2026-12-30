@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { useEventLabel } from "./use-event-label";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -8,17 +12,12 @@ import type { CalendarEventRecord } from "../../../../../../../calendar-frame/ev
 const { getEventLabel } = renderHook(() => useEventLabel()).result.current;
 
 function event(name: string, note = ""): CalendarEventRecord {
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: new Date("2026-03-01T00:00:00Z"),
+  return createEventRecord({
     id: name,
     name,
     note,
     start: new Date("2026-03-01T00:00:00Z"),
-    timezone: "UTC",
-  };
+  });
 }
 
 describe(useEventLabel, () => {
@@ -31,12 +30,7 @@ describe(useEventLabel, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useEventLabel());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getEventLabel).toBe(first.getEventLabel);
+    expect(readChangedMembers(() => useEventLabel())).toStrictEqual([]);
   });
 
   describe(getEventLabel, () => {

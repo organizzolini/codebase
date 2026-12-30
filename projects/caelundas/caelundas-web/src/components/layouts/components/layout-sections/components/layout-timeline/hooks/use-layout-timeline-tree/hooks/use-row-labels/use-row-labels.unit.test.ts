@@ -2,6 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { isValidElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 
 import { useRowLabels } from "./use-row-labels";
@@ -27,14 +29,9 @@ describe(useRowLabels, () => {
 
   it("returns the same renderer across a rerender", () => {
     const controls = { getLevelIcons, onToggle: vi.fn() };
-    const { rerender, result } = renderHook(() =>
-      useRowLabels(ROWS, { levels: [] }, controls),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.renderLabel).toBe(first.renderLabel);
+    expect(
+      readChangedMembers(() => useRowLabels(ROWS, { levels: [] }, controls)),
+    ).toStrictEqual([]);
   });
 
   it("draws a row's name as an element", () => {

@@ -2,50 +2,17 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  level,
+  node,
+} from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-group-levels";
+import {
   emptyStore,
   mergePages,
 } from "../use-group-level-store/calendar-group-store.utilities";
 
 import { useLevelMerging } from "./use-level-merging";
 
-import type {
-  EventPageRead,
-  GroupNodeRead,
-  GroupPageRead,
-} from "../../../../../../../../../calendar-frame/events-api.types";
-
 const { pruneOpenIds } = renderHook(() => useLevelMerging()).result.current;
-
-const EVENTS: EventPageRead = {
-  events: [],
-  page: { count: 1, page: 1, size: 100, total: 0 },
-};
-
-/**
- * One page of a level that holds every group it has.
- */
-function level(parent: string, nodes: GroupNodeRead[]): GroupPageRead {
-  return {
-    nodes,
-    page: { count: 1, page: 1, size: 100, total: nodes.length },
-    parent,
-  };
-}
-
-/**
- * One group as the API answers it.
- */
-function node(id: string, hasChildren: boolean, events = false): GroupNodeRead {
-  return {
-    count: 1,
-    events: events ? EVENTS : null,
-    hasChildren,
-    id,
-    key: id,
-    label: id,
-    level: 0,
-  };
-}
 
 /**
  * The ids left once a parent's level has loaded every child it has.
