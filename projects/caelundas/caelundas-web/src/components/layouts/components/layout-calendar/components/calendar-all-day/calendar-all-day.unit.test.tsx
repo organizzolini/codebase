@@ -11,7 +11,7 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 import { CalendarAllDay } from "./calendar-all-day";
 
 import type {
-  LevelsGrouping,
+  FacetsGrouping,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "./calendar-all-day.types";
@@ -26,7 +26,7 @@ const SPANS = [
   { first: "2026-03-02", last: "2026-03-05" },
 ];
 
-const FLAT = { levels: ["id"] };
+const FLAT = { facets: ["id"] };
 
 /** A group of one event running through both days, read unless said otherwise. */
 function group(
@@ -68,7 +68,7 @@ function CalendarGroupsWrapper({
 }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
     <CalendarGroupsHarness
-      grouping={{ levels: [] }}
+      grouping={{ facets: [] }}
       groups={[]}
     >
       {children}
@@ -121,7 +121,7 @@ function Stepped({ days = [DAY] }: Readonly<{ days?: Date[] }>): ReactNode {
 function ui(
   properties: Readonly<{
     days?: readonly Date[];
-    grouping?: LevelsGrouping;
+    grouping?: FacetsGrouping;
     groups?: null | readonly LoadedGroup[];
     mode: AllDayMode;
     onModeChange?: (mode: AllDayMode) => void;
@@ -250,7 +250,7 @@ describe(CalendarAllDay, () => {
   });
 
   it("draws nothing to wait for with no grouping", () => {
-    render(ui({ grouping: { levels: [] }, groups: null, mode: "grouped" }));
+    render(ui({ grouping: { facets: [] }, groups: null, mode: "grouped" }));
 
     expect(readPlaceholders()).toStrictEqual([undefined]);
   });
@@ -343,7 +343,7 @@ describe(CalendarAllDay, () => {
     expect(onModeChange).toHaveBeenCalledWith("expanded");
   });
 
-  it("opens one level of a pill's group, as the Name state does, its subgroups closed", () => {
+  it("opens one facet of a pill's group, as the Name state does, its subgroups closed", () => {
     renderNested("contracted");
     fireEvent.click(
       screen.getAllByRole("button", { name: "Aspect, 2 events" })[0] as Element,

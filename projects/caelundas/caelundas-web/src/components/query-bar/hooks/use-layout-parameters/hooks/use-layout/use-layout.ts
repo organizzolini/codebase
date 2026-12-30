@@ -26,8 +26,8 @@ export function useLayout(timeZone: string): UseLayoutResult {
       write({ day: formatCalendarDate(date, timeZone) });
     },
     // A new history entry, so back returns to the layout above; everything else in the link stays.
-    handleDayOpen: (level, day) => {
-      const opened = layoutNameSchema.safeParse(`calendar-${level}`);
+    handleDayOpen: (facet, day) => {
+      const opened = layoutNameSchema.safeParse(`calendar-${facet}`);
 
       if (opened.success) {
         write({ day, layout: opened.data });

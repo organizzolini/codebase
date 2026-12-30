@@ -94,7 +94,7 @@ describe(useLayoutGroupsState, () => {
       });
     });
 
-    it("judges only the groups at the levels given", () => {
+    it("judges only the groups at the facets given", () => {
       const expanded = new Set(["a"]);
 
       expect(getCollapseActions({ ...groups, expanded }, [0])).toStrictEqual({
@@ -115,7 +115,7 @@ describe(useLayoutGroupsState, () => {
       groupLevels: [0, 1],
     };
 
-    it("opens every group of the levels, and closes them all", () => {
+    it("opens every group of the facets, and closes them all", () => {
       const open = reduceLayoutGroups(state, {
         levels: [0, 1],
         type: "expand-all",
@@ -128,7 +128,7 @@ describe(useLayoutGroupsState, () => {
       ).toBe(0);
     });
 
-    it("tells each Expand all from the last by a serial, with the levels it opens", () => {
+    it("tells each Expand all from the last by a serial, with the facets it opens", () => {
       const first = reduceLayoutGroups(state, {
         levels: [0],
         type: "expand-all",
@@ -147,7 +147,7 @@ describe(useLayoutGroupsState, () => {
       ).toStrictEqual({ levels: [1], serial: 2 });
     });
 
-    it("leaves the groups of other levels as they are", () => {
+    it("leaves the groups of other facets as they are", () => {
       const open = reduceLayoutGroups(state, {
         levels: [1],
         type: "expand-all",
@@ -185,7 +185,7 @@ describe(useLayoutGroupsState, () => {
       expect([...open.expanded]).toStrictEqual(["a"]);
     });
 
-    it("opens or closes the levels over the groups a layout shows when it hands them over", () => {
+    it("opens or closes the facets over the groups a layout shows when it hands them over", () => {
       const lazy = { ...state, expanded: new Set(["a", "b"]) };
       const base = new Set<string>();
       const open = reduceLayoutGroups(lazy, {
@@ -310,7 +310,7 @@ describe(useLayoutGroupsState, () => {
       ).toBe(false);
     });
 
-    it("drops the open ids a loaded level no longer holds, for the link to follow, and nothing when none go", () => {
+    it("drops the open ids a loaded facet no longer holds, for the link to follow, and nothing when none go", () => {
       const open = { ...state, expanded: new Set(["a", "gone"]) };
       const pruned = reduceLayoutGroups(open, { ids: ["a"], type: "prune" });
 
@@ -462,7 +462,7 @@ describe(useLayoutGroupsState, () => {
       groupLevels: [0, 0],
     };
 
-    it("closes one group in one place, and every level's Expand all opens it again", () => {
+    it("closes one group in one place, and every facet's Expand all opens it again", () => {
       const closed = reduceLayoutGroups(start, {
         id: "/0:a",
         place: "2026-12-15",

@@ -16,7 +16,7 @@ import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&grouping=${BODY_GROUPING}`;
 

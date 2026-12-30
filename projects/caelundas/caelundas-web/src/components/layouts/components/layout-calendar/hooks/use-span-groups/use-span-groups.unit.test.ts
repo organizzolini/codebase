@@ -23,7 +23,7 @@ function renderSpanGroups(
     wrapper: ({ children }: Readonly<{ children: ReactNode }>) =>
       createElement(CalendarGroupsHarness, {
         children,
-        grouping: { levels: ["body"] },
+        grouping: { facets: ["body"] },
         groups: [createLoadedGroup("Mars", { spanCounts: [1, 3] })],
         spans,
       }),

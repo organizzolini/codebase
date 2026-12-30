@@ -20,14 +20,14 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./layouts.constants";
 
-import type { SortLevelInput } from "../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
   SortWrite,
+  ValuedAttribute,
 } from "../calendar-frame/events-api.types";
-import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type {
   LayoutName,
   TimelineScale,
@@ -76,10 +76,6 @@ export interface LayoutsProperties {
   eventFilter?: readonly QueryFilterRule[] | undefined;
   events: readonly CalendarEventRecord[];
   /**
-   * The attribute fields the data has, which name the groups.
-   */
-  facets: readonly FacetFieldsFragment[];
-  /**
    * Draws the filter controls the toolbar carries, handed the days to move and pick.
    */
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
@@ -88,9 +84,9 @@ export interface LayoutsProperties {
    */
   firstPosition?: number | undefined;
   /**
-   * The levels the table and timeline are sectioned by; the first colors events.
+   * The facets the table and timeline are sectioned by; the first colors events.
    */
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -134,12 +130,16 @@ export interface LayoutsProperties {
   /**
    * How the table and timeline order their groups; as the API gives them when absent.
    */
-  sort?: readonly SortLevelInput[] | undefined;
+  sort?: readonly SortingFacetInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the picked layout; none while the layout's own load is still to land.
    */
   tree: GroupTree | null;
+  /**
+   * The attribute fields the data has, which name the groups.
+   */
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 // 🧩 Component
@@ -152,12 +152,12 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     anchor,
     className,
     events: loadedEvents,
-    facets,
     grouping,
     layout = "calendar-month",
     scale = DEFAULT_TIMELINE_SCALE,
     timeZone,
     tree,
+    valuedAttributes,
   } = properties;
   const compact = Boolean(properties.compact);
 
@@ -172,12 +172,17 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const { colorOf, events, groupColors } = useGroupColorings({
     colors: properties.colors !== false,
     events: loadedEvents,
-    facets,
     grouping,
+    valuedAttributes,
   });
 
   // 🏗 Setup
-  const groups = { facets, groupColors, grouping, sort: properties.sort };
+  const groups = {
+    groupColors,
+    grouping,
+    sort: properties.sort,
+    valuedAttributes,
+  };
   const shared = {
     anchor,
     className: layoutClassName,
@@ -243,7 +248,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             {...shared}
             {...groups}
             {...range}
-            compare={isComparing(properties.compare, grouping.levels)}
+            compare={isComparing(properties.compare, grouping.facets)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
             onSortChange={properties.onSortChange}
@@ -255,13 +260,13 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
-            facets={facets}
             groupColors={groupColors}
             grouping={grouping}
             layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
             tree={tree}
+            valuedAttributes={valuedAttributes}
           />
         )}
         {/* A phone's query bar ends the page, leaving room for itself. */}

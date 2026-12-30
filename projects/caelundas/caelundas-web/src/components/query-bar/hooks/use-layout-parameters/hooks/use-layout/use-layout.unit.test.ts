@@ -76,7 +76,7 @@ describe(useLayout, () => {
     });
   });
 
-  it("writes nothing for a level no layout shows", () => {
+  it("writes nothing for a facet no layout shows", () => {
     navigate.mockClear();
 
     const { result } = renderHook(() => useLayout("America/New_York"));

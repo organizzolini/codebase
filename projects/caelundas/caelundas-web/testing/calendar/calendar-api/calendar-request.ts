@@ -1,7 +1,7 @@
 import type {
   CalendarEventsQueryVariables,
   FilterNodeInput,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../src/graphql/generated/operations";
 
 // 🏷️ Types
@@ -12,7 +12,7 @@ export interface MockCall {
   grouping?: string[][];
   pagination?: { page: number; size: number };
   selection?: string[];
-  sorting?: SortLevelInput[];
+  sorting?: SortingFacetInput[];
 }
 
 /** One rule or group of a call, as the mock evaluates it. */
@@ -47,7 +47,7 @@ export function toMockCall({
   query,
 }: CalendarEventsQueryVariables): MockCall {
   const { filtering, grouping, pagination, path, selecting, sorting } = query;
-  const entries = (grouping?.levels ?? []).map((level) => [level]);
+  const entries = (grouping?.facets ?? []).map((facet) => [facet]);
   const opened = (path ?? []).map((segment, at): MockRule => {
     const key = segment.slice(segment.indexOf("/") + 1);
 
@@ -56,7 +56,7 @@ export function toMockCall({
       : { operator: "IS_ANY_OF", values: [key] };
   });
   const rules = [...toMockRules(filtering?.root), ...opened];
-  const levels = entries.slice(path?.length ?? 0);
+  const facets = entries.slice(path?.length ?? 0);
   const selection = [
     ...(selecting?.attributes ?? []),
     ...[metrics ?? []].flat(),
@@ -64,10 +64,10 @@ export function toMockCall({
 
   return {
     ...(rules.length > 0 ? { filtering: rules } : {}),
-    ...(levels.length > 0 ? { grouping: levels } : {}),
+    ...(facets.length > 0 ? { grouping: facets } : {}),
     pagination,
     ...(selection.length > 0 ? { selection } : {}),
-    ...(sorting ? { sorting: sorting.levels } : {}),
+    ...(sorting ? { sorting: sorting.facets } : {}),
   };
 }
 

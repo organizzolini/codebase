@@ -2,14 +2,14 @@ import { readGroupTree } from "../../../src/components/calendar-page/components/
 import { toMetricInputQuery } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 import { createTestQueryClient } from "../../api/query-client";
 
-import type { LevelsGrouping } from "../../../src/components/calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../src/components/calendar-frame/events-api.types";
 import type {
-  GroupLevelsQuery,
+  GroupFacetsQuery,
   GroupTree,
   GroupTreeOptions,
-} from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+} from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { LoadedMetrics } from "../../../src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
-import type { SortLevelInput } from "../../../src/graphql/generated/operations";
+import type { SortingFacetInput } from "../../../src/graphql/generated/operations";
 
 // 🌎 Public Functions
 
@@ -17,7 +17,7 @@ import type { SortLevelInput } from "../../../src/graphql/generated/operations";
  * Reads the tree the load would read for a query from the mocked API; serve the API first.
  */
 export async function readCalendarTree(
-  query: GroupLevelsQuery,
+  query: GroupFacetsQuery,
   options: Readonly<Partial<GroupTreeOptions>> = {},
 ): Promise<GroupTree> {
   return readGroupTree(createTestQueryClient(), query, {
@@ -32,9 +32,9 @@ export async function readCalendarTree(
 export async function readMetricTree(
   layout: Readonly<{
     compare: boolean;
-    grouping: LevelsGrouping;
+    grouping: FacetsGrouping;
     loadedMetrics: LoadedMetrics;
-    sort?: readonly SortLevelInput[] | undefined;
+    sort?: readonly SortingFacetInput[] | undefined;
   }>,
   options: Readonly<Partial<GroupTreeOptions>> = {},
 ): Promise<GroupTree> {

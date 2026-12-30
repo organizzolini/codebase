@@ -12,7 +12,7 @@ import type { GridLayoutName } from "../../../query-bar/hooks/use-layout-paramet
 import type { DayOpener } from "./components/time-label/time-label.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 
-const GROUPING = { levels: ["id"] };
+const GROUPING = { facets: ["id"] };
 
 function renderGrid(
   properties: {

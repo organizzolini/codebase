@@ -8,7 +8,7 @@ import type { ViewLink } from "./hooks/use-calendar-catalog/use-calendar-catalog
 
 /** The key of every attribute there is: each field and each of its values. */
 export function listAttributeKeys(
-  facets: readonly Readonly<{
+  valuedAttributes: readonly Readonly<{
     id: string;
     isDerived: boolean;
     values: readonly Readonly<{ id: string }>[];
@@ -16,7 +16,7 @@ export function listAttributeKeys(
 ): ReadonlySet<string> {
   const keys = new Set<string>();
 
-  for (const { id, isDerived, values } of facets) {
+  for (const { id, isDerived, values } of valuedAttributes) {
     if (isDerived) continue;
 
     keys.add(id);
@@ -31,9 +31,9 @@ export function listAttributeKeys(
  * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
  */
 export function listKnownViews(
-  facets: Parameters<typeof listAttributeKeys>[0],
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
 ): ViewLink[] {
-  const known = listAttributeKeys(facets);
+  const known = listAttributeKeys(valuedAttributes);
   const views: ViewLink[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.

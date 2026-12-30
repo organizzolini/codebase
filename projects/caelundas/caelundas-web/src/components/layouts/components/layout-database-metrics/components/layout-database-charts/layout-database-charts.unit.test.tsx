@@ -17,9 +17,9 @@ import { toMetricInputQuery } from "../../../../../calendar-page/components/inde
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type { SortWrite } from "../../../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
 
 /** The properties of a layout with the tree the load reads for them. */
@@ -38,7 +38,7 @@ function createProperties(
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "charts",
     compare: false,
-    grouping: { levels: ["year", "month"] },
+    grouping: { facets: ["year", "month"] },
     loadedMetrics: createLoadedMetrics({
       data: {
         timezone: "America/New_York",
@@ -174,8 +174,11 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
 
     const onSortChange = vi.fn<SortWrite>();
-    const ascending: SortLevelInput = { field: "events", order: "ASCENDING" };
-    const name: SortLevelInput = { field: "name", order: "DESCENDING" };
+    const ascending: SortingFacetInput = {
+      field: "events",
+      order: "ASCENDING",
+    };
+    const name: SortingFacetInput = { field: "name", order: "DESCENDING" };
     const sorted = await createLoadedProperties({ onSortChange });
     const { rerender } = renderWithCatalog(
       <LayoutDatabaseCharts
@@ -286,7 +289,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(
       <LayoutDatabaseCharts
-        {...createProperties({ grouping: { levels: [] } })}
+        {...createProperties({ grouping: { facets: [] } })}
       />,
     );
 

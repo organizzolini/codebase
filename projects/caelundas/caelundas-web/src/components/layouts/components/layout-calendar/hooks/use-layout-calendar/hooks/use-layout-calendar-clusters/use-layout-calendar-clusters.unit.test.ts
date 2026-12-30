@@ -3,8 +3,8 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
@@ -46,25 +46,25 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 // Five events within ten minutes of the first, on 4 March: more than a week takes.
 const EVENTS = [at("a", 0), at("b", 2), at("c", 5), at("d", 7), at("e", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
-const GROUPING = { levels: [] };
+const GROUPING = { facets: [] };
 const OPENING = {
   expanded: new Set<string>(),
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = { levels: ["event-type"] };
+const EVENT_TYPES = { facets: ["event-type"] };
 const ATTRIBUTES = createAttributeIndex(
   createEventGroupFields([
-    facet({
+    valuedAttribute({
       id: "event-type",
       name: "Event Type",
       values: [
-        facetValue({
+        attributeValue({
           count: 1,
           id: "event-type-planetary",
           name: "Planetary",
         }),
-        facetValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
+        attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
       ],
     }),
   ]),
@@ -166,7 +166,7 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       layout,
       opening: OPENING,
       timeZone: "UTC",
@@ -192,7 +192,7 @@ describe(useLayoutCalendarClusters, () => {
         anchor: new Date(Date.UTC(2026, 2, 4)),
         crowdingLimit: CROWDING_LIMITS.week,
         events: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
         layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",

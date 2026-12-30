@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { useChartState } from "./use-chart-state";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../graphql/generated/operations";
 
 const { cycleMetricSort, findMetricSortDirection, isMetricSort } = renderHook(
   () => useChartState(),
 ).result.current;
 
-const ASCENDING: SortLevelInput = { field: "events", order: "ASCENDING" };
+const ASCENDING: SortingFacetInput = { field: "events", order: "ASCENDING" };
 
 describe(useChartState, () => {
   it("returns its result", () => {

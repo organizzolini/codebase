@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { findFixtureAttributes } from "../../../../../../../../../../../testing/calendar/calendar-attributes";
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
-import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useAttributeIndex } from "../../../../../use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
@@ -20,18 +20,18 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
 const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
   .current;
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = { levels: ["event-type"] };
+const GROUPING = { facets: ["event-type"] };
 const SUBTYPES = createEventGroupFields([
-  facet({
+  valuedAttribute({
     id: "event-type",
     name: "Event Type",
     values: [
-      facetValue({
+      attributeValue({
         count: 1,
         id: "event-type-planetary",
         name: "Planetary",
       }),
-      facetValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
+      attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
     ],
   }),
 ]);
@@ -70,7 +70,7 @@ describe(useClusterInput, () => {
     expect(result.current.groupOf).toBe(first.groupOf);
   });
 
-  it("names the event's first group of the first level", () => {
+  it("names the event's first group of the first facet", () => {
     const { result } = renderHook(() => useClusterInput(OPTIONS));
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
@@ -105,7 +105,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [BOTH],
-        grouping: { levels: ["month"] },
+        grouping: { facets: ["month"] },
       }),
     );
 
@@ -116,7 +116,7 @@ describe(useClusterInput, () => {
     });
   });
 
-  it("puts an event with no key at the first level in Other", () => {
+  it("puts an event with no key at the first facet in Other", () => {
     const keyless = createRecord("none", "2026-03-04T10:00:00Z", undefined, []);
     const { result } = renderHook(() =>
       useClusterInput({ ...OPTIONS, events: [keyless] }),
@@ -162,7 +162,7 @@ describe(useClusterInput, () => {
 
   it("names a value of the grouped field from the attribute tree", async () => {
     const attributes = createAttributeIndex(
-      createEventGroupFields(await findFixtureFacets()),
+      createEventGroupFields(await findFixtureAttributes()),
     );
     const square = createRecord("square", "2026-03-04T10:00:00Z", undefined, [
       "Aspect",
@@ -172,7 +172,7 @@ describe(useClusterInput, () => {
         ...OPTIONS,
         attributes,
         events: [square],
-        grouping: { levels: ["event-type"] },
+        grouping: { facets: ["event-type"] },
       }),
     );
 

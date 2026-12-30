@@ -9,10 +9,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   attributeRow,
+  attributeValue,
   DERIVED_ATTRIBUTE_ROWS,
-  facet,
-  facetValue,
   ROOT_ROW,
+  valuedAttribute,
 } from "../../../testing/calendar/calendar-builders";
 import { findLayoutRow } from "../../../testing/calendar/calendar-page";
 import { periodRule } from "../../../testing/event-filters";
@@ -39,12 +39,12 @@ const ATTRIBUTES = [
   ...DERIVED_ATTRIBUTE_ROWS,
 ];
 
-const FACETS = [
-  facet({
+const VALUED_ATTRIBUTES = [
+  valuedAttribute({
     id: "type",
     name: "Type",
     values: [
-      facetValue({
+      attributeValue({
         count: 1,
         id: "aspect",
         name: "Aspect",
@@ -85,8 +85,8 @@ async function renderBar(
   return renderWithSearch(
     <QueryBar
       attributes={ATTRIBUTES}
-      facets={FACETS}
       layout="timeline"
+      valuedAttributes={VALUED_ATTRIBUTES}
       {...properties}
     />,
     search,
@@ -110,8 +110,8 @@ describe(QueryBar, () => {
       <QueryBar
         attributes={ATTRIBUTES}
         className="query-bar"
-        facets={FACETS}
         layout="timeline"
+        valuedAttributes={VALUED_ATTRIBUTES}
       />,
       {
         wrapper,
@@ -482,7 +482,7 @@ describe(QueryBar, () => {
     it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
       await renderBar(
         { layout: "charts" },
-        { grouping: { levels: ["month"] }, layout: "charts" },
+        { grouping: { facets: ["month"] }, layout: "charts" },
       );
       await openDisplay();
 
@@ -497,7 +497,7 @@ describe(QueryBar, () => {
     it("offers the comparison while grouped by weekday and hour", async () => {
       await renderBar(
         { layout: "charts" },
-        { grouping: { levels: ["weekday", "hour"] }, layout: "charts" },
+        { grouping: { facets: ["weekday", "hour"] }, layout: "charts" },
       );
       await openDisplay();
 

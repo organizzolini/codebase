@@ -39,7 +39,7 @@ export const DERIVED_KEY_FORMATS: Readonly<
 export const NATURAL_COLLATOR = new Intl.Collator("en-US", { numeric: true });
 
 /**
- * Where events with no value at a level sort: last.
+ * Where events with no value at a facet sort: last.
  */
 export const NO_GROUP_RANK = "￿";
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef as useReference } from "react";
 
-import type { RegisteredGroup } from "../../../use-group-levels/use-group-levels.types";
+import type { RegisteredGroup } from "../../../use-group-facets/use-group-facets.types";
 import type {
   UseGroupRegistrationProperties,
   UseGroupRegistrationResult,
@@ -47,7 +47,7 @@ export function useGroupRegistration(
 
 // 🔏 Private Functions
 
-/** The id and level of every group a layout draws, at every level, in tree order. */
+/** The id and facet of every group a layout draws, at every facet, in tree order. */
 function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   ids: string[];
   levels: number[];

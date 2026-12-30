@@ -26,14 +26,14 @@ const LOADED: CalendarData = {
   catalog: CATALOG,
   emptiness: null,
   events: [],
-  facets: [],
   filter: undefined,
-  grouping: { levels: [] },
+  grouping: { facets: [] },
   groups: null,
   layout: "calendar-month",
   metrics: null,
   page: null,
   timezone: "America/New_York",
+  valuedAttributes: [],
 };
 
 describe(IndexCalendar, () => {

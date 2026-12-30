@@ -1,5 +1,5 @@
 import type { AttributeFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { LayoutName } from "../../../../layout-names.types";
 import type { DisplaySlug } from "../../../../use-layout-parameters.types";
@@ -34,6 +34,6 @@ export interface UseDisplayLinkResult {
   toShownDisplay: (
     search: Readonly<CalendarSearch>,
     layout: LayoutName,
-    grouping: LevelsGrouping | undefined,
+    grouping: FacetsGrouping | undefined,
   ) => DisplaySlug[];
 }

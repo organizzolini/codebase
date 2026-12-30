@@ -36,7 +36,7 @@ import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../query-bar/query-string.const
 
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
-import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
+import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/calendar-group-plan.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -46,7 +46,7 @@ import {
 import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   DateSpan,
-  FacetFieldsFragment,
+  ValuedAttribute,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -69,21 +69,21 @@ export async function loadCalendar(
     attributes,
     catalog,
     chosen,
-    facets,
     read,
     search,
     timezone,
+    valuedAttributes,
     visible,
   } = await readBasics(client, linkSearch, wanted);
   const failure = new AbortController();
   const signal = AbortSignal.any([wanted, failure.signal]);
-  const queries = resolveQueries(search, { catalog, facets, read });
+  const queries = resolveQueries(search, { catalog, read, valuedAttributes });
   const inputs = resolveTreeInputs(search, {
     ...queries,
     anchor,
     catalog,
     chosen,
-    facets,
+    valuedAttributes,
   });
   const plan = planGroupTree(search, inputs);
   // Every read starts here and is waited on below, so one that fails leaves none to fail unseen.
@@ -136,7 +136,6 @@ export async function loadCalendar(
     catalog,
     emptiness,
     events: eventRead.events,
-    facets,
     filter: queries.effectiveFilter,
     grouping: queries.grouping,
     groups: groupTree,
@@ -144,6 +143,7 @@ export async function loadCalendar(
     metrics: metricRead,
     page: eventRead.page,
     timezone,
+    valuedAttributes,
   };
 }
 
@@ -177,9 +177,9 @@ function expandSearch(
 /** The first selected column or attribute there is none of. */
 function findUnknownColumn(
   selecting: CalendarSearch["selecting"],
-  facets: readonly FacetFieldsFragment[],
+  valuedAttributes: readonly ValuedAttribute[],
 ): string | undefined {
-  const known = new Set(listAttributeKeys(facets));
+  const known = new Set(listAttributeKeys(valuedAttributes));
 
   for (const { id } of BASE_COLUMNS) known.add(id);
 
@@ -205,7 +205,7 @@ function findUnknownMetric(
 }
 
 /**
- * Resolves the link's days, then reads the facets and metric catalog, and refuses a link whose names they cannot answer.
+ * Resolves the link's days, then reads the attributes and metric catalog, and refuses a link whose names they cannot answer.
  */
 async function readBasics(
   client: QueryClient,
@@ -216,10 +216,10 @@ async function readBasics(
   attributes: AttributeFieldsFragment[];
   catalog: MetricCatalog;
   chosen: ChosenMetrics | null;
-  facets: FacetFieldsFragment[];
   read: DateSpan;
   search: CalendarSearch;
   timezone: string;
+  valuedAttributes: ValuedAttribute[];
   visible: DateSpan;
 }> {
   const {
@@ -229,20 +229,21 @@ async function readBasics(
     search: linked,
     visible,
   } = resolveWindow(linkSearch);
-  const [{ attributes, facets, timezone }, catalog] = await Promise.all([
-    findAttributes(client, days, signal),
-    readMetricCatalog(client, signal),
-  ]);
+  const [{ attributes, timezone, valuedAttributes }, catalog] =
+    await Promise.all([
+      findAttributes(client, days, signal),
+      readMetricCatalog(client, signal),
+    ]);
 
   // Past here nothing sees a root: its attributes stand in its place.
   const search = expandSearch(linked, attributes);
 
-  refuseBrokenLink(search, facets, catalog);
+  refuseBrokenLink(search, valuedAttributes, catalog);
 
   const chosen = chooseMetrics(catalog, {
     layout: search.layout,
     selecting: search.selecting,
-    sort: search.sorting?.levels ?? [],
+    sort: search.sorting?.facets ?? [],
   });
 
   return {
@@ -250,10 +251,10 @@ async function readBasics(
     attributes,
     catalog,
     chosen,
-    facets,
     read,
     search,
     timezone,
+    valuedAttributes,
     visible,
   };
 }
@@ -275,13 +276,13 @@ async function readMetricCatalog(
  */
 function refuseBrokenLink(
   search: Readonly<CalendarSearch>,
-  facets: readonly FacetFieldsFragment[],
+  valuedAttributes: readonly ValuedAttribute[],
   catalog: Readonly<MetricCatalog>,
 ): void {
   const { layout, selecting } = search;
-  const sort = search.sorting?.levels ?? [];
+  const sort = search.sorting?.facets ?? [];
   const unknown =
-    findUnknownColumn(selecting, facets) ??
+    findUnknownColumn(selecting, valuedAttributes) ??
     findUnknownMetric(selecting, catalog);
 
   if (unknown !== undefined) {

@@ -35,8 +35,8 @@ const SHARED: Parameters<typeof useMetricExpansion>[1] = {
   state: {
     expanded: new Set<string>(),
     expansion: null,
-    groupIds: [],
     groupLevels: [],
+    groupIds: [],
     picked: [],
     seen: new Set<string>(),
     touched: false,

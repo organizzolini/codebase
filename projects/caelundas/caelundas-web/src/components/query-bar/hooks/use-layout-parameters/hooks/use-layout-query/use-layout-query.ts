@@ -23,7 +23,7 @@ import {
 } from "../../layout-names.utilities";
 import { useDisplayLink } from "../use-displaying/hooks/use-display-link/use-display-link";
 
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName, TimelineScale } from "../../layout-names.types";
@@ -146,15 +146,15 @@ function toLayoutDrawing(
   layout: LayoutName,
   catalog: Readonly<MetricCatalog>,
 ): Pick<QueryParameters, "grouping" | "sorting"> {
-  const levels =
+  const facets =
     sorting === undefined || isMetricLayout(layout)
-      ? sorting?.levels
-      : dropMetricSorts(catalog, sorting.levels);
+      ? sorting?.facets
+      : dropMetricSorts(catalog, sorting.facets);
 
   // A key the link never named is not written.
   return {
     ...(grouping && { grouping: toOfferedGrouping(grouping, layout) }),
-    ...(levels && { sorting: levels.length === 0 ? undefined : { levels } }),
+    ...(facets && { sorting: facets.length === 0 ? undefined : { facets } }),
   };
 }
 
@@ -175,17 +175,17 @@ function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
 
 /** The grouping without the date groups a layout cannot draw; none when nothing is left. */
 function toOfferedGrouping(
-  { levels }: LevelsGrouping,
+  { facets }: FacetsGrouping,
   layout: LayoutName,
-): LevelsGrouping | undefined {
+): FacetsGrouping | undefined {
   const offered: string[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
-  for (const slug of levels) {
+  for (const slug of facets) {
     if (isOfferedGroup(slug, layout)) offered.push(slug);
   }
 
-  return offered.length === 0 ? undefined : { levels: offered };
+  return offered.length === 0 ? undefined : { facets: offered };
 }
 
 /** The link showing the period of a day that the layout, else the one shown, takes. */

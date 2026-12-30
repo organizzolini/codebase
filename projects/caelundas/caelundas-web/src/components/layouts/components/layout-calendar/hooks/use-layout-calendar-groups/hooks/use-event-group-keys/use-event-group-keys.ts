@@ -227,15 +227,15 @@ function readEndYearKey(event: CalendarEventRecord): string[] {
   return [`end-year-${readCachedDay(event.end, event.timezone).slice(0, 4)}`];
 }
 
-/** Computes an event's group keys at a single normalized grouping level. */
+/** Computes an event's group keys at a single normalized grouping facet. */
 function readGroupKeys(
   event: CalendarEventRecord,
-  level: string,
+  facet: string,
   attributes: AttributeIndex,
 ): string[] {
-  return !attributes.nodes.has(level) && PERIODS_BY_SLUG.has(level)
-    ? matchTimeEntry(event, level)
-    : readSingleAttributeKey(event, level, attributes);
+  return !attributes.nodes.has(facet) && PERIODS_BY_SLUG.has(facet)
+    ? matchTimeEntry(event, facet)
+    : readSingleAttributeKey(event, facet, attributes);
 }
 
 /** Resolves a single attribute entry: a field's values, else the value itself. */

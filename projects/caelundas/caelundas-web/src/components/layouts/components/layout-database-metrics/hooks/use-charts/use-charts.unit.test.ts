@@ -10,7 +10,7 @@ import { useCharts } from "./use-charts";
 
 import type {
   MetricFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
@@ -105,7 +105,10 @@ describe(useCharts, () => {
   });
 
   describe(cycleMetricSort, () => {
-    const ascending: SortLevelInput = { field: "events", order: "ASCENDING" };
+    const ascending: SortingFacetInput = {
+      field: "events",
+      order: "ASCENDING",
+    };
 
     it("appends an ascending sort by the metric", () => {
       expect(cycleMetricSort(undefined, "events")).toStrictEqual([ascending]);
@@ -115,7 +118,7 @@ describe(useCharts, () => {
     });
 
     it("turns an ascending sort descending, and keeps the others", () => {
-      const other: SortLevelInput = {
+      const other: SortingFacetInput = {
         field: "progressive-events",
         order: "ASCENDING",
       };
@@ -127,7 +130,10 @@ describe(useCharts, () => {
     });
 
     it("removes a descending sort, and is nothing when none is left", () => {
-      const descending: SortLevelInput = { ...ascending, order: "DESCENDING" };
+      const descending: SortingFacetInput = {
+        ...ascending,
+        order: "DESCENDING",
+      };
 
       expect(
         cycleMetricSort(
@@ -141,7 +147,7 @@ describe(useCharts, () => {
 
   describe(findMetricSortDirection, () => {
     it("is the way the metric's sort goes, or nothing without one", () => {
-      const sorts: SortLevelInput[] = [
+      const sorts: SortingFacetInput[] = [
         { field: "name", order: "ASCENDING" },
         { field: "events", order: "DESCENDING" },
       ];

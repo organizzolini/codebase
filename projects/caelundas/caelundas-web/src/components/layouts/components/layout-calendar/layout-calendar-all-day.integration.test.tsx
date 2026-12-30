@@ -18,7 +18,7 @@ import { dateParameter } from "../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`;
 

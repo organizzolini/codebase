@@ -15,8 +15,8 @@ import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 
 import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
 import type {
-  FacetFieldsFragment,
   PageData,
+  ValuedAttribute,
 } from "../calendar-frame/events-api.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { FilterDateRange, QueryState } from "@codebase/presentation";
@@ -31,34 +31,34 @@ export interface QueryBarProperties {
   className?: string;
   /** The days the layout shows, drawn as the Filter strip's date range. */
   date?: FilterDateRange | undefined;
-  facets: readonly FacetFieldsFragment[];
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
   /** How many results the layout draws, which the sheet's closing button says. */
   total?: number | undefined;
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 // 🧩 Component
 
 /** Renders the shared query bar over the calendar's link, with the sky's own rows and strips. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { attributes, className, date, facets, layout, page, total } =
+  const { attributes, className, date, layout, page, total, valuedAttributes } =
     properties;
 
   // 🪝 Hooks
-  const query = useCalendarQuery({ attributes, facets, layout });
+  const query = useCalendarQuery({ attributes, layout, valuedAttributes });
   const { catalog } = useCalendarCatalog({
     attributes,
-    facets,
     grouping: query.value.grouping,
     layout,
     selecting: query.value.selecting,
-    sorting: query.value.sorting?.levels,
+    sorting: query.value.sorting?.facets,
+    valuedAttributes,
   });
   const { hidden } = useHiddenStrips(layout, page);
   const sky = useSkyRows({ layout });
-  const grouping = useGroupCapabilities(layout, facets);
+  const grouping = useGroupCapabilities(layout, valuedAttributes);
   const { onChange: onLayoutChange } = useLayoutQuery();
   const { readLayoutOption } = useLayoutNames();
   const { buildLocation } = useRouter();

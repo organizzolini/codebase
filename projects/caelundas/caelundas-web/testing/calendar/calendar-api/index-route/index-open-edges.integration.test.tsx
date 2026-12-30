@@ -8,7 +8,7 @@ import type { FixtureEvent } from "../../calendar-fixture";
 
 // The calendar draws a group closed until the link opens it.
 const OPEN_MERCURY = `&grouping=${encodeURIComponent(
-  JSON.stringify({ levels: ["body"] }),
+  JSON.stringify({ facets: ["body"] }),
 )}&open=${encodeURIComponent(JSON.stringify(["/0:body-mercury"]))}`;
 
 const OPEN: FixtureEvent = {

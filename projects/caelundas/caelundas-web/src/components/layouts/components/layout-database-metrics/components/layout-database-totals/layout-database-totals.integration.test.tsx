@@ -18,7 +18,7 @@ import {
 import { readMetricTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { BUILDER_WAIT } from "../../../../../../../testing/calendar/calendar-page";
 import { signsParameters } from "../../../../../../../testing/event-filters";
-import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
+import { createFacetsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import {
@@ -36,12 +36,12 @@ vi.setConfig({ testTimeout: 30_000 });
 // The Totals are tested through the `/` route, the way the page uses them,
 // with the mocked API's one small tree of metrics.
 describe("totals layout", () => {
-  describe("totals read their groups one level at a time", () => {
+  describe("totals read their groups one facet at a time", () => {
     const year = "/0:year-2026";
 
     it("draws each group's own card closed on first load, reading no events and no group order", async () => {
       await renderCalendarRoute(
-        createLevelsLink("totals", { metrics: ["events"] }),
+        createFacetsLink("totals", { metrics: ["events"] }),
       );
 
       const events = await screen.findByRole(
@@ -69,7 +69,7 @@ describe("totals layout", () => {
 
     it("reads the subgroups of a card when it opens, and draws them inside it", async () => {
       await renderCalendarRoute(
-        createLevelsLink("totals", { metrics: ["events"] }),
+        createFacetsLink("totals", { metrics: ["events"] }),
       );
 
       const events = await screen.findByRole(
@@ -93,7 +93,7 @@ describe("totals layout", () => {
 
     it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
       await renderCalendarRoute(
-        createLevelsLink("totals", { metrics: ["events"] }),
+        createFacetsLink("totals", { metrics: ["events"] }),
       );
 
       const events = await screen.findByRole(
@@ -124,9 +124,9 @@ describe("totals layout", () => {
       ).toStrictEqual([[], ["year-2026"], ["year-2026"]]);
     });
 
-    it("shows the groups a link holds open, read once the first level shows", async () => {
+    it("shows the groups a link holds open, read once the first facet shows", async () => {
       await renderCalendarRoute(
-        createLevelsLink("totals", { metrics: ["events"], open: [year] }),
+        createFacetsLink("totals", { metrics: ["events"], open: [year] }),
       );
 
       const events = await screen.findByRole(
@@ -152,7 +152,7 @@ describe("totals layout", () => {
       const loaded = {
         anchor: new Date("2026-03-01T12:00:00.000Z"),
         compare: false,
-        grouping: { levels: ["year", "month"] },
+        grouping: { facets: ["year", "month"] },
         loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
@@ -194,9 +194,9 @@ describe("totals layout", () => {
 
     it("shows each group's change against the period before when the link compares", async () => {
       await renderCalendarRoute(
-        createLevelsLink("totals", {
+        createFacetsLink("totals", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          grouping: { levels: ["weekday"] },
+          grouping: { facets: ["weekday"] },
           metrics: ["events"],
         }),
       );
@@ -274,7 +274,7 @@ describe("totals layout", () => {
 
   it("breaks each metric down by its top-level group only, until a group is toggled", async () => {
     await renderCalendarRoute(
-      createLevelsLink("totals", { metrics: ["events"] }),
+      createFacetsLink("totals", { metrics: ["events"] }),
     );
 
     const events = await screen.findByRole(
@@ -302,7 +302,7 @@ describe("totals layout", () => {
 
   it("nests an open group's subtotals in its card, shares the open group with the other metrics, with no sum line", async () => {
     await renderCalendarRoute(
-      createLevelsLink("totals", {
+      createFacetsLink("totals", {
         metrics: ["events", "unique-names"],
       }),
     );
@@ -338,7 +338,7 @@ describe("totals layout", () => {
 
   it("breaks a metric down by the table's groups, and opens and closes them", async () => {
     await renderCalendarRoute(
-      createLevelsLink("totals", { metrics: ["events"] }),
+      createFacetsLink("totals", { metrics: ["events"] }),
     );
 
     const events = await screen.findByRole(

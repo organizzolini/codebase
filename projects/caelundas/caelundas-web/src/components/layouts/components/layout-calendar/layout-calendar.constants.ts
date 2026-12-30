@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
 import type {
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
+  ValuedAttribute,
 } from "../../../calendar-frame/events-api.types";
 import type {
   CalendarGroupsValue,
@@ -70,12 +70,12 @@ export const SCROLLABLE_EVENTS_CLASS_NAME =
 /**
  * No attribute fields, one array for every render.
  */
-export const NO_FACETS: readonly FacetFieldsFragment[] = [];
+export const NO_VALUED_ATTRIBUTES: readonly ValuedAttribute[] = [];
 
 /**
- * No grouping levels, one array for every render.
+ * No grouping facets, one array for every render.
  */
-export const NO_GROUPING: LevelsGrouping = { levels: [] };
+export const NO_GROUPING: FacetsGrouping = { facets: [] };
 
 /**
  * What the cells draw groups from; nothing until the layout provides it.

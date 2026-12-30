@@ -33,7 +33,7 @@ export function useSpanGroups(
 
       // The groups read may count another layout's spans, until this one's land.
       if (
-        grouping.levels[0] &&
+        grouping.facets[0] &&
         (groups === null || !isCounted(spans, wanted))
       ) {
         return null;

@@ -2,33 +2,37 @@ import { vi } from "vitest";
 
 import { createEventGroupFields } from "../../src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
-import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
+import {
+  attributeValue,
+  DERIVED_ATTRIBUTES,
+  valuedAttribute,
+} from "./calendar-builders";
 
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
+  ValuedAttribute,
 } from "../../src/components/calendar-frame/events-api.types";
 import type { EventQueryValue } from "../../src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.types";
 
 /** Body with two bodies, and Simple Aspect with Conjunct under Major. */
-export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
-  facet({
+export const QUERY_ATTRIBUTES: readonly ValuedAttribute[] = [
+  valuedAttribute({
     id: "body",
     isDefaultGroup: false,
     name: "Body",
     section: "Body",
     values: [
-      facetValue({ count: 1, id: "body-sun", name: "Sun" }),
-      facetValue({ count: 1, id: "body-mars", name: "Mars" }),
+      attributeValue({ count: 1, id: "body-sun", name: "Sun" }),
+      attributeValue({ count: 1, id: "body-mars", name: "Mars" }),
     ],
   }),
-  facet({
+  valuedAttribute({
     id: "simple-aspect",
     isDefaultGroup: false,
     name: "Simple Aspect",
     section: "Aspect",
     values: [
-      facetValue({
+      attributeValue({
         count: 1,
         id: "simple-aspect-conjunct",
         name: "Conjunct",
@@ -73,9 +77,12 @@ export function createQueryValue(
   overrides: Partial<EventQueryValue> = {},
 ): EventQueryValue {
   return {
-    fields: createEventGroupFields([...QUERY_FACETS, ...DERIVED_FACETS]),
+    fields: createEventGroupFields([
+      ...QUERY_ATTRIBUTES,
+      ...DERIVED_ATTRIBUTES,
+    ]),
     filter: [],
-    grouping: { levels: [] },
+    grouping: { facets: [] },
     isDefaultGrouping: true,
     layout: "table",
     onFilterChange: vi.fn<EventQueryValue["onFilterChange"]>(),
@@ -86,7 +93,7 @@ export function createQueryValue(
   };
 }
 
-/** The pick a writer was last called with, and what it makes of the link's levels. */
+/** The pick a writer was last called with, and what it makes of the link's facets. */
 export function lastWritten<Held, Made>(
   writer: (field: string, write: (held: Held) => Made) => void,
   held: Held,

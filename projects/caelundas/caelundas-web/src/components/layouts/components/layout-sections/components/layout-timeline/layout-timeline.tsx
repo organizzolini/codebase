@@ -5,7 +5,7 @@ import {
 } from "@codebase/presentation";
 
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
@@ -29,9 +29,9 @@ import {
 
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";
@@ -61,9 +61,9 @@ export interface LayoutTimelineProperties {
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * The levels the rows nest by.
+   * The facets the rows nest by.
    */
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
    * Called with the new day when the toolbar moves the timeline.
    */
@@ -109,19 +109,19 @@ export function LayoutTimeline(
   } = properties;
 
   // 🪝 Hooks
-  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
+  // The loader read the tree; only the facets a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
   const open = useLayoutOpen();
-  const levels = useGroupLevels(tree, open.read, open.prune);
-  useLayoutSync({ levels, open, query: tree?.query });
-  useLayoutPaging({ ...levels, open: open.read });
+  const facets = useGroupFacets(tree, open.read, open.prune);
+  useLayoutSync({ facets, open, query: tree?.query });
+  useLayoutPaging({ ...facets, open: open.read });
   const timelineRows = useLayoutTimelineRows({
     colorOf,
     events,
     expanded: open.state.expanded,
-    failed: levels.failed,
+    failed: facets.failed,
     groupColors,
     grouping,
-    groups: levels.groups,
+    groups: facets.groups,
   });
   const timeline = useLayoutTimeline({ scale, timelineRows, timeZone });
   const timelineTree = useLayoutTimelineTree({
@@ -139,7 +139,7 @@ export function LayoutTimeline(
 
   // 🏁 Early Returns
   // A grouped layout is loading until the load's tree lands.
-  if (grouping.levels.length > 0 && tree === null) {
+  if (grouping.facets.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"
@@ -160,8 +160,8 @@ export function LayoutTimeline(
       style={timelineTree.style}
     >
       <LayoutGroupsError
-        error={levels.error}
-        onRetry={levels.retry}
+        error={facets.error}
+        onRetry={facets.retry}
         subject="timeline"
       />
       <Gantt<TimelineBar>

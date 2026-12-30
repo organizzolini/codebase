@@ -55,15 +55,15 @@ export function IndexCalendar(
   // 🪝 Hooks
   const query = useCalendarQuery({
     attributes: loaded.attributes,
-    facets: loaded.facets,
     layout,
+    valuedAttributes: loaded.valuedAttributes,
   });
   const derived = useIndexCalendar({
     attributes: loaded.attributes,
-    facets: loaded.facets,
     page: loaded.page,
     query,
     search: layoutHandlers.params,
+    valuedAttributes: loaded.valuedAttributes,
   });
   const { findPagePlace, findTotal } = useLoadedRead();
 
@@ -87,7 +87,6 @@ export function IndexCalendar(
         <CalendarProviders
           attributes={loaded.attributes}
           className="contents"
-          facets={loaded.facets}
           fields={derived.fields}
           filter={search.filtering?.rules}
           layout={layout}
@@ -95,6 +94,7 @@ export function IndexCalendar(
           onGroupingChange={derived.handleGroupingChange}
           onSortChange={derived.handleSortChange}
           sort={derived.sort}
+          valuedAttributes={loaded.valuedAttributes}
         >
           <Layouts
             allDayMode={derived.allDayMode}
@@ -106,16 +106,15 @@ export function IndexCalendar(
             compare={derived.compare}
             eventFilter={loaded.filter}
             events={loaded.events}
-            facets={loaded.facets}
             filters={(date) => (
               <QueryBar
                 attributes={loaded.attributes}
                 className="contents"
                 date={date}
-                facets={loaded.facets}
                 layout={layout}
                 page={findPagePlace(loaded, layout)}
                 total={findTotal(loaded, layout)}
+                valuedAttributes={loaded.valuedAttributes}
               />
             )}
             firstPosition={derived.firstPosition}
@@ -135,6 +134,7 @@ export function IndexCalendar(
             sort={derived.sort}
             timeZone={timeZone}
             tree={shown.groups}
+            valuedAttributes={loaded.valuedAttributes}
           />
         </CalendarProviders>
       </CalendarSymbolsContext>

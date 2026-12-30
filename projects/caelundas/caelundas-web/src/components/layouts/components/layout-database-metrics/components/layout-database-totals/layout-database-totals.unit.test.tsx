@@ -10,7 +10,7 @@ import { toMetricInputQuery } from "../../../../../calendar-page/components/inde
 
 import { LayoutDatabaseTotals } from "./layout-database-totals";
 
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { LayoutDatabaseTotalsProperties } from "./layout-database-totals";
 
 function clickFirstYear(): void {
@@ -36,7 +36,7 @@ function createProperties(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: { levels: ["year", "month"] },
+    grouping: { facets: ["year", "month"] },
     loadedMetrics: createLoadedMetrics({
       data: {
         timezone: "America/New_York",

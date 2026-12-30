@@ -2,7 +2,7 @@ import { hashKey, noop } from "@tanstack/react-query";
 
 import { readDates } from "@codebase/presentation";
 
-import { findFacets } from "../calendar-frame/events-api.utilities";
+import { findValuedAttributes } from "../calendar-frame/events-api.utilities";
 import { OPENING_VIEW_ID } from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { listKnownViews } from "../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { getCalendarReloadKey } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -72,14 +72,17 @@ export async function primeCalendarPage(
 }
 
 /**
- * The opening view in the database's attributes, none where it has none of them. Its facets are the page's own read.
+ * The opening view in the database's attributes, none where it has none of them. Its valued attributes are the page's own read.
  */
 export async function readOpeningView(
   client: QueryClient,
   search: CalendarSearch,
 ): Promise<undefined | ViewSearch> {
-  const facets = await findFacets(client, readWindowDays(search));
-  const views = listKnownViews(facets);
+  const valuedAttributes = await findValuedAttributes(
+    client,
+    readWindowDays(search),
+  );
+  const views = listKnownViews(valuedAttributes);
 
   return views.find(({ id }) => id === OPENING_VIEW_ID)?.search;
 }

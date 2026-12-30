@@ -33,8 +33,8 @@ const { placeSpans } = renderHook(() => useGroupBlock()).result.current;
 const GROUP = { id: "/0:aries", key: "aries", label: "Aries" };
 const PROPERTIES = {
   events: [CLUSTER],
+  facets: 0,
   groups: new Map([[CLUSTER.id, GROUP]]),
-  levels: 0,
   members: new Map([[CLUSTER.id, MEMBERS]]),
   opening: {
     expanded: new Set<string>(),
@@ -158,10 +158,10 @@ describe(useOpenBlocks, () => {
       createRecord("s1", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),
       createRecord("s2", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),
     ];
-    const grownMinutes = (levels: number, members: typeof MEMBERS): number => {
+    const grownMinutes = (facets: number, members: typeof MEMBERS): number => {
       const { result } = renderHook(() =>
         useSharedBlocks([], {
-          levels,
+          facets,
           members: new Map([[CLUSTER.id, members]]),
         }),
       );
@@ -182,7 +182,7 @@ describe(useOpenBlocks, () => {
       expect(grownMinutes(0, SHORT)).toBe(36 + 23);
     });
 
-    it("adds a header for each nested level, and stops at the cap", () => {
+    it("adds a header for each nested facet, and stops at the cap", () => {
       expect(grownMinutes(1, SHORT)).toBe(36 * 2 + 23);
 
       const long = [

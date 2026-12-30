@@ -11,9 +11,9 @@ vi.setConfig({ testTimeout: 30_000 });
 /**
  * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
  */
-function levelsLink(open: readonly string[] = []): string {
+function facetsLink(open: readonly string[] = []): string {
   const group = encodeURIComponent(
-    JSON.stringify({ levels: ["year", "month"] }),
+    JSON.stringify({ facets: ["year", "month"] }),
   );
   const opened =
     open.length === 0
@@ -27,7 +27,7 @@ describe("placeholders while a group loads", () => {
   it("shows one placeholder row while a group's subgroups load, then the subgroups and no placeholder", async () => {
     const api = serveCalendarApi();
 
-    await renderCalendarRoute(levelsLink(), { api });
+    await renderCalendarRoute(facetsLink(), { api });
 
     const table = await screen.findByTestId("layout-database-table");
     const header = await within(table).findByRole("button", {
@@ -54,7 +54,7 @@ describe("placeholders while a group loads", () => {
   it("shows no placeholder for a group whose subgroups failed, with the error, and Retry brings them back", async () => {
     const api = serveCalendarApi();
 
-    await renderCalendarRoute(levelsLink(), { api });
+    await renderCalendarRoute(facetsLink(), { api });
 
     const table = await screen.findByTestId("layout-database-table");
     const header = await within(table).findByRole("button", {

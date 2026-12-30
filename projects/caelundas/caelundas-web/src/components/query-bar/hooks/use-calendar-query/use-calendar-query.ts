@@ -29,7 +29,7 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
 ): UseCalendarQueryResult {
-  const { attributes, facets, layout } = properties;
+  const { attributes, layout, valuedAttributes } = properties;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -49,7 +49,7 @@ export function useCalendarQuery(
   const { catalog: metricCatalog } = useMetricCatalog();
   // Worked out here, as the link's own hooks would pass the depth limit.
   const context = useMemo(() => {
-    const fields = createEventGroupFields(facets);
+    const fields = createEventGroupFields(valuedAttributes);
 
     return {
       attributes,
@@ -58,7 +58,7 @@ export function useCalendarQuery(
       metricCatalog,
       views: listKnownViews(fields),
     };
-  }, [attributes, facets, layout, metricCatalog]);
+  }, [attributes, layout, metricCatalog, valuedAttributes]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
   const { readTimelineScale } = useCalendarDays();
   const { toLayoutOptionSlug } = useLayoutNames();

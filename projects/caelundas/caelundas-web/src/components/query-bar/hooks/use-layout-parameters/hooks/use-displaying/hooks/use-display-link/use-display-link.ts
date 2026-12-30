@@ -9,7 +9,7 @@ import { defaultDisplay } from "../../../../../../query-string.utilities";
 import { toLayoutAttributes } from "../../../../../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { isComparable } from "../../../../../use-group-query/event-group-layouts.utilities";
 
-import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { LayoutName } from "../../../../layout-names.types";
 import type { DisplaySlug } from "../../../../use-layout-parameters.types";
@@ -101,10 +101,10 @@ function toKnownSlugs(names: readonly string[]): DisplaySlug[] {
 function toShownDisplay(
   search: Readonly<CalendarSearch>,
   layout: LayoutName,
-  grouping: LevelsGrouping | undefined,
+  grouping: FacetsGrouping | undefined,
 ): DisplaySlug[] {
   const offered = OFFERED_DISPLAYS[layout];
-  const comparable = isComparable(grouping?.levels ?? []);
+  const comparable = isComparable(grouping?.facets ?? []);
 
   return (search.display ?? defaultDisplay()).filter(
     (slug) => offered.includes(slug) && (slug !== "compare" || comparable),

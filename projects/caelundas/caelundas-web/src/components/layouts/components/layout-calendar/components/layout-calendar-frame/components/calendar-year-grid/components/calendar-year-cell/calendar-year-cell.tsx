@@ -128,8 +128,8 @@ export function CalendarYearCell(
         ) : (
           <TimeLabel
             day={firstDay}
-            label={`Open ${title}`}
             level="year"
+            label={`Open ${title}`}
             opener={onOpenDay}
           >
             {name}

@@ -1,26 +1,26 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DERIVED_FACETS } from "../../../../../../../testing/calendar/calendar-builders";
-import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { DERIVED_ATTRIBUTES } from "../../../../../../../testing/calendar/calendar-builders";
+import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 
 import { LayoutDatabaseList } from "./layout-database-list";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { useGroupLevels as UseGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { useGroupFacets as UseGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
+import type { UseGroupFacetsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.types";
 
 vi.hoisted(() => {
   vi.resetModules();
 });
 
-const { useGroupLevels } = vi.hoisted(() => ({
-  useGroupLevels: vi.fn<typeof UseGroupLevels>(),
+const { useGroupFacets } = vi.hoisted(() => ({
+  useGroupFacets: vi.fn<typeof UseGroupFacets>(),
 }));
 
 vi.mock(
-  import("../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels"),
-  () => ({ useGroupLevels }),
+  import("../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets"),
+  () => ({ useGroupFacets }),
 );
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
@@ -36,8 +36,8 @@ const EVENT: CalendarEventRecord = {
   timezone: "UTC",
 };
 
-/** One group of one event, as the levels hold it. */
-const LEVELS: UseGroupLevelsResult = {
+/** One group of one event, as the facets hold it. */
+const FACETS: UseGroupFacetsResult = {
   error: null,
   expandAll: vi.fn(),
   failed: new Set<string>(),
@@ -70,14 +70,14 @@ function renderList(
     <LayoutDatabaseList
       anchor={new Date("2026-03-01T12:00:00.000Z")}
       events={[EVENT]}
-      facets={DERIVED_FACETS}
-      grouping={{ levels: ["type"] }}
+      grouping={{ facets: ["type"] }}
       onNavigationChange={() => {}}
       timeZone="UTC"
       tree={{
         query: { days: ["2026-03-01", "2026-03-31"] },
         store: emptyStore(""),
       }}
+      valuedAttributes={DERIVED_ATTRIBUTES}
       {...properties}
     />,
   );
@@ -85,8 +85,8 @@ function renderList(
 
 describe(LayoutDatabaseList, () => {
   beforeEach(() => {
-    useGroupLevels.mockReset();
-    useGroupLevels.mockReturnValue(LEVELS);
+    useGroupFacets.mockReset();
+    useGroupFacets.mockReturnValue(FACETS);
   });
 
   it("applies its class name", () => {
@@ -95,11 +95,11 @@ describe(LayoutDatabaseList, () => {
         anchor={new Date("2026-03-01T12:00:00.000Z")}
         className="layout-database-list"
         events={[]}
-        facets={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onNavigationChange={() => {}}
         timeZone="UTC"
         tree={null}
+        valuedAttributes={[]}
       />,
     );
 
@@ -109,7 +109,7 @@ describe(LayoutDatabaseList, () => {
   });
 
   it("stands in for a grouped list until its tree lands", () => {
-    useGroupLevels.mockReturnValue({ ...LEVELS, groups: null });
+    useGroupFacets.mockReturnValue({ ...FACETS, groups: null });
     renderList({ tree: null });
 
     expect(
@@ -138,7 +138,7 @@ describe(LayoutDatabaseList, () => {
   });
 
   it("lists an ungrouped page's events as cards, with the columns picked", () => {
-    renderList({ columns: ["name", "end"], grouping: { levels: [] } });
+    renderList({ columns: ["name", "end"], grouping: { facets: [] } });
 
     expect(screen.queryByTestId("heading-item")).toBeNull();
     expect(
@@ -147,11 +147,11 @@ describe(LayoutDatabaseList, () => {
   });
 
   it("offers to read a failed group again", () => {
-    useGroupLevels.mockReturnValue({ ...LEVELS, error: new Error("Down") });
+    useGroupFacets.mockReturnValue({ ...FACETS, error: new Error("Down") });
     renderList();
 
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-    expect(LEVELS.retry).toHaveBeenCalledExactlyOnceWith(expect.anything());
+    expect(FACETS.retry).toHaveBeenCalledExactlyOnceWith(expect.anything());
   });
 });

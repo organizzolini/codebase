@@ -15,7 +15,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the changes the user makes to which groups are open: opening some, pruning to those a level still holds, and toggling one.
+ * Gives the changes the user makes to which groups are open: opening some, pruning to those a facet still holds, and toggling one.
  */
 export function useGroupOpening(
   options: Readonly<UseGroupOpeningOptions>,
@@ -46,7 +46,7 @@ export function useGroupOpening(
     },
     [keepPickedGroups],
   );
-  // The state with only the open ids a loaded level still holds; the same state when none goes.
+  // The state with only the open ids a loaded facet still holds; the same state when none goes.
   const pruneGroups = useCallback(
     (
       state: LayoutGroupsState,

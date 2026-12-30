@@ -28,7 +28,7 @@ function GroupsWrapper({
 }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
     <CalendarGroupsHarness
-      grouping={{ levels: ["id-Aspect"] }}
+      grouping={{ facets: ["id-Aspect"] }}
       groups={GROUPS}
       spans={toYearSpans(ANCHOR)}
     >

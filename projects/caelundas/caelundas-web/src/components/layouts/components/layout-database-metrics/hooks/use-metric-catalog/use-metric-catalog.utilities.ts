@@ -5,7 +5,7 @@ import { DEFAULT_METRICS } from "../../layout-database-metrics.constants";
 import type {
   MetricFieldsFragment,
   MetricsQuery,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
@@ -49,13 +49,13 @@ export function buildMetricCatalog(
 /** The sorts that are not by a metric, which only the metric layouts order by. */
 export function dropMetricSorts(
   catalog: Readonly<MetricCatalog>,
-  sort: readonly SortLevelInput[],
-): SortLevelInput[] {
-  const kept: SortLevelInput[] = [];
+  sort: readonly SortingFacetInput[],
+): SortingFacetInput[] {
+  const kept: SortingFacetInput[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const level of sort) {
-    if (!isMetricName(catalog, level.field)) kept.push(level);
+  for (const facet of sort) {
+    if (!isMetricName(catalog, facet.field)) kept.push(facet);
   }
 
   return kept;

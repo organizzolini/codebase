@@ -51,19 +51,19 @@ import type { ReactNode } from "react";
 export function useCalendarCatalog(
   properties: Readonly<UseCalendarCatalogProperties>,
 ): UseCalendarCatalogResult {
-  const { attributes, facets, grouping, layout, selecting, sorting } =
+  const { attributes, grouping, layout, selecting, sorting, valuedAttributes } =
     properties;
 
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
   const { standing, views } = useMemo(() => {
-    const fields = createEventGroupFields(facets);
+    const fields = createEventGroupFields(valuedAttributes);
 
     return {
-      standing: defaultGroup(fields).levels,
+      standing: defaultGroup(fields).facets,
       views: toViewOptions(listKnownViews(fields)),
     };
-  }, [facets]);
+  }, [valuedAttributes]);
   const offered = useMemo(
     () =>
       toLayoutAttributes(attributes, {
@@ -77,7 +77,7 @@ export function useCalendarCatalog(
 
     return toCalendarCatalog({
       attributes: offered,
-      comparable: isComparable(expanded?.levels ?? []),
+      comparable: isComparable(expanded?.facets ?? []),
       layout,
       metricCatalog,
       selected: selecting?.metrics,
@@ -150,9 +150,9 @@ function toCalendarCatalog(
     layouts: LAYOUT_OPTIONS,
     limits: {
       filterNodes: FILTER_NODE_LIMIT,
-      groupingLevels: 16,
+      groupingFacets: 16,
       sortingAttributes: MAXIMUM_SORTED_ATTRIBUTES,
-      sortingLevels: MAXIMUM_SORTED_ATTRIBUTES,
+      sortingFacets: MAXIMUM_SORTED_ATTRIBUTES,
     },
     // A chart or total always measures something.
     ...(isMetric && { metrics: toMetrics(sources), requiresSelect: true }),

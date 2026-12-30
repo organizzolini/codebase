@@ -38,9 +38,9 @@ const root = (
 ): unknown =>
   expandQuery(
     {
-      grouping: { levels: ["root-event", "root-body", "body"] },
+      grouping: { facets: ["root-event", "root-body", "body"] },
       sorting: {
-        levels: [
+        facets: [
           { field: "root-body", order: "DESCENDING" },
           { field: "count", order: "ASCENDING" },
         ],
@@ -90,9 +90,9 @@ describe("the calendar's attributes", () => {
   describe("expandQuery", () => {
     it("writes each root out as what the layout offers, each once", () => {
       expect(root("calendar-month")).toStrictEqual({
-        grouping: { levels: ["duration", "body", "body-class"] },
+        grouping: { facets: ["duration", "body", "body-class"] },
         sorting: {
-          levels: [
+          facets: [
             { field: "body", order: "DESCENDING" },
             { field: "body-class", order: "DESCENDING" },
             { field: "count", order: "ASCENDING" },
@@ -101,10 +101,10 @@ describe("the calendar's attributes", () => {
       });
       expect(root("table", ["body"])).toStrictEqual({
         grouping: {
-          levels: ["century", "end-century", "duration", "body", "body-class"],
+          facets: ["century", "end-century", "duration", "body", "body-class"],
         },
         sorting: {
-          levels: [
+          facets: [
             { field: "body", order: "DESCENDING" },
             { field: "count", order: "ASCENDING" },
           ],
@@ -115,7 +115,7 @@ describe("the calendar's attributes", () => {
     it("leaves no grouping or sorting where a root has nothing to give", () => {
       expect(
         expandQuery(
-          { sorting: { levels: [{ field: "root-body", order: "ASCENDING" }] } },
+          { sorting: { facets: [{ field: "root-body", order: "ASCENDING" }] } },
           toLayoutAttributes(SAMPLE_ROWS, { layout: "charts" }),
         ),
       ).toStrictEqual({ grouping: undefined, sorting: undefined });
@@ -125,25 +125,25 @@ describe("the calendar's attributes", () => {
       expect(
         expandQuery(
           {
-            grouping: { levels: ["root-typo"] },
-            sorting: { levels: [{ field: "root-typo", order: "ASCENDING" }] },
+            grouping: { facets: ["root-typo"] },
+            sorting: { facets: [{ field: "root-typo", order: "ASCENDING" }] },
           },
           toLayoutAttributes(SAMPLE_ROWS, { layout: "timeline" }),
         ),
       ).toStrictEqual({
-        grouping: { levels: ["root-typo"] },
-        sorting: { levels: [{ field: "root-typo", order: "ASCENDING" }] },
+        grouping: { facets: ["root-typo"] },
+        sorting: { facets: [{ field: "root-typo", order: "ASCENDING" }] },
       });
     });
 
     it("sorts by no more attributes than a sort takes", () => {
-      const levels = Array.from({ length: 10 }, (_, at) => ({
+      const facets = Array.from({ length: 10 }, (_, at) => ({
         field: `held-${String(at)}`,
         order: "ASCENDING" as const,
       }));
 
       expect(
-        expandQuery({ sorting: { levels } }, []).sorting?.levels,
+        expandQuery({ sorting: { facets } }, []).sorting?.facets,
       ).toHaveLength(8);
     });
   });

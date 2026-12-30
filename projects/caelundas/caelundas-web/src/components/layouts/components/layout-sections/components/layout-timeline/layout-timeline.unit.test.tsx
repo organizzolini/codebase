@@ -12,7 +12,7 @@ describe(LayoutTimeline, () => {
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         className="layout-timeline"
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -31,7 +31,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -48,7 +48,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -67,7 +67,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}
         timeZone="America/New_York"
@@ -88,7 +88,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}
         scale="day"
@@ -111,7 +111,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: ["body"] }}
+        grouping={{ facets: ["body"] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"

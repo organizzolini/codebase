@@ -106,7 +106,7 @@ describe(useMetricTree, () => {
       expect(nodes[1]?.isExpandable).toBe(false);
     });
 
-    it("goes down every open level", () => {
+    it("goes down every open facet", () => {
       const deep = [
         group("/0:a", "A", 3, [
           group("/0:a/1:x", "X", 3, [group("/0:a/1:x/2:q", "Q", 3)]),
@@ -165,7 +165,7 @@ describe(useMetricTree, () => {
       ).toStrictEqual(["/0:none", "/0:b", "/0:a"]);
     });
 
-    it("orders every level by a metric's value", () => {
+    it("orders every facet by a metric's value", () => {
       const sorted = sortMetricGroups(TREE, [
         { field: "progressive-events", order: "DESCENDING" },
       ]);

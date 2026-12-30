@@ -5,7 +5,7 @@ import { serveCalendarApi } from "../../../../../../../../../testing/calendar/ca
 import { readCalendarTree } from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
-import { useGroupLevels } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useGroupFacets } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { toMetricInputQuery } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 import { useLayoutSync } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
@@ -13,7 +13,7 @@ import { useLayoutMetricGroups } from "../../../../hooks/use-layout-metric-group
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
-import type { GroupTree } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { MetricLayoutOptions } from "../../../../layout-database-metrics.types";
 import type { UseLayoutDatabaseTotalsData } from "./use-layout-database-totals.types";
 
@@ -21,7 +21,7 @@ function createOptions(): MetricLayoutOptions {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: { levels: ["year", "month"] },
+    grouping: { facets: ["year", "month"] },
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -52,16 +52,16 @@ function useData(
 ): UseLayoutDatabaseTotalsData {
   const open = useLayoutOpen();
   const read = options.loadedMetrics;
-  const levels = useGroupLevels(tree, open.read, open.prune);
+  const facets = useGroupFacets(tree, open.read, open.prune);
 
-  useLayoutSync({ levels, open, query: tree.query });
+  useLayoutSync({ facets, open, query: tree.query });
 
-  const grouped = useLayoutMetricGroups(levels, {
+  const grouped = useLayoutMetricGroups(facets, {
     open,
     sort: options.sort,
   });
 
-  return { grouped, levels, read };
+  return { facets, grouped, read };
 }
 
 describe(useLayoutDatabaseTotals, () => {

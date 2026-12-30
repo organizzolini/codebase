@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
@@ -29,7 +29,7 @@ export interface EventGroupCalendarBlockDrawing {
   fields: readonly EventGroupField[];
   group: CalendarGroupReference | EventGroupNode;
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: LevelsGrouping | undefined;
+  grouping: FacetsGrouping | undefined;
   /**
    * The events the block merges.
    */
