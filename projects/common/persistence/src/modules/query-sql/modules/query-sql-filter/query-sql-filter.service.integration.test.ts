@@ -224,6 +224,38 @@ describe(QuerySqlFilterService, () => {
           ),
         ).resolves.toStrictEqual(ids);
       });
+
+      it.each([
+        ["no filter or path", undefined, undefined, QUERY_SQL_IDS],
+        ["a filter alone", where("rank", "is", "2"), [], [2, 8]],
+        [
+          "a path alone",
+          null,
+          [
+            { field: "rank", value: "2" },
+            { field: "material", value: "oak" },
+          ],
+          [2],
+        ],
+        [
+          "an `or` filter and a path",
+          { or: [where("rank", "is", "1"), where("rank", "is", "2")] },
+          [{ field: "material", value: "oak" }],
+          [2],
+        ],
+      ])("keeps what %s keeps", async (_name, filter, path, ids) => {
+        expect.hasAssertions();
+
+        const binder = new QuerySqlBinder();
+
+        await expect(
+          kept(
+            map,
+            service.compileKeptCondition({ filter, path }, map, binder),
+            binder,
+          ),
+        ).resolves.toStrictEqual(ids);
+      });
     });
   });
 });

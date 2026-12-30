@@ -698,7 +698,8 @@ does not take, or a value not of its type throws a `RangeError`.
 
 `binder` binds every value, so none reaches the SQL text. Pass its
 `parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
-condition of one opened heading.
+condition of one opened heading, and `compileKeptCondition` that of a `filter` and
+a `path` of them together, which the level and page statements both read.
 
 ```ts
 const binder = new QuerySqlBinder();

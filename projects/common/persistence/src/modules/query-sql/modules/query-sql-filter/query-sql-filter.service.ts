@@ -15,6 +15,7 @@ import type {
   QuerySqlHeading,
   QuerySqlMap,
   QuerySqlNode,
+  QuerySqlPageQuery,
   QuerySqlType,
 } from "../../query-sql.types";
 import type {
@@ -283,6 +284,23 @@ export class QuerySqlFilterService {
       map,
       binder,
     );
+  }
+
+  /**
+   * The condition of the records both a filter and an opened path keep.
+   * @throws RangeError as `compileFilter` does.
+   */
+  public async compileKeptCondition(
+    { filter, path = [] }: Pick<QuerySqlPageQuery, "filter" | "path">,
+    map: QuerySqlMap,
+    binder: QuerySqlBinder,
+  ): Promise<string> {
+    const conditions = await Promise.all([
+      this.compileFilter(filter, map, binder),
+      ...path.map(async (heading) => this.compileHeading(heading, map, binder)),
+    ]);
+
+    return conditions.join(" and ");
   }
 
   /**

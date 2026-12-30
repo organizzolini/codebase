@@ -131,12 +131,11 @@ export class QuerySqlPageService {
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<AnalyticalStatement> {
-    const conditions = await Promise.all([
-      this.querySqlFilterService.compileFilter(query.filter, map, binder),
-      ...(query.path ?? []).map(async (heading) =>
-        this.querySqlFilterService.compileHeading(heading, map, binder),
-      ),
-    ]);
+    const condition = await this.querySqlFilterService.compileKeptCondition(
+      query,
+      map,
+      binder,
+    );
     const sorted = [
       ...(query.sorting ?? []).map(({ field, order }) => ({
         direction: order === "ascending" ? ("asc" as const) : ("desc" as const),
@@ -160,7 +159,7 @@ export class QuerySqlPageService {
       read.length === 0 ? "" : `\nleft join "sorting" as s on s."id" = p."id"`;
     const statements = [
       ...binder.expressions,
-      `"sorting" as (select ${columns.join(", ")} from ${map.items.from} where ${conditions.join(" and ")})`,
+      `"sorting" as (select ${columns.join(", ")} from ${map.items.from} where ${condition})`,
       ...clauses,
     ];
 
