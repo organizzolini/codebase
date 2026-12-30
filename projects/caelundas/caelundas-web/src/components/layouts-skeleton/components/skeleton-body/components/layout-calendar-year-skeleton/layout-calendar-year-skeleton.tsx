@@ -6,9 +6,9 @@ import {
 } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { useYearPeriods } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/hooks/use-year-periods/use-year-periods";
 import { BAR_CLASS_NAME } from "../../../../layouts-skeleton.constants";
+import { SkeletonPills } from "../../../skeleton-pills/skeleton-pills";
 import { SkeletonDate } from "../skeleton-date/skeleton-date";
 import { SkeletonPeriod } from "../skeleton-period/skeleton-period";
-import { SkeletonPills } from "../skeleton-pills/skeleton-pills";
 
 import type { SkeletonDays } from "../../../../layouts-skeleton.types";
 import type { ReactNode } from "react";

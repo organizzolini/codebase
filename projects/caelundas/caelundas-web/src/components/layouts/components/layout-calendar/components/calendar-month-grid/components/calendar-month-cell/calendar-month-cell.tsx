@@ -13,6 +13,7 @@ import {
   DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
+  TODAY_PILL_CLASS_NAME,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
 
@@ -73,7 +74,7 @@ export function CalendarMonthCell(
   // 🏗 Setup
   const number = (
     <span
-      className={`${DAY_PILL_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
+      className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
       data-slot="event-calendar-month-day-number"
     >
       {formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC")}

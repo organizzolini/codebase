@@ -40,6 +40,7 @@ describe(useSpanGroups, () => {
     const { result } = renderHook(() => useSpanGroups(OPTIONS));
 
     expect(result.current).toStrictEqual({
+      isUnread: expect.any(Function),
       toCellGroups: expect.any(Function),
       toSpanGroups: expect.any(Function),
     });

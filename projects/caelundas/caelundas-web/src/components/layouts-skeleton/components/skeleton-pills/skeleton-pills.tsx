@@ -1,11 +1,11 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { PENDING_GROUP_COUNT } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { useListKeys } from "../../../../hooks/use-list-keys/use-list-keys";
+import { PENDING_GROUP_COUNT } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { useListKeys } from "../../hooks/use-list-keys/use-list-keys";
 import {
   PENDING_GROUPS_CLASS_NAME,
   SHAPE_CLASS_NAMES,
-} from "../../../layout-group-placeholder/layout-group-placeholder.constants";
+} from "../layout-group-placeholder/layout-group-placeholder.constants";
 
 import type { ReactNode } from "react";
 
@@ -21,7 +21,7 @@ export interface SkeletonPillsProperties {
 // 🧩 Component
 
 /**
- * Draws the pills a loaded calendar shows for unread groups, silent as the skeleton announces itself.
+ * Draws the pills a loaded calendar shows for unread groups, silent as what holds them says it is busy.
  */
 export function SkeletonPills(
   properties: Readonly<SkeletonPillsProperties>,

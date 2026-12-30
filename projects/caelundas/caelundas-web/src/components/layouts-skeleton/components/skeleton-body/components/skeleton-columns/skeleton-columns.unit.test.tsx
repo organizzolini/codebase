@@ -54,6 +54,21 @@ describe(SkeletonColumns, () => {
     expect(screen.getByText("Dec 27-Jan 2")).toBeDefined();
   });
 
+  it("colors today's heading alone, as the loaded grid does", () => {
+    render(
+      <SkeletonColumns
+        days={DAYS}
+        layout="calendar-week"
+      />,
+    );
+
+    const colored = screen
+      .getAllByTestId("skeleton-date")
+      .filter((date) => date.classList.contains("text-primary"));
+
+    expect(colored.map((date) => date.textContent)).toStrictEqual(["Wed 30"]);
+  });
+
   it("heads a day's one column with the day, and draws no row for the week", () => {
     render(
       <SkeletonColumns

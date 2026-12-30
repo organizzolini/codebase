@@ -43,7 +43,7 @@ function Band(
 
 /** How many placeholder pills the bar holds. */
 function countPlaceholders(): number | undefined {
-  return screen.queryByTestId("layout-group-placeholder")?.children.length;
+  return screen.queryByTestId("skeleton-pills")?.children.length;
 }
 
 function createProperties(

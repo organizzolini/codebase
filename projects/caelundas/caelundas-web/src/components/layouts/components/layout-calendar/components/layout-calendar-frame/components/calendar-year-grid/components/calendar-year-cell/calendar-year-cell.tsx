@@ -6,6 +6,7 @@ import { TimeLabel } from "../../../../../time-label/time-label";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,
+  TODAY_PILL_CLASS_NAME,
 } from "../../../layout-calendar-month/layout-calendar-month.constants";
 
 import type { EventSpan } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -67,7 +68,7 @@ export function CalendarYearCell(
   });
   const name = (
     <span
-      className={`${DAY_PILL_CLASS_NAME} ${isCurrent ? "bg-primary text-primary-foreground border-transparent" : ""}`}
+      className={`${DAY_PILL_CLASS_NAME} ${isCurrent ? TODAY_PILL_CLASS_NAME : ""}`}
     >
       {title.replace(/ \d+$/u, "")}
     </span>

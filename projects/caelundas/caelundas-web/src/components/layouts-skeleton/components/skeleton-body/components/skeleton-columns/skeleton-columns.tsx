@@ -9,9 +9,9 @@ import { useEventFormat } from "../../../../../calendar-page/components/index-ca
 import { ALL_DAY_GUTTER_CLASS_NAME } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.constants";
 import { useAllDay } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/hooks/use-all-day/use-all-day";
 import { PENDING_GROUPS_CLASS_NAME } from "../../../layout-group-placeholder/layout-group-placeholder.constants";
+import { SkeletonPills } from "../../../skeleton-pills/skeleton-pills";
 import { SkeletonDate } from "../skeleton-date/skeleton-date";
 import { SkeletonPeriod } from "../skeleton-period/skeleton-period";
-import { SkeletonPills } from "../skeleton-pills/skeleton-pills";
 
 import { SkeletonHours } from "./components/skeleton-hours/skeleton-hours";
 import {
@@ -90,7 +90,7 @@ export function SkeletonColumns(
           {days.map((day) => (
             <SkeletonDate
               key={day}
-              className="flex p-1"
+              className={day === today ? "text-primary flex p-1" : "flex p-1"}
               label={toLabel(
                 formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC"),
               )}

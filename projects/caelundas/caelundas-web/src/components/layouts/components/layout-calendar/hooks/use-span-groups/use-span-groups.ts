@@ -72,5 +72,5 @@ export function useSpanGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toCellGroups, toSpanGroups };
+  return { isUnread, toCellGroups, toSpanGroups };
 }

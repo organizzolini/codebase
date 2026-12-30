@@ -158,12 +158,14 @@ describe(CalendarMonthGrid, () => {
       ...screen.getAllByRole("row", { name: /^(March|Week \d+)$/ }),
       ...screen.getAllByTestId("calendar-month-cell"),
     ].map(
-      (place) =>
-        within(place).getByTestId("layout-group-placeholder").children.length,
+      (place) => within(place).getByTestId("skeleton-pills").children.length,
     );
 
     // The month's bar, five weeks' bars, and their days.
     expect(counts).toStrictEqual(Array.from({ length: 1 + 5 + 35 }, () => 3));
+    // The grid alone says it is loading, not each place in it.
+    expect(screen.getByRole("grid").ariaBusy).toBe("true");
+    expect(screen.queryAllByRole("status")).toHaveLength(0);
   });
 
   it("sets every bar from the menu, a group opened by hand closing with the rest", () => {

@@ -98,9 +98,7 @@ describe(CalendarYearCell, () => {
     );
 
     expect(screen.getByText("March")).toBeDefined();
-    expect(
-      screen.getByTestId("layout-group-placeholder").children,
-    ).toHaveLength(3);
+    expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);
     expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });
 

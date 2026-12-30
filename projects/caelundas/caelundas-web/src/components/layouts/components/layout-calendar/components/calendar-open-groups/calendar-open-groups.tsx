@@ -1,9 +1,8 @@
 import { use } from "react";
 
 import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { PENDING_GROUP_COUNT } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import { LayoutGroupPlaceholder } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
-import { PENDING_GROUPS_CLASS_NAME } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
+import { SkeletonPills } from "../../../../../layouts-skeleton/components/skeleton-pills/skeleton-pills";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 
@@ -85,11 +84,7 @@ export function CalendarOpenGroups(
         data-testid="calendar-open-groups"
         style={{ display: "contents" }}
       >
-        <LayoutGroupPlaceholder
-          className={PENDING_GROUPS_CLASS_NAME}
-          count={PENDING_GROUP_COUNT}
-          shape="pill"
-        />
+        <SkeletonPills />
       </div>
     );
   }

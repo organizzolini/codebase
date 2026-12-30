@@ -24,5 +24,9 @@ export const MONTH_CELL_CLASS_NAME =
 export const DAY_PILL_CLASS_NAME =
   "bg-background inline-flex h-6 items-center rounded-md border px-1.5 text-xs font-medium whitespace-nowrap";
 
+/** What the pill of today, or of its month, adds. */
+export const TODAY_PILL_CLASS_NAME =
+  "bg-primary text-primary-foreground border-transparent";
+
 /** The milliseconds in a day. */
 export const MILLISECONDS_PER_DAY = 86_400_000;

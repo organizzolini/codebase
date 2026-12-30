@@ -20,6 +20,8 @@ export interface UseSpanGroupsResult {
   /**
    * A day's or month's groups, less its bar's; null until that is counted.
    */
+  /** Whether any of the spans is still to be counted. */
+  isUnread: (wanted: readonly EventSpan[]) => boolean;
   toCellGroups: (
     period: string,
     leftOut: Readonly<EventSpan>,
