@@ -104,9 +104,12 @@ function findUnknownSlug(
 
 /** Whether a slice names anything. */
 function isNaming(slice: object | undefined): boolean {
-  return Object.values(slice ?? {}).some(
-    (named) => Array.isArray(named) && named.length > 0,
-  );
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const named of Object.values(slice ?? {})) {
+    if (Array.isArray(named) && named.length > 0) return true;
+  }
+
+  return false;
 }
 
 /** Whether relevance alone sorts a query. */
