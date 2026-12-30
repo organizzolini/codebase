@@ -1,4 +1,4 @@
-import { getDataSourceToken } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
@@ -8,6 +8,7 @@ import { AnalyticalIngestService } from "../../analytical-ingest.service";
 
 import { AnalyticalAnswersService } from "./analytical-answers.service";
 
+const dataSource = new DataSource({ type: "postgres" });
 /** The snapshot the copies are at. */
 const readSnapshot = vi.fn<() => Promise<string>>();
 /** What is kept. */
@@ -18,7 +19,6 @@ describe(AnalyticalAnswersService, () => {
   let service: AnalyticalAnswersService;
 
   const providers = [
-    { provide: getDataSourceToken(), useValue: {} },
     { provide: AnalyticalIngestService, useValue: { readSnapshot } },
     { provide: LoggerService, useValue: { setContext: vi.fn(), warn } },
   ];
@@ -42,7 +42,7 @@ describe(AnalyticalAnswersService, () => {
   });
 
   it("builds again only once the snapshot changes", async () => {
-    const read = service.keep(build);
+    const read = service.keep(dataSource, build);
 
     await expect(read()).resolves.toBe("answer");
 
@@ -57,7 +57,7 @@ describe(AnalyticalAnswersService, () => {
   });
 
   it("reads the snapshot and builds once for callers that arrive together", async () => {
-    const read = service.keep(build);
+    const read = service.keep(dataSource, build);
 
     await Promise.all([read(), read(), read()]);
 
@@ -67,7 +67,7 @@ describe(AnalyticalAnswersService, () => {
 
   it("fails everyone waiting on a build that fails, then builds again", async () => {
     build.mockRejectedValueOnce(new Error("no copies"));
-    const read = service.keep(build);
+    const read = service.keep(dataSource, build);
 
     const results = await Promise.allSettled([read(), read()]);
 
@@ -85,7 +85,7 @@ describe(AnalyticalAnswersService, () => {
         failFirst = reject;
       }),
     );
-    const read = service.keep(build);
+    const read = service.keep(dataSource, build);
     const first = read();
     await vi.waitFor(() => {
       expect(build).toHaveBeenCalledTimes(1);
@@ -103,7 +103,10 @@ describe(AnalyticalAnswersService, () => {
   });
 
   it("builds every answer as the application starts, for its first reader", async () => {
-    const reads = [service.keep(build), service.keep(build)];
+    const reads = [
+      service.keep(dataSource, build),
+      service.keep(dataSource, build),
+    ];
 
     service.onApplicationBootstrap();
     await Promise.all(reads.map(async (read) => read()));
@@ -114,7 +117,7 @@ describe(AnalyticalAnswersService, () => {
 
   it("starts without an answer that fails, and warns of it", async () => {
     build.mockRejectedValueOnce(new Error("no copies"));
-    const read = service.keep(build);
+    const read = service.keep(dataSource, build);
 
     service.onApplicationBootstrap();
 

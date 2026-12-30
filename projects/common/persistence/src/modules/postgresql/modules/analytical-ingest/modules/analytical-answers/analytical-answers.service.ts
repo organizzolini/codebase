@@ -1,12 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
 
 import { LoggerService } from "@codebase/observability";
 
 import { AnalyticalIngestService } from "../../analytical-ingest.service";
 
 import type { OnApplicationBootstrap } from "@nestjs/common";
+import type { DataSource } from "typeorm";
 
 /**
  * Keeps answers read from the analytical copies until those change, and builds
@@ -17,7 +16,6 @@ export class AnalyticalAnswersService implements OnApplicationBootstrap {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
     private readonly logger: LoggerService,
   ) {
@@ -29,23 +27,9 @@ export class AnalyticalAnswersService implements OnApplicationBootstrap {
   /** Every answer kept, to build at the start. */
   private readonly answers: (() => Promise<unknown>)[] = [];
 
-  /** The snapshot read now in flight, shared by everything asked meanwhile. */
-  private reading: Promise<string> | undefined;
-
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The snapshot the copies are at, read once however many ask together. */
-  private async snapshot(): Promise<string> {
-    this.reading ??= this.analyticalIngestService
-      .readSnapshot(this.dataSource)
-      .finally(() => {
-        this.reading = undefined;
-      });
-
-    return this.reading;
-  }
 
   // 🌎 Public Methods
 
@@ -53,12 +37,22 @@ export class AnalyticalAnswersService implements OnApplicationBootstrap {
    * A reader of what `build` answers, which builds again only once the copies
    * change or a build fails. Call it in a constructor.
    */
-  public keep<Answer>(build: () => Promise<Answer>): () => Promise<Answer> {
+  public keep<Answer>(
+    dataSource: DataSource,
+    build: () => Promise<Answer>,
+  ): () => Promise<Answer> {
     let latest: undefined | { answer: Promise<Answer>; snapshot: string };
+    // The snapshot read now in flight, shared by everyone asking meanwhile.
+    let reading: Promise<string> | undefined;
 
     const read = async (): Promise<Answer> => {
       // Read before the rows: a refresh in between only costs another build.
-      const snapshot = await this.snapshot();
+      reading ??= this.analyticalIngestService
+        .readSnapshot(dataSource)
+        .finally(() => {
+          reading = undefined;
+        });
+      const snapshot = await reading;
 
       // Nothing awaits between these lines, so callers arriving together share a build.
       if (latest?.snapshot !== snapshot) {
