@@ -1,3 +1,21 @@
+## 0.0.106 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ require the bodies filter like the date range ([#4443](https://github.com/organizzolini/codebase/pull/4443), [#4431](https://github.com/organizzolini/codebase/issues/4431))
+- **caelundas:** ✨ name the earth among the bodies of its events ([#4441](https://github.com/organizzolini/codebase/pull/4441), [#4430](https://github.com/organizzolini/codebase/issues/4430))
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+- **caelundas:** ✨ place the glyphs of the decans and halves asked for ([#4462](https://github.com/organizzolini/codebase/pull/4462), [#4461](https://github.com/organizzolini/codebase/issues/4461))
+
+### 🔥 Performance
+
+- **persistence,interface:** ⚡️ read every group opened together in one statement ([#4451](https://github.com/organizzolini/codebase/pull/4451), [#4450](https://github.com/organizzolini/codebase/issues/4450))
+- **persistence,meanderaw,enumerrans:** ⚡️ keep each api's attributes in one shared place, built at the start ([#4379](https://github.com/organizzolini/codebase/pull/4379), [#4378](https://github.com/organizzolini/codebase/issues/4378))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.43
+
 ## 0.0.105 (2026-12-30)
 
 ### 🚀 Features
