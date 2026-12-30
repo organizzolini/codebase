@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useViewportReaders } from "../use-viewport-readers/use-viewport-readers";
 import { useWindowRows } from "../use-window-rows/use-window-rows";
 
@@ -124,13 +126,8 @@ describe(useVisibleRows, () => {
   });
 
   it("returns the same function across a rerender with the same inputs", () => {
-    const { rerender, result } = renderHook(() =>
-      useVisibleRows(getVisibleTimelineRows, READERS),
-    );
-    const first = result.current.watchVisibleRows;
-
-    rerender();
-
-    expect(result.current.watchVisibleRows).toBe(first);
+    expect(
+      readChangedMembers(() => useVisibleRows(getVisibleTimelineRows, READERS)),
+    ).toStrictEqual([]);
   });
 });

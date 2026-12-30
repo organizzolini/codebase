@@ -1,19 +1,18 @@
-import { toFacets } from "../../src/components/calendar-frame/events-api.utilities";
+import { toValuedAttributes } from "../../src/components/calendar-frame/events-api.utilities";
 
 import type {
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
+  AttributeValue,
+  ValuedAttribute,
 } from "../../src/components/calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../src/components/query-bar/hooks/use-group-query/event-groups.types";
 import type { AttributeFieldsFragment } from "../../src/graphql/generated/operations";
 
 /**
- * A facet as the API answers it, from the fields a test cares about.
+ * An attribute as the API answers it, from the fields a test cares about.
  */
-export function facet(
-  fields: Partial<FacetFieldsFragment> &
-    Pick<FacetFieldsFragment, "id" | "name">,
-): FacetFieldsFragment {
+export function valuedAttribute(
+  fields: Partial<ValuedAttribute> & Pick<ValuedAttribute, "id" | "name">,
+): ValuedAttribute {
   return {
     icon: null,
     isDefaultGroup: true,
@@ -97,10 +96,8 @@ export const DERIVED_ATTRIBUTE_ROWS: AttributeFieldsFragment[] = [
 /**
  * The date groups the site reads from start's and end's steps.
  */
-export const DERIVED_FACETS: readonly FacetFieldsFragment[] = toFacets([
-  ROOT_ROW,
-  ...DERIVED_ATTRIBUTE_ROWS,
-]);
+export const DERIVED_ATTRIBUTES: readonly ValuedAttribute[] =
+  toValuedAttributes([ROOT_ROW, ...DERIVED_ATTRIBUTE_ROWS]);
 
 /** The row of a root, an attribute under one, or a value under an attribute. */
 export function attributeRow(
@@ -122,12 +119,12 @@ export function attributeRow(
 }
 
 /**
- * A facet value as the API answers it, from the fields a test cares about.
+ * An attribute value as the API answers it, from the fields a test cares about.
  */
-export function facetValue(
-  fields: Partial<FacetValueFieldsFragment> &
-    Pick<FacetValueFieldsFragment, "count" | "id" | "name">,
-): FacetValueFieldsFragment {
+export function attributeValue(
+  fields: Partial<AttributeValue> &
+    Pick<AttributeValue, "count" | "id" | "name">,
+): AttributeValue {
   return {
     icon: null,
     isDefaultGroup: false,
@@ -142,7 +139,7 @@ export function facetValue(
 }
 
 /**
- * A group of the tree, from the fields a test cares about: no children, one level.
+ * A group of the tree, from the fields a test cares about: no children, one facet.
  */
 export function groupNode(
   fields: Partial<EventGroupNode> & Pick<EventGroupNode, "id" | "label">,

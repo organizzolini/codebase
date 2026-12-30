@@ -59,10 +59,10 @@ describe("the meanders page's utilities", () => {
 
     it("takes the defaults from the API's flags", () => {
       expect(CATALOG.defaults).toStrictEqual({
-        grouping: { levels: ["pattern"] },
+        grouping: { facets: ["pattern"] },
         selecting: { attributes: ["rows", "columns", "pattern"] },
         sorting: {
-          levels: [
+          facets: [
             { field: "rows", order: "ASCENDING" },
             { field: "columns", order: "ASCENDING" },
           ],
@@ -106,7 +106,7 @@ describe("the meanders page's utilities", () => {
         filtering: {
           rules: [{ field: "rows", operator: "IS", values: ["3"] }],
         },
-        grouping: { levels: [] },
+        grouping: { facets: [] },
         layout: "table",
         viewing: { view: "arcade" },
       } as const;

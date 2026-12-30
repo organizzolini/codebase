@@ -16,7 +16,6 @@
     "@nestjs/typeorm": "catalog:",
     "dataloader": "catalog:",
     "graphql": "catalog:",
-    "lightship": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
     "zod": "catalog:"
@@ -42,8 +41,7 @@
     "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
-      "**/*.test.ts",
-      "src/lexico-api.ts"
+      "**/*.test.ts"
     ],
     "strict": true
   },

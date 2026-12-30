@@ -40,7 +40,7 @@ const keepAll = async (): Promise<string> => {
   return condition;
 };
 
-/** Sorting levels from `field` or `-field`, the latter descending. */
+/** Sorting facets from `field` or `-field`, the latter descending. */
 function sortingOf(...fields: readonly string[]): QuerySqlSorting[] {
   return fields.map((field) =>
     field.startsWith("-")

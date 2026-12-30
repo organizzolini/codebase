@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installPageClock, runPageClock } from "../../../browser/page-clock";
 import { dateRule } from "../../../event-filters";
-import { createLevelsLink } from "../../../metrics/calendar-links";
+import { createFacetsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
-import { BUILDER_WAIT, findLevelName } from "../../calendar-page";
+import { BUILDER_WAIT, findFacetName } from "../../calendar-page";
 import { readServedApi } from "../calendar-api";
 
 import { getRenderedRouter, settle } from "./calendar-route-helpers";
@@ -48,9 +48,9 @@ async function move(change: Record<string, unknown>): Promise<void> {
   await settle();
 }
 
-/** Picks one action from a grouping level's menu. */
-async function pickLevelAction(level: string, action: string): Promise<void> {
-  fireEvent.click(await findLevelName("Start", level === "Year" ? 0 : 1));
+/** Picks one action from a grouping facet's menu. */
+async function pickFacetAction(facet: string, action: string): Promise<void> {
+  fireEvent.click(await findFacetName("Start", facet === "Year" ? 0 : 1));
   fireEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 
@@ -64,7 +64,7 @@ function queryMarchRow(): HTMLElement | null {
 
 /** Draws the table by year and month with no group open. */
 async function renderClosedTable(): Promise<void> {
-  await renderCalendarRoute(createLevelsLink("table"));
+  await renderCalendarRoute(createFacetsLink("table"));
   await screen.findAllByRole("button", { name: /2026/u }, BUILDER_WAIT);
   await settle();
 }
@@ -126,9 +126,9 @@ describe("the open groups of a page", () => {
     await renderClosedTable();
     const held = readServedApi().hold("groupPages");
 
-    await pickLevelAction("Year", "Expand all");
+    await pickFacetAction("Year", "Expand all");
     await held.requested;
-    await pickLevelAction("Year", "Collapse all");
+    await pickFacetAction("Year", "Collapse all");
     const sent = countRequests();
     held.release();
     await runPageClock(500);

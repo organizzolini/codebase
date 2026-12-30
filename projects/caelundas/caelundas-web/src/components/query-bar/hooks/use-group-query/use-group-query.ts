@@ -4,7 +4,7 @@ import { expandGrouping } from "@codebase/presentation";
 
 import { toLayoutAttributes } from "../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 
-import { NO_LEVELS } from "./event-groups.constants";
+import { NO_FACETS } from "./event-groups.constants";
 
 import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
@@ -37,5 +37,5 @@ export function useGroupQuery(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { isDefault: grouping === undefined, value: grouping ?? NO_LEVELS };
+  return { isDefault: grouping === undefined, value: grouping ?? NO_FACETS };
 }

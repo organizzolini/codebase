@@ -1,15 +1,17 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useChartState } from "./use-chart-state";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../graphql/generated/operations";
 
 const { cycleMetricSort, findMetricSortDirection, isMetricSort } = renderHook(
   () => useChartState(),
 ).result.current;
 
-const ASCENDING: SortLevelInput = { field: "events", order: "ASCENDING" };
+const ASCENDING: SortingFacetInput = { field: "events", order: "ASCENDING" };
 
 describe(useChartState, () => {
   it("returns its result", () => {
@@ -23,16 +25,7 @@ describe(useChartState, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useChartState());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
-    expect(result.current.findMetricSortDirection).toBe(
-      first.findMetricSortDirection,
-    );
-    expect(result.current.isMetricSort).toBe(first.isMetricSort);
+    expect(readChangedMembers(() => useChartState())).toStrictEqual([]);
   });
 
   describe(isMetricSort, () => {

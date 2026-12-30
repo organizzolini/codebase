@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 
 import { useTotals } from "./use-totals";
@@ -35,15 +37,7 @@ function createNode(
 
 describe(useTotals, () => {
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTotals());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.findGroupColor).toBe(first.findGroupColor);
-    expect(result.current.findGroupValue).toBe(first.findGroupValue);
-    expect(result.current.getSharePercent).toBe(first.getSharePercent);
-    expect(result.current.toTotalsCards).toBe(first.toTotalsCards);
+    expect(readChangedMembers(() => useTotals())).toStrictEqual([]);
   });
 
   describe(findGroupColor, () => {

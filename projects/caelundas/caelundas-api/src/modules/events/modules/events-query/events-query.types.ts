@@ -6,9 +6,9 @@ import type {
   CatalogMetric,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
-import type { EventGroupLevel } from "../grouping/grouping.types";
+import type { EventGroupFacet } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel } from "../sorting/sorting.types";
+import type { SortFacet } from "../sorting/sorting.types";
 import type {
   AnalyticalSort,
   QuerySqlHeading,
@@ -33,8 +33,8 @@ export interface EventsQuery {
   columns: readonly string[];
   dates: DateRange | null;
   filter: null | QuerySqlNode;
-  /** The levels grouped by; with none, the events or their whole set. */
-  grouping: readonly EventGroupLevel[];
+  /** The facets grouped by; with none, the events or their whole set. */
+  grouping: readonly EventGroupFacet[];
   index: AttributeIndex;
   /** The metrics each group is measured by, beside the sort's. */
   metrics: readonly CatalogMetric[];
@@ -43,7 +43,7 @@ export interface EventsQuery {
   /** Each opened path's headings; one with none reads every event. */
   paths: readonly (readonly QuerySqlHeading[])[];
   /** The order of the groups, or of the events. */
-  sort: readonly SortLevel[];
+  sort: readonly SortFacet[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
   /** The zone days and instants are read in. */

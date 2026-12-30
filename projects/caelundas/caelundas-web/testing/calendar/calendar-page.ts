@@ -76,6 +76,22 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
   }, BUILDER_WAIT);
 }
 
+/** The name of a Group facet, which opens its actions; facets of one date share it, told apart by place. */
+export async function findFacetName(
+  name: string,
+  at = 0,
+): Promise<HTMLElement> {
+  return waitFor(() => {
+    const found = within(
+      screen.getByRole("group", { name: "Group" }),
+    ).getAllByRole("button", { name })[at];
+
+    if (found === undefined) throw new Error(`No facet named ${name}`);
+
+    return found;
+  }, BUILDER_WAIT);
+}
+
 /**
  * Finds a Layout menu row by its value, such as `table`, opening the menu as needed.
  */
@@ -104,22 +120,6 @@ export async function findLayoutRow(value: string): Promise<HTMLElement> {
   }, BUILDER_WAIT);
 }
 
-/** The name of a Group facet, which opens its actions; levels of one date share it, told apart by place. */
-export async function findLevelName(
-  name: string,
-  at = 0,
-): Promise<HTMLElement> {
-  return waitFor(() => {
-    const found = within(
-      screen.getByRole("group", { name: "Group" }),
-    ).getAllByRole("button", { name })[at];
-
-    if (found === undefined) throw new Error(`No level named ${name}`);
-
-    return found;
-  }, BUILDER_WAIT);
-}
-
 /**
  * Waits for an event pill matching a name in the month's groups, and returns the first.
  */
@@ -134,7 +134,7 @@ export async function findMonthEvent(name: RegExp): Promise<HTMLElement> {
 }
 
 /**
- * Waits for an event pill matching a name in the month's groups, which open a level at a time, and returns all that match.
+ * Waits for an event pill matching a name in the month's groups, which open a facet at a time, and returns all that match.
  */
 export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
   return waitFor(() => {
@@ -217,6 +217,19 @@ export function queryMonthEvents(name: RegExp): HTMLElement[] {
       "[data-testid=calendar-event-pill]",
     ),
   ].filter((pill) => name.test(pill.textContent));
+}
+
+/**
+ * The table rows holding cells of a test id, each once however many of its columns do.
+ */
+export function queryTableRows(testId: string): HTMLElement[] {
+  return [
+    ...new Set(
+      screen
+        .queryAllByTestId(testId)
+        .flatMap((cell) => cell.closest("tr") ?? []),
+    ),
+  ];
 }
 
 /**

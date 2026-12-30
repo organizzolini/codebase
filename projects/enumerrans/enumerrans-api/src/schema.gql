@@ -85,7 +85,7 @@ type AttributeGroupingStep {
   """What it is called."""
   name: String!
 
-  """The grouping level it is."""
+  """The grouping facet it is."""
   slug: String!
 }
 
@@ -127,8 +127,8 @@ type CatalogLimits {
   """
   filterNodes: Int!
 
-  """Levels in a grouping."""
-  groupingLevels: Int!
+  """Facets in a grouping."""
+  groupingFacets: Int!
 
   """Attributes a selection returns."""
   selectingAttributes: Int!
@@ -138,8 +138,8 @@ type CatalogLimits {
   """
   sortingAttributes: Int
 
-  """Levels in a sorting."""
-  sortingLevels: Int!
+  """Facets in a sorting."""
+  sortingFacets: Int!
 }
 
 """How a filter condition compares its field with its values."""
@@ -263,7 +263,7 @@ type EnumerransGroupingStep {
   """What it means."""
   note: String!
 
-  """The grouping level it is."""
+  """The grouping facet it is."""
   slug: String!
 }
 
@@ -298,6 +298,19 @@ type EnumerransOeis {
   name: String!
   note: String!
   rank: Int!
+}
+
+type FacetPage {
+  headings: [Heading!]!
+  pageInfo: FacetPageInfo!
+}
+
+type FacetPageInfo {
+  page: Int!
+  size: Int!
+
+  """How many headings the facet holds."""
+  total: Int!
 }
 
 input FilterConditionInput {
@@ -336,7 +349,7 @@ input FilteringInput {
 
 input GroupingInput {
   """Group slugs, outermost first; at most 8."""
-  levels: [String!]!
+  facets: [String!]!
 }
 
 type Heading {
@@ -358,19 +371,6 @@ type HeadingMetric {
 
   """Null when the metric is undefined, as a division by zero."""
   value: Float
-}
-
-type LevelPage {
-  headings: [Heading!]!
-  pageInfo: LevelPageInfo!
-}
-
-type LevelPageInfo {
-  page: Int!
-  size: Int!
-
-  """How many headings the level holds."""
-  total: Int!
 }
 
 type NumberField {
@@ -420,13 +420,13 @@ type NumberSequence {
 
 type NumbersPage {
   """The page's headings; null once the path is as deep as the grouping."""
-  groups: LevelPage
+  groups: FacetPage
 
   """The page's numbers; null until the path is as deep as the grouping."""
   numbers: [NumberRow!]
 
   """The page's place and size, and how many numbers the path holds."""
-  pageInfo: LevelPageInfo!
+  pageInfo: FacetPageInfo!
 }
 
 input PaginationInput {
@@ -465,7 +465,7 @@ input QueryInput {
   pagination: PaginationInput!
 
   """
-  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping facets.
   """
   path: [String!]
   selecting: SelectingInput
@@ -478,7 +478,13 @@ input SelectingInput {
   attributes: [String!]!
 }
 
-input SortLevelInput {
+"""Which way a sort facet orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
+}
+
+input SortingFacetInput {
   """The slug to order by."""
   field: String!
 
@@ -486,15 +492,9 @@ input SortLevelInput {
   order: SortOrder!
 }
 
-"""Which way a sort level orders."""
-enum SortOrder {
-  ASCENDING
-  DESCENDING
-}
-
 input SortingInput {
-  """Sort levels, most significant first; at most 8."""
-  levels: [SortLevelInput!]!
+  """Sort facets, most significant first; at most 8."""
+  facets: [SortingFacetInput!]!
 }
 
 input ViewingInput {

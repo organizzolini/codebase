@@ -7,7 +7,7 @@ import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
-import { LevelsService } from "../levels/levels.service";
+import { FacetsService } from "../facets/facets.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { RequestsService } from "../requests/requests.service";
 
@@ -35,14 +35,14 @@ const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
 const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
   (rows) => rows[0]?.total ?? 0,
 );
-const levelPages = vi.fn<LevelsService["pages"]>();
+const facetPages = vi.fn<FacetsService["pages"]>();
 const query =
   vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
 
 const build = async (): Promise<NumbersService> => {
   const { instance } = await buildTestingModule(NumbersService, {
     providers: [
-      { provide: LevelsService, useValue: { pages: levelPages } },
+      { provide: FacetsService, useValue: { pages: facetPages } },
       { provide: NumbersQueryService, useValue: { compileNumbers, totalOf } },
       {
         provide: getDataSourceToken(),
@@ -79,7 +79,7 @@ describe(NumbersService, () => {
     statement.mockReset();
     setting.mockReset();
     compileNumbers.mockReset();
-    levelPages.mockReset();
+    facetPages.mockReset();
     compileNumbers.mockResolvedValue({
       parameters: [],
       sort: ["position"],
@@ -90,7 +90,7 @@ describe(NumbersService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NumbersService, {
       providers: [
-        { provide: LevelsService, useValue: {} },
+        { provide: FacetsService, useValue: {} },
         { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
         RequestsService,
@@ -209,7 +209,7 @@ describe(NumbersService, () => {
       const pages = await service.pages(
         [["primality/prime"], ["primality/unit"], ["primality/prime"]].map(
           (path) => ({
-            grouping: { levels: ["primality"] },
+            grouping: { facets: ["primality"] },
             pagination: { page: 1, size: 2 },
             path,
             selecting: { attributes: [] },
@@ -255,13 +255,13 @@ describe(NumbersService, () => {
         headings: [],
         pageInfo: { page: 1, size: 5, total: 3 },
       };
-      levelPages.mockResolvedValue([{ groups, items: 40 }]);
+      facetPages.mockResolvedValue([{ groups, items: 40 }]);
 
       await expect(
         service.pages(
           [
             {
-              grouping: { levels: ["primality", "abundance"] },
+              grouping: { facets: ["primality", "abundance"] },
               pagination: { page: 1, size: 5 },
               ...(path === undefined ? {} : { path }),
             },
@@ -275,7 +275,7 @@ describe(NumbersService, () => {
           pageInfo: { page: 1, size: 5, total: 40 },
         },
       ]);
-      expect(levelPages).toHaveBeenCalledExactlyOnceWith(
+      expect(facetPages).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           request: expect.objectContaining({
             metrics: ["mean-divisor-sum"],
@@ -285,17 +285,17 @@ describe(NumbersService, () => {
       expect(compileNumbers).not.toHaveBeenCalled();
     });
 
-    it("refuses an unknown selected attribute at a level of headings", async () => {
+    it("refuses an unknown selected attribute at a facet of headings", async () => {
       await expect(
         service.pages([
           {
-            grouping: { levels: ["primality"] },
+            grouping: { facets: ["primality"] },
             pagination: { page: 1, size: 5 },
             selecting: { attributes: ["no-such"] },
           },
         ]),
       ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
-      expect(levelPages).not.toHaveBeenCalled();
+      expect(facetPages).not.toHaveBeenCalled();
     });
 
     it("turns a refused statement into BAD_USER_INPUT", async () => {

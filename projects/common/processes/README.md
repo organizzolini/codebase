@@ -3,7 +3,10 @@
 Runs child processes for every project: no shell, never throws, and every outcome comes back as a result.
 
 ```ts
-const result = await executionService.executeAsync(["git", "status", "--short"], { cwd });
+const result = await executionService.executeAsync(
+  ["git", "status", "--short"],
+  { cwd },
+);
 ```
 
 - `execute`, `executeAsync`: return `{ status, stdout, stderr, timedOut, failure? }`. A command that never started or died to a signal reports status 1 with `failure`.
@@ -13,13 +16,28 @@ const result = await executionService.executeAsync(["git", "status", "--short"],
 `SnapshotsService` writes both sides of a branch into temporary folders, never touching the repository's index or files. `base` defaults to `main`, else `origin/main`; without `head`, the after side is the working tree.
 
 ```ts
-const branch = snapshotsService.open({ prefix: "my-tool-", workingDirectory: cwd });
+const branch = snapshotsService.open({
+  prefix: "my-tool-",
+  workingDirectory: cwd,
+});
 
 try {
   compare(branch);
 } finally {
   snapshotsService.remove(branch);
 }
+```
+
+`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. Its callbacks get the side's snapshot and its name, `before` or `after`. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
+
+```ts
+const { after, before } = await sidesService.exchange({
+  branch,
+  outputSchema: z.object({ files: z.number() }),
+  prefix: "my-tool-sides-",
+  requestFor: (snapshot) => ({ directory: snapshot.directory }), // undefined starts nothing
+  script: fileURLToPath(import.meta.resolve("my-tool/side")),
+});
 ```
 
 `NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts.

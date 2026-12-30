@@ -14,7 +14,7 @@ export interface UseLayoutGroupsStateResult {
    */
   areSameIds: (left: readonly string[], right: readonly string[]) => boolean;
   /**
-   * What can be done to the groups at some levels: close.
+   * What can be done to the groups at some facets: close.
    */
   getCollapseActions: (
     state: Pick<LayoutGroupsState, "expanded" | "groupIds" | "groupLevels">,

@@ -2,7 +2,7 @@ import type {
   MetricFieldsFragment,
   SortOrder,
 } from "../../../../../../../../graphql/generated/operations";
-import type { UseGroupLevelsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { UseGroupFacetsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
 import type { LoadedMetrics } from "../../../../hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutProperties } from "../../../../layout-database-metrics.types";
@@ -27,8 +27,8 @@ export interface LayoutChart {
  * What the layout read and grouped: groups, metrics and totals.
  */
 export interface UseLayoutDatabaseChartsData {
+  facets: Pick<UseGroupFacetsResult, "error">;
   grouped: UseLayoutMetricGroupsResult;
-  levels: Pick<UseGroupLevelsResult, "error">;
   read: LoadedMetrics;
 }
 

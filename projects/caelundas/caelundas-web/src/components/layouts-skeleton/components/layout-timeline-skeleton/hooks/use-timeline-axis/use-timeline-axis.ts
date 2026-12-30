@@ -5,7 +5,7 @@ import {
   getTimelineDays,
   toDays,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useEventFormat } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useDayFormat } from "../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import {
   DAYS_PER_WEEK,
   MILLISECONDS_PER_DAY,
@@ -33,10 +33,10 @@ export function useTimelineAxis(
   const { anchor, scale, today } = days;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useEventFormat();
+  const { formatDayHeading } = useDayFormat();
 
   // 🏗 Setup
-  const { center, groups, units, width } = useMemo(() => {
+  const { center, headings, units, width } = useMemo(() => {
     const visible = getTimelineDays(scale, anchor);
     const shown = listDays(visible);
     const toLabel = (label: string | undefined): string | undefined =>
@@ -47,10 +47,12 @@ export function useTimelineAxis(
       center:
         (toOpening(anchor) - visible.start.getTime()) /
         (visible.end.getTime() - visible.start.getTime()),
-      groups: listGroups(scale, shown).map((group) => ({
-        ...group,
-        label: toLabel(group.label),
-      })),
+      headings: listHeadings(scale, shown).map((heading) =>
+        heading.map((part) => ({
+          ...part,
+          label: toLabel(part.label),
+        })),
+      ),
       units: columns.map((unit) => ({
         ...unit,
         isToday: today?.startsWith(unit.key) ?? false,
@@ -65,7 +67,7 @@ export function useTimelineAxis(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { center, groups, units, width };
+  return { center, headings, units, width };
 }
 
 // 🔏 Private Functions
@@ -135,17 +137,20 @@ function listDays(span: Readonly<Parameters<typeof toDays>[0]>): string[] {
 }
 
 /**
- * The headings over a scale's columns: the day, its quarters, else its weeks.
+ * The rows heading a scale's columns, as the timeline stacks them.
  */
-function listGroups(
+function listHeadings(
   scale: TimelineScale,
   days: readonly string[],
-): TimelineAxisPart[] {
-  if (scale === "day") {
-    return joinDays(days, toFullDay);
-  }
+): TimelineAxisPart[][] {
+  const rows = {
+    day: [toFullDay],
+    month: [toFullMonth, toWeek],
+    week: [toFullMonth, toWeek],
+    year: [toYear, toHalf, toQuarter],
+  };
 
-  return joinDays(days, scale === "year" ? toQuarter : toWeek);
+  return rows[scale].map((toPart) => joinDays(days, toPart));
 }
 
 /**
@@ -180,6 +185,25 @@ function toFullDay(day: string): Omit<TimelineAxisPart, "span"> {
       year: "numeric",
     }),
   };
+}
+
+/**
+ * The month a day is in, in full: `December 2026`.
+ */
+function toFullMonth(day: string): Omit<TimelineAxisPart, "span"> {
+  return {
+    key: day.slice(0, "YYYY-MM".length),
+    label: formatDay(day, { month: "long", year: "numeric" }),
+  };
+}
+
+/**
+ * The half a day is in: `H2 2026`.
+ */
+function toHalf(day: string): Omit<TimelineAxisPart, "span"> {
+  const label = `${day.slice(5, 7) < "07" ? "H1" : "H2"} ${day.slice(0, 4)}`;
+
+  return { key: label, label };
 }
 
 /**
@@ -228,4 +252,13 @@ function toWeek(day: string): Omit<TimelineAxisPart, "span"> {
     key: sunday,
     label: `W${String(week)} ${formatDay(sunday, { day: "numeric", month: "short" })} - ${formatDay(saturday, { day: "numeric" })}`,
   };
+}
+
+/**
+ * The year a day is in: `2026`.
+ */
+function toYear(day: string): Omit<TimelineAxisPart, "span"> {
+  const label = day.slice(0, 4);
+
+  return { key: label, label };
 }

@@ -1,14 +1,14 @@
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
+  ValuedAttribute,
 } from "../../../calendar-frame/events-api.types";
 import type { ColorScheme } from "./calendar-color-schemes.types";
 
 // 🏷️ Types
 
 /**
- * The events to color, and the grouping whose levels color them.
+ * The events to color, and the grouping whose facets color them.
  */
 export interface UseGroupColoringsProperties {
   /**
@@ -16,11 +16,11 @@ export interface UseGroupColoringsProperties {
    */
   colors: boolean;
   events: readonly CalendarEventRecord[];
+  grouping: FacetsGrouping;
   /**
    * The attribute fields the data has, which name the groups.
    */
-  facets: readonly FacetFieldsFragment[];
-  grouping: LevelsGrouping;
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 /**

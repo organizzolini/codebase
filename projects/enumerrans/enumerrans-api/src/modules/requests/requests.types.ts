@@ -20,9 +20,9 @@ export type MetricNode = MetricDefinition["expression"];
 
 /** A validated query, as the two statements read it. */
 export interface NumbersQueryRequest {
+  /** The grouping's slugs, top facet first. */
+  readonly facets?: readonly string[];
   readonly filter?: FilterTreeNode;
-  /** The grouping's slugs, top level first. */
-  readonly levels?: readonly string[];
   /** Metric slugs, measured per heading. */
   readonly metrics?: readonly string[];
   readonly page: { readonly limit: number; readonly offset: number };
@@ -31,7 +31,7 @@ export interface NumbersQueryRequest {
   readonly sorting?: readonly NumbersSorting[];
 }
 
-/** A sorting level: `count`, `value`, a field or sortable tag. */
+/** A sorting facet: `count`, `value`, a field or sortable tag. */
 export interface NumbersSorting {
   readonly field: string;
   readonly order: "ascending" | "descending";

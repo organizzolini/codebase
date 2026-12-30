@@ -20,20 +20,24 @@ export function useLayoutCalendarGroups(
     colorOf,
     dispatch,
     expanded,
-    facets,
     failed,
     groupColors,
     grouping,
+    icons,
     spans,
+    valuedAttributes,
   } = properties;
 
   // 🪝 Hooks
-  // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
+  // The groups last read stay drawn while a changed query reads its top facet again, so the cells stay in place.
   const { groups } = useKeptGroups(properties.groups);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const fields = useMemo(
+    () => createEventGroupFields(valuedAttributes),
+    [valuedAttributes],
+  );
   const setPlaces = useCallback(
-    (places: readonly string[], isOpen: boolean, isFilling = false): void => {
-      dispatch({ isFilling, isOpen, places, type: "place" });
+    (places: readonly string[], isOpen: boolean): void => {
+      dispatch({ isOpen, places, type: "place" });
     },
     [dispatch],
   );
@@ -52,6 +56,7 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
+      icons,
       setPlaces,
       spans,
       toggle,
@@ -64,6 +69,7 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
+      icons,
       setPlaces,
       spans,
       toggle,

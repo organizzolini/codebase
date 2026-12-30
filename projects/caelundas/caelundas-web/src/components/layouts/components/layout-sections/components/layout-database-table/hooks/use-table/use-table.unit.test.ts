@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { useTable } from "./use-table";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -72,7 +74,7 @@ const { getCellText, getColumnWidth, getTableWidth, resolveColumns } =
 function record(id: string, start: string): CalendarEventRecord {
   const at = new Date(start);
 
-  return {
+  return createEventRecord({
     attributes: [
       {
         depth: 1,
@@ -96,15 +98,11 @@ function record(id: string, start: string): CalendarEventRecord {
         path: "sign_aries",
       },
     ],
-    color: null,
-    durationMinutes: 0,
     end: new Date(at.getTime() + 3_600_000),
     id,
     name: `Event ${id}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 const FIELDS: EventGroupField[] = [

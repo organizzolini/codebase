@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
@@ -19,7 +19,7 @@ import { useEventQueryAttributes } from "./use-event-query-attributes";
 
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
+  ValuedAttribute,
 } from "../../../../../../../calendar-frame/events-api.types";
 
 const { buildAttributeItems } = renderHook(() => useEventQueryAttributes())
@@ -34,12 +34,12 @@ const { buildGroupSections } = renderHook(() => useEventQueryGroup()).result
 const { buildSortSections } = renderHook(() => useEventQuerySort()).result
   .current;
 
-const SIGN_FACET: FacetFieldsFragment = facet({
+const SIGN_ATTRIBUTE: ValuedAttribute = valuedAttribute({
   id: "sign",
   name: "Sign",
   values: [
-    facetValue({ count: 1, id: "sign-aries", name: "Aries" }),
-    facetValue({ count: 1, id: "sign-leo", name: "Leo" }),
+    attributeValue({ count: 1, id: "sign-aries", name: "Aries" }),
+    attributeValue({ count: 1, id: "sign-leo", name: "Leo" }),
   ],
 });
 
@@ -66,7 +66,10 @@ describe(useEventQueryAttributes, () => {
   describe(buildAttributeItems, () => {
     it("indents each value one step under its field's row", () => {
       const items = buildAttributeItems(
-        listEventAttributes(SIGN_EVENT, createEventGroupFields([SIGN_FACET])),
+        listEventAttributes(
+          SIGN_EVENT,
+          createEventGroupFields([SIGN_ATTRIBUTE]),
+        ),
         {
           describe: (attribute) => ({
             checked: false,
@@ -88,7 +91,7 @@ describe(useEventQueryAttributes, () => {
 
     it("keeps the same rows in Sort by and Filter by, and the fields alone in Group by", () => {
       const query = createQueryValue({
-        fields: createEventGroupFields([SIGN_FACET]),
+        fields: createEventGroupFields([SIGN_ATTRIBUTE]),
       });
       const group = buildGroupSections(SIGN_EVENT, query).attributes;
       const sort = buildSortSections(SIGN_EVENT, query).attributes;

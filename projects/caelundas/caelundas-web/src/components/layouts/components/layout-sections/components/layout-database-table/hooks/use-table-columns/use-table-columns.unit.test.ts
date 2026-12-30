@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import { useTableColumns } from "./use-table-columns";
 
-const FACETS: never[] = [];
+const VALUED_ATTRIBUTES: never[] = [];
 
 describe(useTableColumns, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useTableColumns({ facets: FACETS, grouping: { levels: [] } }),
+      useTableColumns({
+        grouping: { facets: [] },
+        valuedAttributes: VALUED_ATTRIBUTES,
+      }),
     );
 
     expect(result.current).toStrictEqual({
@@ -20,16 +23,19 @@ describe(useTableColumns, () => {
 
   it("leads an ungrouped table with the number column", () => {
     const { result } = renderHook(() =>
-      useTableColumns({ facets: FACETS, grouping: { levels: [] } }),
+      useTableColumns({
+        grouping: { facets: [] },
+        valuedAttributes: VALUED_ATTRIBUTES,
+      }),
     );
 
     expect(result.current.columns[0]?.kind).toBe("number");
   });
 
   it("leads a grouped table with the group column, and keeps the columns across a rerender", () => {
-    const grouping = { levels: ["year"] };
+    const grouping = { facets: ["year"] };
     const { rerender, result } = renderHook(() =>
-      useTableColumns({ facets: FACETS, grouping }),
+      useTableColumns({ grouping, valuedAttributes: VALUED_ATTRIBUTES }),
     );
     const first = result.current.columns;
 

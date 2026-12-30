@@ -34,6 +34,7 @@ import {
 } from "../../index";
 import { ExecutionService } from "../execution/execution.service";
 
+import { ScratchService } from "./modules/scratch/scratch.service";
 import { SnapshotsService } from "./snapshots.service";
 
 import type { Branch, ChangedFile } from "./snapshots.types";
@@ -50,7 +51,7 @@ const readRoot = (branch: Branch): string => branch.root;
 /** The service, over the real execution service. */
 async function build(): Promise<SnapshotsService> {
   const { instance } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService],
+    providers: [ExecutionService, ScratchService],
   });
 
   return instance;

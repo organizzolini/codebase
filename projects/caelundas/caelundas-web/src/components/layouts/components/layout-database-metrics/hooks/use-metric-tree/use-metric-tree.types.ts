@@ -1,4 +1,4 @@
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
@@ -18,10 +18,10 @@ export interface UseMetricTreeResult {
     expanded: ReadonlySet<string>,
   ) => MetricNode[];
   /**
-   * The tree with every level ordered by the sorts, the first.
+   * The tree with every facet ordered by the sorts, the first.
    */
   sortMetricGroups: (
     groups: readonly MetricGroup[],
-    sorts: readonly SortLevelInput[] | undefined,
+    sorts: readonly SortingFacetInput[] | undefined,
   ) => readonly MetricGroup[];
 }

@@ -5,7 +5,7 @@ import { readCalendarEvents } from "../../../../../calendar-frame/events-api.uti
 import {
   listClauses,
   toCalendarEventsInput,
-} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { toEventDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type {

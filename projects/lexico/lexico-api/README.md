@@ -29,7 +29,7 @@ The API applies `lexico-db`'s pending migrations when it starts.
 Three queries list every Latin lemma, grouped, filtered, sorted and paged:
 
 - `attributes`: what a query may name, and its limits. It has no metrics.
-- `dictionaryLevel`: one page of headings, such as each part of speech, with
+- `dictionaryFacet`: one page of headings, such as each part of speech, with
   how many lemmas each holds.
 - `dictionaryLemmas`: one page of lemmas, with the selected parts of each and,
   under a ranked filter, how it matched. `matches`, `is similar to` and `means`
@@ -49,15 +49,15 @@ text.
 | `usage`       | `adverb-type`, `preposition-case`                                                                   |
 | `texts`       | `lemma`, `translation`, `forms`, `text`, `translations`, `etymology`, `pronunciation`               |
 
-The last two queries take the same `QueryInput`. `grouping.levels` names the
+The last two queries take the same `QueryInput`. `grouping.facets` names the
 attributes to group by, outermost first; a root there stands for its attributes
 that group, in order. `path` names the opened headings from the top, one
-`attribute/value` per level: `dictionaryLevel` returns the next level's
+`attribute/value` per facet: `dictionaryFacet` returns the next facet's
 headings, and `dictionaryLemmas` the lemmas there, as many as that heading
 counted. `selecting` names the
 parts `dictionaryLemmas` returns; without it, all of them.
 
-`dictionaryLevelByPath` and `dictionaryLemmasByPath` answer the same for several
+`dictionaryFacetByPath` and `dictionaryLemmasByPath` answer the same for several
 opened headings at once, from one statement: `paths` holds 1 to 32 paths, all
 equally deep, the query then has no `path`, and the answers come in the order of
 the paths.
@@ -90,7 +90,7 @@ The nouns that match _amor_, grouped by declension:
       }
     }
   }
-  dictionaryLevel(
+  dictionaryFacet(
     query: {
       filtering: {
         root: {
@@ -108,7 +108,7 @@ The nouns that match _amor_, grouped by declension:
           ]
         }
       }
-      grouping: { levels: ["declension"] }
+      grouping: { facets: ["declension"] }
       pagination: { page: 1, size: 20 }
     }
   ) {
@@ -135,7 +135,7 @@ The third declension's lemmas, best match first, with only their translations:
           condition: { field: "text", operator: MATCHES, values: ["amor"] }
         }
       }
-      grouping: { levels: ["declension"] }
+      grouping: { facets: ["declension"] }
       path: ["declension/third-declension"]
       selecting: { attributes: ["translations"] }
       pagination: { page: 1, size: 20 }

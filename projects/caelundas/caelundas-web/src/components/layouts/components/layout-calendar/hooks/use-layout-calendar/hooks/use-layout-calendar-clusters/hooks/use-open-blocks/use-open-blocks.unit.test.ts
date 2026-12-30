@@ -2,6 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { isOpenAt } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
@@ -33,8 +35,8 @@ const { placeSpans } = renderHook(() => useGroupBlock()).result.current;
 const GROUP = { id: "/0:aries", key: "aries", label: "Aries" };
 const PROPERTIES = {
   events: [CLUSTER],
+  facets: 0,
   groups: new Map([[CLUSTER.id, GROUP]]),
-  levels: 0,
   members: new Map([[CLUSTER.id, MEMBERS]]),
   opening: {
     expanded: new Set<string>(),
@@ -84,14 +86,9 @@ describe(useOpenBlocks, () => {
   });
 
   it("keeps each member of its result across a rerender", () => {
-    const { rerender, result } = renderHook(() => useOpenBlocks(PROPERTIES));
-    const first = result.current;
-
-    rerender();
-
-    for (const key of Object.keys(first) as (keyof typeof first)[]) {
-      expect(result.current[key]).toBe(first[key]);
-    }
+    expect(readChangedMembers(() => useOpenBlocks(PROPERTIES))).toStrictEqual(
+      [],
+    );
   });
 
   it("opens a pressed cluster and grows its block, and closes it when pressed again", () => {
@@ -158,10 +155,10 @@ describe(useOpenBlocks, () => {
       createRecord("s1", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),
       createRecord("s2", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),
     ];
-    const grownMinutes = (levels: number, members: typeof MEMBERS): number => {
+    const grownMinutes = (facets: number, members: typeof MEMBERS): number => {
       const { result } = renderHook(() =>
         useSharedBlocks([], {
-          levels,
+          facets,
           members: new Map([[CLUSTER.id, members]]),
         }),
       );
@@ -182,7 +179,7 @@ describe(useOpenBlocks, () => {
       expect(grownMinutes(0, SHORT)).toBe(36 + 23);
     });
 
-    it("adds a header for each nested level, and stops at the cap", () => {
+    it("adds a header for each nested facet, and stops at the cap", () => {
       expect(grownMinutes(1, SHORT)).toBe(36 * 2 + 23);
 
       const long = [

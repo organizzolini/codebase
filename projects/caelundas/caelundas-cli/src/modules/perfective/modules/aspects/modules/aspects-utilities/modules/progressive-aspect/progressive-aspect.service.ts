@@ -61,7 +61,7 @@ export class ProgressiveAspectService {
 
     return Object.entries(groups).flatMap(([key, group]) => {
       const [first] = group;
-      const labels = first === undefined ? [] : labelsOf(first);
+      const labels = group.slice(0, 1).flatMap((event) => labelsOf(event));
       if (labels.length !== 3) {
         this.logger.warn(
           "📐 Skipping aspect events that do not name two bodies and an aspect",

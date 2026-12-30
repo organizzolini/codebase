@@ -33,7 +33,7 @@ export function MeanderResults(
 
   // 🪝 Hooks
   const { describeFailure } = useMeandersFailure();
-  const { readLevel, readRows } = useMeandersReads();
+  const { readFacet, readRows } = useMeandersReads();
 
   // 🏗 Setup
   const { unknownError } = query;
@@ -68,7 +68,7 @@ export function MeanderResults(
           noun="meanders"
           onChange={query.handleChange}
           onTotal={query.onTotal}
-          readLevel={readLevel}
+          readFacet={readFacet}
           readRows={readRows}
           renderCard={(meander) => (
             <MeanderEntry

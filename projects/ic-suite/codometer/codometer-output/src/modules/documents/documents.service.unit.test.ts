@@ -210,6 +210,22 @@ describe(DocumentsService, () => {
       });
     });
 
+    it("writes an empty output file, and still splices the section, when there is nothing to report", async () => {
+      const output = path.join(makeDirectory(), "section.md");
+      const markdown = path.join(makeDirectory(), "document.md");
+
+      await service.emit({
+        body: "nothing",
+        destination: { markdown, output },
+        isEmptyOutput: true,
+        label: "stand-in",
+        markers: MARKERS,
+      });
+
+      expect(readFileSync(output, "utf8")).toBe("");
+      expect(readFileSync(markdown, "utf8")).toContain("nothing");
+    });
+
     it("splices into a document, keeping the prose around it", async () => {
       const markdown = path.join(makeDirectory(), "document.md");
       writeFileSync(markdown, "## Summary\n\nProse.\n", "utf8");

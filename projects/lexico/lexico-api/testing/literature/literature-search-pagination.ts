@@ -1,24 +1,19 @@
 import { expect } from "vitest";
 
+import {
+  type ConnectionPage,
+  nodesOf,
+  walkBackward,
+  walkForward,
+} from "./relay-connection-walk";
+
 /** Fetches one page of a fixed search, so pages can be walked. */
 export type FetchLiteratureSearchPage = (
   pagination: LiteratureSearchPageArguments,
 ) => Promise<LiteratureSearchPage>;
 
-/** Relay connection parts every search returns; absent cursors are `null`. */
-export interface LiteratureSearchPage {
-  readonly edges: readonly {
-    readonly cursor: string;
-    readonly node: { readonly id: string };
-  }[];
-  readonly pageInfo: {
-    readonly endCursor?: null | string | undefined;
-    readonly hasNextPage: boolean;
-    readonly hasPreviousPage: boolean;
-    readonly startCursor?: null | string | undefined;
-  };
-  readonly totalCount: number;
-}
+/** A page of a search's results. */
+export type LiteratureSearchPage = ConnectionPage<{ readonly id: string }>;
 
 /** The Relay page arguments a literature search accepts. */
 export interface LiteratureSearchPageArguments {
@@ -36,7 +31,7 @@ export async function expectLiteratureSearchPagination(
   pageSize: number,
 ): Promise<string[]> {
   const everything = await fetchPage({});
-  const ids = pageIds(everything);
+  const ids = idsOf([everything]);
 
   expect(everything.totalCount).toBe(ids.length);
   expect(new Set(ids).size).toBe(ids.length);
@@ -46,12 +41,22 @@ export async function expectLiteratureSearchPagination(
     hasPreviousPage: false,
   });
 
-  await expect(
-    walkForward(fetchPage, pageSize, ids.length),
-  ).resolves.toStrictEqual(ids);
-  await expect(
-    walkBackward(fetchPage, pageSize, ids.length),
-  ).resolves.toStrictEqual(ids);
+  const forward = await walkForward(async (after) =>
+    fetchPage({ ...(after !== null && { after }), first: pageSize }),
+  );
+  const backward = await walkBackward(async (before) =>
+    fetchPage({ ...(before !== null && { before }), last: pageSize }),
+  );
+  for (const page of [...forward, ...backward]) {
+    expectPageShape(page, pageSize, ids.length);
+  }
+
+  expect(idsOf(forward)).toStrictEqual(ids);
+  expect(forward[0]?.pageInfo.hasPreviousPage).toBe(false);
+  expect(forward.at(-1)?.pageInfo.hasNextPage).toBe(false);
+  expect(idsOf(backward.toReversed())).toStrictEqual(ids);
+  expect(backward[0]?.pageInfo.hasNextPage).toBe(false);
+  expect(backward.at(-1)?.pageInfo.hasPreviousPage).toBe(false);
 
   return ids;
 }
@@ -69,49 +74,7 @@ function expectPageShape(
   expect(page.pageInfo.endCursor).toBe(page.edges.at(-1)?.cursor);
 }
 
-/** Lists a page's node ids in edge order. */
-function pageIds(page: LiteratureSearchPage): string[] {
-  return page.edges.map((edge) => edge.node.id);
-}
-
-/** Walks `last`/`before` pages from the end until no previous page remains. */
-async function walkBackward(
-  fetchPage: FetchLiteratureSearchPage,
-  pageSize: number,
-  totalCount: number,
-): Promise<string[]> {
-  const ids: string[] = [];
-  let before: string | undefined;
-  for (let pageNumber = 0; pageNumber <= totalCount; pageNumber++) {
-    const page = await fetchPage(
-      before === undefined ? { last: pageSize } : { before, last: pageSize },
-    );
-    expectPageShape(page, pageSize, totalCount);
-    if (pageNumber === 0) expect(page.pageInfo.hasNextPage).toBe(false);
-    ids.unshift(...pageIds(page));
-    if (!page.pageInfo.hasPreviousPage) return ids;
-    before = page.pageInfo.startCursor ?? undefined;
-  }
-  throw new Error("Backward pagination never reported a first page");
-}
-
-/** Walks `first`/`after` pages from the start until no next page remains. */
-async function walkForward(
-  fetchPage: FetchLiteratureSearchPage,
-  pageSize: number,
-  totalCount: number,
-): Promise<string[]> {
-  const ids: string[] = [];
-  let after: string | undefined;
-  for (let pageNumber = 0; pageNumber <= totalCount; pageNumber++) {
-    const page = await fetchPage(
-      after === undefined ? { first: pageSize } : { after, first: pageSize },
-    );
-    expectPageShape(page, pageSize, totalCount);
-    if (pageNumber === 0) expect(page.pageInfo.hasPreviousPage).toBe(false);
-    ids.push(...pageIds(page));
-    if (!page.pageInfo.hasNextPage) return ids;
-    after = page.pageInfo.endCursor ?? undefined;
-  }
-  throw new Error("Forward pagination never reported a last page");
+/** The ids of every node, in page order then edge order. */
+function idsOf(pages: readonly LiteratureSearchPage[]): string[] {
+  return nodesOf(pages).map(({ id }) => id);
 }

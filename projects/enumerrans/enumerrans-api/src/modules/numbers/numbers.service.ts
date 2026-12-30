@@ -8,7 +8,7 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
-import { LevelsService } from "../levels/levels.service";
+import { FacetsService } from "../facets/facets.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 import { RequestsService } from "../requests/requests.service";
@@ -27,7 +27,7 @@ import type {
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
- * Answers a query with its level's headings, through `LevelsService`, or with a
+ * Answers a query with its facet's headings, through `FacetsService`, or with a
  * page of numbers, whose fields and tags two Postgres queries read.
  */
 @Injectable()
@@ -35,7 +35,7 @@ export class NumbersService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly levelsService: LevelsService,
+    private readonly facetsService: FacetsService,
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly queryPathsService: QueryPathsService,
@@ -152,12 +152,12 @@ export class NumbersService {
       const metrics = metricsSchema.parse(metricSlugs);
       const query = this.requestsService.toQueryRequest(inputs, metrics);
       const { pagination, request, selecting } = query;
-      // Checked at every level, though only numbers are selected.
+      // Checked at every facet, though only numbers are selected.
       const { fields, tags } = this.selectionOf(selecting);
-      const { levels = [], paths = [[]] } = request;
+      const { facets = [], paths = [[]] } = request;
 
-      if (levels.length > this.queryPathsService.firstOf(paths).length) {
-        const pages = await this.levelsService.pages(query);
+      if (facets.length > this.queryPathsService.firstOf(paths).length) {
+        const pages = await this.facetsService.pages(query);
 
         return pages.map(({ groups, items }) => ({
           groups,

@@ -9,13 +9,13 @@ import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
   LoadedGroup,
   MetricGroup,
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
-import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { UseGroupFacetsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.types";
 import type { UsePendingContentsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-pending-contents/use-pending-contents.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 import type {
@@ -29,7 +29,7 @@ import type {
  * Gives the groups read as a sorted metrics tree, which are open, and those shown now; the last read stays meanwhile.
  */
 export function useLayoutMetricGroups(
-  levels: UseGroupLevelsResult,
+  facets: UseGroupFacetsResult,
   options: Readonly<UseLayoutMetricGroupsOptions>,
 ): UseLayoutMetricGroupsResult {
   const { open: shared, sort } = options;
@@ -37,12 +37,12 @@ export function useLayoutMetricGroups(
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
   const { getPendingContents } = usePendingContents();
-  const { groups: loaded } = useKeptGroups(levels.groups);
+  const { groups: loaded } = useKeptGroups(facets.groups);
   const { flattenMetricGroups, sortMetricGroups } = useMetricTree();
-  const { failed } = levels;
+  const { failed } = facets;
   const { expanded } = shared.state;
   // Groups kept while a new tree is read show no placeholders: what waits is known only from the answer itself.
-  const answered = levels.groups !== null;
+  const answered = facets.groups !== null;
   // Every group the API returns, empty ones too: none is ever left out.
   const groups = useMemo(
     () =>
@@ -81,7 +81,7 @@ export function useLayoutMetricGroups(
 // 🔏 Private Functions
 
 /**
- * The loaded groups as the metrics tree: no values means no data, and an unloaded level means no children.
+ * The loaded groups as the metrics tree: no values means no data, and an unloaded facet means no children.
  */
 function toMetricGroups(
   groups: readonly LoadedGroup[],
@@ -132,14 +132,14 @@ function toMetricGroups(
  */
 function toMetricSort(
   catalog: Readonly<MetricCatalog>,
-  sort: readonly SortLevelInput[] | undefined,
-): SortLevelInput[] {
-  const levels = sort ?? [];
-  const other = levels.findIndex(
+  sort: readonly SortingFacetInput[] | undefined,
+): SortingFacetInput[] {
+  const facets = sort ?? [];
+  const other = facets.findIndex(
     ({ field }) => field !== "duration" && !isMetricName(catalog, field),
   );
 
-  return levels.slice(0, other === -1 ? levels.length : other);
+  return facets.slice(0, other === -1 ? facets.length : other);
 }
 
 /**

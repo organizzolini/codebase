@@ -5,12 +5,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { Token } from "@codebase/lexico-db";
 
-import {
-  type ReadingApplication,
-  startReadingApplication,
-} from "../../../../../../../testing/applications/reading-application";
+import { startReadingApplication } from "../../../../../../../testing/applications/reading-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/database";
-import { passageLineAt } from "../../../../../../../testing/fixtures/reading-passage";
+import {
+  passageLineAt,
+  type ReadingPassage,
+} from "../../../../../../../testing/fixtures/reading-passage";
+
+import type { SeededApplication } from "../../../../../../../testing/applications/seeded-application";
 
 /** A word candidate as the card selects one. */
 interface Candidate {
@@ -55,13 +57,13 @@ const WORD_CANDIDATES = `
 `;
 
 describe("word candidates end to end", () => {
-  let application: ReadingApplication;
+  let application: SeededApplication<ReadingPassage>;
   let tokenIds: Map<string, string>;
 
   beforeAll(async () => {
     application = await startReadingApplication();
     const response = await application.execute(LINE_TOKENS, {
-      lineId: passageLineAt(application.passage, 0).id,
+      lineId: passageLineAt(application.seeded, 0).id,
     });
     const tokens = response.data?.["tokens"] as TokenConnection | undefined;
     const edges = tokens?.edges ?? [];
@@ -69,7 +71,7 @@ describe("word candidates end to end", () => {
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
-    await application.close();
+    await application.stop();
   });
 
   /** Asks the word card for the candidates of the token with this spelling. */
@@ -78,11 +80,10 @@ describe("word candidates end to end", () => {
     if (tokenId === undefined) {
       throw new Error(`The passage has no token "${data}"`);
     }
-    const response = await application.execute(WORD_CANDIDATES, { tokenId });
-
-    expect(response.errors).toBeUndefined();
-
-    return response.data?.["wordCandidates"] as Candidate[];
+    const { wordCandidates } = await application.query<{
+      wordCandidates: Candidate[];
+    }>(WORD_CANDIDATES, { tokenId });
+    return wordCandidates;
   }
 
   it("returns one candidate for an unambiguous word", async () => {

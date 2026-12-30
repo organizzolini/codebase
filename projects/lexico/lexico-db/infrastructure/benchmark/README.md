@@ -115,7 +115,7 @@ load of 2.3 to 3.8. Postgres finds text matches; DuckDB does everything else.
 | part of speech is noun                              |                    169 |                 52 |
 | no filter                                           |                    143 |                 87 |
 
-| `dictionaryLevel`                                           |                p95 |
+| `dictionaryFacet`                                           |                p95 |
 | ----------------------------------------------------------- | -----------------: |
 | part of speech, frequency, or a noun's gender or declension |         at most 84 |
 | declension of nouns, `text matches` the four terms          | 300, 201, 197, 190 |

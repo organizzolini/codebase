@@ -35,8 +35,8 @@ const PICKED: QueryState = {
       { either: "or-1", field: "color", operator: "IS", values: ["red"] },
     ],
   },
-  grouping: { levels: ["color", "shape"] },
-  sorting: { levels: [{ field: "place", order: "DESCENDING" }] },
+  grouping: { facets: ["color", "shape"] },
+  sorting: { facets: [{ field: "place", order: "DESCENDING" }] },
 };
 
 const EXTRAS: Readonly<Record<string, Partial<Attribute>>> = {
@@ -341,7 +341,7 @@ describe(QuerySheet, () => {
       fireEvent.click(within(picked).getByRole("button", { name: "color" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
 
-      expect(last()?.grouping?.levels).toStrictEqual(["shape", "color"]);
+      expect(last()?.grouping?.facets).toStrictEqual(["shape", "color"]);
     });
 
     it("says which way a sort goes", async () => {
@@ -425,11 +425,11 @@ describe(QuerySheet, () => {
 
       fireEvent.click(check("All of look"));
 
-      expect(last()?.grouping?.levels).toStrictEqual(["look"]);
+      expect(last()?.grouping?.facets).toStrictEqual(["look"]);
 
       fireEvent.click(check(/^place/u));
 
-      expect(last()?.grouping?.levels).toStrictEqual(["look", "place"]);
+      expect(last()?.grouping?.facets).toStrictEqual(["look", "place"]);
     });
 
     it("opens an attribute's values as chips, each ticked in place", async () => {
@@ -482,7 +482,7 @@ describe(QuerySheet, () => {
 
     it("says why a limit blocks a row, and tries nothing", async () => {
       const { onChange } = show({
-        limits: { sortingLevels: 1 },
+        limits: { sortingFacets: 1 },
         query: PICKED,
       });
       await openTab("Sort");
@@ -882,7 +882,7 @@ describe(QuerySheet, () => {
     });
 
     it("describes a blocked box by why, and names a heading by itself", async () => {
-      show({ limits: { sortingLevels: 1 }, query: PICKED });
+      show({ limits: { sortingFacets: 1 }, query: PICKED });
       await openTab("Sort");
       const box = check("All of look");
       const described = box.getAttribute("aria-describedby") ?? "";
@@ -1021,7 +1021,7 @@ describe(QuerySheet, () => {
       expect(button(/^Filter/u)).toBeDefined();
     });
 
-    it("lists the levels a page sets itself, locked, around the picks", async () => {
+    it("lists the facets a page sets itself, locked, around the picks", async () => {
       show({
         locked: {
           after: [{ key: "b", label: "Later", lockedReason: "Set below" }],

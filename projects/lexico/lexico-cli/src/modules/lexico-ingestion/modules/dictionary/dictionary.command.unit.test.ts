@@ -4,14 +4,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { promptsMock } from "@codebase/testing";
+import { mockStandardInputTerminal, promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   resetCommandTestHarness,
   runCommandLine,
 } from "../../../../../testing/command-harness";
-import { mockStandardInputTerminal } from "../../../../../testing/mocks";
 import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";

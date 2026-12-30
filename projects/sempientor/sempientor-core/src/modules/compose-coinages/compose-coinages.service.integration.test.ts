@@ -1,29 +1,23 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import { directionOf, vectorOf } from "../../../testing/controlled-directions";
+import { clusterAffixSenses } from "../../../testing/database/affixes";
+import { placeSenses } from "../../../testing/database/embeddings";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { clusterAffixSenses } from "../../../testing/affixes";
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
-import { addSingWord } from "../../../testing/review-survey";
+  ingestLines,
+  morphemizeLines,
+} from "../../../testing/database/lexicon";
+import { addSingWord } from "../../../testing/database/review-survey";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
+import { readFixtureLines, removeLineFiles } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
 import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
-import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 
@@ -32,153 +26,39 @@ import { ComposeCoinagesService } from "./compose-coinages.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine entries of nine words that bear `un-` or `-er`. */
-const WORDS_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
-);
-
-/** The genuine entries of five bases: fair, kind, new, wrap and singe. */
-const BASES_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../testing/fixtures/wiktionary/composition-lexicon.jsonl",
-);
-
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
 
-/** The width of the stored vectors. */
-const WIDTH = 4096;
-
-// Each direction owns two dimensions, so directions are exactly orthogonal.
-/** The first dimension each direction owns. */
-const AXES = {
-  agentive: 4,
-  comparative: 3,
-  negative: 0,
-  other: 2,
-  reversive: 1,
-} as const;
-
-/** A direction of meaning the test places a sense in. */
-type Direction = keyof typeof AXES;
-
-/** The direction a fixture sense is placed in, by word and sense position. */
-function directionOf(lemma: string, position: number): Direction {
-  switch (lemma) {
-    case "newer": {
-      return "comparative";
-    }
-    case "singer": {
-      return "agentive";
-    }
-    case "unclear":
-    case "undo": {
-      return "reversive";
-    }
-    case "unfold": {
-      return position < 2 ? "reversive" : "other";
-    }
-    case "unkind": {
-      return position < 2 ? "negative" : "reversive";
-    }
-    case "unwrap": {
-      return position < 2 ? "reversive" : "negative";
-    }
-    default: {
-      return "negative";
-    }
-  }
-}
-
-/** A vector pointing along a direction, varied a little by `variation`. */
-function vectorOf(direction: Direction, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[AXES[direction]] = 1;
-  vector[AXES[direction] + 10] = 0.05 * variation;
-
-  return vector;
-}
-
 describe(ComposeCoinagesService, () => {
-  let vectorsService: VectorsService;
-
   let database: DatabaseTestingModule;
   let service: ComposeCoinagesService;
   let wordLines: string[];
   let baseLines: string[];
 
-  /** The stream of `lines`. */
-  function stream(lines: string[]): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
-
   beforeAll(async () => {
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
-
-    const words = await readFile(WORDS_FIXTURE, "utf8");
-    const bases = await readFile(BASES_FIXTURE, "utf8");
-
-    wordLines = words.split("\n").filter(Boolean);
-    baseLines = bases.split("\n").filter(Boolean);
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-        ClusterAffixSensesModule,
-        ComposeCoinagesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    wordLines = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+    baseLines = await readFixtureLines("wiktionary/composition-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      IngestionModule,
+      MorphemizeModule,
+      DiscoverAffixesModule,
+      ClusterAffixSensesModule,
+      ComposeCoinagesModule,
+    );
     service = database.module.get(ComposeCoinagesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table surveys, morphemes, senses, pronunciations, words cascade",
     );
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(stream([...wordLines, ...baseLines]), "jsonl"),
-      );
-    await database.module
-      .get(MorphemizeService)
-      .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
+    await ingestLines(database, [...wordLines, ...baseLines]);
+    await morphemizeLines(database, wordLines);
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
 
-    const senses = await database.dataSource.query<
-      { id: string; lemma: string; position: number }[]
-    >(
-      `select s.id, w.lemma, s.position from senses s join words w on w.id = s.word_id
-        order by w.lemma, s.position`,
-    );
-
-    // Hand-built vectors are the disclosed test input that makes the clusters.
-    await database.dataSource.query(
-      `update senses set embedding = v.vector::halfvec(${WIDTH}),
-              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
-      [
-        senses.map(({ id }) => id),
-        senses
-          .map(({ lemma, position }) =>
-            vectorOf(directionOf(lemma, position), position),
-          )
-          .map((vector) => vectorsService.vectorLiteral(vector)),
-        MODEL,
-      ],
+    await placeSenses(database, MODEL, (lemma, position) =>
+      vectorOf(directionOf(lemma, position), position),
     );
     await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
       embeddingModel: MODEL,
@@ -189,7 +69,7 @@ describe(ComposeCoinagesService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   /** The readings of the survey spelled `form`, each with its parts in word order. */
   async function readingsOf(

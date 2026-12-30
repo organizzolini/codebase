@@ -12,8 +12,7 @@ import { useYearNavigation } from "./hooks/use-year-navigation/use-year-navigati
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
-import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "../../../time-label/time-label.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,10 +25,6 @@ export interface LayoutCalendarYearProperties {
   calendar: UseLayoutCalendarResult;
   className?: string;
   groupColors: ReadonlyMap<string, string> | undefined;
-  /**
-   * The state a bar starts in, until its own button sets it; the groups when absent.
-   */
-  mode?: AllDayMode | undefined;
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   onOpenDay?: DayOpener | undefined;
@@ -49,7 +44,6 @@ export function LayoutCalendarYear(
     calendar,
     className,
     groupColors,
-    mode,
     onDateChange,
     onNavigationChange,
     onOpenDay,
@@ -88,7 +82,6 @@ export function LayoutCalendarYear(
           <CalendarYearGrid
             anchor={anchor}
             groupColors={groupColors}
-            mode={mode}
             onOpenDay={onOpenDay}
             timeZone={timeZone}
           />

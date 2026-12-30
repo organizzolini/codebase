@@ -4,7 +4,7 @@ import type { QuerySqlBinder } from "../../query-sql.entities";
 import type { QuerySqlMap, QuerySqlMeasure } from "../../query-sql.types";
 import type { QuerySqlKept } from "../query-sql-filtering/query-sql-filtering.types";
 
-/** What a level's headings are compiled from. */
+/** What a facet's headings are compiled from. */
 export interface GroupingContext {
   readonly binder: QuerySqlBinder;
 

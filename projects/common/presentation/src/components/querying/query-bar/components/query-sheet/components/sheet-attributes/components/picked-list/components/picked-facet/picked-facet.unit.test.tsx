@@ -30,7 +30,7 @@ const show = (properties: Partial<PickedFacetProperties>): void => {
       onRemove={vi.fn<() => void>()}
       onValues={vi.fn<() => void>()}
       pick={{ at: 0, either: undefined, field: "look", key: "look" }}
-      query={{ display: [], grouping: { levels: ["look"] }, layout: "table" }}
+      query={{ display: [], grouping: { facets: ["look"] }, layout: "table" }}
       strip="group"
       {...properties}
     />,
@@ -42,7 +42,7 @@ describe(PickedFacet, () => {
     cleanup();
   });
 
-  it("applies its class name and numbers a level", () => {
+  it("applies its class name and numbers a facet", () => {
     show({});
 
     const facet = screen.getByTestId("picked-facet");
@@ -51,7 +51,7 @@ describe(PickedFacet, () => {
     expect(facet.textContent).toBe("1look (4)");
   });
 
-  it("collapses and expands the level it is", () => {
+  it("collapses and expands the facet it is", () => {
     const onCollapseAll = vi.fn<(level: number) => void>();
     const onExpandAll = vi.fn<(level: number) => void>();
     show({ onCollapseAll, onExpandAll });
@@ -86,14 +86,14 @@ describe(PickedFacet, () => {
   });
 
   it.each(["ascending", "descending"] as const)(
-    "says a level sorts %s",
+    "says a facet sorts %s",
     (said) => {
       const order = said === "ascending" ? "ASCENDING" : "DESCENDING";
       show({
         query: {
           display: [],
           layout: "table",
-          sorting: { levels: [{ field: "look", order }] },
+          sorting: { facets: [{ field: "look", order }] },
         },
         strip: "sort",
       });

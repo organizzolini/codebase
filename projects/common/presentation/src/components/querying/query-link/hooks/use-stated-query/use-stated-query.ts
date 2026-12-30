@@ -12,7 +12,7 @@ import type { UseStatedQueryResult } from "./use-stated-query.types";
  */
 export function useStatedQuery(): UseStatedQueryResult {
   // 🪝 Hooks
-  const { toFirstPage, toStatedLevels } = useQueryCatalog();
+  const { toFirstPage, toStatedFacets } = useQueryCatalog();
 
   // 🏗 Setup
 
@@ -20,9 +20,9 @@ export function useStatedQuery(): UseStatedQueryResult {
   const toStatedQuery = useCallback<UseStatedQueryResult["toStatedQuery"]>(
     (previous, next, defaults) => {
       const { filtering } = next;
-      const grouping = toStatedLevels(next.grouping?.levels, defaults.grouping);
-      const sorting = toStatedLevels(next.sorting?.levels, defaults.sorting);
-      const sorted = toStatedLevels(previous.sorting?.levels, defaults.sorting);
+      const grouping = toStatedFacets(next.grouping?.facets, defaults.grouping);
+      const sorting = toStatedFacets(next.sorting?.facets, defaults.sorting);
+      const sorted = toStatedFacets(previous.sorting?.facets, defaults.sorting);
       const isChanged =
         filtering !== previous.filtering ||
         JSON.stringify([sorting, grouping]) !==
@@ -37,24 +37,24 @@ export function useStatedQuery(): UseStatedQueryResult {
         sorting,
       };
     },
-    [toFirstPage, toStatedLevels],
+    [toFirstPage, toStatedFacets],
   );
 
   const toColumnsQuery = useCallback<UseStatedQueryResult["toColumnsQuery"]>(
     (previous, columns, defaults) => {
       const drawn = columns.length === 0 ? defaults.columns : columns;
       const metrics = previous.selecting?.metrics;
-      const sorts = previous.sorting?.levels.filter(
+      const sorts = previous.sorting?.facets.filter(
         ({ field }) => drawn.includes(field) || defaults.isKeptSort(field),
       );
 
       return {
         pagination: toFirstPage(previous.pagination, defaults.pageSize),
         selecting: toStatedSelecting(columns, metrics, defaults.columns),
-        sorting: toStatedLevels(sorts),
+        sorting: toStatedFacets(sorts),
       };
     },
-    [toFirstPage, toStatedLevels],
+    [toFirstPage, toStatedFacets],
   );
 
   // ♻️ Lifecycle
@@ -101,24 +101,13 @@ function toStatedSelecting(
 
 /** The display options with a layout's ticks in place of those it shows. */
 function toTickedDisplay<TSlug extends string>({
-  exclusive,
   linked,
   shown,
   ticked,
 }: Readonly<{
-  exclusive: ReadonlySet<string>;
   linked: readonly TSlug[];
   shown: readonly TSlug[];
   ticked: readonly TSlug[];
 }>): TSlug[] {
-  const isNewlyTicked = ticked.some(
-    (slug) => exclusive.has(slug) && !shown.includes(slug),
-  );
-  const isCleared = (slug: TSlug): boolean =>
-    isNewlyTicked && exclusive.has(slug);
-
-  return [
-    ...linked.filter((slug) => !shown.includes(slug) && !isCleared(slug)),
-    ...ticked.filter((slug) => !(isCleared(slug) && shown.includes(slug))),
-  ];
+  return [...linked.filter((slug) => !shown.includes(slug)), ...ticked];
 }

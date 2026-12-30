@@ -14,7 +14,7 @@ describe(useLayoutSync, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useLayoutSync({
-        levels: { expandAll: vi.fn(), groups: [] },
+        facets: { expandAll: vi.fn(), groups: [] },
         open: {
           dispatch: vi.fn<(action: LayoutGroupsAction) => void>(),
           open: vi.fn(),
@@ -29,14 +29,14 @@ describe(useLayoutSync, () => {
 
   it("registers the groups read", () => {
     const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
-    const levels: UseLayoutSyncProperties["levels"] = {
+    const facets: UseLayoutSyncProperties["facets"] = {
       expandAll: vi.fn(),
       groups: [],
     };
 
     renderHook(() => {
       useLayoutSync({
-        levels,
+        facets,
         open: { dispatch, open: vi.fn(), state: INITIAL_LAYOUT_GROUPS },
         query: QUERY,
       });
@@ -52,7 +52,7 @@ describe(useLayoutSync, () => {
 
     renderHook(() => {
       useLayoutSync({
-        levels: { expandAll: vi.fn(), groups: null },
+        facets: { expandAll: vi.fn(), groups: null },
         open: { dispatch, open: vi.fn(), state: INITIAL_LAYOUT_GROUPS },
         query: undefined,
       });

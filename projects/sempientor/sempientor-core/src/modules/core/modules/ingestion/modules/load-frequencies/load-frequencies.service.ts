@@ -1,7 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
-import { GraphRunsService } from "@codebase/inference";
-import { DataSource } from "@codebase/sempientor-db";
+import { FileImportService } from "../../../file-import/file-import.service";
 
 import {
   EMPTY_LOAD_SUMMARY,
@@ -26,8 +25,7 @@ export class LoadFrequenciesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly dataSource: DataSource,
-    private readonly graphRuns: GraphRunsService,
+    @Inject(FileImportService) private readonly fileImport: FileImportService,
   ) {}
 
   // 🔐 Private Fields
@@ -73,19 +71,6 @@ export class LoadFrequenciesService {
 
   // 🌎 Public Methods
 
-  /** The two runs' counts added; the resume point stays the first's. */
-  addLoadSummaries(
-    first: LoadFrequenciesSummary,
-    second: LoadFrequenciesSummary,
-  ): LoadFrequenciesSummary {
-    return {
-      linesRead: first.linesRead + second.linesRead,
-      malformed: first.malformed + second.malformed,
-      resumedFrom: first.resumedFrom,
-      rowsWritten: first.rowsWritten + second.rowsWritten,
-    };
-  }
-
   /**
    * Loads a local corpus file after the lines already saved, skipping blank and
    * malformed ones. A changed file or language starts afresh.
@@ -96,24 +81,15 @@ export class LoadFrequenciesService {
     path,
   }: LoadFrequenciesFileInput): Promise<LoadFrequenciesSummary> {
     const corpusLanguage = languageSchema.parse(language);
-    const { results, resumedFrom } = await this.graphRuns.runFile({
+    return this.fileImport.importFile({
       arguments: { language: corpusLanguage },
       batchSize,
       command: "load-frequencies",
-      commit: async (lines) =>
-        this.dataSource.transaction(async (manager) =>
-          this.commitFrequencies(corpusLanguage, lines, manager),
-        ),
+      commit: async (lines, manager) =>
+        this.commitFrequencies(corpusLanguage, lines, manager),
+      empty: EMPTY_LOAD_SUMMARY,
       file: path,
     });
-
-    return results.reduce(
-      (total, batch) => this.addLoadSummaries(total, batch),
-      {
-        ...EMPTY_LOAD_SUMMARY,
-        resumedFrom,
-      },
-    );
   }
 
   /** Reads one line as a word and its count; anything else is `malformed`, never an error. */

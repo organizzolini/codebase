@@ -16,15 +16,18 @@ import type {
 export function useKnownView(
   options: Readonly<UseKnownViewOptions>,
 ): UseKnownViewResult {
-  const { facets, search } = options;
+  const { search, valuedAttributes } = options;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
 
   // 🏗 Setup
   const known = useMemo(
-    () => (facets === undefined ? undefined : toKnownView(search, facets)),
-    [facets, search],
+    () =>
+      valuedAttributes === undefined
+        ? undefined
+        : toKnownView(search, valuedAttributes),
+    [valuedAttributes, search],
   );
 
   // 💪 Handlers
@@ -35,6 +38,7 @@ export function useKnownView(
 
     void navigate({
       replace: true,
+      resetScroll: false,
       search: (previous) => ({ ...previous, ...known }),
     });
   }, [known, navigate]);

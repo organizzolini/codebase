@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-color-derive";
 
 import { useChartColors } from "./use-chart-colors";
@@ -9,13 +11,7 @@ import type { MetricGroup } from "../../../../../../../calendar-frame/events-api
 
 describe(useChartColors, () => {
   it("returns the same function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useChartColors());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
-    expect(result.current.colorMetricGroups).toBe(first.colorMetricGroups);
+    expect(readChangedMembers(() => useChartColors())).toStrictEqual([]);
   });
 
   it("returns its result", () => {

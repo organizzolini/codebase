@@ -19,7 +19,7 @@ export type KeyTools = Pick<UseAttributeIndexResult, "createAttributeIndex"> &
  */
 export interface UseKeyedGroupsResult {
   /**
-   * Groups events by their keys, a level at a time.
+   * Groups events by their keys, a facet at a time.
    */
   toKeyedGroups: (
     events: readonly CalendarEventRecord[],

@@ -44,8 +44,8 @@ export function useKeyedGroups(): UseKeyedGroupsResult {
         { children: roots, events, id: "", key: null },
       ];
 
-      // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
-      for (const [level, current] of view.grouping.levels.entries()) {
+      // Built a facet at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
+      for (const [level, current] of view.grouping.facets.entries()) {
         const metaByEvent = new Map<CalendarEventRecord, KeyedGroupMeta[]>();
 
         for (const event of events) {
@@ -101,7 +101,7 @@ function addKeyed(
 }
 
 /**
- * The events of a parent with a key at a level, each with its group; those with none last, under "Other".
+ * The events of a parent with a key at a facet, each with its group; those with none last, under "Other".
  */
 function collectKeyed(
   events: readonly CalendarEventRecord[],
@@ -172,7 +172,7 @@ function describeKeys(
 }
 
 /**
- * Adds the made groups to their parent in order, and answers each as the parent of the next level.
+ * Adds the made groups to their parent in order, and answers each as the parent of the next facet.
  */
 function linkKeyed(
   parent: KeyedParent,
@@ -195,7 +195,7 @@ function linkKeyed(
 }
 
 /**
- * Splits a parent's events into the groups of a level, adding them to the parent; none when the level leaves it whole.
+ * Splits a parent's events into the groups of a facet, adding them to the parent; none when the facet leaves it whole.
  */
 function splitKeyed(
   parent: KeyedParent,
@@ -225,7 +225,7 @@ function splitKeyed(
 }
 
 /**
- * One group of a level: what it reads, its events colored, and what it sorts by.
+ * One group of a facet: what it reads, its events colored, and what it sorts by.
  */
 function toKeyedNode(
   bucket: KeyedBucket,

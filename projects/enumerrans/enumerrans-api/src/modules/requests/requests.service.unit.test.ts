@@ -60,7 +60,7 @@ describe(RequestsService, () => {
       expect(requestOf({})).toStrictEqual({
         pagination: PAGE,
         request: {
-          levels: [],
+          facets: [],
           metrics: [],
           page: { limit: 10, offset: 20 },
           paths: [[]],
@@ -82,19 +82,19 @@ describe(RequestsService, () => {
           {
             filtering: { root },
             grouping: {
-              levels: ["primality", "abundance"],
+              facets: ["primality", "abundance"],
             },
             pagination: PAGE,
             path: ["primality/prime"],
-            sorting: { levels: [{ field: "count", order: "descending" }] },
+            sorting: { facets: [{ field: "count", order: "descending" }] },
           },
         ],
         ["mean-divisor-sum"],
       );
 
       expect(request).toStrictEqual({
+        facets: ["primality", "abundance"],
         filter: root,
-        levels: ["primality", "abundance"],
         metrics: ["mean-divisor-sum"],
         page: { limit: 10, offset: 20 },
         paths: [["primality/prime"]],

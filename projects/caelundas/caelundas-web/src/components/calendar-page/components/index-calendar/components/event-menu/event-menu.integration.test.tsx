@@ -94,12 +94,11 @@ describe("the event menu on every surface", () => {
     expect(screen.getByText("Filter by")).toBeDefined();
   });
 
-  // The contracted row shows counts only, so it has no pill to open.
-  it.each(["", "all-day-expanded"])(
-    "opens from the pill of an event in the all-day row (state %j)",
-    async (state) => {
+  it.each([[[]], [["colors", "icons"]]])(
+    "opens from the pill of an event in the all-day row (display %j)",
+    async (display) => {
       await renderCalendarRoute(
-        `/?layout=calendar-week&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(state === "" ? [] : ["colors", state]))}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(display))}`,
       );
 
       const [pill] = await findPills("Mercury");
@@ -160,7 +159,7 @@ describe("the event menu on every surface", () => {
     ["Sort by", "sorting"],
     ["Filter by", "filtering"],
   ])(
-    "changes the link's %s levels by a field ticked in the menu",
+    "changes the link's %s facets by a field ticked in the menu",
     async (section, parameter) => {
       await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
@@ -173,7 +172,7 @@ describe("the event menu on every surface", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: section }));
 
       const row = await waitFor(() => {
-        // The first level holds the fields; a value shares this one's name.
+        // The first facet holds the fields; a value shares this one's name.
         const field = screen
           .getAllByRole("treeitem", { name: "Simple Aspect" })
           .find((item) => item.getAttribute("aria-level") === "1");

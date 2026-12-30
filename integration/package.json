@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@codebase/testing": "workspace:*",
+    "@codometer/core": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@swc/helpers": "catalog:",

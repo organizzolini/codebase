@@ -47,7 +47,7 @@ export function useShownPage(
         ? {
             attributes: [],
             catalog: UNREAD_CATALOG,
-            facets: [],
+            valuedAttributes: [],
             // The data's zone is read with its attributes.
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           }
@@ -56,7 +56,7 @@ export function useShownPage(
       emptiness: null,
       events: [],
       filter: undefined,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       groups: null,
       layout: search.layout,
       metrics: null,

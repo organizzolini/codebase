@@ -30,18 +30,9 @@ export function nodesOf<Node>(pages: readonly ConnectionPage<Node>[]): Node[] {
 export async function walkBackward<Node>(
   fetchPage: FetchPage<Node>,
 ): Promise<ConnectionPage<Node>[]> {
-  const pages: ConnectionPage<Node>[] = [];
-  let cursor: null | string = null;
-
-  do {
-    const page = await fetchPage(cursor);
-    pages.push(page);
-    cursor = page.pageInfo.hasPreviousPage
-      ? (page.pageInfo.startCursor ?? null)
-      : null;
-  } while (cursor !== null && pages.length < MAXIMUM_PAGES);
-
-  return pages;
+  return walk(fetchPage, ({ hasPreviousPage, startCursor }) =>
+    hasPreviousPage ? startCursor : null,
+  );
 }
 
 /**
@@ -51,15 +42,25 @@ export async function walkBackward<Node>(
 export async function walkForward<Node>(
   fetchPage: FetchPage<Node>,
 ): Promise<ConnectionPage<Node>[]> {
+  return walk(fetchPage, ({ endCursor, hasNextPage }) =>
+    hasNextPage ? endCursor : null,
+  );
+}
+
+/** Fetches pages until one names no cursor to follow. */
+async function walk<Node>(
+  fetchPage: FetchPage<Node>,
+  follow: (
+    pageInfo: ConnectionPage<Node>["pageInfo"],
+  ) => null | string | undefined,
+): Promise<ConnectionPage<Node>[]> {
   const pages: ConnectionPage<Node>[] = [];
   let cursor: null | string = null;
 
   do {
     const page = await fetchPage(cursor);
     pages.push(page);
-    cursor = page.pageInfo.hasNextPage
-      ? (page.pageInfo.endCursor ?? null)
-      : null;
+    cursor = follow(page.pageInfo) ?? null;
   } while (cursor !== null && pages.length < MAXIMUM_PAGES);
 
   return pages;

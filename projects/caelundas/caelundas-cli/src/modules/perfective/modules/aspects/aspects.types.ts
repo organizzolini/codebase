@@ -110,13 +110,6 @@ export interface LongitudesWindow {
   previousLongitudeBody2: number;
 }
 
-/**
- * Converts instantaneous aspect events into duration spans by pairing boundaries.
- */
-export interface ProgressiveAspectDetector {
-  detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[];
-}
-
 /** Four-body patterns, from the boomerang to the mystic rectangle. */
 export type QuadrupleAspect = keyof typeof symbolByQuadrupleAspect;
 

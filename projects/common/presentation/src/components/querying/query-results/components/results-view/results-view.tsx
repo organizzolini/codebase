@@ -1,7 +1,7 @@
-import { toLevelPage } from "../../../query-link/query-link.utilities";
+import { toFacetPage } from "../../../query-link/query-link.utilities";
 import { useQueryRead } from "../../hooks/use-query-read/use-query-read";
 import { toRowsRead } from "../../hooks/use-query-read/use-query-read.utilities";
-import { LevelFooter } from "../level-footer/level-footer";
+import { FacetFooter } from "../facet-footer/facet-footer";
 
 import { ResultsEntries } from "./components/results-entries/results-entries";
 
@@ -44,7 +44,7 @@ export function ResultsView<TRow>(
 
   // 🪝 Hooks
   const { data, error, isLoading, retry, total } = useQueryRead(
-    toRowsRead(toLevelPage(value, path, defaultPageSize), settings, path),
+    toRowsRead(toFacetPage(value, path, defaultPageSize), settings, path),
     onTotal,
   );
 
@@ -59,7 +59,7 @@ export function ResultsView<TRow>(
           settings={settings}
         />
       ) : null}
-      <LevelFooter
+      <FacetFooter
         error={error}
         holds="rows"
         isGrouped={path.length > 0}

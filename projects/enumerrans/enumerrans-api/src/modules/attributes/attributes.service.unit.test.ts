@@ -15,11 +15,11 @@ import {
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   QueryPathsService,
   QueryRootsService,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import {
   AnalyticalIngestService,
@@ -31,7 +31,7 @@ import {
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { LevelsService } from "../levels/levels.service";
+import { FacetsService } from "../facets/facets.service";
 import { NumbersCheckService } from "../numbers-query/modules/numbers-check/numbers-check.service";
 import { FractionService } from "../numbers-query/modules/numbers-map/modules/fraction/fraction.service";
 import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
@@ -107,7 +107,7 @@ const build = async (): Promise<AttributesService> => {
           query: snapshot,
         },
       },
-      LevelsService,
+      FacetsService,
       ...PROVIDERS,
       AnalyticalIngestService,
     ],
@@ -185,7 +185,7 @@ describe(AttributesService, () => {
     ({ instance: numbersService } = await buildTestingModule(NumbersService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
-        LevelsService,
+        FacetsService,
         ...PROVIDERS,
         AnalyticalIngestService,
       ],
@@ -243,7 +243,7 @@ describe(AttributesService, () => {
     const isGroupable = await isAccepted(() => {
       const { request } = requestsService.toQueryRequest([
         {
-          grouping: { levels: [slug] },
+          grouping: { facets: [slug] },
           pagination: { page: 1, size: 1 },
         },
       ]);
@@ -260,7 +260,7 @@ describe(AttributesService, () => {
     return [
       // A value is picked through its attribute's condition.
       ...(operators.length > 0 || VALUES.includes(slug) ? ["filter"] : []),
-      // A root groups by its attributes, so it is no level of its own.
+      // A root groups by its attributes, so it is no facet of its own.
       ...(isGroupable && !ROOTS.some((root) => root.slug === slug)
         ? ["group"]
         : []),
@@ -434,7 +434,7 @@ describe(AttributesService, () => {
     const { instance } = await buildTestingModule(AttributesService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
-        LevelsService,
+        FacetsService,
         BucketsService,
         RequestsService,
         NumbersMapService,
@@ -582,7 +582,7 @@ describe(AttributesService, () => {
   });
 
   // enumerrans-web may not import the core constants, so it checks its views against this file.
-  it("publishes each level's strips for the web app's views", async () => {
+  it("publishes each facet's strips for the web app's views", async () => {
     const service = await build();
     const lines = service
       .findAll()
@@ -646,9 +646,9 @@ describe(AttributesService, () => {
 
     expect(limits).toStrictEqual({
       filterNodes: FILTER_MAXIMUM_NODES,
-      groupingLevels: GROUPING_MAXIMUM_LEVELS,
+      groupingFacets: GROUPING_MAXIMUM_FACETS,
       selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
-      sortingLevels: SORTING_MAXIMUM_LEVELS,
+      sortingFacets: SORTING_MAXIMUM_FACETS,
     });
   });
 

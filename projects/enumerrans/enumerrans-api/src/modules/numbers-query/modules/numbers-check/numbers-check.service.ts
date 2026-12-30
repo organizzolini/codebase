@@ -23,7 +23,7 @@ import type { BucketDefinition } from "@codebase/enumerrans-core";
 
 /**
  * Refuses a query before it is compiled, every slug it names checked, so the
- * error is the reader's first fault at every level.
+ * error is the reader's first fault at every facet.
  */
 @Injectable()
 export class NumbersCheckService {
@@ -150,7 +150,7 @@ export class NumbersCheckService {
   }
 
   /**
-   * The count level and the number level of a sorting.
+   * The count facet and the number facet of a sorting.
    * @throws RangeError for two of either, or NOT_FOUND for an unknown field.
    */
   private sortsOf(sorting: readonly NumbersSorting[]): {
@@ -162,11 +162,11 @@ export class NumbersCheckService {
 
     if (counts.length > 1 || others.length > 1) {
       throw new RangeError(
-        "A sorting takes at most one count level and one field level.",
+        "A sorting takes at most one count facet and one field facet.",
       );
     }
 
-    // A level ignores the number sort, but still refuses a bad one.
+    // A facet ignores the number sort, but still refuses a bad one.
     const [number] = others;
     if (number !== undefined) this.checkSort(number.field);
 
@@ -185,22 +185,29 @@ export class NumbersCheckService {
   // 🌎 Public Methods
 
   /**
-   * The sorting's levels, once the whole query is one the statements answer.
+   * The sorting's facets, once the whole query is one the statements answer.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
   public check({
+    facets = [],
     filter,
-    levels = [],
     metrics = [],
     paths = [],
     sorting = [],
   }: NumbersQueryRequest): ReturnType<NumbersCheckService["sortsOf"]> {
     if (filter !== undefined) this.checkFilter(filter);
     for (const heading of paths.flat()) this.checkHeading(heading);
-    for (const level of levels) this.checkLevel(level);
+    for (const facet of facets) this.checkFacet(facet);
     this.requestsService.metricsOf(metrics);
 
     return this.sortsOf(sorting);
+  }
+
+  /** Refuses a facet nothing groups by, NOT_FOUND when unknown. */
+  public checkFacet(facet: string): void {
+    const isBucket = BUCKETS.some(({ slug }) => slug === facet);
+    if (!isBucket && this.valuesOf(facet) === undefined)
+      throw this.notGroupable(facet);
   }
 
   /**
@@ -234,12 +241,5 @@ export class NumbersCheckService {
     const values = this.valuesOf(group);
     if (values === undefined) throw this.notGroupable(group);
     this.checkListed(group, [value], [...values, QUERY_SQL_OTHER]);
-  }
-
-  /** Refuses a level nothing groups by, NOT_FOUND when unknown. */
-  public checkLevel(level: string): void {
-    const isBucket = BUCKETS.some(({ slug }) => slug === level);
-    if (!isBucket && this.valuesOf(level) === undefined)
-      throw this.notGroupable(level);
   }
 }

@@ -101,8 +101,8 @@ describe(DictionaryRankingService, () => {
     const path = [{ field: "gender", value: "neuter" }];
     await instance.rank(
       {
+        facets: ["gender"],
         filtering: undefined,
-        levels: ["gender"],
         pagination: { page: 3, size: 5 },
         path,
         sorts: [],

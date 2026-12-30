@@ -27,16 +27,20 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
+          compareTargetName: "diff",
+          configurationPath: "codometer.workspace.ts",
           inputs: ["{workspaceRoot}/a.json"],
-          limitTargetName: "fast",
+          measureBuildTargetName: "heavy",
+          measureTargetName: "fast",
           projectConfigurationPath: "configuration/codometer.config.ts",
-          weighTargetName: "heavy",
         }),
       ).toStrictEqual({
+        compareTargetName: "diff",
+        configurationPath: "codometer.workspace.ts",
         inputs: ["{workspaceRoot}/a.json"],
-        limitTargetName: "fast",
+        measureBuildTargetName: "heavy",
+        measureTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
-        weighTargetName: "heavy",
       });
     });
 
@@ -61,8 +65,24 @@ describe(OptionsService, () => {
     );
 
     it.each([
-      ["non-string names", { limitTargetName: 7, weighTargetName: null }],
-      ["blank names", { limitTargetName: "  ", weighTargetName: "" }],
+      [
+        "non-string names",
+        {
+          compareTargetName: 1,
+          configurationPath: 7,
+          measureBuildTargetName: null,
+          measureTargetName: 7,
+        },
+      ],
+      [
+        "blank names",
+        {
+          compareTargetName: " ",
+          configurationPath: "",
+          measureBuildTargetName: "",
+          measureTargetName: "  ",
+        },
+      ],
     ])("falls back to the default names given %s", (_description, options) => {
       expect.hasAssertions();
       // A typo in a name must not stop the project graph being built.
@@ -72,10 +92,12 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        compareTargetName: "codometer-compare",
+        configurationPath: undefined,
         inputs: [],
-        limitTargetName: "codometer-limit",
+        measureBuildTargetName: "codometer-measure-build",
+        measureTargetName: "codometer-measure",
         projectConfigurationPath: PATH,
-        weighTargetName: "codometer-weigh",
       });
     });
 
@@ -84,16 +106,36 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
-          limitTargetName: "fast",
+          measureTargetName: "fast",
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        compareTargetName: "codometer-compare",
+        configurationPath: undefined,
         inputs: [],
-        limitTargetName: "fast",
+        measureBuildTargetName: "codometer-measure-build",
+        measureTargetName: "fast",
         projectConfigurationPath: PATH,
-        weighTargetName: "codometer-weigh",
       });
     });
+
+    it.each([
+      ["limitTargetName", "measureTargetName"],
+      ["weighTargetName", "measureBuildTargetName"],
+    ])(
+      "refuses a registration that still sets %s, naming %s",
+      (removed, replacement) => {
+        expect.hasAssertions();
+        expect(() =>
+          service.resolvePluginOptions({
+            projectConfigurationPath: PATH,
+            [removed]: "fast",
+          }),
+        ).toThrow(
+          `The "${removed}" option was renamed to "${replacement}" in @codometer/nx.`,
+        );
+      },
+    );
 
     it.each([
       ["a command", "pnpm exec codometer"],
