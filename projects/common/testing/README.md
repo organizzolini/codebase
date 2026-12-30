@@ -15,7 +15,7 @@ subpath exports.
 | `@codebase/testing/setup`       | The shared Vitest setup file, which the base config lists                                                    | nothing in the workspace         |
 | `@codebase/testing/end-to-end`  | Tarball sandbox and Verdaccio plugin runners that test packed packages as a consumer installs them           | `@codebase/processes`, Verdaccio |
 | `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace         |
-| `@codebase/testing/nestjs`      | The testing-module builder, the module boot, and the Nx workspace tree                                       | `@codebase/observability`        |
+| `@codebase/testing/nestjs`      | The testing-module builder, module boot, main checks, and Nx tree                                            | `@codebase/observability`        |
 | `@codebase/testing/react`       | The route and hook helpers and the `matchMedia` stand-in                                                     | TanStack Router                  |
 | `@codebase/testing/react/setup` | The shared jsdom setup: `matchMedia` and `ResizeObserver` stand-ins, cleanup                                 | Testing Library                  |
 | `@codebase/testing/test-server` | `registerTestServer`, for a mock server the React setup runs                                                 | nothing in the workspace         |
@@ -75,7 +75,8 @@ makes `process.cwd()` return any path, real or not, until the test finishes.
 
 `loadFixture(import.meta.url, "fixtures/page.html")` reads a fixture relative
 to the test file. `mockChildProcess` and `mockPartially` build `vi.mock`
-factories, `stubFetch` queues responses for `fetch`, and `answerPrompts`
+factories, `mockStandardInputTerminal` sets whether standard input reads as a
+terminal, `stubFetch` queues responses for `fetch`, and `answerPrompts`
 queues answers for the `promptsMock` stand-in of the `prompts` package. The
 shared setup file already mocks `prompts` with it, so a test needs no
 `vi.mock("prompts")` of its own.
@@ -139,6 +140,26 @@ vi.mock("node:child_process", async (importOriginal) => {
   return mockChildProcess(await importOriginal());
 });
 ```
+
+#### Checking a command line's main file
+
+`describeCommandMain`, from `@codebase/testing/nestjs`, registers the checks
+a command line's main file must pass: it runs its root module once with buffered logs,
+logs where it should, and a failed command is logged and fails the process.
+
+```ts
+import { CommandFactory } from "nest-commander";
+
+import { describeCommandMain } from "@codebase/testing/nestjs";
+
+describeCommandMain({
+  commandFactory: CommandFactory,
+  importMain: async () => import("./example-cli.main"),
+  rootModuleName: "ExampleCliModule",
+});
+```
+
+Give `logsToStandardError: true` when standard output carries only results.
 
 #### Checking shipped agent skills
 
@@ -230,6 +251,7 @@ which builds the class the same way and asserts its logger context, comes from
 | Kind            | Reach for                                                                                                                                                       |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Command         | `buildTestingModule`, `answerPrompts`, `captureOutput`, `captureStandardOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
+| Command main    | `describeCommandMain`                                                                                                                                           |
 | Module          | `bootModule`                                                                                                                                                    |
 | Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`, `mockDates`                             |
 | End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output                                      |

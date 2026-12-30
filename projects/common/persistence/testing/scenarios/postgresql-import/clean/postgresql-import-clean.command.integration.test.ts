@@ -2,13 +2,15 @@ import path from "node:path";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { useTemporaryDirectory } from "@codebase/testing";
+import {
+  mockStandardInputTerminal,
+  useTemporaryDirectory,
+} from "@codebase/testing";
 
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
 } from "../../../fixtures/fixture-persistence";
-import { mockStandardInputTerminal } from "../../../mocks";
 import { startImportTarget, tableOptions } from "../import-target";
 
 import type { ImportTarget } from "../import-target";
