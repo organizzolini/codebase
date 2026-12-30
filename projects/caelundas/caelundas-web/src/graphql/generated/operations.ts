@@ -101,7 +101,7 @@ export type SkyfieldInput = {
   showStars?: boolean | null | undefined;
   /** Extends sign and wheel divisions across the entire sky like a pie. */
   signPie?: boolean | null | undefined;
-  /** Zodiac signs to place along the ecliptic: sign names, all, decans, halves, or none. Defaults to none. */
+  /** Zodiac signs to place along the ecliptic: sign names, all, decans, halves, a portion such as first_decan, or none. Defaults to none. */
   signs?: Array<string> | null | undefined;
   /** The moment of the sky, to the minute, which sets its angle with the longitude. Defaults to now. */
   time?: string | null | undefined;
