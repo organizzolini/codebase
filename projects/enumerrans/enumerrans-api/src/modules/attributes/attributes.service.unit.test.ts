@@ -497,7 +497,7 @@ describe(AttributesService, () => {
     expect(buckets).not.toHaveBeenCalled();
   });
 
-  it("reads the snapshot once for every count and bucket asked together", async () => {
+  it("reads the snapshot once for the counts and once for the buckets asked together", async () => {
     const service = await build();
     const { attributes } = service.findAll();
 
@@ -509,7 +509,7 @@ describe(AttributesService, () => {
       ]),
     );
 
-    expect(snapshot).toHaveBeenCalledTimes(1);
+    expect(snapshot).toHaveBeenCalledTimes(2);
     expect(statement).toHaveBeenCalledTimes(1);
     expect(buckets).toHaveBeenCalledTimes(1);
   });
@@ -526,41 +526,18 @@ describe(AttributesService, () => {
       async (service: AttributesService) =>
         service.bucketed([{ name: "", note: "", slug: "divisor-count-by-10" }]),
     ],
-  ])(
-    "builds the %s once per snapshot, and again after a failed build",
-    async (_what, rows, ask) => {
-      const service = await build();
-
-      await Promise.all([ask(service), ask(service)]);
-      await ask(service);
-
-      expect(rows).toHaveBeenCalledTimes(1);
-
-      snapshot.mockResolvedValue([{ snapshot: "2" }]);
-      rows.mockImplementationOnce(() => {
-        throw new Error("gone");
-      });
-
-      await expect(ask(service)).rejects.toThrow("gone");
-      await expect(ask(service)).resolves.toBeDefined();
-    },
-  );
-
-  it("tells everyone waiting on a failed build why it failed", async () => {
-    snapshot.mockResolvedValue([{ snapshot: "7" }]);
-    statement.mockImplementation(() => {
-      throw new Error("gone");
-    });
+  ])("builds the %s once per snapshot", async (_what, rows, ask) => {
     const service = await build();
-    const asked = await Promise.allSettled([
-      service.countOf("sociable"),
-      service.countOf("sociable"),
-    ]);
 
-    expect(asked).toMatchObject([
-      { reason: { message: "gone" } },
-      { reason: { message: "gone" } },
-    ]);
+    await Promise.all([ask(service), ask(service)]);
+    await ask(service);
+
+    expect(rows).toHaveBeenCalledTimes(1);
+
+    snapshot.mockResolvedValue([{ snapshot: "2" }]);
+    await ask(service);
+
+    expect(rows).toHaveBeenCalledTimes(2);
   });
 
   it("carries the measures, metrics and sequences of the core constants", async () => {

@@ -58,10 +58,12 @@ export class AttributesService {
     private readonly analyticalIngestService: AnalyticalIngestService,
     analyticalAnswersService: AnalyticalAnswersService,
   ) {
-    this.buckets = analyticalAnswersService.keep(async () =>
+    this.buckets = analyticalAnswersService.keep(dataSource, async () =>
       this.bucketValues(),
     );
-    this.counts = analyticalAnswersService.keep(async () => this.tagCounts());
+    this.counts = analyticalAnswersService.keep(dataSource, async () =>
+      this.tagCounts(),
+    );
   }
 
   // 🔐 Private Fields
