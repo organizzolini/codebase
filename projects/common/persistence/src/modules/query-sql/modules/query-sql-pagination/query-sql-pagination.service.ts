@@ -58,8 +58,7 @@ export class QuerySqlPaginationService {
   // 🌎 Public Methods
 
   /**
-   * A page of the records kept under each path: `path`, its place, then `total`, `id` and
-   * `columns`.
+   * A page of the records kept under each `path`: `total`, `id` and `columns`.
    * @throws RangeError for a bad field, value or sorting.
    */
   public async compilePage(

@@ -307,8 +307,8 @@ from (${pages.join("\nunion all ")}) as p`,
   }
 
   /**
-   * A page of one level's headings for each path: `path`, its place, then `total`, `items`,
-   * `slug`, `count` and metrics.
+   * A page of one level's headings for each `path`: `total`, `items`, `slug`,
+   * `count` and metrics.
    * @throws RangeError for a bad field, value or heading.
    */
   public async compileLevel(

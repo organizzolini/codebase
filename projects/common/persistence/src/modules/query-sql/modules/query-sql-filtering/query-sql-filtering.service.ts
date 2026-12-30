@@ -395,16 +395,24 @@ export class QuerySqlFilteringService {
     binder: QuerySqlBinder,
   ): Promise<QuerySqlKept> {
     const kept = await this.compileFilter(filter, map, binder);
-    const opened = await Promise.all(
-      paths.map(async (path) => {
-        const headings = await Promise.all(
-          path.map(async (heading) =>
-            this.compileHeading(heading, map, binder),
+    // Every path's headings at once, which keeps the call stacks shallow.
+    const headings = new Map(
+      await Promise.all(
+        paths
+          .flat()
+          .map(
+            async (heading) =>
+              [
+                heading,
+                await this.compileHeading(heading, map, binder),
+              ] as const,
           ),
-        );
-
-        return headings.length === 0 ? "true" : headings.join(" and ");
-      }),
+      ),
+    );
+    const opened = paths.map((path) =>
+      path.length === 0
+        ? "true"
+        : path.map((heading) => headings.get(heading)).join(" and "),
     );
     const [only = "true"] = opened;
 
