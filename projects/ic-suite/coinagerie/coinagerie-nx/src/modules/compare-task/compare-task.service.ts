@@ -4,7 +4,6 @@ import { Injectable } from "@nestjs/common";
 
 import { ComparisonDeliveryService } from "@codebase/processes";
 
-import { NO_AFFECTED_PROJECTS } from "./modules/affected-projects/affected-projects.constants";
 import { AffectedProjectsService } from "./modules/affected-projects/affected-projects.service";
 
 import type { CompareTaskArguments } from "./compare-task.types";
@@ -48,14 +47,6 @@ export class CompareTaskService {
     });
   }
 
-  /** Says no project is affected, leaving any report file empty. */
-  private async deliverNothing(
-    destination: ComparisonDestination,
-  ): Promise<void> {
-    process.stdout.write(NO_AFFECTED_PROJECTS);
-    await this.comparisonDeliveryService.deliverNothing(destination);
-  }
-
   /**
    * What one run compares: its target's project, or every affected one, or nothing when the branch affects none.
    */
@@ -64,7 +55,8 @@ export class CompareTaskService {
   ): CompareReferencesArguments | undefined {
     const { context, options } = args;
     const { projectConfigurationPath, projectDirectory } = options;
-    const base = options.base === undefined ? undefined : String(options.base);
+    const named = options.base ?? context.nxJsonConfiguration.defaultBase;
+    const base = named === undefined ? undefined : String(named);
     const head = options.head === undefined ? undefined : String(options.head);
     const compared = {
       head,
@@ -108,7 +100,7 @@ export class CompareTaskService {
     const selection = this.selectComparison(args);
 
     await (selection === undefined
-      ? this.deliverNothing(destination)
+      ? this.comparisonDeliveryService.deliverNothing(destination)
       : this.compareAndDeliver({ destination, selection }));
   }
 }

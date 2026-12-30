@@ -1,7 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/input";
+import {
+  ConfigurationService,
+  PythonService,
+  TypescriptService,
+} from "@codependix/input";
 import {
   AnchorsService,
   DeliveryService,
@@ -16,8 +20,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { createBuiltGraphs } from "../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
@@ -31,8 +33,8 @@ import {
 
 import { WorkspaceGraphsService } from "./workspace-graphs.service";
 
-import type { TypescriptProjectProgram } from "../../../../../typescript/typescript.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
+import type { TypescriptProjectProgram } from "@codependix/input";
 
 describe(WorkspaceGraphsService, () => {
   let service: WorkspaceGraphsService;
@@ -64,10 +66,13 @@ describe(WorkspaceGraphsService, () => {
           nestjsModules: [],
           nxProjects: [],
         },
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -135,6 +140,7 @@ describe(WorkspaceGraphsService, () => {
     vi.mocked(configurationService.hasCommandLineSelection).mockReturnValue(
       false,
     );
+    vi.mocked(configurationService.isProjectExcluded).mockReturnValue(false);
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([]);
     vi.mocked(typescriptService.buildProgram).mockReturnValue(
       createMock<TypescriptProjectProgram>(),
@@ -235,7 +241,10 @@ describe(WorkspaceGraphsService, () => {
         selected,
         "configuration/tsconfig.json",
       );
-      expect(pythonService.discoverProjects).toHaveBeenCalledWith(selected);
+      expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+        selected,
+        expect.objectContaining({ projectDetection: "contents" }),
+      );
     });
 
     it("builds each discovered typescript and python project's own graph before combining them", async () => {
@@ -269,6 +278,22 @@ describe(WorkspaceGraphsService, () => {
         absoluteRoot: projectRoot,
         name: "affirmancy",
       });
+    });
+
+    it("introduces a new section with the configured description", async () => {
+      vi.mocked(configurationService.resolveForWorkspace).mockReturnValue({
+        json: undefined,
+        markdown: { anchor: "files", path: "described.md" },
+        target: "markdown",
+      });
+
+      await writeFile(path.join(projectRoot, "described.md"), "# Logger\n");
+
+      await service.exportFileImportsWorkspaceGraph(buildContext());
+
+      await expect(
+        readFile(path.join(projectRoot, "described.md"), "utf8"),
+      ).resolves.toContain("## 🕸️ Codependix\n\nThe graphs, by codependix.\n");
     });
 
     it("returns the graph's own data as a combined-output entry, even for a JSON-only target", async () => {
@@ -391,7 +416,8 @@ describe(WorkspaceGraphsService, () => {
 
       expect(nestjsProjectService.discoverProjects).toHaveBeenCalledWith(
         selected,
-        {},
+        expect.objectContaining({ projectDetection: "contents" }),
+        expect.anything(),
       );
     });
 
@@ -407,6 +433,8 @@ describe(WorkspaceGraphsService, () => {
           name: "codependix-cli",
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          sourceFolder: undefined,
+          tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockResolvedValue([]);
@@ -418,6 +446,8 @@ describe(WorkspaceGraphsService, () => {
         name: "codependix-cli",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       });
       expect(moduleGraphService.buildGraph).toHaveBeenCalledWith(
         [],

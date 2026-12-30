@@ -10,17 +10,22 @@
     "@coinagerie/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
     "ignore": "catalog:",
+    "jiti": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Nx plugin that infers coinagerie measure and compare targets for every project with a coinagerie configuration",
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -54,6 +59,9 @@
   "name": "@coinagerie/nx",
   "nx": {
     "executors": "./executors.json"
+  },
+  "peerDependencies": {
+    "@nx/devkit": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",

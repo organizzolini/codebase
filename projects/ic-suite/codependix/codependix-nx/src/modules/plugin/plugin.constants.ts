@@ -10,11 +10,8 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   logger: false,
 };
 
-/** Glob for `createNodes`. A `package.json` project may hold the configuration. */
+/** Glob for `createNodes`: either file may declare a project. */
 export const PROJECT_CONFIGURATION_GLOB = "**/{project.json,package.json}";
-
-/** Basename that gives a project targets of its own. */
-export const PROJECT_CONFIGURATION_FILENAME = "project.json";
 
 /** `globalThis` key for the NestJS context, shared across reloads. */
 export const PLUGIN_CONTEXT_GLOBAL_KEY = "__codependixPluginContext";
@@ -50,13 +47,7 @@ export const PROJECT_PATH_OPTION_SURFACE =
 export const PROJECT_TSCONFIG_OPTION_SURFACE =
   "`projectTsconfigPath` option on the @codependix/nx plugin's entry in nx.json";
 
-/** Registration file for `configurationPath`; plugin options reach only `createNodes`. */
-export const NX_CONFIGURATION_FILENAME = "nx.json";
-
-/**
- * What the configuration refusal names when the executor's `configuration`
- * option is blank.
- */
+/** Names the missing `configuration` of an executor; required, not defaulted. */
 export const EXECUTOR_OPTION_SURFACE = "`configuration` executor option";
 
 /** The workspace root's project, whose closure is the whole workspace. */

@@ -179,12 +179,6 @@ refuse). Call it on the tree the input's schema has parsed, so the expanded one
 is not refused for its size, and before the API checks its conditions; any other
 operator on a root is left to be refused.
 
-## Start
-
-```bash
-nx run interface:start
-```
-
 ## Testing
 
 From `@codebase/interface/testing`:
@@ -201,13 +195,3 @@ From `@codebase/interface/testing`:
   see [Shared Module Registry](../testing/AGENTS.md#shared-module-registry).
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
-
-## Test
-
-```bash
-nx run interface:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../../configuration/ic-suite/conformetry-templates/nestjs-command-project) conformetry template.

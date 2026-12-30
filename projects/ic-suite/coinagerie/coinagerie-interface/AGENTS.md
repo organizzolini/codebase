@@ -7,3 +7,13 @@ The contracts leaf of the coinagerie package graph: the glossary shape, the meas
 - `coinagerie-interface/` — `coinagerie-interface.types.ts` declares the configuration shape (`CoinagerieConfiguration`, `FoldWord`, `ConfigurationOverrides`, and the rest) alongside `Glossary` and `GlossaryDifference`, and `coinagerie-interface.constants.ts` holds `COINAGERIE_START_ANCHOR`, `COINAGERIE_END_ANCHOR`, `COINAGERIE_HEADING`, the per-language keyword lists, and the error classes.
 
 `CoinagerieInterfaceService` and `CoinagerieInterfaceModule` are placeholders, empty on purpose: `conformetry-validate` requires every package from the template to carry them, and nothing imports them.
+
+## Test
+
+```bash
+nx run coinagerie-interface:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

@@ -54,12 +54,13 @@ async function checkTasks(
     tasks.map(async (task) => await resolveTask(task)),
   );
   const results: Record<string, MeasureBatchTaskResult> = {};
-  const unresolvedTasks = new Set<string>();
+  const announcedTasks = new Set<string>();
   const byConfiguration = new Map<string, RunCheckBatchTask[]>();
 
   for (const entry of resolved) {
     if ("answer" in entry) {
       results[entry.taskId] = entry.answer;
+      announcedTasks.add(entry.taskId);
       continue;
     }
 
@@ -78,23 +79,24 @@ async function checkTasks(
       workspaceRoot,
     });
 
-    recordVerdicts(results, unresolvedTasks, verdicts);
+    recordVerdicts(results, announcedTasks, verdicts);
   }
 
-  printFailures(results, unresolvedTasks);
+  printNotices(results, announcedTasks);
 
   return results;
 }
 
 /**
- * Nx does not print cached batch output, including unresolved paths on passing checks.
+ * Prints what Nx leaves out of a passing batch: a check with nothing to measure, and
+ * unresolved paths.
  */
-function printFailures(
+function printNotices(
   results: Record<string, MeasureBatchTaskResult>,
-  unresolvedTasks: ReadonlySet<string>,
+  announcedTasks: ReadonlySet<string>,
 ): void {
   for (const [taskId, result] of Object.entries(results)) {
-    if (!result.success || unresolvedTasks.has(taskId)) {
+    if (!result.success || announcedTasks.has(taskId)) {
       process.stdout.write(`\n> ${taskId}\n${result.terminalOutput}\n`);
     }
   }
@@ -111,13 +113,13 @@ function readFailure(error: unknown): MeasureBatchTaskResult {
 /** Retains each verdict and identifies unresolved paths that need printing. */
 function recordVerdicts(
   results: Record<string, MeasureBatchTaskResult>,
-  unresolvedTasks: Set<string>,
+  announcedTasks: Set<string>,
   verdicts: Record<string, RunTraceResult>,
 ): void {
   for (const [taskId, verdict] of Object.entries(verdicts)) {
     results[taskId] = { success: verdict.ok, terminalOutput: verdict.report };
     if (verdict.hasUnresolvedRender === true) {
-      unresolvedTasks.add(taskId);
+      announcedTasks.add(taskId);
     }
   }
 }

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -74,33 +74,126 @@ describe(WorkspaceProjectService, () => {
     },
   );
 
+  const workspaces = '{"name":"acme","workspaces":["tools"]}';
+
   it.each([
     ["a project.json", { "tools/project.json": "{}" }, true],
     [
-      "a package.json naming a package",
-      { "tools/package.json": '{"name":"tools"}' },
+      "a package.json of an npm workspace",
+      { "package.json": workspaces, "tools/package.json": '{"name":"tools"}' },
       true,
     ],
-    ["an unnamed package.json", { "tools/package.json": "{}" }, false],
     [
-      "a package.json with an empty name",
-      { "tools/package.json": '{"name":""}' },
+      "an unnamed package.json of an npm workspace",
+      { "package.json": workspaces, "tools/package.json": "{}" },
+      true,
+    ],
+    [
+      "a package.json of a pnpm workspace",
+      {
+        "package.json": "{}",
+        "pnpm-workspace.yaml": "packages:\n  - tools\n",
+        "tools/package.json": "{}",
+      },
+      true,
+    ],
+    [
+      "a package.json the workspace leaves out",
+      {
+        "package.json": '{"workspaces":["packages/*"]}',
+        "tools/package.json": '{"name":"tools"}',
+      },
       false,
     ],
-    ["a package.json that is no JSON", { "tools/package.json": "{" }, false],
-    ["a package.json that is no object", { "tools/package.json": "1" }, false],
-    ["no manifest", {}, false],
+    [
+      "a package.json without a workspace",
+      { "tools/package.json": '{"name":"tools"}' },
+      false,
+    ],
+    ["no manifest", { "package.json": workspaces }, false],
   ])("reads a folder holding %s", (_case, manifests, expected) => {
     const workspaceRoot = createWorkspace(manifests);
 
-    expect(service.isProject({ projectRoot: "tools", workspaceRoot })).toBe(
-      expected,
-    );
+    expect(
+      service.findProjects({
+        files: ["tools/package.json", "tools/project.json"],
+        workspaceRoot,
+      }),
+    ).toStrictEqual(expected ? ["tools"] : []);
     expect(
       service.find({
         configurationPath: "tools/suite/shared.ts",
         workspaceRoot,
       }),
     ).toBe(expected ? "tools" : undefined);
+  });
+
+  it.each([
+    ["an nx key", '{"nx":{}}', ["."]],
+    ["a name alone", '{"name":"root"}', []],
+  ])("reads a root package.json with %s", (_case, manifest, expected) => {
+    expect(
+      service.findProjects({
+        files: ["package.json"],
+        workspaceRoot: createWorkspace({ "package.json": manifest }),
+      }),
+    ).toStrictEqual(expected);
+  });
+
+  it("lists the projects of the files Nx reads", async () => {
+    // The daemon would answer for this repository.
+    vi.stubEnv("NX_DAEMON", "false");
+
+    const workspaceRoot = createWorkspace({
+      ".gitignore": "generated\n",
+      ".nxignore": "templates/**/project.json\n",
+      "fixtures/package.json": "{}",
+      "generated/project.json": "{}",
+      "node_modules/some-package/project.json": "{}",
+      "package.json": '{"name":"acme","workspaces":["tools"],"nx":{}}',
+      "packages/alpha/package.json": "{}",
+      "packages/alpha/project.json": "{}",
+      "templates/widget/{{name}}/project.json": "{}",
+      "tools/package.json": "{}",
+    });
+
+    const projects = service.listProjects(workspaceRoot).toSorted();
+
+    expect(projects).toStrictEqual([".", "packages/alpha", "tools"]);
+
+    const current = await service.listCurrentProjects(workspaceRoot);
+
+    expect(current.toSorted()).toStrictEqual(projects);
+  });
+
+  it("names the installed Nx when it cannot list files", () => {
+    const workspaceRoot = createWorkspace({
+      "node_modules/nx/package.json": '{"name":"nx","version":"99.1.2"}',
+      "node_modules/nx/src/utils/workspace-context.js": "",
+    });
+
+    expect(() => service.listProjects(workspaceRoot)).toThrow(
+      "needs globWithWorkspaceContextSync from nx/src/utils/workspace-context to tell which folders are projects, and the installed Nx 99.1.2 does not provide them",
+    );
+  });
+
+  it.each([
+    [
+      "lacks one of its functions",
+      "exports.buildPackageJsonPatterns = () => ({});",
+    ],
+    ["cannot be loaded", "throw new Error('moved');"],
+  ])("names the installed Nx when its plugin %s", (_case, plugin) => {
+    const workspaceRoot = createWorkspace({
+      "node_modules/nx/package.json": '{"name":"nx","version":"99.1.2"}',
+      "node_modules/nx/src/plugins/package-json.js": plugin,
+      "package.json": "{}",
+    });
+
+    expect(() =>
+      service.findProjects({ files: ["package.json"], workspaceRoot }),
+    ).toThrow(
+      "needs buildPackageJsonPatterns and buildPackageJsonWorkspacesMatcher from nx/src/plugins/package-json to tell which folders are projects, and the installed Nx 99.1.2 does not provide them",
+    );
   });
 });

@@ -125,6 +125,16 @@ describe(VocabularyService, () => {
     ).resolves.toStrictEqual(["first", "name", "src"]);
   });
 
+  it("refuses a configuration under which it reads no file, naming its include", async () => {
+    writeTree({ "src/first.ts": "const firstName = 1;\n" });
+
+    await expect(
+      service.collect(configure({ include: ["missing/**", "lib/**"] })),
+    ).rejects.toThrow(
+      /coinagerie\.config\.ts\.\n.*`include`.*: missing\/\*\*, lib\/\*\*/u,
+    );
+  });
+
   it("leaves out every file the configuration writes a glossary to", async () => {
     writeTree({ "GLOSSARY.md": "", "src/main.ts": "" });
 

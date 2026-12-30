@@ -8,8 +8,7 @@ license: MIT
 
 Codependix reads what each project in an Nx workspace depends on as three
 graphs: the Nx project graph, a NestJS project's module graph, and a project's
-file-level import graph (TypeScript, and Python for projects tagged
-`language:python`). It judges them against declared boundary rules, and can
+file-level import graph (TypeScript and Python). It judges them against declared boundary rules, and can
 write each one as a JSON file or a Markdown anchor block.
 
 `@codependix/cli` provides the `codependix` binary, with three commands:

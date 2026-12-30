@@ -5,7 +5,7 @@ import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../render.types";
-import type { TypescriptProject } from "@codependix/core";
+import type { TypescriptProject } from "@codependix/input";
 import type { TypescriptImportGraph } from "@codependix/interface";
 
 // 🏷️ Types

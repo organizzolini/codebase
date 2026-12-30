@@ -151,6 +151,27 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(names(comparison.deleted)).toStrictEqual(["stale"]);
   });
 
+  it.each([
+    ["the side before the branch", "missing/**", "**/*.ts"],
+    ["the side after", "**/*.ts", "missing/**"],
+  ])(
+    "refuses, naming %s, when it holds the project and its include finds no file",
+    async (side, before, after) => {
+      const configure = (include: string): Record<string, string> => ({
+        "app/configuration/coinagerie.config.ts": `export default { include: ["${include}"] };\n`,
+      });
+      const repository = await comparedRepository({
+        ...APP,
+        ...configure(before),
+      });
+      repository.write(configure(after));
+
+      await expect(repository.compare()).rejects.toThrow(
+        new RegExp(`${side} could.*app.*missing`, "su"),
+      );
+    },
+  );
+
   it("also names unmeasured projects whose committed glossary lists a word", async () => {
     const repository = await comparedRepository({
       ...APP,

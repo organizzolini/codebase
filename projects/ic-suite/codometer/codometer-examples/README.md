@@ -43,7 +43,7 @@ codometer --config ../<name>/<file>.config.ts
 | Example | Answers |
 | ------- | ------- |
 | [statistics](examples/statistics/README.md) | How do I count a convention no analyzer knows about? |
-| [python](examples/python/README.md) | Why is every Python counter zero? |
+| [python](examples/python/README.md) | What if the Python interpreter is missing? |
 | [targets](examples/targets/README.md) | How do I measure files the current directory does not hold? |
 | [compression](examples/compression/README.md) | What does a `size` metric actually measure? |
 | [limits](examples/limits/README.md) | How high may a metric go, and why was my limit refused? |
@@ -136,7 +136,7 @@ still one Jupyter file and **not** also a JSON, Python, or markdown one — all
 three of those counts stay at 1, from the standalone samples.
 
 [python](examples/python/README.md) shows the same seam from the failure side:
-one missing interpreter takes a slice out of two groups at once.
+one missing interpreter fails the whole input, notebook and module alike.
 
 ## Gating a pull request on it
 
@@ -165,7 +165,7 @@ exactly what this repository's own `codometer-measure-build` Nx target runs per 
 
 The second is the report a reviewer reads: `codometer compare` lists what the
 branch created, updated, deleted and moved since it left `--base`, which is
-`main`, else `origin/main`, when left off. It requires `--config`, and that
+origin's default branch, else `main`, when left off. It requires `--config`, and that
 configuration must declare `changes`: see
 [changes](examples/changes/README.md). Add `--baseline <base-reports>` to compare
 each project's bundle sizes with a saved `codometer-report.json`. The join key

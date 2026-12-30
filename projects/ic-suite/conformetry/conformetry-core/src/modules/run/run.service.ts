@@ -16,6 +16,7 @@ import { ValidationService } from "../validation/validation.service";
 
 import { RunSelectionService } from "./run-selection.service";
 import {
+  describeNothingCompared,
   JSON_INDENT,
   NO_INSTANCE_MATCHES_MESSAGE,
   NO_INSTANCES_MESSAGE,
@@ -117,6 +118,10 @@ export class RunService {
       ...result.scores
         .filter((score) => !score.ok)
         .map((score) => {
+          if (score.score >= score.threshold) {
+            return `${score.instancePath} could not be wholly checked against ${score.templateName}`;
+          }
+
           return `${score.instancePath} scored ${this.reportingService.formatPercentage(score.score)} against ${score.templateName} (threshold ${this.reportingService.formatPercentage(score.threshold)})`;
         }),
       ...(result.unmatched.length === 0
@@ -137,11 +142,11 @@ export class RunService {
     templateName: string,
   ): ConformetryGeneratorDefinition | RejectedRun {
     return (
-      configuration.find((generator) => {
+      configuration.generators.find((generator) => {
         return generator.name === templateName;
       }) ??
       rejectUnknownTemplate({
-        availableTemplateNames: configuration.map((generator) => {
+        availableTemplateNames: configuration.generators.map((generator) => {
           return generator.name;
         }),
         templateName,
@@ -158,7 +163,7 @@ export class RunService {
         configurationPath,
       );
     } catch (error) {
-      return rejectConfiguration({ configurationPath, error });
+      return rejectConfiguration(error);
     }
   }
 
@@ -391,7 +396,7 @@ export class RunService {
   /**
    * Narrows the run to the selected templates and instances, then validates.
    *
-   * A narrowing that matches nothing is reported as such rather than as a pass.
+   * A run that finds no instance is reported as such rather than as a pass.
    */
   public async validate(args: ValidateRunArguments): Promise<ValidateOutcome> {
     const configuration = await this.readConfiguration(args.configurationPath);
@@ -416,8 +421,12 @@ export class RunService {
       workingDirectory: args.workingDirectory,
     });
 
-    if (selectedTemplates !== undefined && instances.length === 0) {
-      return this.runSelectionService.describeEmptySelection(selectedTemplates);
+    if (instances.length === 0) {
+      return this.runSelectionService.describeEmptySelection({
+        configuration,
+        instanceGlobs: args.instanceGlobs,
+        selectedTemplates,
+      });
     }
 
     return this.validateInstances({
@@ -440,6 +449,10 @@ export class RunService {
       ...(args.languageNames === undefined
         ? {}
         : { languageNames: args.languageNames }),
+      python: {
+        ...args.configuration.python,
+        workingDirectory: args.workingDirectory,
+      },
       templates: this.templateDiscoveryService.collectTemplates({
         configuration: args.configuration,
         workingDirectory: args.workingDirectory,
@@ -447,18 +460,28 @@ export class RunService {
       ...(args.threshold === undefined ? {} : { threshold: args.threshold }),
     });
 
+    const languageNames = args.languageNames ?? [];
+    // Files are checked to exist whatever the language, so a finding still counts.
+    const isNothingChecked =
+      languageNames.length > 0 &&
+      result.comparedCount === 0 &&
+      result.fileResults.length === 0 &&
+      result.ok;
+
     return {
-      checkedCount: result.checkedPaths.length,
+      checkedCount: isNothingChecked ? 0 : result.checkedPaths.length,
       failed: !result.ok,
       failedCount: result.scores.filter((score) => !score.ok).length,
       failureMessage: result.ok ? undefined : this.describeFailure(result),
       kind: "validated",
-      report: this.reportingService.formatReport({
-        fileResults: result.fileResults,
-        scores: result.scores,
-        total: result.total,
-        workingDirectory: args.workingDirectory,
-      }),
+      report: isNothingChecked
+        ? describeNothingCompared(languageNames)
+        : this.reportingService.formatReport({
+            fileResults: result.fileResults,
+            scores: result.scores,
+            total: result.total,
+            workingDirectory: args.workingDirectory,
+          }),
       unmatchedCount: result.unmatched.length,
     };
   }

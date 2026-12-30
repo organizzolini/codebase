@@ -10,9 +10,6 @@ import type { Moves, Side } from "@codebase/processes";
 
 // 🔑 Public Constants
 
-/** Node flags for each side: a whole workspace outgrows Node's default heap. */
-export const SIDE_NODE_FLAGS: readonly string[] = ["--max-old-space-size=4096"];
-
 /** Prefixes temporary folders, so later runs sweep a killed run's. */
 export const SIDE_PREFIX = "codependix-compare-";
 
@@ -36,6 +33,18 @@ export class MissingComparedProjectError extends Error {
   constructor(entries: readonly string[]) {
     super(`❌ neither side holds a project matching ${entries.join(", ")}`);
     this.name = "MissingComparedProjectError";
+  }
+}
+
+/** Neither side holds a project, which would read as no change. */
+export class NothingComparedError extends Error {
+  // 🏗 Dependency Injection
+
+  constructor() {
+    super(
+      "❌ neither side holds a project to compare, so nothing was measured. A project is one Nx finds, by its project.json or package.json.",
+    );
+    this.name = "NothingComparedError";
   }
 }
 

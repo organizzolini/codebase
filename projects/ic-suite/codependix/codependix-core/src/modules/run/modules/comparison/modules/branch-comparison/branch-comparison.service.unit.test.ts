@@ -25,7 +25,10 @@ import {
 } from "../../../../../../../testing/measured-workspace";
 import { ComparisonService } from "../../comparison.service";
 
-import { SIDE_PREFIX } from "./branch-comparison.constants";
+import {
+  NothingComparedError,
+  SIDE_PREFIX,
+} from "./branch-comparison.constants";
 import { BranchComparisonService } from "./branch-comparison.service";
 
 import type { ComparedRepository } from "../../../../../../../testing/branch-repository";
@@ -149,17 +152,6 @@ describe(BranchComparisonService, REPOSITORY, () => {
 
     expect(countChanges(comparison)).toBe(0);
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
-  });
-
-  it("gives each side a heap that holds a whole workspace", async () => {
-    const exchange = vi.spyOn(SidesService.prototype, "exchange");
-    const repository = await comparedRepository(PROJECTS);
-
-    await repository.compare({ base: "HEAD", head: "HEAD" });
-
-    expect(exchange.mock.lastCall?.[0].nodeFlags).toStrictEqual([
-      "--max-old-space-size=4096",
-    ]);
   });
 
   it("starts each side with Nx pointed at its real folder alone", async () => {
@@ -620,16 +612,23 @@ describe(BranchComparisonService, REPOSITORY, () => {
     });
   });
 
-  it("compares nothing when only folders that held no project are named", async () => {
+  it("refuses to compare only folders that held no project", async () => {
     const repository = await comparedRepository(PROJECTS);
-    repository.remove("packages/app");
 
-    const comparison = await repository.compare({
-      formerDirectories: ["templates/{{name}}"],
-    });
+    await expect(
+      repository.compare({ formerDirectories: ["templates/{{name}}"] }),
+    ).rejects.toThrow(NothingComparedError);
+  });
 
-    expect(countChanges(comparison)).toBe(0);
-    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  it("refuses a repository where neither side holds a project", async () => {
+    const repository = await comparedRepository(
+      {},
+      { files: { "packages/notes.md": "none yet\n" } },
+    );
+
+    await expect(repository.compare()).rejects.toThrow(
+      "neither side holds a project to compare, so nothing was measured",
+    );
   });
 
   it("refuses a selection neither side holds", async () => {
@@ -717,7 +716,7 @@ describe(BranchComparisonService, REPOSITORY, () => {
     repository.write({ "packages/app/src/app.module.ts": "export {};\n" });
 
     await expect(repository.compare()).rejects.toThrow(
-      /the side before the branch could not be measured: .*graph of app could not be built: broken at base/,
+      /the side before the branch could not be measured: .*graph of app could not be built: .*broken at base/,
     );
   });
 

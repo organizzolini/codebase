@@ -6,6 +6,7 @@ export { BoundaryReportService } from "./modules/boundary-report/boundary-report
 export type {
   BoundaryCheckFailure,
   BoundaryCheckOutcome,
+  BoundaryFindings,
   BoundaryReportArguments,
   BoundaryViolation,
   JudgedBoundaryFinding,
@@ -23,7 +24,6 @@ export type {
 } from "./modules/combined-output/combined-output.types";
 export {
   FILE_IMPORTS_MARKDOWN_SUBHEADING,
-  MARKDOWN_SECTION_INTRO_LINE,
   NESTJS_MODULES_MARKDOWN_SUBHEADING,
   NX_PROJECTS_MARKDOWN_SUBHEADING,
   PYTHON_IMPORTS_MARKDOWN_SUBHEADING,

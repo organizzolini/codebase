@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codometer/input";
@@ -22,6 +23,28 @@ export class ComparisonService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Reads `--baseline`, refusing a file. A folder that is not there holds no reports. */
+  private readBaseline(
+    value: unknown,
+    workingDirectory: string,
+  ): string | undefined {
+    const baseline = this.configurationService.parseOptionalOption(value);
+    const found =
+      baseline === undefined
+        ? undefined
+        : statSync(path.resolve(workingDirectory, baseline), {
+            throwIfNoEntry: false,
+          });
+
+    if (found?.isDirectory() === false) {
+      throw new Error(
+        `--baseline takes a folder of saved reports, not the file "${baseline}".`,
+      );
+    }
+
+    return baseline;
+  }
 
   /** Refuses a `--maximum-characters` that is not a positive whole number. */
   private refuseCharacterLimit(value: unknown): void {
@@ -63,17 +86,17 @@ export class ComparisonService {
 
     this.refuseCharacterLimit(options.maximumCharacters);
 
+    const workingDirectory = path.resolve(
+      this.configurationService.parseDirectoryOption(options.directory),
+    );
+
     return {
       base,
-      baselineDirectory: this.configurationService.parseOptionalOption(
-        options.baseline,
-      ),
+      baselineDirectory: this.readBaseline(options.baseline, workingDirectory),
       // Read from where the command runs, not from `--directory`.
       configurationPath: path.resolve(configurationPath),
       head,
-      workingDirectory: path.resolve(
-        this.configurationService.parseDirectoryOption(options.directory),
-      ),
+      workingDirectory,
     };
   }
 }

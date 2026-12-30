@@ -12,3 +12,10 @@ export const createBuiltGraphs = (): BuiltGraphs => ({
   python: new Map(),
   typescript: new Map(),
 });
+
+/** Why a Python project has no file. */
+export const NO_PYTHON_FILE = "no .py file found";
+
+/** Why a TypeScript project has no file. */
+export const describeNoSource = (projectTsconfigPath: string): string =>
+  `${projectTsconfigPath} names no source file`;

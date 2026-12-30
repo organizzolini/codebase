@@ -103,3 +103,19 @@ nx run interface:type-coverage
 Unit tests co-locate with the source as `*.unit.test.ts` (entry bootstrap unit
 tests live in `testing/`); see the
 [write-tests skill](../../../.agents/skills/write-tests/SKILL.md).
+
+## Start
+
+```bash
+nx run interface:start
+```
+
+## Test
+
+```bash
+nx run interface:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-command-project` template in `configuration/ic-suite/conformetry-templates/`.

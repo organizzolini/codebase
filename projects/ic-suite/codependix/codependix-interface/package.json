@@ -17,6 +17,9 @@
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
   },
+  "engines": {
+    "node": "^22.15.0 || >=24.0.0"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"

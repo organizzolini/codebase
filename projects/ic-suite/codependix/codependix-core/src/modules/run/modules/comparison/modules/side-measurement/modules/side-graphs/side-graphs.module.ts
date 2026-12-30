@@ -1,9 +1,8 @@
-import { ConfigurationModule } from "@codependix/input";
+import { ConfigurationModule, NestjsSourceModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { NestjsProjectModule } from "../../../../../../../nestjs-project/nestjs-project.module";
 import { BoundaryCyclesModule } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.module";
 import { MeasurementModule } from "../../../../../measurement/measurement.module";
 import { RunContextModule } from "../../../../../run-context/run-context.module";
@@ -21,7 +20,7 @@ import { SideGraphsService } from "./side-graphs.service";
     LoggerModule,
     MeasurementModule,
     ModuleImportsModule,
-    NestjsProjectModule,
+    NestjsSourceModule,
     RunContextModule,
   ],
   providers: [SideGraphsService],

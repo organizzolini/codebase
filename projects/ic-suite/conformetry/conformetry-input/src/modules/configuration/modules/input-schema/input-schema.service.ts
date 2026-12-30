@@ -138,16 +138,20 @@ export class InputSchemaService {
   } {
     const optionalNames: string[] = [];
     const requiredNames: string[] = [];
-    const properties: Record<string, ConformetryGeneratorInputDefinition> = {};
+    const fragments: [string, ConformetryGeneratorInputDefinition][] = [];
 
     for (const [name, definition] of Object.entries(inputs)) {
       const { [OPTIONAL_INPUT_KEY]: marker, ...fragment } = definition;
 
-      properties[name] = fragment;
+      fragments.push([name, fragment]);
       (marker === true ? optionalNames : requiredNames).push(name);
     }
 
-    return { optionalNames, properties, requiredNames };
+    return {
+      optionalNames,
+      properties: Object.fromEntries(fragments),
+      requiredNames,
+    };
   }
 
   /** Reads the string members of a schema `enum`. */

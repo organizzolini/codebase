@@ -23,7 +23,7 @@ const runValidation = vi.fn<PluginService["runValidation"]>();
 function createContext(
   args: {
     projectName?: string;
-    projects?: Record<string, { root: string; tags?: string[] }>;
+    projects?: Record<string, { root: string }>;
   } = {},
 ): ExecutorContext {
   return {
@@ -78,11 +78,7 @@ describe(validateExecutor, () => {
 
     expect(runValidation).toHaveBeenCalledWith(
       expect.objectContaining({
-        project: {
-          name: "widgets",
-          root: "packages/widgets",
-          tags: ["name:widgets"],
-        },
+        projectRoot: "packages/widgets",
         workspaceRoot: "/w",
       }),
     );
@@ -90,36 +86,19 @@ describe(validateExecutor, () => {
     expect(result).toStrictEqual({ success: true });
   });
 
-  it("carries the project's own tags through", async () => {
+  it("passes on its target, whose cached result must cover the run", async () => {
+    const target = { cache: true, inputs: ["default"] };
+
     await validateExecutor(
-      {},
-      createContext({
-        projectName: "widgets",
-        projects: {
-          widgets: { root: "packages/widgets", tags: ["type:package"] },
-        },
-      }),
+      { configurationPath: "a.json" },
+      { ...createContext({ projectName: "widgets" }), target },
     );
 
     expect(runValidation).toHaveBeenCalledWith(
       expect.objectContaining({
-        project: {
-          name: "widgets",
-          root: "packages/widgets",
-          tags: ["type:package", "name:widgets"],
-        },
+        options: { configurationPath: "a.json" },
+        target,
       }),
-    );
-  });
-
-  it("passes the configuration option through when the caller set one", async () => {
-    await validateExecutor(
-      { configuration: "other/conformetry.config.ts" },
-      createContext({ projectName: "widgets" }),
-    );
-
-    expect(runValidation).toHaveBeenCalledWith(
-      expect.objectContaining({ configuration: "other/conformetry.config.ts" }),
     );
   });
 
@@ -134,16 +113,19 @@ describe(validateExecutor, () => {
     );
   });
 
-  it("passes a run-level threshold through when the caller set one", async () => {
-    await validateExecutor(
-      { threshold: 0.9 },
-      createContext({ projectName: "widgets" }),
-    );
+  it.each([0.9, ""])(
+    "passes the threshold %j through as set",
+    async (threshold) => {
+      await validateExecutor(
+        { threshold },
+        createContext({ projectName: "widgets" }),
+      );
 
-    expect(runValidation).toHaveBeenCalledWith(
-      expect.objectContaining({ threshold: 0.9 }),
-    );
-  });
+      expect(runValidation).toHaveBeenCalledWith(
+        expect.objectContaining({ threshold }),
+      );
+    },
+  );
 
   it("fails the task when an instance does not conform", async () => {
     runValidation.mockResolvedValue({ ok: false, report: "1 finding." });

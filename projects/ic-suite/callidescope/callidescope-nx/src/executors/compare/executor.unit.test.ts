@@ -1,8 +1,6 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
-
 import { CompareTaskService } from "../../modules/compare-task/compare-task.service";
 import { OptionsService } from "../../modules/options/options.service";
 
@@ -13,7 +11,6 @@ import type { BranchComparisonService } from "@callidescope/core";
 import type { ConfigurationService } from "@callidescope/input";
 import type { ComparisonReportService } from "@callidescope/output";
 import type { ComparisonDeliveryService } from "@codebase/processes";
-import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
@@ -42,6 +39,7 @@ vi.mock("../../plugin-context.utilities", () => ({
 }));
 
 const CONTEXT = createMock<ExecutorContext>({
+  nxJsonConfiguration: {},
   root: "/workspace",
   targetName: "callidescope-compare",
 });
@@ -49,16 +47,14 @@ const CONTEXT = createMock<ExecutorContext>({
 const DESTINATION = { maximumCharacters: 500, output: undefined };
 
 describe(compareExecutor, () => {
-  let output: CapturedOutput;
-
   beforeEach(() => {
     vi.clearAllMocks();
-    output = captureOutput();
     comparisonDeliveryService.readDestination.mockReturnValue(DESTINATION);
     comparisonReportService.render.mockReturnValue("**Call stacks**");
     affectedProjectsService.list.mockResolvedValue({
       base: "origin/main",
       directories: ["packages/alpha", "packages/beta"],
+      optionalDirectories: [],
     });
   });
 
@@ -117,15 +113,15 @@ describe(compareExecutor, () => {
     affectedProjectsService.list.mockResolvedValue({
       base: "main",
       directories: [],
+      optionalDirectories: [],
     });
 
     await expect(
       compareExecutor({ configuration: CONFIGURATION_PATH }, CONTEXT),
     ).resolves.toStrictEqual({ success: true });
-    expect(output.stdout()).toBe("No affected projects to compare.\n");
-    expect(comparisonDeliveryService.deliverNothing).toHaveBeenCalledWith(
-      DESTINATION,
-    );
+    expect(
+      comparisonDeliveryService.deliverNothing,
+    ).toHaveBeenCalledExactlyOnceWith(DESTINATION);
     expect(branchComparisonService.compareReferences).not.toHaveBeenCalled();
   });
 });

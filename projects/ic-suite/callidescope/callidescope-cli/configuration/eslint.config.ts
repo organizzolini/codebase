@@ -12,8 +12,9 @@ export default [
         "error",
         {
           // Ignored as build-time or test-only: pino rides inside observability, which Vite
-          // inlined; testing and ts-vitest serve tests; vitest is referenced via tsconfig
-          // "types", which the rule misreads as production use.
+          // inlined, as it does processes with its zod; typescript is core's peer; testing and
+          // ts-vitest serve tests; vitest is referenced via tsconfig "types", which the rule
+          // misreads as production use.
           ignoredDependencies: [
             "@codebase/observability",
             "@codebase/processes",
@@ -21,7 +22,9 @@ export default [
             "@golevelup/ts-vitest",
             "pino",
             "pino-pretty",
+            "typescript",
             "vitest",
+            "zod",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
         },

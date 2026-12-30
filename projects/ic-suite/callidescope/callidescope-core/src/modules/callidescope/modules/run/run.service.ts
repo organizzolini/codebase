@@ -179,7 +179,10 @@ export class RunService {
         trace: {
           configuration: loaded.configuration,
           configurationPath: loaded.path,
-          directories: args.directories,
+          directories: this.configurationService.resolveDirectories({
+            configured: loaded.configuration.directories,
+            named: args.directories.length === 0 ? undefined : args.directories,
+          }),
           workspaceRoot: args.workspaceRoot,
         },
       };

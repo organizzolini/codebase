@@ -45,8 +45,8 @@ field must match; within one field one glob is enough.
 | Field     | Matches                                                     | Carried at                                        |
 | --------- | ----------------------------------------------------------- | ------------------------------------------------- |
 | `id`      | A project name, file path, or module class name             | every level                                       |
-| `path`    | A workspace-relative project root, or project-relative file | `nxProjects`, `fileImports.typescript`, `.python` |
-| `project` | The Nx project a node belongs to                            | `nxProjects`, `fileImports.typescript`, `.python` |
+| `path`    | A workspace-relative project root, or project-relative file | every level; a module's is the file declaring it  |
+| `project` | The Nx project a node belongs to                            | every level                                       |
 | `tags`    | The node's Nx tags                                          | `nxProjects`                                      |
 
 An access rule may narrow **which edges** it judges with `edges`:
@@ -56,12 +56,16 @@ An access rule may narrow **which edges** it judges with `edges`:
 implicit edge.
 
 - **A selector naming a field its level lacks matches nothing**, not
-  everything: `path` at `nestjsModules` selects no module.
+  everything: `tags` at `nestjsModules` selects no module. Neither does `path`
+  a module of another package, whose file is unknown.
 - **A selector stating no field is refused** by the schema.
 - **`message` is appended to the generated sentence.** Write it as the _why_.
 - **A level with no rules is never built.** `nestjsModules` rules boot every
   container; `fileImports.typescript` rules build a `ts.Program` per project.
   Declare only the levels you gate.
+- **A level with rules needs a project to judge.** When no project of the
+  workspace has a graph with a node at that level, every judged project fails.
+  When only the selection lacks one, the run passes and warns, naming the level.
 
 **Write rules that already hold.** A rule that arrives red is a backlog, not a
 gate. Verify a candidate against the whole workspace before committing it.

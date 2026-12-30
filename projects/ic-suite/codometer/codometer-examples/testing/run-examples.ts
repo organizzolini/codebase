@@ -56,7 +56,7 @@ const EXPECTED_EXIT_CODES: Record<string, number> = {
   "output/renamed-markers.config.ts": 0,
   "output/self-excluded.config.ts": 0,
   "python/default-interpreter.config.ts": 0,
-  "python/unreachable-interpreter.config.ts": 0,
+  "python/unreachable-interpreter.config.ts": 1,
   "python/uv.config.ts": 0,
   "staleness/codometer.config.ts": 0,
   "statistics/codometer.config.ts": 0,

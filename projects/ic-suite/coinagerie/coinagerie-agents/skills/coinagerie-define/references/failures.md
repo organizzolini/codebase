@@ -41,7 +41,8 @@ it.
 - **The scan moved, not the code.** Dozens of stale words after a change to
   `include`, `exclude.paths`, a checkout, or a missing build step mean the
   scanned set shrank. Restore the scan and check again: a write here deletes
-  every definition the shrunken scan no longer sees.
+  every definition the shrunken scan no longer sees. A scan that finds no file
+  at all is refused instead, naming the `include`, and writes nothing.
 
 Read the stale list before every write; after it, check again.
 

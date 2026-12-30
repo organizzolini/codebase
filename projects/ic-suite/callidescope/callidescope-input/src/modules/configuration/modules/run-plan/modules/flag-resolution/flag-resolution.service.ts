@@ -1,10 +1,7 @@
 import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
-import {
-  DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_OUTPUT_FORMAT,
-} from "../../../../configuration.constants";
+import { DEFAULT_OUTPUT_FORMAT } from "../../../../configuration.constants";
 
 import {
   buildUndeclaredDestinationMessage,
@@ -151,18 +148,19 @@ export class FlagResolutionService {
   }
 
   /**
-   * Reads `--exclude` over the globs no repository wants traced, never instead of them.
-   * Replacing the defaults would trace `node_modules`.
+   * Reads `--exclude` over the default globs, never instead of them. Replacing those would
+   * trace `node_modules`.
    */
   private resolveExclude(args: {
     configured: string[];
+    defaults: readonly string[];
     flagged: readonly string[] | undefined;
   }): string[] {
     if (args.flagged === undefined || args.flagged.length === 0) {
       return args.configured;
     }
 
-    return [...new Set([...DEFAULT_EXCLUDE_GLOBS, ...args.flagged])];
+    return [...new Set([...args.defaults, ...args.flagged])];
   }
 
   // A deliberate misspelling: the example of a `--format` value nobody
@@ -433,6 +431,7 @@ export class FlagResolutionService {
         }),
         exclude: this.resolveExclude({
           configured: configuration.exclude,
+          defaults: configuration.defaultExclude,
           flagged: flags.exclude,
         }),
         excludeCallees: this.resolveList({

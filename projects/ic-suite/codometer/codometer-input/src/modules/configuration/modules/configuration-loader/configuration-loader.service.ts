@@ -38,15 +38,28 @@ export class ConfigurationLoaderService {
   private async loadConfigurationModule(args: {
     configurationPath: string;
     extension: string;
+    isFresh: boolean;
   }): Promise<unknown> {
     if (args.extension === ".json" || args.extension === ".jsonc") {
       return this.loadJsonConfiguration(args);
     }
 
-    const jiti = createJiti(fileURLToPath(import.meta.url));
+    const jiti = createJiti(fileURLToPath(import.meta.url), {
+      moduleCache: !args.isFresh,
+    });
 
+    // An import of JavaScript is Node's own, which never reads a file twice.
     return this.readDefaultExport(
-      await jiti.import(args.configurationPath, { default: true }),
+      args.isFresh
+        ? await jiti.evalModule(
+            await readFile(args.configurationPath, "utf8"),
+            {
+              async: true,
+              filename: args.configurationPath,
+              forceTranspile: true,
+            },
+          )
+        : await jiti.import(args.configurationPath, { default: true }),
     );
   }
 
@@ -106,6 +119,7 @@ export class ConfigurationLoaderService {
     const configuration = await this.loadConfigurationModule({
       configurationPath: resolvedPath,
       extension,
+      isFresh: args.isFresh ?? false,
     });
 
     return { configuration, path: resolvedPath };

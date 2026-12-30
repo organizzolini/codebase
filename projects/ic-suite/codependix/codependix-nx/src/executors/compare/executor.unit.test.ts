@@ -5,7 +5,7 @@ import { BranchComparisonService } from "@codependix/core";
 import { ComparisonReportService } from "@codependix/output";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NxService, SnapshotsService } from "@codebase/processes";
+import { FileChangesService, NxService } from "@codebase/processes";
 import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 
 import compareExecutor from "./executor";
@@ -15,10 +15,6 @@ import type { CapturedOutput } from "@codebase/testing";
 import type { CodependixComparison } from "@codependix/interface";
 import type { ExecutorContext } from "@nx/devkit";
 import type { MockInstance } from "vitest";
-
-vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
-  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
-}));
 
 /** A comparison that found nothing. */
 const COMPARISON: CodependixComparison = {
@@ -62,15 +58,18 @@ describe(compareExecutor, () => {
     vi.spyOn(NxService.prototype, "listAffected").mockReturnValue(
       affected.map((directory) => ({ directory, name: directory })),
     );
-    vi.spyOn(SnapshotsService.prototype, "listDeletions").mockReturnValue({
+    vi.spyOn(FileChangesService.prototype, "list").mockReturnValue({
+      added: [],
       base: "origin/main",
       deleted,
+      modified: [],
     });
   };
 
   const run = async (
     options: CompareExecutorOptions,
-  ): Promise<{ success: boolean }> => compareExecutor(options, CONTEXT);
+    context = CONTEXT,
+  ): Promise<{ success: boolean }> => compareExecutor(options, context);
 
   beforeEach(() => {
     output = captureOutput();
@@ -96,6 +95,34 @@ describe(compareExecutor, () => {
       workingDirectory: "/workspace",
     });
     expect(output.stdout()).toContain("No dependencies changed.");
+  });
+
+  it.each([
+    { expected: "develop", options: {}, title: "the workspace's own" },
+    {
+      expected: "release",
+      options: { base: "release" },
+      title: "the one named",
+    },
+  ])("compares with $title base", async ({ expected, options }) => {
+    affect(["packages/app"], []);
+    const context = {
+      ...CONTEXT,
+      nxJsonConfiguration: { defaultBase: "develop" },
+    };
+
+    await run({ ...OPTIONS, ...options }, context);
+    await run(
+      { ...OPTIONS, ...options, projectDirectory: "packages/alpha" },
+      context,
+    );
+
+    expect(FileChangesService.prototype.list).toHaveBeenCalledWith(
+      expect.objectContaining({ base: expected }),
+    );
+    expect(compare).toHaveBeenLastCalledWith(
+      expect.objectContaining({ base: expected }),
+    );
   });
 
   it("compares every affected project, and the folders projects left", async () => {

@@ -25,6 +25,8 @@ export interface CombinedOutputRunArguments {
    * boundary pass ran and was asked to print.
    */
   boundaries?: BoundaryReportArguments | undefined;
+  /** The line under the document's heading. */
+  description: string;
   format: CombinedOutputFormat;
   graphs: CombinedGraphExports;
   jsonOutputPath: string | undefined;

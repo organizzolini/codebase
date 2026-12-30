@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-ConformetryDifferenceType = Literal["comment", "directory", "file", "code"]
+ConformetryDifferenceType = Literal["comment", "directory", "file", "code", "unchecked"]
 ConformetryDifferenceLanguage = Literal["javascript", "json", "markdown", "python", "text"]
 
 StringCaseValue = Literal["CAMEL_CASE", "KEBAB_CASE", "PASCAL_CASE", "SNAKE_CASE"]

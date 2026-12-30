@@ -111,9 +111,6 @@ export class GraphRunService {
     const importsOutcome = enabledGraphTypes.has(FILE_IMPORTS_GRAPH_TYPE)
       ? await this.exportImportGraphs(context)
       : EMPTY_GRAPH_TYPE_PASS_OUTCOME;
-    const pythonImportsOutcome = enabledGraphTypes.has(FILE_IMPORTS_GRAPH_TYPE)
-      ? await this.exportPythonImportGraphs(context)
-      : EMPTY_GRAPH_TYPE_PASS_OUTCOME;
 
     return {
       combinedGraphs: this.collectCombinedGraphs({
@@ -126,19 +123,17 @@ export class GraphRunService {
           ...nxOutcome.failures,
           ...nestjsOutcome.failures,
           ...importsOutcome.failures,
-          ...pythonImportsOutcome.failures,
         ],
         results: [
           ...nxOutcome.results,
           ...nestjsOutcome.results,
           ...importsOutcome.results,
-          ...pythonImportsOutcome.results,
         ],
       },
     };
   }
 
-  /** Exports the file imports: each TypeScript project's, then the whole workspace's. */
+  /** Exports the file imports: each project's, then the whole workspace's. */
   async exportImportGraphs(
     context: GraphRunContext,
   ): Promise<GraphTypePassOutcome> {
@@ -166,14 +161,5 @@ export class GraphRunService {
       await this.projectGraphsService.exportNxProjectsGraphs(context),
       this.workspaceGraphsService.exportNxWorkspaceGraph(context),
     );
-  }
-
-  /**
-   * Exports each Python project's file imports. The whole workspace's are already in the `fileImports` entry.
-   */
-  async exportPythonImportGraphs(
-    context: GraphRunContext,
-  ): Promise<GraphRunOutcome> {
-    return this.projectGraphsService.exportPythonImportsProjects(context);
   }
 }

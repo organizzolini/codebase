@@ -1,3 +1,8 @@
+import {
+  ConfigurationService,
+  PythonService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,8 +11,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { createBuiltGraphs } from "../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
@@ -21,6 +24,7 @@ import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.se
 
 import type { BoundaryGraph } from "../../boundaries.types";
 import type { BoundaryCheckContext } from "./boundary-check.types";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { ResolvedCodependixBoundariesConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryRule,
@@ -86,6 +90,8 @@ function buildBoundaries(
 
 describe(BoundaryCheckService, () => {
   let boundariesService: BoundariesService;
+  let configurationService: ConfigurationService;
+  let logger: BuiltTestingModule<unknown>["logger"];
   let moduleGraphService: ModuleGraphService;
   let nestjsProjectService: NestjsProjectService;
   let pythonService: PythonService;
@@ -110,10 +116,13 @@ describe(BoundaryCheckService, () => {
       builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: buildBoundaries(boundaries),
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -129,31 +138,37 @@ describe(BoundaryCheckService, () => {
 
   beforeAll(async () => {
     boundariesService = createMock<BoundariesService>();
+    configurationService = createMock<ConfigurationService>();
     moduleGraphService = createMock<ModuleGraphService>();
     nestjsProjectService = createMock<NestjsProjectService>();
     pythonService = createMock<PythonService>();
     typescriptService = createMock<TypescriptService>();
     workspaceGraphService = createMock<WorkspaceGraphService>();
 
-    ({ instance: service } = await buildTestingModule(BoundaryCheckService, {
-      providers: [
-        BoundaryFailureService,
-        BoundaryGraphService,
-        FileImportsWorkspaceGraphService,
-        MeasurementService,
-        NeighborhoodService,
-        NestjsModulesWorkspaceGraphService,
-        { provide: BoundariesService, useValue: boundariesService },
-        { provide: ModuleGraphService, useValue: moduleGraphService },
-        { provide: NestjsProjectService, useValue: nestjsProjectService },
-        { provide: PythonService, useValue: pythonService },
-        { provide: TypescriptService, useValue: typescriptService },
-        { provide: WorkspaceGraphService, useValue: workspaceGraphService },
-      ],
-    }));
+    ({ instance: service, logger } = await buildTestingModule(
+      BoundaryCheckService,
+      {
+        providers: [
+          BoundaryFailureService,
+          BoundaryGraphService,
+          FileImportsWorkspaceGraphService,
+          MeasurementService,
+          NeighborhoodService,
+          NestjsModulesWorkspaceGraphService,
+          { provide: BoundariesService, useValue: boundariesService },
+          { provide: ConfigurationService, useValue: configurationService },
+          { provide: ModuleGraphService, useValue: moduleGraphService },
+          { provide: NestjsProjectService, useValue: nestjsProjectService },
+          { provide: PythonService, useValue: pythonService },
+          { provide: TypescriptService, useValue: typescriptService },
+          { provide: WorkspaceGraphService, useValue: workspaceGraphService },
+        ],
+      },
+    ));
   });
 
   beforeEach(() => {
+    vi.mocked(logger.info).mockClear();
     evaluatedGraphs = [];
     evaluatedRules = [];
     reportedViolations = [];
@@ -170,6 +185,7 @@ describe(BoundaryCheckService, () => {
       edges: [],
       projectNames: [],
     });
+    vi.mocked(configurationService.isProjectExcluded).mockReturnValue(false);
     vi.mocked(nestjsProjectService.discoverProjects).mockReturnValue([]);
     vi.mocked(pythonService.discoverProjects).mockReturnValue([]);
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([]);
@@ -185,6 +201,7 @@ describe(BoundaryCheckService, () => {
         NeighborhoodService,
         NestjsModulesWorkspaceGraphService,
         { provide: BoundariesService, useValue: boundariesService },
+        { provide: ConfigurationService, useValue: configurationService },
         { provide: ModuleGraphService, useValue: moduleGraphService },
         { provide: NestjsProjectService, useValue: nestjsProjectService },
         { provide: PythonService, useValue: pythonService },
@@ -220,7 +237,13 @@ describe(BoundaryCheckService, () => {
   it("builds no graph at all when no rule is declared", async () => {
     const outcome = await service.judgeBoundaries(buildContext());
 
-    expect(outcome).toStrictEqual({ failures: [], violations: [] });
+    expect(outcome).toStrictEqual({
+      failures: [],
+      judgedLevels: [],
+      judgedProjects: [],
+      unjudgedLevels: [],
+      violations: [],
+    });
     expect(workspaceGraphService.buildWorkspaceGraph).not.toHaveBeenCalled();
     expect(nestjsProjectService.discoverProjects).not.toHaveBeenCalled();
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
@@ -236,6 +259,8 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(pythonService.discoverProjects).mockReturnValue([
@@ -300,6 +325,8 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(moduleGraphService.buildGraph).mockReturnValue({
@@ -323,12 +350,16 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
       {
         absoluteRoot: "/workspace/packages/b",
         name: "b",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(
@@ -367,6 +398,8 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(
@@ -477,8 +510,216 @@ describe(BoundaryCheckService, () => {
     ]);
   });
 
+  /** Has every tsconfig found, and the names that `exclude` lists left out. */
+  function discoverAll(): void {
+    vi.mocked(configurationService.isProjectExcluded).mockImplementation(
+      ({ configuration, projectName }) =>
+        configuration.exclude.includes(projectName),
+    );
+    vi.mocked(typescriptService.discoverProjects).mockImplementation(
+      (projects) =>
+        projects.map(({ absoluteRoot, name }) => ({
+          absoluteRoot,
+          name,
+          tsconfigPath: `${absoluteRoot}/tsconfig.json`,
+        })),
+    );
+  }
+
+  it("says so when `exclude` is why a level has nothing to judge", async () => {
+    discoverAll();
+    const context = buildContext({ fileImports: { typescript: RULE_LIST } });
+
+    const outcome = await service.judgeBoundaries({
+      ...context,
+      configuration: { ...context.configuration, exclude: ["a"] },
+    });
+
+    expect(outcome.failures).toStrictEqual([
+      {
+        error:
+          "typescript declares rules, but no project of the workspace has a configuration/tsconfig.json that names a source file once `exclude` leaves out a, so none was judged.",
+        level: "typescript",
+        projects: ["a"],
+        verdict: "fail",
+      },
+    ]);
+  });
+
+  it("names, in one line, the projects that `exclude` keeps from the rules", async () => {
+    discoverAll();
+    vi.mocked(typescriptService.buildGraph).mockReturnValue({
+      edges: [],
+      fileNames: ["src/index.ts"],
+      isolatedFileNames: ["src/index.ts"],
+      projectName: "a",
+    });
+    const context = buildContext({
+      fileImports: { python: RULE_LIST, typescript: RULE_LIST },
+      nxProjects: RULE_LIST,
+    });
+    const projects = [...PROJECTS, DEPENDENCY];
+
+    await service.judgeBoundaries({
+      ...context,
+      buildProjects: projects,
+      configuration: { ...context.configuration, exclude: ["b"] },
+      projects,
+      selectedProjects: projects,
+    });
+
+    expect(logger.info).toHaveBeenCalledExactlyOnceWith(
+      "🙈 Judged no project that `exclude` names",
+      undefined,
+      { projects: ["b"] },
+    );
+  });
+
+  // As a selection matching nothing is refused: a rule for a kind of project
+  // the workspace never has is a mistake no other run would show.
+  it.each([
+    [
+      "nestjsModules",
+      { nestjsModules: RULE_LIST },
+      "nestjsModules declares rules, but no project of the workspace is a NestJS project with a module, so none was judged.",
+    ],
+    [
+      "typescript",
+      { fileImports: { typescript: RULE_LIST } },
+      "typescript declares rules, but no project of the workspace has a configuration/tsconfig.json that names a source file, so none was judged.",
+    ],
+    [
+      "python",
+      { fileImports: { python: RULE_LIST } },
+      "python declares rules, but no project of the workspace is a Python project with a .py file, so none was judged.",
+    ],
+  ])(
+    "fails every judged project when no project of the workspace has a %s graph",
+    async (level, boundaries, error) => {
+      const outcome = await service.judgeBoundaries(buildContext(boundaries));
+
+      expect(outcome).toStrictEqual({
+        failures: [{ error, level, projects: ["a"], verdict: "fail" }],
+        judgedLevels: [],
+        judgedProjects: [{ level, projects: [] }],
+        unjudgedLevels: [level],
+        violations: [],
+      });
+    },
+  );
+
+  it("passes a selection none of whose projects has a level's graph, naming the level", async () => {
+    vi.mocked(pythonService.discoverProjects).mockImplementation((projects) =>
+      projects.filter(({ name }) => name === "b"),
+    );
+
+    const outcome = await service.judgeBoundaries({
+      ...buildContext({
+        fileImports: { python: RULE_LIST },
+        nxProjects: RULE_LIST,
+      }),
+      projects: [...PROJECTS, DEPENDENCY],
+    });
+
+    expect(outcome).toStrictEqual({
+      failures: [],
+      judgedLevels: ["nxProjects"],
+      judgedProjects: [
+        { level: "nxProjects", projects: ["a"] },
+        { level: "python", projects: [] },
+      ],
+      unjudgedLevels: ["python"],
+      violations: [],
+    });
+  });
+
+  /** Makes both projects Python ones, with the given number of files each. */
+  function mockPythonFiles(files: Record<string, number>): void {
+    vi.mocked(pythonService.discoverProjects).mockImplementation((projects) =>
+      projects.map(({ absoluteRoot, name }) => ({ absoluteRoot, name })),
+    );
+    vi.mocked(pythonService.buildGraph).mockImplementation(({ name }) => {
+      const fileNames = Array.from(
+        { length: files[name] ?? 0 },
+        (_, index) => `${index}.py`,
+      );
+
+      return {
+        edges: [],
+        fileNames,
+        isolatedFileNames: fileNames,
+        projectName: name,
+      };
+    });
+  }
+
+  it("fails a level at which every project's graph is empty", async () => {
+    mockPythonFiles({});
+
+    const outcome = await service.judgeBoundaries(
+      buildContext({ fileImports: { python: RULE_LIST } }),
+    );
+
+    expect(outcome.failures).toHaveLength(1);
+    expect(outcome.judgedLevels).toStrictEqual([]);
+  });
+
+  it("does not count a dependency's graph as the selection's", async () => {
+    mockPythonFiles({ b: 1 });
+
+    const outcome = await service.judgeBoundaries({
+      ...buildContext({ fileImports: { python: RULE_LIST } }),
+      buildProjects: [...PROJECTS, DEPENDENCY],
+      projects: [...PROJECTS, DEPENDENCY],
+    });
+
+    expect(outcome.failures).toStrictEqual([]);
+    expect(outcome.unjudgedLevels).toStrictEqual(["python"]);
+  });
+
+  it("reads projects outside the selection until one has a graph", async () => {
+    mockPythonFiles({ b: 1 });
+
+    const outcome = await service.judgeBoundaries({
+      ...buildContext({ fileImports: { python: RULE_LIST } }),
+      projects: [...PROJECTS, DEPENDENCY],
+    });
+
+    expect(outcome.failures).toStrictEqual([]);
+    expect(outcome.unjudgedLevels).toStrictEqual(["python"]);
+  });
+
+  it("fails when the projects outside the selection are empty too", async () => {
+    mockPythonFiles({});
+
+    const outcome = await service.judgeBoundaries({
+      ...buildContext({ fileImports: { python: RULE_LIST } }),
+      projects: [...PROJECTS, DEPENDENCY],
+    });
+
+    expect(outcome.failures).toHaveLength(1);
+  });
+
+  it("takes a project outside the selection that cannot be read for one with a graph", async () => {
+    mockPythonFiles({});
+    const build = vi.mocked(pythonService.buildGraph).getMockImplementation();
+    vi.mocked(pythonService.buildGraph).mockImplementation((project) => {
+      if (project.name === "b" || build === undefined) throw new Error("boom");
+
+      return build(project);
+    });
+
+    const outcome = await service.judgeBoundaries({
+      ...buildContext({ fileImports: { python: RULE_LIST } }),
+      projects: [...PROJECTS, DEPENDENCY],
+    });
+
+    expect(outcome.failures).toStrictEqual([]);
+    expect(outcome.unjudgedLevels).toStrictEqual(["python"]);
+  });
+
   it("judges every level a rule was declared for, in one run", async () => {
-    await service.judgeBoundaries(
+    const outcome = await service.judgeBoundaries(
       buildContext({
         fileImports: { python: [RULE], typescript: [RULE] },
         nestjsModules: [RULE],
@@ -487,9 +728,12 @@ describe(BoundaryCheckService, () => {
     );
 
     expect(workspaceGraphService.buildWorkspaceGraph).toHaveBeenCalledTimes(1);
-    expect(nestjsProjectService.discoverProjects).toHaveBeenCalledTimes(1);
-    expect(typescriptService.discoverProjects).toHaveBeenCalledTimes(1);
-    expect(pythonService.discoverProjects).toHaveBeenCalledTimes(1);
+    expect([...outcome.judgedLevels, ...outcome.unjudgedLevels]).toStrictEqual([
+      "nxProjects",
+      "nestjsModules",
+      "typescript",
+      "python",
+    ]);
   });
 
   // boundaries.fileImports nests by language: a rule declared for one
@@ -499,7 +743,10 @@ describe(BoundaryCheckService, () => {
       buildContext({ fileImports: { typescript: RULE_LIST } }),
     );
 
-    expect(typescriptService.discoverProjects).toHaveBeenCalledTimes(1);
+    expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
+      PROJECTS,
+      "configuration/tsconfig.json",
+    );
     expect(pythonService.discoverProjects).not.toHaveBeenCalled();
   });
 
@@ -508,7 +755,10 @@ describe(BoundaryCheckService, () => {
       buildContext({ fileImports: { python: RULE_LIST } }),
     );
 
-    expect(pythonService.discoverProjects).toHaveBeenCalledTimes(1);
+    expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+      PROJECTS,
+      expect.objectContaining({ projectDetection: "contents" }),
+    );
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
   });
 
@@ -561,7 +811,13 @@ describe(BoundaryCheckService, () => {
       ),
     );
 
-    expect(outcome).toStrictEqual({ failures: [], violations: [] });
+    expect(outcome).toStrictEqual({
+      failures: [],
+      judgedLevels: [],
+      judgedProjects: [],
+      unjudgedLevels: [],
+      violations: [],
+    });
     expect(evaluatedGraphs).toStrictEqual([]);
   });
 
@@ -661,12 +917,13 @@ describe(BoundaryCheckService, () => {
 
       expect(nestjsProjectService.discoverProjects).toHaveBeenCalledWith(
         [...PROJECTS, DEPENDENCY],
-        {},
+        expect.objectContaining({ projectDetection: "contents" }),
+        "/workspace",
       );
-      expect(pythonService.discoverProjects).toHaveBeenCalledWith([
-        ...PROJECTS,
-        DEPENDENCY,
-      ]);
+      expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+        [...PROJECTS, DEPENDENCY],
+        expect.objectContaining({ projectDetection: "contents" }),
+      );
       expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
         [...PROJECTS, DEPENDENCY],
         "configuration/tsconfig.json",
@@ -679,6 +936,8 @@ describe(BoundaryCheckService, () => {
           ...DEPENDENCY,
           rootModuleExport: "MainModule",
           rootModuleFile: "src/main.ts",
+          sourceFolder: undefined,
+          tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(
@@ -717,6 +976,8 @@ describe(BoundaryCheckService, () => {
           name: "a",
           rootModuleExport: "MainModule",
           rootModuleFile: "src/main.ts",
+          sourceFolder: undefined,
+          tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(

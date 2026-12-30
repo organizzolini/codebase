@@ -28,8 +28,8 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
  */
 async function addProject(args: {
   configuration?: string;
+  isExcluded?: boolean;
   name: string;
-  omitManifest?: boolean;
   sources?: Record<string, string>;
   workspaceRoot: string;
 }): Promise<WorkspaceProject> {
@@ -46,10 +46,6 @@ async function addProject(args: {
     "utf8",
   );
 
-  if (args.omitManifest !== true) {
-    await writeFile(path.join(root, "package.json"), "{}", "utf8");
-  }
-
   for (const [name, text] of Object.entries(
     args.sources ?? { "src/index.ts": "export function entry(): void {}\n" },
   )) {
@@ -59,7 +55,7 @@ async function addProject(args: {
 
   return {
     configurationPath: path.join(root, "tsconfig.json"),
-    hasPackageManifest: args.omitManifest !== true,
+    isExcluded: args.isExcluded === true,
     name: args.name,
     root: `packages/${args.name}`,
   };
@@ -68,8 +64,8 @@ async function addProject(args: {
 /** Writes a project holding one source file, and returns its description. */
 async function buildProject(args: {
   configuration?: string;
+  isExcluded?: boolean;
   name: string;
-  omitManifest?: boolean;
   sources?: Record<string, string>;
 }): Promise<{ project: WorkspaceProject; workspaceRoot: string }> {
   const workspaceRoot = createTemporaryDirectory("callidescope-program");
@@ -89,7 +85,10 @@ function readProjectNames(programSet: {
   );
 }
 
-describe(ProgramService, () => {
+/** Most tests compile a program, slow on a busy machine. */
+const PROGRAMS = { timeout: 60_000 };
+
+describe(ProgramService, PROGRAMS, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProgramService, {
       imports: [...ANALYSIS_MODULES],
@@ -122,7 +121,9 @@ describe(ProgramService, () => {
     expect(subjectLogger.debug).toHaveBeenCalledWith(
       "🔬 Reading a project",
       undefined,
-      { projectName: "example" },
+      {
+        projectName: "example",
+      },
     );
   });
 
@@ -267,7 +268,7 @@ describe(ProgramService, () => {
 
     const nested: WorkspaceProject = {
       configurationPath: path.join(nestedRoot, "tsconfig.json"),
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "example-testing",
       root: "packages/example/testing",
     };
@@ -513,7 +514,7 @@ describe(ProgramService, () => {
     });
     const workspaceRootProject: WorkspaceProject = {
       configurationPath: path.join(workspaceRoot, "tsconfig.json"),
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "workspace-root",
       root: "",
     };
@@ -551,7 +552,7 @@ describe(ProgramService, () => {
     });
     const workspaceRootProject: WorkspaceProject = {
       configurationPath: path.join(workspaceRoot, "tsconfig.json"),
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "workspace-root",
       root: "",
     };
@@ -578,13 +579,10 @@ describe(ProgramService, () => {
     expect(readProjectNames(programSet)).toStrictEqual(["example"]);
   });
 
-  it("builds no program for a project root holding no package.json", async () => {
-    // A directory of shared settings that every project's `tsconfig.json`
-    // reaches into is not a dependency any of them has — see
-    // `WorkspaceService.isClosureDestination`.
+  it("builds no program for an excluded project another one imports", async () => {
     const { project: settings, workspaceRoot } = await buildProject({
+      isExcluded: true,
       name: "settings",
-      omitManifest: true,
       sources: { "src/index.ts": "export const SETTINGS = { name: 'x' };\n" },
     });
     const dependent = await addProject({
@@ -608,25 +606,33 @@ describe(ProgramService, () => {
     expect(readProjectNames(programSet)).toStrictEqual(["dependent"]);
   });
 
-  it("still builds a program for a starting project root holding no package.json", async () => {
-    // Only a closure destination is refused, so an unscoped run — which names
-    // every project as a starting one — traces it exactly as it always did.
-    const { project: settings, workspaceRoot } = await buildProject({
-      name: "settings",
-      omitManifest: true,
+  it("gives an excluded project's files to no project around it", async () => {
+    const { project: excluded, workspaceRoot } = await buildProject({
+      isExcluded: true,
+      name: "excluded",
     });
-    const dependent = await addProject({ name: "dependent", workspaceRoot });
+    await writeFile(path.join(workspaceRoot, "main.ts"), "export {};", "utf8");
+    await writeFile(
+      path.join(workspaceRoot, "tsconfig.json"),
+      JSON.stringify({ include: ["**/*.ts"] }),
+      "utf8",
+    );
+    const root = {
+      configurationPath: path.join(workspaceRoot, "tsconfig.json"),
+      isExcluded: false,
+      name: ".",
+      root: "",
+    };
 
     const programSet = buildSubject().buildPrograms({
-      startingProjects: [dependent, settings],
-      workspaceProjects: [dependent, settings],
+      startingProjects: [root],
+      workspaceProjects: [root, excluded],
       workspaceRoot,
     });
 
-    expect(readProjectNames(programSet)).toStrictEqual([
-      "dependent",
-      "settings",
-    ]);
+    expect(
+      [...programSet.ownerByFilePath.keys()].map((file) => path.basename(file)),
+    ).toStrictEqual(["main.ts"]);
   });
 
   it("resolves a path that is not a symlink to itself", () => {

@@ -91,7 +91,7 @@ export class LexemeService {
 
 ## Environment
 
-Declare every environment variable once, as a Zod schema in the root module's constants file, and read it through `ConfigService`, never `process.env`. Add the variable to the project's `configuration/.env.default` too, or startup validation fails for the next person. A missing variable fails at boot with the schema's message, not at first use.
+Declare every environment variable once, as a Zod schema in the root module's constants file, and read it through `ConfigService`, never `process.env`. Add the variable to the project's `configuration/.env.default` too, or startup validation fails for the next person. A missing variable fails at boot with the schema's message, not at first use. A new command-line project reads none, so its generator leaves the schema and `ConfigModule` out: add both with the first variable.
 
 ## Registering a Module
 

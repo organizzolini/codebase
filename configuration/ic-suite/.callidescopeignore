@@ -49,7 +49,6 @@ projects/ic-suite/conformetry/conformetry-examples/
 # scripts under `scripts/` and `.devcontainer/scripts/`. Those are not the
 # workspace, and a section describing them is what the root README carried
 # until `output.markdown` took that block over. Excluded here rather than left
-# in: a project named by its root-relative path has no name at all when that
-# path is the root, so its section was headed with empty backticks, and both
-# destinations default to the same markers and would fight over the same file.
+# in: its section and the workspace's default to the same markers and would
+# fight over the same file.
 /configuration/tsconfig.json

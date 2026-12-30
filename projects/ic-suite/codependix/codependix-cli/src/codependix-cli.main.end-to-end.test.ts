@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 import { createFileTree } from "@codebase/testing";
 import { runSourceCommand } from "@codebase/testing/end-to-end";
 
-import { environmentSchema } from "./codependix-cli.constants";
-
 const COMMAND_PATH = path.resolve(
   import.meta.dirname,
   "codependix-cli.main.ts",
@@ -32,13 +30,6 @@ function createFixture(label: string, files: Record<string, string>): string {
 }
 
 describe("main end-to-end suite", () => {
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
-
   describe("the streams the command writes to", () => {
     /** Runs `measure --write` over a fresh fixture, as a command line would. */
     async function runMeasure(): Promise<{

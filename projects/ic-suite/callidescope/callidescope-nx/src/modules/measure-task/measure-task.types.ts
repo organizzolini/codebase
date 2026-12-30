@@ -9,8 +9,10 @@ export type CheckSelection =
     }
   | {
       readonly configurationPath: string;
+      /** Every project when empty. */
       readonly directories: string[];
-      readonly judgedProjectNames: string[];
+      /** Every project traced when undefined. */
+      readonly judgedProjectNames: string[] | undefined;
     };
 
 /** A batch implementation's arguments, untyped by Nx. */
@@ -38,7 +40,7 @@ export interface MeasureExecutorOptions {
   readonly tags?: string[] | undefined;
   /** Widen the selection along the Nx dependency graph. Defaults to true. */
   readonly withDependencies?: boolean | undefined;
-  /** Whether a `write` with no project named covers the whole workspace. */
+  /** Whether a run with no project named covers the whole workspace. */
   readonly workspace?: boolean | undefined;
   /** Write the reports, in place of failing on broken limits alone. */
   readonly write?: boolean | undefined;

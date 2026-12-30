@@ -94,6 +94,15 @@ export class BoundaryFailureService {
       : undefined;
   }
 
+  /** Where an error was raised: where its cause was, if it has one. */
+  private readStack(error: unknown): string {
+    if (!(error instanceof Error)) return "";
+
+    return error.cause instanceof Error
+      ? this.readStack(error.cause)
+      : (error.stack ?? "");
+  }
+
   /**
    * The project owning the first stack frame inside any charged project's dependency closure.
    * Frames below it are importers, so only the first counts.
@@ -110,9 +119,8 @@ export class BoundaryFailureService {
     const candidates = args.workspaceProjects.filter((project) =>
       closure.has(project.name),
     );
-    const stack = args.error instanceof Error ? (args.error.stack ?? "") : "";
 
-    for (const line of stack.split("\n")) {
+    for (const line of this.readStack(args.error).split("\n")) {
       const framePath = this.readFramePath(line);
       const owner =
         framePath === undefined

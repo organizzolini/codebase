@@ -28,6 +28,12 @@ export interface BuiltModuleGraph {
   readonly tree: NestjsExploredModule[];
 }
 
+/** One project's file imports, in each language it holds. */
+export interface FileImportGraphs {
+  readonly python: PythonImportGraph | undefined;
+  readonly typescript: TypescriptImportGraph | undefined;
+}
+
 /** A project whose graph is built when first read. */
 export type Measured<Project, Graph> = Project & { readonly read: () => Graph };
 
@@ -36,7 +42,13 @@ export interface MeasurementContext {
   readonly builtGraphs: BuiltGraphs;
   readonly configuration: Pick<
     ResolvedCodependixConfiguration,
-    "nestjsRootModules" | "projectTsconfigPath"
+    | "exclude"
+    | "nestjsRootModules"
+    | "nestjsSourceFolder"
+    | "projectDetection"
+    | "projectTsconfigPath"
   >;
   readonly graph: NxProjectGraph;
+  /** The workspace root, absolute. */
+  readonly workingDirectory: string;
 }

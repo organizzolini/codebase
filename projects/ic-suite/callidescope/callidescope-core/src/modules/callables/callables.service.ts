@@ -96,7 +96,10 @@ export class CallablesService {
         workspaceRelativePath === undefined ||
         args.fileFilter.isExcluded(workspaceRelativePath) ||
         (!includeTests &&
-          this.workspaceService.isTestFile(workspaceRelativePath))
+          this.workspaceService.isTestFile(
+            workspaceRelativePath,
+            args.testFolders,
+          ))
       ) {
         continue;
       }

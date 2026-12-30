@@ -2,7 +2,6 @@ import { ConfigurationService } from "@codependix/input";
 import {
   DeliveryService,
   FILE_IMPORTS_MARKDOWN_SUBHEADING,
-  MARKDOWN_SECTION_INTRO_LINE,
   MermaidService,
   NESTJS_MODULES_MARKDOWN_SUBHEADING,
   NX_PROJECTS_MARKDOWN_SUBHEADING,
@@ -52,10 +51,9 @@ export class ProjectGraphsService {
   /** Exports the graph of every project whose configuration names a destination. */
   private async exportProjects<Graph>({
     context,
+    describe,
     graphType,
     projects,
-    render,
-    subheading,
   }: ExportProjectsArguments<Graph>): Promise<GraphRunOutcome> {
     const results: GraphRunOutcome["results"] = [];
     const failures: ProjectRunFailure[] = [];
@@ -70,18 +68,22 @@ export class ProjectGraphsService {
       if (resolvedOutput.target === "none") continue;
 
       try {
-        const graph = await project.read();
+        const { data, renderMarkdown, subheading } = describe(
+          await project.read(),
+        );
 
         results.push(
           this.deliveryService.deliverGraphOutput({
             jsonContent:
               resolvedOutput.json === undefined
                 ? undefined
-                : this.deliveryService.renderJson(graph),
+                : this.deliveryService.renderJson(data),
             markdownContent:
-              resolvedOutput.markdown === undefined ? undefined : render(graph),
+              resolvedOutput.markdown === undefined
+                ? undefined
+                : renderMarkdown(),
             markdownSection: {
-              introLine: MARKDOWN_SECTION_INTRO_LINE,
+              introLine: context.configuration.description,
               subheading,
             },
             mode: context.mode,
@@ -119,19 +121,32 @@ export class ProjectGraphsService {
 
   // 🌎 Public Methods
 
-  /** Exports the file imports of every included TypeScript project. */
+  /** Exports the file imports of every included TypeScript or Python project. */
   async exportFileImportsProjects(
     context: GraphRunContext,
   ): Promise<GraphRunOutcome> {
     return this.exportProjects({
       context,
+      describe: (graphs) => {
+        const { python, typescript } = graphs;
+
+        return {
+          data:
+            python === undefined || typescript === undefined
+              ? (typescript ?? python)
+              : graphs,
+          renderMarkdown: () => this.mermaidService.renderFileImports(graphs),
+          subheading:
+            typescript === undefined
+              ? PYTHON_IMPORTS_MARKDOWN_SUBHEADING
+              : FILE_IMPORTS_MARKDOWN_SUBHEADING,
+        };
+      },
       graphType: FILE_IMPORTS_GRAPH_TYPE,
-      projects: this.measurementService.listTypescriptProjects(
+      projects: this.measurementService.listFileImportsProjects(
         context,
         context.projects,
       ),
-      render: (graph) => this.mermaidService.renderTypescriptImportGraph(graph),
-      subheading: FILE_IMPORTS_MARKDOWN_SUBHEADING,
     });
   }
 
@@ -141,6 +156,11 @@ export class ProjectGraphsService {
   ): Promise<GraphRunOutcome> {
     return this.exportProjects({
       context,
+      describe: (graph) => ({
+        data: graph,
+        renderMarkdown: () => this.mermaidService.renderModuleGraph(graph),
+        subheading: NESTJS_MODULES_MARKDOWN_SUBHEADING,
+      }),
       graphType: NESTJS_MODULES_GRAPH_TYPE,
       projects: this.measurementService
         .listNestjsProjects(context, context.projects)
@@ -152,8 +172,6 @@ export class ProjectGraphsService {
             return graph;
           },
         })),
-      render: (graph) => this.mermaidService.renderModuleGraph(graph),
-      subheading: NESTJS_MODULES_MARKDOWN_SUBHEADING,
     });
   }
 
@@ -163,29 +181,16 @@ export class ProjectGraphsService {
   ): Promise<GraphRunOutcome> {
     return this.exportProjects({
       context,
+      describe: (graph) => ({
+        data: graph,
+        renderMarkdown: () => this.mermaidService.renderNeighborhood(graph),
+        subheading: NX_PROJECTS_MARKDOWN_SUBHEADING,
+      }),
       graphType: NX_PROJECTS_GRAPH_TYPE,
       projects: this.measurementService.listNxProjects(
         context,
         context.projects,
       ),
-      render: (graph) => this.mermaidService.renderNeighborhood(graph),
-      subheading: NX_PROJECTS_MARKDOWN_SUBHEADING,
-    });
-  }
-
-  /** Exports the file imports of every included Python project. */
-  async exportPythonImportsProjects(
-    context: GraphRunContext,
-  ): Promise<GraphRunOutcome> {
-    return this.exportProjects({
-      context,
-      graphType: FILE_IMPORTS_GRAPH_TYPE,
-      projects: this.measurementService.listPythonProjects(
-        context,
-        context.projects,
-      ),
-      render: (graph) => this.mermaidService.renderPythonImportGraph(graph),
-      subheading: PYTHON_IMPORTS_MARKDOWN_SUBHEADING,
     });
   }
 }

@@ -14,10 +14,6 @@ import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 import type * as ChildProcessModule from "node:child_process";
 
-vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
-  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
-}));
-
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof ChildProcessModule>()),
   spawn: vi.fn<typeof spawn>(),

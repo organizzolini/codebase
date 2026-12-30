@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 
 import { ConfigurationModule } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
@@ -6,6 +6,8 @@ import { logger as devkitLogger } from "@nx/devkit";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ConfigurationInputsModule,
+  ConfigurationInputsService,
   WorkspaceProjectModule,
   WorkspaceProjectService,
 } from "@codebase/processes";
@@ -24,7 +26,6 @@ import type { Stats } from "node:fs";
 
 vi.mock("node:fs", () => ({
   existsSync: vi.fn<() => boolean>(),
-  readFileSync: vi.fn<() => string>(() => "{}"),
   statSync: vi.fn<() => undefined>(),
 }));
 
@@ -48,7 +49,11 @@ function targetsOf(
     "codependix-compare": {
       cache: false,
       executor: "@codependix/nx:compare",
-      options: { projectDirectory: projectRoot },
+      inputs: ["default", "^default", "{workspaceRoot}/shared/rules.ts"],
+      options: {
+        configuration: "configuration/codependix.config.ts",
+        projectDirectory: projectRoot,
+      },
     },
     "codependix-measure": {
       cache: true,
@@ -61,15 +66,19 @@ function targetsOf(
         "{workspaceRoot}/configuration/codependix.config.ts",
         "{projectRoot}/configuration/codependix.config.ts",
         "{projectRoot}/configuration/tsconfig.json",
+        "{workspaceRoot}/shared/rules.ts",
         ...cacheInputs,
       ],
-      options: {},
+      options: { configuration: "configuration/codependix.config.ts" },
       outputs: [],
     },
   };
 }
 
 describe(PluginService, () => {
+  let configurationInputsService: ReturnType<
+    typeof createMock<ConfigurationInputsService>
+  >;
   let logger: InferenceLogger;
   let service: PluginService;
   let toolInputsService: ReturnType<typeof createMock<ToolInputsService>>;
@@ -78,6 +87,7 @@ describe(PluginService, () => {
   >;
 
   beforeAll(async () => {
+    configurationInputsService = createMock<ConfigurationInputsService>();
     toolInputsService = createMock<ToolInputsService>();
     tsconfigInputsService = createMock<TsconfigInputsService>();
     ({ instance: service } = await buildTestingModule(PluginService, {
@@ -85,6 +95,10 @@ describe(PluginService, () => {
       providers: [
         TargetsService,
         WorkspaceProjectService,
+        {
+          provide: ConfigurationInputsService,
+          useValue: configurationInputsService,
+        },
         { provide: ToolInputsService, useValue: toolInputsService },
         { provide: TsconfigInputsService, useValue: tsconfigInputsService },
       ],
@@ -93,12 +107,22 @@ describe(PluginService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(readFileSync).mockReturnValue("{}");
     vi.mocked(existsSync).mockImplementation((file) =>
       PROJECTS.has(String(file)),
     );
     vi.mocked(statSync).mockReturnValue(
       createMock<Stats>({ isFile: () => true }),
+    );
+    configurationInputsService.list.mockImplementation(
+      ({ configurations }) => ({
+        problem: undefined,
+        projects: new Map(
+          [...configurations.keys()].map((project) => [
+            project,
+            { inputs: ["{workspaceRoot}/shared/rules.ts"], isTracked: true },
+          ]),
+        ),
+      }),
     );
     logger = createMock<InferenceLogger>();
     toolInputsService.resolveToolInputs.mockReturnValue([
@@ -114,6 +138,7 @@ describe(PluginService, () => {
 
     const { instance } = await buildTestingModule(PluginService, {
       imports: [
+        ConfigurationInputsModule,
         ConfigurationModule,
         TargetsModule,
         ToolInputsModule,
@@ -126,80 +151,24 @@ describe(PluginService, () => {
   });
 
   describe("resolveConfigurationPath", () => {
-    it("uses a path the target was given without reading nx.json", () => {
+    it("uses the path the target was given", () => {
       expect.hasAssertions();
 
-      expect(
-        service.resolveConfigurationPath({
-          configuration: "elsewhere.ts",
-          workspaceRoot: "/workspace",
-        }),
-      ).toBe("elsewhere.ts");
-      expect(readFileSync).not.toHaveBeenCalled();
+      expect(service.resolveConfigurationPath("elsewhere.ts")).toBe(
+        "elsewhere.ts",
+      );
     });
 
-    it.each(["", "   "])(
-      "refuses a blank configuration option %j, naming the executor option",
+    it.each([undefined, "", "   "])(
+      "refuses the configuration option %j, naming the executor option",
       (configuration) => {
         expect.hasAssertions();
 
-        expect(() =>
-          service.resolveConfigurationPath({
-            configuration,
-            workspaceRoot: "/workspace",
-          }),
-        ).toThrow("`configuration` executor option");
-        expect(readFileSync).not.toHaveBeenCalled();
+        expect(() => service.resolveConfigurationPath(configuration)).toThrow(
+          "`configuration` executor option",
+        );
       },
     );
-
-    it("re-reads the path this plugin was registered with from nx.json", () => {
-      expect.hasAssertions();
-
-      vi.mocked(readFileSync).mockReturnValue(
-        JSON.stringify({
-          plugins: [
-            {
-              options: {
-                configurationPath: "registered.config.ts",
-                projectConfigurationPath: "codependix.config.ts",
-                projectTsconfigPath: "tsconfig.json",
-              },
-              plugin: "@codependix/nx",
-            },
-          ],
-        }),
-      );
-
-      expect(
-        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
-      ).toBe("registered.config.ts");
-      expect(readFileSync).toHaveBeenCalledWith("/workspace/nx.json", "utf8");
-    });
-
-    it("refuses a gate given no path when nx.json cannot be read", () => {
-      expect.hasAssertions();
-
-      vi.mocked(readFileSync).mockImplementation(() => {
-        throw new Error("ENOENT");
-      });
-
-      expect(() =>
-        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
-      ).toThrow("`configurationPath` option on the @codependix/nx plugin");
-    });
-
-    it("refuses a gate given no path when the registration names none", () => {
-      expect.hasAssertions();
-
-      vi.mocked(readFileSync).mockReturnValue(
-        JSON.stringify({ plugins: [{ plugin: "@codependix/nx" }] }),
-      );
-
-      expect(() =>
-        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
-      ).toThrow("`configurationPath` option on the @codependix/nx plugin");
-    });
   });
 
   describe("inferTargets", () => {
@@ -381,27 +350,26 @@ describe(PluginService, () => {
         expect([...targets.keys()]).toStrictEqual(["packages/alpha"]);
         expect(alpha?.["codependix-measure"]?.cache).toBe(true);
         expect(alpha?.["codependix-compare"]?.options).toStrictEqual({
+          configuration: configurationPath,
           projectDirectory: "packages/alpha",
         });
       },
     );
 
-    it("gives a package.json project holding the configuration the workspace's targets", async () => {
+    it("gives a project that only a package.json declares its targets", async () => {
       expect.hasAssertions();
 
-      vi.mocked(existsSync).mockImplementation((file) =>
-        [
-          "/workspace/fixtures/package.json",
-          "/workspace/packages/alpha/project.json",
-          "/workspace/tools/package.json",
-        ].includes(String(file)),
-      );
-      vi.mocked(readFileSync).mockImplementation((file) =>
-        String(file).endsWith("tools/package.json") ||
-        String(file).endsWith("fixtures/package.json")
-          ? '{"name":"tools"}'
-          : "{}",
-      );
+      const { prototype } = WorkspaceProjectService;
+      const findProjects = vi
+        .spyOn(prototype, "findProjects")
+        .mockReturnValueOnce([".", "packages/alpha", "tools"]);
+      vi.spyOn(prototype, "find").mockReturnValueOnce("tools");
+      const files = [
+        "package.json",
+        "packages/alpha/package.json",
+        "tools/package.json",
+        "fixtures/package.json",
+      ];
 
       const targets = await service.inferTargets({
         logger,
@@ -410,20 +378,27 @@ describe(PluginService, () => {
           projectConfigurationPath: "codependix.config.ts",
           projectTsconfigPath: "configuration/tsconfig.json",
         },
-        projectConfigurationFiles: [
-          "packages/alpha/project.json",
-          "tools/package.json",
-          "fixtures/package.json",
-        ],
+        projectConfigurationFiles: files,
         workspaceRoot: "/workspace",
       });
 
-      // A `package.json` alone gives a project no targets of its own.
+      expect(findProjects).toHaveBeenCalledExactlyOnceWith({
+        files,
+        workspaceRoot: "/workspace",
+      });
       expect([...targets.keys()]).toStrictEqual(["packages/alpha", "tools"]);
+      expect(
+        targets.get("packages/alpha")?.["codependix-compare"]?.options,
+      ).toStrictEqual({
+        configuration: "tools/codependix.config.ts",
+        projectDirectory: "packages/alpha",
+      });
       expect(targets.get("tools")?.["codependix-measure"]?.cache).toBe(false);
       expect(
         targets.get("tools")?.["codependix-compare"]?.options,
-      ).toStrictEqual({});
+      ).toStrictEqual({
+        configuration: "tools/codependix.config.ts",
+      });
     });
 
     it("reads a configuration path written with a leading ./", async () => {
@@ -447,22 +422,45 @@ describe(PluginService, () => {
       );
     });
 
-    it("infers nothing from a matched codependix configuration file", async () => {
+    it("caches no measure whose configurations git ignores, or may", async () => {
       expect.hasAssertions();
 
-      // The glob matches it only so that editing it re-runs inference.
+      configurationInputsService.list.mockReturnValueOnce({
+        problem: "not a git repository",
+        projects: new Map([
+          ["packages/alpha", { inputs: [], isTracked: false }],
+        ]),
+      });
+
       const targets = await service.inferTargets({
         logger,
         options: {
-          configurationPath: "codependix.config.ts",
+          configurationPath: "tools/codependix.config.ts",
           projectConfigurationPath: "codependix.config.ts",
-          projectTsconfigPath: "configuration/tsconfig.json",
+          projectTsconfigPath: "tsconfig.json",
         },
-        projectConfigurationFiles: ["packages/alpha/codependix.config.ts"],
+        projectConfigurationFiles: ["packages/alpha/project.json"],
         workspaceRoot: "/workspace",
       });
 
-      expect(targets.size).toBe(0);
+      expect(configurationInputsService.list).toHaveBeenCalledWith({
+        configurations: new Map([
+          [
+            "packages/alpha",
+            [
+              "/workspace/tools/codependix.config.ts",
+              "/workspace/packages/alpha/codependix.config.ts",
+            ],
+          ],
+        ]),
+        workspaceRoot: "/workspace",
+      });
+      expect(targets.get("packages/alpha")?.["codependix-measure"]?.cache).toBe(
+        false,
+      );
+      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+        "🕸️ Cached no codependix measure, as git could not say which configurations it ignores: not a git repository",
+      );
     });
 
     it("names the gate and its configuration input after the registration", async () => {
@@ -509,7 +507,9 @@ describe(PluginService, () => {
       });
       const workspace = targets.get("tools/configuration");
 
-      expect(workspace?.["codependix-compare"]?.options).toStrictEqual({});
+      expect(workspace?.["codependix-compare"]?.options).toStrictEqual({
+        configuration: "tools/configuration/suite/codependix.config.ts",
+      });
       expect(workspace?.["codependix-measure"]?.cache).toBe(false);
       expect(
         workspace?.["codependix-measure"]?.configurations?.["write"],
@@ -524,6 +524,7 @@ describe(PluginService, () => {
         expect(
           targets.get(root)?.["codependix-compare"]?.options,
         ).toStrictEqual({
+          configuration: "tools/configuration/suite/codependix.config.ts",
           projectDirectory: root,
         });
       }
@@ -665,37 +666,5 @@ describe(PluginService, () => {
         options: { gateTargetName: "boundaries" },
       }),
     ).toThrow('renamed to "measureTargetName"');
-  });
-
-  describe("readRegisteredOptions", () => {
-    it("returns the options this plugin is registered with", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.readRegisteredOptions({
-          plugins: [
-            "@nx/js",
-            { options: { gateTargetName: "other" }, plugin: "@other/nx" },
-            {
-              options: { configurationPath: "registered.config.ts" },
-              plugin: "@codependix/nx",
-            },
-          ],
-        }),
-      ).toStrictEqual({ configurationPath: "registered.config.ts" });
-    });
-
-    it.each([
-      ["no nx.json", undefined],
-      ["a null nx.json", null],
-      ["no plugins", {}],
-      ["plugins that are not a list", { plugins: "@codependix/nx" }],
-      ["a registration without options", { plugins: ["@codependix/nx"] }],
-      ["a null plugin entry", { plugins: [null] }],
-      ["only other plugins", { plugins: [{ plugin: "@other/nx" }] }],
-    ])("returns nothing given %s", (_description, nxConfiguration) => {
-      expect.hasAssertions();
-      expect(service.readRegisteredOptions(nxConfiguration)).toBeUndefined();
-    });
   });
 });
