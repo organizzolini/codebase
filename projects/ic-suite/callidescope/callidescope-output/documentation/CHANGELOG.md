@@ -1,3 +1,13 @@
+## 0.0.163 (2026-12-30)
+
+### 🚀 Features
+
+- **callidescope,integration:** ✨ measure and compare call stacks ([#4156](https://github.com/organizzolini/codebase/pull/4156), [#4050](https://github.com/organizzolini/codebase/issues/4050))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.159
+
 ## 0.0.162 (2026-12-30)
 
 ### 🧱 Updated Dependencies
