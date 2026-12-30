@@ -75,7 +75,8 @@ makes `process.cwd()` return any path, real or not, until the test finishes.
 
 `loadFixture(import.meta.url, "fixtures/page.html")` reads a fixture relative
 to the test file. `mockChildProcess` and `mockPartially` build `vi.mock`
-factories, `stubFetch` queues responses for `fetch`, and `answerPrompts`
+factories, `mockStandardInputTerminal` sets whether standard input reads as a
+terminal, `stubFetch` queues responses for `fetch`, and `answerPrompts`
 queues answers for the `promptsMock` stand-in of the `prompts` package. The
 shared setup file already mocks `prompts` with it, so a test needs no
 `vi.mock("prompts")` of its own.
@@ -139,6 +140,26 @@ vi.mock("node:child_process", async (importOriginal) => {
   return mockChildProcess(await importOriginal());
 });
 ```
+
+#### Checking a command line's main file
+
+`describeCommandMain`, from `@codebase/testing/nestjs`, registers the checks
+every `*.main.ts` must pass: it runs its root module once with buffered logs,
+logs where it should, and a failed command is logged and fails the process.
+
+```ts
+import { CommandFactory } from "nest-commander";
+
+import { describeCommandMain } from "@codebase/testing/nestjs";
+
+describeCommandMain({
+  commandFactory: CommandFactory,
+  importMain: async () => import("./example-cli.main"),
+  rootModuleName: "ExampleCliModule",
+});
+```
+
+Give `logsToStandardError: true` when standard output carries only results.
 
 #### Checking shipped agent skills
 
