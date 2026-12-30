@@ -92,10 +92,10 @@ export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";
 
-/** The most groups the top facet's count read asks for: the API's most. */
+/** The top facet's counts a page: the API's most. */
 export const COUNT_PAGE_SIZE = 25_000;
 
-/** The groups an opened path's count read asks for: 32 paths share a request. */
+/** An opened path's counts a page, for 32 paths together. */
 export const OPENED_COUNT_PAGE_SIZE = 750;
 
 /** The path key of a facet's Other group. */
