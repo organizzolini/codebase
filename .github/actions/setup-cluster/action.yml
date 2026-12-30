@@ -1,0 +1,39 @@
+name: 🛳️ Setup Cluster
+description: |
+  Everything `deployment.main.ts ingest-data` needs: the deployment project's
+  dependencies and a kubectl context (requires checkout first)
+
+inputs:
+  kubeconfig:
+    description: The kubeconfig of the cluster to start Jobs in
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: 🧑‍🍳 Setup Codebase
+      uses: ./.github/actions/setup-codebase
+      with:
+        install: "false"
+        node-cache: pnpm
+        nx-cache: "false"
+        nx-graph-cache: "false"
+        nx-shas: "false"
+        python-dependencies: "false"
+        uv: "false"
+
+    # The deployment CLI and the workspace packages it imports are all a Job's start needs.
+    - name: 📚 Install Deployment Dependencies
+      shell: bash
+      run: |
+        CI=true pnpm install --frozen-lockfile --reporter=append-only \
+          --filter . --filter deployment... \
+          --ignore-scripts
+
+    # The GitHub-hosted runner ships kubectl and helm, and nothing here needs
+    # a particular version of either, so neither is installed or pinned.
+    - name: 🔑 Set Kubernetes Context
+      uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
+      with:
+        method: kubeconfig
+        kubeconfig: ${{ inputs.kubeconfig }}
