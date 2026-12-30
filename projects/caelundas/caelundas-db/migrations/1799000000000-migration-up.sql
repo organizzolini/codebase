@@ -1,30 +1,82 @@
-SET LOCAL lock_timeout = '10s';
+set local lock_timeout = '10s';
 
-SET LOCAL statement_timeout = '30min';
+set local statement_timeout = '30min';
 
-SET CONSTRAINTS ALL IMMEDIATE;
+set constraints all immediate;
 
-SET CONSTRAINTS ALL DEFERRED;
+set constraints all deferred;
 
-UPDATE "attributes" SET "rank" = "rank" + 1 WHERE starts_with("key", 'body_') AND "rank" > 4 AND NOT EXISTS (SELECT 1 FROM "attributes" AS earth WHERE earth."key" = 'body_earth');
+update attributes set rank = rank + 1
+where starts_with(
+    "key", 'body_') and rank > 4 and not exists (
+    select 1 from attributes as earth
+    where earth."key" = 'body_earth'
+);
 
-INSERT INTO "attributes" ("key", "name", "slug", "icon", "note", "rank", "section", "is_default_group", "is_filterable", "is_groupable", "is_selectable", "is_sortable") SELECT 'body_earth' AS "key", 'Earth' AS "name", 'earth' AS "slug", 'earth' AS "icon", 'The planet we stand on, whose turning and orbit make its days and years.' AS "note", 5 AS "rank", 'Planets' AS "section", false AS "is_default_group", true AS "is_filterable", true AS "is_groupable", false AS "is_selectable", false AS "is_sortable" FROM "attributes" AS field WHERE field."key" = 'body' ON CONFLICT DO NOTHING;
+insert into
+    attributes (
+        "key",
+        "name",
+        slug,
+        icon,
+        note,
+        rank,
+        section,
+        is_default_group,
+        is_filterable,
+        is_groupable,
+        is_selectable,
+        is_sortable
+    )
+select
+    'body_earth' as "key",
+    'Earth' as "name",
+    'earth' as slug,
+    'earth' as icon,
+    'The planet we stand on, whose turning and orbit make its days and years.' as note,
+    5 as rank,
+    'Planets' as section,
+    false as is_default_group,
+    true as is_filterable,
+    true as is_groupable,
+    false as is_selectable,
+    false as is_sortable
+from attributes as field
+where field."key" = 'body' on conflict do nothing;
 
-INSERT INTO "attribute_edges" ("source_node", "target_node") SELECT field."id" AS source_node, earth."id" AS target_node FROM "attributes" AS field CROSS JOIN "attributes" AS earth WHERE field."key" = 'body' AND earth."key" = 'body_earth' ON CONFLICT DO NOTHING;
+insert into attribute_edges (source_node, target_node)
+select
+    field.id as source_node,
+    earth.id as target_node
+from attributes as field
+cross join attributes as earth
+where field."key" = 'body' and earth."key" = 'body_earth' on conflict do nothing;
 
-CREATE TEMPORARY TABLE "earth_events" ON COMMIT DROP AS SELECT DISTINCT link."calendar_event_id" AS event_id FROM "attributes" AS kind INNER JOIN "calendar_event_attributes" AS link ON kind."id" = link."attribute_id" WHERE kind."key" IN ('event-type_solar', 'event-type_terrestrial', 'event-type_eclipse') OR starts_with(kind."key", 'lunar-apsides_');
+create temporary table earth_events on commit drop as
+select distinct link.calendar_event_id as event_id
+from attributes as kind
+inner join calendar_event_attributes as link on kind.id = link.attribute_id
+where
+    kind."key" in ('event-type_solar', 'event-type_terrestrial', 'event-type_eclipse')
+    or starts_with(kind."key", 'lunar-apsides_');
 
-DO $$ DECLARE missing text; BEGIN
+do $$ DECLARE missing text; BEGIN
   SELECT string_agg(needed.attribute_key, ', ') INTO missing FROM (VALUES ('body_earth'), ('body-type_planet')) AS needed(attribute_key) WHERE needed.attribute_key NOT IN (SELECT "key" FROM "attributes");
   IF missing IS NOT NULL AND EXISTS (SELECT 1 FROM "earth_events") THEN
     RAISE EXCEPTION 'no attribute for: %', missing;
   END IF;
 END $$;
 
-INSERT INTO "calendar_event_attributes" ("calendar_event_id", "attribute_id") SELECT earth.event_id, added."id" FROM "earth_events" AS earth CROSS JOIN "attributes" AS added WHERE added."key" IN ('body_earth', 'body-type_planet') ON CONFLICT DO NOTHING;
+insert into calendar_event_attributes (calendar_event_id, attribute_id)
+select
+    earth.event_id,
+    added.id
+from earth_events as earth
+cross join attributes as added
+where added."key" in ('body_earth', 'body-type_planet') on conflict do nothing;
 
-SET CONSTRAINTS ALL IMMEDIATE;
+set constraints all immediate;
 
-SET CONSTRAINTS ALL DEFERRED;
+set constraints all deferred;
 
-REFRESH MATERIALIZED VIEW CONCURRENTLY "attribute_trees";
+refresh materialized view concurrently attribute_trees;

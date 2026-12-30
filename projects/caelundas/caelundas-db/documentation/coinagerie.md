@@ -46,7 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ostara**: The spring equinox by its name on the Wheel of the Year, where the span from Imbolc ends.
 - **pause**: Deactivating the analytical ingest's pg_cron job, which cancels its current run, before a test runs its command; `pauseCronJob` does it.
 - **phase**: A named step of a body's cycle, stored as a value `Attribute`, as a planet's Synodic Phase and the Moon's Lunar Phase are.
-- **planet**: The Body Type `body-type_planet`, which the Earth's events carry. The Sun and Moon are Luminaries, not planets, though astrology often calls them so.
+- **planet**: The Body Type `body-type_planet`, of Mercury to Pluto and the Earth. The Sun and Moon are Luminaries, not planets, though astrology often calls them so.
 - **plpgsql**:
 - **polarity**: The Sign Polarity and Body Polarity fields; an old tag branch in `1797400000000-migration.ts`.
 - **portion**: The part of a sign a stay covers, the Sign Portion attribute: Whole, a decan, or a half.

@@ -1,19 +1,32 @@
-SET LOCAL lock_timeout = '10s';
+set local lock_timeout = '10s';
 
-SET LOCAL statement_timeout = '30min';
+set local statement_timeout = '30min';
 
-SET CONSTRAINTS ALL IMMEDIATE;
+set constraints all immediate;
 
-SET CONSTRAINTS ALL DEFERRED;
+set constraints all deferred;
 
-DELETE FROM "calendar_event_attributes" AS link USING "attributes" AS planet, "calendar_event_attributes" AS other, "attributes" AS earth WHERE planet."id" = link."attribute_id" AND planet."key" = 'body-type_planet' AND other."calendar_event_id" = link."calendar_event_id" AND earth."id" = other."attribute_id" AND earth."key" = 'body_earth';
+delete from calendar_event_attributes as link using
+    attributes as planet, calendar_event_attributes as other, attributes as earth
+where
+    planet.id = link.attribute_id
+    and planet."key" = 'body-type_planet'
+    and other.calendar_event_id = link.calendar_event_id
+    and earth.id = other.attribute_id
+    and earth."key" = 'body_earth';
 
-UPDATE "attributes" SET "rank" = "rank" - 1 WHERE starts_with("key", 'body_') AND "rank" > 5 AND EXISTS (SELECT 1 FROM "attributes" AS earth WHERE earth."key" = 'body_earth');
+update attributes set rank = rank - 1
+where starts_with(
+    "key", 'body_') and rank > 5 and exists (
+    select 1 from attributes as earth
+    where earth."key" = 'body_earth'
+);
 
-DELETE FROM "attributes" WHERE "key" = 'body_earth';
+delete from attributes
+where "key" = 'body_earth';
 
-SET CONSTRAINTS ALL IMMEDIATE;
+set constraints all immediate;
 
-SET CONSTRAINTS ALL DEFERRED;
+set constraints all deferred;
 
-REFRESH MATERIALIZED VIEW CONCURRENTLY "attribute_trees";
+refresh materialized view concurrently attribute_trees;
