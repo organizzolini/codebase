@@ -1,3 +1,10 @@
+## 0.0.16 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+- **lexico,presentation:** ✨ open dictionary table rows into the lexeme card ([#4400](https://github.com/organizzolini/codebase/pull/4400), [#4382](https://github.com/organizzolini/codebase/issues/4382))
+
 ## 0.0.15 (2026-12-30)
 
 ### 🚀 Features
