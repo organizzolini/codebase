@@ -122,16 +122,6 @@ export class SievesService {
     return sum;
   }
 
-  /** The entry at index of a table that every caller keeps in range. */
-  private valueAt(table: ArrayLike<number>, index: number): number {
-    const entry = table[index];
-    if (entry === undefined) {
-      throw new RangeError(`index ${index} is outside the table`);
-    }
-
-    return entry;
-  }
-
   // 🌎 Public Methods
 
   /** The divisor tables up to limit, each n built from n without its smallest prime. */
@@ -234,5 +224,15 @@ export class SievesService {
     }
 
     return flags;
+  }
+
+  /** The entry at index of a table that every caller keeps in range. */
+  valueAt(table: ArrayLike<number>, index: number): number {
+    const entry = table[index];
+    if (entry === undefined) {
+      throw new RangeError(`index ${index} is outside the table`);
+    }
+
+    return entry;
   }
 }
