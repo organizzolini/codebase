@@ -15,17 +15,8 @@ export interface QuerySqlCondition {
   readonly values: readonly string[];
 }
 
-/** One heading of an opened path. */
-export interface QuerySqlHeading {
-  /** The level's attribute. */
-  readonly field: string;
-
-  /** The heading's slug. */
-  readonly value: string;
-}
-
 /** One level of headings to compile. */
-export interface QuerySqlLevelQuery {
+export interface QuerySqlGroupingQuery {
   /** The level's attribute. */
   readonly field: string;
 
@@ -43,6 +34,15 @@ export interface QuerySqlLevelQuery {
 
   /** The headings already opened. */
   readonly path?: readonly QuerySqlHeading[] | undefined;
+}
+
+/** One heading of an opened path. */
+export interface QuerySqlHeading {
+  /** The level's attribute. */
+  readonly field: string;
+
+  /** The heading's slug. */
+  readonly value: string;
 }
 
 /** One column of a pass over a link table. */
@@ -146,7 +146,7 @@ export type QuerySqlOperator =
   | "starts-with";
 
 /** One page of records to compile. */
-export interface QuerySqlPageQuery {
+export interface QuerySqlPaginationQuery {
   /** Terms over a record, by column name, built after the filter. */
   readonly columns?:
     | Readonly<Record<string, (binder: QuerySqlBinder) => string>>
@@ -206,6 +206,12 @@ export interface QuerySqlSortKey {
 
   /** The column's quoted name. */
   readonly name: string;
+}
+
+/** One term the records are ordered by, before it is a column. */
+export interface QuerySqlSortTerm extends Omit<QuerySqlSortKey, "name"> {
+  /** What is ordered by, as SQL. */
+  readonly term: string;
 }
 
 /** How one attribute is stored. */

@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
 
-import { QuerySqlFilterService } from "./query-sql-filter.service";
+import { QuerySqlFilteringService } from "./query-sql-filtering.service";
 
 import type { QuerySqlNode, QuerySqlOperator } from "../../query-sql.types";
 
@@ -20,17 +20,19 @@ function where(
   return { condition: { field, operator, values } };
 }
 
-describe(QuerySqlFilterService, () => {
-  let service: QuerySqlFilterService;
+describe(QuerySqlFilteringService, () => {
+  let service: QuerySqlFilteringService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlFilterService));
+    ({ instance: service } = await buildTestingModule(
+      QuerySqlFilteringService,
+    ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(QuerySqlFilterService);
+    const { instance } = await buildTestingModule(QuerySqlFilteringService);
 
-    expect(instance).toBeInstanceOf(QuerySqlFilterService);
+    expect(instance).toBeInstanceOf(QuerySqlFilteringService);
   });
 
   // 🧪 Tests

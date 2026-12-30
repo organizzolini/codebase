@@ -3,6 +3,19 @@
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type { QuerySqlMap, QuerySqlMeasure } from "../../query-sql.types";
 
+/** What a level's headings are compiled from. */
+export interface GroupingContext {
+  readonly binder: QuerySqlBinder;
+
+  /** What the records kept match. */
+  readonly condition: string;
+
+  readonly map: QuerySqlMap;
+
+  /** The metrics' measures, each once. */
+  readonly measures: readonly QuerySqlMeasure[];
+}
+
 /** One row per heading, before metrics and paging. */
 export interface HeadedSql {
   /** Common table expressions, the last `"headed"`: slug, rank, count, measures. */
@@ -45,17 +58,4 @@ export interface HeadingSql {
 
   /** The heading's slug, null under none. */
   readonly slug: string;
-}
-
-/** What a level's headings are compiled from. */
-export interface LevelContext {
-  readonly binder: QuerySqlBinder;
-
-  /** What the records kept match. */
-  readonly condition: string;
-
-  readonly map: QuerySqlMap;
-
-  /** The metrics' measures, each once. */
-  readonly measures: readonly QuerySqlMeasure[];
 }

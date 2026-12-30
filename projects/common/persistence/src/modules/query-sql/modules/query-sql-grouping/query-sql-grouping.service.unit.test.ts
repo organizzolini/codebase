@@ -4,14 +4,15 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
-import { QuerySqlFilterService } from "../query-sql-filter/query-sql-filter.service";
+import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 
-import { QuerySqlLevelService } from "./query-sql-level.service";
+import { QuerySqlGroupingService } from "./query-sql-grouping.service";
 
 import type { QuerySqlMap, QuerySqlStorage } from "../../query-sql.types";
-import type { HeadingSql } from "./query-sql-level.types";
+import type { HeadingSql } from "./query-sql-grouping.types";
 
-const PROVIDERS = [QuerySqlFilterService];
+const PROVIDERS = [QuerySqlFilteringService, QuerySqlSelectingService];
 
 // 🧩 Helpers
 
@@ -35,21 +36,21 @@ function levelMap(): QuerySqlMap {
   };
 }
 
-describe(QuerySqlLevelService, () => {
-  let service: QuerySqlLevelService;
+describe(QuerySqlGroupingService, () => {
+  let service: QuerySqlGroupingService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlLevelService, {
+    ({ instance: service } = await buildTestingModule(QuerySqlGroupingService, {
       providers: PROVIDERS,
     }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(QuerySqlLevelService, {
+    const { instance } = await buildTestingModule(QuerySqlGroupingService, {
       providers: PROVIDERS,
     });
 
-    expect(instance).toBeInstanceOf(QuerySqlLevelService);
+    expect(instance).toBeInstanceOf(QuerySqlGroupingService);
   });
 
   // 🧪 Tests

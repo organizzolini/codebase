@@ -9,14 +9,16 @@ import {
   startQuerySqlFixture,
 } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
-import { QuerySqlFilterService } from "../query-sql-filter/query-sql-filter.service";
+import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
+import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
-import { QuerySqlPageService } from "./query-sql-page.service";
+import { QuerySqlPaginationService } from "./query-sql-pagination.service";
 
 import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import type {
   QuerySqlMap,
-  QuerySqlPageQuery,
+  QuerySqlPaginationQuery,
   QuerySqlPagingRequest,
   QuerySqlSorting,
 } from "../../query-sql.types";
@@ -95,7 +97,7 @@ const NOTHING = {
 /** A query, the total it reports and the ids of its page. */
 const PAGED: readonly (readonly [
   string,
-  Partial<QuerySqlPageQuery>,
+  Partial<QuerySqlPaginationQuery>,
   number,
   readonly (null | number)[],
 ])[] = [
@@ -125,7 +127,7 @@ const PAGED: readonly (readonly [
 ];
 
 /** Columns: a sort key, the id, a subquery and a binding. */
-const EXTRA: NonNullable<QuerySqlPageQuery["columns"]> = {
+const EXTRA: NonNullable<QuerySqlPaginationQuery["columns"]> = {
   place: () => `n."rank"`,
   record: () => `n."id"`,
   tags: (binder) => {
@@ -163,13 +165,20 @@ function standInPaging({
   };
 }
 
-describe(QuerySqlPageService, () => {
-  let service: QuerySqlPageService;
+describe(QuerySqlPaginationService, () => {
+  let service: QuerySqlPaginationService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlPageService, {
-      providers: [QuerySqlFilterService],
-    }));
+    ({ instance: service } = await buildTestingModule(
+      QuerySqlPaginationService,
+      {
+        providers: [
+          QuerySqlFilteringService,
+          QuerySqlSelectingService,
+          QuerySqlSortingService,
+        ],
+      },
+    ));
   });
 
   // 🧪 Tests
@@ -180,7 +189,7 @@ describe(QuerySqlPageService, () => {
     /** A page's total and ids, each row's id a number. */
     const pageOf = async (
       map: QuerySqlMap,
-      query: Partial<QuerySqlPageQuery>,
+      query: Partial<QuerySqlPaginationQuery>,
     ): Promise<{ ids: (null | number)[]; totals: number[] }> => {
       const binder = new QuerySqlBinder();
       const { sort, sql } = await service.compilePage(
