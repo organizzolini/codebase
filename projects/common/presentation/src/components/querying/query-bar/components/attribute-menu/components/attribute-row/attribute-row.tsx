@@ -125,39 +125,51 @@ export function AttributeRow(
       role="treeitem"
       tabIndex={tabIndex}
     >
-      {box === undefined ? null : (
-        // The padding widens what a finger can hit.
-        <span
-          className="-m-2 flex shrink-0 cursor-pointer self-stretch p-2"
-          data-slot="attribute-box"
-        >
+      {/* The icon over the box, whose column ticks at any height, for a finger. */}
+      <span
+        className={cn(
+          "flex shrink-0 flex-col items-center justify-center gap-1 empty:hidden",
+          box !== undefined && "-m-2 cursor-pointer self-stretch p-2",
+        )}
+        data-slot={box === undefined ? undefined : "attribute-box"}
+      >
+        {icon === undefined ? null : (
+          <span
+            aria-hidden="true"
+            className="flex shrink-0 items-center [&_svg]:size-4"
+          >
+            {icon}
+          </span>
+        )}
+        {box === undefined ? null : (
           <QueryOptionBox
             checked={box === "partial" ? "mixed" : box === "on"}
-            className="self-center"
             disabled={isOff}
           />
-        </span>
-      )}
-      {icon === undefined ? null : (
-        <span
-          aria-hidden="true"
-          className="flex shrink-0 items-center [&_svg]:size-4"
-        >
-          {icon}
-        </span>
-      )}
+        )}
+      </span>
       {toText(row, { baseId, tabIndex }, toReferences)}
-      {end ? <span data-slot="attribute-end">{end}</span> : null}
-      {/* Beside the arrow, which leads to what is picked. */}
-      <PickedCount
-        beneath={row.beneath}
-        id={`${baseId}-picked`}
-      />
+      {end ? (
+        // Its button's own padding is the gap.
+        <span
+          className="-ms-2 shrink-0"
+          data-slot="attribute-end"
+        >
+          {end}
+        </span>
+      ) : null}
       {opens ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-        />
+        // Over the arrow, which leads to what is picked.
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          <PickedCount
+            beneath={row.beneath}
+            id={`${baseId}-picked`}
+          />
+          <ChevronRight
+            aria-hidden="true"
+            className="text-muted-foreground size-4 shrink-0"
+          />
+        </span>
       ) : null}
     </div>
   );

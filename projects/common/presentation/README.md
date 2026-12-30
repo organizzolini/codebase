@@ -203,7 +203,7 @@ Replace, the moves, Only and Remove.
 `AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, draws the
 attributes as columns (roots, attributes and, for Filter, values or number, text
 and date inputs), with search, and writes the `QueryState`. A name opens, a box
-picks, and a dash is partly picked. A pill beside a row's arrow counts what is
+picks, and a dash is partly picked. A pill over a row's arrow counts what is
 picked beneath it. Values that share a `section` sit under its
 heading, here and in the query sheet. Arrows move within and between columns, Enter
 opens or picks, Space ticks and Escape calls `onClose`.

@@ -93,10 +93,10 @@ describe(AttributeRow, () => {
     );
   });
 
-  it("draws what is picked beneath between its end and its arrow", () => {
+  it("stacks its icon on its box, and what is picked beneath on its arrow", () => {
     render(
       createElement(AttributeRow, {
-        end: "Actions",
+        icon: "Icon",
         onOpen: vi.fn<() => void>(),
         onTick: vi.fn<() => void>(),
         row: { ...ROW, beneath: 3 },
@@ -107,8 +107,14 @@ describe(AttributeRow, () => {
     const count = screen.getByTestId("picked-count");
     const item = screen.getByRole("treeitem", { name: "Shape" });
 
-    expect(count.previousElementSibling?.textContent).toBe("Actions");
-    expect(count.nextElementSibling).toBe(item.lastElementChild);
+    expect(count.parentElement).toBe(item.lastElementChild);
+    expect(count.nextElementSibling?.tagName).toBe("svg");
+    expect(item.firstElementChild?.firstElementChild?.textContent).toBe("Icon");
+    expect(
+      item.firstElementChild?.contains(
+        screen.getByTestId("query-option-check"),
+      ),
+    ).toBe(true);
     expect(item.getAttribute("aria-describedby")).toContain(count.id);
   });
 
