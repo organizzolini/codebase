@@ -1455,9 +1455,9 @@ describe("meanders query end-to-end suite", () => {
     ["one twice", {}, [["rows/2"], ["rows/2"]], "must differ"],
     [
       "too many rows",
-      { pagination: { page: 1, size: 1601 } },
+      { pagination: { page: 1, size: 12_501 } },
       [["rows/2"], ["rows/4"]],
-      "at most 3200 rows",
+      "at most 25000 rows",
     ],
     ["a path beside them", { path: ["rows/2"] }, [["rows/4"]], "not both"],
     ["a bad path among them", {}, [["rows/2"], ["columns/1"]], "columns/1"],
