@@ -41,15 +41,17 @@ async function readLevel(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
-  const { meanders } = await queryApi(
+  const {
+    meandersByPath: [page],
+  } = await queryApi(
     LevelDocument,
-    { query: toApiQuery(query, path) },
+    { paths: [[...path]], query: toApiQuery(query) },
     read,
   );
 
   return {
-    headings: meanders.groups?.headings ?? [],
-    total: meanders.groups?.pageInfo.total ?? 0,
+    headings: page?.groups?.headings ?? [],
+    total: page?.groups?.pageInfo.total ?? 0,
   };
 }
 
@@ -59,26 +61,24 @@ async function readRows(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<MeanderRow>> {
-  const { meanders } = await queryApi(
+  const {
+    meandersByPath: [page],
+  } = await queryApi(
     MeanderRowsDocument,
-    { query: toApiQuery(query, path) },
+    { paths: [[...path]], query: toApiQuery(query) },
     read,
   );
 
-  return { rows: meanders.meanders ?? [], total: meanders.pageInfo.total };
+  return { rows: page?.meanders ?? [], total: page?.pageInfo.total ?? 0 };
 }
 
-/**
- * The API's query for one heading's page: the state less what only the site
- * keeps, and the heading's path.
- */
-function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
+/** The API's query for a page: the state less what only the site keeps. */
+function toApiQuery(state: QueryState): QueryInput {
   const { grouping, sorting, viewing: _viewing, ...sent } = state;
-  const input = toQueryInput({
+
+  return toQueryInput({
     ...sent,
     ...(grouping?.levels.length ? { grouping } : {}),
     ...(sorting?.levels.length ? { sorting } : {}),
   });
-
-  return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
 }

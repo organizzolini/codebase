@@ -1,5 +1,5 @@
-query Level($query: QueryInput!) {
-  meanders(query: $query) {
+query Level($paths: [[String!]!]!, $query: QueryInput!) {
+  meandersByPath(paths: $paths, query: $query) {
     groups {
       headings {
         count

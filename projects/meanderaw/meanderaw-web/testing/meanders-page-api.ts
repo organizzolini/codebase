@@ -12,7 +12,10 @@ import { meanderawApi } from "./meanderaw-api";
 import { API_ATTRIBUTES } from "./meanderaw-attributes";
 
 import type { MeanderRow } from "../src/components/meanders-page/meanders-page.types";
-import type { QueryInput } from "../src/graphql/generated/operations";
+import type {
+  LevelQueryVariables,
+  QueryInput,
+} from "../src/graphql/generated/operations";
 
 /** What the site asked the API. */
 export interface MeandersPageApi {
@@ -73,11 +76,12 @@ export function serveMeandersPageApi(): MeandersPageApi {
       return HttpResponse.json({ data: { attributes: API_ATTRIBUTES } });
     }),
     meanderawApi.query(LevelDocument, ({ variables }) => {
-      api.levels.push(variables.query);
+      const queries = toQueries(variables);
+      api.levels.push(...queries);
 
       return HttpResponse.json({
         data: {
-          meanders: {
+          meandersByPath: queries.map(() => ({
             groups: {
               headings: api.isEmpty
                 ? []
@@ -91,23 +95,33 @@ export function serveMeandersPageApi(): MeandersPageApi {
                   ],
               pageInfo: { total: api.isEmpty ? 0 : 1 },
             },
-          },
+          })),
         },
       });
     }),
     meanderawApi.query(MeanderRowsDocument, ({ variables }) => {
-      api.rows.push(variables.query);
+      const queries = toQueries(variables);
+      api.rows.push(...queries);
 
       return HttpResponse.json({
         data: {
-          meanders: {
+          meandersByPath: queries.map(() => ({
             meanders: api.isEmpty ? [] : [MEANDER],
             pageInfo: { total: api.isEmpty ? 0 : 1 },
-          },
+          })),
         },
       });
     }),
   );
 
   return api;
+}
+
+/** The query of each path, as the API reads it; the top's names no path. */
+function toQueries({ paths, query }: LevelQueryVariables): QueryInput[] {
+  return [paths]
+    .flat()
+    .map((path) =>
+      path.length === 0 ? query : { ...query, path: [path].flat() },
+    );
 }
