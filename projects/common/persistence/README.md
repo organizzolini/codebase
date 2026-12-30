@@ -712,14 +712,14 @@ does not take, or a value not of its type throws a `RangeError`.
 `binder` binds every value, so none reaches the SQL text. Pass its
 `parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
 condition of one opened heading, and `compileKeptCondition` that of a `filter` and
-a `path` of them together, which the level and page statements both read.
+a `path` of them together, which the facet and page statements both read.
 
 **A statement reads a link table once**, whatever it asks. `binder.holds(table, ids)`
 is whether a record holds any of the ids, a bit of one `bit_or`, and
 `binder.least(table, numbers)` the least number of those it holds. Both are null
 for a record holding nothing asked for. `binder.joins(id)` is the pass that
 answers them all, joined to each record's `id`: write it after every condition
-and term, and after the records' `from`. `compileLevel` and `compilePage` do so.
+and term, and after the records' `from`. `compileFacet` and `compilePage` do so.
 
 ```ts
 const binder = new QuerySqlBinder();
@@ -736,7 +736,7 @@ A column per rule, or a subquery per rule, runs DuckDB out of memory near 64
 rules over 20 million links; the bits answer 1,000 in under a second. The pass
 names its ids twice, joined and in a `where`, as the join alone reads every file.
 
-`QuerySqlGroupingService.compileLevel(query, map, binder)` is a page of the
+`QuerySqlGroupingService.compileFacet(query, map, binder)` is a page of the
 headings of `query.field` among the records `filter` and `path` keep. Its
 statement's rows hold `total` (headings with records), `items` (records kept),
 `slug`, `count` and one column per metric; a page with no heading keeps one row,
@@ -748,7 +748,7 @@ its `slug` and `count` null.
   term, its `slug` writing a key otherwise; a text key collates itself `"C"`.
 - A `number` lists its numbers, `absent` among them, so it has no `other`. Its
   `slug` writes a key otherwise.
-- A `flags` or `link` level groups the records by the columns its terms read, so
+- A `flags` or `link` facet groups the records by the columns its terms read, so
   write each `flags` term as `alias."column"`, without subqueries or string literals of that shape.
 - `headings` lists only those, in the order given. `order` sorts by count first.
   `other`, holding no value, comes last.
@@ -760,7 +760,7 @@ its `slug` and `count` null.
 
 ```ts
 const binder = new QuerySqlBinder();
-const statement = await querySqlGroupingService.compileLevel(
+const statement = await querySqlGroupingService.compileFacet(
   { field: "color", page: { limit: 50, offset: 0 } },
   map,
   binder,
@@ -774,13 +774,13 @@ const rows = await analyticalIngestService.query(
 
 `QuerySqlGroupingService.compileHeadingJoin(field, { alias, binder, map })` is
 the headings of `field` beside each of the map's `items`, for a statement that
-groups by several levels or its own measures: `join` follows the records'
+groups by several facets or its own measures: `join` follows the records'
 `from`, and `slug` and `rank` are the terms to group and order by. Those of a
 `number` read `binder.joins`. A record has a row for each heading, or one of
-nulls. A `flags` attribute is refused, as it is grouped by `compileLevel` alone.
+nulls. A `flags` attribute is refused, as it is grouped by `compileFacet` alone.
 
 `QuerySqlPaginationService.compilePage(query, map, binder)` is a page of the
-records `filter` and `path` keep, ordered by each level of `sorting`, then by
+records `filter` and `path` keep, ordered by each facet of `sorting`, then by
 `ties`. Its rows hold `total`, `id` and one column per entry of `columns`; a
 page with no record keeps one row, its `id` and `columns` null.
 
@@ -1254,7 +1254,7 @@ Every option is shared by the three commands unless the table says otherwise;
 | `--sort <expression>`      | Sorts by `column[:asc\|desc]`; repeatable, applied in order. Applied before the caps cut the diagram                                                                                                  |
 | `--limit <n>`              | Roots per page, a positive integer; without `--page` every page is its own diagram                                                                                                                    |
 | `--page <n>`               | A page of `--limit` roots to draw, from 1; repeat for several, each its own diagram. Needs `--limit`                                                                                                  |
-| `--truncate-depth <n>`     | The deepest level drawn, a positive integer. Roots are level 1; the children below a cut level become one `… K more` node                                                                             |
+| `--truncate-depth <n>`     | The deepest facet drawn, a positive integer. Roots are facet 1; the children below a cut facet become one `… K more` node                                                                             |
 | `--truncate-breadth <n>`   | The most children drawn under one node, a positive integer, in sort order. The rest become one `… K more` node. Roots are never capped                                                                |
 | `--output-markdown <path>` | Writes the diagram as Markdown, creating its folders: a fenced block, or an index and a small diagram per section. Warnings last. Not printed                                                         |
 | `--output-json <path>`     | Writes the drawn graph as pretty JSON, creating its folders. The diagram is not printed                                                                                                               |
@@ -1513,7 +1513,7 @@ it is counted in one warning per command run.
 - **Undirected graphs** draw plain links, `---`. A link read from both ends is
   one link: the first row in sort order is kept, with its label and weight, and
   the other is dropped.
-- **Caps** count a node's level as its shortest distance from a root, so a node
+- **Caps** count a node's facet as its shortest distance from a root, so a node
   reached by several paths is drawn once.
 - `render-directed-acyclic-graph-data` refuses a `@Graph` entity, and `render-graph-data` refuses a
   `@DirectedAcyclicGraph` one, each pointing to the other command.
@@ -1586,7 +1586,7 @@ the whole drawing in one piece.
   10,000 rows; this was not measured.
 - **The whole tree is read** before roots are paged. `--limit` reduces the
   drawing, never the rows read. The rows are read level by level from the roots
-  in batches of 500, and then any row no level reached is read by id.
+  in batches of 500, and then any row no facet reached is read by id.
 - **A cycle in a tree** raises no warning. Under `--limit` its rows have no
   root and are left out; without `--limit` they are drawn as they are.
 - **A weight that is not finite**, such as NaN or Infinity, is read as NULL and

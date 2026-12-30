@@ -70,7 +70,7 @@ src/
       modules/postgresql-views/     # Finds the views that read a table, which a replace drops and puts back
     query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
       modules/query-sql-filtering/     # QuerySqlFilteringService: a filter tree as one never-null condition
-      modules/query-sql-grouping/      # QuerySqlGroupingService: a page of one grouping level's headings, counts and metrics
+      modules/query-sql-grouping/      # QuerySqlGroupingService: a page of one grouping facet's headings, counts and metrics
       modules/query-sql-pagination/    # QuerySqlPaginationService: a sorted page of record ids, their total and the query's own columns, by offset or the map's own paging
       modules/query-sql-selecting/     # QuerySqlSelectingService: the columns, measures and metrics those pages read
       modules/query-sql-sorting/       # QuerySqlSortingService: the terms a page of records is sorted by
@@ -247,7 +247,7 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   (`@Graph({ edge, nodes: () => Itself })`) is also a `render-tree-data` pick, the way
   a `@Tree` is, for a tree whose nodes may have several parents. `treeTable` reads its
   edge table: a row's `parentId` is its lowest parent id and `otherParentIds` the rest
-  (`GraphTreeRow`), so the level-by-level read still finds every row by one parent and
+  (`GraphTreeRow`), so the facet-by-facet read still finds every row by one parent and
   `buildTreeGraph`, the match walks, paging and the caps follow all of them. A node with
   two parents is one node with two edges in the flowchart, and the file tree lists it once, under
   the first parent that reaches it, marked `(also under X, Y)`.
