@@ -1,17 +1,18 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createQueryWrapper } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { readCalendarTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
-import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
+import {
+  createLoadedMetrics,
+  createLoadedPair,
+  loadMetricLayout,
+} from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 
 import { LayoutDatabaseTotals } from "./layout-database-totals";
 
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
-import type { LayoutDatabaseTotalsProperties } from "./layout-database-totals";
+import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
 
 function clickFirstYear(): void {
   for (const button of screen
@@ -21,57 +22,14 @@ function clickFirstYear(): void {
   }
 }
 
-/** The properties of a layout with the tree the load reads for them. */
+/** The layout of both metrics, with the tree the load reads for it. */
 async function createLoadedProperties(
-  overrides: Partial<LayoutDatabaseTotalsProperties> = {},
-): Promise<LayoutDatabaseTotalsProperties> {
-  const properties = createProperties(overrides);
-
-  return { ...properties, tree: await readTree(properties) };
-}
-
-function createProperties(
-  overrides: Partial<LayoutDatabaseTotalsProperties> = {},
-): LayoutDatabaseTotalsProperties {
-  return {
-    anchor: new Date("2026-03-01T12:00:00.000Z"),
-    compare: false,
-    grouping: { facets: ["year", "month"] },
-    loadedMetrics: createLoadedMetrics({
-      data: {
-        timezone: "America/New_York",
-        total: [
-          { metric: "events", previous: 9, value: 10 },
-          { metric: "unique-names", previous: 18, value: 20 },
-        ],
-      },
-      metrics: ["events", "unique-names"],
-      readMetrics: ["events", "unique-names"],
-    }),
-    onNavigationChange: vi.fn<() => void>(),
-    sort: undefined,
-    timeZone: "America/New_York",
-    tree: null,
-    ...overrides,
-  };
-}
-
-/** The tree the load reads for a layout's properties, as the route hands it down. */
-async function readTree(
-  properties: LayoutDatabaseTotalsProperties,
-): Promise<GroupTree> {
-  const { days, readMetrics } = properties.loadedMetrics;
-
-  return readCalendarTree(
-    toMetricInputQuery({
-      compare: properties.compare,
-      days,
-      filter: null,
-      grouping: properties.grouping,
-      readMetrics,
-      sort: properties.sort,
-    }),
-  );
+  change: Partial<MetricLayoutProperties> = {},
+): ReturnType<typeof loadMetricLayout> {
+  return loadMetricLayout({
+    loadedMetrics: createLoadedPair(9, 18),
+    ...change,
+  });
 }
 
 describe(LayoutDatabaseTotals, () => {

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   GROUP_ROW_HEIGHT_REM,
   INDENT_REM,
@@ -20,14 +22,7 @@ describe(useGroupGeometry, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupGeometry());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getGroupTop).toBe(first.getGroupTop);
-    expect(result.current.getGroupIndent).toBe(first.getGroupIndent);
-    expect(result.current.getGroupHeight).toBe(first.getGroupHeight);
+    expect(readChangedMembers(() => useGroupGeometry())).toStrictEqual([]);
   });
 
   it("measures a group by its depth", () => {

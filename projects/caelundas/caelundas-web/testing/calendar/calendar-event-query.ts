@@ -7,6 +7,7 @@ import {
   DERIVED_ATTRIBUTES,
   valuedAttribute,
 } from "./calendar-builders";
+import { createEventRecord } from "./calendar-records";
 
 import type {
   CalendarEventRecord,
@@ -43,7 +44,7 @@ export const QUERY_ATTRIBUTES: readonly ValuedAttribute[] = [
 ];
 
 /** A Mars conjunction, Wednesday 15:20 New York, ending two days on. */
-export const QUERY_EVENT: CalendarEventRecord = {
+export const QUERY_EVENT: CalendarEventRecord = createEventRecord({
   attributes: [
     {
       depth: 1,
@@ -60,15 +61,13 @@ export const QUERY_EVENT: CalendarEventRecord = {
       path: "body_mars",
     },
   ],
-  color: null,
   durationMinutes: 2880,
   end: new Date("2026-03-06T20:20:00.000Z"),
   id: "event-mars-conjunct",
   name: "Mars Conjunct Venus",
-  note: "",
   start: new Date("2026-03-04T20:20:00.000Z"),
   timezone: "America/New_York",
-};
+});
 
 /**
  * The query the event menu reads: no link, so the default grouping, sort and an empty filter; the handlers are spies.

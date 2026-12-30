@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DERIVED_ATTRIBUTES } from "../../../../../../../testing/calendar/calendar-builders";
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 
 import { LayoutDatabaseList } from "./layout-database-list";
@@ -24,17 +25,11 @@ vi.mock(
 );
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const EVENT: CalendarEventRecord = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
+const EVENT: CalendarEventRecord = createEventRecord({
   id: "a",
   name: "Mars Conjunct Venus",
-  note: "",
   start: AT,
-  timezone: "UTC",
-};
+});
 
 /** One group of one event, as the facets hold it. */
 const FACETS: UseGroupFacetsResult = {

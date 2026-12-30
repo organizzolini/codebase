@@ -2,13 +2,17 @@ import { OPEN_EDGE_TIMES } from "../../../../../../../calendar-frame/events-api.
 import {
   LOCAL_DAY_FORMATS,
   LOCAL_HOUR_FORMATS,
-  MILLISECONDS_PER_DAY,
   PERIODS_BY_SLUG,
   TIME_KEY_VALUE_PATTERNS,
 } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 
+import { DAY_PERIODS } from "./use-event-group-keys.constants";
+
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { AttributeIndex } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type {
+  AttributeIndex,
+  DerivedPeriodId,
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseEventGroupKeysResult } from "./use-event-group-keys.types";
 
 // 🧩 Hook
@@ -54,34 +58,31 @@ function closeEventAttributes(
 /**
  * The key of an event in a date group; an open edge is in no period.
  */
-function matchTimeEntry(event: CalendarEventRecord, period: string): string[] {
-  const edge = period.startsWith("end-") ? event.end : event.start;
+function matchTimeEntry(
+  event: CalendarEventRecord,
+  facet: string,
+  period: DerivedPeriodId,
+): string[] {
+  const isEnd = facet.startsWith("end-");
+  const edge = isEnd ? event.end : event.start;
 
   if (OPEN_EDGE_TIMES.has(edge.getTime())) {
     return [];
   }
 
-  const readers: Readonly<
-    Record<string, (record: CalendarEventRecord) => string[]>
-  > = {
-    century: readStartCenturyKey,
-    day: readStartDayKey,
-    decade: readStartDecadeKey,
-    "end-century": readEndCenturyKey,
-    "end-day": readEndDayKey,
-    "end-decade": readEndDecadeKey,
-    "end-hour": readEndHourKey,
-    "end-month": readEndMonthKey,
-    "end-week": readEndWeekKey,
-    "end-weekday": readEndWeekdayKey,
-    "end-year": readEndYearKey,
-    hour: readStartHourKey,
-    month: readStartMonthKey,
-    week: readStartWeekKey,
-    weekday: readStartWeekdayKey,
-    year: readStartYearKey,
-  };
-  return readers[period]?.(event) ?? [];
+  if (period === "hour") {
+    const hour =
+      (isEnd ? undefined : event.startLocalHour) ??
+      readCachedHour(edge, event.timezone);
+
+    return [`${facet}-${String(hour).padStart(2, "0")}`];
+  }
+
+  const day =
+    (isEnd ? undefined : event.startLocalDay) ??
+    readCachedDay(edge, event.timezone);
+
+  return [`${facet}-${DAY_PERIODS[period](day)}`];
 }
 
 /**
@@ -155,87 +156,19 @@ function readChildrenKeys(
   return matched;
 }
 
-/**
- * Reads an event's `end-century-*` key.
- */
-function readEndCenturyKey(event: CalendarEventRecord): string[] {
-  return [
-    `end-century-${readCachedDay(event.end, event.timezone).slice(0, 2)}00`,
-  ];
-}
-
-/**
- * Reads an event's `end-day-*` key.
- */
-function readEndDayKey(event: CalendarEventRecord): string[] {
-  return [`end-day-${readCachedDay(event.end, event.timezone)}`];
-}
-
-/**
- * Reads an event's `end-decade-*` key.
- */
-function readEndDecadeKey(event: CalendarEventRecord): string[] {
-  return [
-    `end-decade-${readCachedDay(event.end, event.timezone).slice(0, 3)}0`,
-  ];
-}
-
-/**
- * Reads an event's `end-hour-*` key.
- */
-function readEndHourKey(event: CalendarEventRecord): string[] {
-  return [
-    `end-hour-${String(readCachedHour(event.end, event.timezone)).padStart(2, "0")}`,
-  ];
-}
-
-/**
- * Reads an event's `end-month-*` key.
- */
-function readEndMonthKey(event: CalendarEventRecord): string[] {
-  return [`end-month-${readCachedDay(event.end, event.timezone).slice(0, 7)}`];
-}
-
-/**
- * Reads an event's `end-weekday-*` key.
- */
-function readEndWeekdayKey(event: CalendarEventRecord): string[] {
-  const day = readCachedDay(event.end, event.timezone);
-
-  return [`end-weekday-${String(new Date(`${day}T00:00:00Z`).getUTCDay())}`];
-}
-
-/**
- * Reads an event's `end-week-*` key.
- */
-function readEndWeekKey(event: CalendarEventRecord): string[] {
-  const day = readCachedDay(event.end, event.timezone);
-  const instant = Date.parse(`${day}T00:00:00Z`);
-  const sunday = new Date(
-    instant - new Date(instant).getUTCDay() * MILLISECONDS_PER_DAY,
-  )
-    .toISOString()
-    .slice(0, 10);
-
-  return [`end-week-${sunday}`];
-}
-
-/**
- * Reads an event's `end-year-*` key.
- */
-function readEndYearKey(event: CalendarEventRecord): string[] {
-  return [`end-year-${readCachedDay(event.end, event.timezone).slice(0, 4)}`];
-}
-
 /** Computes an event's group keys at a single normalized grouping facet. */
 function readGroupKeys(
   event: CalendarEventRecord,
   facet: string,
   attributes: AttributeIndex,
 ): string[] {
-  return !attributes.nodes.has(facet) && PERIODS_BY_SLUG.has(facet)
-    ? matchTimeEntry(event, facet)
-    : readSingleAttributeKey(event, facet, attributes);
+  const period = attributes.nodes.has(facet)
+    ? undefined
+    : PERIODS_BY_SLUG.get(facet);
+
+  return period === undefined
+    ? readSingleAttributeKey(event, facet, attributes)
+    : matchTimeEntry(event, facet, period);
 }
 
 /** Resolves a single attribute entry: a field's values, else the value itself. */
@@ -251,83 +184,4 @@ function readSingleAttributeKey(
   }
 
   return closeEventAttributes(event, attributes).has(entry) ? [entry] : [];
-}
-
-/**
- * Reads an event's `century_*` key.
- */
-function readStartCenturyKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-
-  return [`century-${day.slice(0, 2)}00`];
-}
-
-/**
- * Reads an event's `day_*` key.
- */
-function readStartDayKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-
-  return [`day-${day}`];
-}
-
-/**
- * Reads an event's `decade_*` key.
- */
-function readStartDecadeKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-
-  return [`decade-${day.slice(0, 3)}0`];
-}
-
-/**
- * Reads an event's `hour_*` key.
- */
-function readStartHourKey(event: CalendarEventRecord): string[] {
-  const hour =
-    event.startLocalHour ?? readCachedHour(event.start, event.timezone);
-
-  return [`hour-${String(hour).padStart(2, "0")}`];
-}
-
-/**
- * Reads an event's `month_*` key.
- */
-function readStartMonthKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-
-  return [`month-${day.slice(0, 7)}`];
-}
-
-/**
- * Reads an event's `weekday_*` key.
- */
-function readStartWeekdayKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-
-  return [`weekday-${String(new Date(`${day}T00:00:00Z`).getUTCDay())}`];
-}
-
-/**
- * Reads an event's `week_*` key.
- */
-function readStartWeekKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-  const instant = Date.parse(`${day}T00:00:00Z`);
-  const sunday = new Date(
-    instant - new Date(instant).getUTCDay() * MILLISECONDS_PER_DAY,
-  )
-    .toISOString()
-    .slice(0, 10);
-
-  return [`week-${sunday}`];
-}
-
-/**
- * Reads an event's `year_*` key.
- */
-function readStartYearKey(event: CalendarEventRecord): string[] {
-  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-
-  return [`year-${day.slice(0, 4)}`];
 }

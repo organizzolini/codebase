@@ -1,68 +1,15 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { readCalendarTree } from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
-import { createLoadedMetrics } from "../../../../../../../../../testing/metrics/loaded-metrics";
+import {
+  createLoadedMetrics,
+  loadMetricLayout,
+  useMetricLayoutData,
+} from "../../../../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
-import { useGroupFacets } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
-import { useLayoutOpen } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { toMetricInputQuery } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
-import { useLayoutSync } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { useLayoutMetricGroups } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups";
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
-
-import type { GroupTree } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
-import type { MetricLayoutOptions } from "../../../../layout-database-metrics.types";
-import type { UseLayoutDatabaseTotalsData } from "./use-layout-database-totals.types";
-
-function createOptions(): MetricLayoutOptions {
-  return {
-    anchor: new Date("2026-03-01T12:00:00.000Z"),
-    compare: false,
-    grouping: { facets: ["year", "month"] },
-    loadedMetrics: createLoadedMetrics(),
-    onNavigationChange: vi.fn<() => void>(),
-    sort: undefined,
-    timeZone: "America/New_York",
-  };
-}
-
-/** The tree the load reads for the layout's options. */
-async function readTree(options: MetricLayoutOptions): Promise<GroupTree> {
-  const { days, readMetrics } = options.loadedMetrics;
-
-  return readCalendarTree(
-    toMetricInputQuery({
-      compare: options.compare,
-      days,
-      filter: null,
-      grouping: options.grouping,
-      readMetrics,
-      sort: options.sort,
-    }),
-  );
-}
-
-/** What the layout's component reads and hands down, in its order. */
-function useData(
-  options: MetricLayoutOptions,
-  tree: GroupTree,
-): UseLayoutDatabaseTotalsData {
-  const open = useLayoutOpen();
-  const read = options.loadedMetrics;
-  const facets = useGroupFacets(tree, open.read, open.prune);
-
-  useLayoutSync({ facets, open, query: tree.query });
-
-  const grouped = useLayoutMetricGroups(facets, {
-    open,
-    sort: options.sort,
-  });
-
-  return { facets, grouped, read };
-}
 
 describe(useLayoutDatabaseTotals, () => {
   it("returns its result", async () => {
@@ -70,10 +17,9 @@ describe(useLayoutDatabaseTotals, () => {
 
     serveCalendarApi();
 
-    const options = createOptions();
-    const tree = await readTree(options);
+    const options = await loadMetricLayout();
     const { result } = renderHook(
-      () => useLayoutDatabaseTotals(useData(options, tree)),
+      () => useLayoutDatabaseTotals(useMetricLayoutData(options)),
       {
         wrapper: MetricCatalogFixture,
       },
@@ -94,10 +40,9 @@ describe(useLayoutDatabaseTotals, () => {
 
     serveCalendarApi();
 
-    const options = createOptions();
-    const tree = await readTree(options);
+    const options = await loadMetricLayout();
     const { result } = renderHook(
-      () => useLayoutDatabaseTotals(useData(options, tree)),
+      () => useLayoutDatabaseTotals(useMetricLayoutData(options)),
       {
         wrapper: MetricCatalogFixture,
       },
@@ -123,10 +68,9 @@ describe(useLayoutDatabaseTotals, () => {
 
     serveCalendarApi();
 
-    const options = createOptions();
-    const tree = await readTree(options);
+    const options = await loadMetricLayout();
     const { result } = renderHook(
-      () => useLayoutDatabaseTotals(useData(options, tree)),
+      () => useLayoutDatabaseTotals(useMetricLayoutData(options)),
       {
         wrapper: MetricCatalogFixture,
       },

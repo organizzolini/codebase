@@ -1,7 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { findFixtureAttributes } from "../../../../../../../testing/calendar/calendar-attributes";
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
@@ -22,7 +25,7 @@ function event(
 ): CalendarEventRecord {
   const instant = new Date(start);
 
-  return {
+  return createEventRecord({
     attributes: attributeIds.map((id) => ({
       depth: 1,
       id,
@@ -31,14 +34,10 @@ function event(
       path: id,
     })),
     color,
-    durationMinutes: 0,
-    end: instant,
     id: "event",
     name: "Event",
-    note: "",
     start: instant,
-    timezone: "UTC",
-  };
+  });
 }
 
 describe(useColorSchemes, () => {
@@ -47,12 +46,7 @@ describe(useColorSchemes, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useColorSchemes());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.createColorScheme).toBe(first.createColorScheme);
+    expect(readChangedMembers(() => useColorSchemes())).toStrictEqual([]);
   });
 
   it("returns its result", () => {

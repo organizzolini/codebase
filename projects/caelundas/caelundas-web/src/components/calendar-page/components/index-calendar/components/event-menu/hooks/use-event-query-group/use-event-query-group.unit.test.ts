@@ -76,68 +76,25 @@ describe(useEventQueryGroup, () => {
     ).toStrictEqual(["body"]);
   });
 
-  it("appends a period as the innermost facet", () => {
+  it.each([
+    ["appends a period as the innermost facet", ["body"], "end-month"],
+    ["moves a period already grouped to the end", ["month", "body"], "month"],
+    ["groups by a whole field from its row", ["end-day"], "body"],
+  ])("%s", (_case, facets, picked) => {
     const query = createQueryValue({
-      grouping: { facets: ["body"] },
+      grouping: { facets },
       isDefaultGrouping: false,
     });
-    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "end-month",
-    );
+    const { attributes, timings } = buildGroupSections(QUERY_EVENT, query);
+    const item = [...attributes, ...timings].find(({ id }) => id === picked);
 
-    month?.onSelect();
+    expect(item?.checked).toBe(facets.includes(picked));
 
-    expect(
-      lastWritten(query.onGroupingChange, { facets: ["body"] }),
-    ).toStrictEqual([
-      "end-month",
-      {
-        facets: ["body", "end-month"],
-      },
-    ]);
-  });
+    item?.onSelect();
 
-  it("moves a period already grouped to the end", () => {
-    const query = createQueryValue({
-      grouping: { facets: ["month", "body"] },
-      isDefaultGrouping: false,
-    });
-    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "month",
-    );
-
-    expect(month?.checked).toBe(true);
-
-    month?.onSelect();
-
-    expect(
-      lastWritten(query.onGroupingChange, { facets: ["month", "body"] }),
-    ).toStrictEqual([
-      "month",
-      {
-        facets: ["body", "month"],
-      },
-    ]);
-  });
-
-  it("groups by a whole field from its row", () => {
-    const query = createQueryValue({
-      grouping: { facets: ["end-day"] },
-      isDefaultGrouping: false,
-    });
-    const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
-      (item) => item.label === "Body",
-    );
-
-    body?.onSelect();
-
-    expect(
-      lastWritten(query.onGroupingChange, { facets: ["end-day"] }),
-    ).toStrictEqual([
-      "body",
-      {
-        facets: ["end-day", "body"],
-      },
+    expect(lastWritten(query.onGroupingChange, { facets })).toStrictEqual([
+      picked,
+      { facets: [...facets.filter((facet) => facet !== picked), picked] },
     ]);
   });
 

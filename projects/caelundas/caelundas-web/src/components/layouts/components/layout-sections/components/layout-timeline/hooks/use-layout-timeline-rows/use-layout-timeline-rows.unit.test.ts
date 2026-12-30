@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { useLayoutTimelineRows } from "./use-layout-timeline-rows";
 
 import type {
@@ -9,18 +13,9 @@ import type {
 } from "../../../../../../../calendar-frame/events-api.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
-  groups: [],
-  id,
-  name: `Event ${id}`,
-  note: "",
-  start: AT,
-  timezone: "UTC",
-}));
+const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) =>
+  createEventRecord({ id, name: `Event ${id}`, start: AT }),
+);
 
 // An open group whose subgroups are not read yet.
 const UNREAD_PARENT: LoadedGroup = {
@@ -101,14 +96,8 @@ describe(useLayoutTimelineRows, () => {
       grouping: { facets: [] },
       groups: null,
     };
-    const { rerender, result } = renderHook(() =>
-      useLayoutTimelineRows(options),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.rows).toBe(first.rows);
-    expect(result.current.columns).toBe(first.columns);
+    expect(
+      readChangedMembers(() => useLayoutTimelineRows(options)),
+    ).toStrictEqual([]);
   });
 });

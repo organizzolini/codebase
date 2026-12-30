@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { MetricCatalogFixture } from "../../../../../../../testing/metrics/metric-catalog";
 
 import { useMetricTree } from "./use-metric-tree";
@@ -227,12 +229,7 @@ describe(useMetricTree, () => {
   });
 
   it("keeps its sort function through a rerender", () => {
-    const { rerender, result } = renderHook(() => useMetricTree());
-    const first = result.current.sortMetricGroups;
-
-    rerender();
-
-    expect(result.current.sortMetricGroups).toBe(first);
+    expect(readChangedMembers(() => useMetricTree())).toStrictEqual([]);
   });
 
   it("returns its result", () => {
@@ -242,15 +239,5 @@ describe(useMetricTree, () => {
       flattenMetricGroups: expect.any(Function),
       sortMetricGroups: expect.any(Function),
     });
-  });
-
-  it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useMetricTree());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.flattenMetricGroups).toBe(first.flattenMetricGroups);
-    expect(result.current.sortMetricGroups).toBe(first.sortMetricGroups);
   });
 });

@@ -19,6 +19,7 @@ import {
   findFacetName,
   openAttributeRow,
   openStripMenu,
+  queryTableRows,
 } from "../../../../../../../testing/calendar/calendar-page";
 import {
   dateParameter,
@@ -28,6 +29,7 @@ import {
   selectingParameter,
   sortingParameter,
 } from "../../../../../../../testing/event-filters";
+import { createFacetsLink } from "../../../../../../../testing/metrics/calendar-links";
 import {
   readOpenLink,
   renderCalendarRoute,
@@ -35,32 +37,6 @@ import {
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
 vi.setConfig({ testTimeout: 30_000 });
-
-/** The table rows holding an event, which hold one cell's content for each column. */
-function eventRows(): HTMLElement[] {
-  return [
-    ...new Set(
-      screen
-        .queryAllByTestId("event-database")
-        .flatMap((cell) => cell.closest("tr") ?? []),
-    ),
-  ];
-}
-
-/**
- * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
- */
-function facetsLink(open: readonly string[] = []): string {
-  const group = encodeURIComponent(
-    JSON.stringify({ facets: ["year", "month"] }),
-  );
-  const opened =
-    open.length === 0
-      ? ""
-      : `&open=${encodeURIComponent(JSON.stringify(open))}`;
-
-  return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${group}${opened}`;
-}
 
 /**
  * The names of the events the table lists, in order.
@@ -76,7 +52,7 @@ async function readEventNames(): Promise<string[]> {
 
   await screen.findAllByTestId("event-database");
 
-  return eventRows().map((row) => row.textContent);
+  return queryTableRows("event-database").map((row) => row.textContent);
 }
 
 /**
@@ -165,7 +141,7 @@ describe("table layout", () => {
     const year = "/0:year-2026";
 
     it("shows the first facet closed on load, with no events and no deeper facet read", async () => {
-      await renderCalendarRoute(facetsLink());
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
       const header = await within(table).findByRole("button", {
@@ -177,7 +153,7 @@ describe("table layout", () => {
       );
 
       expect(header.getAttribute("aria-expanded")).toBe("false");
-      expect(eventRows()).toHaveLength(0);
+      expect(queryTableRows("event-database")).toHaveLength(0);
       expect(
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
@@ -187,7 +163,7 @@ describe("table layout", () => {
     });
 
     it("sends no grouped event read of its own, and takes the strip's totals from the top facet", async () => {
-      await renderCalendarRoute(facetsLink());
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const strip = await screen.findByRole("group", { name: "Page" });
 
@@ -208,7 +184,7 @@ describe("table layout", () => {
     });
 
     it("reads every facet beneath the top at once on Expand all, and opens the groups it brings in, in the link too", async () => {
-      await renderCalendarRoute(facetsLink());
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -245,7 +221,7 @@ describe("table layout", () => {
     });
 
     it("writes Expand all and then Collapse all to the link's open groups", async () => {
-      await renderCalendarRoute(facetsLink());
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -290,7 +266,7 @@ describe("table layout", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
       await waitFor(() => {
-        expect(eventRows()).toHaveLength(0);
+        expect(queryTableRows("event-database")).toHaveLength(0);
       });
       await within(table).findAllByRole("button", { expanded: false });
 
@@ -356,7 +332,7 @@ describe("table layout", () => {
     });
 
     it("reads the children of a group when it opens", async () => {
-      await renderCalendarRoute(facetsLink());
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -380,11 +356,11 @@ describe("table layout", () => {
           )[1]?.filtering,
         ),
       ).toStrictEqual(["year-2026"]);
-      expect(eventRows()).toHaveLength(0);
+      expect(queryTableRows("event-database")).toHaveLength(0);
     });
 
     it("offers a Retry when a group's children could not be read, and Retry reads them", async () => {
-      await renderCalendarRoute(facetsLink());
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
       const header = await within(table).findByRole("button", {
@@ -418,12 +394,12 @@ describe("table layout", () => {
 
       const more = await screen.findByTestId("table-more-row");
 
-      expect(eventRows()).toHaveLength(100);
+      expect(queryTableRows("event-database")).toHaveLength(100);
 
       fireEvent.click(within(more).getByRole("button"));
 
       await waitFor(() => {
-        expect(eventRows()).toHaveLength(
+        expect(queryTableRows("event-database")).toHaveLength(
           // The four fixture events that overlap March, and the busy ones.
           4 + 120,
         );
@@ -458,7 +434,7 @@ describe("table layout", () => {
     });
 
     it("shows the groups a link holds open, read once the first facet shows", async () => {
-      await renderCalendarRoute(facetsLink([year]));
+      await renderCalendarRoute(createFacetsLink("table", { open: [year] }));
 
       const table = await screen.findByTestId("layout-database-table");
 

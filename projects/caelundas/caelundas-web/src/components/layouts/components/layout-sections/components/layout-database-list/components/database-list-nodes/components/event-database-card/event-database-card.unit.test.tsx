@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
+
 import { EventDatabaseCard } from "./event-database-card";
 
 import type {
@@ -14,7 +16,7 @@ const ROW: Extract<TableRowModel, { kind: "event" }> = {
   id: "event-id",
   kind: "event",
   position: 3,
-  record: {
+  record: createEventRecord({
     attributes: [
       {
         depth: 1,
@@ -24,15 +26,10 @@ const ROW: Extract<TableRowModel, { kind: "event" }> = {
         path: "body_mars",
       },
     ],
-    color: null,
-    durationMinutes: 0,
-    end: AT,
     id: "event-id",
     name: "Mars Conjunct Venus",
-    note: "",
     start: AT,
-    timezone: "UTC",
-  },
+  }),
 };
 const COLUMNS: readonly TableColumn[] = [
   { id: "group", kind: "group", label: "Group" },

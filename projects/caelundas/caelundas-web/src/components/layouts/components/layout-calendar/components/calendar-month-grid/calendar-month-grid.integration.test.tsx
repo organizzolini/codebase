@@ -6,6 +6,7 @@ import {
   isCalendarEventsEventPageCall,
   readServedApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { createMarsEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
   pickCalendarLayout,
@@ -20,29 +21,32 @@ const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&grouping=${BODY_GROUPING}`;
 
-/** An event of Mars, its times New York's, where 05:00 UTC is midnight in December. */
-function mars(name: string, start: string, end: string): FixtureEvent {
-  return {
-    attributeIds: ["body-mars"],
-    end,
-    id: `event-${name}`,
-    name,
-    note: name,
-    start,
-    timezone: "America/New_York",
-  };
-}
-
 // December 2026: Sunday, November 29th to Saturday, January 2nd are drawn.
 const EVENTS: FixtureEvent[] = [
   // Every day of the month, ending before midnight on its last.
-  mars("Month", "2026-12-01T05:00:00.000Z", "2027-01-01T04:00:00.000Z"),
+  createMarsEvent(
+    "Month",
+    "2026-12-01T05:00:00.000Z",
+    "2027-01-01T04:00:00.000Z",
+  ),
   // Sunday the 6th to Saturday the 12th.
-  mars("Week", "2026-12-06T06:00:00.000Z", "2026-12-12T23:00:00.000Z"),
+  createMarsEvent(
+    "Week",
+    "2026-12-06T06:00:00.000Z",
+    "2026-12-12T23:00:00.000Z",
+  ),
   // The 8th and 9th alone.
-  mars("Pair", "2026-12-08T15:00:00.000Z", "2026-12-09T15:00:00.000Z"),
+  createMarsEvent(
+    "Pair",
+    "2026-12-08T15:00:00.000Z",
+    "2026-12-09T15:00:00.000Z",
+  ),
   // Through the month from outside it on both sides.
-  mars("Across", "2026-11-20T15:00:00.000Z", "2027-01-10T15:00:00.000Z"),
+  createMarsEvent(
+    "Across",
+    "2026-11-20T15:00:00.000Z",
+    "2027-01-10T15:00:00.000Z",
+  ),
 ];
 
 /** The bars of a kind, top to bottom. */

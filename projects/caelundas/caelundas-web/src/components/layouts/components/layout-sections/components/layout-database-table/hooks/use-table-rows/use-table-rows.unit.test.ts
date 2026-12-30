@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { INITIAL_LAYOUT_GROUPS } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useTableRows } from "./use-table-rows";
@@ -61,17 +62,11 @@ function loaded(
 function record(index: number): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, index));
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
+  return createEventRecord({
     id: `event-${String(index)}`,
     name: `Event ${String(index)}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 const EVENTS = Array.from({ length: 250 }, (_value, index) => record(index));
@@ -126,17 +121,7 @@ function drawnGroup(
 function drawnRecord(id: string): CalendarEventRecord {
   const at = new Date("2026-03-04T10:00:00.000Z");
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
-    id,
-    name: id,
-    note: "",
-    start: at,
-    timezone: "UTC",
-  };
+  return createEventRecord({ id, name: id, start: at });
 }
 
 const DRAWN_TREE = [

@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../testing/calendar/calendar-records";
+
 import { EventCard } from "./event-card";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 
-const EVENT: CalendarEventRecord = {
+const EVENT: CalendarEventRecord = createEventRecord({
   attributes: [
     {
       depth: 2,
@@ -15,15 +17,10 @@ const EVENT: CalendarEventRecord = {
       path: "direction_retrograde",
     },
   ],
-  color: null,
-  durationMinutes: 0,
-  end: new Date("2026-03-04T10:00:00Z"),
   id: "event",
   name: "Mars Retrograde",
-  note: "",
   start: new Date("2026-03-04T10:00:00Z"),
-  timezone: "UTC",
-};
+});
 
 describe(EventCard, () => {
   it("applies its class name", () => {

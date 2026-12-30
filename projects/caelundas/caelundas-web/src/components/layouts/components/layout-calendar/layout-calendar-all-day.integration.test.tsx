@@ -7,6 +7,7 @@ import {
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   createBusyEvents,
+  createMarsEvent,
   FIXTURE_EVENTS,
   type FixtureEvent,
 } from "../../../../../testing/calendar/calendar-fixture";
@@ -22,33 +23,20 @@ const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`;
 
-/** An event of Mars, its times New York's, where 05:00 UTC is midnight this week. */
-function mars(name: string, start: string, end: string): FixtureEvent {
-  return {
-    attributeIds: ["body-mars"],
-    end,
-    id: `event-${name}`,
-    name,
-    note: name,
-    start,
-    timezone: "America/New_York",
-  };
-}
-
 // Monday 18:00 to Thursday 06:00: it runs through Tuesday and Wednesday.
-const LONG = mars(
+const LONG = createMarsEvent(
   "Long",
   "2026-03-02T23:00:00.000Z",
   "2026-03-05T11:00:00.000Z",
 );
 // Monday 18:00 to Wednesday 23:00: its last day is Wednesday, so it runs through Tuesday alone.
-const BEFORE_MIDNIGHT = mars(
+const BEFORE_MIDNIGHT = createMarsEvent(
   "Before Midnight",
   "2026-03-02T23:00:00.000Z",
   "2026-03-05T04:00:00.000Z",
 );
 // Tuesday 22:00 to Wednesday 02:00: it runs through no day.
-const PAST_MIDNIGHT = mars(
+const PAST_MIDNIGHT = createMarsEvent(
   "Late",
   "2026-03-04T03:00:00.000Z",
   "2026-03-04T07:00:00.000Z",
@@ -159,7 +147,7 @@ describe("the week draws the groups and events the API read", () => {
 
   it("draws an event through the whole week once, in the All week row, and lists it there when opened", async () => {
     // Friday 27 February to Tuesday 10 March.
-    const whole = mars(
+    const whole = createMarsEvent(
       "Whole",
       "2026-02-27T17:00:00.000Z",
       "2026-03-10T16:00:00.000Z",
@@ -326,18 +314,34 @@ describe("the week draws the groups and events the API read", () => {
   it("draws an event crossing midnight as its end days' blocks, never beside itself", async () => {
     const events: FixtureEvent[] = [
       // Saturday 22:00 to Sunday 02:00: only its last day is shown.
-      mars("Eve", "2026-03-01T03:00:00.000Z", "2026-03-01T07:00:00.000Z"),
+      createMarsEvent(
+        "Eve",
+        "2026-03-01T03:00:00.000Z",
+        "2026-03-01T07:00:00.000Z",
+      ),
       // Monday 22:00 to Tuesday 02:00: shorter than a day.
-      mars("Night", "2026-03-03T03:00:00.000Z", "2026-03-03T07:00:00.000Z"),
+      createMarsEvent(
+        "Night",
+        "2026-03-03T03:00:00.000Z",
+        "2026-03-03T07:00:00.000Z",
+      ),
       // Monday 18:00 to Thursday 06:00: longer than a day.
       { ...LONG, attributeIds: ["body-mercury"] },
       // Monday 22:00 to Tuesday 00:00: its only day is Monday.
       {
-        ...mars("Dusk", "2026-03-03T03:00:00.000Z", "2026-03-03T05:00:00.000Z"),
+        ...createMarsEvent(
+          "Dusk",
+          "2026-03-03T03:00:00.000Z",
+          "2026-03-03T05:00:00.000Z",
+        ),
         attributeIds: ["body-venus"],
       },
       // Saturday 22:00 to Sunday 01:00: only its first day is shown.
-      mars("Late", "2026-03-08T03:00:00.000Z", "2026-03-08T06:00:00.000Z"),
+      createMarsEvent(
+        "Late",
+        "2026-03-08T03:00:00.000Z",
+        "2026-03-08T06:00:00.000Z",
+      ),
     ];
 
     await renderCalendarRoute(WEEK, { api: { events } });

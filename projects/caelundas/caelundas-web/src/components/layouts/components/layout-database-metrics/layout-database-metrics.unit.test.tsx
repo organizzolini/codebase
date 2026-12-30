@@ -1,15 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createQueryWrapper } from "../../../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
-import { readCalendarTree } from "../../../../../testing/calendar/calendar-api/calendar-group-tree";
-import { createLoadedMetrics } from "../../../../../testing/metrics/loaded-metrics";
+import { readMetricTree } from "../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import {
+  createLoadedMetrics,
+  createMetricLayout,
+} from "../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 
 import { LayoutDatabaseMetrics } from "./layout-database-metrics";
 
@@ -21,15 +23,10 @@ function createProperties(
   change: Partial<LayoutDatabaseMetricsProperties> = {},
 ): LayoutDatabaseMetricsProperties {
   return {
-    anchor: new Date("2026-03-01T12:00:00.000Z"),
+    ...createMetricLayout(),
     className: "metric-layout",
     grouping: { facets: ["body"] },
     layout,
-    loadedMetrics: createLoadedMetrics(),
-    onNavigationChange: vi.fn<() => void>(),
-    sort: undefined,
-    timeZone: "America/New_York",
-    tree: null,
     ...change,
   };
 }
@@ -81,17 +78,11 @@ describe(LayoutDatabaseMetrics, () => {
       metrics: ["progressive-events"],
       readMetrics: ["progressive-events"],
     });
-    const tree = await readCalendarTree(
-      toMetricInputQuery({
-        compare: false,
-        days: loadedMetrics.days,
-        filter: null,
-        grouping: { facets: ["body"] },
-        readMetrics: loadedMetrics.readMetrics,
-        sort: undefined,
-      }),
-    );
-
+    const tree = await readMetricTree({
+      compare: false,
+      grouping: { facets: ["body"] },
+      loadedMetrics,
+    });
     const callsBeforeRender = readServedApi().requests.calendarEvents.length;
 
     render(renderMetrics(createProperties("charts", { loadedMetrics, tree })), {

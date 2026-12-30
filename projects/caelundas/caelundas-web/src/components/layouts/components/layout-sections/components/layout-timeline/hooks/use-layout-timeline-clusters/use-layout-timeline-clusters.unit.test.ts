@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useLayoutTimelineClusters } from "./use-layout-timeline-clusters";
 
 import type { TimelineBar } from "../../components/event-timeline/event-timeline.types";
@@ -58,13 +60,10 @@ describe(useLayoutTimelineClusters, () => {
 
   it("keeps its clusters across a rerender of the same bars", () => {
     const bars = [marker(0), marker(1)];
-    const { rerender, result } = renderHook(() =>
-      useLayoutTimelineClusters(bars, { scale: "day", zoom: 1 }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.bars).toBe(first.bars);
+    expect(
+      readChangedMembers(() =>
+        useLayoutTimelineClusters(bars, { scale: "day", zoom: 1 }),
+      ),
+    ).toStrictEqual([]);
   });
 });

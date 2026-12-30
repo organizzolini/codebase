@@ -1,13 +1,17 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../testing/calendar/calendar-records";
+
 import { EVENT_COLOR_RULES } from "./calendar-colors.constants";
 import { useGroupColorings } from "./use-group-colorings";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 
 const [RULE] = EVENT_COLOR_RULES;
-const EVENT: CalendarEventRecord = {
+const EVENT: CalendarEventRecord = createEventRecord({
   attributes: [
     {
       depth: 1,
@@ -17,15 +21,10 @@ const EVENT: CalendarEventRecord = {
       path: RULE?.path ?? "",
     },
   ],
-  color: null,
-  durationMinutes: 0,
-  end: new Date("2026-03-01T00:00:00Z"),
   id: "event",
   name: "Event",
-  note: "",
   start: new Date("2026-03-01T00:00:00Z"),
-  timezone: "UTC",
-};
+});
 
 describe(useGroupColorings, () => {
   it("colors the events and the groups by the legend when colors are on", () => {
@@ -82,16 +81,9 @@ describe(useGroupColorings, () => {
       grouping: { facets: [] },
       valuedAttributes: [],
     };
-    const { rerender, result } = renderHook(() =>
-      useGroupColorings(properties),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.events).toBe(first.events);
-    expect(result.current.groupColors).toBe(first.groupColors);
-    expect(result.current.scheme).toBe(first.scheme);
+    expect(
+      readChangedMembers(() => useGroupColorings(properties)),
+    ).toStrictEqual([]);
   });
 
   it("returns its result", () => {

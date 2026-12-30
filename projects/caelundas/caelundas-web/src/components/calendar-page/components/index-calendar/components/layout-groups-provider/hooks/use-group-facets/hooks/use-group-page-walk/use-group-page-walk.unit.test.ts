@@ -5,52 +5,23 @@ import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../../../../../../../../../testing/api/query-client";
 import { toReadResponse } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { toMockCall } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-request";
 import {
-  readGroupBatch,
-  toOpenGroupCall,
-} from "../../../../group-pages-api.utilities";
-import { toCalendarEventsInput } from "../../calendar-events-api.utilities";
+  EVENTS,
+  facet,
+  node,
+} from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-group-facets";
+import {
+  API_PAGE_INFO,
+  groups,
+  openCall,
+  readBody,
+  YEAR_ASPECTS,
+} from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import { readGroupBatch } from "../../../../group-pages-api.utilities";
 
 import { useGroupPageWalk } from "./use-group-page-walk";
 
-import type { MockCall } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-request";
-import type {
-  EventPageRead,
-  EventsReadQuery,
-  GroupNodeRead,
-  GroupPageRead,
-  OpenGroupCallQuery,
-  OpenGroupStep,
-  PageQuery,
-} from "../../../../../../../../../calendar-frame/events-api.types";
-
-const API_PAGE_INFO = { count: 1, page: 1, size: 100 };
-
-function openCall(
-  query: OpenGroupCallQuery,
-  path: readonly OpenGroupStep[],
-  pagination?: PageQuery,
-  isLeaf?: boolean,
-): Omit<MockCall, "pagination"> & { pagination?: PageQuery } {
-  const { pagination: asked, ...call } = toMockCall(
-    toOpenGroupCall(
-      {
-        base: toCalendarEventsInput(
-          isLeaf ? { ...query, extras: undefined } : query,
-        ),
-        isLeaf,
-        pagination,
-      },
-      path,
-    ),
-  );
-
-  // The first page of the default size goes unnamed below.
-  return asked === undefined || (asked.page === 1 && asked.size === 100)
-    ? call
-    : { ...call, pagination: asked };
-}
+import type { OpenGroupCallQuery } from "../../../../../../../../../calendar-frame/events-api.types";
 
 const MARCH_DAYS = {
   by: "day",
@@ -60,11 +31,6 @@ const MARCH_DAYS = {
 
 const MARCH_ASPECTS: OpenGroupCallQuery = {
   days: ["2026-03-01", "2026-03-31"],
-  grouping: { facets: ["simple-aspect"] },
-};
-
-const YEAR_ASPECTS: EventsReadQuery = {
-  days: ["2026-01-01", "2026-12-31"],
   grouping: { facets: ["simple-aspect"] },
 };
 
@@ -91,58 +57,7 @@ function group(
   };
 }
 
-/** One read's grouped answer, of `count` pages. */
-function groups(nodes: readonly object[], count = 1): object {
-  return {
-    eventPage: null,
-    groupPage: {
-      nodes,
-      pageInfo: { ...API_PAGE_INFO, count },
-      totalCount: nodes.length,
-    },
-    timezone: "UTC",
-  };
-}
-
-/** The body a stubbed request sent. */
-function readBody(stub: ReturnType<typeof stubFetch>, at = 0): string {
-  const body = stub.mock.calls[at]?.[1]?.body;
-
-  return typeof body === "string" ? body : "";
-}
-
 const client = createTestQueryClient();
-
-const EVENTS: EventPageRead = {
-  events: [],
-  page: { count: 1, page: 1, size: 100, total: 0 },
-};
-
-/**
- * One page of a facet that holds every group it has.
- */
-function facet(parent: string, nodes: GroupNodeRead[]): GroupPageRead {
-  return {
-    nodes,
-    page: { count: 1, page: 1, size: 100, total: nodes.length },
-    parent,
-  };
-}
-
-/**
- * One group as the API answers it.
- */
-function node(id: string, hasChildren: boolean, events = false): GroupNodeRead {
-  return {
-    count: 1,
-    events: events ? EVENTS : null,
-    hasChildren,
-    id,
-    key: id,
-    label: id,
-    level: 0,
-  };
-}
 
 const { findGroupPages, readOpened } = renderHook(() => useGroupPageWalk())
   .result.current;
@@ -172,7 +87,7 @@ describe(useGroupPageWalk, () => {
         readOpened([
           facet("", [node("/0:a", true)]),
           facet("/0:a", [
-            node("/0:a/1:x", false, true),
+            node("/0:a/1:x", false, EVENTS),
             node("/0:a/1:y", false),
           ]),
         ]),

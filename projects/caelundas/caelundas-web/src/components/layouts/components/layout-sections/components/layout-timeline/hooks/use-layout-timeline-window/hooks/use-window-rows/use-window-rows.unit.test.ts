@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useWindowRows } from "./use-window-rows";
 
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
@@ -89,15 +91,6 @@ describe(useWindowRows, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useWindowRows());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getVisibleTimelineRows).toBe(
-      first.getVisibleTimelineRows,
-    );
-    expect(result.current.isSameRowSet).toBe(first.isSameRowSet);
-    expect(result.current.windowTimelineBars).toBe(first.windowTimelineBars);
+    expect(readChangedMembers(() => useWindowRows())).toStrictEqual([]);
   });
 });
