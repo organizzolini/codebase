@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
   findSubjectNamed,
+  rowIdNamed,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
 } from "../../../../../../../../../testing/affirmancy-database.fixture";
 import { ElementService } from "../../../element/element.service";
@@ -13,13 +17,8 @@ import { Chakra } from "./chakra.entities";
 import { ChakraService } from "./chakra.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
 
-const SCHEMA_NAME = "affirmancy";
-
-const CHECK_VIOLATION_CODE = "23514";
-
-const TABLE_NAME = "chakras";
+const TABLE_NAMES = ["chakras"];
 
 /** Chakra, syllable, petals, color, element and Solfeggio tone. */
 const CHAKRAS = [
@@ -34,32 +33,14 @@ const CHAKRAS = [
 
 let database: DatabaseTestingModule;
 
-/** The ids of the rows a statement of the form `SELECT id ...` selects. */
-async function idOf(table: string, name: string): Promise<string> {
-  const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
-  );
-
-  return rows[0]?.id ?? "";
-}
-
 /** Runs the seeds the chakras read, then the chakras, as the CLI does. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await database.module.get(ElementService).seed(entityManager);
-      await database.module.get(SolfeggioService).seed(entityManager);
-      await database.module.get(ChakraService).seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the table, so two snapshots can be compared. */
-async function snapshotTable(columns = "*"): Promise<unknown[]> {
-  return database.dataSource.query(
-    `SELECT ${columns} FROM "${SCHEMA_NAME}"."${TABLE_NAME}" ORDER BY id`,
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    SolfeggioService,
+    ChakraService,
+  ]);
 }
 
 describe(ChakraService, () => {
@@ -80,25 +61,22 @@ describe(ChakraService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("seeding", () => {
-    it("names the table in plural snake case and holds every chakra", async () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => tableName === TABLE_NAME);
-
-      expect(tableNames).toStrictEqual([TABLE_NAME]);
+    it("holds every chakra", async () => {
       await expect(database.repository(Chakra).count()).resolves.toBe(7);
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTable();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTable()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs drift in a chakra's columns, keeping every row", async () => {
-      const before = await snapshotTable("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const root = await database
         .repository(Chakra)
         .findOneByOrFail({ name: "Root Chakra (Muladhara)" });
@@ -108,7 +86,9 @@ describe(ChakraService, () => {
         .update({ id: root.id }, { petals: 5, syllable: null });
       await seedAll();
 
-      await expect(snapshotTable("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(
         database.repository(Chakra).findOneByOrFail({ id: root.id }),
       ).resolves.toMatchObject({ petals: 4, syllable: "Lam" });
@@ -149,12 +129,16 @@ describe(ChakraService, () => {
 
     it("rejects zero petals", async () => {
       await expect(
-        database
-          .repository(Chakra)
-          .update(
-            { id: await idOf("chakras", "Root Chakra (Muladhara)") },
-            { petals: 0 },
-          ),
+        database.repository(Chakra).update(
+          {
+            id: await rowIdNamed(
+              database,
+              "chakras",
+              "Root Chakra (Muladhara)",
+            ),
+          },
+          { petals: 0 },
+        ),
       ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
     });
   });

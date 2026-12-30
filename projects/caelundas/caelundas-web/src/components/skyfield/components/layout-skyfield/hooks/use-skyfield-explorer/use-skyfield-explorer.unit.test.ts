@@ -1,5 +1,6 @@
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   renderHook,
@@ -255,6 +256,8 @@ function useExplorer(): ReturnType<typeof useSkyfieldExplorer> {
 describe(useSkyfieldExplorer, () => {
   afterEach(() => {
     vi.useRealTimers();
+    // One gesture is shared, so no sky may outlive its test.
+    cleanup();
     document.body.innerHTML = "";
     publishSkyfieldProjection();
     publishSkyfieldDrawing();
@@ -722,6 +725,25 @@ describe(useSkyfieldExplorer, () => {
 
     fireEvent.wheel(surface, { deltaX: 30, deltaY: 20 });
     await settle(50);
+    await click(surface, 50);
+    await settle();
+
+    expect(getSearch()).toStrictEqual(FOCUSED);
+
+    unsubscribe();
+  });
+
+  it("focuses what is clicked beside a sheet that leaves the sky in use", async () => {
+    const { getSearch, surface, unsubscribe } = await renderExplorer({
+      layout: "skyfield",
+    });
+    const sheet = document.createElement("div");
+    const popup = document.createElement("div");
+
+    sheet.dataset["modal"] = "false";
+    popup.setAttribute("role", "dialog");
+    sheet.append(popup);
+    document.body.append(sheet);
     await click(surface, 50);
     await settle();
 

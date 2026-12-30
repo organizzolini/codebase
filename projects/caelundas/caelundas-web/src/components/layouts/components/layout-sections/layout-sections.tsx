@@ -2,18 +2,19 @@ import { LayoutDatabaseList } from "./components/layout-database-list/layout-dat
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 
-import type { SortLevelInput } from "../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
   SortWrite,
+  ValuedAttribute,
 } from "../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type {
   PagedLayoutName,
   TimelineScale,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { DayOpener } from "../layout-calendar/layout-calendar.types";
 import type {
   DateRangeNavigation,
   DateRangeValue,
@@ -32,22 +33,23 @@ export interface LayoutSectionsProperties {
   columns?: readonly string[] | undefined;
   compact?: boolean | undefined;
   events: readonly CalendarEventRecord[];
-  facets: readonly FacetFieldsFragment[];
   firstPosition?: number | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   lastDay?: string | undefined;
   layout: "timeline" | PagedLayoutName;
   layoutClassName?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
+  onOpenDay?: DayOpener | undefined;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: SortWrite | undefined;
   scale?: TimelineScale | undefined;
-  sort?: readonly SortLevelInput[] | undefined;
+  sort?: readonly SortingFacetInput[] | undefined;
   timeZone: string;
   tree: GroupTree | null;
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 // 🧩 Component
@@ -65,7 +67,6 @@ export function LayoutSections(
     columns,
     compact = false,
     events,
-    facets,
     firstPosition,
     groupColors,
     grouping,
@@ -75,12 +76,14 @@ export function LayoutSections(
     onColumnsChange,
     onDateChange,
     onNavigationChange,
+    onOpenDay,
     onRangeChange,
     onSortChange,
     scale = "month",
     sort,
     timeZone,
     tree,
+    valuedAttributes,
   } = properties;
 
   // 🪝 Hooks
@@ -102,13 +105,13 @@ export function LayoutSections(
   const paged = {
     ...shared,
     columns,
-    facets,
     firstPosition,
     lastDay,
     onColumnsChange,
     onRangeChange,
     onSortChange,
     sort,
+    valuedAttributes,
   };
 
   // 💪 Handlers
@@ -129,6 +132,7 @@ export function LayoutSections(
         <LayoutTimeline
           {...shared}
           compact={compact}
+          onOpenDay={onOpenDay}
           scale={scale}
         />
       ) : null}

@@ -72,7 +72,7 @@ describe("toFacetName", () => {
   });
 
   it("counts what a root stands for", () => {
-    const query = { ...EMPTY, grouping: { levels: ["look"] } };
+    const query = { ...EMPTY, grouping: { facets: ["look"] } };
 
     expect(toFacetName(index, query, { at: 0, strip: "group" })).toStrictEqual({
       name: "look (4)",
@@ -85,11 +85,11 @@ describe("toFacetName", () => {
     );
   });
 
-  it("names a group level's step, and a sort level by its attribute", () => {
+  it("names a group facet's step, and a sort facet by its attribute", () => {
     const query: QueryState = {
       ...EMPTY,
-      grouping: { levels: ["weight-by-hundred"] },
-      sorting: { levels: [{ field: "color", order: "DESCENDING" }] },
+      grouping: { facets: ["weight-by-hundred"] },
+      sorting: { facets: [{ field: "color", order: "DESCENDING" }] },
     };
 
     expect(toFacetName(index, query, { at: 0, strip: "group" })).toStrictEqual({
@@ -189,7 +189,7 @@ describe("toFacetName", () => {
     expect(
       toFacetName(
         index,
-        { ...EMPTY, grouping: { levels: ["tone"] } },
+        { ...EMPTY, grouping: { facets: ["tone"] } },
         { at: 0, strip: "group" },
       ).name,
     ).toBe("tone");
@@ -207,7 +207,7 @@ describe("toFacetName", () => {
     const bare = indexAttributes([
       { ...DAY, name: "bare", parents: [], slug: "bare" },
     ]);
-    const query: QueryState = { ...EMPTY, grouping: { levels: ["bare"] } };
+    const query: QueryState = { ...EMPTY, grouping: { facets: ["bare"] } };
 
     expect(toFacetName(bare, query, { at: 0, strip: "group" }).name).toBe(
       "bare (0)",
@@ -260,7 +260,7 @@ describe("toFacetName", () => {
     const query: QueryState = {
       ...EMPTY,
       filtering: { rules },
-      grouping: { levels: ["weight-by-ten"] },
+      grouping: { facets: ["weight-by-ten"] },
     };
 
     expect(toFacetName(shared, query, { at: 0, strip: "filter" }).name).toBe(

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { groupNode } from "../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 
@@ -133,13 +135,6 @@ describe(useGroupBlock, () => {
   });
 
   it("keeps each member the same across renders", () => {
-    const { rerender, result } = renderHook(() => useGroupBlock());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getSpansOf).toBe(first.getSpansOf);
-    expect(result.current.getSpanStyle).toBe(first.getSpanStyle);
-    expect(result.current.placeSpans).toBe(first.placeSpans);
+    expect(readChangedMembers(() => useGroupBlock())).toStrictEqual([]);
   });
 });

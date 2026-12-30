@@ -5,7 +5,7 @@ import type {
 
 // 🏷️ Types
 
-/** What one level or page of rows is read by. */
+/** What one facet or page of rows is read by. */
 export interface QueryPageRead<TAnswer> {
   queryFn: (read: QueryReadContext) => Promise<TAnswer>;
   queryKey: QueryReadKey;
@@ -14,7 +14,7 @@ export interface QueryPageRead<TAnswer> {
 /** What a read's answer depends on. */
 export type QueryReadKey = readonly [
   noun: string,
-  kind: "levels" | "rows",
+  kind: "facets" | "rows",
   /** The path, metrics and request, without its page. */
   scope: string,
   page: number,

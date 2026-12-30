@@ -24,9 +24,9 @@ describe(AttributesResolver, () => {
       attributes: [],
       limits: {
         filterNodes: 1,
-        groupingLevels: 1,
+        groupingFacets: 1,
         selectingAttributes: 1,
-        sortingLevels: 1,
+        sortingFacets: 1,
       },
       metrics: [],
     };

@@ -15,7 +15,6 @@
     "@nestjs/platform-express": "catalog:",
     "@nestjs/typeorm": "catalog:",
     "graphql": "catalog:",
-    "lightship": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",
@@ -40,10 +39,9 @@
     "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
-      "**/*.test.ts",
-      "src/meanderaw-api.ts"
+      "**/*.test.ts"
     ],
     "strict": true
   },
-  "version": "0.0.14"
+  "version": "0.0.17"
 }

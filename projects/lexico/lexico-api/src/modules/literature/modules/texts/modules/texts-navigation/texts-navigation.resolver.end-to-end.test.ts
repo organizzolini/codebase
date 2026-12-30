@@ -1,13 +1,18 @@
 import { DataSource } from "typeorm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { Text } from "@codebase/lexico-db";
 
+import { collectStatements } from "../../../../../../../testing/applications/graphql-client";
 import {
-  type AuthorTextApplication,
-  startAuthorTextApplication,
-} from "../../../../../../../testing/applications/author-text-application";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../../../testing/applications/seeded-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/database";
+import {
+  type AuthorTextCatalog,
+  seedAuthorTextCatalog,
+} from "../../../../../../../testing/fixtures/author-text-catalog";
 
 /** A text as the navigation fields select it. */
 interface NavigationNode {
@@ -51,45 +56,16 @@ const TEXTS_NAVIGATION = `
  * database so the shared catalog keeps its counts.
  */
 describe("text navigation end-to-end suite", () => {
-  let application: AuthorTextApplication;
-
-  /** Executes an operation expected to succeed and returns its data. */
-  async function query<Data>(
-    document: string,
-    variables?: Record<string, unknown>,
-  ): Promise<Data> {
-    const body = await application.execute(document, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    if (!body.data) {
-      throw new Error("GraphQL returned no data");
-    }
-    return body.data as Data;
-  }
-
-  /** Runs an operation and collects every SQL statement it issued. */
-  async function statementsOf<Result>(
-    run: () => Promise<Result>,
-  ): Promise<{ result: Result; statements: string[] }> {
-    const logQuery = vi.spyOn(
-      application.server.get(DataSource).logger,
-      "logQuery",
-    );
-    const result = await run();
-    const statements = logQuery.mock.calls.map(([statement]) => statement);
-    logQuery.mockRestore();
-    return { result, statements };
-  }
+  let application: SeededApplication<AuthorTextCatalog>;
 
   beforeAll(async () => {
-    application = await startAuthorTextApplication();
+    application = await startSeededApplication(seedAuthorTextCatalog);
 
     const texts = application.server.get(DataSource).getRepository(Text);
     await texts.save(
       texts.create({
-        author: application.catalog.vergil,
-        parentText: application.catalog.aeneid,
+        author: application.seeded.vergil,
+        parentText: application.seeded.aeneid,
         slug: "vergil/aeneid/3",
         title: "Book III",
         type: "book",
@@ -103,9 +79,12 @@ describe("text navigation end-to-end suite", () => {
 
   /** Reads a text's navigation fields by slug. */
   async function navigationOf(slug: string): Promise<NavigationNode> {
-    const { text } = await query<{ text: NavigationNode }>(TEXT_NAVIGATION, {
-      slug,
-    });
+    const { text } = await application.query<{ text: NavigationNode }>(
+      TEXT_NAVIGATION,
+      {
+        slug,
+      },
+    );
     return text;
   }
 
@@ -163,7 +142,7 @@ describe("text navigation end-to-end suite", () => {
   it("orders siblings as the parent's child texts are listed", async () => {
     expect.hasAssertions();
 
-    const { text } = await query<{
+    const { text } = await application.query<{
       text: {
         childTexts: { edges: { node: { title: string } }[] };
       };
@@ -183,13 +162,13 @@ describe("text navigation end-to-end suite", () => {
   it("costs the same statements for one text as for every text, whatever each one links to", async () => {
     expect.hasAssertions();
 
-    const one = await statementsOf(async () =>
-      query<{
+    const one = await collectStatements(application.server, async () =>
+      application.query<{
         texts: { edges: { node: NavigationNode }[] };
       }>(TEXTS_NAVIGATION, { first: 1 }),
     );
-    const every = await statementsOf(async () =>
-      query<{
+    const every = await collectStatements(application.server, async () =>
+      application.query<{
         texts: { edges: { node: NavigationNode }[] };
       }>(TEXTS_NAVIGATION, {}),
     );

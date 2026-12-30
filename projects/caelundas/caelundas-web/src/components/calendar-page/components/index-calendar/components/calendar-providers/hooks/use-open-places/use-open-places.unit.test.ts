@@ -73,7 +73,7 @@ describe(useOpenPlaces, () => {
 
   describe(setPlaces, () => {
     it("opens every group of the places alone, one closing on its own after", () => {
-      const open = setPlaces(new Set(), [DAY], { isOpen: true });
+      const open = setPlaces(new Set(), [DAY], true);
 
       expect(isOpenAt(open, DAY, SATURN)).toBe(true);
       expect(isOpenAt(open, OTHER_DAY, SATURN)).toBe(false);
@@ -84,24 +84,13 @@ describe(useOpenPlaces, () => {
       const open = setPlaces(
         new Set([`${DAY}${SATURN}`, `${OTHER_DAY}${SATURN}`, ARIES]),
         [DAY],
-        {
-          isOpen: false,
-        },
+        false,
       );
 
       expect(isOpenAt(open, DAY, ARIES)).toBe(false);
       expect(isOpenAt(open, DAY, SATURN)).toBe(false);
       expect(isOpenAt(open, OTHER_DAY, ARIES)).toBe(true);
       expect(isOpenAt(open, OTHER_DAY, SATURN)).toBe(true);
-    });
-
-    it("fills only the places with no choice of their own", () => {
-      const open = setPlaces(new Set([`!${DAY}${ARIES}`]), [OTHER_DAY, DAY], {
-        isFilling: true,
-        isOpen: true,
-      });
-
-      expect([...open]).toStrictEqual([`!${DAY}${ARIES}`, `${OTHER_DAY}/*`]);
     });
   });
 
@@ -139,8 +128,8 @@ describe(useOpenPlaces, () => {
     });
   });
 
-  describe("a whole place, one level at a time", () => {
-    it("closes the groups of one level and leaves the others open", () => {
+  describe("a whole place, one facet at a time", () => {
+    it("closes the groups of one facet and leaves the others open", () => {
       const closed = clearPlaces(new Set([`${DAY}/*`]), [1], false);
 
       expect(isOpenAt(closed, DAY, ARIES)).toBe(true);
@@ -155,14 +144,14 @@ describe(useOpenPlaces, () => {
       });
     });
 
-    it("opens the groups of one level and leaves the others closed", () => {
+    it("opens the groups of one facet and leaves the others closed", () => {
       const open = clearPlaces(new Set([`!${DAY}/*`]), [0], true);
 
       expect(isOpenAt(open, DAY, ARIES)).toBe(true);
       expect(isOpenAt(open, DAY, SATURN)).toBe(false);
     });
 
-    it("goes back to the whole place's choice, keeping no more than one entry a level", () => {
+    it("goes back to the whole place's choice, keeping no more than one entry a facet", () => {
       const closed = clearPlaces(new Set([`${DAY}/*`]), [0, 1], false);
 
       expect(clearPlaces(closed, [0, 1], false)).toStrictEqual(closed);
@@ -171,7 +160,7 @@ describe(useOpenPlaces, () => {
       );
     });
 
-    it("lets one group open after its level closed", () => {
+    it("lets one group open after its facet closed", () => {
       const closed = clearPlaces(new Set([`${DAY}/*`]), [0], false);
 
       expect(isOpenAt(toggleAt(closed, DAY, ARIES), DAY, ARIES)).toBe(true);
@@ -179,7 +168,7 @@ describe(useOpenPlaces, () => {
   });
 
   describe(findPlaces, () => {
-    it("finds the places' own open and closed groups at the levels", () => {
+    it("finds the places' own open and closed groups at the facets", () => {
       expect(
         findPlaces(new Set([`${DAY}${SATURN}`, ARIES]), [1]),
       ).toStrictEqual({

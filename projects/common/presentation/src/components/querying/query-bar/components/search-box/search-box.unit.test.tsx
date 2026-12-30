@@ -369,4 +369,25 @@ describe(SearchBox, () => {
       "Filter limit reached: 3 parts.",
     );
   });
+
+  it("keeps what is typed before it knows how to search, and then searches for it", () => {
+    vi.useFakeTimers();
+    const waiting = { ...SEARCH_CATALOG, search: [] };
+    const { rerender } = render(<Harness catalog={waiting} />);
+
+    fireEvent.change(box(), { target: { value: "amo" } });
+    fireEvent.submit(box());
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(emitted).toHaveLength(0);
+
+    rerender(<Harness catalog={{ ...SEARCH_CATALOG, search: WAYS }} />);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(box().value).toBe("amo");
+    expect(emitted.at(-1)?.filtering?.rules).toHaveLength(WAYS.length);
+  });
 });

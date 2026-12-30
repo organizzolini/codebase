@@ -60,22 +60,82 @@ describe("the codometer plugin installed from a registry", () => {
       .run();
   }
 
+  /** Writes the workspace configuration, then a change to each project on a new branch. */
+  async function writeBranch(): Promise<void> {
+    const tools = path.join(workspace.directory, "tools");
+    const changes = {
+      projects: {
+        configuration: "codometer.config.mjs",
+        marker: "packages/*/project.json",
+      },
+      types: [
+        {
+          emoji: "🧱",
+          files: "**/*.module.ts",
+          label: "module",
+          plural: "modules",
+        },
+      ],
+    };
+
+    fs.mkdirSync(tools, { recursive: true });
+    fs.writeFileSync(
+      path.join(tools, "project.json"),
+      JSON.stringify({ name: "tools" }),
+    );
+    fs.writeFileSync(
+      path.join(tools, "codometer.workspace.mjs"),
+      `export default ${JSON.stringify({ changes, format: "markdown" })};\n`,
+    );
+    fs.writeFileSync(
+      path.join(workspace.directory, ".gitignore"),
+      "node_modules/\n.nx/\n",
+    );
+    for (const args of [
+      ["init", "--initial-branch=main"],
+      ["add", "--all"],
+      [
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--message=main",
+      ],
+    ]) {
+      const result = await workspace.command("git", args).run();
+
+      expect(result).toMatchObject({ exitCode: 0 });
+    }
+
+    for (const name of ["roomy", "cramped"]) {
+      fs.writeFileSync(
+        path.join(workspace.directory, "packages", name, "src/fresh.module.ts"),
+        "export const fresh = 1;\n",
+      );
+    }
+  }
+
   beforeAll(async () => {
     workspace = await registry.runner.createWorkspace({
       dependencies: { nx: installedVersion(WORKSPACE_ROOT, "nx") },
       packages: ["@codometer/nx"],
     });
     workspace.registerPlugin("@codometer/nx", {
+      configurationPath: "tools/codometer.workspace.mjs",
       projectConfigurationPath: "codometer.config.mjs",
     });
     writeProject("roomy", 100);
     writeProject("cramped", 1);
+    await writeBranch();
   });
 
   it("passes the limit of a project within its limits", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("roomy:codometer-limit");
+    const result = await runTarget("roomy:codometer-measure");
 
     expect(result.exitCode).toBe(0);
   }, 900_000);
@@ -83,9 +143,33 @@ describe("the codometer plugin installed from a registry", () => {
   it("fails the limit of a project that breaches one", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("cramped:codometer-limit");
+    const result = await runTarget("cramped:codometer-measure");
 
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("linesOfCode");
   });
+
+  it("reports what a branch changed, of one project and of the workspace", async () => {
+    expect.hasAssertions();
+
+    // The side script has to resolve from the installed packages.
+    const project = await runTarget("roomy:codometer-compare", [
+      "--base=main",
+      "--output=roomy.md",
+    ]);
+    const whole = await runTarget("tools:codometer-compare", [
+      "--base=main",
+      "--output=workspace.md",
+    ]);
+    const read = (file: string): string =>
+      fs.readFileSync(path.join(workspace.directory, file), "utf8");
+
+    expect(project).toMatchObject({ exitCode: 0 });
+    expect(whole).toMatchObject({ exitCode: 0 });
+    expect(read("roomy.md")).toContain("`roomy`");
+    expect(read("roomy.md")).not.toContain("`cramped`");
+    expect(read("roomy.md")).toContain("codebase.linesOfCode");
+    expect(read("workspace.md")).toContain("`roomy`");
+    expect(read("workspace.md")).toContain("`cramped`");
+  }, 900_000);
 });

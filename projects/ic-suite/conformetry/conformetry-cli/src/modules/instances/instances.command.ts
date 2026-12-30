@@ -7,7 +7,7 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   CONFIGURATION_FLAG_SURFACE,
-  reportRejection,
+  reportListing,
 } from "../../conformetry-cli.constants.js";
 
 import type { InstancesCommandOptions } from "./instances.types.js";
@@ -92,10 +92,6 @@ export class InstancesCommand extends CommandRunner {
       workingDirectory: process.cwd(),
     });
 
-    if (typeof listing === "string") {
-      console.info(listing);
-    } else {
-      reportRejection(this.logger, listing.rejection);
-    }
+    reportListing(this.logger, listing);
   }
 }

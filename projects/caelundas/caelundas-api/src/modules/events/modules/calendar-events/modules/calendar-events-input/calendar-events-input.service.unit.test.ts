@@ -6,7 +6,7 @@ import {
   QueryRootsService,
   SortOrder,
 } from "@codebase/interface";
-import { QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -124,7 +124,7 @@ function providers(): Provider[] {
     EventFilterMapService,
     EventFilterTimeKeysService,
     FilteringService,
-    QuerySqlFilterService,
+    QuerySqlFilteringService,
     GroupingService,
     PaginationService,
     SelectionService,
@@ -153,7 +153,7 @@ describe(CalendarEventsInputService, () => {
       {
         query: {
           filtering: { root: on("duration", "is", "duration-years") },
-          grouping: { levels: ["duration"] },
+          grouping: { facets: ["duration"] },
           pagination: PAGE,
         },
       },
@@ -189,13 +189,13 @@ describe(CalendarEventsInputService, () => {
       // Groups are small, so a page holds more of them.
       expect(
         parse({
-          grouping: { levels: ["month"] },
+          grouping: { facets: ["month"] },
           pagination: { page: 1, size: 25_000 },
         }),
       ).toMatchObject({ page: { page: 1, size: 25_000 } });
       expect(() =>
         parse({
-          grouping: { levels: ["month"] },
+          grouping: { facets: ["month"] },
           pagination: { page: 1, size: 25_001 },
         }),
       ).toThrow(BadRequestException);
@@ -226,7 +226,7 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.spanDates).toBeNull();
     });
 
-    it("answers the levels after the path, filtering by each opened heading", async () => {
+    it("answers the facets after the path, filtering by each opened heading", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -236,7 +236,7 @@ describe(CalendarEventsInputService, () => {
           query: {
             filtering: { root: { or: [on("hour", "is", "4")] } },
             grouping: {
-              levels: ["body", "month", "duration"],
+              facets: ["body", "month", "duration"],
             },
             pagination: PAGE,
             path: ["body/other", "month/month-2026-03"],
@@ -262,7 +262,7 @@ describe(CalendarEventsInputService, () => {
         service.parse(
           {
             query: {
-              grouping: { levels: ["body"] },
+              grouping: { facets: ["body"] },
               pagination: PAGE,
               path: ["month/other"],
             },
@@ -270,7 +270,7 @@ describe(CalendarEventsInputService, () => {
           index,
           createSeedCatalog(),
         ),
-      ).toThrow(/not a heading of level 1/u);
+      ).toThrow(/not a heading of facet 1/u);
     });
 
     it("filters by the path alone when the query has no filter", async () => {
@@ -280,7 +280,7 @@ describe(CalendarEventsInputService, () => {
       const parsed = service.parse(
         {
           query: {
-            grouping: { levels: ["body", "month"] },
+            grouping: { facets: ["body", "month"] },
             pagination: PAGE,
             path: ["body/body-mars"],
           },
@@ -315,7 +315,7 @@ describe(CalendarEventsInputService, () => {
       const index = await createAttributeIndex(ATTRIBUTES);
       const catalog = createSeedCatalog();
       const sorting = {
-        levels: [{ field: "events", order: SortOrder.ASCENDING }],
+        facets: [{ field: "events", order: SortOrder.ASCENDING }],
       };
       const parse = (
         metrics: string[],
@@ -337,13 +337,13 @@ describe(CalendarEventsInputService, () => {
   });
 
   describe("toGrouping", () => {
-    it("rejects unknown levels, values and bare edges as levels, and blocked attributes", async () => {
+    it("rejects unknown facets, values and bare edges as facets, and blocked attributes", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createAttributeIndex(ATTRIBUTES);
-      const group = (...levels: string[]): unknown =>
-        service.toGrouping(levels, index);
+      const group = (...facets: string[]): unknown =>
+        service.toGrouping(facets, index);
 
       expect(() => group("unknown")).toThrow(/Unknown grouping/u);
       expect(() => group("body-mars")).toThrow(/Unknown grouping/u);

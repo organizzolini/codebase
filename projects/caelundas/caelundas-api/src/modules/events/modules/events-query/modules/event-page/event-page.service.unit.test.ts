@@ -2,8 +2,10 @@ import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import {
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -31,8 +33,10 @@ const PROVIDERS = [
   EventFilterMapService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 ];
 
 const TEXT = {
@@ -101,7 +105,7 @@ describe(EventPageService, () => {
     expect(sql).not.toContain("calendar_event_attributes");
   });
 
-  it("orders by each sort level first, an open-ended duration as infinite", async () => {
+  it("orders by each sort facet first, an open-ended duration as infinite", async () => {
     expect.hasAssertions();
 
     const service = await create();

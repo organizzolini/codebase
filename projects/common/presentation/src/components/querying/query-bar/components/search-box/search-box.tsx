@@ -43,7 +43,8 @@ export function SearchBox(
   const probe = toSearchRules(search, `${current}.`);
   const { onSubmit, onType, text } = useSearchText({
     current,
-    isFull: countFilterNodes(probe) > maximum,
+    // With no way to search yet, the text waits for one.
+    isFull: ways.length === 0 || countFilterNodes(probe) > maximum,
     write: (typed) => {
       const next = toSearchRules(search, typed);
       const isBlank = typed.trim() === "";

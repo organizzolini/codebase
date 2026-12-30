@@ -1,9 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { promptsMock } from "@codebase/testing";
+import { mockStandardInputTerminal, promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { mockStandardInputTerminal } from "../../../../../testing/mocks";
 import { NO_SELECTION_CHOICE } from "../../lexico-ingestion.constants";
 
 import { IngestionOptionsService } from "./ingestion-options.service";

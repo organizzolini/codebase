@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useClusterRun } from "./use-cluster-run";
 
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
@@ -61,13 +63,6 @@ describe(useClusterRun, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useClusterRun());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.collectRun).toBe(first.collectRun);
-    expect(result.current.previewEvents).toBe(first.previewEvents);
-    expect(result.current.toCluster).toBe(first.toCluster);
+    expect(readChangedMembers(() => useClusterRun())).toStrictEqual([]);
   });
 });

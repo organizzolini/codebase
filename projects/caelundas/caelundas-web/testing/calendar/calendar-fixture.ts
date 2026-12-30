@@ -95,6 +95,13 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   { id: "sign-portion", name: "Sign Portion", parentId: null, section: "Sign" },
   { id: "sign-portion-whole", name: "Whole", parentId: "sign-portion" },
   {
+    id: "temporality",
+    name: "Temporality",
+    parentId: null,
+    section: "Timing",
+  },
+  { id: "temporality-boundary", name: "Boundary", parentId: "temporality" },
+  {
     id: "simple-aspect",
     name: "Simple Aspect",
     parentId: null,
@@ -247,4 +254,23 @@ export function createDailyEvents(
 
     return { ...event, end: at, start: at };
   });
+}
+
+/**
+ * An event of Mars, its times New York's, where 05:00 UTC is midnight in winter.
+ */
+export function createMarsEvent(
+  name: string,
+  start: string,
+  end: string,
+): FixtureEvent {
+  return {
+    attributeIds: ["body-mars"],
+    end,
+    id: `event-${name}`,
+    name,
+    note: name,
+    start,
+    timezone: "America/New_York",
+  };
 }

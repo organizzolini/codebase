@@ -1,3 +1,36 @@
+## 0.0.39 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **interface:** ♻️ start every api from one shared bootstrap ([#4436](https://github.com/organizzolini/codebase/pull/4436), [#4432](https://github.com/organizzolini/codebase/issues/4432))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **persistence:** ♻️ give each part of a query its own service ([#4374](https://github.com/organizzolini/codebase/pull/4374), [#4373](https://github.com/organizzolini/codebase/issues/4373))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.40
+
+## 0.0.38 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.39
+
+## 0.0.37 (2026-12-30)
+
+### 🚀 Features
+
+- **interface:** ✨ take several queries in one request on every API ([#4330](https://github.com/organizzolini/codebase/pull/4330), [#4326](https://github.com/organizzolini/codebase/issues/4326))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.38
+
 ## 0.0.36 (2026-12-30)
 
 ### 💅 Refactors

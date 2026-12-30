@@ -6,18 +6,18 @@ import { useEventColors } from "../use-event-colors/use-event-colors";
 import { usePaintAttributes } from "./hooks/use-paint-attributes/use-paint-attributes";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorScheme,
-  LevelPainter,
+  FacetPainter,
 } from "../../calendar-color-schemes.types";
 import type { UseColorSchemesResult } from "./use-color-schemes.types";
 
 // 🧩 Hook
 
 /**
- * Gives the color scheme of a grouping: each value of a level takes a palette color.
+ * Gives the color scheme of a grouping: each value of a facet takes a palette color.
  */
 export function useColorSchemes(): UseColorSchemesResult {
   // 🪝 Hooks
@@ -30,16 +30,16 @@ export function useColorSchemes(): UseColorSchemesResult {
   // 💪 Handlers
   const createColorScheme = useCallback(
     (
-      grouping: LevelsGrouping,
+      grouping: FacetsGrouping,
       fields: readonly EventGroupField[],
     ): ColorScheme => {
-      const painters: LevelPainter[] = [];
+      const painters: FacetPainter[] = [];
       let used = 0;
 
       // A loop rather than callbacks keeps the call stacks shallow.
-      for (const level of grouping.levels) {
+      for (const facet of grouping.facets) {
         for (const field of fields) {
-          if (field.id !== level) continue;
+          if (field.id !== facet) continue;
 
           const painter = field.isDerived
             ? paintValues(field)

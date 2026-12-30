@@ -10,6 +10,7 @@ import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { isPagedLayout } from "../use-layout-parameters/layout-names.utilities";
 
+import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
 import { listKnownViews } from "./use-calendar-query.utilities";
 
@@ -29,7 +30,7 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
 ): UseCalendarQueryResult {
-  const { attributes, facets, layout } = properties;
+  const { attributes, isUnread = false, layout, valuedAttributes } = properties;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -49,16 +50,16 @@ export function useCalendarQuery(
   const { catalog: metricCatalog } = useMetricCatalog();
   // Worked out here, as the link's own hooks would pass the depth limit.
   const context = useMemo(() => {
-    const fields = createEventGroupFields(facets);
+    const fields = createEventGroupFields(valuedAttributes);
 
     return {
       attributes,
       fields,
       layout,
       metricCatalog,
-      views: listKnownViews(fields),
+      views: isUnread ? VIEWS : listKnownViews(fields),
     };
-  }, [attributes, facets, layout, metricCatalog]);
+  }, [attributes, isUnread, layout, metricCatalog, valuedAttributes]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
   const { readTimelineScale } = useCalendarDays();
   const { toLayoutOptionSlug } = useLayoutNames();
@@ -74,10 +75,14 @@ export function useCalendarQuery(
 
   // 💪 Handlers
   // A new view, selection, filter, grouping or sort is a history entry; a look
-  // is not.
+  // is not, and keeps the page where it is scrolled.
   const onChange: UseCalendarQueryResult["onChange"] = (next, edit) => {
+    const isLook =
+      JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value));
+
     void navigate({
-      replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
+      replace: isLook,
+      resetScroll: !isLook,
       search: (previous) =>
         toQueryString(next, {
           ...edit,
@@ -115,6 +120,7 @@ export function useCalendarQuery(
   ) => {
     void navigate({
       replace: false,
+      resetScroll: false,
       search: (previous) => toColumnsSearch(previous, columns, metricCatalog),
     });
   };

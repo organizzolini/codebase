@@ -1,13 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { GraphqlServerService, PageInfo } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Line, Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { connectionOf } from "../../../../../testing/literature/page-stubs";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
-import { PaginationService } from "../../../pagination/pagination.service";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 
@@ -19,16 +19,22 @@ import {
   SearchLinesArguments,
 } from "./modules/line-queries/line-queries.entities";
 
-import type { Connection } from "@codebase/interface";
-
-const mapper = createLiteratureMapper();
-const toLineType = mapper.toLineType.bind(mapper);
-const toTokenType = mapper.toTokenType.bind(mapper);
-const pagination = new PaginationService(new GraphqlServerService());
-const createEmptyConnection = <T>(): Connection<T> =>
-  pagination.createEmptyConnection<T>();
-
 describe(LinesResolver, () => {
+  const mapper = createLiteratureMapper();
+  const line = Object.assign(new Line(), { id: "line-1" });
+  const lines = connectionOf(line);
+  const expected = { edges: [{ node: mapper.toLineType(line) }] };
+  const page = { after: "c-1", before: "c-0", first: 5, last: 2 };
+
+  const service = createMock<LinesService>();
+  const loader = createMock<LiteratureRelationsLoader>();
+  const resolver = new LinesResolver(
+    service,
+    loader,
+    mapper,
+    new GraphqlServerService(),
+  );
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LinesResolver, {
       mocks: [
@@ -42,148 +48,59 @@ describe(LinesResolver, () => {
     expect(instance).toBeInstanceOf(LinesResolver);
   });
 
-  it("returns a paginated connection for lines", async () => {
-    expect.hasAssertions();
-
-    const line = new Line();
-    line.id = "line-1";
-
-    const mockService = createMock<LinesService>({
-      listLinesConnection: vi
-        .fn<LinesService["listLinesConnection"]>()
-        .mockResolvedValue({
-          edges: [{ cursor: "l", node: line }],
-          pageInfo: Object.assign(new PageInfo(), {
-            endCursor: "l",
-            hasNextPage: false,
-            hasPreviousPage: false,
-            startCursor: "l",
-          }),
-          totalCount: 1,
+  it.each<[Partial<LinesArguments>, object]>([
+    [
+      {
+        ...page,
+        range: Object.assign(new LinesRangeInput(), {
+          endIndex: 5,
+          startIndex: 1,
         }),
-    });
+        textId: "text-1",
+      },
+      { endIndex: 5, startIndex: 1 },
+    ],
+    [{ first: 10 }, { endIndex: null, startIndex: null }],
+  ])("lists the lines of %j", async (fields, range) => {
+    const arguments_ = Object.assign(new LinesArguments(), fields);
+    service.listLinesConnection.mockResolvedValue(lines);
 
-    const linesResolver = new LinesResolver(
-      mockService,
-      createMock<LiteratureRelationsLoader>(),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
+    await expect(resolver.lines(arguments_)).resolves.toMatchObject(expected);
+    expect(service.listLinesConnection).toHaveBeenCalledWith(
+      arguments_.textId,
+      range,
+      arguments_,
     );
-
-    await expect(
-      linesResolver.lines(
-        Object.assign(new LinesArguments(), {
-          after: "cursor-1",
-          before: "cursor-0",
-          first: 10,
-          last: 5,
-          range: Object.assign(new LinesRangeInput(), {
-            endIndex: 5,
-            startIndex: 1,
-          }),
-          textId: "text-1",
-        }),
-      ),
-    ).resolves.toMatchObject({
-      edges: [{ node: toLineType(line) }],
-      totalCount: 1,
-    });
-    await expect(
-      linesResolver.lines(
-        Object.assign(new LinesArguments(), {
-          first: 10,
-        }),
-      ),
-    ).resolves.toMatchObject({
-      edges: [{ node: toLineType(line) }],
-      totalCount: 1,
-    });
   });
 
-  it("resolves line search results and nested token relations", async () => {
-    expect.hasAssertions();
+  it.each<Partial<SearchLinesArguments>>([
+    { ...page, query: "arma", textId: "text-1" },
+    { first: 5, query: "arma" },
+  ])("searches the lines of %j", async (fields) => {
+    const arguments_ = Object.assign(new SearchLinesArguments(), fields);
+    service.searchLines.mockResolvedValue(lines);
 
-    const line = new Line();
-    line.id = "line-1";
-
-    const mockService = createMock<LinesService>({
-      searchLines: vi.fn<LinesService["searchLines"]>().mockResolvedValue({
-        edges: [{ cursor: "l", node: line }],
-        pageInfo: Object.assign(new PageInfo(), {
-          endCursor: "l",
-          hasNextPage: false,
-          hasPreviousPage: false,
-          startCursor: "l",
-        }),
-        totalCount: 1,
-      }),
-    });
-
-    const linesResolver = new LinesResolver(
-      mockService,
-      createMock<LiteratureRelationsLoader>(),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
+    await expect(resolver.searchLines(arguments_)).resolves.toMatchObject(
+      expected,
     );
-
-    await expect(
-      linesResolver.searchLines(
-        Object.assign(new SearchLinesArguments(), {
-          after: "c-1",
-          before: "c-0",
-          first: 5,
-          last: 2,
-          query: "arma",
-          textId: "text-1",
-        }),
-      ),
-    ).resolves.toMatchObject({
-      edges: [{ node: toLineType(line) }],
-      totalCount: 1,
-    });
-    await expect(
-      linesResolver.searchLines(
-        Object.assign(new SearchLinesArguments(), { first: 5, query: "arma" }),
-      ),
-    ).resolves.toMatchObject({
-      edges: [{ node: toLineType(line) }],
-      totalCount: 1,
-    });
+    expect(service.searchLines).toHaveBeenCalledWith(
+      "arma",
+      arguments_.textId,
+      arguments_,
+    );
   });
 
   it("pages a line's tokens through the request's relations loader", async () => {
-    expect.hasAssertions();
-
-    const line = Object.assign(new Line(), { id: "line-1" });
     const token = Object.assign(new Token(), { id: "token-1" });
-    const load = vi
-      .fn<LiteratureRelationsLoader["tokensByLine"]["load"]>()
-      .mockResolvedValue({
-        ...createEmptyConnection<Token>(),
-        edges: [{ cursor: "t", node: token }],
-        totalCount: 1,
-      });
-    const linesResolver = new LinesResolver(
-      createMock<LinesService>(),
-      createMock<LiteratureRelationsLoader>({
-        tokensByLine: createMock<LiteratureRelationsLoader["tokensByLine"]>({
-          load,
-        }),
-      }),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
-    );
+    loader.tokensByLine.load.mockResolvedValue(connectionOf(token));
 
     await expect(
-      linesResolver.tokensForLine(
-        toLineType(line),
+      resolver.tokensForLine(
+        mapper.toLineType(line),
         Object.assign(new PaginationArguments(), { first: 2 }),
       ),
-    ).resolves.toMatchObject({
-      edges: [{ cursor: "t", node: toTokenType(token) }],
-      totalCount: 1,
-    });
-    expect(load).toHaveBeenCalledWith({
+    ).resolves.toMatchObject({ edges: [{ node: mapper.toTokenType(token) }] });
+    expect(loader.tokensByLine.load).toHaveBeenCalledWith({
       pagination: { first: 2 },
       parentId: "line-1",
     });

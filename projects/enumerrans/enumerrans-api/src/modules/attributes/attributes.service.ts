@@ -10,16 +10,16 @@ import {
 } from "@codebase/enumerrans-core";
 import {
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import {
   AnalyticalAnswersService,
   AnalyticalIngestService,
 } from "@codebase/persistence";
 
-import { LevelsService } from "../levels/levels.service";
+import { FacetsService } from "../facets/facets.service";
 import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 
@@ -53,7 +53,7 @@ export class AttributesService {
 
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
-    private readonly levelsService: LevelsService,
+    private readonly facetsService: FacetsService,
     private readonly numbersMapService: NumbersMapService,
     private readonly analyticalIngestService: AnalyticalIngestService,
     analyticalAnswersService: AnalyticalAnswersService,
@@ -80,7 +80,7 @@ export class AttributesService {
 
   // 🔏 Private Methods
 
-  /** Each bucket set's headings over every number, as its level has them. */
+  /** Each bucket set's headings over every number, as its facet has them. */
   private bucketsSql(): string {
     const sets = BUCKETS.map(
       (bucket) =>
@@ -110,7 +110,7 @@ from (select ${this.numbersMapService.bucketRankSql(bucket)} as "rank", (count(*
 
         return [
           slug,
-          this.levelsService
+          this.facetsService
             .headingsOf(own, slug, [])
             .map(({ filter, name }) => ({
               name,
@@ -175,9 +175,9 @@ from enumerrans_analytical.numbers as n`;
       attributes: [...ATTRIBUTE_DEFINITIONS],
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        groupingFacets: GROUPING_MAXIMUM_FACETS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
-        sortingLevels: SORTING_MAXIMUM_LEVELS,
+        sortingFacets: SORTING_MAXIMUM_FACETS,
       },
       measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
         icon,

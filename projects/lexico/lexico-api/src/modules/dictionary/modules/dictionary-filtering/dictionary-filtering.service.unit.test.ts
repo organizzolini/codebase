@@ -6,7 +6,10 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ConditionOperator, FilteringInput } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
+import {
+  QuerySqlBinder,
+  QuerySqlFilteringService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -27,7 +30,7 @@ async function compiled(
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
   const binder = new QuerySqlBinder();
   const { filter, map } = await service.prepare(filtering(root), binder);
-  const condition = await new QuerySqlFilterService().compileFilter(
+  const condition = await new QuerySqlFilteringService().compileFilter(
     filter,
     map,
     binder,
@@ -89,7 +92,7 @@ const PROVIDERS = [
   DictionaryMapService,
   DictionaryTextService,
   DictionaryTiersService,
-  QuerySqlFilterService,
+  QuerySqlFilteringService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: MeaningService,
@@ -251,7 +254,7 @@ describe(DictionaryFilteringService, () => {
     expect(query).not.toHaveBeenCalled();
   });
 
-  it("joins what a path or level reads beside the filter", async () => {
+  it("joins what a path or facet reads beside the filter", async () => {
     const { map } = await service.prepare(undefined, new QuerySqlBinder(), [
       "gender",
     ]);

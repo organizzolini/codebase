@@ -25,7 +25,7 @@ export interface UseQuerySlicesResult {
   toChosen: (
     next: QueryState,
     previous: QueryState,
-    defaults: Readonly<QueryChosenDefaults>,
+    defaults: Readonly<QueryChosenDefaults> | undefined,
   ) => QueryState;
   withOpen: (
     value: QueryState,

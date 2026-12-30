@@ -18,7 +18,7 @@ export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
   data: Readonly<UseLayoutDatabaseChartsData>,
 ): UseLayoutDatabaseChartsResult {
-  const { grouped, levels, read } = data;
+  const { facets, grouped, read } = data;
 
   // 🪝 Hooks
   const chartTools = useCharts();
@@ -41,7 +41,7 @@ export function useLayoutDatabaseCharts(
   return {
     charts,
     isEmpty,
-    readError: levels.error,
+    readError: facets.error,
     toggle: grouped.toggle,
   };
 }

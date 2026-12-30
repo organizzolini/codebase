@@ -1,6 +1,6 @@
 import type { NumberRow, NumbersCatalogView } from "../../numbers-page.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -9,12 +9,12 @@ import type {
 
 /** The numbers' page reads. */
 export interface UseNumbersReadsResult {
-  /** Read level. */
-  readLevel: (
+  /** Read facet. */
+  readFacet: (
     views: readonly NumbersCatalogView[],
     asked: Readonly<{ path: readonly string[]; query: QueryState }>,
     read?: Readonly<{ signal?: AbortSignal }>,
-  ) => Promise<QueryLevelAnswer>;
+  ) => Promise<QueryFacetAnswer>;
   /** Read rows. */
   readRows: (
     views: readonly NumbersCatalogView[],

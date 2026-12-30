@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { SievesModule } from "../sieves/sieves.module";
+
 import { FriendlinessService } from "./friendliness.service";
 
 /**
@@ -8,7 +10,7 @@ import { FriendlinessService } from "./friendliness.service";
 @Module({
   controllers: [],
   exports: [FriendlinessService],
-  imports: [],
+  imports: [SievesModule],
   providers: [FriendlinessService],
 })
 export class FriendlinessModule {}

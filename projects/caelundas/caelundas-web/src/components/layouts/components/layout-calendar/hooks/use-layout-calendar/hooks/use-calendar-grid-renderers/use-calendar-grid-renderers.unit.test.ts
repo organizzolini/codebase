@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarGridRenderers } from "./use-calendar-grid-renderers";
 
-import type { DayOpener } from "../../../../components/time-label/time-label.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 
 const CLUSTERED = {
   events: [],
@@ -25,13 +25,11 @@ function render(
 ): ReturnType<typeof useCalendarGridRenderers> {
   return renderHook(() =>
     useCalendarGridRenderers({
-      allDayMode: "grouped",
       clustered: CLUSTERED,
       events: [],
       fields: [],
       groupColors: undefined,
-      grouping: { levels: [] },
-      onAllDayModeChange: undefined,
+      grouping: { facets: [] },
       onOpenDay,
       timeZone: "UTC",
     }),
@@ -42,13 +40,11 @@ describe(useCalendarGridRenderers, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useCalendarGridRenderers({
-        allDayMode: "grouped",
         clustered: CLUSTERED,
         events: [],
         fields: [],
         groupColors: undefined,
-        grouping: { levels: [] },
-        onAllDayModeChange: undefined,
+        grouping: { facets: [] },
         onOpenDay: undefined,
         timeZone: "UTC",
       }),
@@ -70,17 +66,20 @@ describe(useCalendarGridRenderers, () => {
     expect(renderDayHeader({ day, view: "week" })).toBeDefined();
     expect(renderDayHeader({ day, view: "day" })).toBeDefined();
     expect(renderDayHeader({ day, view: "month" })).toBeUndefined();
-    expect(render().renderDayHeader({ day, view: "week" })).toBeUndefined();
   });
 
-  it("opens a week's day heading as its day and the day's as its week", () => {
+  it("opens a day in the other layouts from its heading's menu", () => {
     const onOpenDay = vi.fn<DayOpener>();
     const { renderDayHeader } = render(onOpenDay);
     const day = new Date("2026-03-04T00:00:00Z");
 
-    for (const view of ["week", "day"]) {
+    for (const [view, name] of [
+      ["week", "Open day"],
+      ["day", "Open week"],
+    ] as const) {
       renderElement(renderDayHeader({ day, view }));
-      fireEvent.click(screen.getByRole("button"));
+      fireEvent.contextMenu(screen.getByRole("button"));
+      fireEvent.click(screen.getByRole("menuitem", { name }));
       cleanup();
     }
 

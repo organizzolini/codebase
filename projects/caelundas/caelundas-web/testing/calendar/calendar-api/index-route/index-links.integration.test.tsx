@@ -385,7 +385,7 @@ describe("index", () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
     const router = getRenderedRouter();
 
-    await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
+    await screen.findByRole("button", { name: /^Thu 12, March 2026\. /u });
 
     // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
     let sawInternalId = false;
@@ -401,7 +401,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        grouping: { levels: ["sign"] },
+        grouping: { facets: ["sign"] },
       }),
       to: "/",
     });
@@ -418,7 +418,7 @@ describe("index", () => {
 
   it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
     const group = encodeURIComponent(
-      JSON.stringify({ levels: ["month", "end-month"] }),
+      JSON.stringify({ facets: ["month", "end-month"] }),
     );
 
     await renderCalendarRoute(
@@ -449,67 +449,34 @@ describe("index", () => {
     expect(router.state.location.search).toMatchObject({ layout: "table" });
   });
 
-  it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
-    await renderCalendarRoute(
-      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%5D`,
-    );
-    const router = getRenderedRouter();
-
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Open the week of 2026-03-12",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
-        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
-        layout: "calendar-week",
-      });
-    });
-
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Open 2026-03-12" }),
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
-        filtering: { rules: [dateRule("2026-03-12")] },
-        layout: "calendar-day",
-      });
-    });
-  });
-
   it("opens a day's level from its right-click menu, keeping the rest of the link", async () => {
     await renderCalendarRoute(
-      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%2C%22all-day-contracted%22%5D`,
+      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%2C%22icons%22%5D`,
     );
     const router = getRenderedRouter();
 
     fireEvent.contextMenu(
       await screen.findByRole("button", {
-        name: "Open the week of 2026-03-12",
+        name: /^Thu 12, March 2026\. /u,
       }),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Open day" }));
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
+        display: ["emojis", "colors", "icons"],
         filtering: { rules: [dateRule("2026-03-12")] },
         layout: "calendar-day",
       });
     });
 
-    // The all-day state belongs to the layout it was set in, so the day opens in Name.
+    // Icons are kept, as every calendar layout draws them.
     expect(router.state.location.search).toMatchObject({
-      display: ["emojis", "colors"],
+      display: ["emojis", "colors", "icons"],
     });
 
     fireEvent.contextMenu(
-      await screen.findByRole("button", { name: "Open 2026-03-12" }),
+      await screen.findByRole("button", { name: /^Thu 12, March 2026\. /u }),
     );
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Open month" }),
@@ -557,26 +524,29 @@ describe("index", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: "Escape",
     });
-    fireEvent.contextMenu(await findPillTrigger());
+    const unsortedPill = await findPillTrigger();
+    fireEvent.contextMenu(unsortedPill);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Duration/u }),
     );
 
     await waitFor(() => {
-      expect(router.state.location.search.sorting?.levels).toStrictEqual([
+      expect(router.state.location.search.sorting?.facets).toStrictEqual([
         { field: "group", order: "ASCENDING" },
         { field: "duration", order: "ASCENDING" },
       ]);
     });
     // The sorted groups replace the pills once read, which would close the menu.
-    await readServedApi().settle();
+    await waitFor(() => {
+      expect(unsortedPill.isConnected).toBe(false);
+    }, BUILDER_WAIT);
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
     await screen.findAllByRole("treeitem", { name: /^Body/u });
 
-    // A level is a whole attribute, never one of its values.
+    // A facet is a whole attribute, never one of its values.
     expect(screen.queryByRole("treeitem", { name: /^Mars/u })).toBeNull();
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
@@ -601,7 +571,7 @@ describe("index", () => {
 
     expect(error.textContent).toContain("isSortable");
     expect(router.state.location.search).toHaveProperty("sorting", {
-      levels: sort,
+      facets: sort,
     });
   });
 
@@ -631,7 +601,7 @@ describe("index", () => {
 
   it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
-      JSON.stringify({ levels: ["sign", "body"] }),
+      JSON.stringify({ facets: ["sign", "body"] }),
     );
     const staleSort = sortingParameter([
       { field: "sign", order: "ASCENDING" },
@@ -668,9 +638,9 @@ describe("index", () => {
       "filtering: A filter holds at most 233 rules and values.",
     ],
     [
-      "an attribute grouped at two levels",
-      `grouping=${encodeURIComponent(JSON.stringify({ levels: ["body", "body-mars"] }))}`,
-      "grouping: Each group level names one attribute of its own.",
+      "an attribute grouped at two facets",
+      `grouping=${encodeURIComponent(JSON.stringify({ facets: ["body", "body-mars"] }))}`,
+      "grouping: Each group facet names one attribute of its own.",
     ],
   ])("refuses %s, telling the reader", async (_name, parameter, message) => {
     expect.hasAssertions();
@@ -685,7 +655,7 @@ describe("index", () => {
 
   it("renders LayoutError when a link names a flag-blocked attribute in group", async () => {
     const blockedGroup = encodeURIComponent(
-      JSON.stringify({ levels: ["body-mars"] }),
+      JSON.stringify({ facets: ["body-mars"] }),
     );
 
     await renderCalendarRoute(
@@ -739,7 +709,7 @@ describe("index", () => {
     ).toContain("body-venus");
   });
 
-  it("keeps the all-day state in the link, and never loads again for it", async () => {
+  it("ticks Icons in the link, and never loads again for it", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
@@ -747,31 +717,33 @@ describe("index", () => {
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^Mar 1-7: Name/u }),
+      await screen.findByRole("button", { name: "Display" }, BUILDER_WAIT),
     );
-    await screen.findByRole("button", { name: /^Mar 1-7: Card/u });
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Icons/u }));
 
-    expect(router.state.location.search).toMatchObject({
-      display: ["colors", "all-day-expanded"],
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        display: ["colors", "icons"],
+      });
     });
     await api.settle();
 
-    // The week's page, then one for each of its two event types.
+    // The week's page alone.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
   });
 
   it("reads a link's roots written out, drawing and keeping them as made", async () => {
-    const grouping = { levels: ["root-event"] };
+    const grouping = { facets: ["root-event"] };
     const sorting = {
-      levels: [{ field: "root-event", order: "DESCENDING" as const }],
+      facets: [{ field: "root-event", order: "DESCENDING" as const }],
     };
     const except = filterRule("root-event", "ANY", ["body-sun"]);
 
     setViewportWidth(1280);
     await renderCalendarRoute(
-      `/?layout=table&${filteringParameter([except, monthRule("2026-03-01")])}&grouping=${encodeURIComponent(JSON.stringify(grouping))}&${sortingParameter(sorting.levels)}`,
+      `/?layout=table&${filteringParameter([except, monthRule("2026-03-01")])}&grouping=${encodeURIComponent(JSON.stringify(grouping))}&${sortingParameter(sorting.facets)}`,
     );
     const router = getRenderedRouter();
     const strip = await screen.findByRole(
@@ -791,7 +763,7 @@ describe("index", () => {
 
     const calls = await waitFor(() => {
       const made = readServedApi().requests.calendarEvents.filter(
-        ({ grouping: levels }) => levels !== undefined,
+        ({ grouping: facets }) => facets !== undefined,
       );
 
       expect(made).not.toHaveLength(0);
@@ -799,9 +771,9 @@ describe("index", () => {
       return made;
     }, BUILDER_WAIT);
 
-    for (const { filtering, grouping: levels = [], sorting: sorts } of calls) {
+    for (const { filtering, grouping: facets = [], sorting: sorts } of calls) {
       const sent = [
-        ...levels.flat(),
+        ...facets.flat(),
         ...(sorts ?? []).map(({ field }) => field),
       ];
 
@@ -836,13 +808,13 @@ describe("index", () => {
     );
 
     await waitFor(() => {
-      const levels = router.state.location.search.sorting?.levels;
+      const facets = router.state.location.search.sorting?.facets;
 
-      expect(levels?.[0]).toStrictEqual({
+      expect(facets?.[0]).toStrictEqual({
         field: "start",
         order: "ASCENDING",
       });
-      expect(levels?.slice(1).map(({ field }) => field)).toContain("end");
+      expect(facets?.slice(1).map(({ field }) => field)).toContain("end");
     });
 
     expect(router.state.location.search.grouping).toStrictEqual(grouping);

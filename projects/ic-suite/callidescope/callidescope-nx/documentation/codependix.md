@@ -7,20 +7,18 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  callidescope_cli["callidescope-cli"]
-  callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
+  callidescope_input["callidescope-input"]
+  callidescope_interface["callidescope-interface"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
-  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
-  callidescope_nx --> callidescope_cli
-  callidescope_nx --> callidescope_configuration
   callidescope_nx --> callidescope_core
+  callidescope_nx --> callidescope_input
+  callidescope_nx --> callidescope_interface
   callidescope_nx --> callidescope_output
-  callidescope_nx --> callidescope_trace
   callidescope_nx --> configuration
   callidescope_nx --> observability
   callidescope_nx --> testing
@@ -37,87 +35,147 @@ flowchart LR
   AddressLookupModule
   AddressModule
   AddressReportModule
+  CallableAddressModule
+  CallableBreadthModule
+  CallableDepthModule
+  CallableGraphModule
+  CallablePathsModule
   CallablesModule
   CallidescopeModule
+  CallSitesModule
   ClassesModule
+  ComponentChildrenModule
+  ComponentGraphModule
+  ComponentMeasurementModule
+  ComponentTemplatesModule
+  ComponentTreeModule
   ConfigurationFileModule
   ConfigurationModule
   DocumentationModule
+  DomGraphModule
+  DomMeasurementModule
+  DomTreeModule
   EdgesModule
   EntriesModule
+  ExternalModule
   FlagResolutionModule
+  GraphDepthModule
   GraphModule
   InputModule
   LoggerModule([LoggerModule])
   MainModule
+  MermaidReportModule
   OptionsModule
   OutputJsonModule
   OutputMarkdownModule
   PluginModule
   ProgramModule
+  ProjectConfigurationModule
   ProjectReportsModule
   ProjectsModule
-  ReportFindingsModule
+  ReactGraphModule
+  ReportBuilderModule
   ReportModule
-  RunConfigurationModule
+  RunModule
   RunPlanModule
+  ScopeModule
   SignaturesModule
+  StronglyConnectedComponentsModule
+  SymbolResolutionModule
   TagsModule
   VerdictModule
   WorkspaceModule
+  WorkspaceReportModule
   WriteDestinationsModule
+  AddressLookupModule --> AddressReportModule
   AddressLookupModule --> CallablesModule
   AddressLookupModule --> CallidescopeModule
   AddressLookupModule --> ConfigurationModule
+  AddressLookupModule --> GraphModule
   AddressModule --> AddressLookupModule
-  AddressModule --> AddressReportModule
-  AddressModule --> GraphModule
+  AddressModule --> OptionsModule
+  AddressModule --> ScopeModule
   AddressReportModule --> ReportModule
+  CallableDepthModule --> CallablePathsModule
+  CallableGraphModule --> CallableBreadthModule
+  CallableGraphModule --> GraphDepthModule
+  CallableGraphModule --> StronglyConnectedComponentsModule
+  CallablePathsModule --> DocumentationModule
+  CallablePathsModule --> SignaturesModule
+  CallablesModule --> CallableAddressModule
   CallablesModule --> ProgramModule
   CallablesModule --> WorkspaceModule
   CallidescopeModule --> CallablesModule
   CallidescopeModule --> ClassesModule
   CallidescopeModule --> ConfigurationModule
-  CallidescopeModule --> EdgesModule
   CallidescopeModule --> EntriesModule
   CallidescopeModule --> GraphModule
-  CallidescopeModule --> OutputJsonModule
-  CallidescopeModule --> OutputMarkdownModule
   CallidescopeModule --> ProgramModule
   CallidescopeModule --> ProjectReportsModule
-  CallidescopeModule --> ReportFindingsModule
-  CallidescopeModule --> ReportModule
+  CallidescopeModule --> ReportBuilderModule
   CallidescopeModule --> WorkspaceModule
-  CallidescopeModule --> WriteDestinationsModule
+  ClassesModule --> ExternalModule
+  ComponentGraphModule --> GraphDepthModule
+  ComponentGraphModule --> StronglyConnectedComponentsModule
+  ComponentMeasurementModule --> ComponentGraphModule
+  ComponentMeasurementModule --> ComponentTreeModule
+  ComponentTemplatesModule --> CallablesModule
+  ComponentTemplatesModule --> TagsModule
+  ComponentTreeModule --> ComponentChildrenModule
   ConfigurationModule --> ConfigurationFileModule
   ConfigurationModule --> InputModule
+  ConfigurationModule --> ProjectConfigurationModule
   ConfigurationModule --> RunPlanModule
-  EdgesModule --> CallablesModule
+  DomGraphModule --> StronglyConnectedComponentsModule
+  DomMeasurementModule --> DomGraphModule
+  DomMeasurementModule --> DomTreeModule
+  DomTreeModule --> ComponentChildrenModule
+  EdgesModule --> CallSitesModule
   EdgesModule --> ClassesModule
   EdgesModule --> ProgramModule
+  EdgesModule --> SymbolResolutionModule
   EdgesModule --> WorkspaceModule
   EntriesModule --> CallablesModule
-  GraphModule --> CallablesModule
-  GraphModule --> DocumentationModule
+  GraphModule --> CallableBreadthModule
+  GraphModule --> CallableDepthModule
+  GraphModule --> CallableGraphModule
+  GraphModule --> ComponentTemplatesModule
   GraphModule --> EdgesModule
-  GraphModule --> SignaturesModule
-  GraphModule --> TagsModule
+  GraphModule --> GraphDepthModule
+  GraphModule --> ReactGraphModule
+  GraphModule --> StronglyConnectedComponentsModule
   MainModule --> AddressModule
   MainModule --> PluginModule
+  MainModule --> ScopeModule
   OptionsModule --> ConfigurationModule
   PluginModule --> CallidescopeModule
   PluginModule --> ConfigurationModule
   PluginModule --> OptionsModule
   PluginModule --> ProjectsModule
   PluginModule --> ReportModule
-  PluginModule --> RunConfigurationModule
+  PluginModule --> RunModule
   PluginModule --> VerdictModule
   PluginModule --> WorkspaceModule
   ProgramModule --> WorkspaceModule
-  ProjectReportsModule --> GraphModule
-  ProjectReportsModule --> SignaturesModule
-  RunConfigurationModule --> ConfigurationModule
+  ProjectConfigurationModule --> ConfigurationFileModule
+  ReactGraphModule --> ComponentChildrenModule
+  ReactGraphModule --> ComponentGraphModule
+  ReactGraphModule --> ComponentMeasurementModule
+  ReactGraphModule --> DomGraphModule
+  ReactGraphModule --> DomMeasurementModule
+  ReportBuilderModule --> GraphModule
+  ReportBuilderModule --> SignaturesModule
+  ReportModule --> MermaidReportModule
+  ReportModule --> WorkspaceReportModule
+  RunModule --> CallablesModule
+  RunModule --> ConfigurationModule
+  RunModule --> OutputJsonModule
+  RunModule --> ReportModule
+  RunModule --> WriteDestinationsModule
   RunPlanModule --> FlagResolutionModule
+  ScopeModule --> OptionsModule
+  ScopeModule --> PluginModule
+  SymbolResolutionModule --> ClassesModule
   VerdictModule --> ProjectReportsModule
   WriteDestinationsModule --> OutputJsonModule
   WriteDestinationsModule --> OutputMarkdownModule
@@ -155,151 +213,148 @@ graph LR
   file_src_executors_trace_executor_types_ts["src/executors/trace/executor.types.ts"]
   file_src_executors_trace_executor_unit_test_ts["src/executors/trace/executor.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_address_address_module_ts["src/modules/address/address.module.ts"]
   file_src_modules_address_address_service_ts["src/modules/address/address.service.ts"]
   file_src_modules_address_address_service_unit_test_ts["src/modules/address/address.service.unit.test.ts"]
   file_src_modules_address_address_types_ts["src/modules/address/address.types.ts"]
-  file_src_modules_address_address_utilities_ts["src/modules/address/address.utilities.ts"]
-  file_src_modules_address_address_utilities_unit_test_ts["src/modules/address/address.utilities.unit.test.ts"]
   file_src_modules_options_options_constants_ts["src/modules/options/options.constants.ts"]
   file_src_modules_options_options_module_ts["src/modules/options/options.module.ts"]
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
-  file_src_modules_plugin_plugin_context_utilities_ts["src/modules/plugin/plugin-context.utilities.ts"]
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts["src/modules/plugin/plugin-context.utilities.unit.test.ts"]
+  file_src_modules_plugin_modules_verdict_verdict_module_ts["src/modules/plugin/modules/verdict/verdict.module.ts"]
+  file_src_modules_plugin_modules_verdict_verdict_service_ts["src/modules/plugin/modules/verdict/verdict.service.ts"]
+  file_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts["src/modules/plugin/modules/verdict/verdict.service.unit.test.ts"]
   file_src_modules_plugin_plugin_constants_ts["src/modules/plugin/plugin.constants.ts"]
-  file_src_modules_plugin_plugin_constants_unit_test_ts["src/modules/plugin/plugin.constants.unit.test.ts"]
   file_src_modules_plugin_plugin_module_ts["src/modules/plugin/plugin.module.ts"]
   file_src_modules_plugin_plugin_service_ts["src/modules/plugin/plugin.service.ts"]
   file_src_modules_plugin_plugin_service_unit_test_ts["src/modules/plugin/plugin.service.unit.test.ts"]
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
-  file_src_modules_plugin_plugin_utilities_ts["src/modules/plugin/plugin.utilities.ts"]
-  file_src_modules_plugin_plugin_utilities_unit_test_ts["src/modules/plugin/plugin.utilities.unit.test.ts"]
   file_src_modules_projects_projects_module_ts["src/modules/projects/projects.module.ts"]
   file_src_modules_projects_projects_service_ts["src/modules/projects/projects.service.ts"]
   file_src_modules_projects_projects_service_unit_test_ts["src/modules/projects/projects.service.unit.test.ts"]
   file_src_modules_projects_projects_types_ts["src/modules/projects/projects.types.ts"]
-  file_src_modules_run_configuration_run_configuration_module_ts["src/modules/run-configuration/run-configuration.module.ts"]
-  file_src_modules_run_configuration_run_configuration_service_ts["src/modules/run-configuration/run-configuration.service.ts"]
-  file_src_modules_run_configuration_run_configuration_service_unit_test_ts["src/modules/run-configuration/run-configuration.service.unit.test.ts"]
-  file_src_modules_run_configuration_run_configuration_types_ts["src/modules/run-configuration/run-configuration.types.ts"]
-  file_src_modules_verdict_verdict_module_ts["src/modules/verdict/verdict.module.ts"]
-  file_src_modules_verdict_verdict_service_ts["src/modules/verdict/verdict.service.ts"]
-  file_src_modules_verdict_verdict_service_unit_test_ts["src/modules/verdict/verdict.service.unit.test.ts"]
+  file_src_modules_scope_scope_module_ts["src/modules/scope/scope.module.ts"]
+  file_src_modules_scope_scope_service_ts["src/modules/scope/scope.service.ts"]
+  file_src_modules_scope_scope_service_unit_test_ts["src/modules/scope/scope.service.unit.test.ts"]
+  file_src_plugin_context_utilities_ts["src/plugin-context.utilities.ts"]
+  file_src_plugin_context_utilities_unit_test_ts["src/plugin-context.utilities.unit.test.ts"]
   file_testing_callidescope_nx_packed_test_ts["testing/callidescope-nx.packed.test.ts"]
+  file_testing_index_unit_test_ts["testing/index.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_callidescope_nx_module_ts --> file_src_modules_address_address_module_ts
   file_src_callidescope_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
+  file_src_callidescope_nx_module_ts --> file_src_modules_scope_scope_module_ts
   file_src_executors_breadth_executor_ts --> file_src_modules_address_address_types_ts
-  file_src_executors_breadth_executor_ts --> file_src_modules_address_address_utilities_ts
+  file_src_executors_breadth_executor_ts --> file_src_plugin_context_utilities_ts
   file_src_executors_breadth_executor_unit_test_ts --> file_src_executors_breadth_executor_ts
-  file_src_executors_breadth_executor_unit_test_ts --> file_src_modules_address_address_utilities_ts
+  file_src_executors_breadth_executor_unit_test_ts --> file_src_modules_address_address_service_ts
   file_src_executors_depth_executor_ts --> file_src_modules_address_address_types_ts
-  file_src_executors_depth_executor_ts --> file_src_modules_address_address_utilities_ts
+  file_src_executors_depth_executor_ts --> file_src_plugin_context_utilities_ts
   file_src_executors_depth_executor_unit_test_ts --> file_src_executors_depth_executor_ts
-  file_src_executors_depth_executor_unit_test_ts --> file_src_modules_address_address_utilities_ts
+  file_src_executors_depth_executor_unit_test_ts --> file_src_modules_address_address_service_ts
   file_src_executors_gate_batch_executor_ts --> file_src_executors_gate_executor_types_ts
-  file_src_executors_gate_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_executors_gate_batch_executor_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_executors_gate_batch_executor_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_executors_gate_batch_executor_ts --> file_src_modules_plugin_plugin_utilities_ts
+  file_src_executors_gate_batch_executor_ts --> file_src_plugin_context_utilities_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_executors_gate_batch_executor_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_executors_gate_executor_types_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_options_options_service_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_scope_scope_service_ts
   file_src_executors_gate_executor_integration_test_ts --> file_src_executors_gate_executor_ts
   file_src_executors_gate_executor_integration_test_ts --> file_src_executors_gate_executor_types_ts
   file_src_executors_gate_executor_integration_test_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_executors_gate_executor_integration_test_ts --> file_src_modules_projects_projects_service_ts
   file_src_executors_gate_executor_ts --> file_src_executors_gate_executor_types_ts
-  file_src_executors_gate_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_executors_gate_executor_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_executors_gate_executor_ts --> file_src_modules_plugin_plugin_utilities_ts
+  file_src_executors_gate_executor_ts --> file_src_plugin_context_utilities_ts
   file_src_executors_gate_executor_unit_test_ts --> file_src_executors_gate_executor_ts
   file_src_executors_gate_executor_unit_test_ts --> file_src_modules_options_options_service_ts
   file_src_executors_gate_executor_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_executors_gate_executor_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_executors_gate_executor_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_executors_gate_executor_unit_test_ts --> file_src_modules_scope_scope_service_ts
   file_src_executors_trace_executor_ts --> file_src_executors_trace_executor_types_ts
-  file_src_executors_trace_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_executors_trace_executor_ts --> file_src_modules_plugin_plugin_utilities_ts
+  file_src_executors_trace_executor_ts --> file_src_plugin_context_utilities_ts
   file_src_executors_trace_executor_unit_test_ts --> file_src_executors_trace_executor_ts
   file_src_executors_trace_executor_unit_test_ts --> file_src_modules_options_options_service_ts
   file_src_executors_trace_executor_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_executors_trace_executor_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_index_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_trace_executor_unit_test_ts --> file_src_modules_scope_scope_service_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_index_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_index_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_index_ts --> file_src_plugin_context_utilities_ts
   file_src_modules_address_address_module_ts --> file_src_modules_address_address_service_ts
+  file_src_modules_address_address_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_address_address_module_ts --> file_src_modules_scope_scope_module_ts
   file_src_modules_address_address_service_ts --> file_src_modules_address_address_types_ts
+  file_src_modules_address_address_service_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_address_address_service_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_address_address_service_unit_test_ts --> file_src_modules_address_address_service_ts
-  file_src_modules_address_address_utilities_ts --> file_src_modules_address_address_types_ts
-  file_src_modules_address_address_utilities_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_modules_address_address_utilities_ts --> file_src_modules_plugin_plugin_utilities_ts
-  file_src_modules_address_address_utilities_unit_test_ts --> file_src_modules_address_address_service_ts
-  file_src_modules_address_address_utilities_unit_test_ts --> file_src_modules_address_address_utilities_ts
-  file_src_modules_address_address_utilities_unit_test_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_address_address_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_address_address_utilities_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_address_address_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_address_address_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_address_address_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_address_address_service_unit_test_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_options_options_module_ts --> file_src_modules_options_options_service_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_callidescope_nx_module_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_address_address_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_address_address_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_plugin_plugin_constants_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_verdict_verdict_module_ts --> file_src_modules_plugin_modules_verdict_verdict_service_ts
+  file_src_modules_plugin_modules_verdict_verdict_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_verdict_verdict_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_modules_verdict_verdict_service_ts
+  file_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_verdict_verdict_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_projects_projects_module_ts
-  file_src_modules_plugin_plugin_module_ts --> file_src_modules_run_configuration_run_configuration_module_ts
-  file_src_modules_plugin_plugin_module_ts --> file_src_modules_verdict_verdict_module_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_verdict_verdict_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_run_configuration_run_configuration_service_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_verdict_verdict_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_verdict_verdict_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_run_configuration_run_configuration_service_ts
-  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_verdict_verdict_service_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_utilities_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_modules_plugin_plugin_utilities_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_utilities_unit_test_ts --> file_src_modules_plugin_plugin_utilities_ts
   file_src_modules_projects_projects_module_ts --> file_src_modules_projects_projects_service_ts
   file_src_modules_projects_projects_service_ts --> file_src_modules_projects_projects_types_ts
   file_src_modules_projects_projects_service_unit_test_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_run_configuration_run_configuration_module_ts --> file_src_modules_run_configuration_run_configuration_service_ts
-  file_src_modules_run_configuration_run_configuration_service_ts --> file_src_modules_run_configuration_run_configuration_types_ts
-  file_src_modules_run_configuration_run_configuration_service_unit_test_ts --> file_src_modules_run_configuration_run_configuration_service_ts
-  file_src_modules_verdict_verdict_module_ts --> file_src_modules_verdict_verdict_service_ts
-  file_src_modules_verdict_verdict_service_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_verdict_verdict_service_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_verdict_verdict_service_ts
+  file_src_modules_scope_scope_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_scope_scope_module_ts --> file_src_modules_plugin_plugin_module_ts
+  file_src_modules_scope_scope_module_ts --> file_src_modules_scope_scope_service_ts
+  file_src_modules_scope_scope_service_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_scope_scope_service_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_scope_scope_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_scope_scope_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_scope_scope_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_scope_scope_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_scope_scope_service_unit_test_ts --> file_src_modules_scope_scope_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_callidescope_nx_module_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_address_address_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_options_options_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_projects_projects_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_scope_scope_service_ts
+  file_src_plugin_context_utilities_unit_test_ts --> file_src_modules_address_address_service_ts
+  file_src_plugin_context_utilities_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_plugin_context_utilities_unit_test_ts --> file_src_modules_projects_projects_service_ts
+  file_src_plugin_context_utilities_unit_test_ts --> file_src_modules_scope_scope_service_ts
+  file_src_plugin_context_utilities_unit_test_ts --> file_src_plugin_context_utilities_ts
+  file_testing_index_unit_test_ts --> file_src_index_ts
+  file_testing_index_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_testing_index_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

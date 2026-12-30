@@ -7,17 +7,29 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  caelundas_api["caelundas-api"]
   caelundas_web["caelundas-web"]
   configuration["configuration"]
+  enumerrans_api["enumerrans-api"]
+  enumerrans_web["enumerrans-web"]
   interface["interface"]
   lexico_api["lexico-api"]
   lexico_web["lexico-web"]
+  meanderaw_api["meanderaw-api"]
+  meanderaw_web["meanderaw-web"]
+  observability["observability"]
   testing["testing"]
+  caelundas_api --> interface
   caelundas_web --> interface
+  enumerrans_api --> interface
+  enumerrans_web --> interface
   interface --> configuration
+  interface --> observability
   interface --> testing
   lexico_api --> interface
   lexico_web --> interface
+  meanderaw_api --> interface
+  meanderaw_web --> interface
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class interface subject
 ```
@@ -35,41 +47,175 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
+  file_src_index_unit_test_ts["src/index.unit.test.ts"]
+  file_src_interface_constants_ts["src/interface.constants.ts"]
+  file_src_interface_main_end_to_end_test_ts["src/interface.main.end-to-end.test.ts"]
+  file_src_interface_main_ts["src/interface.main.ts"]
+  file_src_interface_module_ts["src/interface.module.ts"]
+  file_src_interface_repl_ts["src/interface.repl.ts"]
+  file_src_modules_cors_cors_module_ts["src/modules/cors/cors.module.ts"]
+  file_src_modules_cors_cors_service_ts["src/modules/cors/cors.service.ts"]
+  file_src_modules_cors_cors_service_unit_test_ts["src/modules/cors/cors.service.unit.test.ts"]
   file_src_modules_graphql_client_graphql_client_constants_ts["src/modules/graphql-client/graphql-client.constants.ts"]
+  file_src_modules_graphql_client_graphql_client_module_ts["src/modules/graphql-client/graphql-client.module.ts"]
+  file_src_modules_graphql_client_graphql_client_service_ts["src/modules/graphql-client/graphql-client.service.ts"]
+  file_src_modules_graphql_client_graphql_client_service_unit_test_ts["src/modules/graphql-client/graphql-client.service.unit.test.ts"]
   file_src_modules_graphql_client_graphql_client_types_ts["src/modules/graphql-client/graphql-client.types.ts"]
   file_src_modules_graphql_client_graphql_client_utilities_ts["src/modules/graphql-client/graphql-client.utilities.ts"]
   file_src_modules_graphql_client_graphql_client_utilities_unit_test_ts["src/modules/graphql-client/graphql-client.utilities.unit.test.ts"]
+  file_src_modules_graphql_schema_graphql_schema_command_ts["src/modules/graphql-schema/graphql-schema.command.ts"]
+  file_src_modules_graphql_schema_graphql_schema_command_unit_test_ts["src/modules/graphql-schema/graphql-schema.command.unit.test.ts"]
+  file_src_modules_graphql_schema_graphql_schema_constants_ts["src/modules/graphql-schema/graphql-schema.constants.ts"]
+  file_src_modules_graphql_schema_graphql_schema_module_ts["src/modules/graphql-schema/graphql-schema.module.ts"]
+  file_src_modules_graphql_schema_graphql_schema_service_ts["src/modules/graphql-schema/graphql-schema.service.ts"]
+  file_src_modules_graphql_schema_graphql_schema_service_unit_test_ts["src/modules/graphql-schema/graphql-schema.service.unit.test.ts"]
+  file_src_modules_graphql_schema_graphql_schema_types_ts["src/modules/graphql-schema/graphql-schema.types.ts"]
+  file_src_modules_graphql_server_graphql_server_constants_ts["src/modules/graphql-server/graphql-server.constants.ts"]
   file_src_modules_graphql_server_graphql_server_entities_ts["src/modules/graphql-server/graphql-server.entities.ts"]
+  file_src_modules_graphql_server_graphql_server_module_ts["src/modules/graphql-server/graphql-server.module.ts"]
+  file_src_modules_graphql_server_graphql_server_service_ts["src/modules/graphql-server/graphql-server.service.ts"]
+  file_src_modules_graphql_server_graphql_server_service_unit_test_ts["src/modules/graphql-server/graphql-server.service.unit.test.ts"]
   file_src_modules_graphql_server_graphql_server_types_ts["src/modules/graphql-server/graphql-server.types.ts"]
   file_src_modules_graphql_server_graphql_server_utilities_ts["src/modules/graphql-server/graphql-server.utilities.ts"]
   file_src_modules_graphql_server_graphql_server_utilities_unit_test_ts["src/modules/graphql-server/graphql-server.utilities.unit.test.ts"]
+  file_src_modules_query_inputs_query_inputs_conditions_constants_unit_test_ts["src/modules/query-inputs/query-inputs-conditions.constants.unit.test.ts"]
+  file_src_modules_query_inputs_query_inputs_constants_ts["src/modules/query-inputs/query-inputs.constants.ts"]
+  file_src_modules_query_inputs_query_inputs_constants_unit_test_ts["src/modules/query-inputs/query-inputs.constants.unit.test.ts"]
+  file_src_modules_query_inputs_query_inputs_entities_ts["src/modules/query-inputs/query-inputs.entities.ts"]
+  file_src_modules_query_inputs_query_inputs_entities_unit_test_ts["src/modules/query-inputs/query-inputs.entities.unit.test.ts"]
+  file_src_modules_query_inputs_query_inputs_types_ts["src/modules/query-inputs/query-inputs.types.ts"]
+  file_src_modules_query_inputs_query_inputs_utilities_ts["src/modules/query-inputs/query-inputs.utilities.ts"]
+  file_src_modules_query_inputs_query_inputs_utilities_unit_test_ts["src/modules/query-inputs/query-inputs.utilities.unit.test.ts"]
+  file_src_modules_query_outputs_query_outputs_attributes_entities_ts["src/modules/query-outputs/query-outputs-attributes.entities.ts"]
+  file_src_modules_query_outputs_query_outputs_attributes_entities_unit_test_ts["src/modules/query-outputs/query-outputs-attributes.entities.unit.test.ts"]
+  file_src_modules_query_outputs_query_outputs_entities_ts["src/modules/query-outputs/query-outputs.entities.ts"]
+  file_src_modules_query_outputs_query_outputs_entities_unit_test_ts["src/modules/query-outputs/query-outputs.entities.unit.test.ts"]
+  file_src_modules_query_roots_query_roots_module_ts["src/modules/query-roots/query-roots.module.ts"]
+  file_src_modules_query_roots_query_roots_service_ts["src/modules/query-roots/query-roots.service.ts"]
+  file_src_modules_query_roots_query_roots_service_unit_test_ts["src/modules/query-roots/query-roots.service.unit.test.ts"]
+  file_src_modules_query_roots_query_roots_types_ts["src/modules/query-roots/query-roots.types.ts"]
   file_testing_graphql_mock_server_graphql_mock_server_constants_ts["testing/graphql-mock-server/graphql-mock-server.constants.ts"]
+  file_testing_graphql_mock_server_graphql_mock_server_registration_ts["testing/graphql-mock-server/graphql-mock-server.registration.ts"]
+  file_testing_graphql_mock_server_graphql_mock_server_registration_unit_test_ts["testing/graphql-mock-server/graphql-mock-server.registration.unit.test.ts"]
   file_testing_graphql_mock_server_graphql_mock_server_utilities_ts["testing/graphql-mock-server/graphql-mock-server.utilities.ts"]
   file_testing_graphql_mock_server_graphql_mock_server_utilities_unit_test_ts["testing/graphql-mock-server/graphql-mock-server.utilities.unit.test.ts"]
   file_testing_index_ts["testing/index.ts"]
+  file_testing_interface_main_unit_test_ts["testing/interface.main.unit.test.ts"]
+  file_testing_interface_repl_unit_test_ts["testing/interface.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_pagination_pagination_constants_ts["testing/pagination/pagination.constants.ts"]
   file_testing_pagination_pagination_types_ts["testing/pagination/pagination.types.ts"]
   file_testing_pagination_pagination_utilities_ts["testing/pagination/pagination.utilities.ts"]
   file_testing_pagination_pagination_utilities_unit_test_ts["testing/pagination/pagination.utilities.unit.test.ts"]
+  file_src_index_unit_test_ts --> file_src_index_ts
+  file_src_index_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_interface_main_end_to_end_test_ts --> file_src_interface_constants_ts
+  file_src_interface_main_end_to_end_test_ts --> file_src_interface_module_ts
+  file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_client_graphql_client_service_ts
+  file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_server_graphql_server_service_ts
+  file_src_interface_main_ts --> file_src_interface_constants_ts
+  file_src_interface_main_ts --> file_src_interface_module_ts
+  file_src_interface_module_ts --> file_src_interface_constants_ts
+  file_src_interface_module_ts --> file_src_modules_graphql_client_graphql_client_module_ts
+  file_src_interface_module_ts --> file_src_modules_graphql_schema_graphql_schema_module_ts
+  file_src_interface_module_ts --> file_src_modules_graphql_server_graphql_server_module_ts
+  file_src_interface_repl_ts --> file_src_interface_module_ts
+  file_src_modules_cors_cors_module_ts --> file_src_modules_cors_cors_service_ts
+  file_src_modules_cors_cors_service_unit_test_ts --> file_src_modules_cors_cors_service_ts
+  file_src_modules_graphql_client_graphql_client_module_ts --> file_src_modules_graphql_client_graphql_client_service_ts
+  file_src_modules_graphql_client_graphql_client_service_ts --> file_src_modules_graphql_client_graphql_client_types_ts
+  file_src_modules_graphql_client_graphql_client_service_ts --> file_src_modules_graphql_client_graphql_client_utilities_ts
+  file_src_modules_graphql_client_graphql_client_service_unit_test_ts --> file_src_modules_graphql_client_graphql_client_service_ts
   file_src_modules_graphql_client_graphql_client_utilities_ts --> file_src_modules_graphql_client_graphql_client_constants_ts
   file_src_modules_graphql_client_graphql_client_utilities_ts --> file_src_modules_graphql_client_graphql_client_types_ts
   file_src_modules_graphql_client_graphql_client_utilities_unit_test_ts --> file_src_modules_graphql_client_graphql_client_utilities_ts
+  file_src_modules_graphql_schema_graphql_schema_command_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_graphql_schema_graphql_schema_command_ts --> file_src_modules_graphql_schema_graphql_schema_types_ts
+  file_src_modules_graphql_schema_graphql_schema_command_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_command_ts
+  file_src_modules_graphql_schema_graphql_schema_command_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_graphql_schema_graphql_schema_command_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_types_ts
+  file_src_modules_graphql_schema_graphql_schema_module_ts --> file_src_modules_graphql_schema_graphql_schema_command_ts
+  file_src_modules_graphql_schema_graphql_schema_module_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_graphql_schema_graphql_schema_service_ts --> file_src_modules_graphql_schema_graphql_schema_constants_ts
+  file_src_modules_graphql_schema_graphql_schema_service_ts --> file_src_modules_graphql_schema_graphql_schema_types_ts
+  file_src_modules_graphql_schema_graphql_schema_service_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_graphql_server_graphql_server_constants_ts --> file_src_modules_graphql_server_graphql_server_utilities_ts
+  file_src_modules_graphql_server_graphql_server_module_ts --> file_src_modules_graphql_server_graphql_server_service_ts
+  file_src_modules_graphql_server_graphql_server_service_ts --> file_src_modules_graphql_server_graphql_server_entities_ts
+  file_src_modules_graphql_server_graphql_server_service_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_graphql_server_graphql_server_service_unit_test_ts --> file_src_modules_graphql_server_graphql_server_service_ts
   file_src_modules_graphql_server_graphql_server_types_ts --> file_src_modules_graphql_server_graphql_server_entities_ts
   file_src_modules_graphql_server_graphql_server_utilities_ts --> file_src_modules_graphql_server_graphql_server_entities_ts
   file_src_modules_graphql_server_graphql_server_utilities_ts --> file_src_modules_graphql_server_graphql_server_types_ts
   file_src_modules_graphql_server_graphql_server_utilities_unit_test_ts --> file_src_modules_graphql_server_graphql_server_entities_ts
   file_src_modules_graphql_server_graphql_server_utilities_unit_test_ts --> file_src_modules_graphql_server_graphql_server_types_ts
   file_src_modules_graphql_server_graphql_server_utilities_unit_test_ts --> file_src_modules_graphql_server_graphql_server_utilities_ts
+  file_src_modules_query_inputs_query_inputs_conditions_constants_unit_test_ts --> file_src_modules_query_inputs_query_inputs_constants_ts
+  file_src_modules_query_inputs_query_inputs_conditions_constants_unit_test_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_inputs_query_inputs_constants_ts --> file_src_modules_query_inputs_query_inputs_types_ts
+  file_src_modules_query_inputs_query_inputs_constants_ts --> file_src_modules_query_inputs_query_inputs_utilities_ts
+  file_src_modules_query_inputs_query_inputs_constants_unit_test_ts --> file_src_modules_query_inputs_query_inputs_constants_ts
+  file_src_modules_query_inputs_query_inputs_entities_ts --> file_src_modules_query_inputs_query_inputs_constants_ts
+  file_src_modules_query_inputs_query_inputs_entities_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_query_inputs_query_inputs_entities_unit_test_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_inputs_query_inputs_types_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_inputs_query_inputs_utilities_ts --> file_src_modules_query_inputs_query_inputs_types_ts
+  file_src_modules_query_inputs_query_inputs_utilities_unit_test_ts --> file_src_modules_query_inputs_query_inputs_utilities_ts
+  file_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_src_modules_query_outputs_query_outputs_entities_ts
+  file_src_modules_query_outputs_query_outputs_attributes_entities_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_query_outputs_query_outputs_attributes_entities_unit_test_ts --> file_src_modules_query_outputs_query_outputs_attributes_entities_ts
+  file_src_modules_query_outputs_query_outputs_entities_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_outputs_query_outputs_entities_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_outputs_query_outputs_entities_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
+  file_src_modules_query_outputs_query_outputs_entities_unit_test_ts --> file_src_modules_query_outputs_query_outputs_entities_ts
+  file_src_modules_query_roots_query_roots_module_ts --> file_src_modules_query_roots_query_roots_service_ts
+  file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_query_inputs_query_inputs_types_ts
+  file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_query_outputs_query_outputs_attributes_entities_ts
+  file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_query_roots_query_roots_types_ts
+  file_src_modules_query_roots_query_roots_service_unit_test_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_roots_query_roots_service_unit_test_ts --> file_src_modules_query_inputs_query_inputs_types_ts
+  file_src_modules_query_roots_query_roots_service_unit_test_ts --> file_src_modules_query_outputs_query_outputs_attributes_entities_ts
+  file_src_modules_query_roots_query_roots_service_unit_test_ts --> file_src_modules_query_roots_query_roots_service_ts
+  file_src_modules_query_roots_query_roots_types_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_roots_query_roots_types_ts --> file_src_modules_query_outputs_query_outputs_attributes_entities_ts
+  file_testing_graphql_mock_server_graphql_mock_server_registration_ts --> file_testing_graphql_mock_server_graphql_mock_server_utilities_ts
+  file_testing_graphql_mock_server_graphql_mock_server_registration_unit_test_ts --> file_testing_index_ts
   file_testing_graphql_mock_server_graphql_mock_server_utilities_ts --> file_testing_graphql_mock_server_graphql_mock_server_constants_ts
   file_testing_graphql_mock_server_graphql_mock_server_utilities_unit_test_ts --> file_testing_graphql_mock_server_graphql_mock_server_constants_ts
   file_testing_graphql_mock_server_graphql_mock_server_utilities_unit_test_ts --> file_testing_graphql_mock_server_graphql_mock_server_utilities_ts
   file_testing_pagination_pagination_constants_ts --> file_testing_pagination_pagination_types_ts
+  file_testing_pagination_pagination_utilities_ts --> file_src_modules_graphql_server_graphql_server_service_ts
   file_testing_pagination_pagination_utilities_ts --> file_src_modules_graphql_server_graphql_server_types_ts
-  file_testing_pagination_pagination_utilities_ts --> file_src_modules_graphql_server_graphql_server_utilities_ts
   file_testing_pagination_pagination_utilities_ts --> file_testing_pagination_pagination_constants_ts
   file_testing_pagination_pagination_utilities_ts --> file_testing_pagination_pagination_types_ts
-  file_testing_pagination_pagination_utilities_unit_test_ts --> file_src_modules_graphql_server_graphql_server_utilities_ts
+  file_testing_pagination_pagination_utilities_unit_test_ts --> file_src_modules_graphql_server_graphql_server_service_ts
   file_testing_pagination_pagination_utilities_unit_test_ts --> file_testing_pagination_pagination_utilities_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->
+
+### NestJS Module Graph
+
+<!-- codependix:start name="codependix-nestjs-modules" -->
+```mermaid
+flowchart LR
+  CorsModule
+  DiscoveryModule
+  GraphqlClientModule
+  GraphqlSchemaModule
+  GraphqlServerModule
+  InterfaceModule
+  LoggerModule([LoggerModule])
+  QueryRootsModule
+  InterfaceModule --> DiscoveryModule
+  InterfaceModule --> GraphqlClientModule
+  InterfaceModule --> GraphqlSchemaModule
+  InterfaceModule --> GraphqlServerModule
+```
+
+_Rounded modules are global: every module can inject them, so their edges are left out._
+<!-- codependix:end name="codependix-nestjs-modules" -->

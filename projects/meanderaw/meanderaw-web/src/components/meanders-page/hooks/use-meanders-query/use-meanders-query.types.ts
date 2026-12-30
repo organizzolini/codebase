@@ -15,7 +15,7 @@ export interface UseMeandersQueryResult
   extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult {
   /** The catalog with what depends on the query shown, such as its views. */
   catalog: MeandersCatalog;
-  /** How many levels headings nest by. */
+  /** How many facets headings nest by. */
   depth: number;
   handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   /** The table's columns after the carets'. */

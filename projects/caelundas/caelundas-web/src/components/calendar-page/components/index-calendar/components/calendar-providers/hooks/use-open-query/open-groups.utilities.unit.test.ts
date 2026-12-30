@@ -4,11 +4,11 @@ import { keepOpenGroups, parentOfGroupId } from "./open-groups.utilities";
 
 describe("open group ids", () => {
   describe(parentOfGroupId, () => {
-    it("names the top level's parent as the empty id", () => {
+    it("names the top facet's parent as the empty id", () => {
       expect(parentOfGroupId("/0:Body")).toBe("");
     });
 
-    it("removes only the last level from a nested id", () => {
+    it("removes only the last facet from a nested id", () => {
       expect(parentOfGroupId("/0:Body/1:Sign/2:Aries")).toBe("/0:Body/1:Sign");
     });
 

@@ -225,14 +225,14 @@ describe(NumbersCheckService, () => {
   it.each([
     ["abundancy-numerator", "abundancy-numerator cannot be grouped by."],
     ["nothing", "No group is named nothing."],
-  ])("refuses the level %s", async (level, message) => {
+  ])("refuses the facet %s", async (facet, message) => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(NumbersCheckService, {
       providers: PROVIDERS,
     });
 
-    expect(() => instance.check({ levels: [level], page: PAGE })).toThrow(
+    expect(() => instance.check({ facets: [facet], page: PAGE })).toThrow(
       message,
     );
   });
@@ -253,7 +253,7 @@ describe(NumbersCheckService, () => {
     },
   );
 
-  it("gives the count level and the number level of a sorting", async () => {
+  it("gives the count facet and the number facet of a sorting", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(NumbersCheckService, {
@@ -307,10 +307,10 @@ describe(NumbersCheckService, () => {
     });
   });
 
-  describe("checkLevel", () => {
-    it.each(["primality", "divisor-count-by-10"])("groups by %s", (level) => {
+  describe("checkFacet", () => {
+    it.each(["primality", "divisor-count-by-10"])("groups by %s", (facet) => {
       expect(() => {
-        service.checkLevel(level);
+        service.checkFacet(facet);
       }).not.toThrow();
     });
   });

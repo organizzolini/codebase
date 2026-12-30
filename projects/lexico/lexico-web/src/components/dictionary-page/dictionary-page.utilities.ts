@@ -9,15 +9,13 @@ import {
   LAYOUTS,
   OPERATORS,
   SORTS,
+  TEXT_OPERATORS,
   VALUE_TYPES,
 } from "./dictionary-page.constants";
 
+import type { ApiAttributes, DictionaryCatalog } from "./dictionary-page.types";
 import type {
-  ApiAttributes,
-  CatalogOptions,
-  DictionaryCatalog,
-} from "./dictionary-page.types";
-import type {
+  CatalogQueryOptions,
   QueryCatalog,
   QuerySearchWay,
   QueryState,
@@ -27,14 +25,12 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🌎 Public Functions
 
 /** The text a query searches for, or none. */
-export function findSearch(
-  { search }: Pick<DictionaryCatalog, "search">,
-  { filtering }: Pick<QueryState, "filtering">,
-): string {
+export function findSearch({
+  filtering,
+}: Pick<QueryState, "filtering">): string {
   // A pick in a part's "or" shares the search's `either`, but is no text.
-  const texts = new Set(search.map(({ field }) => field));
   const rules = filtering?.rules.filter(
-    ({ field, negated }) => negated !== true && texts.has(field),
+    ({ negated, operator }) => negated !== true && TEXT_OPERATORS.has(operator),
   );
   const rule =
     rules?.find(({ either }) => either === SEARCH_EITHER) ??
@@ -51,7 +47,10 @@ export async function readCatalog(
 }
 
 /** The query options of the query bar's catalog. */
-export function toCatalogOptions(): CatalogOptions {
+export function toCatalogOptions(): CatalogQueryOptions<
+  ApiAttributes,
+  DictionaryCatalog
+> {
   return {
     queryFn: async ({ signal }) => {
       const { attributes } = await readApi(

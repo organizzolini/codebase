@@ -59,7 +59,9 @@ export function useMeandersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(toChosen(next, value, catalog.defaults), options);
+    const read = catalog.isLoading === true ? undefined : catalog.defaults;
+
+    changeQuery(toChosen(next, value, read), options);
   };
 
   // Dragging the slider writes each step, so it leaves no history behind.

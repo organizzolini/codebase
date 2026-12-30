@@ -31,7 +31,7 @@ const EVENTS = 400_000;
 
 /** A group of a calendar events answer. */
 const groupSchema = z.object({
-  levels: z.array(z.object({ key: z.string().nullable() })),
+  facets: z.array(z.object({ key: z.string().nullable() })),
   values: z.array(z.object({ field: z.string(), value: z.number() })),
 });
 
@@ -195,15 +195,15 @@ describe("the recorded Aspects month view", () => {
 
       for (const [index, attribute] of DAY_ATTRIBUTES.entries()) {
         const expected = aliases[`c${index}`]?.groupPage.nodes.map((day) => [
-          day.levels[0]?.key,
+          day.facets[0]?.key,
           day.values[0]?.value,
         ]);
 
         expect(expected?.length).toBeGreaterThan(0);
         expect(
           pairs
-            .filter(({ levels }) => levels[0]?.key === toExternalKey(attribute))
-            .map(({ levels, values }) => [levels[1]?.key, values[0]?.value])
+            .filter(({ facets }) => facets[0]?.key === toExternalKey(attribute))
+            .map(({ facets, values }) => [facets[1]?.key, values[0]?.value])
             .toSorted(([left], [right]) =>
               String(left).localeCompare(String(right)),
             ),

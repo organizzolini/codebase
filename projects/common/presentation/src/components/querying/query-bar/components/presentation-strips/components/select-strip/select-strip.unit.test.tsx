@@ -425,4 +425,12 @@ describe("select strip", () => {
       expect(screen.queryByTestId("query-strip")).toBeNull();
     });
   });
+
+  it("says the rest is loading, on a row that cannot be picked", async () => {
+    const tree = await openMenu("Select", [], { ...HEADED, isLoading: true });
+
+    expect(row(tree, /^Loading the rest/u).getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+  });
 });

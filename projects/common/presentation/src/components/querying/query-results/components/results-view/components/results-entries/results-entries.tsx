@@ -1,8 +1,9 @@
-import { TableCell, TableRow } from "../../../../../../ui/table";
 import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
 
+import { ResultsRow } from "./components/results-row/results-row";
+
 import type { QueryResultsSettings } from "../../../../query-results.types";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -29,13 +30,9 @@ export function ResultsEntries<TRow>(
   const { cardMinimumWidth, layout, rowKey } = settings;
 
   // 🪝 Hooks
-  const { toCardGrid, toIndent } = useResultFormat();
+  const { toCardGrid } = useResultFormat();
 
   // 🏗 Setup
-  // The application draws the cells, so the row indents its row header.
-  const indent: CSSProperties & Record<"--query-indent", string> = {
-    "--query-indent": toIndent(path.length),
-  };
 
   // 💪 Handlers
 
@@ -44,15 +41,12 @@ export function ResultsEntries<TRow>(
   // 🏁 Early Returns
   if (layout === "table") {
     return rows.map((row) => (
-      <TableRow
+      <ResultsRow
         key={rowKey(row)}
-        className="[&>th]:ps-(--query-indent)"
-        style={indent}
-      >
-        {/* Under a heading, the first column is the carets'. */}
-        {path.length > 0 ? <TableCell /> : null}
-        {settings.renderCells(row)}
-      </TableRow>
+        path={path}
+        row={row}
+        settings={settings}
+      />
     ));
   }
 

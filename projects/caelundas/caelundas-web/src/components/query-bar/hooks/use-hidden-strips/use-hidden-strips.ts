@@ -15,6 +15,7 @@ import type { UseHiddenStripsResult } from "./use-hidden-strips.types";
 export function useHiddenStrips(
   layout: LayoutName,
   page: null | PageData | undefined,
+  isLoading = false,
 ): UseHiddenStripsResult {
   // 🪝 Hooks
 
@@ -25,7 +26,7 @@ export function useHiddenStrips(
 
   if (!isDatabaseLayout(layout)) hidden.push("select");
 
-  if (!isPagedLayout(layout) || !page) hidden.push("page");
+  if (!isPagedLayout(layout) || !(page || isLoading)) hidden.push("page");
 
   // 💪 Handlers
 

@@ -5,9 +5,9 @@ import { DataSource } from "typeorm";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import {
@@ -65,7 +65,7 @@ export class AttributesService {
     { order, values }: { order: number; values: readonly AttributeRow[] },
   ): GraphQLData<Attribute> {
     // A root counts nothing: no meander links to it or to a value under it.
-    const count = row.level === "root" ? null : Number(row.count ?? 0);
+    const count = row.kind === "root" ? null : Number(row.count ?? 0);
 
     return {
       count,
@@ -113,7 +113,7 @@ export class AttributesService {
     const valuesOf = new Map<null | string, AttributeRow[]>();
 
     for (const row of rows) {
-      if (row.level !== "value") continue;
+      if (row.kind !== "value") continue;
 
       const values = valuesOf.get(row.parent_slug) ?? [];
       valuesOf.set(row.parent_slug, values);
@@ -129,10 +129,10 @@ export class AttributesService {
       ),
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        groupingFacets: GROUPING_MAXIMUM_FACETS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
-        sortingLevels: SORTING_MAXIMUM_LEVELS,
+        sortingFacets: SORTING_MAXIMUM_FACETS,
       },
       metrics: [],
     };
@@ -158,7 +158,7 @@ export class AttributesService {
 
   /** What a condition on it may compare with; only an attribute takes one. */
   private operators(row: AttributeRow): ConditionOperator[] {
-    if (!row.is_filterable || row.level !== "attribute") return [];
+    if (!row.is_filterable || row.kind !== "attribute") return [];
 
     return [
       ...(row.value_type === AttributeValueType.NUMBER

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useMetricFormats } from "./use-metric-formats";
 
 const { findMetricValue, formatChangePercent, formatInstant, toChangePercent } =
@@ -61,11 +63,6 @@ describe(useMetricFormats, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useMetricFormats());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
+    expect(readChangedMembers(() => useMetricFormats())).toStrictEqual([]);
   });
 });

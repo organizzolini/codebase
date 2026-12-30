@@ -5,7 +5,7 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 
 import { LayoutCalendarYear } from "./layout-calendar-year";
 
-import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -15,7 +15,7 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const GROUPING: LevelsGrouping = { levels: [] };
+const GROUPING: FacetsGrouping = { facets: [] };
 
 const calendar = renderHook(() =>
   useLayoutCalendar({

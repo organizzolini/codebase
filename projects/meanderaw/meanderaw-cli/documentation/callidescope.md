@@ -6,13 +6,13 @@ Call stacks traced through `projects/meanderaw/meanderaw-cli`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 695 |
-| Files | 217 |
-| Calls traced | 578 |
-| Call stacks | 104 |
+| Callables | 443 |
+| Files | 126 |
+| Calls traced | 503 |
+| Call stacks | 32 |
 | Deepest stack | 16 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 20 |
+| Unfollowable calls | 21 |
 
 ### Limits
 
@@ -21,534 +21,83 @@ What this project is judged against, as declared in its own `callidescope.config
 | Limit | Value |
 | --- | --- |
 | `maximumCallableDepth` | 16 |
-| `maximumCallableBreadth` | 14 |
+| `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
 
 **1. `DrawCommand.run`** — depth ≥ 16 · decorated-method
 
 ```text
-🚀 DrawCommand.run(_passedParameters: string[], options: DrawCommandOptions): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:174]
-   ↳ Syncs the characteristic catalog, then draws every meander, or the one `--code` names.
-  └─> DrawCommand.drawAll(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:74]
-     ↳ Draws every meander, after clearing the existing rows. The hardcoded corpus goes first, so its rows keep their Codes.
-    └─> DrawEnumerationService.drawAll(): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:39]
-       ↳ Every shape the budget admits, drawn and written — which is what `draw` with no drawing named now does.
-      └─> DrawEnumerationService.persist(shapes: readonly MeanderShape[]): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:47]
-         ↳ Draws the shapes and writes every meander they hold, a batch at a time. Skips any Code a hardcoded row already holds.
-        └─> DrawPoolService.batches(shape: MeanderShape): AsyncGenerator<readonly MeanderRecord[]> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:160]
-           ↳ Every meander of one shape as database rows, one per symmetry class. At most two waves are held at once.
-          └─> DrawWorkerService.records(shape: MeanderShape, masks: readonly number[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:41]
-             ↳ Every mask's meander as an enumerated row, in the order the masks were given.
-            └─> DrawWorkerService.map(…)(mask: number): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:42]
-              └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:36]
-                 ↳ The row one Code describes at one shape, every field of it derived from that Code alone.
-                └─> CharacteristicsService.compute(code: Code | CodeObject): Characteristics [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:236]
-                   ↳ Every characteristic of a Code's repeating unit, computed by every evaluator from one shared context.
-                  └─> CharacteristicContextService.create(code: Code | CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:60]
-                     ↳ Builds the context for the repeating unit of a formatted Code string or an already parsed Code.
-                    └─> CharacteristicContextService.build(code: CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:33]
-                       ↳ Builds the context for exactly the Code given, with its digits re-spelled from its decoded matrix.
-                      └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-core/src/modules/matrix/matrix.service.ts:65]
-                         ↳ Converts a meander Code string (self-contained formatted or bare hexadecimal digits with dimensions) or a `CodeObject`…
-                        └─> CodeService.parse(code: Code, rows?: number, columns?: number): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:176]
-                           ↳ Reads `code` as a self-contained string or bare hexadecimal digits at `rows` and `columns`, refusing a length or…
-                          └─> CodeService.parseFormatted(match: RegExpExecArray): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:77]
-                             ↳ Parses a self-contained code string match into a `CodeObject`.
-                            └─> CodeService.validateDigits(digits: string, rows: number, columns: number): void [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:100]
-                               ↳ Validates that digits match expected length for the shape and are valid hexadecimal.
-                              └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:49]
+🚀 DrawCommand.run(…): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:83]
+   ↳ Draws every meander, or the one `--code` names, which needs `--rows` and `--columns` unless the Code spells them.
+  └─> DrawRunService.run(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:109]
+     ↳ Replaces every meander, committing each batch. A failure leaves the batches before it, and the next draw starts over.
+    └─> DrawRunService.inWriteTransaction(…)(…): Promise<{ enumerated: number; hardcoded: number; total: number; }> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:114]
+      └─> DrawEnumerationService.batches(): AsyncGenerator<readonly MeanderRecord[]> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:107]
+         ↳ The whole draw, a batch at a time, the same on every run and worker count.
+        └─> DrawEnumerationService.items(…): Promise<{ code: string; isHardcoded: boolean; }[]> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:47]
+           ↳ One shape's Codes in order, each enumerated or hardcoded.
+          └─> DrawPoolService.codes(shape: MeanderShape): AsyncGenerator<readonly string[]> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:182]
+             ↳ The Codes of one shape's enumerated meanders, one per symmetry class.
+            └─> DrawWorkerService.codes(shape: MeanderShape, masks: readonly number[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:40]
+               ↳ Each mask's class representative, as the Code its row is stored under.
+              └─> DrawWorkerService.map(…)(mask: number): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:41]
+                └─> SymmetryService.canonicalTile(tile: Tile): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:171]
+                   ↳ The one tile of a symmetry class the corpus draws. The choice is made by {@link rank}.
+                  └─> SymmetryService.orbit(tile: Tile): Tile[] [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:85]
+                     ↳ Every tile the symmetry group maps `tile` to, itself included, with duplicates left in.
+                    └─> SymmetryService.map(…)(element: TransformChoice): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:86]
+                      └─> SymmetryService.transform(tile: Tile, options: TransformChoice): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:144]
+                         ↳ The tile one group element maps `tile` to.
+                        └─> TileService.blankEdges(shape: TileShape): EdgesDraft [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:36]
+                           ↳ A tile's worth of unset edges, ready to be marked one at a time and handed to {@link build}.
+                          └─> TileService.grid(rowCount: number): boolean[][] [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:38]
+                            └─> TileService.from(…)(): boolean[] [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:39]
+                              └─> TileService.from(…)(): boolean [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:40]
 ```
 
-**2. `AinArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
+**2. `LetterAttributesService.constructor`** — depth ≥ 13 · orphan-root
 
 ```text
-🚀 AinArabicLetterCharacteristicsService.constructor(…): AinArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/ain-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
+🚀 LetterAttributesService.constructor(letterUtilitiesService: LetterUtilitiesService): LetterAttributesService [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.service.ts:19]
+  └─> LetterAttributesService.flatMap(…)(…): readonly AttributeEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.service.ts:23]
+    └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly AttributeEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:259]
+       ↳ A letter's sixteen evaluators, one per orientation.
+      └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:316]
+         ↳ A base template drawn in all sixteen orientations, in `LETTER_ORIENTATION_NAMES` order.
+        └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:321]
+          └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:189]
+             ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
+            └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:330]
+               ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
+              └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:336]
+                └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:241]
+                   ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
+                  └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:244]
+                    └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:246]
+                      └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:173]
+                         ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
+                        └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:184]
 ```
 
-**3. `AlefArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
+**3. `bootstrap`** — depth ≥ 13 · orphan-root
 
 ```text
-🚀 AlefArabicLetterCharacteristicsService.constructor(…): AlefArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/alef-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-<details>
-<summary>101 more call stacks</summary>
-
-**4. `BehArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 BehArabicLetterCharacteristicsService.constructor(…): BehArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/beh-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**5. `DalArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 DalArabicLetterCharacteristicsService.constructor(…): DalArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/dal-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**6. `FehArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 FehArabicLetterCharacteristicsService.constructor(…): FehArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/feh-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**7. `HahArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 HahArabicLetterCharacteristicsService.constructor(…): HahArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/hah-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**8. `HehArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 HehArabicLetterCharacteristicsService.constructor(…): HehArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/heh-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**9. `KafArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 KafArabicLetterCharacteristicsService.constructor(…): KafArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/kaf-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**10. `LamArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 LamArabicLetterCharacteristicsService.constructor(…): LamArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/lam-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**11. `MeemArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 MeemArabicLetterCharacteristicsService.constructor(…): MeemArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/meem-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**12. `NoonArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 NoonArabicLetterCharacteristicsService.constructor(…): NoonArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/noon-arabic-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**13. `QafArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 QafArabicLetterCharacteristicsService.constructor(…): QafArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/qaf-arabic-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**14. `RehArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 RehArabicLetterCharacteristicsService.constructor(…): RehArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/reh-arabic-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**15. `SadArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 SadArabicLetterCharacteristicsService.constructor(…): SadArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/sad-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**16. `SeenArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 SeenArabicLetterCharacteristicsService.constructor(…): SeenArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/seen-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**17. `TahArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 TahArabicLetterCharacteristicsService.constructor(…): TahArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/tah-arabic-letter-characteristics.service.ts:20]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**18. `WawArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 WawArabicLetterCharacteristicsService.constructor(…): WawArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/waw-arabic-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**19. `YehArabicLetterCharacteristicsService.constructor`** — depth ≥ 14 · orphan-root
-
-```text
-🚀 YehArabicLetterCharacteristicsService.constructor(…): YehArabicLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/yeh-arabic-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.formEvaluators(forms: readonly LetterDefinition[]): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322]
-     ↳ Evaluators of a letter with several base templates, such as an Arabic letter's positional forms.
-    └─> LetterUtilitiesService.flatMap(…)(…): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325]
-      └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-         ↳ A letter's sixteen evaluators, one per orientation.
-        └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-           ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-          └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-            └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-               ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-              └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-                 ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-                └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-                  └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                     ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                    └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                      └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                        └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                           ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                          └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**20. `bootstrap`** — depth ≥ 13 · orphan-root
-
-```text
-🚀 bootstrap(): Promise<void> [projects/meanderaw/meanderaw-cli/src/worker.ts:18]
+🚀 bootstrap(): Promise<void> [projects/meanderaw/meanderaw-cli/src/worker.ts:19]
    ↳ Entry point of one worker thread: boots `DrawWorkerModule`, then draws each batch sent to it.
-  └─> on(…)(task: DrawWorkerTask): void [projects/meanderaw/meanderaw-cli/src/worker.ts:30]
-    └─> DrawWorkerService.records(shape: MeanderShape, masks: readonly number[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:41]
-       ↳ Every mask's meander as an enumerated row, in the order the masks were given.
-      └─> DrawWorkerService.map(…)(mask: number): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:42]
-        └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:36]
+  └─> on(…)(task: DrawWorkerTask): void [projects/meanderaw/meanderaw-cli/src/worker.ts:32]
+    └─> DrawWorkerService.records(shape: MeanderShape, items: readonly DrawWorkerItem[]): MeanderRecord[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:54]
+       ↳ Every item's meander as a row, in the order the items were given.
+      └─> DrawWorkerService.map(…)({ code, isHardcoded }: DrawWorkerItem): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:58]
+        └─> DrawRecordService.record(…): MeanderRecord [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-record/draw-record.service.ts:62]
            ↳ The row one Code describes at one shape, every field of it derived from that Code alone.
-          └─> CharacteristicsService.compute(code: Code | CodeObject): Characteristics [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:236]
-             ↳ Every characteristic of a Code's repeating unit, computed by every evaluator from one shared context.
-            └─> CharacteristicContextService.create(code: Code | CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:60]
+          └─> AttributesService.compute(code: Code | CodeObject): Attributes [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:215]
+             ↳ Every attribute of a Code's repeating unit: measured from one shared context, then combined.
+            └─> AttributeContextService.create(code: Code | CodeObject): AttributeContext [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-context/attribute-context.service.ts:60]
                ↳ Builds the context for the repeating unit of a formatted Code string or an already parsed Code.
-              └─> CharacteristicContextService.build(code: CodeObject): CharacteristicContext [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:33]
+              └─> AttributeContextService.build(code: CodeObject): AttributeContext [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-context/attribute-context.service.ts:33]
                  ↳ Builds the context for exactly the Code given, with its digits re-spelled from its decoded matrix.
-                └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-core/src/modules/matrix/matrix.service.ts:65]
+                └─> MatrixService.fromCode(code: Code | CodeObject, rows?: number, columns?: number): Matrix [projects/meanderaw/meanderaw-core/src/modules/matrix/matrix.service.ts:30]
                    ↳ Converts a meander Code string (self-contained formatted or bare hexadecimal digits with dimensions) or a `CodeObject`…
                   └─> CodeService.parse(code: Code, rows?: number, columns?: number): CodeObject [projects/meanderaw/meanderaw-core/src/modules/code/code.service.ts:176]
                      ↳ Reads `code` as a self-contained string or bare hexadecimal digits at `rows` and `columns`, refusing a length or…
@@ -559,1686 +108,345 @@ What this project is judged against, as declared in its own `callidescope.config
                         └─> InvalidCodeLengthError.constructor(code: string, rows: number, columns: number): InvalidCodeLengthError [projects/meanderaw/meanderaw-core/src/modules/code/code.constants.ts:49]
 ```
 
-**21. `DeltaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
+<details>
+<summary>29 more call stacks</summary>
+
+**4. `PathCountAttributesService.compute`** — depth ≥ 10 · orphan-root
 
 ```text
-🚀 DeltaGreekLetterCharacteristicsService.constructor(…): DeltaGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/delta-greek-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
+🚀 PathCountAttributesService.compute({ matrix }: AttributeContext): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:41]
+  └─> PathCountAttributesService.counts(matrix: Matrix): PathCounts [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:48]
+     ↳ A matrix's counts, measured the first time it is asked for.
+    └─> PathCountAttributesService.measure(matrix: Matrix): PathCounts [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:60]
+       ↳ Measures every path count, reading the matrix as a cyclic band and as a lone tile.
+      └─> ConnectivityService.runningPieces(matrix: Matrix): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:163]
+         ↳ How many components run the length of the band, each joined to its own copy in the next repeat.
+        └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:100]
+           ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
+          └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:33]
+             ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
+            └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:86]
+               ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
+              └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:89]
+                └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:90]
+                  └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:81]
+                     ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**22. `KappaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
+**5. `DrawRecordService.scoreTileCrossing`** — depth ≥ 9 · orphan-root
 
 ```text
-🚀 KappaGreekLetterCharacteristicsService.constructor(…): KappaGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/kappa-greek-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**23. `LambdaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 LambdaGreekLetterCharacteristicsService.constructor(…): LambdaGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/lambda-greek-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**24. `OmegaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 OmegaGreekLetterCharacteristicsService.constructor(…): OmegaGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/omega-greek-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**25. `PhiGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 PhiGreekLetterCharacteristicsService.constructor(…): PhiGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/phi-greek-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**26. `PsiGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 PsiGreekLetterCharacteristicsService.constructor(…): PsiGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/psi-greek-letter-characteristics.service.ts:24]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**27. `RhoGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 RhoGreekLetterCharacteristicsService.constructor(…): RhoGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/rho-greek-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**28. `SigmaGreekLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 SigmaGreekLetterCharacteristicsService.constructor(…): SigmaGreekLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/sigma-greek-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**29. `KieukHangulLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 KieukHangulLetterCharacteristicsService.constructor(…): KieukHangulLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/kieuk-hangul-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**30. `PieupHangulLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 PieupHangulLetterCharacteristicsService.constructor(…): PieupHangulLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/pieup-hangul-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**31. `YaHangulLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YaHangulLetterCharacteristicsService.constructor(…): YaHangulLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/ya-hangul-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**32. `YeoHangulLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YeoHangulLetterCharacteristicsService.constructor(…): YeoHangulLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/yeo-hangul-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**33. `YoHangulLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YoHangulLetterCharacteristicsService.constructor(…): YoHangulLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/yo-hangul-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**34. `YuHangulLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YuHangulLetterCharacteristicsService.constructor(…): YuHangulLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/yu-hangul-letter-characteristics.service.ts:23]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**35. `AoHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 AoHanziLetterCharacteristicsService.constructor(…): AoHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/ao-hanzi-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**36. `GanHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 GanHanziLetterCharacteristicsService.constructor(…): GanHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/gan-hanzi-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**37. `JiaHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 JiaHanziLetterCharacteristicsService.constructor(…): JiaHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/jia-hanzi-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**38. `JingHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 JingHanziLetterCharacteristicsService.constructor(…): JingHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/jing-hanzi-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**39. `MuHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 MuHanziLetterCharacteristicsService.constructor(…): MuHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/mu-hanzi-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**40. `ShangHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ShangHanziLetterCharacteristicsService.constructor(…): ShangHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/shang-hanzi-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**41. `ShenHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ShenHanziLetterCharacteristicsService.constructor(…): ShenHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/shen-hanzi-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**42. `TianHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 TianHanziLetterCharacteristicsService.constructor(…): TianHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/tian-hanzi-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**43. `TuHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 TuHanziLetterCharacteristicsService.constructor(…): TuHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/tu-hanzi-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**44. `TuSoilHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 TuSoilHanziLetterCharacteristicsService.constructor(…): TuSoilHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/tu-soil-hanzi-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**45. `WangHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 WangHanziLetterCharacteristicsService.constructor(…): WangHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/wang-hanzi-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**46. `YouHanziLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YouHanziLetterCharacteristicsService.constructor(…): YouHanziLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/you-hanzi-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**47. `DaletHebrewLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 DaletHebrewLetterCharacteristicsService.constructor(…): DaletHebrewLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/dalet-hebrew-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**48. `LamedHebrewLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 LamedHebrewLetterCharacteristicsService.constructor(…): LamedHebrewLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/lamed-hebrew-letter-characteristics.service.ts:18]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**49. `TavHebrewLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 TavHebrewLetterCharacteristicsService.constructor(…): TavHebrewLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/tav-hebrew-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**50. `YuKatakanaLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YuKatakanaLetterCharacteristicsService.constructor(…): YuKatakanaLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/yu-katakana-letter-characteristics.service.ts:23]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**51. `ALatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ALatinLetterCharacteristicsService.constructor(…): ALatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/a-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**52. `BLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 BLatinLetterCharacteristicsService.constructor(…): BLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/b-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**53. `CLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 CLatinLetterCharacteristicsService.constructor(…): CLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/c-latin-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**54. `ELatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ELatinLetterCharacteristicsService.constructor(…): ELatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/e-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**55. `FLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 FLatinLetterCharacteristicsService.constructor(…): FLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/f-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**56. `HLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 HLatinLetterCharacteristicsService.constructor(…): HLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/h-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**57. `ILatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ILatinLetterCharacteristicsService.constructor(…): ILatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/i-latin-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**58. `LLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 LLatinLetterCharacteristicsService.constructor(…): LLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/l-latin-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**59. `MLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 MLatinLetterCharacteristicsService.constructor(…): MLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/m-latin-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**60. `NLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 NLatinLetterCharacteristicsService.constructor(…): NLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/n-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**61. `OLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 OLatinLetterCharacteristicsService.constructor(…): OLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/o-latin-letter-characteristics.service.ts:24]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**62. `SLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 SLatinLetterCharacteristicsService.constructor(…): SLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/s-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**63. `TLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 TLatinLetterCharacteristicsService.constructor(…): TLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/t-latin-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**64. `ULatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ULatinLetterCharacteristicsService.constructor(…): ULatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/u-latin-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**65. `WLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 WLatinLetterCharacteristicsService.constructor(…): WLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/w-latin-letter-characteristics.service.ts:19]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**66. `XLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 XLatinLetterCharacteristicsService.constructor(…): XLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/x-latin-letter-characteristics.service.ts:25]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**67. `YLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 YLatinLetterCharacteristicsService.constructor(…): YLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/y-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**68. `ZLatinLetterCharacteristicsService.constructor`** — depth ≥ 12 · orphan-root
-
-```text
-🚀 ZLatinLetterCharacteristicsService.constructor(…): ZLatinLetterCharacteristicsService [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/z-latin-letter-characteristics.service.ts:26]
-  └─> LetterUtilitiesService.evaluators(definition: LetterDefinition): readonly CharacteristicEvaluator<number>[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265]
-     ↳ A letter's sixteen evaluators, one per orientation.
-    └─> LetterUtilitiesService.orientations(…): readonly LetterOrientation[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338]
-       ↳ A base template drawn in all sixteen orientations, in `orientationNames` order.
-      └─> LetterUtilitiesService.map(…)(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343]
-        └─> LetterUtilitiesService.orientation(…): LetterOrientation [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190]
-           ↳ A base template facing `base` drawn in the orientation `name`: flipped to its corner, then turned.
-          └─> LetterUtilitiesService.turnClockwise(template: readonly string[], rotation: LetterRotation): readonly string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352]
-             ↳ Turns a template clockwise by `rotation`, carrying each arm round with it; a quarter or three-quarter turn swaps its…
-            └─> LetterUtilitiesService.reduce(…)(turned: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358]
-              └─> LetterUtilitiesService.turnQuarter(template: readonly string[]): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242]
-                 ↳ Turns a template one quarter clockwise: the west column becomes the top row, and each arm moves a quarter round.
-                └─> LetterUtilitiesService.from(…)(_unused: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245]
-                  └─> LetterUtilitiesService.map(…)(line: string): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247]
-                    └─> LetterUtilitiesService.mapArms(character: string, arms: Readonly<Record<number, number>>): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174]
-                       ↳ Rewrites a digit's arms through `arms`, mapping each bit (north 8, south 4, east 2, west 1); a blank `.` stays blank.
-                      └─> LetterUtilitiesService.reduce(…)(sum: number, arm: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:185]
-```
-
-**69. `EnumerationService.enumerate`** — depth ≥ 11 · orphan-root
-
-```text
-🚀 EnumerationService.enumerate(shape: MeanderShape): EnumeratedMeander[] [projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:56]
-   ↳ Every structurally distinct meander of one shape, one per symmetry class, each spelled by its canonical…
-  └─> TileEnumerationService.enumerate(rows: number, columns: number): Tile[] [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:122]
-     ↳ Every distinct tile of the given size, one per symmetry class, in canonical edge-key order.
-    └─> TileEnumerationService.map(…)(mask: number): { key: string; tile: Tile; } [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:136]
-      └─> SymmetryService.canonicalTile(tile: Tile): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:171]
-         ↳ The one tile of a symmetry class the corpus draws. The choice is made by {@link rank}.
-        └─> SymmetryService.orbit(tile: Tile): Tile[] [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:85]
-           ↳ Every tile the symmetry group maps `tile` to, itself included, with duplicates left in.
-          └─> SymmetryService.map(…)(element: TransformChoice): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:86]
-            └─> SymmetryService.transform(tile: Tile, options: TransformChoice): Tile [projects/meanderaw/meanderaw-core/src/modules/symmetry/symmetry.service.ts:144]
-               ↳ The tile one group element maps `tile` to.
-              └─> TileService.blankEdges(shape: TileShape): EdgesDraft [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:117]
-                 ↳ A tile's worth of unset edges, ready to be marked one at a time and handed to {@link build}.
-                └─> TileService.grid(rowCount: number): boolean[][] [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:119]
-                  └─> TileService.from(…)(): boolean[] [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:120]
-                    └─> TileService.from(…)(): boolean [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:121]
-```
-
-**70. `DrawIndexService.render`** — depth ≥ 11 · orphan-root
-
-```text
-🚀 DrawIndexService.render(meanders: readonly MeanderHolding[]): Promise<Record<string, string>> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:330]
-   ↳ The same pages from rows already in memory, each read into one string — the seam a test renders a handful of meanders…
-  └─> DrawIndexService.pages(source: MeanderPageSource): Record<string, MeanderPageContent> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:167]
-     ↳ Every page `source`'s rows make, each produced lazily as it is read.
-    └─> DrawIndexService.patternPage(…): AsyncGenerator<string, any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:197]
-       ↳ One pattern's page: every meander it holds for, one grid per shape, a batch of rows at a time.
-      └─> DrawIndexService.shapeSections(…): AsyncGenerator<string, any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:270]
-         ↳ A pattern's section: one grid per shape, each with its own count. Rows arrive ordered by shape.
-        └─> DrawIndexService.renderFigure(meander: MeanderHolding): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:234]
-           ↳ Renders one meander's own figure: the band its tile repeats into, and its caption.
-          └─> DrawIndexService.renderBand(meander: MeanderHolding): string [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:214]
-             ↳ Lays one row's tile along a band of `BAND_REPEAT_COUNT` repeats.
-            └─> DrawingService.render(code: CodeObject): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:120]
-               ↳ Renders a Code to a complete SVG document: `rows` units tall, `columns` units wide, with no repeat since a Code names…
-              └─> DrawingService.codeInk(geometry: Geometry, code: CodeObject): { dots: string[]; edges: string; } [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:38]
-                 ↳ The stroked edges and the filled dot squares every point of the Code draws, in reading order.
-                └─> DrawingService.dotSquare(geometry: Geometry, origin: CanvasPoint): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:75]
-                   ↳ The path data of a filled square of the stroke width, centered on a point.
-                  └─> DrawingService.format(value: number): string [projects/meanderaw/meanderaw-core/src/modules/drawing/drawing.service.ts:86]
-                     ↳ Rounds and trims one pixel coordinate for interpolation into path data.
-                    └─> GeometryService.formatCoordinate(value: number): string [projects/meanderaw/meanderaw-core/src/modules/geometry/geometry.service.ts:52]
-                       ↳ Rounds a coordinate to five decimal places and trims any trailing zeros.
-```
-
-**71. `IsForkCharacteristicService.compute`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 IsForkCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-fork-characteristic.service.ts:64]
-   ↳ Checks the unit is one acyclic single-fork component with three free ends, no dots, and no comb.
-  └─> IsCombCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-comb-characteristic.service.ts:57]
-     ↳ Checks the unit is one straight-toothed tree with at least two forks.
-    └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
-       ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-         ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-           ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-             ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                   ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**72. `IsPureTreeCharacteristicService.compute`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 IsPureTreeCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-pure-tree-characteristic.service.ts:64]
-   ↳ Checks the unit is one acyclic multi-fork component with no cross, no dots, no comb, and no arcade.
-  └─> IsCombCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-comb-characteristic.service.ts:57]
-     ↳ Checks the unit is one straight-toothed tree with at least two forks.
-    └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
-       ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-         ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-           ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-             ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                   ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**73. `IsSnakeCharacteristicService.compute`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 IsSnakeCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-snake-characteristic.service.ts:47]
-   ↳ Checks the unit is one loop stretched along the band.
-  └─> IsClosedLoopCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/structure/is-closed-loop-characteristic.service.ts:53]
-     ↳ Checks the unit is one junction-free component closing one cycle with no free ends.
-    └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
-       ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-         ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-           ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-             ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                   ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**74. `IsWaterfallsCharacteristicService.compute`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 IsWaterfallsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-waterfalls-characteristic.service.ts:48]
-   ↳ Checks the unit is one arc that alternates every turn.
-  └─> IsSingleArcCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/structure/is-single-arc-characteristic.service.ts:53]
-     ↳ Checks the unit is one junction-free component with no cycle and two free ends.
-    └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
-       ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-         ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-           ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-             ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                   ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**75. `IsDoubleChainCharacteristicService.compute`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 IsDoubleChainCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-double-chain-characteristic.service.ts:57]
-   ↳ Checks the unit is two wrapping, reversing strands at pitch `2 rows - 2`, with runs of `width - 1` and `rows - 2`.
-  └─> StrandUtilitiesService.hasStrandEnds(context: CharacteristicContext, strands: number): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/strand-utilities.service.ts:48]
-     ↳ Whether the unit has exactly `strands` components and two free ends per component.
-    └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
-       ↳ Counts the components of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-         ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-           ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-             ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                   ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**76. `IsWhirlCharacteristicService.compute`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 IsWhirlCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:81]
-   ↳ Checks every strand winds in and back out once per row, reversing once.
-  └─> IsWhirlCharacteristicService.isOpenStrandSet(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:68]
-     ↳ Whether the ink is dot-free, junction-free, acyclic strands with two free ends each.
-    └─> BettiNumber1CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44]
-       ↳ Counts the independent loops of the wrapped repeat graph.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-         ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-           ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-             ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                   ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**77. `DrawRecordService.scoreTileCrossing`** — depth ≥ 9 · orphan-root
-
-```text
-🚀 DrawRecordService.scoreTileCrossing(rotation: CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:48]
-  └─> CharacteristicsService.tileCrossingComponentDeltaCount(code: Code | CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:306]
+🚀 DrawRecordService.scoreTileCrossing(rotation: CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-record/draw-record.service.ts:30]
+   ↳ Scores a rotation for {@link CodeService.canonicalRotation}.
+  └─> AttributesService.tileCrossingComponentDeltaCount(code: Code | CodeObject): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:300]
      ↳ Tile-crossing component delta of the Code as filed, not its repeating unit: the canonical-rotation scorer compares…
-    └─> TileCrossingComponentDeltaCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service.ts:45]
-       ↳ Subtracts the band's component count from the lone tile's.
-      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
+    └─> ConnectivityService.tileCrossingComponentDelta(matrix: Matrix): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:173]
+       ↳ How many components the tile boundary merges: those of the lone tile, less those of the band.
+      └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:100]
          ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
+        └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:33]
            ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
+          └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:86]
              ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
+            └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:89]
+              └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:90]
+                └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:81]
                    ↳ One point's identity in the graph, which is its position and nothing else.
 ```
 
-**78. `IsCrossCharacteristicService.compute`** — depth ≥ 8 · orphan-root
+**6. `LetterUtilitiesService.compute`** — depth 7 · orphan-root
 
 ```text
-🚀 IsCrossCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-cross-characteristic.service.ts:54]
-   ↳ Checks the unit crosses itself with no fork, loose end, or dot.
-  └─> FreeEndCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/free-end-count-characteristic.service.ts:44]
-     ↳ Counts the degree-one vertices of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-       ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-         ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-           ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                 ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**79. `IsMeshCharacteristicService.compute`** — depth ≥ 8 · orphan-root
-
-```text
-🚀 IsMeshCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-mesh-characteristic.service.ts:60]
-   ↳ Checks the unit is crossing lines that span both directions with nothing loose.
-  └─> FreeEndCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/free-end-count-characteristic.service.ts:44]
-     ↳ Counts the degree-one vertices of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-       ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-         ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-           ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                 ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**80. `IsLinesCharacteristicService.compute`** — depth ≥ 8 · orphan-root
-
-```text
-🚀 IsLinesCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-lines-characteristic.service.ts:47]
-   ↳ Checks the ink is horizontal only and every row wraps around the band.
-  └─> BettiNumber1CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44]
-     ↳ Counts the independent loops of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-       ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-         ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-           ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                 ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**81. `IsBoxesCharacteristicService.compute`** — depth ≥ 8 · orphan-root
-
-```text
-🚀 IsBoxesCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-boxes-characteristic.service.ts:54]
-   ↳ Checks the unit winds far more than it inflects, one hairpin per component.
-  └─> BettiNumber0CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44]
-     ↳ Counts the components of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-       ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-         ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-           ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                 ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**82. `IsChainCharacteristicService.compute`** — depth ≥ 8 · orphan-root
-
-```text
-🚀 IsChainCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-chain-characteristic.service.ts:51]
-   ↳ Checks the unit winds past its hairpins and links across the tile edge.
-  └─> TileCrossingComponentDeltaCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service.ts:45]
-     ↳ Subtracts the band's component count from the lone tile's.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-       ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-         ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-           ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                 ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**83. `IsSwirlCharacteristicService.compute`** — depth ≥ 8 · orphan-root
-
-```text
-🚀 IsSwirlCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-swirl-characteristic.service.ts:57]
-   ↳ Checks the unit winds one way for two turns per row, less two.
-  └─> BettiNumber1CountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44]
-     ↳ Counts the independent loops of the wrapped repeat graph.
-    └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-       ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-      └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-         ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-        └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-           ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-          └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-            └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-              └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-                 ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**84. `CharacteristicsService.onApplicationBootstrap`** — depth ≥ 7 · lifecycle
-
-```text
-🚀 CharacteristicsService.onApplicationBootstrap(): void [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:263]
-   ↳ Discovers and checks every evaluator at boot, so a missing, unknown, doubly claimed or mistyped key stops startup…
-  └─> CharacteristicsService.evaluators(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:133]
-     ↳ Every evaluator in key-list order, discovering them the first time only.
-    └─> CharacteristicsService.discover(): readonly CharacteristicEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:96]
-       ↳ Every discovered evaluator, lone or grouped, checked against the key lists and ordered by them.
-      └─> CharacteristicsService.flatMap(…)(…): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:101]
-        └─> CharacteristicsService.candidates(instance: unknown): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:86]
-           ↳ The evaluator candidates a discovered provider holds: itself when evaluator-shaped, or each evaluator-shaped member of…
-          └─> CharacteristicsService.filter(…)(member: unknown): member is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:90]
-            └─> CharacteristicsService.isCandidateEvaluator(value: unknown): value is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:140]
-               ↳ Whether a discovered provider has an evaluator's shape: a `compute` method and metadata naming a string key.
-```
-
-**85. `TileCrossingCycleCountCharacteristicService.compute`** — depth ≥ 7 · orphan-root
-
-```text
-🚀 TileCrossingCycleCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-cycle-count-characteristic.service.ts:45]
-   ↳ Subtracts the lone tile's loop count from the band's.
-  └─> ConnectivityService.connectivity(matrix: Matrix, unwrapped?: boolean): Connectivity [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100]
-     ↳ How many pieces one repeat's ink falls into, how many independent loops it closes, and how many of its points terminate.
-    └─> ConnectivityService.adjacency(matrix: Matrix, edges: readonly CodeEdge[]): InkAdjacency<string> [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33]
-       ↳ The Matrix's edges as an {@link InkAdjacency}, which is all {@link GraphService.components} needs of it.
-      └─> ConnectivityService.nodes(matrix: Matrix): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86]
-         ↳ Every point the Matrix spells, inked dots included — a point on no edge at all is a component of its own.
-        └─> ConnectivityService.from(…)(_unused: unknown, row: number): string[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89]
-          └─> ConnectivityService.from(…)(_column: unknown, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90]
-            └─> ConnectivityService.key(row: number, column: number): string [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:81]
-               ↳ One point's identity in the graph, which is its position and nothing else.
-```
-
-**86. `IsParallelCharacteristicService.compute`** — depth 7 · orphan-root
-
-```text
-🚀 IsParallelCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-parallel-characteristic.service.ts:55]
-   ↳ Checks the unit is junction-free strokes that turn back at most once in a row.
-  └─> MaxMonotonicTurnLengthCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/max-monotonic-turn-length-characteristic.service.ts:48]
-     ↳ Finds the longest same-handed run of turns over every strand.
-    └─> PathUtilitiesService.strands(edges: readonly CodeEdge[]): Strand[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:195]
-       ↳ Cuts one repeat's ink into strands: maximal runs through degree-two points over the cyclic band.
-      └─> PathUtilitiesService.walk(graph: HalfEdgeGraph, start: HalfEdge, visited: Set<number>): Turn[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:101]
-         ↳ Walks one strand from `start` until it ends or returns to an edge already walked, marking every edge it crosses.
-        └─> PathUtilitiesService.continuation(graph: HalfEdgeGraph, arrival: HalfEdge): HalfEdge | undefined [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:39]
-           ↳ The half-edge a strand leaves by after arriving along `arrival`, or `undefined` when it arrives at a free end or a…
-          └─> PathUtilitiesService.find(…)(halfEdge: HalfEdge): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:47]
-            └─> PathUtilitiesService.opposite(heading: Heading): Heading [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:75]
-               ↳ The heading pointing the other way.
-```
-
-**87. `IsClaspsCharacteristicService.compute`** — depth 7 · orphan-root
-
-```text
-🚀 IsClaspsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-clasps-characteristic.service.ts:58]
-   ↳ Checks the unit is hooks that wind once per row, less one, and reverse tightly.
-  └─> ReversesAtItsTightestTurnCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:309]
-     ↳ Walks every strand of a junction-free Code's wrapped repeat graph, reporting whether any turn lands exactly one step…
-    └─> ReversesAtItsTightestTurnCharacteristicService.tracePaths(adjacency: Map<string, string[]>, columns: number): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:234]
-       ↳ Traces every disjoint path in the adjacency graph, reporting whether any of them turns tightly.
-      └─> ReversesAtItsTightestTurnCharacteristicService.traceSinglePath(…): void [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:257]
-         ↳ Traces a single path starting from a node.
-        └─> ReversesAtItsTightestTurnCharacteristicService.advancePath(…): { currentNode: string; direction: number; nextNode: string | undefined; stepsSinceTurn: number; } [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:48]
-           ↳ Advances one step along the path and updates tracking state.
-          └─> ReversesAtItsTightestTurnCharacteristicService.getDirection(from: string, to: string, columns: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:189]
-             ↳ Returns 0=Up, 1=Right, 2=Down, 3=Left or -1 if invalid.
-            └─> ReversesAtItsTightestTurnCharacteristicService.parseKey(key: string): { column: number; row: number; } [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:225]
-               ↳ Parses a node string key into column and row integers.
-```
-
-**88. `LetterUtilitiesService.compute`** — depth 7 · orphan-root
-
-```text
-🚀 LetterUtilitiesService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:137]
-  └─> LetterUtilitiesService.count(…): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:73]
+🚀 LetterUtilitiesService.compute(context: AttributeContext): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:129]
+  └─> LetterUtilitiesService.count(context: AttributeContext, template: readonly string[], ink: string): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:74]
      ↳ The count of `template` glyphs in a context, scanned the first time any evaluator asks. `ink` is the template's rows…
-    └─> SubmatrixUtilitiesService.countIsolatedGlyphs(matrix: Matrix, template: readonly string[]): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:86]
+    └─> SubmatrixUtilitiesService.countIsolatedGlyphs(matrix: Matrix, template: readonly string[]): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:86]
        ↳ Counts the isolated glyphs of a matrix drawn exactly as `template`, a hexadecimal-digit grid with `.` outside the glyph.
-      └─> SubmatrixUtilitiesService.digitGrid(matrix: Matrix): readonly (readonly number[])[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:162]
+      └─> SubmatrixUtilitiesService.digitGrid(matrix: Matrix): readonly (readonly number[])[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:114]
          ↳ Every point's digit, row by row, as {@link SubmatrixUtilitiesService.pointDigitAt} spells it.
-        └─> SubmatrixUtilitiesService.map(…)(points: readonly MatrixPoint[], row: number): number[] [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:168]
-          └─> SubmatrixUtilitiesService.map(…)(_point: MatrixPoint, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:169]
-            └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
+        └─> SubmatrixUtilitiesService.map(…)(points: readonly MatrixPoint[], row: number): number[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:120]
+          └─> SubmatrixUtilitiesService.map(…)(_point: MatrixPoint, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:121]
+            └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:158]
                ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**89. `AggregateCommand.run`** — depth 6 · decorated-method
+**7. `AttributesService.onApplicationBootstrap`** — depth ≥ 6 · lifecycle
 
 ```text
-🚀 AggregateCommand.run(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/aggregate/aggregate.command.ts:39]
-   ↳ Rebuilds every count table in one transaction.
-  └─> MeanderawDatabaseAggregatesService.rebuild(): Promise<void> [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:80]
-     ↳ Rebuilds every count table and `meanderCount` in one transaction.
-    └─> MeanderawDatabaseAggregatesService.transaction(…)(manager: EntityManager): Promise<void> [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:85]
-      └─> MeanderawDatabaseAggregatesService.swap(…): Promise<void> [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:35]
-         ↳ Fills a table beside `entity`'s from `select`, keys it, then swaps it in.
-        └─> MeanderawDatabaseAggregatesService.table(entity: new () => object): string [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:69]
-           ↳ A table's schema-qualified, quoted name, for raw SQL.
-          └─> MeanderawDatabaseAggregatesService.map(…)(part: string): string [projects/meanderaw/meanderaw-db/src/modules/database/modules/aggregate/meanderaw-database-aggregates.service.ts:73]
+🚀 AttributesService.onApplicationBootstrap(): void [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:255]
+   ↳ Discovers and checks every evaluator at boot, so a missing, unknown, doubly claimed or mistyped key stops startup…
+  └─> AttributesService.evaluators(): readonly AttributeEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:144]
+     ↳ Every evaluator in key-list order, discovering them the first time only.
+    └─> AttributesService.discover(): readonly AttributeEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:101]
+       ↳ Every discovered evaluator, lone or grouped, checked against the key lists and ordered by them.
+      └─> AttributesService.candidates(instance: unknown): readonly CandidateEvaluator[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:91]
+         ↳ The evaluator candidates a discovered provider holds: itself when evaluator-shaped, or each evaluator-shaped member of…
+        └─> AttributesService.filter(…)(member: unknown): member is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:95]
+          └─> AttributesService.isCandidateEvaluator(value: unknown): value is CandidateEvaluator [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:165]
+             ↳ Whether a discovered provider has an evaluator's shape: a `compute` method and metadata naming a string key.
 ```
 
-**90. `HorizontalRectangleCountCharacteristicService.compute`** — depth ≥ 6 · orphan-root
+**8. `RectangleUtilitiesService.compute`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 HorizontalRectangleCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/horizontal-rectangle-count-characteristic.service.ts:46]
-   ↳ Counts the isolated rings whose width and height compare as `w > h`.
-  └─> RectangleUtilitiesService.countIsolatedRectangles(matrix: Matrix, isCounted: (width: number, height: number) => boolean): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:137]
+🚀 RectangleUtilitiesService.compute({ matrix }: AttributeContext): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:32]
+  └─> RectangleUtilitiesService.countIsolatedRectangles(matrix: Matrix, isCounted: (width: number, height: number) => boolean): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:173]
      ↳ Counts the isolated rectangles of a matrix whose size `isCounted` accepts.
-    └─> RectangleUtilitiesService.isIsolatedRectangleAt(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:30]
+    └─> RectangleUtilitiesService.isIsolatedRectangleAt(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:66]
        ↳ Whether a rectangle with its north-west corner at `origin`, of a size `isCounted` accepts, closes its ring exactly.
-      └─> RectangleUtilitiesService.ringCloses(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:69]
+      └─> RectangleUtilitiesService.ringCloses(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:105]
          ↳ Whether the bottom and right sides of a ring, with top and left at their corners, are straights meeting at a south-east…
-        └─> RectangleUtilitiesService.from(…)(_unused: unknown, offset: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:76]
-          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
+        └─> RectangleUtilitiesService.from(…)(_unused: unknown, offset: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:112]
+          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:158]
              ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**91. `VerticalRectangleCountCharacteristicService.compute`** — depth ≥ 6 · orphan-root
+**9. `RectangleUtilitiesService.compute`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 VerticalRectangleCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/vertical-rectangle-count-characteristic.service.ts:46]
-   ↳ Counts the isolated rings whose width and height compare as `w < h`.
-  └─> RectangleUtilitiesService.countIsolatedRectangles(matrix: Matrix, isCounted: (width: number, height: number) => boolean): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:137]
+🚀 RectangleUtilitiesService.compute({ matrix }: AttributeContext): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:46]
+  └─> RectangleUtilitiesService.countIsolatedRectangles(matrix: Matrix, isCounted: (width: number, height: number) => boolean): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:173]
      ↳ Counts the isolated rectangles of a matrix whose size `isCounted` accepts.
-    └─> RectangleUtilitiesService.isIsolatedRectangleAt(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:30]
+    └─> RectangleUtilitiesService.isIsolatedRectangleAt(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:66]
        ↳ Whether a rectangle with its north-west corner at `origin`, of a size `isCounted` accepts, closes its ring exactly.
-      └─> RectangleUtilitiesService.ringCloses(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:69]
+      └─> RectangleUtilitiesService.ringCloses(…): boolean [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:105]
          ↳ Whether the bottom and right sides of a ring, with top and left at their corners, are straights meeting at a south-east…
-        └─> RectangleUtilitiesService.from(…)(_unused: unknown, offset: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:76]
-          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
+        └─> RectangleUtilitiesService.from(…)(_unused: unknown, offset: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:112]
+          └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:158]
              ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
 ```
 
-**92. `IsBarsCharacteristicService.compute`** — depth 5 · orphan-root
+**10. `anyOf`** — depth 5 · orphan-root
 
 ```text
-🚀 IsBarsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-bars-characteristic.service.ts:53]
-   ↳ Checks the ink is vertical only, fully inked, and spans the band.
-  └─> LongestVerticalRunLengthCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/longest-vertical-run-length-characteristic.service.ts:46]
-     ↳ Finds the longest vertical run over every column.
-    └─> RunUtilitiesService.longestVerticalRunLength(matrix: Matrix): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:80]
-       ↳ The longest vertical run of ink in the Code. Rows do not wrap; the first and last sit against the border rules.
-      └─> RunUtilitiesService.from(…)(_unused: unknown, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:87]
-        └─> RunUtilitiesService.longestColumnRunLength(matrix: Matrix, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:24]
-           ↳ The longest straight run of ink in `column`, reading each row's south arm directly and never wrapping across rows.
+🚀 anyOf(...operands: readonly AttributeOperand[]): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:19]
+   ↳ At least one operand holds.
+  └─> atLeast(left: AttributeOperand, right: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:26]
+     ↳ Whether `left` is `right` or more.
+    └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+       ↳ An operator node over its operands.
+      └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+        └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+           ↳ The node an operand stands for.
 ```
 
-**93. `DrawIndexService.rows`** — depth 5 · orphan-root
+**11. `allOf`** — depth 4 · orphan-root
 
 ```text
-🚀 DrawIndexService.rows(…): AsyncGenerator<MeanderHolding[], any, any> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:322]
-  └─> DatabaseService.patternRows(key: string, batchSize?: number): AsyncGenerator<MeanderHolding[]> [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:181]
-     ↳ The rows one pattern holds for, `batchSize` at a time in page order, each with its held booleans.
-    └─> DatabaseService.heldBooleans(ids: readonly string[]): Promise<Map<string, Record<string, true>>> [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:50]
-       ↳ The booleans each of `ids` holds, by meander id.
-      └─> DatabaseService.table(entity: new () => object): string [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:96]
-         ↳ A table's schema-qualified, quoted name, for raw SQL.
-        └─> DatabaseService.map(…)(part: string): string [projects/meanderaw/meanderaw-db/src/modules/database/database.service.ts:100]
+🚀 allOf(...operands: readonly AttributeOperand[]): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:12]
+   ↳ Every operand holds.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
 ```
 
-**94. `DrawPoolService.onModuleDestroy`** — depth 3 · lifecycle
+**12. `atMost`** — depth 4 · orphan-root
 
 ```text
-🚀 DrawPoolService.onModuleDestroy(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:187]
+🚀 atMost(left: AttributeOperand, right: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:34]
+   ↳ Whether `left` is `right` or less.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
+```
+
+**13. `difference`** — depth 4 · orphan-root
+
+```text
+🚀 difference(left: AttributeOperand, right: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:50]
+   ↳ `left` less `right`.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
+```
+
+**14. `equals`** — depth 4 · orphan-root
+
+```text
+🚀 equals(left: AttributeOperand, right: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:58]
+   ↳ Whether `left` and `right` are the same.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
+```
+
+**15. `negation`** — depth 4 · orphan-root
+
+```text
+🚀 negation(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:66]
+   ↳ Whether the operand does not hold.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
+```
+
+**16. `product`** — depth 4 · orphan-root
+
+```text
+🚀 product(...operands: readonly AttributeOperand[]): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:87]
+   ↳ The operands multiplied together.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
+```
+
+**17. `quotient`** — depth 4 · orphan-root
+
+```text
+🚀 quotient(left: AttributeOperand, right: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:94]
+   ↳ `left` divided by `right`.
+  └─> operation(…): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109]
+     ↳ An operator node over its operands.
+    └─> map(…)(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114]
+      └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+         ↳ The node an operand stands for.
+```
+
+**18. `AttributesService.constructor`** — depth 4 · orphan-root
+
+```text
+🚀 AttributesService.constructor(…): AttributesService [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:43]
+  └─> AttributeExpressionsService.metadata(): readonly AttributeMetadata[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:113]
+     ↳ Each combined attribute's catalog entry.
+    └─> CombinedAttributesService.definitions(): readonly CombinedAttribute[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/modules/combined-attributes/combined-attributes.service.ts:30]
+       ↳ Every combined attribute: sums, then comparisons, then the patterns that read them.
+      └─> PatternAttributesService.definitions(): readonly CombinedAttribute[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/modules/combined-attributes/modules/pattern-attributes/pattern-attributes.service.ts:36]
+         ↳ Every pattern.
+```
+
+**19. `RunUtilitiesService.compute`** — depth 4 · orphan-root
+
+```text
+🚀 RunUtilitiesService.compute({ matrix }: AttributeContext): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:28]
+  └─> RunUtilitiesService.longestHorizontalRunLength(matrix: Matrix): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:99]
+     ↳ The longest horizontal run of ink, wrapping across the tile seam.
+    └─> RunUtilitiesService.map(…)(row: readonly MatrixPoint[]): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:106]
+      └─> RunUtilitiesService.longestRowRunLength(row: Matrix[number], columns: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:76]
+         ↳ The longest straight run of ink in one row, reading its east arm around the row's own column span twice and capping at…
+```
+
+**20. `RunUtilitiesService.compute`** — depth 4 · orphan-root
+
+```text
+🚀 RunUtilitiesService.compute({ matrix }: AttributeContext): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:41]
+  └─> RunUtilitiesService.longestVerticalRunLength(matrix: Matrix): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:114]
+     ↳ The longest vertical run of ink in the Code. Rows do not wrap; the first and last sit against the border rules.
+    └─> RunUtilitiesService.from(…)(_unused: unknown, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:121]
+      └─> RunUtilitiesService.longestColumnRunLength(matrix: Matrix, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:58]
+         ↳ The longest straight run of ink in `column`, reading each row's south arm directly and never wrapping across rows.
+```
+
+**21. `DrawPoolService.onModuleDestroy`** — depth 3 · lifecycle
+
+```text
+🚀 DrawPoolService.onModuleDestroy(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:209]
    ↳ Ends the pool's threads with the application, so none outlives it.
-  └─> DrawPoolService.close(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:179]
-     ↳ Ends every thread the pool spawned; the next shape spawns fresh ones.
-    └─> DrawPoolService.map(…)(worker: Worker): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:183]
+  └─> DrawPoolService.close(): Promise<void> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:174]
+     ↳ Ends every thread the pool spawned; the next batch spawns fresh ones.
+    └─> DrawPoolService.map(…)({ worker }: DrawPoolThread): Promise<number> [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:178]
 ```
 
-**95. `BottomBorderTouchCountCharacteristicService.compute`** — depth 3 · orphan-root
+**22. `pattern`** — depth 3 · orphan-root
 
 ```text
-🚀 BottomBorderTouchCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/border-touch/bottom-border-touch-count-characteristic.service.ts:49]
-   ↳ Counts the separate runs of ink on the last row.
-  └─> PathUtilitiesService.rowTouchCount(edges: readonly CodeEdge[], row: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:168]
-     ↳ Separate runs of ink touching `row`, joined by eastward edges and wrapping across the tile.
-    └─> PathUtilitiesService.position(key: string): { column: number; row: number; } [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:84]
-       ↳ The row and column a `row,column` point key names.
+🚀 pattern(…): CombinedAttribute [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:71]
+   ↳ A named pattern: a yes-or-no value of the `pattern` field.
+  └─> combined(metadata: AttributeMetadata, expression: AttributeOperand): CombinedAttribute [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:42]
+     ↳ A combined attribute: its catalog entry and the tree that defines it.
+    └─> toExpression(operand: AttributeOperand): ExpressionTree [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:121]
+       ↳ The node an operand stands for.
 ```
 
-**96. `TopBorderTouchCountCharacteristicService.compute`** — depth 3 · orphan-root
+**23. `HistoricalCorpusService.constructor`** — depth 3 · orphan-root
 
 ```text
-🚀 TopBorderTouchCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/border-touch/top-border-touch-count-characteristic.service.ts:49]
-   ↳ Counts the separate runs of ink on the first row.
-  └─> PathUtilitiesService.rowTouchCount(edges: readonly CodeEdge[], row: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:168]
-     ↳ Separate runs of ink touching `row`, joined by eastward edges and wrapping across the tile.
-    └─> PathUtilitiesService.position(key: string): { column: number; row: number; } [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:84]
-       ↳ The row and column a `row,column` point key names.
+🚀 HistoricalCorpusService.constructor(): HistoricalCorpusService [projects/meanderaw/meanderaw-cli/src/modules/corpus/modules/historical-corpus/historical-corpus.service.ts:17]
+  └─> HistoricalCorpusService.map(…)(line: string): CorpusEntry [projects/meanderaw/meanderaw-cli/src/modules/corpus/modules/historical-corpus/historical-corpus.service.ts:22]
+    └─> HistoricalCorpusService.parse(line: string): CorpusEntry [projects/meanderaw/meanderaw-cli/src/modules/corpus/modules/historical-corpus/historical-corpus.service.ts:35]
+       ↳ Reads one `<rows>x<columns> <code>` line, throwing on any other shape.
 ```
 
-**97. `EmbeddedUCountCharacteristicService.compute`** — depth 3 · orphan-root
+**24. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 EmbeddedUCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/embedded/embedded-u-count-characteristic.service.ts:88]
-   ↳ Counts every 2×2 window whose ink forms a U in any rotation.
-  └─> EmbeddedUCountCharacteristicService.windowDigits(…): { bl: number; br: number; tl: number; tr: number; } [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/embedded/embedded-u-count-characteristic.service.ts:68]
-     ↳ Every 2×2 window's four digits, read without wrapping past the last row.
-    └─> SubmatrixUtilitiesService.pointDigitAt(matrix: Matrix, row: number, column: number): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:206]
-       ↳ The hexadecimal Code digit at `(row, column)`, columns wrapping; -1 past the top or bottom row.
+🚀 main(): Promise<void> [projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts:8]
+   ↳ Bootstraps the NestJS CLI application via `nest-commander`, wiring up pino logging before the module initializes.
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/meanderaw/meanderaw-cli/src/meanderaw-cli.constants.ts:21]
+     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 
-**98. `IsDotsCharacteristicService.compute`** — depth 3 · orphan-root
+**25. `inScript`** — depth 2 · orphan-root
 
 ```text
-🚀 IsDotsCharacteristicService.compute(context: CharacteristicContext): boolean [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-dots-characteristic.service.ts:43]
-   ↳ Checks no point of the unit is inked.
-  └─> InkPointCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/ink-counts/ink-point-count-characteristic.service.ts:45]
-     ↳ Counts the points that carry at least one arm.
-    └─> PointUtilitiesService.armCount(point: MatrixPoint): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/point-utilities.service.ts:27]
-       ↳ How many of a point's four arms carry ink, read off its digit.
+🚀 inScript(…): readonly (LetterFacts & { readonly key: (name: LetterOrientationName) => `${Letter["prefix"]}${LetterOrientationName}${Script}Count`; readonly script: Script; })[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.constants.ts:21]
+   ↳ Adds each letter's script, and the key of each orientation.
+  └─> map(…)(…): Letter & { key: (name: LetterOrientationName) => `${string}Northeast${Script}Count` | `${string}Northwest${Script}Count` | `${string}Southeast${Script}Count` | `${string}Southwest${Script}Count` | `${string}NortheastHalf${Script}Count` | ... 10 more ... | `${string}SouthwestThreeQuarter${Script}Count`; script: Scrip... [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.constants.ts:33]
 ```
 
-**99. `TileEnumerationService.isMatching`** — depth 3 · orphan-root
+**26. `flatMap(…)`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 TileEnumerationService.isMatching(tile: Tile): boolean [projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:158]
-   ↳ Whether every point of a tile touches at most one edge (the retired `mosaic` exact-cover rule).
-  └─> TileService.incidentEdges(tile: Tile, row: number, column: number): number [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:175]
-     ↳ Distinct edges touching a point. Differs from {@link degree} only at one column, where an eastward edge loops back.
-    └─> TileService.degree(directions: Directions): number [projects/meanderaw/meanderaw-core/src/modules/tile/tile.service.ts:152]
-       ↳ A point's degree: how many of its four direction bits are set. A dot is 0, a corner 2, a crossing 4.
+🚀 flatMap(…)(…): ("ainFinalNortheastArabicCount" | "ainInitialNortheastArabicCount" | "ainIsolatedNortheastArabicCount" | "ainMedialNortheastArabicCount" | "alefFinalNortheastArabicCount" | ... 1642 more ... | "zSouthwestThreeQuarterLatinCount")[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:9]
+  └─> map(…)(…): "ainFinalNortheastArabicCount" | "ainInitialNortheastArabicCount" | "ainIsolatedNortheastArabicCount" | "ainMedialNortheastArabicCount" | "alefFinalNortheastArabicCount" | ... 1642 more ... | "zSouthwestThreeQuarterLatinCount" [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:10]
 ```
 
-**100. `DrawIndexService.rows`** — depth 3 · orphan-root
+**27. `add`** — depth 2 · orphan-root
 
 ```text
-🚀 DrawIndexService.rows(…): (readonly MeanderHolding[])[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:352]
-  └─> DrawIndexService.heldRows(…): (readonly MeanderHolding[])[] [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:130]
-     ↳ A pattern's rows already in memory, in the order its page lists them.
-    └─> DrawIndexService.toSorted(…)(left: MeanderHolding, right: MeanderHolding): number [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:137]
+🚀 add(values: readonly number[]): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:11]
+  └─> reduce(…)(total: number, value: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:11]
 ```
 
-**101. `SouthEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
+**28. `and`** — depth 2 · orphan-root
 
 ```text
-🚀 SouthEdgeCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/south-edge-count-characteristic.service.ts:46]
-   ↳ Counts the points with a south arm.
-  └─> SubmatrixUtilitiesService.countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:114]
-     ↳ Counts the points whose ink leaves by `arm`, whatever other arms they carry. This is every directional edge count.
+🚀 and(values: readonly number[]): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:12]
+  └─> every(…)(value: number): boolean [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:12]
 ```
 
-**102. `WestEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
+**29. `multiply`** — depth 2 · orphan-root
 
 ```text
-🚀 WestEdgeCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/west-edge-count-characteristic.service.ts:46]
-   ↳ Counts the points with a west arm.
-  └─> SubmatrixUtilitiesService.countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:114]
-     ↳ Counts the points whose ink leaves by `arm`, whatever other arms they carry. This is every directional edge count.
+🚀 multiply(values: readonly number[]): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:17]
+  └─> reduce(…)(total: number, value: number): number [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:17]
 ```
 
-**103. `DoubleVerticalEdgeCountCharacteristicService.compute`** — depth 2 · orphan-root
+**30. `carrying`** — depth 2 · orphan-root
 
 ```text
-🚀 DoubleVerticalEdgeCountCharacteristicService.compute(context: CharacteristicContext): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/edge-counts/double-vertical-edge-count-characteristic.service.ts:47]
-   ↳ Counts the points whose only arms are north and south.
-  └─> SubmatrixUtilitiesService.countPointsWithExactArms(matrix: Matrix, arms: readonly MatrixPointArm[]): number [projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:132]
-     ↳ Counts the points whose ink leaves by exactly `arms`, every other arm clear.
+🚀 carrying(arm: MatrixPointArm): PointCondition [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.constants.ts:17]
+   ↳ Counts the points carrying `arm`, whatever their other arms.
+  └─> pointsWhere(condition: string): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.constants.ts:13]
+     ↳ The count of points in M meeting `condition`, in LaTeX.
 ```
 
-**104. `DrawPoolService.onMessage`** — depth ≥ 2 · orphan-root
+**31. `exactly`** — depth 2 · orphan-root
 
 ```text
-🚀 DrawPoolService.onMessage(reply: DrawWorkerReply): void [projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:71]
-  └─> DrawWorkerError.constructor(message: string): DrawWorkerError [projects/meanderaw/meanderaw-cli/src/modules/draw/draw.constants.ts:17]
+🚀 exactly(...arms: MatrixPointArm[]): PointCondition [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.constants.ts:23]
+   ↳ Counts the points carrying exactly `arms`, spelled in that order.
+  └─> pointsWhere(condition: string): string [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.constants.ts:13]
+     ↳ The count of points in M meeting `condition`, in LaTeX.
+```
+
+**32. `PointCountAttributesService.map(…)`** — depth 2 · orphan-root
+
+```text
+🚀 PointCountAttributesService.map(…)(count: PointCount): AttributeEvaluator<number> [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.service.ts:24]
+  └─> PointCountAttributesService.evaluator({ isCounted, ...metadata }: PointCount): AttributeEvaluator<number> [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.service.ts:29]
+     ↳ Evaluates `count` over a matrix's points.
 ```
 
 </details>
@@ -2247,304 +455,259 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `CorpusService.ingestOne` | 12 | `CodeService.parse`, `CorpusService.canonicalRotation(…)`, `CodeService.canonicalRotation`, `CharacteristicsService.compute`, `CharacteristicsService.isReducible`, `CodeService.format`, `DatabaseService.findOneByCode`, `DatabaseService.save`, `CharacteristicsService.stored`, `CorpusService.symmetricalCodes(…)`, `CodeService.symmetricalCodes`, `DuplicateCorpusCodeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:46` |
-| `IsForkCharacteristicService.compute` | 7 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `IsCombCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-fork-characteristic.service.ts:64` |
-| `IsPureTreeCharacteristicService.compute` | 7 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `IsCombCharacteristicService.compute`, `IsArcadeCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-pure-tree-characteristic.service.ts:64` |
+| `AttributeDefinitionsService.built` | 7 | `AttributeDefinitionsService.map(…)`, `AttributeDefinitionsService.map(…)`, `AttributeDefinitionsService.map(…)`, `AttributesService.metadata`, `AttributeDefinitionsService.map(…)`, `AttributeDefinitionsService.placed`, `AttributeDefinitionsService.forms` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:86` |
+| `AttributeCatalogService.syncExpressions` | 7 | `AttributeCatalogService.map(…)`, `AttributeCatalogService.groupBy(…)`, `AttributeCatalogService.sortBy(…)`, `AttributeCatalogService.map(…)`, `AttributeCatalogService.syncTree`, `AttributeCatalogService.removeRoots`, `AttributeCatalogService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:246` |
+| `PathCountAttributesService.measure` | 7 | `ConnectivityService.connectivity`, `ConnectivityService.edges`, `PathUtilitiesService.rowTouchCount`, `ConnectivityService.runningPieces`, `ConnectivityService.tileCrossingComponentDelta`, `PathCountAttributesService.turnCounts`, `PathUtilitiesService.strands` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:60` |
 
 <details>
-<summary>289 more callables</summary>
+<summary>244 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `TileEnumerationService.enumerate` | 7 | `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.edges`, `TileEnumerationService.map(…)`, `TileEnumerationService.toSorted(…)`, `TileEnumerationService.map(…)`, `TileEnumerationService.orbitMinima` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:122` |
-| `DrawRecordService.record` | 7 | `CodeService.parse`, `CodeService.canonicalRotation`, `CharacteristicsService.compute`, `CharacteristicsService.isReducible`, `CharacteristicsService.stored`, `CodeService.format`, `CodeService.symmetricalCodes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:36` |
-| `CharacteristicsService.stored` | 6 | `CharacteristicsService.find(…)`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)`, `CharacteristicsService.map(…)`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:270` |
-| `IsArcadeCharacteristicService.compute` | 6 | `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-arcade-characteristic.service.ts:61` |
-| `IsMeshCharacteristicService.compute` | 6 | `CrossCountCharacteristicService.compute`, `CornerCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `TileCrossingCountCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-mesh-characteristic.service.ts:60` |
-| `IsDoubleChainCharacteristicService.compute` | 6 | `CompoundUtilitiesService.isJunctionFree`, `StrandUtilitiesService.hasStrandEnds`, `BettiNumber1CountCharacteristicService.compute`, `StrandUtilitiesService.isWrappingReversal`, `LongestHorizontalRunLengthCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-double-chain-characteristic.service.ts:57` |
-| `IsWhirlCharacteristicService.compute` | 6 | `BettiNumber0CountCharacteristicService.compute`, `IsWhirlCharacteristicService.isOpenStrandSet`, `MaxMonotonicTurnLengthCharacteristicService.compute`, `TotalTurnCountCharacteristicService.compute`, `InflectionCountCharacteristicService.compute`, `LongestHorizontalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:81` |
-| `TileEnumerationService.orbitMinima` | 6 | `TileEnumerationService.edges`, `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.map(…)`, `SymmetryService.edgePermutations`, `TileEnumerationService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:181` |
-| `DrawIndexService.pages` | 6 | `DrawIndexService.group(…)`, `DrawIndexService.group`, `DrawIndexService.flatMap(…)`, `DrawIndexService.indexPage`, `DrawIndexService.map(…)`, `DrawIndexService.patternPage` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:167` |
-| `DrawIndexService.renderBand` | 6 | `GeometryService.compute`, `DrawIndexService.format`, `DrawIndexService.escape`, `CodeService.parse`, `DrawingService.render`, `DrawIndexService.renderRepeats` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:214` |
-| `DrawCommand.drawAll` | 6 | `DatabaseService.clear`, `CorpusService.ingest`, `DrawCommand.map(…)`, `DrawEnumerationService.drawAll`, `DrawCommand.writePages`, `MeanderawDatabaseAggregatesService.rebuild` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:74` |
-| `IsCombCharacteristicService.compute` | 5 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `CrossCountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `TotalTurnCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-comb-characteristic.service.ts:57` |
-| `IsClaspsCharacteristicService.compute` | 5 | `CompoundUtilitiesService.isJunctionFree`, `ReversesAtItsTightestTurnCharacteristicService.compute`, `EndsAreLatticeNeighborsCharacteristicService.compute`, `LongestHorizontalRunLengthCharacteristicService.compute`, `MaxMonotonicTurnLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-clasps-characteristic.service.ts:58` |
-| `IsSwirlCharacteristicService.compute` | 5 | `MaxMonotonicTurnLengthCharacteristicService.compute`, `CompoundUtilitiesService.isJunctionFree`, `BettiNumber1CountCharacteristicService.compute`, `TightestTurnCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-swirl-characteristic.service.ts:57` |
-| `IsWhirlCharacteristicService.isOpenStrandSet` | 5 | `CompoundUtilitiesService.isJunctionFree`, `DotCountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `BettiNumber0CountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-whirl-characteristic.service.ts:68` |
-| `LetterUtilitiesService.orientation` | 5 | `LetterUtilitiesService.parse`, `LetterUtilitiesService.flips`, `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.turnClockwise`, `SubmatrixUtilitiesService.glyphWindow` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:190` |
-| `RectangleUtilitiesService.ringCloses` | 5 | `RectangleUtilitiesService.from(…)`, `RectangleUtilitiesService.from(…)`, `SubmatrixUtilitiesService.pointDigitAt`, `RectangleUtilitiesService.every(…)`, `RectangleUtilitiesService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:69` |
-| `DrawEnumerationService.persist` | 5 | `DatabaseService.codes`, `DrawPoolService.batches`, `DatabaseService.saveAll`, `DrawEnumerationService.filter(…)`, `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:47` |
-| `DrawIndexService.shapeSections` | 5 | `DrawIndexService.reduce(…)`, `DrawIndexService.map(…)`, `DrawIndexService.sectionHead`, `DrawIndexService.renderFigure`, `DrawIndexService.shapeHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:270` |
-| `ConnectivityService.connectivity` | 4 | `ConnectivityService.edges`, `ConnectivityService.adjacency`, `GraphService.components`, `ConnectivityService.freeEnds` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:100` |
-| `CharacteristicsService.discover` | 4 | `CharacteristicsService.flatMap(…)`, `CharacteristicsService.verify`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:96` |
-| `CharacteristicsService.verify` | 4 | `CharacteristicsService.isCharacteristicEvaluator`, `CharacteristicsService.isCharacteristicKey`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:188` |
-| `CharacteristicsService.compute` | 4 | `CharacteristicContextService.create`, `CharacteristicsService.map(…)`, `CharacteristicsService.evaluators`, `CharacteristicsService.assertCharacteristics` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:236` |
-| `SubmatrixUtilitiesService.countIsolatedGlyphs` | 4 | `SubmatrixUtilitiesService.glyphCells`, `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.digitGrid`, `SubmatrixUtilitiesService.matchesAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:86` |
-| `ReversesAtItsTightestTurnCharacteristicService.traceSinglePath` | 4 | `ReversesAtItsTightestTurnCharacteristicService.findStartNode`, `ReversesAtItsTightestTurnCharacteristicService.findNextNode`, `ReversesAtItsTightestTurnCharacteristicService.advancePath`, `ReversesAtItsTightestTurnCharacteristicService.checkFinalLoopTurn` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:257` |
-| `ReversesAtItsTightestTurnCharacteristicService.compute` | 4 | `ReversesAtItsTightestTurnCharacteristicService.isJunctionFree`, `ConnectivityService.edges`, `ReversesAtItsTightestTurnCharacteristicService.buildAdjacencyGraph`, `ReversesAtItsTightestTurnCharacteristicService.tracePaths` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:309` |
-| `CornerCountCharacteristicService.compute` | 4 | `NorthEastCornerCountCharacteristicService.compute`, `NorthWestCornerCountCharacteristicService.compute`, `SouthEastCornerCountCharacteristicService.compute`, `SouthWestCornerCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/corner/corner-count-characteristic.service.ts:56` |
-| `ForkCountCharacteristicService.compute` | 4 | `NorthForkCountCharacteristicService.compute`, `SouthForkCountCharacteristicService.compute`, `EastForkCountCharacteristicService.compute`, `WestForkCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/fork/fork-count-characteristic.service.ts:55` |
-| `IsClosedLoopCharacteristicService.compute` | 4 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `CompoundUtilitiesService.isJunctionFree` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/structure/is-closed-loop-characteristic.service.ts:53` |
-| `IsSingleArcCharacteristicService.compute` | 4 | `BettiNumber0CountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `CompoundUtilitiesService.isJunctionFree` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/structure/is-single-arc-characteristic.service.ts:53` |
-| `IsCrossCharacteristicService.compute` | 4 | `CrossCountCharacteristicService.compute`, `ForkCountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute`, `DotCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/junctions/is-cross-characteristic.service.ts:54` |
-| `IsBarsCharacteristicService.compute` | 4 | `EdgeCountCharacteristicService.compute`, `EastEdgeCountCharacteristicService.compute`, `DotCountCharacteristicService.compute`, `LongestVerticalRunLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-bars-characteristic.service.ts:53` |
-| `IsParallelCharacteristicService.compute` | 4 | `CompoundUtilitiesService.isJunctionFree`, `DotCountCharacteristicService.compute`, `EdgeCountCharacteristicService.compute`, `MaxMonotonicTurnLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-parallel-characteristic.service.ts:55` |
-| `IsBoxesCharacteristicService.compute` | 4 | `MaxMonotonicTurnLengthCharacteristicService.compute`, `InflectionCountCharacteristicService.compute`, `TightestTurnCountCharacteristicService.compute`, `BettiNumber0CountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-boxes-characteristic.service.ts:54` |
-| `StrandUtilitiesService.isWrappingReversal` | 4 | `TileCrossingCountCharacteristicService.compute`, `ReversesAtItsTightestTurnCharacteristicService.compute`, `EndsOnBorderRulesCharacteristicService.compute`, `StrandUtilitiesService.isFullInkWithoutDots` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/strand-utilities.service.ts:67` |
-| `TileEnumerationService.tile` | 4 | `TileService.blankEdges`, `TileEnumerationService.edges`, `TileEnumerationService.set`, `TileService.build` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:209` |
-| `DrawWorkerService.map(…)` | 4 | `DrawRecordService.record`, `CodeService.spell`, `SymmetryService.canonicalTile`, `TileEnumerationService.tile` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:42` |
-| `DrawPoolService.batches` | 4 | `DrawPoolService.batchesOf`, `TileEnumerationService.orbitMinima`, `DrawWorkerService.records`, `DrawPoolService.waves` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:160` |
-| `DrawCommand.run` | 4 | `DatabaseService.syncCharacteristics`, `CharacteristicsService.catalog`, `DrawCommand.drawAll`, `DrawCommand.runCodeDrawing` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:174` |
-| `CharacteristicContextService.create` | 3 | `CharacteristicContextService.build`, `CodeService.reduceToUnit`, `CharacteristicContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:60` |
-| `ConnectivityService.edges` | 3 | `ConnectivityService.key`, `ConnectivityService.joinsEast`, `ConnectivityService.joinsSouth` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:115` |
-| `CharacteristicsService.assertCharacteristics` | 3 | `CharacteristicsService.find(…)`, `CharacteristicRegistryError.constructor`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:68` |
-| `CharacteristicsService.candidates` | 3 | `CharacteristicsService.isCandidateEvaluator`, `CharacteristicsService.isCandidateGroup`, `CharacteristicsService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:86` |
-| `EndsOnBorderRulesCharacteristicService.compute` | 3 | `EndUtilitiesService.freeEndPoints`, `ConnectivityService.edges`, `EndsOnBorderRulesCharacteristicService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/end/ends-on-border-rules-characteristic.service.ts:50` |
-| `SubmatrixUtilitiesService.flatMap(…)` | 3 | `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.filter(…)`, `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:46` |
-| `PathUtilitiesService.halfEdgeGraph` | 3 | `PathUtilitiesService.position`, `PathUtilitiesService.attach`, `PathUtilitiesService.opposite` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:56` |
-| `PathUtilitiesService.strands` | 3 | `PathUtilitiesService.halfEdgeGraph`, `PathUtilitiesService.flatMap(…)`, `PathUtilitiesService.walk` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:195` |
-| `InflectionCountCharacteristicService.compute` | 3 | `InflectionCountCharacteristicService.reduce(…)`, `PathUtilitiesService.strands`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/inflection-count-characteristic.service.ts:49` |
-| `InflectionCountCharacteristicService.reduce(…)` | 3 | `InflectionCountCharacteristicService.filter(…)`, `PathUtilitiesService.neighborPairs`, `PathUtilitiesService.signedTurns` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/inflection-count-characteristic.service.ts:53` |
-| `MaxMonotonicTurnLengthCharacteristicService.compute` | 3 | `MaxMonotonicTurnLengthCharacteristicService.map(…)`, `PathUtilitiesService.strands`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/max-monotonic-turn-length-characteristic.service.ts:48` |
-| `ReversesAtItsTightestTurnCharacteristicService.advancePath` | 3 | `ReversesAtItsTightestTurnCharacteristicService.getDirection`, `ReversesAtItsTightestTurnCharacteristicService.applyTurn`, `ReversesAtItsTightestTurnCharacteristicService.findNextNode` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:48` |
-| `ReversesAtItsTightestTurnCharacteristicService.findNextNode` | 3 | `ReversesAtItsTightestTurnCharacteristicService.getNeighbors`, `ReversesAtItsTightestTurnCharacteristicService.find(…)`, `ReversesAtItsTightestTurnCharacteristicService.find(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:148` |
-| `TightestTurnCountCharacteristicService.compute` | 3 | `TightestTurnCountCharacteristicService.reduce(…)`, `PathUtilitiesService.strands`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/tightest-turn-count-characteristic.service.ts:47` |
-| `TotalTurnCountCharacteristicService.compute` | 3 | `TotalTurnCountCharacteristicService.reduce(…)`, `PathUtilitiesService.strands`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/total-turn-count-characteristic.service.ts:48` |
-| `IsChainCharacteristicService.compute` | 3 | `MaxMonotonicTurnLengthCharacteristicService.compute`, `TightestTurnCountCharacteristicService.compute`, `TileCrossingComponentDeltaCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/windings/is-chain-characteristic.service.ts:51` |
-| `LetterUtilitiesService.evaluator` | 3 | `LetterUtilitiesService.description`, `SubmatrixUtilitiesService.glyphFormula`, `LetterUtilitiesService.displayName` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:128` |
-| `RectangleUtilitiesService.isIsolatedRectangleAt` | 3 | `SubmatrixUtilitiesService.pointDigitAt`, `RectangleUtilitiesService.sideLength`, `RectangleUtilitiesService.ringCloses` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:30` |
-| `TileEnumerationService.map(…)` | 3 | `SymmetryService.canonicalTile`, `TileEnumerationService.tile`, `SymmetryService.edgeKey` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:136` |
-| `DrawPoolService.waves` | 3 | `DrawPoolService.spawn`, `DrawPoolService.wave`, `DrawPoolService.catch(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:131` |
-| `CharacteristicContextService.build` | 2 | `MatrixService.fromCode`, `CodeService.spellDigits` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:33` |
-| `CharacteristicContextService.createUnreduced` | 2 | `CharacteristicContextService.build`, `CharacteristicContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:68` |
-| `ConnectivityService.freeEnds` | 2 | `ConnectivityService.bump`, `ConnectivityService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:52` |
-| `CharacteristicsService.isCharacteristicEvaluator` | 2 | `CharacteristicsService.isCharacteristicKey`, `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:167` |
-| `CharacteristicsService.catalog` | 2 | `CharacteristicsService.map(…)`, `CharacteristicsService.metadata` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:209` |
-| `CharacteristicsService.isReducible` | 2 | `CodeService.parse`, `CodeService.reduceToUnit` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:248` |
-| `CharacteristicsService.metadata` | 2 | `CharacteristicsService.map(…)`, `CharacteristicsService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:256` |
-| `CharacteristicsService.tileCrossingComponentDeltaCount` | 2 | `TileCrossingComponentDeltaCountCharacteristicService.compute`, `CharacteristicContextService.createUnreduced` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:306` |
-| `EndUtilitiesService.freeEndPoints` | 2 | `EndUtilitiesService.bump`, `EndUtilitiesService.position` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/end/end-utilities.service.ts:41` |
-| `EndsAreLatticeNeighborsCharacteristicService.compute` | 2 | `EndUtilitiesService.freeEndPoints`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/end/ends-are-lattice-neighbors-characteristic.service.ts:49` |
-| `PathUtilitiesService.walk` | 2 | `PathUtilitiesService.continuation`, `PathUtilitiesService.turnBetween` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:101` |
-| `PathUtilitiesService.longestRun` | 2 | `PathUtilitiesService.findIndex(…)`, `PathUtilitiesService.neighborPairs` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:127` |
-| `PathUtilitiesService.rowTouchCount` | 2 | `PathUtilitiesService.position`, `PathUtilitiesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:168` |
-| `MaxMonotonicTurnLengthCharacteristicService.map(…)` | 2 | `PathUtilitiesService.longestRun`, `PathUtilitiesService.signedTurns` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/max-monotonic-turn-length-characteristic.service.ts:53` |
-| `BottomBorderTouchCountCharacteristicService.compute` | 2 | `PathUtilitiesService.rowTouchCount`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/border-touch/bottom-border-touch-count-characteristic.service.ts:49` |
-| `TopBorderTouchCountCharacteristicService.compute` | 2 | `PathUtilitiesService.rowTouchCount`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/border-touch/top-border-touch-count-characteristic.service.ts:49` |
-| `TightestTurnCountCharacteristicService.reduce(…)` | 2 | `TightestTurnCountCharacteristicService.filter(…)`, `PathUtilitiesService.neighborPairs` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/tightest-turn-count-characteristic.service.ts:51` |
-| `EmbeddedUCountCharacteristicService.compute` | 2 | `EmbeddedUCountCharacteristicService.isEmbeddedU`, `EmbeddedUCountCharacteristicService.windowDigits` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/embedded/embedded-u-count-characteristic.service.ts:88` |
-| `CompoundUtilitiesService.isJunctionFree` | 2 | `ForkCountCharacteristicService.compute`, `CrossCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/compound-utilities.service.ts:33` |
-| `IsLinesCharacteristicService.compute` | 2 | `NorthEdgeCountCharacteristicService.compute`, `BettiNumber1CountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-lines-characteristic.service.ts:47` |
-| `IsSnakeCharacteristicService.compute` | 2 | `IsClosedLoopCharacteristicService.compute`, `DoubleHorizontalEdgeCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-snake-characteristic.service.ts:47` |
-| `IsWaterfallsCharacteristicService.compute` | 2 | `IsSingleArcCharacteristicService.compute`, `MaxMonotonicTurnLengthCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-waterfalls-characteristic.service.ts:48` |
-| `StrandUtilitiesService.hasStrandEnds` | 2 | `BettiNumber0CountCharacteristicService.compute`, `FreeEndCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/strand-utilities.service.ts:48` |
-| `StrandUtilitiesService.isFullInkWithoutDots` | 2 | `DensityCharacteristicService.compute`, `DotCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/strand-utilities.service.ts:59` |
-| `LetterUtilitiesService.count` | 2 | `LetterUtilitiesService.track`, `SubmatrixUtilitiesService.countIsolatedGlyphs` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:73` |
-| `LetterUtilitiesService.mapArms` | 2 | `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:174` |
-| `LetterUtilitiesService.reduce(…)` | 2 | `LetterUtilitiesService.flipHorizontally`, `LetterUtilitiesService.flipVertically` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:198` |
-| `LetterUtilitiesService.rectangular` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:227` |
-| `LetterUtilitiesService.turnQuarter` | 2 | `LetterUtilitiesService.rectangular`, `LetterUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:242` |
-| `LetterUtilitiesService.evaluators` | 2 | `LetterUtilitiesService.orientations`, `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:265` |
-| `LetterUtilitiesService.flipHorizontally` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:294` |
-| `LetterUtilitiesService.map(…)` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.characters` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:295` |
-| `LetterUtilitiesService.flipVertically` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:307` |
-| `LetterUtilitiesService.map(…)` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.characters` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:310` |
-| `LetterUtilitiesService.orientations` | 2 | `LetterUtilitiesService.baseCorner`, `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:338` |
-| `LetterUtilitiesService.turnClockwise` | 2 | `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:352` |
-| `HorizontalRectangleCountCharacteristicService.compute` | 2 | `HorizontalRectangleCountCharacteristicService.countIsolatedRectangles(…)`, `RectangleUtilitiesService.countIsolatedRectangles` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/horizontal-rectangle-count-characteristic.service.ts:46` |
-| `VerticalRectangleCountCharacteristicService.compute` | 2 | `VerticalRectangleCountCharacteristicService.countIsolatedRectangles(…)`, `RectangleUtilitiesService.countIsolatedRectangles` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/vertical-rectangle-count-characteristic.service.ts:46` |
-| `TileEnumerationService.set` | 2 | `TileEnumerationService.address`, `TileService.mark` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:102` |
-| `EnumerationService.enumerate` | 2 | `EnumerationService.map(…)`, `TileEnumerationService.enumerate` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:56` |
-| `EnumerationService.shapes` | 2 | `EnumerationService.isAdmitted`, `TileEnumerationService.maximumColumns` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:75` |
-| `CorpusService.ingest` | 2 | `CorpusService.filter(…)`, `CorpusService.ingestOne` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:93` |
-| `DrawCodeService.draw` | 2 | `DatabaseService.save`, `DrawRecordService.record` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-code.service.ts:35` |
-| `DrawPoolService.wave` | 2 | `DrawPoolService.flatMap(…)`, `DrawPoolService.spawn` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:113` |
-| `DrawEnumerationService.drawAll` | 2 | `DrawEnumerationService.persist`, `EnumerationService.shapes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-enumeration.service.ts:39` |
-| `DrawIndexService.caption` | 2 | `DrawIndexService.filter(…)`, `DrawIndexService.escape` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:60` |
-| `DrawIndexService.heldRows` | 2 | `DrawIndexService.toSorted(…)`, `DrawIndexService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:130` |
-| `DrawIndexService.indexPage` | 2 | `DrawIndexService.map(…)`, `DrawIndexService.documentHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:147` |
-| `DrawIndexService.patternPage` | 2 | `DrawIndexService.documentHead`, `DrawIndexService.shapeSections` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:197` |
-| `DrawIndexService.renderFigure` | 2 | `DrawIndexService.renderBand`, `DrawIndexService.caption` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:234` |
-| `DrawIndexService.build` | 2 | `DatabaseService.patternShapeCounts`, `DrawIndexService.pages` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:315` |
-| `DrawIndexService.render` | 2 | `DrawIndexService.pages`, `DrawIndexService.collect` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:330` |
-| `DrawCommand.runCodeDrawing` | 2 | `IncompleteCodeDrawingError.constructor`, `DrawCodeService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:104` |
-| `AggregateCommand.run` | 1 | `MeanderawDatabaseAggregatesService.rebuild` | `projects/meanderaw/meanderaw-cli/src/modules/aggregate/aggregate.command.ts:39` |
-| `CharacteristicContextService.parse` | 1 | `CodeService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristic-context.service.ts:50` |
+| `AttributesService.stored` | 6 | `AttributesService.find(…)`, `AttributeRegistryError.constructor`, `AttributesService.map(…)`, `AttributesService.filter(…)`, `AttributesService.map(…)`, `AttributesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:262` |
+| `DrawRecordService.record` | 6 | `DrawRecordService.canonical`, `AttributesService.compute`, `AttributesService.isReducible`, `AttributesService.stored`, `CodeService.format`, `CodeService.symmetricalCodes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-record/draw-record.service.ts:62` |
+| `TileEnumerationService.orbitMinima` | 6 | `TileEnumerationService.edges`, `TileEnumerationService.isAdmitted`, `OversizedTileError.constructor`, `TileEnumerationService.map(…)`, `SymmetryService.edgePermutations`, `TileEnumerationService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:162` |
+| `DrawPoolService.codes` | 6 | `TileEnumerationService.orbitMinima`, `DrawPoolService.batchesOf`, `DrawWorkerService.codes`, `DrawPoolService.map(…)`, `DrawPoolService.stream`, `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:182` |
+| `DrawRunService.inWriteTransaction(…)` | 6 | `DrawRunService.commit(…)`, `DrawRunService.commit`, `DrawEnumerationService.batches`, `DrawRunService.write`, `DrawRunService.logProgress`, `DrawWriteService.dropUnusedValues` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:114` |
+| `AttributesService.compute` | 5 | `AttributeContextService.create`, `AttributesService.map(…)`, `AttributesService.evaluators`, `AttributeExpressionsService.evaluate`, `AttributesService.assertAttributes` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:215` |
+| `AttributesService.map(…)` | 5 | `UnitColumnsAttributeService.compute`, `EndsAreLatticeNeighborsAttributeService.compute`, `EndsOnBorderRulesAttributeService.compute`, `ReversesAtItsTightestTurnAttributeService.compute`, `EmbeddedUCountAttributeService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:218` |
+| `AttributeCatalogService.syncAttributes` | 5 | `AttributeCatalogService.map(…)`, `AttributeCatalogService.map(…)`, `AttributeCatalogService.insert`, `AttributeCatalogService.filter(…)`, `AttributeCatalogService.fields` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:216` |
+| `AttributeCatalogService.sync` | 5 | `AttributeCatalogService.wantedDefinitions`, `AttributeCatalogService.syncAttributes`, `AttributeCatalogService.flatMap(…)`, `AttributeCatalogService.syncExpressions`, `AttributeCatalogService.removeGone` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:364` |
+| `DrawPoolService.records` | 5 | `DrawPoolService.batchesOf`, `DrawWorkerService.records`, `DrawPoolService.map(…)`, `DrawPoolService.stream`, `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:214` |
+| `DrawEnumerationService.shapes` | 5 | `DrawEnumerationService.map(…)`, `EnumerationService.shapes`, `CorpusService.preserved`, `HistoricalCorpusService.entries`, `DrawEnumerationService.toSorted(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:69` |
+| `PathCountAttributesService.turnCounts` | 5 | `PathUtilitiesService.signedTurns`, `PathCountAttributesService.filter(…)`, `PathUtilitiesService.neighborPairs`, `PathUtilitiesService.longestRun`, `PathCountAttributesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:88` |
+| `LetterUtilitiesService.orientation` | 5 | `LetterUtilitiesService.parse`, `LetterUtilitiesService.flips`, `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.turnClockwise`, `SubmatrixUtilitiesService.glyphWindow` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:189` |
+| `RectangleUtilitiesService.ringCloses` | 5 | `RectangleUtilitiesService.from(…)`, `RectangleUtilitiesService.from(…)`, `SubmatrixUtilitiesService.pointDigitAt`, `RectangleUtilitiesService.every(…)`, `RectangleUtilitiesService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:105` |
+| `ConnectivityService.connectivity` | 4 | `ConnectivityService.edges`, `ConnectivityService.adjacency`, `GraphService.components`, `ConnectivityService.freeEnds` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:100` |
+| `AttributesService.discover` | 4 | `AttributesService.candidates`, `AttributesService.verify`, `AttributeRegistryError.constructor`, `AttributesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:101` |
+| `AttributesService.verify` | 4 | `AttributesService.isAttributeEvaluator`, `AttributesService.isAttributeKey`, `AttributeRegistryError.constructor`, `AttributesService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:197` |
+| `AttributeDefinitionsService.forms` | 4 | `AttributeDefinitionsService.flatMap(…)`, `AttributeDefinitionsService.sortBy(…)`, `AttributeDefinitionsService.map(…)`, `AttributeDefinitionsService.uniqBy(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:171` |
+| `DrawWriteService.insertMeanders` | 4 | `DrawWriteService.map(…)`, `DrawWriteService.table`, `DrawWriteService.from(…)`, `DrawWriteService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:56` |
+| `DrawCodeService.link` | 4 | `AttributeCatalogService.sync`, `AttributeCatalogService.toSlugs`, `AttributeCatalogService.addValues`, `DrawCodeService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-code/draw-code.service.ts:39` |
+| `TileEnumerationService.tile` | 4 | `TileService.blankEdges`, `TileEnumerationService.edges`, `TileEnumerationService.set`, `TileService.build` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:190` |
+| `DrawWorkerService.map(…)` | 4 | `DrawRecordService.canonicalCode`, `CodeService.spell`, `SymmetryService.canonicalTile`, `TileEnumerationService.tile` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:41` |
+| `DrawEnumerationService.batches` | 4 | `DrawEnumerationService.shapes`, `DrawEnumerationService.items`, `DrawPoolService.records`, `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:107` |
+| `DrawRunService.write` | 4 | `DrawRunService.map(…)`, `DrawRunService.commit(…)`, `DrawRunService.commit`, `DrawRunService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:74` |
+| `DrawRunService.commit(…)` | 4 | `AttributeCatalogService.addValues`, `DrawRunService.flatMap(…)`, `DrawWriteService.insert`, `DrawRunService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:83` |
+| `DrawRunService.run` | 4 | `DrawEnumerationService.estimate`, `DrawRunService.inWriteTransaction(…)`, `DatabaseService.inWriteTransaction`, `DrawWriteService.vacuum` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:109` |
+| `ReversesAtItsTightestTurnAttributeService.traceSinglePath` | 4 | `ReversesAtItsTightestTurnAttributeService.findStartNode`, `ReversesAtItsTightestTurnAttributeService.findNextNode`, `ReversesAtItsTightestTurnAttributeService.advancePath`, `ReversesAtItsTightestTurnAttributeService.checkFinalLoopTurn` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:258` |
+| `ReversesAtItsTightestTurnAttributeService.compute` | 4 | `ReversesAtItsTightestTurnAttributeService.isJunctionFree`, `ConnectivityService.edges`, `ReversesAtItsTightestTurnAttributeService.buildAdjacencyGraph`, `ReversesAtItsTightestTurnAttributeService.tracePaths` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:310` |
+| `SubmatrixUtilitiesService.countIsolatedGlyphs` | 4 | `SubmatrixUtilitiesService.glyphCells`, `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.digitGrid`, `SubmatrixUtilitiesService.matchesAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:86` |
+| `AttributeContextService.create` | 3 | `AttributeContextService.build`, `CodeService.reduceToUnit`, `AttributeContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-context/attribute-context.service.ts:60` |
+| `AttributeExpressionsService.read` | 3 | `UnknownAttributeReferenceError.constructor`, `CyclicAttributeError.constructor`, `AttributeExpressionsService.evaluateNode` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:60` |
+| `ConnectivityService.edges` | 3 | `ConnectivityService.key`, `ConnectivityService.joinsEast`, `ConnectivityService.joinsSouth` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:115` |
+| `AttributesService.assertAttributes` | 3 | `AttributesService.find(…)`, `AttributeRegistryError.constructor`, `AttributesService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:73` |
+| `AttributesService.candidates` | 3 | `AttributesService.isCandidateEvaluator`, `AttributesService.isCandidateGroup`, `AttributesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:91` |
+| `AttributesService.metadata` | 3 | `AttributesService.map(…)`, `AttributesService.evaluators`, `AttributesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:242` |
+| `AttributeDefinitionsService.attribute` | 3 | `AttributeDefinitionsService.turning`, `AttributeExpressionsService.expression`, `AttributeDefinitionsService.fieldOf` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:57` |
+| `AttributeDefinitionsService.indexed` | 3 | `AttributeDefinitionsService.built`, `AttributeDefinitionsService.flatMap(…)`, `AttributeDefinitionsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:195` |
+| `AttributeDefinitionsService.linkSlug` | 3 | `AttributeDefinitionsService.indexed`, `UnplacedAttributeError.constructor`, `AttributeDefinitionsService.valueSlug` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:308` |
+| `AttributeDefinitionsService.valueDefinition` | 3 | `AttributeDefinitionsService.indexed`, `AttributeDefinitionsService.valueSlug`, `AttributeDefinitionsService.valueOf` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:319` |
+| `AttributeCatalogService.removeGone` | 3 | `AttributeCatalogService.map(…)`, `AttributeCatalogService.filter(…)`, `AttributeCatalogService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:139` |
+| `AttributeCatalogService.addValues` | 3 | `AttributeCatalogService.map(…)`, `AttributeCatalogService.filter(…)`, `AttributeCatalogService.insert` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:335` |
+| `DrawWriteService.insertLinks` | 3 | `DrawWriteService.linkTable`, `DrawWriteService.flatMap(…)`, `DrawWriteService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:39` |
+| `DrawWriteService.insert` | 3 | `DrawWriteService.insertMeanders`, `DrawWriteService.insertLinks`, `DrawWriteService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:130` |
+| `DrawCodeService.draw` | 3 | `DrawRecordService.record`, `DrawCodeService.inWriteTransaction(…)`, `DatabaseService.inWriteTransaction` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-code/draw-code.service.ts:72` |
+| `DrawCodeService.inWriteTransaction(…)` | 3 | `DrawCodeService.store`, `DrawCodeService.link`, `DrawWriteService.dropUnusedValues` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-code/draw-code.service.ts:80` |
+| `DrawRunService.commit(…)` | 3 | `DrawWriteService.lockIngest`, `DatabaseService.clear`, `AttributeCatalogService.sync` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:116` |
+| `DrawCommand.run` | 3 | `DrawRunService.run`, `IncompleteCodeDrawingError.constructor`, `DrawCodeService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:83` |
+| `EndsOnBorderRulesAttributeService.compute` | 3 | `EndUtilitiesService.freeEndPoints`, `ConnectivityService.edges`, `EndsOnBorderRulesAttributeService.every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/end-utilities/ends-on-border-rules-attribute.service.ts:51` |
+| `PathUtilitiesService.halfEdgeGraph` | 3 | `PathUtilitiesService.position`, `PathUtilitiesService.attach`, `PathUtilitiesService.opposite` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:56` |
+| `PathUtilitiesService.strands` | 3 | `PathUtilitiesService.halfEdgeGraph`, `PathUtilitiesService.flatMap(…)`, `PathUtilitiesService.walk` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:195` |
+| `ReversesAtItsTightestTurnAttributeService.advancePath` | 3 | `ReversesAtItsTightestTurnAttributeService.getDirection`, `ReversesAtItsTightestTurnAttributeService.applyTurn`, `ReversesAtItsTightestTurnAttributeService.findNextNode` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:49` |
+| `ReversesAtItsTightestTurnAttributeService.findNextNode` | 3 | `ReversesAtItsTightestTurnAttributeService.getNeighbors`, `ReversesAtItsTightestTurnAttributeService.find(…)`, `ReversesAtItsTightestTurnAttributeService.find(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:149` |
+| `SubmatrixUtilitiesService.flatMap(…)` | 3 | `SubmatrixUtilitiesService.map(…)`, `SubmatrixUtilitiesService.filter(…)`, `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:46` |
+| `RectangleUtilitiesService.isIsolatedRectangleAt` | 3 | `SubmatrixUtilitiesService.pointDigitAt`, `RectangleUtilitiesService.sideLength`, `RectangleUtilitiesService.ringCloses` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:66` |
+| `AttributeContextService.build` | 2 | `MatrixService.fromCode`, `CodeService.spellDigits` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-context/attribute-context.service.ts:33` |
+| `AttributeContextService.createUnreduced` | 2 | `AttributeContextService.build`, `AttributeContextService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-context/attribute-context.service.ts:68` |
+| `anyOf` | 2 | `atLeast`, `sum` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:19` |
+| `AttributeExpressionsService.definitions` | 2 | `AttributeExpressionsService.map(…)`, `CombinedAttributesService.definitions` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:39` |
+| `AttributeExpressionsService.evaluateNode` | 2 | `AttributeExpressionsService.read`, `AttributeExpressionsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:50` |
+| `AttributeExpressionsService.evaluate` | 2 | `AttributeExpressionsService.definitions`, `AttributeExpressionsService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:85` |
+| `AttributeExpressionsService.metadata` | 2 | `AttributeExpressionsService.map(…)`, `CombinedAttributesService.definitions` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:113` |
+| `ConnectivityService.freeEnds` | 2 | `ConnectivityService.bump`, `ConnectivityService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:52` |
+| `ConnectivityService.runningPieces` | 2 | `ConnectivityService.map(…)`, `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:163` |
+| `AttributesService.constructor` | 2 | `AttributesService.map(…)`, `AttributeExpressionsService.metadata` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:43` |
+| `AttributesService.isAttributeEvaluator` | 2 | `AttributesService.isAttributeKey`, `AttributesService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:151` |
+| `AttributesService.isReducible` | 2 | `CodeService.parse`, `CodeService.reduceToUnit` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:234` |
+| `AttributesService.tileCrossingComponentDeltaCount` | 2 | `ConnectivityService.tileCrossingComponentDelta`, `AttributeContextService.createUnreduced` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:300` |
+| `AttributeDefinitionsService.placed` | 2 | `AttributeDefinitionsService.flatMap(…)`, `AttributeDefinitionsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:215` |
+| `AttributeCatalogService.describeTree` | 2 | `AttributeCatalogService.attributeId`, `AttributeCatalogService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:57` |
+| `AttributeCatalogService.insert` | 2 | `AttributeCatalogService.groupBy(…)`, `AttributeCatalogService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:96` |
+| `AttributeCatalogService.isStored` | 2 | `AttributeCatalogService.describeStored`, `AttributeCatalogService.describeTree` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:117` |
+| `AttributeCatalogService.syncTree` | 2 | `AttributeCatalogService.isStored`, `AttributeCatalogService.saveNode` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:290` |
+| `AttributeCatalogService.wantedDefinitions` | 2 | `AttributeDefinitionsService.definitions`, `AttributeDefinitionsService.valueDefinition` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:319` |
+| `AttributeCatalogService.map(…)` | 2 | `AttributeDefinitionsService.valueDefinition`, `UnknownAttributeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:342` |
+| `DrawRecordService.canonical` | 2 | `CodeService.parse`, `CodeService.canonicalRotation` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-record/draw-record.service.ts:38` |
+| `DrawRecordService.canonicalCode` | 2 | `CodeService.format`, `DrawRecordService.canonical` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-record/draw-record.service.ts:54` |
+| `DrawWriteService.dropUnusedValues` | 2 | `DrawWriteService.table`, `DrawWriteService.linkTable` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:119` |
+| `DrawWriteService.vacuum` | 2 | `DrawWriteService.table`, `DrawWriteService.linkTable` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:155` |
+| `TileEnumerationService.set` | 2 | `TileEnumerationService.address`, `TileService.mark` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:118` |
+| `TileEnumerationService.count` | 2 | `SymmetryService.edgePermutations`, `TileEnumerationService.reduce(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:127` |
+| `CorpusService.preserved` | 2 | `CorpusService.map(…)`, `CorpusService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:51` |
+| `EnumerationService.shapes` | 2 | `EnumerationService.isAdmitted`, `TileEnumerationService.maximumColumns` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:65` |
+| `DrawPoolService.hire` | 2 | `DrawPoolService.on(…)`, `DrawPoolService.on(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:88` |
+| `DrawPoolService.on(…)` | 2 | `DrawPoolService.fail`, `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:110` |
+| `DrawPoolService.send` | 2 | `DrawPoolService.hire`, `DrawPoolService.anonymous` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:121` |
+| `DrawPoolService.stream` | 2 | `DrawPoolService.sendMore`, `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:139` |
+| `DrawEnumerationService.items` | 2 | `DrawPoolService.codes`, `DrawEnumerationService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:47` |
+| `DrawEnumerationService.estimate` | 2 | `DrawEnumerationService.reduce(…)`, `DrawEnumerationService.shapes` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:127` |
+| `EndUtilitiesService.freeEndPoints` | 2 | `EndUtilitiesService.bump`, `EndUtilitiesService.position` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/end-utilities/end-utilities.service.ts:41` |
+| `EndsAreLatticeNeighborsAttributeService.compute` | 2 | `EndUtilitiesService.freeEndPoints`, `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/end-utilities/ends-are-lattice-neighbors-attribute.service.ts:50` |
+| `PathUtilitiesService.walk` | 2 | `PathUtilitiesService.continuation`, `PathUtilitiesService.turnBetween` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:101` |
+| `PathUtilitiesService.longestRun` | 2 | `PathUtilitiesService.findIndex(…)`, `PathUtilitiesService.neighborPairs` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:127` |
+| `PathUtilitiesService.rowTouchCount` | 2 | `PathUtilitiesService.position`, `PathUtilitiesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:168` |
+| `exactly` | 2 | `pointsWhere`, `map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.constants.ts:23` |
+| `EmbeddedUCountAttributeService.compute` | 2 | `EmbeddedUCountAttributeService.isEmbeddedU`, `EmbeddedUCountAttributeService.windowDigits` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/embedded-u-count-attribute/embedded-u-count-attribute.service.ts:88` |
+| `LetterUtilitiesService.count` | 2 | `LetterUtilitiesService.track`, `SubmatrixUtilitiesService.countIsolatedGlyphs` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:74` |
+| `LetterUtilitiesService.evaluator` | 2 | `LetterUtilitiesService.description`, `SubmatrixUtilitiesService.glyphFormula` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:119` |
+| `LetterUtilitiesService.mapArms` | 2 | `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:173` |
+| `LetterUtilitiesService.reduce(…)` | 2 | `LetterUtilitiesService.flipHorizontally`, `LetterUtilitiesService.flipVertically` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:197` |
+| `LetterUtilitiesService.rectangular` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:226` |
+| `LetterUtilitiesService.turnQuarter` | 2 | `LetterUtilitiesService.rectangular`, `LetterUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:241` |
+| `LetterUtilitiesService.evaluators` | 2 | `LetterUtilitiesService.orientations`, `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:259` |
+| `LetterUtilitiesService.flipHorizontally` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:288` |
+| `LetterUtilitiesService.map(…)` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.characters` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:289` |
+| `LetterUtilitiesService.flipVertically` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:301` |
+| `LetterUtilitiesService.map(…)` | 2 | `LetterUtilitiesService.map(…)`, `LetterUtilitiesService.characters` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:304` |
+| `LetterUtilitiesService.turnClockwise` | 2 | `LetterUtilitiesService.reduce(…)`, `LetterUtilitiesService.rectangular` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:330` |
+| `RectangleUtilitiesService.compute` | 2 | `RectangleUtilitiesService.countIsolatedRectangles(…)`, `RectangleUtilitiesService.countIsolatedRectangles` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:32` |
+| `RectangleUtilitiesService.compute` | 2 | `RectangleUtilitiesService.countIsolatedRectangles(…)`, `RectangleUtilitiesService.countIsolatedRectangles` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:46` |
+| `on(…)` | 2 | `DrawWorkerService.codes`, `DrawWorkerService.records` | `projects/meanderaw/meanderaw-cli/src/worker.ts:32` |
+| `inScript` | 1 | `map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.constants.ts:21` |
+| `flatMap(…)` | 1 | `map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:9` |
+| `AttributeContextService.parse` | 1 | `CodeService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-context/attribute-context.service.ts:50` |
+| `add` | 1 | `reduce(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:11` |
+| `and` | 1 | `every(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:12` |
+| `multiply` | 1 | `reduce(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.constants.ts:17` |
+| `allOf` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:12` |
+| `atLeast` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:26` |
+| `atMost` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:34` |
+| `combined` | 1 | `toExpression` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:42` |
+| `difference` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:50` |
+| `equals` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:58` |
+| `negation` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:66` |
+| `pattern` | 1 | `combined` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:71` |
+| `product` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:87` |
+| `quotient` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:94` |
+| `sum` | 1 | `operation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:102` |
+| `operation` | 1 | `map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:109` |
+| `map(…)` | 1 | `toExpression` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.utilities.ts:114` |
+| `CombinedAttributesService.definitions` | 1 | `PatternAttributesService.definitions` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/modules/combined-attributes/combined-attributes.service.ts:30` |
+| `AttributeExpressionsService.map(…)` | 1 | `AttributeExpressionsService.evaluateNode` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:55` |
+| `AttributeExpressionsService.from(…)` | 1 | `AttributeExpressionsService.read` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:96` |
+| `AttributeExpressionsService.expression` | 1 | `AttributeExpressionsService.definitions` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-expressions/attribute-expressions.service.ts:108` |
 | `GraphService.components` | 1 | `GraphService.walk` | `projects/meanderaw/meanderaw-cli/src/modules/graph/graph.service.ts:50` |
-| `ConnectivityService.adjacency` | 1 | `ConnectivityService.nodes` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:33` |
-| `ConnectivityService.nodes` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:86` |
-| `ConnectivityService.from(…)` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:89` |
-| `ConnectivityService.from(…)` | 1 | `ConnectivityService.key` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/connectivity/connectivity.service.ts:90` |
-| `TileCrossingComponentDeltaCountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service.ts:45` |
-| `CharacteristicsService.find(…)` | 1 | `CharacteristicsService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:72` |
-| `CharacteristicsService.filter(…)` | 1 | `CharacteristicsService.isCandidateEvaluator` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:90` |
-| `CharacteristicsService.flatMap(…)` | 1 | `CharacteristicsService.candidates` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:101` |
-| `CharacteristicsService.map(…)` | 1 | `CharacteristicRegistryError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:113` |
-| `CharacteristicsService.evaluators` | 1 | `CharacteristicsService.discover` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:133` |
-| `CharacteristicsService.map(…)` | 1 | `CharacteristicsService.entry` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:239` |
-| `CharacteristicsService.onApplicationBootstrap` | 1 | `CharacteristicsService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/characteristics.service.ts:263` |
-| `TileCrossingCountCharacteristicService.compute` | 1 | `ConnectivityService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-count-characteristic.service.ts:45` |
-| `TileCrossingCycleCountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/tile-crossing/tile-crossing-cycle-count-characteristic.service.ts:45` |
-| `BettiNumber0CountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-0-count-characteristic.service.ts:44` |
-| `BettiNumber1CountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/betti-number-1-count-characteristic.service.ts:44` |
-| `FreeEndCountCharacteristicService.compute` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/topology/free-end-count-characteristic.service.ts:44` |
-| `SubmatrixUtilitiesService.glyphCells` | 1 | `SubmatrixUtilitiesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:40` |
-| `SubmatrixUtilitiesService.digitGrid` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:162` |
-| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:168` |
-| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:169` |
-| `SubmatrixUtilitiesService.glyphFormula` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:179` |
-| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:181` |
-| `SubmatrixUtilitiesService.glyphWindow` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/submatrix-utilities.service.ts:195` |
-| `EastEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/east-edge-count-characteristic.service.ts:46` |
-| `NorthEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/north-edge-count-characteristic.service.ts:46` |
-| `SouthEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/south-edge-count-characteristic.service.ts:46` |
-| `WestEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithArm` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/directional-edge-counts/west-edge-count-characteristic.service.ts:46` |
-| `DoubleHorizontalEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/edge-counts/double-horizontal-edge-count-characteristic.service.ts:47` |
-| `DoubleVerticalEdgeCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/edge-counts/double-vertical-edge-count-characteristic.service.ts:47` |
-| `EdgeCountCharacteristicService.compute` | 1 | `PointUtilitiesService.armCount` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/edge-counts/edge-count-characteristic.service.ts:46` |
-| `InkPointCountCharacteristicService.compute` | 1 | `PointUtilitiesService.armCount` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/ink-counts/ink-point-count-characteristic.service.ts:45` |
-| `DensityCharacteristicService.compute` | 1 | `InkPointCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/ink-counts/density-characteristic.service.ts:46` |
-| `DotCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service.ts:44` |
-| `PathUtilitiesService.continuation` | 1 | `PathUtilitiesService.find(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:39` |
-| `PathUtilitiesService.find(…)` | 1 | `PathUtilitiesService.opposite` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:47` |
-| `PathUtilitiesService.neighborPairs` | 1 | `PathUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:147` |
-| `PathUtilitiesService.signedTurns` | 1 | `PathUtilitiesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/path-utilities.service.ts:188` |
-| `ReversesAtItsTightestTurnCharacteristicService.checkFinalLoopTurn` | 1 | `ReversesAtItsTightestTurnCharacteristicService.applyTurn` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:126` |
-| `ReversesAtItsTightestTurnCharacteristicService.findStartNode` | 1 | `ReversesAtItsTightestTurnCharacteristicService.getNeighbors` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:163` |
-| `ReversesAtItsTightestTurnCharacteristicService.getDirection` | 1 | `ReversesAtItsTightestTurnCharacteristicService.parseKey` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:189` |
-| `ReversesAtItsTightestTurnCharacteristicService.isJunctionFree` | 1 | `PointUtilitiesService.armCount` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:215` |
-| `ReversesAtItsTightestTurnCharacteristicService.tracePaths` | 1 | `ReversesAtItsTightestTurnCharacteristicService.traceSinglePath` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/modules/tightest-turn/reverses-at-its-tightest-turn-characteristic.service.ts:234` |
-| `TotalTurnCountCharacteristicService.reduce(…)` | 1 | `PathUtilitiesService.signedTurns` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/path/modules/turn/total-turn-count-characteristic.service.ts:52` |
-| `NorthEastCornerCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/corner/north-east-corner-count-characteristic.service.ts:46` |
-| `NorthWestCornerCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/corner/north-west-corner-count-characteristic.service.ts:46` |
-| `SouthEastCornerCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/corner/south-east-corner-count-characteristic.service.ts:46` |
-| `SouthWestCornerCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/corner/south-west-corner-count-characteristic.service.ts:46` |
-| `CrossCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/cross/cross-count-characteristic.service.ts:45` |
-| `EmbeddedUCountCharacteristicService.windowDigits` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/embedded/embedded-u-count-characteristic.service.ts:68` |
-| `EastForkCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/fork/east-fork-count-characteristic.service.ts:46` |
-| `NorthForkCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/fork/north-fork-count-characteristic.service.ts:46` |
-| `SouthForkCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/fork/south-fork-count-characteristic.service.ts:46` |
-| `WestForkCountCharacteristicService.compute` | 1 | `SubmatrixUtilitiesService.countPointsWithExactArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/fork/west-fork-count-characteristic.service.ts:46` |
-| `RunUtilitiesService.longestHorizontalRunLength` | 1 | `RunUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:65` |
-| `RunUtilitiesService.map(…)` | 1 | `RunUtilitiesService.longestRowRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:72` |
-| `RunUtilitiesService.longestVerticalRunLength` | 1 | `RunUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:80` |
-| `RunUtilitiesService.from(…)` | 1 | `RunUtilitiesService.longestColumnRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/run-utilities.service.ts:87` |
-| `LongestHorizontalRunLengthCharacteristicService.compute` | 1 | `RunUtilitiesService.longestHorizontalRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/longest-horizontal-run-length-characteristic.service.ts:46` |
-| `LongestVerticalRunLengthCharacteristicService.compute` | 1 | `RunUtilitiesService.longestVerticalRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/run/longest-vertical-run-length-characteristic.service.ts:46` |
-| `IsDotsCharacteristicService.compute` | 1 | `InkPointCountCharacteristicService.compute` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/compound/modules/pattern/modules/plain-strands/is-dots-characteristic.service.ts:43` |
-| `LetterUtilitiesService.characters` | 1 | `LetterUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:64` |
-| `LetterUtilitiesService.description` | 1 | `LetterUtilitiesService.drawing` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:95` |
-| `LetterUtilitiesService.compute` | 1 | `LetterUtilitiesService.count` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:137` |
-| `LetterUtilitiesService.parse` | 1 | `LetterUtilitiesService.isTurn` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:216` |
-| `LetterUtilitiesService.from(…)` | 1 | `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:245` |
-| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.mapArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:247` |
-| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.evaluator` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:281` |
-| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.mapArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:298` |
-| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.mapArms` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:312` |
-| `LetterUtilitiesService.formEvaluators` | 1 | `LetterUtilitiesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:322` |
-| `LetterUtilitiesService.flatMap(…)` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:325` |
-| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.orientation` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:343` |
-| `LetterUtilitiesService.reduce(…)` | 1 | `LetterUtilitiesService.turnQuarter` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service.ts:358` |
-| `AinArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/ain-arabic-letter-characteristics.service.ts:20` |
-| `AlefArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/alef-arabic-letter-characteristics.service.ts:20` |
-| `BehArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/beh-arabic-letter-characteristics.service.ts:20` |
-| `DalArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/dal-arabic-letter-characteristics.service.ts:20` |
-| `FehArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/feh-arabic-letter-characteristics.service.ts:20` |
-| `HahArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-ain-to-hah/hah-arabic-letter-characteristics.service.ts:20` |
-| `HehArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/heh-arabic-letter-characteristics.service.ts:20` |
-| `KafArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/kaf-arabic-letter-characteristics.service.ts:20` |
-| `LamArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/lam-arabic-letter-characteristics.service.ts:20` |
-| `MeemArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/meem-arabic-letter-characteristics.service.ts:20` |
-| `NoonArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/noon-arabic-letter-characteristics.service.ts:19` |
-| `QafArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-heh-to-qaf/qaf-arabic-letter-characteristics.service.ts:19` |
-| `RehArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/reh-arabic-letter-characteristics.service.ts:19` |
-| `SadArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/sad-arabic-letter-characteristics.service.ts:20` |
-| `SeenArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/seen-arabic-letter-characteristics.service.ts:20` |
-| `TahArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/tah-arabic-letter-characteristics.service.ts:20` |
-| `WawArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/waw-arabic-letter-characteristics.service.ts:19` |
-| `YehArabicLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.formEvaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/arabic-reh-to-yeh/yeh-arabic-letter-characteristics.service.ts:19` |
-| `DeltaGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/delta-greek-letter-characteristics.service.ts:18` |
-| `KappaGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/kappa-greek-letter-characteristics.service.ts:26` |
-| `LambdaGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/lambda-greek-letter-characteristics.service.ts:18` |
-| `OmegaGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-delta-to-omega/omega-greek-letter-characteristics.service.ts:19` |
-| `PhiGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/phi-greek-letter-characteristics.service.ts:19` |
-| `PsiGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/psi-greek-letter-characteristics.service.ts:24` |
-| `RhoGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/rho-greek-letter-characteristics.service.ts:19` |
-| `SigmaGreekLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/greek-phi-to-sigma/sigma-greek-letter-characteristics.service.ts:25` |
-| `KieukHangulLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/kieuk-hangul-letter-characteristics.service.ts:18` |
-| `PieupHangulLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/pieup-hangul-letter-characteristics.service.ts:19` |
-| `YaHangulLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/ya-hangul-letter-characteristics.service.ts:19` |
-| `YeoHangulLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/yeo-hangul-letter-characteristics.service.ts:19` |
-| `YoHangulLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/yo-hangul-letter-characteristics.service.ts:19` |
-| `YuHangulLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hangul/yu-hangul-letter-characteristics.service.ts:23` |
-| `AoHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/ao-hanzi-letter-characteristics.service.ts:18` |
-| `GanHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/gan-hanzi-letter-characteristics.service.ts:18` |
-| `JiaHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/jia-hanzi-letter-characteristics.service.ts:18` |
-| `JingHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/jing-hanzi-letter-characteristics.service.ts:18` |
-| `MuHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/mu-hanzi-letter-characteristics.service.ts:19` |
-| `ShangHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-ao-to-shang/shang-hanzi-letter-characteristics.service.ts:19` |
-| `ShenHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/shen-hanzi-letter-characteristics.service.ts:19` |
-| `TianHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/tian-hanzi-letter-characteristics.service.ts:26` |
-| `TuHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/tu-hanzi-letter-characteristics.service.ts:19` |
-| `TuSoilHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/tu-soil-hanzi-letter-characteristics.service.ts:19` |
-| `WangHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/wang-hanzi-letter-characteristics.service.ts:26` |
-| `YouHanziLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hanzi-shen-to-you/you-hanzi-letter-characteristics.service.ts:25` |
-| `DaletHebrewLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/dalet-hebrew-letter-characteristics.service.ts:18` |
-| `LamedHebrewLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/lamed-hebrew-letter-characteristics.service.ts:18` |
-| `TavHebrewLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/tav-hebrew-letter-characteristics.service.ts:19` |
-| `YuKatakanaLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/hebrew-katakana/yu-katakana-letter-characteristics.service.ts:23` |
-| `ALatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/a-latin-letter-characteristics.service.ts:26` |
-| `BLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/b-latin-letter-characteristics.service.ts:26` |
-| `CLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/c-latin-letter-characteristics.service.ts:25` |
-| `ELatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/e-latin-letter-characteristics.service.ts:26` |
-| `FLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/f-latin-letter-characteristics.service.ts:26` |
-| `HLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-a-to-h/h-latin-letter-characteristics.service.ts:26` |
-| `ILatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/i-latin-letter-characteristics.service.ts:25` |
-| `LLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/l-latin-letter-characteristics.service.ts:25` |
-| `MLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/m-latin-letter-characteristics.service.ts:19` |
-| `NLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/n-latin-letter-characteristics.service.ts:26` |
-| `OLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/o-latin-letter-characteristics.service.ts:24` |
-| `SLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-i-to-s/s-latin-letter-characteristics.service.ts:26` |
-| `TLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/t-latin-letter-characteristics.service.ts:25` |
-| `ULatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/u-latin-letter-characteristics.service.ts:25` |
-| `WLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/w-latin-letter-characteristics.service.ts:19` |
-| `XLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/x-latin-letter-characteristics.service.ts:25` |
-| `YLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/y-latin-letter-characteristics.service.ts:26` |
-| `ZLatinLetterCharacteristicsService.constructor` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/letter/modules/latin-t-to-z/z-latin-letter-characteristics.service.ts:26` |
-| `RectangleUtilitiesService.from(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:76` |
-| `RectangleUtilitiesService.from(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:83` |
-| `RectangleUtilitiesService.sideLength` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:105` |
-| `RectangleUtilitiesService.countIsolatedRectangles` | 1 | `RectangleUtilitiesService.isIsolatedRectangleAt` | `projects/meanderaw/meanderaw-cli/src/modules/characteristics/modules/submatrix/modules/rectangle/rectangle-utilities.service.ts:137` |
-| `TileEnumerationService.byteTables` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:70` |
-| `TileEnumerationService.from(…)` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:73` |
-| `TileEnumerationService.isAdmitted` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:150` |
-| `TileEnumerationService.isMatching` | 1 | `TileService.incidentEdges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:158` |
-| `TileEnumerationService.map(…)` | 1 | `TileEnumerationService.byteTables` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:192` |
-| `TileEnumerationService.every(…)` | 1 | `TileEnumerationService.image` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:196` |
-| `EnumerationService.map(…)` | 1 | `CodeService.spell` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:59` |
-| `EnumerationService.isAdmitted` | 1 | `TileEnumerationService.isAdmitted` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:67` |
-| `CorpusService.canonicalRotation(…)` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:49` |
-| `CorpusService.symmetricalCodes(…)` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:76` |
-| `CorpusService.filter(…)` | 1 | `CorpusService.isPreserved` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:94` |
-| `CorpusService.isPreserved` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:108` |
-| `DrawRecordService.scoreTileCrossing` | 1 | `CharacteristicsService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/enumeration/draw-record.service.ts:48` |
-| `DrawWorkerService.records` | 1 | `DrawWorkerService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-worker.service.ts:41` |
-| `DrawPoolService.draw` | 1 | `DrawPoolService.anonymous` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:62` |
-| `DrawPoolService.onMessage` | 1 | `DrawWorkerError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:71` |
-| `DrawPoolService.spawn` | 1 | `DrawPoolService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:91` |
-| `DrawPoolService.flatMap(…)` | 1 | `DrawPoolService.draw` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:119` |
-| `DrawPoolService.close` | 1 | `DrawPoolService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:179` |
-| `DrawPoolService.onModuleDestroy` | 1 | `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/pool/draw-pool.service.ts:187` |
-| `DrawIndexService.format` | 1 | `GeometryService.formatCoordinate` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:108` |
-| `DrawIndexService.map(…)` | 1 | `DrawIndexService.reduce(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:177` |
-| `DrawIndexService.renderRepeats` | 1 | `DrawIndexService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:239` |
-| `DrawIndexService.from(…)` | 1 | `DrawIndexService.format` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:242` |
-| `DrawIndexService.shapeHead` | 1 | `DrawIndexService.sectionHead` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:256` |
-| `DrawIndexService.rows` | 1 | `DatabaseService.patternRows` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:322` |
-| `DrawIndexService.rows` | 1 | `DrawIndexService.heldRows` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/index/draw-index.service.ts:352` |
-| `DrawCommand.writePages` | 1 | `DrawIndexService.build` | `projects/meanderaw/meanderaw-cli/src/modules/draw/draw.command.ts:127` |
-| `bootstrap` | 1 | `on(…)` | `projects/meanderaw/meanderaw-cli/src/worker.ts:18` |
-| `on(…)` | 1 | `DrawWorkerService.records` | `projects/meanderaw/meanderaw-cli/src/worker.ts:30` |
+| `ConnectivityService.adjacency` | 1 | `ConnectivityService.nodes` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:33` |
+| `ConnectivityService.nodes` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:86` |
+| `ConnectivityService.from(…)` | 1 | `ConnectivityService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:89` |
+| `ConnectivityService.from(…)` | 1 | `ConnectivityService.key` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:90` |
+| `ConnectivityService.tileCrossingComponentDelta` | 1 | `ConnectivityService.connectivity` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/connectivity/connectivity.service.ts:173` |
+| `AttributesService.find(…)` | 1 | `AttributesService.valueTypeOf` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:77` |
+| `AttributesService.filter(…)` | 1 | `AttributesService.isCandidateEvaluator` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:95` |
+| `AttributesService.flatMap(…)` | 1 | `AttributesService.evaluatorFor` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:118` |
+| `AttributesService.evaluatorFor` | 1 | `AttributeRegistryError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:124` |
+| `AttributesService.evaluators` | 1 | `AttributesService.discover` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:144` |
+| `AttributesService.onApplicationBootstrap` | 1 | `AttributesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.service.ts:255` |
+| `AttributeDefinitionsService.map(…)` | 1 | `AttributeDefinitionsService.attribute` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:148` |
+| `AttributeDefinitionsService.fieldOf` | 1 | `UnplacedAttributeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:160` |
+| `AttributeDefinitionsService.flatMap(…)` | 1 | `AttributeDefinitionsService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:219` |
+| `AttributeDefinitionsService.map(…)` | 1 | `UnplacedAttributeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:227` |
+| `AttributeDefinitionsService.valueOf` | 1 | `AttributeDefinitionsService.spelled` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:268` |
+| `AttributeDefinitionsService.valueSlug` | 1 | `AttributeDefinitionsService.spelled` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:291` |
+| `AttributeDefinitionsService.definitions` | 1 | `AttributeDefinitionsService.indexed` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service.ts:303` |
+| `AttributeCatalogService.describeStored` | 1 | `AttributeCatalogService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:41` |
+| `AttributeCatalogService.map(…)` | 1 | `AttributeCatalogService.describeStored` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:45` |
+| `AttributeCatalogService.map(…)` | 1 | `AttributeCatalogService.describeTree` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:72` |
+| `AttributeCatalogService.fields` | 1 | `AttributeCatalogService.attributeId` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:77` |
+| `AttributeCatalogService.map(…)` | 1 | `AttributeCatalogService.fields` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:107` |
+| `AttributeCatalogService.removeRoots` | 1 | `AttributeCatalogService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:163` |
+| `AttributeCatalogService.saveNode` | 1 | `AttributeCatalogService.attributeId` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:176` |
+| `AttributeCatalogService.attributeId` | 1 | `UnknownAttributeError.constructor` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:353` |
+| `AttributeCatalogService.flatMap(…)` | 1 | `AttributeCatalogService.attributeId` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:372` |
+| `AttributeCatalogService.toSlugs` | 1 | `AttributeCatalogService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:384` |
+| `AttributeCatalogService.flatMap(…)` | 1 | `AttributeDefinitionsService.linkSlug` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/attribute-catalog/attribute-catalog.service.ts:390` |
+| `DrawRecordService.scoreTileCrossing` | 1 | `AttributesService.tileCrossingComponentDeltaCount` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-record/draw-record.service.ts:30` |
+| `DrawWriteService.flatMap(…)` | 1 | `DrawWriteService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:47` |
+| `DrawWriteService.from(…)` | 1 | `DrawWriteService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:80` |
+| `DrawWriteService.dropChangeMarks` | 1 | `DrawWriteService.analyticalSchema` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:112` |
+| `DrawWriteService.lockIngest` | 1 | `DrawWriteService.analyticalSchema` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-write/draw-write.service.ts:148` |
+| `DrawCodeService.map(…)` | 1 | `AttributeCatalogService.attributeId` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-code/draw-code.service.ts:49` |
+| `DrawCodeService.store` | 1 | `DatabaseService.save` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-code/draw-code.service.ts:57` |
+| `TileEnumerationService.byteTables` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:67` |
+| `TileEnumerationService.from(…)` | 1 | `TileEnumerationService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:70` |
+| `TileEnumerationService.reduce(…)` | 1 | `TileEnumerationService.cycles` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:131` |
+| `TileEnumerationService.isAdmitted` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:147` |
+| `TileEnumerationService.map(…)` | 1 | `TileEnumerationService.byteTables` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:173` |
+| `TileEnumerationService.every(…)` | 1 | `TileEnumerationService.image` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/tile-enumeration.service.ts:177` |
+| `CorpusService.isPreserved` | 1 | `TileEnumerationService.edges` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:40` |
+| `CorpusService.filter(…)` | 1 | `CorpusService.isPreserved` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:53` |
+| `CorpusService.map(…)` | 1 | `DrawRecordService.canonicalCode` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/corpus.service.ts:54` |
+| `HistoricalCorpusService.constructor` | 1 | `HistoricalCorpusService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/modules/historical-corpus/historical-corpus.service.ts:17` |
+| `HistoricalCorpusService.map(…)` | 1 | `HistoricalCorpusService.parse` | `projects/meanderaw/meanderaw-cli/src/modules/corpus/modules/historical-corpus/historical-corpus.service.ts:22` |
+| `EnumerationService.count` | 1 | `TileEnumerationService.count` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:52` |
+| `EnumerationService.isAdmitted` | 1 | `TileEnumerationService.isAdmitted` | `projects/meanderaw/meanderaw-cli/src/modules/enumeration/enumeration.service.ts:57` |
+| `DrawWorkerService.codes` | 1 | `DrawWorkerService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:40` |
+| `DrawWorkerService.records` | 1 | `DrawWorkerService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:54` |
+| `DrawWorkerService.map(…)` | 1 | `DrawRecordService.record` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service.ts:58` |
+| `DrawPoolService.dispatch` | 1 | `DrawPoolService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:71` |
+| `DrawPoolService.map(…)` | 1 | `DrawPoolService.send` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:75` |
+| `DrawPoolService.sendMore` | 1 | `DrawPoolService.dispatch` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:145` |
+| `DrawPoolService.close` | 1 | `DrawPoolService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:174` |
+| `DrawPoolService.onModuleDestroy` | 1 | `DrawPoolService.close` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service.ts:209` |
+| `DrawEnumerationService.reduce(…)` | 1 | `EnumerationService.count` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service.ts:129` |
+| `DrawRunService.commit` | 1 | `DrawRunService.transaction(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:44` |
+| `DrawRunService.transaction(…)` | 1 | `DrawWriteService.dropChangeMarks` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:48` |
+| `DrawRunService.map(…)` | 1 | `AttributeCatalogService.toSlugs` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:79` |
+| `DrawRunService.map(…)` | 1 | `DrawRunService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:91` |
+| `DrawRunService.map(…)` | 1 | `AttributeCatalogService.attributeId` | `projects/meanderaw/meanderaw-cli/src/modules/draw/modules/draw-run/draw-run.service.ts:92` |
+| `PathUtilitiesService.continuation` | 1 | `PathUtilitiesService.find(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:39` |
+| `PathUtilitiesService.find(…)` | 1 | `PathUtilitiesService.opposite` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:47` |
+| `PathUtilitiesService.neighborPairs` | 1 | `PathUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:147` |
+| `PathUtilitiesService.signedTurns` | 1 | `PathUtilitiesService.filter(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/path-utilities.service.ts:188` |
+| `PathCountAttributesService.compute` | 1 | `PathCountAttributesService.counts` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:41` |
+| `PathCountAttributesService.counts` | 1 | `PathCountAttributesService.measure` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/path-count-attributes/path-count-attributes.service.ts:48` |
+| `carrying` | 1 | `pointsWhere` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.constants.ts:17` |
+| `PointCountAttributesService.map(…)` | 1 | `PointCountAttributesService.evaluator` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/point-utilities/point-count-attributes.service.ts:24` |
+| `ReversesAtItsTightestTurnAttributeService.checkFinalLoopTurn` | 1 | `ReversesAtItsTightestTurnAttributeService.applyTurn` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:127` |
+| `ReversesAtItsTightestTurnAttributeService.findStartNode` | 1 | `ReversesAtItsTightestTurnAttributeService.getNeighbors` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:164` |
+| `ReversesAtItsTightestTurnAttributeService.getDirection` | 1 | `ReversesAtItsTightestTurnAttributeService.parseKey` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:190` |
+| `ReversesAtItsTightestTurnAttributeService.isJunctionFree` | 1 | `PointUtilitiesService.armCount` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:216` |
+| `ReversesAtItsTightestTurnAttributeService.tracePaths` | 1 | `ReversesAtItsTightestTurnAttributeService.traceSinglePath` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/path-utilities/modules/reverses-at-its-tightest-turn-attribute/reverses-at-its-tightest-turn-attribute.service.ts:235` |
+| `SubmatrixUtilitiesService.glyphCells` | 1 | `SubmatrixUtilitiesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:40` |
+| `SubmatrixUtilitiesService.digitGrid` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:114` |
+| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:120` |
+| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:121` |
+| `SubmatrixUtilitiesService.glyphFormula` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:131` |
+| `SubmatrixUtilitiesService.map(…)` | 1 | `SubmatrixUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:133` |
+| `SubmatrixUtilitiesService.glyphWindow` | 1 | `SubmatrixUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service.ts:147` |
+| `EmbeddedUCountAttributeService.windowDigits` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/embedded-u-count-attribute/embedded-u-count-attribute.service.ts:68` |
+| `LetterUtilitiesService.characters` | 1 | `LetterUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:65` |
+| `LetterUtilitiesService.description` | 1 | `LetterUtilitiesService.drawing` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:94` |
+| `LetterUtilitiesService.compute` | 1 | `LetterUtilitiesService.count` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:129` |
+| `LetterUtilitiesService.parse` | 1 | `LetterUtilitiesService.isTurn` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:215` |
+| `LetterUtilitiesService.from(…)` | 1 | `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:244` |
+| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.mapArms` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:246` |
+| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.evaluator` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:275` |
+| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.mapArms` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:292` |
+| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.mapArms` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:306` |
+| `LetterUtilitiesService.orientations` | 1 | `LetterUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:316` |
+| `LetterUtilitiesService.map(…)` | 1 | `LetterUtilitiesService.orientation` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:321` |
+| `LetterUtilitiesService.reduce(…)` | 1 | `LetterUtilitiesService.turnQuarter` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service.ts:336` |
+| `LetterAttributesService.constructor` | 1 | `LetterAttributesService.flatMap(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.service.ts:19` |
+| `LetterAttributesService.flatMap(…)` | 1 | `LetterUtilitiesService.evaluators` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.service.ts:23` |
+| `RectangleUtilitiesService.from(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:112` |
+| `RectangleUtilitiesService.from(…)` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:119` |
+| `RectangleUtilitiesService.sideLength` | 1 | `SubmatrixUtilitiesService.pointDigitAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:141` |
+| `RectangleUtilitiesService.countIsolatedRectangles` | 1 | `RectangleUtilitiesService.isIsolatedRectangleAt` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.service.ts:173` |
+| `RunUtilitiesService.compute` | 1 | `RunUtilitiesService.longestHorizontalRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:28` |
+| `RunUtilitiesService.compute` | 1 | `RunUtilitiesService.longestVerticalRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:41` |
+| `RunUtilitiesService.longestHorizontalRunLength` | 1 | `RunUtilitiesService.map(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:99` |
+| `RunUtilitiesService.map(…)` | 1 | `RunUtilitiesService.longestRowRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:106` |
+| `RunUtilitiesService.longestVerticalRunLength` | 1 | `RunUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:114` |
+| `RunUtilitiesService.from(…)` | 1 | `RunUtilitiesService.longestColumnRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:121` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts:8` |
+| `bootstrap` | 1 | `on(…)` | `projects/meanderaw/meanderaw-cli/src/worker.ts:19` |
 
 </details>
 <!-- callidescope:end -->

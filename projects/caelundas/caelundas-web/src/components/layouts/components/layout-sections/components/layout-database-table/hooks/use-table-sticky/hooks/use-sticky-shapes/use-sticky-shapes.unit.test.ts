@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useStickyShapes } from "./use-sticky-shapes";
 
 import type { StickyRow } from "../../../../layout-database-table.types";
@@ -23,13 +25,7 @@ describe(useStickyShapes, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useStickyShapes());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getRowPlan).toBe(first.getRowPlan);
-    expect(result.current.getStuckPlan).toBe(first.getStuckPlan);
+    expect(readChangedMembers(() => useStickyShapes())).toStrictEqual([]);
   });
 
   it("shows a row whole, cut, or gone by how far the stack covers it", () => {

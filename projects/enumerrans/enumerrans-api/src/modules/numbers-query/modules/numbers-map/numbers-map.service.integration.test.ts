@@ -14,9 +14,11 @@ import {
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -92,7 +94,7 @@ function sigma(value: number): number {
 }
 
 describe(NumbersMapService, { timeout: 120_000 }, () => {
-  let querySqlFilterService: QuerySqlFilterService;
+  let querySqlFilteringService: QuerySqlFilteringService;
   let analyticalIngestService: AnalyticalIngestService;
 
   let numbersQueryService: NumbersQueryService;
@@ -101,8 +103,8 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
   let service: NumbersMapService;
 
   beforeAll(async () => {
-    ({ instance: querySqlFilterService } = await buildTestingModule(
-      QuerySqlFilterService,
+    ({ instance: querySqlFilteringService } = await buildTestingModule(
+      QuerySqlFilteringService,
     ));
     ({ instance: analyticalIngestService } = await buildTestingModule(
       AnalyticalIngestService,
@@ -118,9 +120,11 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
           RequestsService,
           BucketsService,
           FractionService,
-          QuerySqlFilterService,
-          QuerySqlLevelService,
-          QuerySqlPageService,
+          QuerySqlFilteringService,
+          QuerySqlGroupingService,
+          QuerySqlPaginationService,
+          QuerySqlSelectingService,
+          QuerySqlSortingService,
           QueryRootsService,
         ],
       },
@@ -148,9 +152,9 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       const binder = new QuerySqlBinder();
       const map = service.mapOf(relation);
       const conditions = await Promise.all([
-        querySqlFilterService.compileFilter(root, map, binder),
+        querySqlFilteringService.compileFilter(root, map, binder),
         ...path.map(async (heading) =>
-          querySqlFilterService.compileHeading(
+          querySqlFilteringService.compileHeading(
             numbersQueryService.headingOf(heading),
             map,
             binder,

@@ -1,6 +1,6 @@
 import type {
   QueryFilterRule,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../../query-bar.types";
 import type {
@@ -23,15 +23,15 @@ export interface UseAttributePicksResult {
     query: QueryState,
     within: { either?: string | undefined; strip: AttributeStrip },
   ) => ReadonlySet<string>;
+  toFacets: (
+    options: QueryState,
+    strip: "group" | "sort",
+  ) => readonly QuerySortFacet[];
   toggleFilter: (
     index: AttributeIndex,
     query: QueryState,
     pick: Readonly<AttributePick>,
   ) => QueryState;
-  toLevels: (
-    options: QueryState,
-    strip: "group" | "sort",
-  ) => readonly QuerySortLevel[];
   toPlaces: (
     index: AttributeIndex,
     query: QueryState,

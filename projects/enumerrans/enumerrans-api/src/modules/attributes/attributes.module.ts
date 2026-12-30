@@ -5,7 +5,7 @@ import {
   AnalyticalIngestModule,
 } from "@codebase/persistence";
 
-import { LevelsModule } from "../levels/levels.module";
+import { FacetsModule } from "../facets/facets.module";
 import { NumbersMapModule } from "../numbers-query/modules/numbers-map/numbers-map.module";
 
 import { AttributesResolver } from "./attributes.resolver";
@@ -19,7 +19,7 @@ import { AttributesService } from "./attributes.service";
   controllers: [],
   exports: [AttributesService],
   imports: [
-    LevelsModule,
+    FacetsModule,
     NumbersMapModule,
     AnalyticalAnswersModule,
     AnalyticalIngestModule,

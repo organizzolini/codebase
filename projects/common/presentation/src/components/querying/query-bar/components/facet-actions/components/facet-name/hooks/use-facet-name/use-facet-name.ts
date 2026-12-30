@@ -50,11 +50,11 @@ function toFacetName(
   },
 ): FacetName {
   const rule = strip === "filter" ? query.filtering?.rules[at] : undefined;
-  const level =
+  const facet =
     strip === "sort"
-      ? query.sorting?.levels[at]?.field
-      : query.grouping?.levels[at];
-  const field = rule?.field ?? level ?? "";
+      ? query.sorting?.facets[at]?.field
+      : query.grouping?.facets[at];
+  const field = rule?.field ?? facet ?? "";
   // A step may share its slug with an attribute, which is what a filter names.
   const slug =
     strip === "filter" && index.attributes.has(field)
@@ -150,7 +150,7 @@ function toPicked(
   };
 }
 
-/** A level's step, where its attribute has several. */
+/** A facet's step, where its attribute has several. */
 function toStepName(
   attribute: Attribute | undefined,
   field: string,

@@ -1,3 +1,21 @@
+## 0.0.166 (2026-12-30)
+
+### 💅 Refactors
+
+- **conformetry,enumerrans,presentation:** ♻️ share repeated code ([#4420](https://github.com/organizzolini/codebase/pull/4420), [#4419](https://github.com/organizzolini/codebase/issues/4419))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.164
+- Updated conformetry-core to 0.0.164
+
+## 0.0.165 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.163
+- Updated conformetry-core to 0.0.163
+
 ## 0.0.164 (2026-12-30)
 
 ### 🧱 Updated Dependencies

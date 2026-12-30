@@ -18,8 +18,10 @@ export interface ResultsTableProperties {
   /** The body's rows: headings, results and pagers. */
   children?: ReactNode;
   className?: string;
-  /** The columns after the carets', in order. */
+  /** The application's columns, in order. */
   columns: readonly QueryCatalogOption[];
+  /** Whether rows open into a detail, whose carets take the last column. */
+  hasDetail?: boolean;
   /** Whether headings are drawn, whose carets take the first column. */
   isGrouped?: boolean;
 }
@@ -32,7 +34,13 @@ export interface ResultsTableProperties {
 export function ResultsTable(
   properties: Readonly<ResultsTableProperties>,
 ): ReactNode {
-  const { children, className, columns, isGrouped = false } = properties;
+  const {
+    children,
+    className,
+    columns,
+    hasDetail = false,
+    isGrouped = false,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -64,6 +72,11 @@ export function ResultsTable(
               {columns.map(({ name, slug }) => (
                 <TableHead key={slug}>{name}</TableHead>
               ))}
+              {hasDetail ? (
+                <TableHead className="w-0">
+                  <span className="sr-only">Details</span>
+                </TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>{children}</TableBody>

@@ -164,8 +164,8 @@ text waits for room. Where an attribute takes `MATCHES`, `SIMILAR_TO` or `MEANS`
 sort strip offers `relevance` while such a rule that is not `negated`, or two
 alternatives, are finished, and shows it as the default, best first, until any sort
 replaces it. That default is not sent: the API must order rows by
-relevance when a query with such a condition names no sort level at all. With any
-level, `count` included, relevance applies only if named.
+relevance when a query with such a condition names no sort facet at all. With any
+facet, `count` included, relevance applies only if named.
 
 The sort strip offers the attributes that sort, and any extra `sorts` the catalog
 lists, under one root named Results, for orders the API takes that are not
@@ -183,7 +183,7 @@ offered.
 A catalog may set `requiresSelect`, keeping the last pick. A catalog's option with
 `picksLeaves` has a box that picks what is beneath it.
 
-A grouping is `levels`, one attribute or grouping step each, and narrows nothing:
+A grouping is `facets`, one attribute or grouping step each, and narrows nothing:
 the filter alone does. `defaultGroup` is drawn while the query has no grouping.
 
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
@@ -215,18 +215,18 @@ rows.
 ### Query sheet
 
 `QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar
-draws on a phone, and with the Compact query controls display. It draws Group,
-Filter, Sort and the rest as buttons that open a sheet: what is picked, then
-every attribute under its root's heading, with values as chips.
+draws on a phone, and with the Compact query controls display. Its
+buttons open a sheet, and an ellipsis lists every strip. Group, Filter and Sort
+show what is picked, then every attribute under its root's heading, with values as chips.
 `variant="bottom"` is a phone's floating bar and a sheet as tall as its content;
-`"side"` is buttons and a drawer the page stays usable beside. The `date` range is
+`"side"` is three named buttons and a drawer the page stays usable beside. The `date` range is
 the first row of Filter, and `entries` draw the rest.
 
 ### Reading
 
 The results read through the TanStack Query client around them, so a page needs a
 `QueryClientProvider`, such as over `createQueryClient()`. Keys start with the
-`noun`, then `"levels"` or `"rows"`. Each read is given a `signal`, aborted once
+`noun`, then `"facets"` or `"rows"`. Each read is given a `signal`, aborted once
 nothing waits for its answer.
 
 An answer already in the client is drawn while the page renders, on a server too.
@@ -365,7 +365,7 @@ nx run components:type-coverage
 ### Bundle Size Analysis
 
 ```bash
-nx run components:codometer
+nx run presentation:codometer-measure-build
 # Limit: 512 KB gzipped, warning at 384 KB
 ```
 

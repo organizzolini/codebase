@@ -39,7 +39,7 @@ describe("open places", () => {
       });
     });
 
-    it("reads a whole level of a place", () => {
+    it("reads a whole facet of a place", () => {
       expect(readOpenEntry(`!${DAY}/1:*`)).toMatchObject({
         isClosed: true,
         isEveryGroup: true,
@@ -47,7 +47,7 @@ describe("open places", () => {
       });
     });
 
-    it("reads an id that names no level as a group's", () => {
+    it("reads an id that names no facet as a group's", () => {
       expect(readOpenEntry("a")).toMatchObject({ groupId: "a", place: "" });
     });
   });

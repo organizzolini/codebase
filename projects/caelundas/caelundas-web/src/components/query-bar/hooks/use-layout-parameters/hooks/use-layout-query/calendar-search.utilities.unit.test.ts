@@ -6,11 +6,11 @@ import { createTestQueryClient } from "../../../../../../../testing/api/query-cl
 import { setViewportWidth } from "../../../../../../../testing/browser/viewport";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
-  facet as createFacet,
-  facetValue,
+  attributeValue,
+  valuedAttribute as createValuedAttribute,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import { dateRule } from "../../../../../../../testing/event-filters";
-import { findFacets } from "../../../../../calendar-frame/events-api.utilities";
+import { findValuedAttributes } from "../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
@@ -72,7 +72,7 @@ describe("calendar search", () => {
         layout: "table",
         selecting: { attributes: ["name"] },
         "skyfield.lat": 10,
-        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
       });
 
       expect(search).toMatchObject({
@@ -80,7 +80,7 @@ describe("calendar search", () => {
         layout: "table",
         selecting: { attributes: ["name"] },
         "skyfield.lat": 10,
-        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
       });
     });
 
@@ -145,10 +145,10 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ layout: "calendar-week" })).toBe(phone);
     });
 
-    it("keeps the all-day state, open groups out of what decides a reload", () => {
+    it("keeps the icons and open groups out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
-          display: ["colors", "all-day-contracted"],
+          display: ["colors", "icons"],
           open: ["/0:Body"],
         }),
       ).toBe(getCalendarReloadKey({}));
@@ -187,14 +187,14 @@ describe("calendar search", () => {
   });
 
   describe("attribute options", () => {
-    const bodies = createFacet({
+    const bodies = createValuedAttribute({
       icon: "globe",
       id: "body",
       name: "Body",
       note: "The bodies an event involves.",
       section: "Body",
       values: [
-        facetValue({
+        attributeValue({
           count: 2,
           icon: "moon",
           id: "body-moon",
@@ -202,7 +202,7 @@ describe("calendar search", () => {
           note: "The Moon.",
           section: "Luminaries",
         }),
-        facetValue({
+        attributeValue({
           count: 1,
           id: "body-mars",
           isFilterable: false,
@@ -248,7 +248,7 @@ describe("calendar search", () => {
   let fields: ReturnType<typeof createEventGroupFields> = [];
 
   /**
-   * The field with an id, which the seeded facets are known to have.
+   * The field with an id, which the seeded attributes are known to have.
    */
   function fieldOf(id: string): (typeof fields)[number] {
     const field = fields.find((candidate) => candidate.id === id);
@@ -263,7 +263,7 @@ describe("calendar search", () => {
   describe("event group fields", () => {
     beforeAll(async () => {
       serveCalendarApi();
-      fields = createEventGroupFields(await findFacets(client));
+      fields = createEventGroupFields(await findValuedAttributes(client));
     });
 
     describe(createEventGroupFields, () => {
@@ -295,6 +295,7 @@ describe("calendar search", () => {
           "sign",
           "element",
           "sign-portion",
+          "temporality",
           "simple-aspect",
           "direction",
           "duration",
@@ -342,7 +343,11 @@ describe("calendar search", () => {
 
       it("describes a derived field the page has no period for, with no event field", () => {
         const [field] = createEventGroupFields([
-          createFacet({ id: "fortnight", isDerived: true, name: "Fortnight" }),
+          createValuedAttribute({
+            id: "fortnight",
+            isDerived: true,
+            name: "Fortnight",
+          }),
         ]);
 
         expect(field?.label).toBe("Fortnight");

@@ -18,7 +18,7 @@ export interface Refusal {
 
 /** What the hook opens headings of. */
 export interface UseOpenPathsProperties {
-  /** Drawn headings' path keys, by their level's path key. */
+  /** Drawn headings' path keys, by their facet's path key. */
   drawn: ReadonlyMap<string, readonly string[]>;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   value: QueryState;

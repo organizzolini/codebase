@@ -1,37 +1,26 @@
-import { appendFile, readFile } from "node:fs/promises";
-import path from "node:path";
+import { appendFile } from "node:fs/promises";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import { ingestLines } from "../../../../../testing/database/lexicon";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
 import {
+  fixturePath,
   healFile,
+  readFixtureLines,
   removeLineFiles,
   writeLinesFile,
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
 
 import { MorphemizeModule } from "./morphemize.module";
 import { MorphemizeService } from "./morphemize.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The ingestion fixture and the genuine entries added for morphemization. */
-const FIXTURES = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures",
-);
 const LEXICON_ENTRIES = 41;
 
 /** What `morphemize` makes of the fixture: seven decomposed words, the rest unmorphemized. */
@@ -54,16 +43,8 @@ interface SplitRow {
 
 describe(MorphemizeService, () => {
   let database: DatabaseTestingModule;
-  let lexicon: IngestionService;
   let lexiconLines: string[];
   let morphemize: MorphemizeService;
-
-  /** The lines of a fixture file. */
-  async function readLines(file: string): Promise<string[]> {
-    const text = await readFile(path.join(FIXTURES, file), "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
 
   /** The fixture line of an entry, its templates replaced by `templates`. */
   function withTemplates(
@@ -190,36 +171,24 @@ describe(MorphemizeService, () => {
 
   beforeAll(async () => {
     lexiconLines = [
-      ...(await readLines("wiktionary/english-lexicon.jsonl")),
-      ...(await readLines("wiktionary/morphemization-lexicon.jsonl")),
+      ...(await readFixtureLines("wiktionary/english-lexicon.jsonl")),
+      ...(await readFixtureLines("wiktionary/morphemization-lexicon.jsonl")),
     ];
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        MorphemizeModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-    lexicon = database.module.get(IngestionService);
+    database = await startSempientorDatabase(IngestionModule, MorphemizeModule);
     morphemize = database.module.get(MorphemizeService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table morphemes, senses, pronunciations, words cascade",
     );
-    await lexicon.ingestFile(await writeLinesFile(lexiconLines));
+    await ingestLines(database, lexiconLines);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("morphemizes the fixture words into their ordered morphemes and says what it did", async () => {
     expect.hasAssertions();
@@ -559,12 +528,10 @@ describe(MorphemizeService, () => {
   it("records a reading as a split of the word's morphemes, linking a root to the word it spells", async () => {
     expect.hasAssertions();
 
-    await lexicon.ingestFile(
-      await writeLinesFile([
-        entryLine("happy", "adj", []),
-        entryLine("unhappiness", "noun", []),
-      ]),
-    );
+    await ingestLines(database, [
+      entryLine("happy", "adj", []),
+      entryLine("unhappiness", "noun", []),
+    ]);
 
     await morphemize.morphemizeFile(
       await writeLinesFile([
@@ -603,9 +570,7 @@ describe(MorphemizeService, () => {
   it("records each reading of a word as its own split, numbered from one", async () => {
     expect.hasAssertions();
 
-    await lexicon.ingestFile(
-      await writeLinesFile([entryLine("unlockable", "adj", [])]),
-    );
+    await ingestLines(database, [entryLine("unlockable", "adj", [])]);
 
     await morphemize.morphemizeFile(
       await writeLinesFile([
@@ -637,13 +602,11 @@ describe(MorphemizeService, () => {
     expect.hasAssertions();
 
     // As a verb bank is etymology 1, as a noun etymology 2: by part of speech the noun wins, by etymology the verb.
-    await lexicon.ingestFile(
-      await writeLinesFile([
-        entryLine("bank", "verb", [], 1),
-        entryLine("bank", "noun", [], 2),
-        entryLine("riverbank", "noun", []),
-      ]),
-    );
+    await ingestLines(database, [
+      entryLine("bank", "verb", [], 1),
+      entryLine("bank", "noun", [], 2),
+      entryLine("riverbank", "noun", []),
+    ]);
 
     await morphemize.morphemizeFile(
       await writeLinesFile([
@@ -668,7 +631,7 @@ describe(MorphemizeService, () => {
     expect.hasAssertions();
 
     const summary = await morphemize.morphemizeFile(
-      path.join(FIXTURES, "wiktionary/morphemization-lexicon.jsonl"),
+      fixturePath("wiktionary/morphemization-lexicon.jsonl"),
     );
 
     expect(summary).toMatchObject({

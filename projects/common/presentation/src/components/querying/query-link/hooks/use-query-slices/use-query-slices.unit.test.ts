@@ -12,6 +12,7 @@ import {
   FULL_QUERY,
   REQUIRED_CATALOG,
   ROWS,
+  writeQuery,
 } from "../../../query-bar/query-bar.fixtures";
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { readQuery } from "../../query-link.utilities";
@@ -40,7 +41,7 @@ const {
   withRequiredFilters: withRequiredFiltersFrom,
 } = renderHook(() => useQuerySlices()).result.current;
 const { findOption } = renderHook(() => useQueryCatalog()).result.current;
-const { keepRequired, toLevels } = renderHook(() => useAttributePicks()).result
+const { keepRequired, toFacets } = renderHook(() => useAttributePicks()).result
   .current;
 
 const withRequiredFilters = (
@@ -69,21 +70,6 @@ function toSample(slug: string, facts: Partial<Attribute> = {}): Attribute {
     slug,
     ...facts,
   };
-}
-
-/** A query as a router writes it into a link, one parameter per part. */
-function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
-  const written = new URLSearchParams();
-
-  for (const [key, part] of Object.entries<unknown>(query)) {
-    written.set(key, JSON.stringify(part));
-  }
-
-  return Object.fromEntries(
-    [...new URLSearchParams(written.toString())].map(
-      ([key, text]): [string, unknown] => [key, JSON.parse(text)],
-    ),
-  );
 }
 
 describe("query-link utilities", () => {
@@ -163,7 +149,7 @@ describe("query-link utilities", () => {
           at: 0,
           keepRequired,
           strip: "filter",
-          toLevels,
+          toFacets,
         }),
       ).toBe(kept);
       // Its replacement meets the filter, so it may go.
@@ -171,7 +157,7 @@ describe("query-link utilities", () => {
         removeFacet(
           index,
           { ...NOTHING_OPEN, filtering: { rules: [any, other] } },
-          { at: 1, keepRequired, strip: "filter", toLevels },
+          { at: 1, keepRequired, strip: "filter", toFacets },
         ).filtering,
       ).toStrictEqual({ rules: [any] });
       expect(
@@ -226,10 +212,10 @@ describe("query-link utilities", () => {
           filtering: {
             rules: [{ field: "narrow", operator: "IS", values: ["a"] }],
           },
-          grouping: { levels: ["nest"] },
+          grouping: { facets: ["nest"] },
           selecting: { attributes: ["shown"], metrics: ["mean"] },
           sorting: {
-            levels: [
+            facets: [
               { field: "shown", order: "ASCENDING" },
               { field: "count", order: "ASCENDING" },
               { field: "relevance", order: "DESCENDING" },
@@ -252,7 +238,7 @@ describe("query-link utilities", () => {
           {
             ...query,
             sorting: {
-              levels: [{ field: "relevance", order: "DESCENDING" }],
+              facets: [{ field: "relevance", order: "DESCENDING" }],
             },
           },
         ),
@@ -294,11 +280,11 @@ describe("query-link utilities", () => {
         "field",
         "gone",
       ],
-      ["a level", { grouping: { levels: ["narrow"] } }, "group", "narrow"],
+      ["a facet", { grouping: { facets: ["narrow"] } }, "group", "narrow"],
       ["a selection", { selecting: { attributes: ["nest"] } }, "field", "nest"],
       [
         "a sort",
-        { sorting: { levels: [{ field: "gone", order: "ASCENDING" }] } },
+        { sorting: { facets: [{ field: "gone", order: "ASCENDING" }] } },
         "field",
         "gone",
       ],
@@ -345,11 +331,11 @@ describe("query-link utilities", () => {
     const defaults = {
       selecting: { attributes: ["weight"] },
       sorting: {
-        levels: [{ field: "count", order: "DESCENDING" as const }],
+        facets: [{ field: "count", order: "DESCENDING" as const }],
       },
     };
     const value = { display: [], layout: "grid", viewing: { view: "v" } };
-    const cleared = { ...value, sorting: { levels: [] } };
+    const cleared = { ...value, sorting: { facets: [] } };
 
     it("leaves out the defaults a change comes back with", () => {
       expect(
@@ -387,7 +373,7 @@ describe("query-link utilities", () => {
         ...value,
         selecting: { attributes: [] },
         sorting: {
-          levels: [{ field: "weight", order: "ASCENDING" as const }],
+          facets: [{ field: "weight", order: "ASCENDING" as const }],
         },
       };
 
@@ -399,7 +385,7 @@ describe("query-link utilities", () => {
 
       expect(toChosen(next, value, defaults)).toStrictEqual(cleared);
       expect(toChosen(cleared, cleared, defaults).sorting).toStrictEqual({
-        levels: [],
+        facets: [],
       });
     });
 
@@ -407,7 +393,7 @@ describe("query-link utilities", () => {
       const ranked = {
         ...value,
         sorting: {
-          levels: [{ field: "relevance", order: "DESCENDING" as const }],
+          facets: [{ field: "relevance", order: "DESCENDING" as const }],
         },
       };
       const next = toRankedQuery({ ...ranked, selecting: defaults.selecting });
@@ -429,8 +415,70 @@ describe("query-link utilities", () => {
     });
   });
 
+  describe("toChosen before the defaults are read", () => {
+    const value: QueryState = { display: [], layout: "grid" };
+    const sorting = {
+      facets: [{ field: "weight", order: "ASCENDING" as const }],
+    };
+
+    it("never takes the lack of a slice for its removal", () => {
+      const next: QueryState = {
+        ...value,
+        grouping: { facets: [] },
+        layout: "rows",
+        selecting: { attributes: [] },
+        sorting: { facets: [] },
+      };
+
+      expect(toChosen(next, value, undefined)).toStrictEqual({
+        ...value,
+        layout: "rows",
+      });
+    });
+
+    it("keeps what the link names, a removal included", () => {
+      const named: QueryState = {
+        ...value,
+        grouping: { facets: ["kind"] },
+        selecting: { attributes: [], metrics: ["count"] },
+        sorting: { facets: [] },
+      };
+
+      expect(toChosen(named, named, undefined)).toStrictEqual(named);
+    });
+
+    it("writes the removal of what the link named, unless the view changes", () => {
+      const named: QueryState = {
+        ...value,
+        grouping: { facets: ["kind"] },
+        selecting: { attributes: ["weight"] },
+        sorting,
+      };
+
+      expect(toChosen(value, named, undefined)).toStrictEqual({
+        ...value,
+        grouping: { facets: [] },
+        selecting: { attributes: [] },
+        sorting: { facets: [] },
+      });
+
+      const viewed = { ...value, viewing: { view: "w" } };
+
+      expect(toChosen(viewed, named, undefined)).toStrictEqual(viewed);
+    });
+
+    it("lets the unread sort return once a relevance sort is cleared", () => {
+      const ranked: QueryState = {
+        ...value,
+        sorting: { facets: [{ field: "relevance", order: "DESCENDING" }] },
+      };
+
+      expect(toChosen(value, ranked, undefined)).toStrictEqual(value);
+    });
+  });
+
   describe("toChosen's grouping", () => {
-    const grouping = { levels: ["kind"] };
+    const grouping = { facets: ["kind"] };
     const defaults = { grouping, selecting: { attributes: ["weight"] } };
     const value: QueryState = {
       display: [],
@@ -439,10 +487,10 @@ describe("query-link utilities", () => {
     };
 
     it("leaves out the default, and keeps another", () => {
-      const other = { ...value, grouping: { levels: ["color"] } };
+      const other = { ...value, grouping: { facets: ["color"] } };
 
       expect(
-        toChosen({ ...value, grouping: { levels: ["kind"] } }, value, defaults),
+        toChosen({ ...value, grouping: { facets: ["kind"] } }, value, defaults),
       ).not.toHaveProperty("grouping");
       expect(toChosen(other, value, defaults).grouping).toStrictEqual(
         other.grouping,
@@ -464,7 +512,7 @@ describe("query-link utilities", () => {
 
     it("writes the default's removal, unless the view changes", () => {
       expect(toChosen(value, value, defaults).grouping).toStrictEqual({
-        levels: [],
+        facets: [],
       });
       expect(
         toChosen({ ...value, viewing: { view: "w" } }, value, defaults),
@@ -603,9 +651,9 @@ describe("query-link utilities", () => {
               { field: "weight", operator: "BETWEEN", values: ["1", "2"] },
             ],
           },
-          grouping: { levels: ["look", "weight-by-ten", "color"] },
+          grouping: { facets: ["look", "weight-by-ten", "color"] },
           sorting: {
-            levels: [
+            facets: [
               { field: "look", order: "ASCENDING" },
               { field: "count", order: "ASCENDING" },
             ],
@@ -615,11 +663,11 @@ describe("query-link utilities", () => {
     });
 
     it.each([
-      ["group", { grouping: { levels: ["label"] } }, "label"],
+      ["group", { grouping: { facets: ["label"] } }, "label"],
       [
         "field",
         {
-          sorting: { levels: [{ field: "kind", order: "ASCENDING" as const }] },
+          sorting: { facets: [{ field: "kind", order: "ASCENDING" as const }] },
         },
         "kind",
       ],

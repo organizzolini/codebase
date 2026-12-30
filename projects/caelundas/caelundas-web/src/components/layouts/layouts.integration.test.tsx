@@ -65,7 +65,7 @@ function withBusyEvents(
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
 }
 
-const DAY = encodeURIComponent(JSON.stringify({ levels: ["end-day"] }));
+const DAY = encodeURIComponent(JSON.stringify({ facets: ["end-day"] }));
 
 /**
  * The grouping the link holds, as the last rendered router holds it.
@@ -146,7 +146,7 @@ describe("calendar views", () => {
       api: withBusyEvents("2026-03-12T14:00:00.000Z", 400),
     });
 
-    // Each group of the day opens in place, reading its children and then its events a level at a time; the busy one lists all its rows.
+    // Each group of the day opens in place, reading its children and then its events a facet at a time; the busy one lists all its rows.
     const cell = await findDayCell("2026-03-12");
 
     await waitFor(() => {
@@ -216,13 +216,8 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
     fireEvent.click(
-      await screen.findByRole(
-        "button",
-        { name: /more: Layout/u },
-        BUILDER_WAIT,
-      ),
+      await screen.findByRole("button", { name: "Layout" }, BUILDER_WAIT),
     );
-    fireEvent.click(await screen.findByRole("button", { name: /^Layout/u }));
     fireEvent.click(await findLayoutRow("calendar-month"));
     fireEvent.click(
       await screen.findByRole("button", { name: /^(Close|Show)/u }),

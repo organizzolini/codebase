@@ -32,10 +32,7 @@ describe(useSkyfieldSurfaceGestures, () => {
             readHit,
             starCards: true,
           }),
-          pendingWrite: useSkyfieldPendingWrite(
-            SETTINGS,
-            targeting.current.target,
-          ),
+          pendingWrite: useSkyfieldPendingWrite(targeting.current.target),
           settings: SETTINGS,
           surfaceReference: { current: null },
           targeting: targeting.current,

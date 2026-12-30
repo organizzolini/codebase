@@ -7,6 +7,7 @@ import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../command-line-runner";
 import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixtures/fixture-persistence";
+import { fakeClientTool } from "../../mocks";
 
 const SETUP_SCRIPT = "scripts/local/software/database.sh";
 
@@ -21,33 +22,21 @@ describe("postgresql-export client-tool preflight", () => {
     directory = createTemporaryDirectory("fixture-preflight");
   });
 
-  /**
-   * Puts a fake `pg_dump` on a PATH, reporting `version` and recording each argument list.
-   * A run other than `--version` creates `dumped`.
-   */
+  /** A `pg_dump` of `version`, creating `dumped` when run for anything else. */
   function fakePgDump(version: string): {
     readonly dumped: string;
     readonly path: string;
     readonly runs: string;
   } {
-    const bin = path.join(directory, "bin");
-    const runs = path.join(directory, "runs");
     const dumped = path.join(directory, "dumped");
-    fs.mkdirSync(bin);
-    const script = path.join(bin, "pg_dump");
-    fs.writeFileSync(
-      script,
-      [
-        "#!/bin/sh",
-        `echo "$@" >> "${runs}"`,
+    return {
+      ...fakeClientTool(directory, "pg_dump", [
         `if [ "$1" = "--version" ]; then echo "${version}"; exit 0; fi`,
         `: > "${dumped}"`,
         "exit 1",
-        "",
-      ].join("\n"),
-    );
-    fs.chmodSync(script, 0o755);
-    return { dumped, path: bin, runs };
+      ]),
+      dumped,
+    };
   }
 
   async function runExport(

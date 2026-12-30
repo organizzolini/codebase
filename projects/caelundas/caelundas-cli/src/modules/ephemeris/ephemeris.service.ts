@@ -68,28 +68,6 @@ export class EphemerisService {
     return ephemeris;
   }
 
-  /** Returns the aggregation service. */
-  private getAggregationService(): EphemerisAggregationService {
-    return this.ephemerisAggregationService;
-  }
-
-  /** Returns the coordinate service. */
-  private getCoordinateService(): EphemerisCoordinateService {
-    return this.ephemerisCoordinateService;
-  }
-
-  /** Returns the horizon service. */
-  private getHorizonService(): EphemerisHorizonService {
-    return this.ephemerisHorizonService;
-  }
-
-  /**
-   * Returns the phenomena service.
-   */
-  private getPhenomenaService(): EphemerisPhenomenaService {
-    return this.ephemerisPhenomenaService;
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -122,15 +100,15 @@ export class EphemerisService {
       start,
     } = args;
     const [observerLongitude, observerLatitude] = coordinates;
-    const aggregationService = this.getAggregationService();
-    const featureSets = aggregationService.buildEphemerisFeatureSets({
-      azimuthElevationBodies,
-      distanceBodies,
-      illuminationBodies,
-    });
-    const allEntries = aggregationService.buildEphemerisEntries();
+    const featureSets =
+      this.ephemerisAggregationService.buildEphemerisFeatureSets({
+        azimuthElevationBodies,
+        distanceBodies,
+        illuminationBodies,
+      });
+    const allEntries = this.ephemerisAggregationService.buildEphemerisEntries();
     for (const body of coordinateBodies) {
-      aggregationService.accumulateBodyEphemeris({
+      this.ephemerisAggregationService.accumulateBodyEphemeris({
         allEntries,
         body,
         end,
@@ -140,7 +118,7 @@ export class EphemerisService {
         start,
       });
     }
-    return aggregationService.entriesToEphemerides(allEntries);
+    return this.ephemerisAggregationService.entriesToEphemerides(allEntries);
   }
 
   /**
@@ -160,7 +138,7 @@ export class EphemerisService {
     for (const body of bodies) {
       entries.push([
         body,
-        this.getHorizonService().computeAzimuthElevationForBody({
+        this.ephemerisHorizonService.computeAzimuthElevationForBody({
           body,
           end,
           observerLatitude,
@@ -203,7 +181,11 @@ export class EphemerisService {
     for (const body of bodies) {
       entries.push([
         body,
-        this.getCoordinateService().computeBodyMinutes({ body, end, start }),
+        this.ephemerisCoordinateService.computeBodyMinutes({
+          body,
+          end,
+          start,
+        }),
       ]);
     }
 
@@ -236,7 +218,7 @@ export class EphemerisService {
     body: Body,
     minute: Moment,
   ): { latitude: number; longitude: number } {
-    return this.getCoordinateService().getCoordinatesAt(body, minute);
+    return this.ephemerisCoordinateService.getCoordinatesAt(body, minute);
   }
 
   /**
@@ -254,7 +236,7 @@ export class EphemerisService {
     for (const body of bodies) {
       entries.push([
         body,
-        this.getCoordinateService().computeDistanceForBody({
+        this.ephemerisCoordinateService.computeDistanceForBody({
           body,
           end,
           start,
@@ -332,7 +314,7 @@ export class EphemerisService {
     for (const body of bodies) {
       entries.push([
         body,
-        this.getPhenomenaService().computeIlluminationForBody({
+        this.ephemerisPhenomenaService.computeIlluminationForBody({
           body,
           end,
           start,

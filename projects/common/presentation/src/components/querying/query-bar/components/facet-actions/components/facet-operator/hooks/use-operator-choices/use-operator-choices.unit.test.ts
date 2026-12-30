@@ -297,10 +297,10 @@ describe("listChoices", () => {
     });
   });
 
-  it("offers a group's steps, replacing the level", () => {
+  it("offers a group's steps, replacing the facet", () => {
     const query: QueryState = {
       ...EMPTY,
-      grouping: { levels: ["weight-by-ten", "color"] },
+      grouping: { facets: ["weight-by-ten", "color"] },
     };
     const steps = listChoices(index, query, { at: 0, strip: "group" });
 
@@ -310,7 +310,7 @@ describe("listChoices", () => {
     ]);
     expect(steps[0]?.next).toBe(query);
     expect(steps[1]?.next.grouping).toStrictEqual({
-      levels: ["weight-by-hundred", "color"],
+      facets: ["weight-by-hundred", "color"],
     });
     expect(listChoices(index, query, { at: 1, strip: "group" })).toStrictEqual(
       [],

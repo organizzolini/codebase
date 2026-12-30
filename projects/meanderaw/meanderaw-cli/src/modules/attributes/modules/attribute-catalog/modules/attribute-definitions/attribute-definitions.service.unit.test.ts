@@ -83,7 +83,7 @@ describe(AttributeDefinitionsService, () => {
     expect(service.linkSlug("density", 1)).toBe("density-1");
     expect(service.valueDefinition("density-0-3333")).toStrictEqual(
       expect.objectContaining({
-        level: "value",
+        kind: "value",
         name: "0.3333",
         parentSlug: "density",
         value: 0.3333,
@@ -139,8 +139,8 @@ describe(AttributeDefinitionsService, () => {
       service
         .definitions()
         .filter(({ slug }) => slug.startsWith("a-"))
-        .map(({ level, parentSlug, rank, slug }) => [
-          level,
+        .map(({ kind, parentSlug, rank, slug }) => [
+          kind,
           parentSlug,
           rank,
           slug,
@@ -155,22 +155,22 @@ describe(AttributeDefinitionsService, () => {
     expect(service.linkSlug("aSoutheastQuarterLatinCount", 0)).toBeUndefined();
   });
 
-  it("tells a root, an attribute and a value apart by their level", async () => {
+  it("tells a root, an attribute and a value apart by their kind", async () => {
     expect.hasAssertions();
 
     const service = await definitionsOver([
       numberEntry("dotCount"),
       flagEntry("isArcade", "pattern"),
     ]);
-    const levels = new Map(
-      service.definitions().map(({ level, slug }) => [slug, level]),
+    const kinds = new Map(
+      service.definitions().map(({ kind, slug }) => [slug, kind]),
     );
 
-    expect(levels.get("size")).toBe("root");
-    expect(levels.get("rows")).toBe("attribute");
-    expect(levels.get("pattern")).toBe("attribute");
-    expect(levels.get("dot-count")).toBe("attribute");
-    expect(levels.get("arcade")).toBe("value");
+    expect(kinds.get("size")).toBe("root");
+    expect(kinds.get("rows")).toBe("attribute");
+    expect(kinds.get("pattern")).toBe("attribute");
+    expect(kinds.get("dot-count")).toBe("attribute");
+    expect(kinds.get("arcade")).toBe("value");
   });
 
   it("copies a metadata's link", async () => {

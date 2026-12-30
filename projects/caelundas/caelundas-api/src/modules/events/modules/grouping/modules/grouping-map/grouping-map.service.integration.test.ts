@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AnalyticalIngestService,
-  QuerySqlLevelService,
+  QuerySqlGroupingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -24,8 +24,8 @@ import { GroupingMapService } from "./grouping-map.service";
 import type { EventsApplication } from "../../../../../../../testing/events-application";
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type {
-  EventGroupLevel,
-  EventGroupLevelInput,
+  EventGroupFacet,
+  EventGroupFacetInput,
 } from "../../grouping.types";
 
 describe(GroupingMapService, { timeout: 60_000 }, () => {
@@ -59,9 +59,9 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  /** Each level's headings beside `filtering e`, from the shared builder. */
+  /** Each facet's headings beside `filtering e`, from the shared builder. */
   function headings(
-    grouping: readonly EventGroupLevel[],
+    grouping: readonly EventGroupFacet[],
     binder: EventsBinder,
   ): { join: string; slug: string }[] {
     const { module } = application.database;
@@ -71,24 +71,24 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
 
     return grouping.map(({ field }, at) =>
       module
-        .get(QuerySqlLevelService, { strict: false })
+        .get(QuerySqlGroupingService, { strict: false })
         .compileHeadingJoin(field, { alias: `g${String(at)}`, binder, map }),
     );
   }
 
-  /** The `event|key` pairs each level holds, a line a level. */
-  async function pairs(levels: EventGroupLevelInput[]): Promise<string[]> {
+  /** The `event|key` pairs each facet holds, a line a facet. */
+  async function pairs(facets: EventGroupFacetInput[]): Promise<string[]> {
     const { dataSource, module } = application.database;
     const grouping = module.get(GroupingService, { strict: false });
     const parsed = grouping.parse({
-      levels: grouping.sanitize(index, levels).levels,
+      facets: grouping.sanitize(index, facets).facets,
     });
     const lines: string[] = [];
 
-    // One level a statement, so each binds only the parameters it names.
-    for (const level of parsed) {
+    // One facet a statement, so each binds only the parameters it names.
+    for (const facet of parsed) {
       const binder = new EventsBinder(null);
-      const [heading] = headings([level], binder);
+      const [heading] = headings([facet], binder);
       const rows = await analyticalIngestService.query<{
         group_key: string;
         name: string;
@@ -111,7 +111,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
     return lines;
   }
 
-  it("groups by a field's values and nests a calendar level under it", async () => {
+  it("groups by a field's values and nests a calendar facet under it", async () => {
     expect.hasAssertions();
 
     const found = await pairs([
@@ -127,14 +127,14 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
     `);
   });
 
-  it("groups by every kind of level", async () => {
+  it("groups by every kind of facet", async () => {
     expect.hasAssertions();
 
     const found = await pairs([
       { attributes: ["body-mars", "body-moon"], field: "attribute:body" },
       { attributes: ["sign-taurus"], field: "attribute:sign" },
     ]);
-    // A second grouping: one holds at most 16 levels.
+    // A second grouping: one holds at most 16 facets.
     const derived = await pairs([
       { field: "day" },
       { field: "year" },
@@ -180,16 +180,16 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
     `);
   });
 
-  it("joins a filter and nested levels in one statement", async () => {
+  it("joins a filter and nested facets in one statement", async () => {
     expect.hasAssertions();
 
     const { dataSource, module } = application.database;
     const grouping = module.get(GroupingService, { strict: false });
-    const levels = grouping.parse({
-      levels: grouping.sanitize(index, [
+    const facets = grouping.parse({
+      facets: grouping.sanitize(index, [
         { attributes: ["sign-aries", "sign-taurus"], field: "attribute:sign" },
         { field: "end-month" },
-      ]).levels,
+      ]).facets,
     });
     const binder = new EventsBinder(null);
     const condition = await module
@@ -206,7 +206,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
         binder,
       );
     const joins = binder.joins("e.id");
-    const [sign, month] = headings(levels, binder);
+    const [sign, month] = headings(facets, binder);
     const rows = await analyticalIngestService.query<{
       count: string;
       month: string;

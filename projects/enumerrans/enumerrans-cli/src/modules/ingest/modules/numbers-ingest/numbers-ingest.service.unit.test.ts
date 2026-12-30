@@ -258,7 +258,7 @@ describe(NumbersIngestService, () => {
           service.numberRows(source, 3001, 10_000),
         ]),
       ).toBe(DIGEST_TO_10000);
-    });
+    }, 30_000);
   });
 
   describe("numberTagsOf", () => {

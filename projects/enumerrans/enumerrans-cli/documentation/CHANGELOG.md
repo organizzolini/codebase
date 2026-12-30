@@ -1,3 +1,30 @@
+## 0.0.38 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **testing:** ♻️ share the command-line main tests and terminal stand-in ([#4446](https://github.com/organizzolini/codebase/pull/4446), [#4444](https://github.com/organizzolini/codebase/issues/4444))
+- **conformetry,enumerrans,presentation:** ♻️ share repeated code ([#4420](https://github.com/organizzolini/codebase/pull/4420), [#4419](https://github.com/organizzolini/codebase/issues/4419))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.40
+
+## 0.0.37 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.39
+
+## 0.0.36 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.38
+
 ## 0.0.35 (2026-12-30)
 
 ### 🧱 Updated Dependencies

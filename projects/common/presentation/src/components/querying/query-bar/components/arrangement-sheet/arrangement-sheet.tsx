@@ -47,7 +47,7 @@ export interface ArrangementSheetProperties extends Pick<
   hidden?: readonly (AttributeStrip | SheetSettingName)[] | undefined;
   /** The strips' icons; their own without it. */
   icons?: QueryBarIcons | undefined;
-  /** The levels a page sets itself, drawn locked in Group. */
+  /** The facets a page sets itself, drawn locked in Group. */
   locked?: QuerySheetProperties["locked"];
   /** How the listed strips' menus search and open. */
   menus?: QueryMenuOptions | undefined;
@@ -60,7 +60,7 @@ export interface ArrangementSheetProperties extends Pick<
 // 🧩 Component
 
 /**
- * Renders the strips' compact form: a sheet of Group, Filter and Sort, the rest behind a fourth button.
+ * Renders the strips' compact form: a sheet of every strip, opened from a bar.
  */
 export function ArrangementSheet(
   properties: Readonly<ArrangementSheetProperties>,

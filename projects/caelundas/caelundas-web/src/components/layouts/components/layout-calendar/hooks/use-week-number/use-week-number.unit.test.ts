@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useWeekNumber } from "./use-week-number";
 
 describe(useWeekNumber, () => {
@@ -21,11 +23,6 @@ describe(useWeekNumber, () => {
   });
 
   it("keeps its member the same across renders", () => {
-    const { rerender, result } = renderHook(() => useWeekNumber());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getWeekNumber).toBe(first.getWeekNumber);
+    expect(readChangedMembers(() => useWeekNumber())).toStrictEqual([]);
   });
 });
