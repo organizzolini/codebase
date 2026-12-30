@@ -197,29 +197,13 @@ describe("calendar events", () => {
 
   describe(toSpanningFilter, () => {
     it("asks for events that overlap both ends of a week", () => {
-      expect(toSpanningFilter(null, WEEKS)).toStrictEqual({ and: [SPANNING] });
+      expect(toSpanningFilter(WEEKS)).toStrictEqual(SPANNING);
     });
 
     it("writes a span of one day as one rule", () => {
-      const spanning = toSpanningFilter(null, [["2026-03-04", "2026-03-04"]]);
+      const spanning = toSpanningFilter([["2026-03-04", "2026-03-04"]]);
 
       expect(JSON.stringify(spanning).match(/BETWEEN/gu)).toHaveLength(1);
-    });
-
-    it("adds the weeks to a filter every event must meet", () => {
-      const nested: QueryFilterNode = { or: [] };
-
-      expect(toSpanningFilter({ and: [nested] }, WEEKS)).toStrictEqual({
-        and: [nested, SPANNING],
-      });
-    });
-
-    it("nests a filter that any event may meet beside the weeks", () => {
-      const either: QueryFilterNode = { or: [] };
-
-      expect(toSpanningFilter(either, WEEKS)).toStrictEqual({
-        and: [either, SPANNING],
-      });
     });
   });
 });

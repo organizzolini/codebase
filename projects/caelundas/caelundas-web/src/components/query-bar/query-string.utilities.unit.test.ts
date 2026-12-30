@@ -10,10 +10,12 @@ import { sortSchema } from "./query-string.constants";
 import {
   defaultGroup,
   defaultPage,
+  getSelectedColumnIds,
   isDefaultGroup,
   readDisplay,
   readSelectedColumns,
   readSelectedMetrics,
+  toEventSelectInput,
 } from "./query-string.utilities";
 
 import type { EventGroupField } from "./hooks/use-group-query/event-groups.types";
@@ -113,6 +115,48 @@ describe("query string", () => {
   describe(defaultPage, () => {
     it("is the first page of a hundred rows", () => {
       expect(defaultPage()).toStrictEqual({ page: 1, size: 100 });
+    });
+  });
+
+  describe("column scope utilities", () => {
+    describe(getSelectedColumnIds, () => {
+      it("is the columns the link names, else the defaults", () => {
+        expect(getSelectedColumnIds(["end"])).toStrictEqual(["end"]);
+        expect(getSelectedColumnIds(undefined)).toStrictEqual([
+          "name",
+          "start",
+          "end",
+        ]);
+        expect(getSelectedColumnIds([])).toStrictEqual([
+          "name",
+          "start",
+          "end",
+        ]);
+      });
+    });
+
+    describe(toEventSelectInput, () => {
+      it("splits the columns shown into event columns and attributes", () => {
+        expect(
+          toEventSelectInput(["name", "body", "venus", "duration"], false),
+        ).toStrictEqual({
+          attributes: ["body", "venus"],
+          columns: ["name", "duration"],
+        });
+      });
+
+      it("selects the default columns and no attribute when the link names none", () => {
+        expect(toEventSelectInput(undefined, false)).toStrictEqual({
+          attributes: [],
+          columns: ["name", "start", "end"],
+        });
+      });
+
+      it("leaves the attributes whole when colors are on, which read them", () => {
+        expect(toEventSelectInput(["name", "body"], true)).toStrictEqual({
+          columns: ["name"],
+        });
+      });
     });
   });
 });

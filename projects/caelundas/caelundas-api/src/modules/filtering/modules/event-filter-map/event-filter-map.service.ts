@@ -1,11 +1,13 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { QuerySqlFilterService } from "@codebase/persistence";
+
 import { TRAILING_NUMBER_PATTERN } from "../../../attributes/attributes.constants";
 import {
   CALENDAR_FIELDS,
-  COMPARISONS,
   DURATION_SQL,
   END_HOUR_SQL,
+  EVENTS_MAP,
   NUMBER_PATTERN,
   OPEN_DAYS,
   TIME_PERIOD_IDS,
@@ -14,12 +16,13 @@ import {
 import { EventFilterTimeKeysService } from "../event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import type {
-  AttributeIndex,
-  AttributeNode,
-} from "../../../attributes/attributes.types";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventsBinder } from "../events-binder/events-binder.entities";
-import type { QuerySqlCondition, QuerySqlMap } from "@codebase/persistence";
+import type {
+  QuerySqlCondition,
+  QuerySqlMap,
+  QuerySqlStorage,
+} from "@codebase/persistence";
 
 /**
  * Says how each field of a calendar filter is stored, for the shared query
@@ -32,107 +35,60 @@ export class EventFilterMapService {
   constructor(
     private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly eventFilterValuesService: EventFilterValuesService,
+    private readonly querySqlFilterService: QuerySqlFilterService,
   ) {}
 
   // 🔐 Private Fields
 
-  private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
+  /** The fields an event's columns answer. */
+  private readonly fields = new Set<string>([
+    ...Object.values(CALENDAR_FIELDS),
+    ...TIME_PERIOD_IDS,
+  ]);
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /** Some value of the attribute, or itself, but none of the keys. */
-  private compileAny(
-    condition: QuerySqlCondition,
-    {
-      index,
-      nodes,
-    }: { index: AttributeIndex; nodes: readonly AttributeNode[] },
-    binder: EventsBinder,
-  ): string {
-    const { values } = condition;
-    const keys = new Set(nodes.map(({ key }) => key));
-
-    // Dropped unsaid, a foreign exception would hide less than asked.
-    if (!values.every((value) => keys.has(value))) {
-      throw this.refuse(condition, "takes its own values as exceptions");
-    }
-
-    const held = this.compileCarried([condition.field], index, binder);
-
-    return values.length === 0
-      ? held
-      : `(${held} and not ${this.compileCarried(values, index, binder)})`;
+  /** Whether every value is a number, rather than a key. */
+  private areNumbers(values: readonly string[]): boolean {
+    return values.every((value) => NUMBER_PATTERN.test(value));
   }
 
-  /**
-   * An attribute's links: `is` carries any of the keys, `all-of` each, and
-   * `any` some value of the attribute but none of the keys.
-   */
-  private compileAttribute(
-    condition: QuerySqlCondition,
+  /** An attribute, by the events' links to it and to its values. */
+  private attributeOf(
+    slug: string,
     index: AttributeIndex,
     binder: EventsBinder,
-  ): string {
-    const id = index.idByKey.get(condition.field);
-
+  ): QuerySqlStorage {
+    const id = index.idByKey.get(slug);
     if (id === undefined) {
-      throw new BadRequestException(`Unknown attribute "${condition.field}".`);
+      throw new BadRequestException(`Unknown attribute "${slug}".`);
     }
 
     const nodes = [id, ...(index.children.get(id) ?? [])].flatMap(
       (nodeId) => index.nodes.get(nodeId) ?? [],
     );
-    const { operator, values } = this.toNumbered(condition, nodes);
+    // The number a name ends in, such as Harmonic 6.
+    const numbers = nodes.flatMap(({ key, name }) => {
+      const digits = TRAILING_NUMBER_PATTERN.exec(name)?.[0];
 
-    if (operator === "is") {
-      return this.compileCarried(values, index, binder);
-    }
-
-    if (operator === "all-of") {
-      const each = values.map((value) =>
-        this.compileCarried([value], index, binder),
-      );
-
-      return `(${each.join(" and ")})`;
-    }
-
-    if (operator !== "any") throw this.refuseOperator(condition);
-
-    return this.compileAny(condition, { index, nodes }, binder);
-  }
-
-  /** The events carrying any of the attributes, a field by any of its values. */
-  private compileCarried(
-    keys: readonly string[],
-    index: AttributeIndex,
-    binder: EventsBinder,
-  ): string {
-    const ids = keys.flatMap((key) => {
-      const id = index.idByKey.get(key);
-
-      return id === undefined ? [] : [id, ...(index.children.get(id) ?? [])];
+      return digits === undefined ? [] : [[key, Number(digits)] as const];
     });
 
-    // Not `exists`, which DuckDB runs slower here.
-    return ids.length === 0
-      ? "false"
-      : `e.id in (select l.calendar_event_id from ${binder.link(ids)})`;
-  }
+    return {
+      idsOf: (key) => {
+        const held = index.idByKey.get(key);
 
-  /** A column compared with a number, or within the numbers of a range. */
-  private compileComparison(
-    column: string,
-    condition: QuerySqlCondition,
-    binder: EventsBinder,
-  ): string {
-    const terms = this.readBounds(condition).map(
-      ([{ sql }, operand]) =>
-        `${column} ${sql} ${binder.bind(String(operand), "double precision")}`,
-    );
-
-    return `(${terms.join(" and ")})`;
+        return held === undefined
+          ? []
+          : [held, ...(index.children.get(held) ?? [])];
+      },
+      kind: "link",
+      ...(numbers.length > 0 && { numbers: new Map(numbers) }),
+      table: binder.links,
+      values: nodes.map(({ key }) => key),
+    };
   }
 
   /** A range of local days the event overlaps, as dates so files prune. */
@@ -153,53 +109,31 @@ export class EventFilterMapService {
     return `(e.end_local_day >= ${binder.bind(first, "date")} and e.start_local_day <= ${binder.bind(last, "date")})`;
   }
 
-  /** Minutes compared with numbers; the `duration` attribute's keys otherwise. */
-  private compileDuration(
+  /** The SQL of a condition on what an event's columns say. */
+  private async compileField(
     condition: QuerySqlCondition,
     index: AttributeIndex,
     binder: EventsBinder,
-  ): string {
-    const { operator, values } = condition;
+  ): Promise<string> {
+    const { field, operator, values } = condition;
 
-    if (operator === "any" || operator === "all-of") {
-      return this.compileAttribute(condition, index, binder);
-    }
-
-    if (operator !== "is") {
-      return this.compileComparison(DURATION_SQL, condition, binder);
-    }
-
-    return values.every((value) => NUMBER_PATTERN.test(value))
-      ? this.compileEquals(DURATION_SQL, values, binder)
-      : this.compileAttribute(condition, index, binder);
-  }
-
-  /** A column equal to any of the numbers. */
-  private compileEquals(
-    column: string,
-    values: readonly string[],
-    binder: EventsBinder,
-  ): string {
-    const terms = values.map(
-      (value) =>
-        `${column} = ${binder.bind(String(Number(value)), "double precision")}`,
-    );
-
-    return `(${terms.join(" or ")})`;
-  }
-
-  /** The SQL of one condition: a column of the event, else an attribute. */
-  private compileField(
-    condition: QuerySqlCondition,
-    index: AttributeIndex,
-    binder: EventsBinder,
-  ): string {
-    switch (condition.field) {
+    switch (field) {
       case CALENDAR_FIELDS.date: {
         return this.compileDate(condition, binder);
       }
       case CALENDAR_FIELDS.duration: {
-        return this.compileDuration(condition, index, binder);
+        const isNamed =
+          ["all-of", "any"].includes(operator) ||
+          (operator === "is" && !this.areNumbers(values));
+
+        // Minutes compared with numbers; else the attribute's own keys.
+        return this.compileStored(
+          condition,
+          isNamed
+            ? this.attributeOf(field, index, binder)
+            : { kind: "column", sql: DURATION_SQL, type: "double precision" },
+          binder,
+        );
       }
       case CALENDAR_FIELDS.hour: {
         return this.compileHour(condition, binder);
@@ -211,24 +145,25 @@ export class EventFilterMapService {
         return this.compileWeekday(condition, binder);
       }
       default: {
-        return this.timePeriods.has(condition.field)
-          ? this.compileTimeKeys(condition, binder)
-          : this.compileAttribute(condition, index, binder);
+        return this.compileTimeKeys(condition, binder);
       }
     }
   }
 
   /** The hour an event starts in, as numbers, a range of them, or time keys. */
-  private compileHour(
+  private async compileHour(
     condition: QuerySqlCondition,
     binder: EventsBinder,
-  ): string {
+  ): Promise<string> {
     const { operator, values } = condition;
 
-    if (operator === "is") {
-      return values.every((value) => NUMBER_PATTERN.test(value))
-        ? this.compileEquals("e.start_local_hour", values, binder)
-        : this.compileTimeKeys(condition, binder);
+    if (operator === "is" && !this.areNumbers(values)) {
+      return this.compileTimeKeys(condition, binder);
+    }
+
+    // An hour is one number, which every event has.
+    if (operator === "all-of" || operator === "any") {
+      throw this.refuseOperator(condition);
     }
 
     // No bounds: an hour past a day's matches nothing.
@@ -238,7 +173,28 @@ export class EventFilterMapService {
       throw this.refuse(condition, "takes two numbers in order");
     }
 
-    return this.compileComparison("e.start_local_hour", condition, binder);
+    return this.compileStored(
+      condition,
+      {
+        kind: "column",
+        sql: "e.start_local_hour",
+        type: "double precision",
+      },
+      binder,
+    );
+  }
+
+  /** One condition on a field, through the shared builder. */
+  private async compileStored(
+    condition: QuerySqlCondition,
+    storage: QuerySqlStorage,
+    binder: EventsBinder,
+  ): Promise<string> {
+    return this.querySqlFilterService.compileFilter(
+      { condition },
+      { ...EVENTS_MAP, read: () => storage },
+      binder,
+    );
   }
 
   /** Text found in an event's name or note, whatever its case. */
@@ -340,34 +296,6 @@ export class EventFilterMapService {
     );
   }
 
-  /** The comparisons a condition makes, a range's open end making none. */
-  private readBounds(
-    condition: QuerySqlCondition,
-  ): [NonNullable<(typeof COMPARISONS)["at-least"]>, number][] {
-    const { operator, values } = condition;
-    const bounds =
-      operator === "between"
-        ? ([
-            ["at-least", values[0]],
-            ["at-most", values[1]],
-          ] as const)
-        : ([[operator, values[0]]] as const);
-
-    return bounds.flatMap(([name, value]) => {
-      const comparison = COMPARISONS[name];
-
-      if (comparison === undefined) throw this.refuseOperator(condition);
-
-      if (value === "" && operator === "between") return [];
-
-      if (value === undefined || !Number.isFinite(Number(value))) {
-        throw this.refuse(condition, "takes a number");
-      }
-
-      return [[comparison, Number(value)]];
-    });
-  }
-
   /** Why a condition's values cannot be read: nothing is left out of a query. */
   private refuse(
     { field, operator, values }: QuerySqlCondition,
@@ -388,60 +316,20 @@ export class EventFilterMapService {
     );
   }
 
-  /**
-   * The keys of an attribute's values that a condition compares by the number
-   * their names end in, such as Harmonic 6; else the condition as it is.
-   */
-  private toNumbered(
-    condition: QuerySqlCondition,
-    nodes: readonly AttributeNode[],
-  ): QuerySqlCondition {
-    const { operator, values } = condition;
-    const isEquality =
-      operator === "is" && values.every((value) => NUMBER_PATTERN.test(value));
-
-    if (!isEquality && operator !== "between" && !COMPARISONS[operator]) {
-      return condition;
-    }
-
-    const numbers = nodes.flatMap(({ key, name }) => {
-      const digits = TRAILING_NUMBER_PATTERN.exec(name)?.[0];
-
-      return digits === undefined ? [] : [[key, Number(digits)] as const];
-    });
-
-    if (numbers.length === 0) return condition;
-
-    const bounds = isEquality ? [] : this.readBounds(condition);
-    const isMet = (value: number): boolean =>
-      isEquality
-        ? values.some((operand) => Number(operand) === value)
-        : bounds.every(([comparison, operand]) =>
-            comparison.test(value, operand),
-          );
-
-    return {
-      field: condition.field,
-      operator: "is",
-      values: numbers.flatMap(([key, value]) => (isMet(value) ? [key] : [])),
-    };
-  }
-
   // 🌎 Public Methods
 
-  /** The map over `events e`, reading attributes through the binder's links. */
+  /** The map over `events e`: a field of its columns, else an attribute. */
   public mapOf(index: AttributeIndex, binder: EventsBinder): QuerySqlMap {
     return {
-      items: { from: "events e", id: "e.id" },
-      read: () => ({
-        filter: async (condition) => {
-          await Promise.resolve();
-
-          return this.compileField(condition, index, binder);
-        },
-        kind: "custom",
-      }),
-      ties: ["e.id"],
+      ...EVENTS_MAP,
+      read: (slug) =>
+        this.fields.has(slug)
+          ? {
+              filter: async (condition) =>
+                this.compileField(condition, index, binder),
+              kind: "custom",
+            }
+          : this.attributeOf(slug, index, binder),
     };
   }
 }

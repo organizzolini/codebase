@@ -54,10 +54,6 @@ export interface TreeInputs {
   days: readonly [string, string];
   filter: null | QueryFilterNode;
   grouping: LevelsGrouping;
-  /**
-   * The open groups the layout reads.
-   */
-  open: readonly string[];
   scale: TimelineScale;
   sort: readonly SortLevelInput[];
   table: TableInputs;

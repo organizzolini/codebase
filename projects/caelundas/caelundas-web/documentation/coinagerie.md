@@ -31,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **attractor**: A mass of galaxies that pulls others toward it, as in the Great Attractor and the Shapley Attractor.
 - **autumn**: The September equinox division on the Wheel of the Year, marked by its leaf glyph on the skyfield.
 - **autumnal**: Names the September equinox in the Yearly cycle values, when the Sun crosses the celestial equator southward.
+- **average**: The mean over a group's events, as in the Average Duration metric.
 - **away**:
 - **band**: The bar above the month, or above each of its weeks, that lists as groups the events running through every day of its span, so no day cell repeats them.
 - **belt**: Part of Main Belt, the asteroids orbiting between Mars and Jupiter, a value with its own icon.
@@ -128,7 +129,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
 - **gap**: The spacing between a flex or grid layout's items, set with Tailwind gap utilities such as gap-2 in the calendar.
-- **gc**: Short for garbage collection, the dropping of an unused read from the query client after `gcTime`.
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
@@ -201,6 +201,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
 - **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.
 - **nadir**: Event name for the lowest point of the Sun or a planet below the horizon, shown with a down-arrow icon.
+- **narrowest**: Of the spans a read counts, those holding no other: a year's quarters, or a week's days.
 - **nautical**: Sun-altitude twilight events, the Dawn, Dusk and Evening variants, each mapped to its own SVG icon.
 - **nebula**: A cloud of gas and dust in space, as in the Crab Nebula and Orion Nebula deep-sky points.
 - **neptune**: A planet whose glyph and icon label its events, as in Moon sextile Neptune.
@@ -259,7 +260,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
-- **reconnect**: The browser coming back online, on which the query client is set not to read again.
 - **recoverable**: Describes an error React repairs by itself, as when the browser's first render differs from the page the build drew; React's `onRecoverableError` reports it.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.

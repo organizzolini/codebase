@@ -12,7 +12,6 @@ import {
   createSeedCatalog,
 } from "../../../../../testing/metrics/metric-catalog";
 import { AttributesService } from "../../../attributes/attributes.service";
-import { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";
@@ -231,22 +230,26 @@ describe(SortingService, () => {
     });
   });
 
-  describe("compilePlaces", () => {
+  describe("placesOf", () => {
     it("places each value of a sort's field in rank order, once", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createAttributeIndex([SIGN]);
       const level = asc("attribute", "sign");
-      const { joined, places } = service.compilePlaces(
-        [asc("name"), level, level],
-        index,
-        new EventsBinder(null),
-      );
 
-      expect([...places]).toStrictEqual([["sign", "place0"]]);
-      expect(joined).toBe(
-        " left join (select l.calendar_event_id, min(v.value) as place0 from links l join (values (cast('aries' as uuid), 0), (cast('taurus' as uuid), 1)) as v(attribute_id, value) on v.attribute_id = l.attribute_id group by 1) as p0 on p0.calendar_event_id = e.id",
+      expect(
+        service.placesOf([asc("name"), level, level], index),
+      ).toStrictEqual(
+        new Map([
+          [
+            "sign",
+            new Map([
+              ["aries", 0],
+              ["taurus", 1],
+            ]),
+          ],
+        ]),
       );
     });
 
@@ -257,12 +260,11 @@ describe(SortingService, () => {
       const index = await createAttributeIndex([SIGN]);
 
       expect(
-        service.compilePlaces(
+        service.placesOf(
           [asc("attribute", "aries"), asc("attribute", "nobody")],
           index,
-          new EventsBinder(null),
         ),
-      ).toStrictEqual({ joined: "", places: new Map() });
+      ).toStrictEqual(new Map());
     });
   });
 });

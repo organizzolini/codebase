@@ -55,6 +55,10 @@ export const prepositionCaseRegex = new RegExp(
   prepositionCaseValueList.join("|"),
 );
 
+/** Matches the case or mood headings of an inflection table. */
+export const inflectionHeadingRegex =
+  /\b(?:ablative|accusative|dative|genitive|imperative|indicative|infinitives?|locative|nominative|subjunctive|vocative)\b/i;
+
 // ♟️ First principal part name per POS
 export const firstPrincipalPartNames: Partial<Record<PartOfSpeech, string>> = {
   abbreviation: "conjunction",

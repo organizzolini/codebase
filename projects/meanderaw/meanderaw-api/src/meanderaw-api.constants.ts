@@ -99,7 +99,7 @@ export const singleScanRule: ValidationRule = (context) => ({
       if ((names.get(field)?.size ?? 0) < 2) continue;
       context.reportError(
         new GraphQLError(
-          `One operation may ask for ${field} once. Send each in its own request.`,
+          `One operation may ask for ${field} once. Send each in an operation of its own.`,
           { nodes: operation },
         ),
       );

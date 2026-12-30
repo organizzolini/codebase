@@ -81,11 +81,12 @@ describe(FilteringService, { timeout: 60_000 }, () => {
     const condition = await module
       .get(FilteringService, { strict: false })
       .compile(root, index, binder);
+    const joins = binder.joins("e.id");
     const rows = await analyticalIngestService.query<{ name: string }>(
       dataSource,
       {
         sort: ["e.name"],
-        sql: `with ${binder.expressions.join(", ")} select e.name from events e where ${condition}`,
+        sql: `with ${binder.expressions.join(", ")} select e.name from events e${joins} where ${condition}`,
       },
       [...binder.parameters],
     );
@@ -102,6 +103,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
       { or: [on(planet, "is", planet), on(parent, "is", sign)] },
       on(planet, "is", "nobody"),
       on(parent, "any"),
+      on(parent, "is", "other"),
       on(parent, "all-of", sign),
       {
         or: [
@@ -163,6 +165,8 @@ describe(FilteringService, { timeout: 60_000 }, () => {
         "{"not":planet is nobody}: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
         "sign any : Equinox Watch, Long Watch, Mars Retrograde, Sun Enters Aries",
         "{"not":sign any }: Moon Conjunct Mars",
+        "sign is other: Moon Conjunct Mars",
+        "{"not":sign is other}: Equinox Watch, Long Watch, Mars Retrograde, Sun Enters Aries",
         "sign all-of aries: Equinox Watch, Long Watch, Sun Enters Aries",
         "{"not":sign all-of aries}: Mars Retrograde, Moon Conjunct Mars",
         "{"or":[month is month-2026-03,week is week-2026-04-05]}: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",

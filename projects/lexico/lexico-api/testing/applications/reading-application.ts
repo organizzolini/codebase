@@ -1,10 +1,10 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
+import { GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import {
   AdjectivalForm,
   AdjectiveInflection,
@@ -40,6 +40,7 @@ import {
 } from "../fixtures/reading-passage";
 import { seedWordCandidates } from "../fixtures/word-candidates-passage";
 
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type {
   DynamicModule,
   INestApplication,
@@ -137,7 +138,7 @@ function readingApplicationModule(): DynamicModule {
           environmentSchema.parse(config),
       }),
       GraphQLModule.forRoot<ApolloDriverConfig>({
-        autoSchemaFile: true,
+        ...GRAPHQL_SERVER_OPTIONS,
         buildSchemaOptions: {
           orphanedTypes: [
             NominalForm,
@@ -156,8 +157,6 @@ function readingApplicationModule(): DynamicModule {
             UninflectedInflection,
           ],
         },
-        driver: ApolloDriver,
-        playground: false,
       }),
       LexicoDatabaseModule,
       LiteratureModule,

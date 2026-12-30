@@ -1,3 +1,9 @@
+## 0.0.109 (2026-12-30)
+
+### 🩹 Fixes
+
+- **presentation:** 🐛 keep the picked count on its name's line in attribute menus ([#4363](https://github.com/organizzolini/codebase/pull/4363), [#4338](https://github.com/organizzolini/codebase/issues/4338))
+
 ## 0.0.108 (2026-12-30)
 
 ### 💅 Refactors
