@@ -18,7 +18,6 @@ import { lexicoApi } from "./lexico-api";
 import type {
   AttributesQuery,
   DictionaryLemmasQuery,
-  DictionaryLemmasQueryVariables,
   DictionaryLevelQueryVariables,
 } from "../src/graphql/generated/operations";
 
@@ -26,7 +25,11 @@ import type {
 type Attribute = AttributesQuery["attributes"]["attributes"][number];
 
 /** A lemma as a page lists it. */
-type Lemma = DictionaryLemmasQuery["dictionaryLemmas"]["lemmas"][number];
+type Lemma =
+  DictionaryLemmasQuery["dictionaryLemmasByPath"][number]["lemmas"][number];
+
+/** One path's read of a level or of lemmas. */
+type PathRead = Omit<DictionaryLevelQueryVariables, "paths">;
 
 /** What an attribute may be picked for. */
 type Use = "filter" | "group" | "select" | "sort";
@@ -204,10 +207,10 @@ export interface DictionaryApi {
   headings: Record<string, readonly string[]>;
   /** Holds the next read, of attributes or lemmas, until released. */
   hold: () => () => void;
-  lemmaRequests: DictionaryLemmasQueryVariables[];
+  lemmaRequests: PathRead[];
   /** What a page of lemmas holds. */
   lemmas: Lemma[];
-  levelRequests: DictionaryLevelQueryVariables[];
+  levelRequests: PathRead[];
   /** Answers the reads again. */
   recover: () => void;
 }
@@ -299,7 +302,8 @@ export function serveDictionaryApi(): DictionaryApi {
           });
     }),
     lexicoApi.query(DictionaryLemmasDocument, async ({ variables }) => {
-      api.lemmaRequests.push(variables);
+      const reads = toReads(variables);
+      api.lemmaRequests.push(...reads);
       const { lemmas } = api;
 
       await waitForRelease();
@@ -308,34 +312,37 @@ export function serveDictionaryApi(): DictionaryApi {
         ? toError()
         : HttpResponse.json({
             data: {
-              dictionaryLemmas: {
+              dictionaryLemmasByPath: reads.map(() => ({
                 lemmas,
                 pageInfo: { total: lemmas.length },
-              },
+              })),
             },
           });
     }),
     lexicoApi.query(DictionaryLevelDocument, ({ variables }) => {
-      api.levelRequests.push(variables);
-      const { grouping, path = [] } = variables.query;
-      // As the API, a root in Group is the attributes it groups by.
-      const levels = expandLevels(api.attributes, grouping?.levels ?? []);
-      const level = levels[path?.length ?? 0] ?? "";
-      const headings = (api.headings[level] ?? []).map((option) => ({
-        count: 1,
-        filter: `${level}/${option}`,
-        metrics: [],
-        name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
-      }));
+      const reads = toReads(variables);
+      api.levelRequests.push(...reads);
 
       return failure
         ? toError()
         : HttpResponse.json({
             data: {
-              dictionaryLevel: {
-                headings,
-                pageInfo: { total: headings.length },
-              },
+              dictionaryLevelByPath: reads.map(({ query }) => {
+                // As the API, a root in Group is the attributes it groups by.
+                const levels = expandLevels(
+                  api.attributes,
+                  query.grouping?.levels ?? [],
+                );
+                const level = levels[query.path?.length ?? 0] ?? "";
+                const headings = (api.headings[level] ?? []).map((option) => ({
+                  count: 1,
+                  filter: `${level}/${option}`,
+                  metrics: [],
+                  name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
+                }));
+
+                return { headings, pageInfo: { total: headings.length } };
+              }),
             },
           });
     }),
@@ -381,3 +388,10 @@ export const FUZZY_MATCH = {
   enclitic: null,
   source: SearchMatchSource.Fuzzy,
 };
+
+/** The read of each path, as the API splits them; the top's names no path. */
+function toReads({ paths, query }: DictionaryLevelQueryVariables): PathRead[] {
+  return [paths].flat().map((path) => ({
+    query: path.length === 0 ? query : { ...query, path: [path].flat() },
+  }));
+}
