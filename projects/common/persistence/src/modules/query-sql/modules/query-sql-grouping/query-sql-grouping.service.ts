@@ -1,25 +1,22 @@
 import { Injectable } from "@nestjs/common";
 
 import { QUERY_SQL_OTHER } from "../../query-sql.constants";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlPropertiesService } from "../query-sql-properties/query-sql-properties.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 
-import { QuerySqlPropertiesService } from "./modules/query-sql-properties/query-sql-properties.service";
 import { QUERY_SQL_ITEM_COLUMN } from "./query-sql-grouping.constants";
 
 import type { AnalyticalStatement } from "../../../postgresql/postgresql.types";
 import type { QuerySqlBinder } from "../../query-sql.entities";
-import type {
-  QuerySqlGroupingQuery,
-  QuerySqlMap,
-  QuerySqlStorage,
-} from "../../query-sql.types";
+import type { QuerySqlGroupingQuery, QuerySqlMap } from "../../query-sql.types";
+import type { HeadingKey } from "../query-sql-entity/query-sql-entity.types";
 import type { ValuesContext } from "../query-sql-filtering/query-sql-filtering.types";
 import type {
   GroupingContext,
   GroupingOrder,
   HeadingContext,
-  HeadingKey,
   HeadingSql,
 } from "./query-sql-grouping.types";
 
@@ -32,6 +29,7 @@ export class QuerySqlGroupingService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly querySqlEntityService: QuerySqlEntityService,
     private readonly querySqlFilteringService: QuerySqlFilteringService,
     private readonly querySqlPropertiesService: QuerySqlPropertiesService,
     private readonly querySqlSelectingService: QuerySqlSelectingService,
@@ -70,7 +68,10 @@ export class QuerySqlGroupingService {
       return this.valuesHeaded(storage, context);
     }
 
-    return this.keyedHeaded(this.keyOf(field, storage, binder), context);
+    return this.keyedHeaded(
+      this.querySqlEntityService.compileKey(field, storage, binder),
+      context,
+    );
   }
 
   /** Records grouped by their key once, few groups. */
@@ -95,72 +96,6 @@ export class QuerySqlGroupingService {
     ];
   }
 
-  /**
-   * The one key an attribute heads each record by, stored or a project's own.
-   * @throws RangeError for a field without one.
-   */
-  private keyOf(
-    field: string,
-    storage: QuerySqlStorage | undefined,
-    binder: QuerySqlBinder,
-  ): HeadingKey {
-    if (storage === undefined) throw new RangeError(`Unknown field ${field}.`);
-
-    if (storage.kind === "column") {
-      return {
-        // Text sorts by its bytes, as DuckDB does, on either database.
-        collation: storage.type === "text" ? ` collate "C"` : "",
-        key: storage.sql,
-        slug:
-          storage.type === "double precision"
-            ? (key) => this.numberKey(key)
-            : (key) => this.textKey(key),
-      };
-    }
-
-    if (storage.kind === "number") {
-      const { slug = (key: string) => this.numberKey(key) } = storage;
-
-      return { collation: "", key: binder.numberOf(storage), slug };
-    }
-
-    const key =
-      storage.kind === "custom" ? storage.headings?.(binder) : undefined;
-
-    if (storage.kind !== "custom" || key === undefined) {
-      throw new RangeError(`${field} cannot be grouped by.`);
-    }
-
-    return {
-      collation: "",
-      key,
-      slug: storage.slug ?? ((text) => this.textKey(text)),
-    };
-  }
-
-  /** Each value's ids, with its slug and rank. */
-  private linkRows(
-    { idsOf, table, values }: Extract<QuerySqlStorage, { kind: "link" }>,
-    binder: QuerySqlBinder,
-  ): string[] {
-    const rows: string[] = [];
-    for (const [index, slug] of values.entries()) {
-      for (const id of idsOf(slug)) {
-        const bound = this.textSql(binder.bind(slug, "text"));
-        rows.push(
-          `(${binder.bind(id, table.type)}, ${bound}, ${String(index)})`,
-        );
-      }
-    }
-
-    return rows;
-  }
-
-  /** A double's key as its slug: DuckDB writes a whole one as `2.0`, not `2`. */
-  private numberKey(key: string): string {
-    return String.raw`regexp_replace(${key}::text, '\.0$', '')`;
-  }
-
   /** What a facet's headings are ordered by, and the properties read for them. */
   private orderOf(
     query: QuerySqlGroupingQuery,
@@ -182,8 +117,11 @@ export class QuerySqlGroupingService {
     const sorted = sorting.map((sort) => {
       const column =
         columns.get(sort.field) ?? properties?.keys.get(sort.field);
+      if (column === undefined) {
+        throw new RangeError(`Unknown field ${sort.field}.`);
+      }
 
-      return `${String(column)} ${sort.order === "ascending" ? "asc" : "desc"} nulls last`;
+      return `${column} ${sort.order === "ascending" ? "asc" : "desc"} nulls last`;
     });
 
     // `other` has no rank, so it comes last under every order.
@@ -248,17 +186,7 @@ from ${last} as p`,
   private rankedRow(bound: string, slug: string, index: number): string {
     const rank = slug === QUERY_SQL_OTHER ? "null::integer" : String(index);
 
-    return `(${this.textSql(bound)}, ${rank})`;
-  }
-
-  /** A key as its slug, when nothing else writes it. */
-  private textKey(key: string): string {
-    return `${key}::text`;
-  }
-
-  /** A bound text in a result, which DuckDB types only when cast. */
-  private textSql(bound: string): string {
-    return `${bound}::varchar`;
+    return `(${bound}::varchar, ${rank})`;
   }
 
   /**
@@ -348,13 +276,17 @@ from ${last} as p`,
     const storage = map.read(field);
 
     if (storage?.kind !== "link") {
-      const { collation, key, slug } = this.keyOf(field, storage, binder);
+      const { collation, key, slug } = this.querySqlEntityService.compileKey(
+        field,
+        storage,
+        binder,
+      );
 
       return { join: "", rank: `${key}${collation}`, slug: slug(key) };
     }
 
     const { item, table, value } = storage.table;
-    const rows = this.linkRows(storage, binder);
+    const rows = this.querySqlEntityService.compileLinkRows(storage, binder);
 
     if (rows.length === 0) {
       return { join: "", rank: "null::integer", slug: "null::varchar" };

@@ -7,6 +7,7 @@ import { QueryPathsService } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPropertiesService,
@@ -27,6 +28,7 @@ const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
 
 const PERSISTENCE = [
   { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPropertiesService,

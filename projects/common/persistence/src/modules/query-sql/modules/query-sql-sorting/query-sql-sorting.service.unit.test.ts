@@ -38,6 +38,12 @@ describe(QuerySqlSortingService, () => {
       expect(service.compileSort(field, MAP, new QuerySqlBinder())).toBe(term);
     });
 
+    it("refuses a property, which only a join reaches", () => {
+      expect(() =>
+        service.compileSort("name-weight", MAP, new QuerySqlBinder()),
+      ).toThrow(new RangeError("name-weight cannot be sorted by."));
+    });
+
     it("refuses an unknown field", () => {
       expect(() =>
         service.compileSort("weight", MAP, new QuerySqlBinder()),
@@ -54,7 +60,10 @@ describe(QuerySqlSortingService, () => {
 
     it("sorts by the ties alone without a sorting", () => {
       expect(
-        service.compileSorting(undefined, MAP, new QuerySqlBinder()),
+        service.compileSorting(undefined, {
+          binder: new QuerySqlBinder(),
+          map: MAP,
+        }),
       ).toStrictEqual(ties);
     });
 
@@ -64,8 +73,7 @@ describe(QuerySqlSortingService, () => {
           { field: "rank", order: "descending" },
           { field: "name", order: "ascending" },
         ],
-        MAP,
-        new QuerySqlBinder(),
+        { binder: new QuerySqlBinder(), map: MAP },
       );
 
       expect(
@@ -78,13 +86,29 @@ describe(QuerySqlSortingService, () => {
       expect(terms[1]?.term).toContain(`collate "C"`);
     });
 
+    it("sorts by a property's term over its joined entity", () => {
+      const [term] = service.compileSorting(
+        [{ field: "name-weight", order: "ascending" }],
+        {
+          binder: new QuerySqlBinder(),
+          map: MAP,
+          properties: new Map([["name-weight", "e.weight"]]),
+        },
+      );
+
+      expect(term).toStrictEqual({
+        direction: "asc",
+        field: "name-weight",
+        term: "e.weight",
+      });
+    });
+
     it("refuses an unknown field", () => {
       expect(() =>
-        service.compileSorting(
-          [{ field: "nothing", order: "ascending" }],
-          MAP,
-          new QuerySqlBinder(),
-        ),
+        service.compileSorting([{ field: "nothing", order: "ascending" }], {
+          binder: new QuerySqlBinder(),
+          map: MAP,
+        }),
       ).toThrow(new RangeError("Unknown field nothing."));
     });
   });

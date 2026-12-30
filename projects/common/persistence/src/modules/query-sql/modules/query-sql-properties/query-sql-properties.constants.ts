@@ -10,3 +10,6 @@ export const QUERY_SQL_FACET_COLUMNS = [
   "slug",
   "count",
 ];
+
+/** A record page's own columns, beside the query's and properties. */
+export const QUERY_SQL_PAGE_COLUMNS = ["path", "total", "id"];

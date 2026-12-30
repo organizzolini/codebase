@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   QuerySqlBinder,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -33,6 +34,7 @@ describe(DictionaryMapService, () => {
   beforeAll(async () => {
     ({ instance: querySqlFilteringService } = await buildTestingModule(
       QuerySqlFilteringService,
+      { providers: [QuerySqlEntityService] },
     ));
   });
 

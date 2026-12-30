@@ -15,6 +15,7 @@ import {
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -107,6 +108,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
   beforeAll(async () => {
     ({ instance: querySqlFilteringService } = await buildTestingModule(
       QuerySqlFilteringService,
+      { providers: [QuerySqlEntityService] },
     ));
     ({ instance: analyticalIngestService } = await buildTestingModule(
       AnalyticalIngestService,
@@ -122,6 +124,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
           RequestsService,
           BucketsService,
           FractionService,
+          QuerySqlEntityService,
           QuerySqlFilteringService,
           QuerySqlGroupingService,
           QuerySqlPaginationService,

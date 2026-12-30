@@ -50,7 +50,7 @@ export interface QuerySqlGroupingQuery {
   /** The slugs of the properties read for each heading. */
   readonly properties?: readonly string[] | undefined;
 
-  /** By the field, `count`, a metric or a property, the first facet first. */
+  /** By the field, `count`, a metric or a property, in turn. */
   readonly sorting?: readonly QuerySqlSorting[] | undefined;
 }
 
@@ -62,6 +62,27 @@ export interface QuerySqlHeading {
   /** The heading's slug. */
   readonly value: string;
 }
+
+/** How a record's headings under an attribute are found, slugs as SQL. */
+export type QuerySqlHeadings =
+  | {
+      /** Each flag over a record and its slug, one or more. */
+      readonly flags: readonly (readonly [string, string])[];
+      readonly kind: "flags";
+    }
+  | {
+      /** The bound ids of `rows`, one or more. */
+      readonly ids: readonly string[];
+      readonly kind: "link";
+      /** Each id, slug and rank, as a row of `values`. */
+      readonly rows: readonly string[];
+      readonly table: QuerySqlLinkTable;
+    }
+  | {
+      readonly kind: "key";
+      /** The one heading's slug over a record, null for none. */
+      readonly slug: string;
+    };
 
 /** One column of a pass over a link table. */
 export interface QuerySqlLinksColumn {
@@ -182,6 +203,9 @@ export interface QuerySqlPaginationQuery {
   /** The headings opened on the way to each page, one page a path; one path of none by default. */
   readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
 
+  /** The slugs of the properties read for each record. */
+  readonly properties?: readonly string[] | undefined;
+
   /** What orders the records, the first facet first. */
   readonly sorting?: readonly QuerySqlSorting[] | undefined;
 }
@@ -283,6 +307,11 @@ export type QuerySqlStorage =
       /** The column's term over a record. */
       readonly sql: string;
       readonly type: QuerySqlType;
+    }
+  | {
+      readonly kind: "property";
+      /** The attribute whose entity stores it, under the same slug. */
+      readonly of: string;
     };
 
 /** The SQL types a value is bound as. */

@@ -105,7 +105,7 @@ describe(QuerySqlSelectingService, () => {
         service.compileColumns(
           terms,
           { label: () => `n."name"`, size: () => `n."size"` },
-          { binder: new QuerySqlBinder(), id: `n."id"` },
+          { binder: new QuerySqlBinder(), id: `n."id"`, shown: [] },
         ),
       ).toStrictEqual({
         columns: [
@@ -113,6 +113,7 @@ describe(QuerySqlSelectingService, () => {
           `n."name" as "key_1"`,
           `n."size" as "column_2"`,
         ],
+        joins: [],
         keys: [
           { direction: "asc", field: "name", name: `"key_1"` },
           { direction: "asc", field: undefined, name: `"id"` },

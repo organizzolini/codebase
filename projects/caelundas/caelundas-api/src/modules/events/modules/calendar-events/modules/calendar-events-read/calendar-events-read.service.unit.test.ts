@@ -5,7 +5,10 @@ import {
   QueryRootsService,
   SortOrder,
 } from "@codebase/interface";
-import { QuerySqlFilteringService } from "@codebase/persistence";
+import {
+  QuerySqlEntityService,
+  QuerySqlFilteringService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -83,6 +86,7 @@ async function create(
     EventFilterTimeKeysService,
     EventFilterValuesService,
     FilteringService,
+    QuerySqlEntityService,
     QuerySqlFilteringService,
     GroupingService,
     NaturalOrderService,

@@ -4,12 +4,34 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 
 import { QuerySqlFilteringService } from "./query-sql-filtering.service";
 
-import type { QuerySqlNode, QuerySqlOperator } from "../../query-sql.types";
+import type {
+  QuerySqlMap,
+  QuerySqlNode,
+  QuerySqlOperator,
+} from "../../query-sql.types";
 
 // 🧩 Helpers
+
+/** The fixture's map, with properties of what has no entity or storage. */
+function filterMap(): QuerySqlMap {
+  const map = querySqlFixtureMap("postgres");
+
+  return {
+    ...map,
+    entityOf: (attribute) =>
+      map.entityOf?.(attribute === "stray-of" ? "color" : attribute),
+    read: (slug) => {
+      if (slug === "orphan") return { kind: "property", of: "rank" };
+      if (slug === "weight") return { kind: "property", of: "stray-of" };
+
+      return map.read(slug);
+    },
+  };
+}
 
 /** A filter of one condition. */
 function where(
@@ -26,11 +48,16 @@ describe(QuerySqlFilteringService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       QuerySqlFilteringService,
+      {
+        providers: [QuerySqlEntityService],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(QuerySqlFilteringService);
+    const { instance } = await buildTestingModule(QuerySqlFilteringService, {
+      providers: [QuerySqlEntityService],
+    });
 
     expect(instance).toBeInstanceOf(QuerySqlFilteringService);
   });
@@ -80,16 +107,20 @@ describe(QuerySqlFilteringService, () => {
       [where("color", "is", "toString"), "Unknown value toString."],
       [where("material", "is", "toString"), "Unknown value toString."],
       [where("rank", "at-most"), " is not a number."],
+      [where("color-height", "is", "1"), "Unknown field color-height."],
+      [where("color-weight", "is", "two"), "two is not a number."],
+      [
+        where("color-weight", "contains", "7"),
+        "contains does not apply to color-weight.",
+      ],
+      [where("orphan", "is", "7"), "rank has no properties."],
+      [where("weight", "is", "7"), "Unknown field stray-of."],
       [{}, "A filter node sets none of and, or, not or condition."],
     ])("refuses %j", async (node, message) => {
       expect.hasAssertions();
 
       await expect(
-        service.compileFilter(
-          node,
-          querySqlFixtureMap("postgres"),
-          new QuerySqlBinder(),
-        ),
+        service.compileFilter(node, filterMap(), new QuerySqlBinder()),
       ).rejects.toThrow(new RangeError(message));
     });
   });

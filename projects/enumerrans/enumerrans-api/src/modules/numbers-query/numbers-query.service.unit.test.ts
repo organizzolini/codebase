@@ -7,6 +7,7 @@ import {
   QueryRootsService,
 } from "@codebase/interface";
 import {
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -33,6 +34,7 @@ const PROVIDERS = [
   RequestsService,
   BucketsService,
   FractionService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,

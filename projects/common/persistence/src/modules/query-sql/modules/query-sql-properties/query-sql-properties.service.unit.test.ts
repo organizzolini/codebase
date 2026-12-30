@@ -2,14 +2,19 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { querySqlFixtureMap } from "../../../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
-import { QuerySqlBinder } from "../../../../query-sql.entities";
-import { QuerySqlFilteringService } from "../../../query-sql-filtering/query-sql-filtering.service";
-import { QuerySqlSortingService } from "../../../query-sql-sorting/query-sql-sorting.service";
+import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
+import { QuerySqlBinder } from "../../query-sql.entities";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
+import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
 import { QuerySqlPropertiesService } from "./query-sql-properties.service";
 
-const PROVIDERS = [QuerySqlFilteringService, QuerySqlSortingService];
+const PROVIDERS = [
+  QuerySqlEntityService,
+  QuerySqlFilteringService,
+  QuerySqlSortingService,
+];
 
 const QUERY = { field: "color", page: { limit: 1, offset: 0 } };
 

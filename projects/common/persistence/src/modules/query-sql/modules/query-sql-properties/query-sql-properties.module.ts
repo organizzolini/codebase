@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { QuerySqlSortingModule } from "../../../query-sql-sorting/query-sql-sorting.module";
+import { QuerySqlEntityModule } from "../query-sql-entity/query-sql-entity.module";
+import { QuerySqlSortingModule } from "../query-sql-sorting/query-sql-sorting.module";
 
 import { QuerySqlPropertiesService } from "./query-sql-properties.service";
 
@@ -8,7 +9,7 @@ import { QuerySqlPropertiesService } from "./query-sql-properties.service";
 @Module({
   controllers: [],
   exports: [QuerySqlPropertiesService],
-  imports: [QuerySqlSortingModule],
+  imports: [QuerySqlEntityModule, QuerySqlSortingModule],
   providers: [QuerySqlPropertiesService],
 })
 export class QuerySqlPropertiesModule {}

@@ -19,6 +19,7 @@ import {
 import {
   AnalyticalAnswersService,
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -74,6 +75,7 @@ describe(AttributesResolver, () => {
           useValue: { query, readSnapshot },
         },
         AnalyticalAnswersService,
+        QuerySqlEntityService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,

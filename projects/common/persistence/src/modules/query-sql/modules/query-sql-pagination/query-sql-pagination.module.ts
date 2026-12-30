@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { QuerySqlFilteringModule } from "../query-sql-filtering/query-sql-filtering.module";
+import { QuerySqlPropertiesModule } from "../query-sql-properties/query-sql-properties.module";
 import { QuerySqlSelectingModule } from "../query-sql-selecting/query-sql-selecting.module";
 import { QuerySqlSortingModule } from "../query-sql-sorting/query-sql-sorting.module";
 
@@ -12,6 +13,7 @@ import { QuerySqlPaginationService } from "./query-sql-pagination.service";
   exports: [QuerySqlPaginationService],
   imports: [
     QuerySqlFilteringModule,
+    QuerySqlPropertiesModule,
     QuerySqlSelectingModule,
     QuerySqlSortingModule,
   ],

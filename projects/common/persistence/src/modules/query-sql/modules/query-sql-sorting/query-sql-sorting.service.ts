@@ -7,6 +7,7 @@ import type {
   QuerySqlSortTerm,
   QuerySqlStorage,
 } from "../../query-sql.types";
+import type { SortingContext } from "./query-sql-sorting.types";
 
 /**
  * Writes what records are sorted by, over a project's attribute map.
@@ -22,6 +23,23 @@ export class QuerySqlSortingService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The term of a storage holding one key, undefined for one without. */
+  private keyOf(
+    storage: Exclude<QuerySqlStorage, { kind: "flags" | "link" }>,
+    binder: QuerySqlBinder,
+  ): string | undefined {
+    if (storage.kind === "column") {
+      // Text sorts by its bytes, as DuckDB does, on either database.
+      return storage.type === "text"
+        ? `${storage.sql} collate "C"`
+        : storage.sql;
+    }
+    if (storage.kind === "number") return binder.numberOf(storage);
+
+    // A property is reached by joining its entity, not by a term.
+    return storage.kind === "custom" ? storage.sortKey?.(binder) : undefined;
+  }
 
   /** The place of the first value a record holds, in menu order. */
   private placeTerm(
@@ -58,19 +76,12 @@ export class QuerySqlSortingService {
   ): string {
     const storage = map.read(field);
     if (storage === undefined) throw new RangeError(`Unknown field ${field}.`);
-    if (storage.kind === "column") {
-      // Text sorts by its bytes, as DuckDB does, on either database.
-      return storage.type === "text"
-        ? `${storage.sql} collate "C"`
-        : storage.sql;
-    }
-    if (storage.kind === "custom") {
-      const key = storage.sortKey?.(binder);
+    if (storage.kind !== "flags" && storage.kind !== "link") {
+      const key = this.keyOf(storage, binder);
       if (key !== undefined) return key;
 
       throw new RangeError(`${field} cannot be sorted by.`);
     }
-    if (storage.kind === "number") return binder.numberOf(storage);
 
     return this.placeTerm(storage, binder);
   }
@@ -81,14 +92,13 @@ export class QuerySqlSortingService {
    */
   public compileSorting(
     sorting: QuerySqlPaginationQuery["sorting"],
-    map: QuerySqlMap,
-    binder: QuerySqlBinder,
+    { binder, map, properties }: SortingContext,
   ): QuerySqlSortTerm[] {
     return [
       ...(sorting ?? []).map(({ field, order }) => ({
         direction: order === "ascending" ? ("asc" as const) : ("desc" as const),
         field,
-        term: this.compileSort(field, map, binder),
+        term: properties?.get(field) ?? this.compileSort(field, map, binder),
       })),
       ...map.ties.map((term) => ({
         direction: "asc" as const,

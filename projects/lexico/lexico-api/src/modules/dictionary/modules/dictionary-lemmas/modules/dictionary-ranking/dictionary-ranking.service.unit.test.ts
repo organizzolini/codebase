@@ -5,8 +5,10 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -22,8 +24,10 @@ const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
 
 const PERSISTENCE = [
   { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 ];

@@ -4,7 +4,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlPropertiesService } from "../query-sql-properties/query-sql-properties.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
@@ -13,7 +15,9 @@ import { QuerySqlPaginationService } from "./query-sql-pagination.service";
 import type { QuerySqlMap, QuerySqlStorage } from "../../query-sql.types";
 
 const PROVIDERS = [
+  QuerySqlEntityService,
   QuerySqlFilteringService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 ];
@@ -69,6 +73,10 @@ describe(QuerySqlPaginationService, () => {
     it.each([
       ["weight", "Unknown field weight."],
       ["words", "words cannot be sorted by."],
+      ["color-weight", "color-weight has several values a record."],
+      ["material-weight", "material-weight has several values a record."],
+      ["name-untold", "name-untold cannot be sorted by."],
+      ["name-height", "Unknown field name-height."],
     ])("refuses to sort by %s", async (field, message) => {
       expect.hasAssertions();
 
@@ -82,6 +90,78 @@ describe(QuerySqlPaginationService, () => {
           new QuerySqlBinder(),
         ),
       ).rejects.toThrow(new RangeError(message));
+    });
+
+    it.each([
+      ["rank", "rank is not a property."],
+      ["weight", "weight is not a property."],
+      ["color-weight", "color-weight has several values a record."],
+      ["material-weight", "material-weight has several values a record."],
+      ["name-height", "Unknown property name-height."],
+    ])("refuses to show %s", async (slug, message) => {
+      expect.hasAssertions();
+
+      await expect(
+        service.compilePage(
+          { page: { limit: 1, offset: 0 }, properties: [slug] },
+          pageMap(),
+          new QuerySqlBinder(),
+        ),
+      ).rejects.toThrow(new RangeError(message));
+    });
+
+    it.each(["id", "total", "name-weight"])(
+      "refuses a property named as the %s column",
+      async (slug) => {
+        expect.hasAssertions();
+
+        await expect(
+          service.compilePage(
+            {
+              columns: { "name-weight": () => `n."rank"` },
+              page: { limit: 1, offset: 0 },
+              properties: [slug],
+            },
+            pageMap(),
+            new QuerySqlBinder(),
+          ),
+        ).rejects.toThrow(new Error(`Two columns are named ${slug}.`));
+      },
+    );
+
+    it.each([
+      ["to order by two", ["name-weight", "name-years"], [], 1],
+      ["to show two", [], ["name-weight", "name-years"], 1],
+      ["to order by one and show it", ["name-weight"], ["name-weight"], 2],
+      ["to do neither", ["name"], [], 0],
+    ])("joins an entity %s", async (_name, sorted, properties, joins) => {
+      expect.hasAssertions();
+
+      const { sql } = await service.compilePage(
+        {
+          page: { limit: 1, offset: 0 },
+          properties,
+          sorting: sorted.map((field) => ({ field, order: "ascending" })),
+        },
+        pageMap(),
+        new QuerySqlBinder(),
+      );
+
+      expect([...sql.matchAll(/from "item_name_source"/g)]).toHaveLength(joins);
+    });
+
+    it("reads the page's entities alone, to show their properties", async () => {
+      expect.hasAssertions();
+
+      const { sql } = await service.compilePage(
+        { page: { limit: 1, offset: 0 }, properties: ["name-weight"] },
+        pageMap(),
+        new QuerySqlBinder(),
+      );
+
+      expect(sql).toContain(
+        `from "item_name_source" as e where (e."slug")::text in (select s."column_1" from "pages" as p join "sorting" as s on s."id" = p."id" and s."path" = p."path") order by`,
+      );
     });
 
     it("gives a project's paging the keys, ties last", async () => {

@@ -8,11 +8,12 @@ import {
   startQuerySqlFixture,
 } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlPropertiesService } from "../query-sql-properties/query-sql-properties.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
-import { QuerySqlPropertiesService } from "./modules/query-sql-properties/query-sql-properties.service";
 import { QuerySqlGroupingService } from "./query-sql-grouping.service";
 
 import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
@@ -348,6 +349,43 @@ const LISTED: readonly Case[] = [
     4,
   ],
   [
+    "what one of a record's entities keeps, each record once",
+    {
+      field: "color",
+      filter: {
+        condition: {
+          field: "material-full-title",
+          operator: "any",
+          values: [],
+        },
+      },
+    },
+    [
+      ["blue", 2],
+      ["green", 2],
+      ["red", 4],
+    ],
+    5,
+  ],
+  [
+    "what a property's filter and an opened property keep",
+    {
+      field: "material",
+      filter: {
+        not: {
+          condition: { field: "name-weight", operator: "is", values: ["5"] },
+        },
+      },
+      paths: [[{ field: "color-weight", value: "7" }]],
+    },
+    [
+      ["wood", 2],
+      ["oak", 1],
+      ["metal", 1],
+    ],
+    2,
+  ],
+  [
     "what a path of two keeps",
     {
       field: "color",
@@ -404,6 +442,7 @@ describe(QuerySqlGroupingService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(QuerySqlGroupingService, {
       providers: [
+        QuerySqlEntityService,
         QuerySqlFilteringService,
         QuerySqlPropertiesService,
         QuerySqlSelectingService,
@@ -412,6 +451,7 @@ describe(QuerySqlGroupingService, () => {
     }));
     ({ instance: querySqlFilteringService } = await buildTestingModule(
       QuerySqlFilteringService,
+      { providers: [QuerySqlEntityService] },
     ));
   });
 
@@ -474,9 +514,22 @@ describe(QuerySqlGroupingService, () => {
         },
       );
 
-      it.each(FIELDS)(
-        "reads %s under several paths as under each alone",
-        async (field) => {
+      it.each<[string, Pick<QuerySqlGroupingQuery, "properties" | "sorting">]>([
+        ...FIELDS.map((field): [string, object] => [field, {}]),
+        ["color", { properties: ["full-title", "years"] }],
+        [
+          "material",
+          {
+            properties: ["weight"],
+            sorting: [
+              { field: "years", order: "descending" },
+              { field: "mean", order: "ascending" },
+            ],
+          },
+        ],
+      ])(
+        "reads %s under several paths as under each alone, asked %j",
+        async (field, asked) => {
           expect.hasAssertions();
 
           const query = {
@@ -484,6 +537,7 @@ describe(QuerySqlGroupingService, () => {
             filter: LOW_RANKS,
             metrics: METRICS,
             page: { limit: 2, offset: 1 },
+            ...asked,
           };
           const paths = [
             [{ field: "color", value: "red" }],
@@ -874,6 +928,36 @@ describe(QuerySqlGroupingService, () => {
           expect(paged).toStrictEqual(rows);
         },
       );
+
+      it("measures what a property's filter keeps, ordered by a property", async () => {
+        expect.hasAssertions();
+
+        const rows = await facet(map, {
+          field: "color",
+          filter: {
+            condition: {
+              field: "color-weight",
+              operator: "at-least",
+              values: ["7"],
+            },
+          },
+          metrics: METRICS.slice(0, 1),
+          sorting: [{ field: "full-title", order: "descending" }],
+        });
+
+        expect(
+          rows.map(({ count, items, mean, slug }) => [
+            slug,
+            count,
+            mean,
+            items,
+          ]),
+        ).toStrictEqual([
+          ["red", 4, 4, 4],
+          ["green", 2, 2.5, 4],
+          ["blue", 1, 3, 4],
+        ]);
+      });
 
       it("orders by each sort in turn", async () => {
         expect.hasAssertions();

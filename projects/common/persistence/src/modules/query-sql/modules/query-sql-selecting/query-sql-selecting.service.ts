@@ -1,13 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import type { QuerySqlBinder } from "../../query-sql.entities";
 import type {
   QuerySqlGroupingQuery,
   QuerySqlMeasure,
   QuerySqlPaginationQuery,
-  QuerySqlSortKey,
   QuerySqlSortTerm,
 } from "../../query-sql.types";
+import type {
+  SelectedSql,
+  SelectingContext,
+} from "./query-sql-selecting.types";
 
 /**
  * Writes what a query reads of its records: their columns, and the measures and
@@ -48,13 +50,13 @@ export class QuerySqlSelectingService {
 
   /**
    * What "sorting" selects, the sort keys' names there, and the final select's
-   * reading of the query's own columns.
+   * reading of the query's own columns and properties, with their joins.
    */
   public compileColumns(
     sorted: readonly QuerySqlSortTerm[],
     own: QuerySqlPaginationQuery["columns"],
-    { binder, id }: { binder: QuerySqlBinder; id: string },
-  ): { columns: string[]; keys: QuerySqlSortKey[]; read: string[] } {
+    { binder, id, shown }: SelectingContext,
+  ): SelectedSql {
     // Each a term and its name in "sorting".
     const selected: [string, string][] = [[id, `"id"`]];
     const keys = sorted.map(({ direction, field, term }) => {
@@ -64,19 +66,34 @@ export class QuerySqlSelectingService {
 
       return { direction, field, name };
     });
-    const read = Object.entries(own ?? {}).map(([column, termOf]) => {
-      const term = termOf(binder);
-      let name = selected.find(([other]) => other === term)?.[1];
-      if (name === undefined) {
-        name = `"column_${String(selected.length)}"`;
-        selected.push([term, name]);
-      }
+    /** A term's name in "sorting", which selects it once. */
+    const nameOf = (term: string): string => {
+      const known = selected.find(([other]) => other === term)?.[1];
+      const name = known ?? `"column_${String(selected.length)}"`;
+      if (known === undefined) selected.push([term, name]);
 
-      return `, s.${name} as "${column}"`;
+      return name;
+    };
+    const read = Object.entries(own ?? {}).map(
+      ([column, termOf]) => `, s.${nameOf(termOf(binder))} as "${column}"`,
+    );
+    // Entities are read for the page alone, by the slugs "sorting" holds.
+    const joins = shown.map(({ columns, heading, joinOn }) => {
+      read.push(
+        ...[...columns].map(([slug, term]) => `, ${term} as "${slug}"`),
+      );
+
+      const name = `s.${nameOf(heading)}`;
+
+      return joinOn(
+        name,
+        `select ${name} from "pages" as p join "sorting" as s on s."id" = p."id" and s."path" = p."path"`,
+      );
     });
 
     return {
       columns: selected.map(([term, name]) => `${term} as ${name}`),
+      joins,
       keys,
       read,
     };

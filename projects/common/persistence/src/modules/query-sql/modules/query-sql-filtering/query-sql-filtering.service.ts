@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { QUERY_SQL_OTHER } from "../../query-sql.constants";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 
 import {
   QUERY_SQL_COMPARISONS,
@@ -35,7 +36,7 @@ import type {
 export class QuerySqlFilteringService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly querySqlEntityService: QuerySqlEntityService) {}
 
   // 🔐 Private Fields
 
@@ -75,42 +76,23 @@ export class QuerySqlFilteringService {
     binder: QuerySqlBinder,
   ): Promise<string> {
     const storage = map.read(condition.field);
-    if (storage === undefined)
-      throw new RangeError(`Unknown field ${condition.field}.`);
-
-    let sql: string | undefined;
-    switch (storage.kind) {
-      case "column": {
-        sql =
-          this.columnSql(storage, condition, binder) ??
-          this.rangeSql(storage, condition, binder);
-
-        break;
-      }
-      case "custom": {
-        // Destructured: `storage.filter(…)` lints as an array's `filter`.
-        const { filter } = storage;
-        sql = await filter(condition, binder);
-
-        break;
-      }
-      case "flags":
-      case "link": {
-        sql = this.heldSql(storage, condition, binder);
-
-        break;
-      }
-      case "number": {
-        sql = this.numberSql(storage, condition, binder);
-
-        break;
-      }
+    if (storage?.kind !== "property") {
+      return this.storedCondition(condition, storage, binder);
     }
-    if (sql === undefined) {
-      throw new RangeError(
-        `${condition.operator} does not apply to ${condition.field}.`,
-      );
-    }
+
+    const { of } = storage;
+    const { entity } = this.querySqlEntityService.entitiesOf(of, map);
+    const matches = binder.matchesOf(
+      of,
+      entity,
+      this.querySqlEntityService.compileHeadings(of, { binder, map }),
+    );
+    const matching = await this.storedCondition(
+      condition,
+      entity.read(condition.field),
+      matches.binder,
+    );
+    const sql = matches.holds(matching);
 
     return `coalesce(${sql}, false)`;
   }
@@ -121,18 +103,6 @@ export class QuerySqlFilteringService {
     if (parts) return parts.flatMap((part) => this.conditionsOf(part));
 
     return node.condition ? [node.condition] : [];
-  }
-
-  /** A condition on flags or links, or undefined when they do not take it. */
-  private heldSql(
-    storage: ValuesContext["storage"],
-    condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
-  ): string | undefined {
-    const named = this.namedValues(condition, storage);
-    const parts = this.valuesParts(named, storage);
-
-    return parts && this.valuesSql(parts, named.operator, { binder, storage });
   }
 
   /** Whether a reader's value is a number. */
@@ -237,6 +207,57 @@ export class QuerySqlFilteringService {
       : this.joined(terms, "and");
   }
 
+  /** One condition on what a record stores itself. */
+  private async storedCondition(
+    condition: QuerySqlCondition,
+    storage: QuerySqlStorage | undefined,
+    binder: QuerySqlBinder,
+  ): Promise<string> {
+    let sql: string | undefined;
+    switch (storage?.kind) {
+      case "column": {
+        sql =
+          this.columnSql(storage, condition, binder) ??
+          this.rangeSql(storage, condition, binder);
+
+        break;
+      }
+      case "custom": {
+        // Destructured: `storage.filter(…)` lints as an array's `filter`.
+        const { filter } = storage;
+        sql = await filter(condition, binder);
+
+        break;
+      }
+      case "flags":
+      case "link": {
+        const parts = this.valuesParts(condition, storage);
+        sql =
+          parts &&
+          this.valuesSql(parts, condition.operator, { binder, storage });
+
+        break;
+      }
+      case "number": {
+        sql = this.numberSql(storage, condition, binder);
+
+        break;
+      }
+      // An entity's own property is no property of another.
+      case "property":
+      case undefined: {
+        throw new RangeError(`Unknown field ${condition.field}.`);
+      }
+    }
+    if (sql === undefined) {
+      throw new RangeError(
+        `${condition.operator} does not apply to ${condition.field}.`,
+      );
+    }
+
+    return `coalesce(${sql}, false)`;
+  }
+
   /** The tree as SQL, over its conditions' compiled SQL. */
   private treeSql(
     node: QuerySqlNode,
@@ -259,9 +280,10 @@ export class QuerySqlFilteringService {
 
   /** What flags or links must hold, or undefined when not comparable so. */
   private valuesParts(
-    { field, operator, values }: QuerySqlCondition,
+    condition: QuerySqlCondition,
     storage: ValuesContext["storage"],
   ): undefined | ValuesPart[] {
+    const { field, operator, values } = this.namedValues(condition, storage);
     if (operator === "all-of") {
       return values.map((value) => ({ isNegated: false, slugs: [value] }));
     }
@@ -312,7 +334,10 @@ export class QuerySqlFilteringService {
       return isNegated ? `not coalesce(${held}, false)` : held;
     });
 
-    return this.joined(terms, operator === "is" ? "or" : "and");
+    // Any other operator is a number's, met by one of the values.
+    const isEvery = operator === "all-of" || operator === "any";
+
+    return this.joined(terms, isEvery ? "and" : "or");
   }
 
   // 🌎 Public Methods

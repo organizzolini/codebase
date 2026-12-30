@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -44,6 +45,7 @@ const PROVIDERS = [
   GroupingService,
   GroupOrderService,
   EventPageService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,

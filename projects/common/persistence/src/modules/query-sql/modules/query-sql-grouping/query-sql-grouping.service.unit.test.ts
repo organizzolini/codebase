@@ -4,17 +4,19 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlPropertiesService } from "../query-sql-properties/query-sql-properties.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
-import { QuerySqlPropertiesService } from "./modules/query-sql-properties/query-sql-properties.service";
 import { QuerySqlGroupingService } from "./query-sql-grouping.service";
 
 import type { QuerySqlMap, QuerySqlStorage } from "../../query-sql.types";
 import type { HeadingSql } from "./query-sql-grouping.types";
 
 const PROVIDERS = [
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlPropertiesService,
   QuerySqlSelectingService,
@@ -124,6 +126,7 @@ describe(QuerySqlGroupingService, () => {
     it.each([
       ["weight", "Unknown field weight."],
       ["words", "words cannot be grouped by."],
+      ["name-weight", "name-weight cannot be grouped by."],
     ])("refuses a facet of %s", async (field, message) => {
       expect.hasAssertions();
 
@@ -155,6 +158,7 @@ describe(QuerySqlGroupingService, () => {
       ["rank", "years", "rank has no properties."],
       ["material", "height", "Unknown field height."],
       ["material", "mean", "Unknown field mean."],
+      ["material", "untold", "untold cannot be sorted by."],
       ["material", 'count" desc; --', 'Unknown field count" desc; --.'],
     ])("refuses to order %s by %s", async (field, slug, message) => {
       expect.hasAssertions();
@@ -172,23 +176,25 @@ describe(QuerySqlGroupingService, () => {
       ).rejects.toThrow(new RangeError(message));
     });
 
-    it.each<[string, string[], string[], string[]]>([
+    it.each<[string, string[], string[], string[], number]>([
       [
         "after paging, to show it",
         [],
         ["pagination", "described"],
         ["full-title"],
+        1,
       ],
       [
         "before paging, to order by it",
         ["years"],
-        ["described", "pagination"],
+        ["described"],
         ["full-title"],
+        1,
       ],
-      ["not at all, to order by the count", ["count"], ["pagination"], []],
+      ["not at all, to order by the count", ["count"], [], [], 0],
     ])(
-      "joins the entity once %s",
-      async (_name, sorted, clauses, properties) => {
+      "joins the entity %s",
+      async (_name, sorted, clauses, properties, joins) => {
         expect.hasAssertions();
 
         const { sql } = await service.compileFacet(
@@ -205,7 +211,9 @@ describe(QuerySqlGroupingService, () => {
         expect(
           [...sql.matchAll(/"(\w+)" as \(/g)].map(([, name]) => name),
         ).toStrictEqual(["grouping", "headed", ...clauses]);
-        expect(sql.split("item_color_source")).toHaveLength(clauses.length);
+        expect([...sql.matchAll(/from "item_color_source"/g)]).toHaveLength(
+          joins,
+        );
       },
     );
 

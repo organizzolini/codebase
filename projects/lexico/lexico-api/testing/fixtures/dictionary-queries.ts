@@ -15,6 +15,7 @@ import { QueryEmbedding, type Repository } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 import {
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -64,6 +65,7 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   MeaningService,
   QueryPathsService,
   QueryRootsService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,

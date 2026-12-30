@@ -1,7 +1,10 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlFilteringService } from "@codebase/persistence";
+import {
+  QuerySqlEntityService,
+  QuerySqlFilteringService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../testing/attributes/attribute-index";
@@ -18,12 +21,15 @@ const PROVIDERS = [
   EventFilterMapService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
 ];
 
 const values = new EventFilterValuesService();
 const timeKeys = new EventFilterTimeKeysService(values);
-const querySqlFilteringService = new QuerySqlFilteringService();
+const querySqlFilteringService = new QuerySqlFilteringService(
+  new QuerySqlEntityService(),
+);
 const service = new FilteringService(
   new EventFilterMapService(timeKeys, values, querySqlFilteringService),
   timeKeys,

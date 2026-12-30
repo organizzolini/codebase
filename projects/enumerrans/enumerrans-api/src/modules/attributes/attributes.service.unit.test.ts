@@ -24,6 +24,7 @@ import {
 import {
   AnalyticalAnswersService,
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -69,6 +70,7 @@ const PROVIDERS = [
   NumbersPagingService,
   NumbersQueryService,
   RequestsService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -446,6 +448,7 @@ describe(AttributesService, () => {
         NumbersPagingService,
         AnalyticalAnswersService,
         AnalyticalIngestService,
+        QuerySqlEntityService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,

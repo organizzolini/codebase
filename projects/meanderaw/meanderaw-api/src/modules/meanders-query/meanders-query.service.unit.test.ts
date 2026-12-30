@@ -10,6 +10,7 @@ import {
 import {
   AnalyticalAnswersService,
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
@@ -129,6 +130,7 @@ const providers = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QuerySqlEntityService,
   QuerySqlPropertiesService,
   QueryPathsService,
   QueryRootsService,
