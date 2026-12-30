@@ -1061,7 +1061,15 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--table <name>`               | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
 | `--filter <table>=<condition>` | Repeatable, merge only. Copy only the rows of `<table>` meeting a SQL condition; see below             |
 | `--refresh-views`              | Refresh the target's materialized views afterwards; see below                                          |
+| `--direct`                     | Reach the cluster's databases without a forward, from inside the cluster; see below                    |
 | `--dry-run`                    | Say what would change: a merge runs in full, locks included, then rolls back                           |
+
+`--direct` is for a Job inside the cluster, which has no `kubectl`. It reaches
+`<project>_production` and `<project>_staging` at the host, port and login of
+the `<PROJECT>_POSTGRES_*` variables, so both ends use the project's own role,
+and neither may be `local`. Each deployed `*-cli` carries the command for this,
+and [`promote-data`](../../../infrastructure/README.md#ingest-and-copy-data-in-the-cluster)
+starts the Job.
 
 `--filter` copies part of a table, such as one month of a large one:
 
