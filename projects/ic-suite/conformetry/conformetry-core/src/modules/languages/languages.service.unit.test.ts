@@ -7,19 +7,6 @@ import { preparedDocument } from "../../../testing/documents";
 import { LanguagesModule } from "./languages.module";
 import { LanguagesService } from "./languages.service";
 
-import type { PreparedValidationDocument } from "../template-discovery/template-discovery.types";
-
-function createDocument({
-  filename,
-  ...texts
-}: {
-  filename: string;
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return preparedDocument(filename, texts);
-}
-
 function readNames(validators: { descriptor: { name: string } }[]): string[] {
   return validators.map((validator) => {
     return validator.descriptor.name;
@@ -117,8 +104,7 @@ describe(LanguagesService, () => {
   it("compares an unclaimed extension through the text language", () => {
     const [fallback] = service.resolveValidators({ extensions: [".toml"] });
     const result = fallback?.validateDocument(
-      createDocument({
-        filename: "settings.toml",
+      preparedDocument("settings.toml", {
         instance: "port = 8080\n",
         renderedTemplate: "port = 8080\nhost = localhost\n",
       }),

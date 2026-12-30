@@ -18,7 +18,7 @@ import type {
 } from "./projects.types";
 
 /**
- * Reads the workspace's projects straight from their `project.json` files.
+ * Reads the workspace's `nx.json`, and its projects straight from their `project.json` files.
  *
  * Not from the project graph, which some callers cannot build. Sharing one implementation keeps the emitted plugin byte-identical however it was produced.
  */

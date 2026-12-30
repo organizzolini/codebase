@@ -152,10 +152,10 @@ describe(InstanceDiscoveryService, () => {
   });
 
   describe("prepareDocuments", () => {
-    // A language claims the extensions it can compare; preparing anything else
-    // would hand it a document it has no reader for.
     it.each([
       ["pairs each template file with the instance file it governs", ".ts", 2],
+      // A language claims the extensions it can compare; preparing anything else
+      // would hand it a document it has no reader for.
       ["prepares nothing for an extension no language claims", ".md", 0],
     ])("%s", (_title, extension, count) => {
       const { templates } = service.takeInventory(inventoryArguments());
