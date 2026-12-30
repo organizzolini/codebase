@@ -21,6 +21,7 @@ import {
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilterService,
   QuerySqlLevelService,
@@ -103,6 +104,7 @@ const build = async (): Promise<AttributesService> => {
       },
       LevelsService,
       ...PROVIDERS,
+      AnalyticalAnswersService,
       AnalyticalIngestService,
     ],
   });
@@ -181,6 +183,7 @@ describe(AttributesService, () => {
         { provide: getDataSourceToken(), useValue: {} },
         LevelsService,
         ...PROVIDERS,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     }));
@@ -434,6 +437,7 @@ describe(AttributesService, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
         QuerySqlFilterService,
         QuerySqlLevelService,

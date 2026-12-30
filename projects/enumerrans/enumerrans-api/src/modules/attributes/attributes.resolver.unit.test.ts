@@ -14,6 +14,7 @@ import {
 import { BucketsService } from "@codebase/enumerrans-core";
 import { QueryRootsService } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilterService,
   QuerySqlLevelService,
@@ -74,6 +75,7 @@ describe(AttributesResolver, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
         QuerySqlFilterService,
         QuerySqlLevelService,
