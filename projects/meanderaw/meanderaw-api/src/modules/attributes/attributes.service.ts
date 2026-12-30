@@ -45,7 +45,9 @@ export class AttributesService {
     private readonly analyticalIngestService: AnalyticalIngestService,
     analyticalAnswersService: AnalyticalAnswersService,
   ) {
-    this.findAll = analyticalAnswersService.keep(async () => this.build());
+    this.findAll = analyticalAnswersService.keep(dataSource, async () =>
+      this.build(),
+    );
   }
 
   // 🔐 Private Fields
