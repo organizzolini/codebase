@@ -3,8 +3,7 @@ import { useMemo } from "react";
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { listThroughSpans } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-
-import { useDayColumn } from "./hooks/use-day-column/use-day-column";
+import { useDayColumn } from "../use-day-column/use-day-column";
 
 import type { AllDayColumn } from "../../calendar-all-day.types";
 import type {
@@ -39,7 +38,7 @@ export function useAllDayColumns(
 
     // A loop rather than a mapping callback keeps the call stack shallow.
     for (const day of dates) {
-      built.push(toColumn(day, { first, last }));
+      built.push(toColumn(day, whole));
     }
 
     const place = toPlace("week", first);

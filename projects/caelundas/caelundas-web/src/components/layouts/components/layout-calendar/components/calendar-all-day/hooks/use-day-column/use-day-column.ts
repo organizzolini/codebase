@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
-import { listThroughSpans } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { listThroughSpans } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
   UseDayColumnProperties,
@@ -23,12 +23,9 @@ export function useDayColumn(
 
   // 🏗 Setup
   const toColumn = useCallback<UseDayColumnResult["toColumn"]>(
-    (day, { first, last }) => {
+    (day, leftOut) => {
       const place = toPlace("all-day", day);
       const [span] = listThroughSpans([day, day]);
-      // One day has no week to leave out.
-      const leftOut =
-        first === last ? undefined : listThroughSpans([first, last]).at(-1);
 
       return {
         day,

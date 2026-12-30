@@ -3,6 +3,7 @@ import { use, useCallback } from "react";
 import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   DrawnPlace,
   UsePlaceOpeningResult,
@@ -25,13 +26,7 @@ export function usePlaceOpening(
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const { groups, place } of drawn) {
-    const unchecked = [...(groups ?? [])];
-
-    // An open card's own cards count too, so one opened by hand opens the rest.
-    for (const group of unchecked) {
-      isEveryOpen &&= isOpenAt(expanded, place, group.id);
-      unchecked.push(...group.children);
-    }
+    isEveryOpen &&= areGroupsOpen(expanded, place, groups ?? []);
 
     if (groups !== null && groups.length > 0) {
       places.push(place);
@@ -51,4 +46,33 @@ export function usePlaceOpening(
 
   // 🎁 Result
   return { isOpen, toggle };
+}
+
+// 🔏 Private Functions
+
+/**
+ * Whether every group is open in a place, and every subgroup in it, so a click on one partly open opens the rest.
+ */
+function areGroupsOpen(
+  expanded: ReadonlySet<string>,
+  place: string,
+  groups: readonly EventGroupNode[],
+): boolean {
+  const unchecked = [...groups];
+
+  // A loop rather than a recursion keeps the call stacks shallow.
+  for (const { children, id, level, pending } of unchecked) {
+    // Subgroups still to be read are open only where their whole level is.
+    const isRestOpen =
+      pending?.kind !== "groups" ||
+      isOpenAt(expanded, place, `${id}/${String(level + 1)}:*`);
+
+    if (!isRestOpen || !isOpenAt(expanded, place, id)) {
+      return false;
+    }
+
+    unchecked.push(...children);
+  }
+
+  return true;
 }

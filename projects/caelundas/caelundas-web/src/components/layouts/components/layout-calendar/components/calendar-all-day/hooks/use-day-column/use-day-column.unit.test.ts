@@ -6,6 +6,7 @@ import { useDayColumn } from "./use-day-column";
 import type { UseDayColumnProperties } from "./use-day-column.types";
 
 const DAY = "2026-03-03";
+const WEEK = { first: "2026-02-28", last: "2026-03-08" };
 const SPAN = { first: "2026-03-02", last: "2026-03-04" };
 
 describe(useDayColumn, () => {
@@ -23,11 +24,13 @@ describe(useDayColumn, () => {
     );
     const { result } = renderHook(() => useDayColumn({ toSpanGroups }));
 
-    expect(
-      result.current.toColumn(DAY, { first: "2026-03-01", last: "2026-03-07" }),
-    ).toStrictEqual({ day: DAY, groups: [], place: `a${DAY}` });
+    expect(result.current.toColumn(DAY, WEEK)).toStrictEqual({
+      day: DAY,
+      groups: [],
+      place: `a${DAY}`,
+    });
     expect(toSpanGroups).toHaveBeenCalledExactlyOnceWith({
-      leftOut: { first: "2026-02-28", last: "2026-03-08" },
+      leftOut: WEEK,
       place: `a${DAY}`,
       span: SPAN,
     });
@@ -39,9 +42,7 @@ describe(useDayColumn, () => {
     );
     const { result } = renderHook(() => useDayColumn({ toSpanGroups }));
 
-    expect(
-      result.current.toColumn(DAY, { first: DAY, last: DAY }).groups,
-    ).toBeNull();
+    expect(result.current.toColumn(DAY, undefined).groups).toBeNull();
     expect(toSpanGroups).toHaveBeenCalledExactlyOnceWith({
       leftOut: undefined,
       place: `a${DAY}`,

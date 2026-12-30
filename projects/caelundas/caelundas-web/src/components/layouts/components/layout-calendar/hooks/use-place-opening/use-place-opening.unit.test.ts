@@ -109,6 +109,25 @@ describe(usePlaceOpening, () => {
     expect(opening().isOpen).toBe(true);
   });
 
+  it.each([
+    ["by hand", `${DAY}${ARIES.id}`, false],
+    ["with its whole place", `${DAY}/*`, true],
+  ])(
+    "judges a card opened %s before its subgroups are read",
+    (_name, open, isOpen) => {
+      const unread = groupNode({
+        id: ARIES.id,
+        label: "Aries",
+        pending: { kind: "groups" },
+      });
+
+      expect(
+        renderOpening([open], [{ groups: [unread], place: DAY }]).opening()
+          .isOpen,
+      ).toBe(isOpen);
+    },
+  );
+
   it.each([[[]], [null]])("has nothing to open in a place of %j", (groups) => {
     const { expanded, opening } = renderOpening([], [{ groups, place: DAY }]);
 

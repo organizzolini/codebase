@@ -1,10 +1,13 @@
 import { useMemo } from "react";
 
-import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import {
+  addCalendarDays,
+  listThroughSpans,
+} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
-import { useDayColumn } from "../../hooks/use-all-day-columns/hooks/use-day-column/use-day-column";
+import { useDayColumn } from "../../hooks/use-day-column/use-day-column";
 import { CalendarPeriodButton } from "../calendar-period-button/calendar-period-button";
 
 import type { LayoutTarget } from "../../../../layout-calendar.types";
@@ -36,13 +39,14 @@ export function CalendarDayHeading(
   const { toColumn } = useDayColumn({ toSpanGroups });
   const date = useMemo(() => new Date(`${day}T12:00:00.000Z`), [day]);
   const column = useMemo(() => {
-    if (current === "day") {
-      return toColumn(day, { first: day, last: day });
-    }
-
     const first = addCalendarDays(day, -date.getUTCDay());
+    // The week's own row draws what runs through it; a day alone has none.
+    const week =
+      current === "week"
+        ? listThroughSpans([first, addCalendarDays(first, 6)]).at(-1)
+        : undefined;
 
-    return toColumn(day, { first, last: addCalendarDays(first, 6) });
+    return toColumn(day, week);
   }, [current, date, day, toColumn]);
   const { isOpen, toggle } = usePlaceOpening([column]);
 
