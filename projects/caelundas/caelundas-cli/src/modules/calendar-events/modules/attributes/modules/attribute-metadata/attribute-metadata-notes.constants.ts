@@ -39,10 +39,10 @@ export const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
 /** What each aspect is, named by its angle. */
 export const ASPECT_NOTES: Readonly<Record<string, string>> = {
   Biquintile: "Bodies 144° apart: a creative, gifted link.",
-  Conjunct: "Bodies at the same longitude, 0°: their energies merge.",
+  Conjunction: "Bodies at the same longitude, 0°: their energies merge.",
   Decile: "Bodies 36° apart: a faint, creative link.",
   Novile: "Bodies 40° apart: a subtle link of completion.",
-  Opposite: "Bodies 180° apart: two sides pulling against each other.",
+  Opposition: "Bodies 180° apart: two sides pulling against each other.",
   Quincunx: "Bodies 150° apart: awkward, needing adjustment.",
   Quintile: "Bodies 72° apart: a creative, talent-making link.",
   Semisextile: "Bodies 30° apart: a mild, easily missed link.",
@@ -134,7 +134,7 @@ export const BODY_NOTES: Readonly<Record<string, string>> = {
 /** What each point is, beyond the planets' orbital points. */
 export const POINT_NOTES: Readonly<Record<string, string>> = {
   "Andromeda Galaxy": "The nearest large galaxy, M31, in Andromeda.",
-  "Cmb Dipole Apex":
+  "CMB Dipole Apex":
     "The direction of our motion against the cosmic microwave background.",
   "Crab Nebula": "The supernova remnant M1 in Taurus, seen in 1054.",
   "Dipole Repeller":

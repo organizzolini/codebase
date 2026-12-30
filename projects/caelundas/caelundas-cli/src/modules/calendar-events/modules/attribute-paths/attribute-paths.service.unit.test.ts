@@ -87,7 +87,7 @@ describe(AttributePathsService, () => {
           "Event Type: Sign",
           "Modality: Cardinal",
           "Sign Polarity: Positive",
-          "Sign Portion: Whole",
+          "Sign Portion: Whole Sign",
           "Sign: Aries",
           "Temporality: Progressive",
         ],
@@ -225,7 +225,11 @@ describe(AttributePathsService, () => {
         "a lunar phase",
         ["Monthly Lunar Cycle", "Lunar", "Full"],
         AT,
-        ["Event Type: Lunar", "Lunar Phase: Full", "Temporality: Perfective"],
+        [
+          "Event Type: Lunar",
+          "Lunar Phase: Full Moon",
+          "Temporality: Perfective",
+        ],
       ],
       [
         "a lunar apsis",
@@ -335,7 +339,7 @@ describe(AttributePathsService, () => {
       [["Ingress", "Peak", "Before Peak"], "First Half"],
       [["Ingress", "Peak", "After Peak"], "Second Half"],
       [["Ingress", "Peak"], "Second Half"],
-      [["Ingress"], "Whole"],
+      [["Ingress"], "Whole Sign"],
     ])("puts %j in the %s portion only", (tags, portion) => {
       expect(under(classify(tags), "Sign Portion")).toStrictEqual([portion]);
     });

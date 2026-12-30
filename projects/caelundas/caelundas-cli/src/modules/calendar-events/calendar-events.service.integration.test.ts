@@ -93,7 +93,9 @@ describe(
     beforeAll(async () => {
       ({ instance: attributePathsService } = await buildTestingModule(
         AttributePathsService,
-        { providers: [EphemerisConstantsService, AttributeMapService] },
+        {
+          providers: [EphemerisConstantsService, AttributeMapService],
+        },
       ));
 
       database = await startCaelundasDatabase([
@@ -645,7 +647,7 @@ describe(
             "Planet",
             "Positive",
             "Sign",
-            "Whole",
+            "Whole Sign",
           ]),
         );
         expect(fields).toStrictEqual([
@@ -781,7 +783,7 @@ describe(
 
         expect(keys).toContain("root_event");
         expect(keys).toContain("event-type_eclipse");
-        expect(keys).toContain("sign-portion_whole");
+        expect(keys).toContain("sign-portion_whole-sign");
         expect(keys).not.toContain("event-subtype");
         expect(keys).toContain("compound-size_12-bodies");
         expect(keys).toContain("eclipse-type_penumbral-lunar");
@@ -802,7 +804,8 @@ describe(
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from attributes`);
         await database.dataSource.query(`delete from calendar_events`);
-        // The merges, the levels, the rename, the body links, the section column, the event move.
+        // The names, the merges, the levels, the rename, the body links, the section column, the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();

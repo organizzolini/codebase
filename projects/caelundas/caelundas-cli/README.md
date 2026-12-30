@@ -318,7 +318,7 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  raw tags, and classifies as `event-type_sign`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  raw tags, and classifies as `event-type_sign`, `sign-portion_whole-sign` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
@@ -326,7 +326,7 @@ member leaves or another body joins, which begins a larger stellium.
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
   and peak ingresses, and each classifies under its decan, `sign-portion_second-decan`, or its half,
-  `sign-portion_first-half` or `Second Half`, never `sign-portion_whole`. A peak
+  `sign-portion_first-half` or `Second Half`, never `sign-portion_whole-sign`. A peak
   ingress, which enters the second half, carries `sign-portion_second-half`. Each slice is read from the ephemeris at
   the change, not from the raw tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
@@ -409,7 +409,7 @@ The roots and their attributes, in menu order:
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Event`       | `Event Type`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                                                                |
 | `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                                                                         |
-| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole`, a decan or a half)                                                                                     |
+| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole Sign`, a decan or a half)                                                                                |
 | `Aspect`      | `Simple Aspect`, `Aspect Type` (`Major`, `Minor`, `Specialty`, `Declination` or `Compound`), `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage` |
 | `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths` or `Sixteenths`), `Year Event`, `Season`, `Solar Apsides`                                                                                 |
 | `Lunar`       | `Lunar Phase`, `Lunar Apsides`                                                                                                                                                             |
