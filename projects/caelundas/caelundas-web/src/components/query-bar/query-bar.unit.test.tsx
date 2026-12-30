@@ -68,10 +68,10 @@ async function openDisplay(): Promise<void> {
   await screen.findByRole("tree");
 }
 
-/** Opens the fourth button's entries, and gives their names. */
+/** Opens the list of every strip, and gives their names. */
 async function openRest(): Promise<string[]> {
-  fireEvent.click(screen.getByRole("button", { name: /more:/u }));
-  const rest = await screen.findByTestId("sheet-rest");
+  fireEvent.click(screen.getByRole("button", { name: "All options" }));
+  const rest = await screen.findByTestId("sheet-list");
 
   return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
     (entry) => entry.dataset["entry"] ?? "",
@@ -334,6 +334,9 @@ describe(QueryBar, () => {
         "Layout",
         "Display",
         "View",
+        "Group",
+        "Sort",
+        "Filter",
       ]);
     });
 
@@ -349,16 +352,22 @@ describe(QueryBar, () => {
       },
     );
 
-    it("leaves the skyfield Filter, its controls behind the fourth button", async () => {
+    it("draws the skyfield's controls and Filter, with no Group or Sort", async () => {
       await renderBar({ layout: "skyfield" }, compact);
 
       expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
-      await expect(openRest()).resolves.toContain("Skyfield");
+      await expect(openRest()).resolves.toStrictEqual([
+        "Layout",
+        "Display",
+        "View",
+        "Filter",
+        "Skyfield",
+      ]);
 
       fireEvent.click(screen.getByRole("button", { name: /^Skyfield/u }));
 
       await expect(
-        screen.findByRole("group", { name: "Altitude" }),
+        screen.findByRole("slider", { name: "Altitude" }),
       ).resolves.toBeDefined();
     });
 
