@@ -82,13 +82,13 @@ export function toKnownQuery(
 
   if (rules === undefined) return undefined;
 
-  const levels = query.grouping?.levels.filter((level) => known.has(level));
-  const sorts = query.sorting?.levels.filter(({ field }) => known.has(field));
+  const facets = query.grouping?.facets.filter((facet) => known.has(facet));
+  const sorts = query.sorting?.facets.filter(({ field }) => known.has(field));
 
   return {
     filtering: { rules },
-    grouping: levels?.length ? { levels } : undefined,
-    sorting: sorts?.length ? { levels: sorts } : undefined,
+    grouping: facets?.length ? { facets } : undefined,
+    sorting: sorts?.length ? { facets: sorts } : undefined,
   };
 }
 

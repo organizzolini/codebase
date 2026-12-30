@@ -12,8 +12,9 @@ This skill manages Nx task caching configurations to ensure optimal build times 
 
 `nx.json`'s `shared-globals` reaches almost every lint target, directly or
 through `default`, so whatever it names is an input to nearly every task in the
-workspace. It holds `configuration/tsconfig.json` and nothing else, and that is
-load-bearing rather than incidental.
+workspace. It holds the two TypeScript configurations every Node project extends,
+`configuration/tsconfig.json` and `configuration/typescript/tsconfig.node.json`,
+and nothing else, and that is load-bearing rather than incidental.
 
 **Never add a high-churn file to `shared-globals`.** It once named
 `pnpm-lock.yaml`, `nx.json`, and `.github/workflows/*.yml`, and because a pull

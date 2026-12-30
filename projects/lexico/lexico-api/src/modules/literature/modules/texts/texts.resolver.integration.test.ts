@@ -210,7 +210,7 @@ describe("texts resolver integration suite", () => {
       expect(connection.pageInfo.hasPreviousPage).toBe(false);
     });
 
-    it("filters by author across every level of their hierarchy", async () => {
+    it("filters by author across every facet of their hierarchy", async () => {
       expect.hasAssertions();
 
       const vergil = await resolver.texts(

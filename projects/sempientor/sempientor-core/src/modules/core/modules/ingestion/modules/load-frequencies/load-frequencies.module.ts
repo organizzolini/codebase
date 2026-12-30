@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "@codebase/inference";
+import { FileImportModule } from "../../../file-import/file-import.module";
 
 import { LoadFrequenciesService } from "./load-frequencies.service";
 
@@ -11,7 +11,7 @@ import { LoadFrequenciesService } from "./load-frequencies.service";
 @Module({
   controllers: [],
   exports: [LoadFrequenciesService],
-  imports: [GraphRunsModule],
+  imports: [FileImportModule],
   providers: [LoadFrequenciesService],
 })
 export class LoadFrequenciesModule {}

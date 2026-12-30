@@ -32,7 +32,7 @@ export function useLibraryGroup(): UseLibraryGroupResult {
         : [...groups, field];
     };
     /**
-     * The levels in the order the attributes are given, dropping any not grouped.
+     * The facets in the order the attributes are given, dropping any not grouped.
      */
     const reorderGroups = (
       groups: readonly LibraryGroupField[],

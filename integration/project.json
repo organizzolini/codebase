@@ -1,6 +1,5 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["codometer-cli"],
   "name": "integration",
   "projectType": "application",
   "sourceRoot": "integration",
@@ -63,6 +62,14 @@
         "cwd": "{workspaceRoot}"
       },
       "outputs": []
+    },
+    "codometer-comment": {
+      "cache": false,
+      "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts comment-comparison codometer",
+      "description": "Comments what codometer's comparison found on the pull request `PULL_REQUEST` names; it runs `configuration:codometer-compare` itself. Uncached because it writes to GitHub.",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
     },
     "conventional-config": {
       "cache": true,
@@ -333,9 +340,6 @@
         },
         "merge-task-cache": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts merge-task-cache"
-        },
-        "report-codometer-changes": {
-          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts report-codometer-changes"
         },
         "run-affected": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts run-affected"

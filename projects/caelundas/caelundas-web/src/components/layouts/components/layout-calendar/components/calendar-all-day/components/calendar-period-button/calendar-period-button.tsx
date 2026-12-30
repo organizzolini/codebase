@@ -1,0 +1,113 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
+
+import {
+  Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@codebase/presentation";
+
+import { OpenLayoutOptions } from "../../../open-layout-options/open-layout-options";
+import { ALL_DAY_NAME } from "../../calendar-all-day.constants";
+
+import type { LayoutTarget } from "../../../../layout-calendar.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * What a bar's or date's button opens, and its name.
+ */
+export interface CalendarPeriodButtonProperties {
+  /**
+   * What the button says; its label when absent.
+   */
+  children?: ReactNode;
+  className?: string;
+  /**
+   * Whether it is the period holding today, which is drawn filled.
+   */
+  isCurrent?: boolean | undefined;
+  /**
+   * Whether every group it heads is open; undefined with none to open.
+   */
+  isOpen: boolean | undefined;
+  /**
+   * What it opens, named in full; "All day" when absent.
+   */
+  label?: string | undefined;
+  onToggle: () => void;
+  /**
+   * The day its menu opens in the other layouts.
+   */
+  target: LayoutTarget;
+}
+
+// 🧩 Component
+
+/**
+ * A bar's or date's button: a click opens or closes every group it heads, a right click lists the other layouts.
+ */
+export function CalendarPeriodButton(
+  properties: Readonly<CalendarPeriodButtonProperties>,
+): ReactNode {
+  const {
+    label = ALL_DAY_NAME,
+    children = label,
+    className,
+    isCurrent,
+    isOpen,
+    onToggle,
+    target,
+  } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+  const Icon = isOpen === true ? ChevronDown : ChevronRight;
+  const action =
+    isOpen === undefined ? "" : `Click to ${isOpen ? "close" : "open"}. `;
+  const description = `${label}. ${action}Right-click for other layouts.`;
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="calendar-period-button"
+    >
+      <ContextMenu disabled={target.onOpenDay === undefined}>
+        <ContextMenuTrigger render={<span className="block w-full" />}>
+          <Button
+            aria-expanded={isOpen}
+            aria-label={description}
+            className="h-auto min-h-6 w-full min-w-0 justify-center gap-1 px-1.5 py-0.5 text-xs whitespace-normal [&[aria-expanded]]:cursor-pointer"
+            onClick={onToggle}
+            size="sm"
+            title={description}
+            variant={isCurrent === true ? "default" : "outline"}
+          >
+            {isOpen === undefined ? null : (
+              <Icon
+                aria-hidden="true"
+                className="size-3 shrink-0"
+              />
+            )}
+            <span className="text-center">{children}</span>
+          </Button>
+        </ContextMenuTrigger>
+        <ContextMenuContent
+          align="start"
+          side="bottom"
+        >
+          <OpenLayoutOptions {...target} />
+        </ContextMenuContent>
+      </ContextMenu>
+    </div>
+  );
+}

@@ -1,0 +1,118 @@
+import {
+  applyPages,
+  emptyStore,
+} from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
+import { createEventRecord } from "../calendar-records";
+
+import type {
+  CalendarEventRecord,
+  EventPageRead,
+  GroupNodeRead,
+  GroupPageRead,
+} from "../../../src/components/calendar-frame/events-api.types";
+import type {
+  GroupFacetsQuery,
+  GroupTree,
+} from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
+
+// 🧩 Group Reads
+
+export const QUERY: GroupFacetsQuery = { days: ["2026-03-01", "2026-03-31"] };
+export const A = "/0:a";
+export const A_X = "/0:a/1:x";
+export const B = "/0:b";
+export const B_X = "/0:b/1:x";
+
+export const EVENTS: EventPageRead = {
+  events: [],
+  page: { count: 1, page: 1, size: 100, total: 0 },
+};
+
+/**
+ * A read the test settles by hand.
+ */
+export function defer<TValue>(): {
+  promise: Promise<TValue>;
+  reject: (reason: Error) => void;
+  resolve: (value: TValue) => void;
+} {
+  const settle = {
+    reject: (_reason: Error): void => {},
+    resolve: (_value: TValue): void => {},
+  };
+  const promise = new Promise<TValue>((resolve, reject) => {
+    settle.reject = reject;
+    settle.resolve = resolve;
+  });
+
+  return { promise, ...settle };
+}
+
+/**
+ * One page of a facet, the empty parent for the top.
+ */
+export function facet(
+  parent: string,
+  nodes: GroupNodeRead[],
+  page?: GroupPageRead["page"],
+): GroupPageRead {
+  return {
+    nodes,
+    page: page ?? { count: 1, page: 1, size: 100, total: nodes.length },
+    parent,
+  };
+}
+
+/**
+ * One group as the API answers it.
+ */
+export function node(
+  id: string,
+  hasChildren: boolean,
+  events?: EventPageRead,
+): GroupNodeRead {
+  return {
+    count: 1,
+    events: events ?? null,
+    hasChildren,
+    id,
+    key: id,
+    label: id,
+    level: id.split("/").length - 2,
+  };
+}
+
+/**
+ * An event as the API reads it, told apart by its number.
+ */
+export function toRecord(index: number): CalendarEventRecord {
+  const at = new Date(Date.UTC(2026, 2, index));
+
+  return createEventRecord({
+    id: `event-${String(index)}`,
+    name: `Event ${String(index)}`,
+    start: at,
+  });
+}
+
+export const EVENT_ONE = toRecord(1);
+export const EVENT_TWO = toRecord(2);
+export const PAGE_ONE_OF_TWO = { count: 2, page: 1, size: 1, total: 2 };
+export const PAGE_TWO_OF_TWO = { count: 2, page: 2, size: 1, total: 2 };
+export const OTHER: GroupFacetsQuery = { days: ["2026-04-01", "2026-04-30"] };
+export const GROUPED: GroupFacetsQuery = {
+  ...QUERY,
+  grouping: { facets: ["month"] },
+};
+
+/**
+ * What a load read: the query, and the facets given, as the loader keeps them.
+ */
+export function tree(
+  query: GroupFacetsQuery,
+  ...facets: GroupPageRead[]
+): GroupTree {
+  const key = JSON.stringify(query);
+
+  return { query, store: applyPages(emptyStore(key), key, facets) };
+}

@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import {
   OPEN_END,
   OPEN_START,
@@ -20,17 +21,11 @@ const {
 } = renderHook(() => useEventFormat()).result.current;
 
 const START = new Date("2026-03-04T10:00:00.000Z");
-const EVENT: CalendarEventRecord = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: START,
+const EVENT: CalendarEventRecord = createEventRecord({
   id: "event",
   name: "Event",
-  note: "",
   start: START,
-  timezone: "UTC",
-};
+});
 
 describe("calendar-format utilities", () => {
   describe(formatEventStamp, () => {

@@ -1,10 +1,20 @@
+import path from "node:path";
+
+import { ConfigurationService } from "@codometer/input";
+import { vi } from "vitest";
+
+import { ExecutionService } from "@codebase/processes";
+import { loadTypescriptInChildren } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ChangesModule } from "../src/modules/changes/changes.module";
 import { ChangesService } from "../src/modules/changes/changes.service";
 import { ProjectsService } from "../src/modules/changes/modules/projects/projects.service";
+import { SideMeasurementModule } from "../src/modules/changes/modules/side-measurement/side-measurement.module";
+import { SideMeasurementService } from "../src/modules/changes/modules/side-measurement/side-measurement.service";
 import { MeasureService } from "../src/modules/measure/measure.service";
 import { DestinationsService } from "../src/modules/run/modules/destinations/destinations.service";
+import { ReportService } from "../src/modules/run/modules/report/report.service";
 
 import { createRepository, type Repository } from "./branch-scenario";
 
@@ -87,11 +97,19 @@ export interface ReportedRepository extends Repository {
   compare: (
     overrides?: Partial<ReportChangesArguments>,
   ) => ReturnType<ChangesService["report"]>;
+  configurations: ConfigurationService;
   destinations: DestinationsService;
   measurement: MeasureService;
   report: (
     overrides?: Partial<ReportChangesArguments>,
   ) => Promise<CodometerChangeReport>;
+  reports: ReportService;
+}
+
+/** How `report` measures the two sides. */
+export interface ReportedRepositoryOptions {
+  /** Starts a real process for each side. */
+  processes?: boolean;
 }
 
 /** The metrics of one project. */
@@ -105,13 +123,24 @@ export function projectOf(
 /** A repository on a branch off a `main` holding `files`, with the real services over it. */
 export async function reportedRepository(
   files: Record<string, string> = TWO_PROJECTS,
+  { processes = false }: ReportedRepositoryOptions = {},
 ): Promise<ReportedRepository> {
+  loadTypescriptInChildren(
+    path.resolve(import.meta.dirname, "../configuration/tsconfig.json"),
+  );
   const repository = createRepository(files);
   // The class under test needs a module to sit in; this one needs nothing.
   const { module } = await buildTestingModule(ProjectsService, {
-    imports: [ChangesModule],
+    imports: [ChangesModule, SideMeasurementModule],
   });
   const changes = module.get(ChangesService, { strict: false });
+
+  if (!processes) {
+    measureInThisProcess(
+      module.get(ExecutionService, { strict: false }),
+      module.get(SideMeasurementService, { strict: false }),
+    );
+  }
 
   const compare: ReportedRepository["compare"] = async (overrides = {}) =>
     changes.report({
@@ -126,6 +155,7 @@ export async function reportedRepository(
   return {
     ...repository,
     compare,
+    configurations: module.get(ConfigurationService, { strict: false }),
     destinations: module.get(DestinationsService, { strict: false }),
     measurement: module.get(MeasureService, { strict: false }),
     report: async (overrides) => {
@@ -133,6 +163,7 @@ export async function reportedRepository(
 
       return report;
     },
+    reports: module.get(ReportService, { strict: false }),
   };
 }
 
@@ -144,4 +175,20 @@ export function valueOf(
   return report?.targets
     .flatMap((target) => target.metrics)
     .find((each) => each.path === metric)?.value;
+}
+
+/**
+ * Stands in for starting each side's process, running what `src/side.ts` calls.
+ * Sides still exchange JSON files, read through their schemas.
+ */
+function measureInThisProcess(
+  execution: ExecutionService,
+  side: SideMeasurementService,
+): void {
+  vi.spyOn(execution, "executeAsync").mockImplementation(async (command) => {
+    // A side's command ends in its request and output files.
+    await side.measure(command.slice(-2));
+
+    return { status: 0, stderr: "", stdout: "", timedOut: false };
+  });
 }

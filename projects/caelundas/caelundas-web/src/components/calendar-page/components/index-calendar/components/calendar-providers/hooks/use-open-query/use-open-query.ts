@@ -9,7 +9,7 @@ import type { UseOpenQueryResult } from "./use-open-query.types";
 // 🧩 Hook
 
 /**
- * Reads the open groups from the link and writes them in place, so opening a group does not fill the history.
+ * Reads the open groups from the link and writes them in place, so opening one neither fills the history nor scrolls the page.
  */
 export function useOpenQuery(): UseOpenQueryResult {
   // 🪝 Hooks
@@ -29,6 +29,7 @@ export function useOpenQuery(): UseOpenQueryResult {
 
       void navigate({
         replace: true,
+        resetScroll: false,
         // None open leaves the key out.
         search: (previous) => ({
           ...previous,

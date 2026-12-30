@@ -1,14 +1,14 @@
 import type {
   MeasureFieldsFragment,
   MetricFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../graphql/generated/operations";
 import type {
-  LevelsGrouping,
+  FacetsGrouping,
   MetricDirection,
   SortWrite,
 } from "../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { MetricLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LoadedMetrics } from "./hooks/use-metric-values/calendar-metrics.types";
 import type {
@@ -59,7 +59,7 @@ export interface MetricChange {
 export interface MetricLayoutOptions {
   anchor: Date;
   compare: boolean;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
    * The last day measured, as `YYYY-MM-DD`; the anchor's whole month when absent.
    */
@@ -70,7 +70,7 @@ export interface MetricLayoutOptions {
   loadedMetrics: LoadedMetrics;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  sort: readonly SortLevelInput[] | undefined;
+  sort: readonly SortingFacetInput[] | undefined;
   timeZone: string;
 }
 

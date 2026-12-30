@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 
 import { createQueryWrapper } from "../../../../../../../testing/api/query-client";
 
 import { LayoutTimeline } from "./layout-timeline";
+
+import type { DayOpener } from "../../../layout-calendar/layout-calendar.types";
 
 describe(LayoutTimeline, () => {
   it("applies its class name", () => {
@@ -12,7 +14,7 @@ describe(LayoutTimeline, () => {
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         className="layout-timeline"
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -31,7 +33,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -48,7 +50,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -67,7 +69,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}
         timeZone="America/New_York"
@@ -88,7 +90,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}
         scale="day"
@@ -111,7 +113,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={{ levels: ["body"] }}
+        grouping={{ facets: ["body"] }}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
@@ -125,5 +127,41 @@ describe(LayoutTimeline, () => {
     ).toBe("true");
     expect(screen.getByTestId("layout-timeline-skeleton")).toBeDefined();
     expect(screen.getByText("Sun 15")).toBeDefined();
+  });
+
+  it("heads its dates with their year and halves, and opens another scale from their menu", () => {
+    const onOpenDay = vi.fn<DayOpener>();
+    render(
+      <LayoutTimeline
+        anchor={new Date("2026-03-15T12:00:00.000Z")}
+        events={[]}
+        grouping={{ facets: [] }}
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        onOpenDay={onOpenDay}
+        scale="year"
+        timeZone="America/New_York"
+        tree={null}
+      />,
+      { wrapper: createQueryWrapper() },
+    );
+
+    expect(screen.getByText("H1 2026")).toBeDefined();
+    expect(screen.getByText("Q1 2026")).toBeDefined();
+
+    const axis = document.querySelector("[data-gantt-axis]");
+    assert.exists(axis);
+    vi.spyOn(axis, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 1200, 32),
+    );
+    // A finger's width into February, by the axis's own dates.
+    fireEvent.pointerDown(screen.getByText("H1 2026"), {
+      button: 2,
+      clientX: 110,
+    });
+    fireEvent.contextMenu(screen.getByText("H1 2026"), { clientX: 110 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open month" }));
+
+    expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("month", "2026-02-03");
   });
 });

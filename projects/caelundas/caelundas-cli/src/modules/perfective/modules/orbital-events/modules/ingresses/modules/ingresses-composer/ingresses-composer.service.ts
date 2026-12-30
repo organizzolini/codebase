@@ -12,7 +12,14 @@ import {
   symbolBySign,
 } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { ingressBodies as signIngressBodies } from "../../../../../../perfective.constants";
-import { DECAN_TAG_BY_DECAN, PEAK_SYMBOL } from "../../ingresses.constants";
+import {
+  DECAN_TAG_BY_DECAN,
+  DEGREES_PER_DECAN,
+  DEGREES_PER_HALF,
+  DEGREES_PER_SIGN,
+  PEAK_SYMBOL,
+  TROPICAL_SIGNS,
+} from "../../ingresses.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type {
@@ -21,6 +28,7 @@ import type {
   Decan,
   Sign,
 } from "../../../../../../../ephemeris/ephemeris.types";
+import type { IngressArguments } from "../../ingresses.types";
 import type { Moment } from "moment-timezone";
 
 /** Event building and ingress detection helpers for {@link IngressesService}. */
@@ -38,23 +46,6 @@ export class IngressesComposerService {
 
   // 🔐 Private Fields
 
-  private static readonly degreeRangeBySign: Record<
-    Sign,
-    { maximum: number; minimum: number }
-  > = {
-    aquarius: { maximum: 330, minimum: 300 },
-    aries: { maximum: 30, minimum: 0 },
-    cancer: { maximum: 120, minimum: 90 },
-    capricorn: { maximum: 300, minimum: 270 },
-    gemini: { maximum: 90, minimum: 60 },
-    leo: { maximum: 150, minimum: 120 },
-    libra: { maximum: 210, minimum: 180 },
-    pisces: { maximum: 360, minimum: 330 },
-    sagittarius: { maximum: 270, minimum: 240 },
-    scorpio: { maximum: 240, minimum: 210 },
-    taurus: { maximum: 60, minimum: 30 },
-    virgo: { maximum: 180, minimum: 150 },
-  };
   private static readonly ingressBaseTags = [
     "Astronomy",
     "Astrology",
@@ -66,18 +57,53 @@ export class IngressesComposerService {
   // 🔏 Private Methods
 
   /**
-   * Maps an ecliptic longitude to its containing zodiac sign range.
+   * Maps an ecliptic longitude to its containing zodiac sign.
    */
   private static getSign(longitude: number): Sign {
-    const sign = signs.find((candidate) => {
-      const { maximum, minimum } =
-        IngressesComposerService.degreeRangeBySign[candidate];
-      return longitude >= minimum && longitude < maximum;
-    });
+    const sign = TROPICAL_SIGNS[Math.floor(longitude / DEGREES_PER_SIGN)];
     if (sign === undefined) {
       throw new Error(`🚫 Longitude ${longitude} not in any sign.`);
     }
     return sign;
+  }
+
+  /** Builds an ingress event, told apart by its kind's tags, symbol and words. */
+  private buildEvent(args: {
+    body: Body;
+    date: Moment;
+    kindTags?: readonly string[];
+    sign: Sign;
+    symbol: string;
+    words: string;
+  }): DetectedCalendarEvent {
+    const { body, date, kindTags = [], sign, symbol, words } = args;
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
+    const signCapitalized = _.startCase(sign);
+    const description = `${bodyCapitalized} ${words} ${signCapitalized}`;
+
+    return {
+      description,
+      end: date,
+      start: date,
+      summary: `${symbolByBody[body]}${symbol}${symbolBySign[sign]} ${description}`,
+      tags: [
+        ...IngressesComposerService.ingressBaseTags,
+        ...kindTags,
+        bodyCapitalized,
+        signCapitalized,
+      ],
+    };
+  }
+
+  /** Logs an event as built. */
+  private logBuiltEvent(event: DetectedCalendarEvent): DetectedCalendarEvent {
+    this.logger.info("🗓️ Built a calendar event", undefined, {
+      at: event.start.toISOString(),
+      summary: event.summary,
+    });
+
+    return event;
   }
 
   // 🌎 Public Methods
@@ -86,89 +112,34 @@ export class IngressesComposerService {
    * Creates a decan ingress event: a body crossing into one of the three 10°
    * decans, each with a sub-ruler and symbol.
    */
-  buildDecanIngressEvent(args: {
-    body: Body;
-    date: Moment;
-    longitude: number;
-  }): DetectedCalendarEvent {
-    const event = this.buildDecanIngressEventObject(args);
-    this.logger.info("🗓️ Built a calendar event", undefined, {
-      at: args.date.toISOString(),
-      summary: event.summary,
-    });
-    return event;
-  }
+  buildDecanIngressEvent(args: IngressArguments): DetectedCalendarEvent {
+    const decan = this.resolveDecan(args.longitude);
 
-  /**
-   * Builds the decan ingress payload without logging side effects.
-   */
-  buildDecanIngressEventObject(args: {
-    body: Body;
-    date: Moment;
-    longitude: number;
-  }): DetectedCalendarEvent {
-    const { body, date, longitude } = args;
-    const sign = IngressesComposerService.getSign(longitude);
-    const decan = this.resolveDecan(longitude);
-    const bodyCapitalized =
-      this.ephemerisConstantsService.bodyDisplayName(body);
-    const signCapitalized = _.upperFirst(sign);
-    const description = `${bodyCapitalized} ingress decan ${decan} ${signCapitalized}`;
-    const summary = `${symbolByBody[body]}${symbolByDecan[decan]}${symbolBySign[sign]} ${description}`;
-    return {
-      description,
-      end: date,
-      start: date,
-      summary,
-      tags: [
-        ...IngressesComposerService.ingressBaseTags,
-        "Decan",
-        DECAN_TAG_BY_DECAN[decan],
-        bodyCapitalized,
-        signCapitalized,
-      ],
-    };
+    return this.logBuiltEvent(
+      this.buildEvent({
+        ...args,
+        kindTags: ["Decan", DECAN_TAG_BY_DECAN[decan]],
+        sign: IngressesComposerService.getSign(args.longitude),
+        symbol: symbolByDecan[decan],
+        words: `ingress decan ${decan}`,
+      }),
+    );
   }
 
   /**
    * Creates a peak ingress event when a body reaches the 15° midpoint of its
    * current sign, the peak expression of its energy.
    */
-  buildPeakIngressEvent(args: {
-    body: Body;
-    date: Moment;
-    longitude: number;
-  }): DetectedCalendarEvent {
-    const { body, date, longitude } = args;
-    const sign = IngressesComposerService.getSign(longitude);
-    const bodyCapitalized =
-      this.ephemerisConstantsService.bodyDisplayName(body);
-    const signCapitalized = _.upperFirst(sign);
-    const bodySymbol = symbolByBody[body];
-    const signSymbol = symbolBySign[sign];
-
-    const description = `${bodyCapitalized} peak ingress ${signCapitalized}`;
-    const summary = `${bodySymbol}${PEAK_SYMBOL}${signSymbol} ${description}`;
-
-    this.logger.info("🗓️ Built a calendar event", undefined, {
-      at: date.toISOString(),
-      summary,
-    });
-
-    const peakIngressEvent: DetectedCalendarEvent = {
-      description,
-      end: date,
-      start: date,
-      summary,
-      tags: [
-        ...IngressesComposerService.ingressBaseTags,
-        "Peak",
-        bodyCapitalized,
-        signCapitalized,
-      ],
-    };
-
-    return peakIngressEvent;
+  buildPeakIngressEvent(args: IngressArguments): DetectedCalendarEvent {
+    return this.logBuiltEvent(
+      this.buildEvent({
+        ...args,
+        kindTags: ["Peak"],
+        sign: IngressesComposerService.getSign(args.longitude),
+        symbol: PEAK_SYMBOL,
+        words: "peak ingress",
+      }),
+    );
   }
 
   /**
@@ -203,23 +174,7 @@ export class IngressesComposerService {
     date: Moment;
     sign: Sign;
   }): DetectedCalendarEvent {
-    const { body, date, sign } = args;
-    const bodyCapitalized =
-      this.ephemerisConstantsService.bodyDisplayName(body);
-    const signCapitalized = _.startCase(sign);
-    const description = `${bodyCapitalized} ingress ${signCapitalized}`;
-
-    return {
-      description,
-      end: date,
-      start: date,
-      summary: `${symbolByBody[body]}→${symbolBySign[sign]} ${description}`,
-      tags: [
-        ...IngressesComposerService.ingressBaseTags,
-        bodyCapitalized,
-        signCapitalized,
-      ],
-    };
+    return this.buildEvent({ ...args, symbol: "→", words: "ingress" });
   }
 
   /**
@@ -227,24 +182,13 @@ export class IngressesComposerService {
    *
    * @see {@link getSign} to derive sign from longitude
    */
-  buildSignIngressEvent(args: {
-    body: Body;
-    date: Moment;
-    longitude: number;
-  }): DetectedCalendarEvent {
-    const { body, date, longitude } = args;
-    const signIngressEvent = this.buildSignEntryEvent({
-      body,
-      date,
-      sign: IngressesComposerService.getSign(longitude),
-    });
-
-    this.logger.info("🗓️ Built a calendar event", undefined, {
-      at: date.toISOString(),
-      summary: signIngressEvent.summary,
-    });
-
-    return signIngressEvent;
+  buildSignIngressEvent(args: IngressArguments): DetectedCalendarEvent {
+    return this.logBuiltEvent(
+      this.buildSignEntryEvent({
+        ...args,
+        sign: IngressesComposerService.getSign(args.longitude),
+      }),
+    );
   }
 
   /**
@@ -302,10 +246,7 @@ export class IngressesComposerService {
    * Maps longitude to decan number (1-3) relative to the current sign start degree.
    */
   getDecan(longitude: number): number {
-    const sign = IngressesComposerService.getSign(longitude);
-    const { minimum: minimum } =
-      IngressesComposerService.degreeRangeBySign[sign];
-    return Math.floor((longitude - minimum) / 10) + 1;
+    return Math.floor((longitude % DEGREES_PER_SIGN) / DEGREES_PER_DECAN) + 1;
   }
 
   /**
@@ -398,14 +339,14 @@ export class IngressesComposerService {
   }): boolean {
     const { currentLongitude, previousLongitude } = args;
 
-    const sign = IngressesComposerService.getSign(currentLongitude);
-    if (sign !== IngressesComposerService.getSign(previousLongitude)) {
+    if (this.isSignIngress(args)) {
       return false;
     }
 
-    const { minimum } = IngressesComposerService.degreeRangeBySign[sign];
-    const currentIsPastPeak = currentLongitude - minimum >= 15;
-    const previousIsPastPeak = previousLongitude - minimum >= 15;
+    const currentIsPastPeak =
+      currentLongitude % DEGREES_PER_SIGN >= DEGREES_PER_HALF;
+    const previousIsPastPeak =
+      previousLongitude % DEGREES_PER_SIGN >= DEGREES_PER_HALF;
 
     return currentIsPastPeak !== previousIsPastPeak;
   }

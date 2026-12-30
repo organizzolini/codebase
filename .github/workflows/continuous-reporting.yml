@@ -65,9 +65,9 @@ jobs:
       # Python files through uv, and counts none of them without it.
       - name: 📊 Measure Code
         run: |
-          pnpm exec nx run-many --target=codometer-weigh --configuration=write \
+          pnpm exec nx run-many --target=codometer-measure-build --configuration=write \
             --exclude=configuration
-          pnpm exec nx run configuration:codometer:write
+          pnpm exec nx run configuration:codometer-measure:write
 
       - name: 🔐 Import GPG Key
         uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0

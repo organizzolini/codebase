@@ -38,11 +38,11 @@ const QUERY: QueryState = {
       },
     ],
   },
-  grouping: { levels: ["event-type", "root-body"] },
+  grouping: { facets: ["event-type", "root-body"] },
   layout: "table",
   selecting: { attributes: ["event-type"], metrics: ["total-duration"] },
   sorting: {
-    levels: [
+    facets: [
       { field: "count", order: "ASCENDING" },
       { field: "start", order: "ASCENDING" },
     ],

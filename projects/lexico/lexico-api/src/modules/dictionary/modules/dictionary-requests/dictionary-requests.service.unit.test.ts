@@ -44,14 +44,14 @@ describe(DictionaryRequestsService, () => {
     expect(
       service.read({
         grouping: {
-          levels: ["part-of-speech", "gender"],
+          facets: ["part-of-speech", "gender"],
         },
         pagination: { page: 2, size: 5 },
         path: ["part-of-speech/proper-noun", "gender/other"],
       }),
     ).toStrictEqual({
+      facets: ["part-of-speech", "gender"],
       filtering: undefined,
-      levels: ["part-of-speech", "gender"],
       pagination: { page: 2, size: 5 },
       path: [
         { field: "part-of-speech", value: "proper-noun" },
@@ -65,25 +65,25 @@ describe(DictionaryRequestsService, () => {
     expect(
       service.read({
         grouping: {
-          levels: ["usage", "gender"],
+          facets: ["usage", "gender"],
         },
         pagination: { page: 1, size: 5 },
         path: ["adverb-type/other"],
-      }).levels,
+      }).facets,
     ).toStrictEqual(["adverb-type", "preposition-case", "gender"]);
   });
 
   it.each(["lemma", "frequency", "relevance", "count"])(
     "takes a sort by %s",
     (field) => {
-      const levels = [{ field, order: "ascending" as const }];
+      const facets = [{ field, order: "ascending" as const }];
 
       expect(
         service.read({
           pagination: { page: 1, size: 5 },
-          sorting: { levels },
+          sorting: { facets },
         }).sorts,
-      ).toStrictEqual(levels);
+      ).toStrictEqual(facets);
     },
   );
 
@@ -92,7 +92,7 @@ describe(DictionaryRequestsService, () => {
       service.read({
         pagination: { page: 1, size: 5 },
         sorting: {
-          levels: [
+          facets: [
             { field: "word", order: "descending" },
             { field: "texts", order: "ascending" },
           ],
@@ -104,25 +104,25 @@ describe(DictionaryRequestsService, () => {
     ]);
   });
 
-  it("still takes at most one count level beside a root", () => {
-    const levels = ["word", "count", "count"].map((field) => ({
+  it("still takes at most one count facet beside a root", () => {
+    const facets = ["word", "count", "count"].map((field) => ({
       field,
       order: "ascending" as const,
     }));
 
     expect(() =>
-      service.read({ pagination: { page: 1, size: 5 }, sorting: { levels } }),
-    ).toThrow("A sorting takes at most one count level.");
+      service.read({ pagination: { page: 1, size: 5 }, sorting: { facets } }),
+    ).toThrow("A sorting takes at most one count facet.");
   });
 
-  it("limits a sorting's levels as sent", () => {
-    const levels = Array.from({ length: 9 }, () => ({
+  it("limits a sorting's facets as sent", () => {
+    const facets = Array.from({ length: 9 }, () => ({
       field: "word",
       order: "ascending" as const,
     }));
 
     expect(() =>
-      service.read({ pagination: { page: 1, size: 5 }, sorting: { levels } }),
+      service.read({ pagination: { page: 1, size: 5 }, sorting: { facets } }),
     ).toThrow("<=8");
   });
 

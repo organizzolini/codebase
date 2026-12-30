@@ -1,10 +1,15 @@
+import path from "node:path";
+
 import { ConfigurationPathRequiredError } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
   CommandOptionRemovedError,
-  DEFAULT_LIMIT_TARGET_NAME,
-  DEFAULT_WEIGH_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
+  DEFAULT_MEASURE_BUILD_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
+  OptionRenamedError,
+  RENAMED_OPTIONS,
 } from "./options.constants";
 
 import type { CodometerPluginOptions, PluginInput } from "./options.types";
@@ -71,20 +76,30 @@ export class OptionsService {
       : undefined;
   }
 
+  /** Stops a registration still setting `command` or a renamed option. */
+  private refuseRemovedOptions(record: Record<string, unknown>): void {
+    if (record["command"] !== undefined) {
+      throw new CommandOptionRemovedError();
+    }
+
+    for (const [removed, replacement] of RENAMED_OPTIONS) {
+      if (record[removed] !== undefined) {
+        throw new OptionRenamedError(removed, replacement);
+      }
+    }
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Resolves the effective plugin options from an untrusted value, throwing
-   * when the registration names no `projectConfigurationPath` or still sets
-   * the removed `command`.
+   * Resolves the options from an untrusted value, throwing for a missing
+   * `projectConfigurationPath` or a removed option.
    */
   public resolvePluginOptions(options: unknown): CodometerPluginOptions {
     const record: Record<string, unknown> =
       typeof options === "object" && options !== null ? { ...options } : {};
 
-    if (record["command"] !== undefined) {
-      throw new CommandOptionRemovedError();
-    }
+    this.refuseRemovedOptions(record);
 
     const projectConfigurationPath = this.readString({
       key: "projectConfigurationPath",
@@ -97,15 +112,26 @@ export class OptionsService {
       );
     }
 
+    const configurationPath = this.readString({
+      key: "configurationPath",
+      options: record,
+    });
+
     return {
+      compareTargetName:
+        this.readString({ key: "compareTargetName", options: record }) ??
+        DEFAULT_COMPARE_TARGET_NAME,
+      // Nx writes paths without a leading `./`, and so must this.
+      configurationPath:
+        configurationPath && path.posix.normalize(configurationPath),
       inputs: this.readInputs(record),
-      limitTargetName:
-        this.readString({ key: "limitTargetName", options: record }) ??
-        DEFAULT_LIMIT_TARGET_NAME,
+      measureBuildTargetName:
+        this.readString({ key: "measureBuildTargetName", options: record }) ??
+        DEFAULT_MEASURE_BUILD_TARGET_NAME,
+      measureTargetName:
+        this.readString({ key: "measureTargetName", options: record }) ??
+        DEFAULT_MEASURE_TARGET_NAME,
       projectConfigurationPath,
-      weighTargetName:
-        this.readString({ key: "weighTargetName", options: record }) ??
-        DEFAULT_WEIGH_TARGET_NAME,
     };
   }
 }

@@ -61,11 +61,11 @@ describe(NumbersQueryService, () => {
     expect(instance).toBeInstanceOf(NumbersQueryService);
   });
 
-  it("compiles a level as one statement with a CTE for each input", async () => {
+  it("compiles a facet as one statement with a CTE for each input", async () => {
     expect.hasAssertions();
 
-    const statement = await service.compileLevel({
-      levels: ["primality"],
+    const statement = await service.compileFacet({
+      facets: ["primality"],
       metrics: ["mean-aliquot-sum"],
       page,
       sorting: [{ field: "count", order: "descending" }],
@@ -90,7 +90,7 @@ describe(NumbersQueryService, () => {
   });
 
   it("leaves out the metrics' CTE when no metric is asked", async () => {
-    const { sql } = await service.compileLevel({ levels: ["primality"], page });
+    const { sql } = await service.compileFacet({ facets: ["primality"], page });
 
     expect(sql).not.toContain(`"metrics"`);
   });
@@ -98,8 +98,8 @@ describe(NumbersQueryService, () => {
   it("joins a branch's children and other once, to rows summed by tag", async () => {
     expect.hasAssertions();
 
-    const { sql } = await service.compileLevel({
-      levels: ["primality"],
+    const { sql } = await service.compileFacet({
+      facets: ["primality"],
       metrics: ["mean-aliquot-sum"],
       page,
     });
@@ -116,8 +116,8 @@ describe(NumbersQueryService, () => {
   it("reads only the columns of the measures and tags asked", async () => {
     expect.hasAssertions();
 
-    const { sql } = await service.compileLevel({
-      levels: ["divisor-count-by-10"],
+    const { sql } = await service.compileFacet({
+      facets: ["divisor-count-by-10"],
       metrics: ["mean-aliquot-sum"],
       page,
     });
@@ -129,8 +129,8 @@ describe(NumbersQueryService, () => {
   it("lists only direct children, then other", async () => {
     expect.hasAssertions();
 
-    const { parameters } = await service.compileLevel({
-      levels: ["abundance"],
+    const { parameters } = await service.compileFacet({
+      facets: ["abundance"],
       page,
     });
 
@@ -156,23 +156,23 @@ describe(NumbersQueryService, () => {
 
   it.each([
     [
-      "a level",
-      async () => service.compileLevel({ levels: ["primality"], page }),
+      "a facet",
+      async () => service.compileFacet({ facets: ["primality"], page }),
       [`p."rank" is null`, `p."rank"`, `p."slug"`],
     ],
     [
-      "a level sorted by count",
+      "a facet sorted by count",
       async () =>
-        service.compileLevel({
-          levels: ["primality"],
+        service.compileFacet({
+          facets: ["primality"],
           page,
           sorting: [{ field: "count", order: "descending" }],
         }),
       [`p."rank" is null`, `p."count" desc`, `p."rank"`, `p."slug"`],
     ],
     [
-      "a level past the last",
-      async () => service.compileLevel({ page }),
+      "a facet past the last",
+      async () => service.compileFacet({ page }),
       [`"total"`],
     ],
     [
@@ -215,7 +215,7 @@ describe(NumbersQueryService, () => {
   });
 
   describe("headingOf", () => {
-    it("parts a heading into its level and slug", () => {
+    it("parts a heading into its facet and slug", () => {
       expect(service.headingOf("primality/prime")).toStrictEqual({
         field: "primality",
         value: "prime",

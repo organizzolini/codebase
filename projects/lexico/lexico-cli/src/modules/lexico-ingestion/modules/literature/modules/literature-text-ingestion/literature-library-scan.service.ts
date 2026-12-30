@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
@@ -15,8 +15,9 @@ export class LiteratureLibraryScanService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(LibraryTextsService)
     private readonly libraryTextsService: LibraryTextsService,
-    private readonly logger: LoggerService,
+    @Inject(LoggerService) private readonly logger: LoggerService,
   ) {
     this.logger.setContext(LiteratureLibraryScanService.name);
   }

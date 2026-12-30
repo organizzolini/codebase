@@ -8,7 +8,7 @@ import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu"
 
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
@@ -21,7 +21,7 @@ import type { UseEventQueryGroupResult } from "./use-event-query-group.types";
 // 🧩 Hook
 
 /**
- * Gives the Group by choices of an event: its attributes and periods, each appending or moving a level.
+ * Gives the Group by choices of an event: its attributes and periods, each appending or moving a facet.
  */
 export function useEventQueryGroup(): UseEventQueryGroupResult {
   // 🪝 Hooks
@@ -48,14 +48,14 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       const select = (id: string) => (): void => {
         onGroupingChange(id, (held) => moveToEnd(held, id));
       };
-      // A level is a whole attribute, never one of its values.
+      // A facet is a whole attribute, never one of its values.
       sections.attributes = buildAttributeItems(
         listEventAttributes(event, fields).filter(
           ({ value }) => value === undefined,
         ),
         {
           describe: (attribute) => ({
-            checked: grouping.levels.includes(attribute.id),
+            checked: grouping.facets.includes(attribute.id),
             id: attribute.id,
             onSelect: select(attribute.id),
           }),
@@ -72,7 +72,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
         if (!period || !eventField || !isOfferedGroup(id, layout)) continue;
 
         const item: EventQueryItem = {
-          checked: grouping.levels.includes(id),
+          checked: grouping.facets.includes(id),
           detail: detailDerivedGroup(
             event,
             { edge: eventField.slug, period },
@@ -113,7 +113,7 @@ function detailDerivedGroup(
   return formatPeriodValue(moment, event.timezone, group.period);
 }
 
-/** The grouping with a level made the innermost. */
-function moveToEnd({ levels }: LevelsGrouping, id: string): LevelsGrouping {
-  return { levels: [...levels.filter((held) => held !== id), id] };
+/** The grouping with a facet made the innermost. */
+function moveToEnd({ facets }: FacetsGrouping, id: string): FacetsGrouping {
+  return { facets: [...facets.filter((held) => held !== id), id] };
 }

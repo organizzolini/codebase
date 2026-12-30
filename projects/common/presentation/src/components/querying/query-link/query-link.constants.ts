@@ -124,7 +124,7 @@ export const searchSchema = z.object({
         return kept.length === 0 ? undefined : { rules: kept };
       }),
   ),
-  grouping: lenient(z.object({ levels: z.array(z.string()) })),
+  grouping: lenient(z.object({ facets: z.array(z.string()) })),
   layout: z.string().catch(""),
   open: lenient(z.record(z.string(), z.number().int().min(1))),
   pagination: lenient(
@@ -141,7 +141,7 @@ export const searchSchema = z.object({
   ),
   sorting: lenient(
     z.object({
-      levels: z.array(
+      facets: z.array(
         z.object({
           field: z.string(),
           order: z.enum(ORDERS),

@@ -119,7 +119,7 @@ describe(useOpenPaths, () => {
     expect(view.result.current.notice).toBeUndefined();
   });
 
-  it("opens a level's headings in the order they are drawn", () => {
+  it("opens a facet's headings in the order they are drawn", () => {
     const { last, view } = renderOpenPaths(
       { display: [], layout: "grid" },
       new Map([

@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
 import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
@@ -14,20 +15,15 @@ import { TypescriptService } from "./typescript.service";
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
-function createDocument(args: {
+function createDocument({
+  filename = "example.service.ts",
+  ...texts
+}: {
   filename?: string;
   instance: string;
   renderedTemplate: string;
 }): PreparedValidationDocument {
-  const filename = args.filename ?? "example.service.ts";
-
-  return {
-    filename,
-    instance: args.instance,
-    instanceFilePath: `/project/${filename}`,
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: `/templates/${filename}`,
-  };
+  return preparedDocument(filename, texts);
 }
 
 describe(TypescriptService, () => {

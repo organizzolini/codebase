@@ -27,8 +27,8 @@ export const LOCKED_TIMELINE_GROUPS: Readonly<
   Record<TimelineScale, readonly DerivedPeriodId[]>
 > = {
   day: ["day"],
-  month: ["month", "day"],
-  week: ["week", "day"],
+  month: ["month", "week", "day"],
+  week: ["month", "week", "day"],
   year: ["year", "month"],
 };
 

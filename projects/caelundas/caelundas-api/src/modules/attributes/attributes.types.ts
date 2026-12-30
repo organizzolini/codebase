@@ -46,7 +46,7 @@ export interface AttributePath {
   parentId: null | string;
   /** The slugs, joined by `_`. */
   path: string;
-  /** Each level's rank, zero-padded, then its slug, joined by `_`. */
+  /** Each facet's rank, zero-padded, then its slug, joined by `_`. */
   rankPath: string;
 }
 

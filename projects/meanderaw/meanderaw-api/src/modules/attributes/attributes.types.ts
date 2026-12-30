@@ -1,5 +1,5 @@
 import type { AttributeValueType } from "@codebase/interface/attributes";
-import type { AttributeLevel } from "@codebase/meanderaw-db";
+import type { AttributeKind } from "@codebase/meanderaw-db";
 
 // 🏷️ Types
 
@@ -18,7 +18,7 @@ export interface AttributeRow {
   readonly is_selected_default: boolean;
   readonly is_sortable: boolean;
   readonly is_sorted_default: boolean;
-  readonly level: AttributeLevel;
+  readonly kind: AttributeKind;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;

@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { useLevelIcons } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons";
+import { useFacetIcons } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-facet-icons/use-facet-icons";
 import { useCollapsedGroups } from "../use-collapsed-groups/use-collapsed-groups";
 import { useRowLabels } from "../use-row-labels/use-row-labels";
 
-import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { TimelineRows } from "../../../../layout-timeline.types";
 import type { UseGanttGroupsResult } from "./use-gantt-groups.types";
@@ -16,18 +16,18 @@ import type { UseGanttGroupsResult } from "./use-gantt-groups.types";
  */
 export function useGanttGroups(
   rows: TimelineRows,
-  grouping: LevelsGrouping,
+  grouping: FacetsGrouping,
   open: Pick<UseLayoutOpenResult, "dispatch" | "state">,
 ): UseGanttGroupsResult {
   const { dispatch, state } = open;
 
   // 🪝 Hooks
-  const { getLevelIcons } = useLevelIcons();
+  const { getFacetIcons } = useFacetIcons();
   const groupIds = useMemo(() => [...rows.groups.keys()], [rows.groups]);
   const { collapsedGroups, onCollapsedGroupsChange, toggle } =
     useCollapsedGroups(groupIds, state.expanded, dispatch);
   const { renderLabel } = useRowLabels(rows, grouping, {
-    getLevelIcons,
+    getFacetIcons,
     onToggle: toggle,
   });
 

@@ -10,7 +10,7 @@ import { useTable } from "../../hooks/use-table/use-table";
 import { TableHeaderCell } from "./components/table-header-cell/table-header-cell";
 import { useTableColumnHeads } from "./hooks/use-table-column-heads/use-table-column-heads";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../graphql/generated/operations";
 import type { SortWrite } from "../../../../../../../calendar-frame/events-api.types";
 import type { TableColumn } from "../../layout-database-table.types";
 import type { ReactNode, Ref as Reference } from "react";
@@ -24,7 +24,7 @@ export interface TableHeadStripProperties {
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onSortChange?: SortWrite | undefined;
   scrollReference?: Reference<HTMLDivElement>;
-  sort?: readonly SortLevelInput[] | undefined;
+  sort?: readonly SortingFacetInput[] | undefined;
 }
 
 // 🧩 Component

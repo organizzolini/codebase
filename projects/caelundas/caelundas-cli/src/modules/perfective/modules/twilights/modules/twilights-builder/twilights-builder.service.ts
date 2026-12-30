@@ -1,8 +1,9 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
+import type { TwilightBoundary, TwilightSpan } from "../../twilights.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -12,7 +13,7 @@ import type { Moment } from "moment-timezone";
 export class TwilightsBuilderService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(@Inject(LoggerService) private readonly logger: LoggerService) {
     this.logger.setContext(TwilightsBuilderService.name);
   }
 
@@ -29,13 +30,15 @@ export class TwilightsBuilderService {
 
   // 🔏 Private Methods
 
-  /** Creates a timestamped twilight transition event and logs the detected boundary. */
-  private buildTransitionEvent(
+  // 🌎 Public Methods
+
+  /** Builds the event of the Sun crossing a twilight boundary. */
+  buildBoundaryEvent(
+    boundary: TwilightBoundary,
     date: Moment,
-    description: string,
-    emoji: string,
   ): DetectedCalendarEvent {
-    const summary = `${emoji} ${description}`;
+    const { name, symbol } = boundary;
+    const summary = `${symbol} ${name}`;
     const dateString = date.clone().tz("America/New_York").toISOString(true);
     this.logger.info("🗓️ Built a calendar event", undefined, {
       at: dateString,
@@ -43,157 +46,28 @@ export class TwilightsBuilderService {
     });
 
     return {
-      description,
+      description: name,
       end: date,
       start: date,
       summary,
-      tags: [...TwilightsBuilderService.twilightBaseTags, description],
+      tags: [...TwilightsBuilderService.twilightBaseTags, name],
     };
   }
 
-  // 🌎 Public Methods
-
-  /**
-   * Builds the instant when Sun crosses -18 degrees upward.
-   */
-  buildAstronomicalDawnEvent(date: Moment): DetectedCalendarEvent {
-    return this.buildTransitionEvent(date, "Astronomical Dawn", "🌠");
-  }
-
-  /**
-   * Builds the instant when Sun crosses -18 degrees downward.
-   */
-  buildAstronomicalDuskEvent(date: Moment): DetectedCalendarEvent {
-    return this.buildTransitionEvent(date, "Astronomical Dusk", "🌌");
-  }
-
-  /**
-   * Builds the instant when Sun crosses -6 degrees upward.
-   */
-  buildCivilDawnEvent(date: Moment): DetectedCalendarEvent {
-    return this.buildTransitionEvent(date, "Civil Dawn", "🌄");
-  }
-
-  /**
-   * Builds the instant when Sun crosses -6 degrees downward.
-   */
-  buildCivilDuskEvent(date: Moment): DetectedCalendarEvent {
-    return this.buildTransitionEvent(date, "Civil Dusk", "🌇");
-  }
-
-  /**
-   * Builds the instant when Sun crosses -12 degrees upward.
-   */
-  buildNauticalDawnEvent(date: Moment): DetectedCalendarEvent {
-    return this.buildTransitionEvent(date, "Nautical Dawn", "🌅");
-  }
-
-  /**
-   * Builds the instant when Sun crosses -12 degrees downward.
-   */
-  buildNauticalDuskEvent(date: Moment): DetectedCalendarEvent {
-    return this.buildTransitionEvent(date, "Nautical Dusk", "🌉");
-  }
-
-  /**
-   * Builds evening astronomical-twilight interval from transition boundaries.
-   */
-  getAstronomicalTwilightEveningDurationEvent(
+  /** Builds the span between two twilight boundaries. */
+  buildSpanEvent(
+    span: TwilightSpan,
     beginning: DetectedCalendarEvent,
     ending: DetectedCalendarEvent,
   ): DetectedCalendarEvent {
-    return {
-      description: "Astronomical Twilight (Evening)",
-      end: ending.start,
-      start: beginning.start,
-      summary: "🌌 Astronomical Twilight (Evening)",
-      tags: [
-        ...TwilightsBuilderService.twilightBaseTags,
-        "Astronomical Twilight",
-      ],
-    };
-  }
+    const { description, symbol, tag } = span;
 
-  /**
-   * Builds morning astronomical-twilight interval from transition boundaries.
-   */
-  getAstronomicalTwilightMorningDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
     return {
-      description: "Astronomical Twilight (Morning)",
+      description,
       end: ending.start,
       start: beginning.start,
-      summary: "🌠 Astronomical Twilight (Morning)",
-      tags: [
-        ...TwilightsBuilderService.twilightBaseTags,
-        "Astronomical Twilight",
-      ],
-    };
-  }
-
-  /**
-   * Builds daylight interval between civil dawn and civil dusk boundaries.
-   */
-  getDaylightDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
-    return {
-      description: "Daylight",
-      end: ending.start,
-      start: beginning.start,
-      summary: "☀️ Daylight",
-      tags: [...TwilightsBuilderService.twilightBaseTags, "Daylight"],
-    };
-  }
-
-  /**
-   * Builds evening nautical-twilight interval from transition boundaries.
-   */
-  getNauticalTwilightEveningDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
-    return {
-      description: "Nautical Twilight (Evening)",
-      end: ending.start,
-      start: beginning.start,
-      summary: "🌉 Nautical Twilight (Evening)",
-      tags: [...TwilightsBuilderService.twilightBaseTags, "Nautical Twilight"],
-    };
-  }
-
-  /**
-   * Builds morning nautical-twilight interval from transition boundaries.
-   */
-  getNauticalTwilightMorningDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
-    return {
-      description: "Nautical Twilight (Morning)",
-      end: ending.start,
-      start: beginning.start,
-      summary: "🌅 Nautical Twilight (Morning)",
-      tags: [...TwilightsBuilderService.twilightBaseTags, "Nautical Twilight"],
-    };
-  }
-
-  /**
-   * Builds night interval spanning from astronomical dusk to next astronomical dawn.
-   */
-  getNightDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
-    return {
-      description: "Night",
-      end: ending.start,
-      start: beginning.start,
-      summary: "🌃 Night",
-      tags: [...TwilightsBuilderService.twilightBaseTags, "Night"],
+      summary: `${symbol} ${description}`,
+      tags: [...TwilightsBuilderService.twilightBaseTags, tag],
     };
   }
 }

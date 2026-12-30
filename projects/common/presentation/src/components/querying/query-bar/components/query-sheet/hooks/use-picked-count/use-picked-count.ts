@@ -38,7 +38,7 @@ function countPicked({
 
   return {
     filter: plain + joined.size,
-    group: grouping?.levels.length ?? 0,
-    sort: sorting?.levels.length ?? 0,
+    group: grouping?.facets.length ?? 0,
+    sort: sorting?.facets.length ?? 0,
   };
 }

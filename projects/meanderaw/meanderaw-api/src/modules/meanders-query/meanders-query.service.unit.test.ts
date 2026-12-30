@@ -32,7 +32,7 @@ const lookup = (slug: string, overrides: object = {}): object => ({
   is_groupable: true,
   is_selectable: true,
   is_sortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: slug,
   note: null,
   parent_id: null,
@@ -45,9 +45,9 @@ const LOOKUP = [
   lookup("rows", { is_filter_required: true, value_type: "number" }),
   lookup("dot-count"),
   lookup("mute", { is_selectable: false, is_sortable: false }),
-  // Every flag set, so only its level refuses it.
-  lookup("size", { level: "root" }),
-  lookup("crowd", { level: "root" }),
+  // Every flag set, so only its kind refuses it.
+  lookup("size", { kind: "root" }),
+  lookup("crowd", { kind: "root" }),
   ...Array.from({ length: 13 }, (_unused, index) =>
     lookup(`crowd-${String(index)}`, { parent_id: "crowd" }),
   ),
@@ -166,11 +166,11 @@ describe(MeandersQueryService, () => {
       pagination,
       selecting: { attributes: ["rows"] },
       sorting: {
-        levels: [{ field: "dot-count", order: SortOrder.ASCENDING }],
+        facets: [{ field: "dot-count", order: SortOrder.ASCENDING }],
       },
     };
     await service.meanders(paged);
-    await service.meanders({ ...paged, grouping: { levels: ["dot-count"] } });
+    await service.meanders({ ...paged, grouping: { facets: ["dot-count"] } });
     const attributes = await buildTestingModule(AttributesService, {
       providers: [
         { provide: getDataSourceToken(), useValue: dataSource },
@@ -279,12 +279,12 @@ describe(MeandersQueryService, () => {
     const service = await build();
     const grouped = {
       filtering: ROWS,
-      grouping: { levels: ["dot-count"] },
+      grouping: { facets: ["dot-count"] },
       pagination,
     };
 
     await expect(service.compile(grouped)).resolves.toMatchObject({
-      level: { slug: "dot-count" },
+      facet: { slug: "dot-count" },
     });
     await expect(service.meanders(grouped)).resolves.toMatchObject({
       groups: { headings: [] },
@@ -292,7 +292,7 @@ describe(MeandersQueryService, () => {
     });
     await expect(
       service.compile({ ...grouped, path: ["dot-count/other"] }),
-    ).resolves.toMatchObject({ level: undefined });
+    ).resolves.toMatchObject({ facet: undefined });
   });
 
   it("reads only the attributes a statement compares, groups or sorts", async () => {
@@ -301,11 +301,11 @@ describe(MeandersQueryService, () => {
     const service = await build();
     const { statement } = await service.compile({
       filtering: ROWS,
-      grouping: { levels: ["rows"] },
+      grouping: { facets: ["rows"] },
       pagination,
       selecting: { attributes: ["dot-count"] },
       sorting: {
-        levels: [{ field: "dot-count", order: SortOrder.ASCENDING }],
+        facets: [{ field: "dot-count", order: SortOrder.ASCENDING }],
       },
     });
 
@@ -328,7 +328,7 @@ describe(MeandersQueryService, () => {
   it.each([
     [
       "a sort by an unsortable attribute",
-      { sorting: { levels: [{ field: "mute", order: SortOrder.ASCENDING }] } },
+      { sorting: { facets: [{ field: "mute", order: SortOrder.ASCENDING }] } },
       "mute cannot be sorted by.",
     ],
     [
@@ -338,12 +338,12 @@ describe(MeandersQueryService, () => {
     ],
     [
       "a sort by a root",
-      { sorting: { levels: [{ field: "size", order: SortOrder.ASCENDING }] } },
+      { sorting: { facets: [{ field: "size", order: SortOrder.ASCENDING }] } },
       "size cannot be sorted by.",
     ],
     [
       "a sort by a root of too many attributes",
-      { sorting: { levels: [{ field: "crowd", order: SortOrder.ASCENDING }] } },
+      { sorting: { facets: [{ field: "crowd", order: SortOrder.ASCENDING }] } },
       "at most 12 attributes",
     ],
     [

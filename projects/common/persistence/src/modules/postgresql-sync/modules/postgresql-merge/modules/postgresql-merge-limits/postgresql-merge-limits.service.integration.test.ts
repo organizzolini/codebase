@@ -1,6 +1,5 @@
 import { PostgresQueryRunner } from "typeorm/driver/postgres/PostgresQueryRunner.js";
 import {
-  afterAll,
   afterEach,
   beforeAll,
   beforeEach,
@@ -13,8 +12,9 @@ import {
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
+  uriConnection,
 } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabasePair } from "../../../../../../../testing/mocks";
 import { PostgresqlCredentialsService } from "../../../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlMergeService } from "../../postgresql-merge.service";
@@ -25,8 +25,6 @@ import { PostgresqlMergeSqlService } from "../postgresql-merge-sql/postgresql-me
 
 import { PostgresqlMergeLimitsService } from "./postgresql-merge-limits.service";
 
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
-import type { PostgresUriConnection } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresMergeResult } from "../../postgresql-merge.types";
 
 /** Parents before children; `links` also needs `tags`, and `slots` a composite key. */
@@ -52,15 +50,8 @@ const SCHEMA = [
   "CREATE TABLE fixture.spans (id int PRIMARY KEY, first_day date NOT NULL, last_day date NOT NULL)",
 ];
 
-/** The connection a service call takes, from a fixture database's. */
-function connectionOf({ connection }: FixtureDatabase): PostgresUriConnection {
-  const { database, host, password, port, username } = connection;
-  return { database, host, password, port, username };
-}
-
 describe(PostgresqlMergeLimitsService, () => {
-  let source: FixtureDatabase;
-  let target: FixtureDatabase;
+  const { source, target } = useFixtureDatabasePair();
   const sql = new PostgresqlMergeSqlService();
   const limits = new PostgresqlMergeLimitsService();
   const service = new PostgresqlMergeService(
@@ -72,10 +63,6 @@ describe(PostgresqlMergeLimitsService, () => {
   );
 
   beforeAll(async () => {
-    [source, target] = await Promise.all([
-      startFixtureDatabase(),
-      startFixtureDatabase(),
-    ]);
     for (const database of [source, target]) {
       for (const statement of SCHEMA) await database.query(statement);
     }
@@ -104,10 +91,6 @@ describe(PostgresqlMergeLimitsService, () => {
     vi.restoreAllMocks();
   });
 
-  afterAll(async () => {
-    await Promise.all([source.close(), target.close()]);
-  });
-
   /** Merges `tables`, every one by default, into the target under `filters`. */
   async function merge(
     filters: Readonly<Record<string, string>>,
@@ -122,9 +105,9 @@ describe(PostgresqlMergeLimitsService, () => {
         ]),
       ),
       pageRows,
-      source: connectionOf(source),
+      source: uriConnection(source.connection),
       tables: tables.map((table) => `fixture.${table}`),
-      target: connectionOf(target),
+      target: uriConnection(target.connection),
     });
   }
 

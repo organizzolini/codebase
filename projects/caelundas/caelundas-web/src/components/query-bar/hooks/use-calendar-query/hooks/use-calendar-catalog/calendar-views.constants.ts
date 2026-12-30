@@ -46,9 +46,9 @@ const SIGNS_SEARCH: ViewSearch = {
       WITHOUT_BOUNDARIES,
     ],
   },
-  grouping: { levels: ["sign", "body"] },
+  grouping: { facets: ["sign", "body"] },
   sorting: {
-    levels: [
+    facets: [
       { field: "sign", order: "ASCENDING" },
       { field: "body", order: "ASCENDING" },
     ],
@@ -80,9 +80,9 @@ export const VIEWS: readonly ViewLink[] = [
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["aspect-type", "body"] },
+      grouping: { facets: ["aspect-type", "body"] },
       // Sorting by body would place each body by its aspects' other bodies.
-      sorting: { levels: [{ field: "aspect-type", order: "ASCENDING" }] },
+      sorting: { facets: [{ field: "aspect-type", order: "ASCENDING" }] },
     },
   },
   {
@@ -109,8 +109,8 @@ export const VIEWS: readonly ViewLink[] = [
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["direction"] },
-      sorting: { levels: [{ field: "direction", order: "ASCENDING" }] },
+      grouping: { facets: ["direction"] },
+      sorting: { facets: [{ field: "direction", order: "ASCENDING" }] },
     },
   },
   {
@@ -131,8 +131,8 @@ export const VIEWS: readonly ViewLink[] = [
         ],
       },
       // The apsides divide no year, so they fall under Other.
-      grouping: { levels: ["year-division"] },
-      sorting: { levels: [{ field: "year-division", order: "ASCENDING" }] },
+      grouping: { facets: ["year-division"] },
+      sorting: { facets: [{ field: "year-division", order: "ASCENDING" }] },
     },
   },
   {
@@ -151,8 +151,8 @@ export const VIEWS: readonly ViewLink[] = [
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["body"] },
-      sorting: { levels: [{ field: "body", order: "ASCENDING" }] },
+      grouping: { facets: ["body"] },
+      sorting: { facets: [{ field: "body", order: "ASCENDING" }] },
     },
   },
   {
@@ -173,8 +173,8 @@ export const VIEWS: readonly ViewLink[] = [
         ],
       },
       // The apsides are no phase, so they fall under Other.
-      grouping: { levels: ["lunar-phase"] },
-      sorting: { levels: [{ field: "lunar-phase", order: "ASCENDING" }] },
+      grouping: { facets: ["lunar-phase"] },
+      sorting: { facets: [{ field: "lunar-phase", order: "ASCENDING" }] },
     },
   },
   {
@@ -194,9 +194,9 @@ export const VIEWS: readonly ViewLink[] = [
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["synodic-phase", "body"] },
+      grouping: { facets: ["synodic-phase", "body"] },
       sorting: {
-        levels: [
+        facets: [
           { field: "synodic-phase", order: "ASCENDING" },
           { field: "body", order: "ASCENDING" },
         ],
@@ -219,8 +219,8 @@ export const VIEWS: readonly ViewLink[] = [
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["eclipse-type"] },
-      sorting: { levels: [{ field: "eclipse-type", order: "ASCENDING" }] },
+      grouping: { facets: ["eclipse-type"] },
+      sorting: { facets: [{ field: "eclipse-type", order: "ASCENDING" }] },
     },
   },
   {

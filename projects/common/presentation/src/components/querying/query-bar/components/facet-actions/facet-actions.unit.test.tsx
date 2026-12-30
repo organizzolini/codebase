@@ -43,8 +43,8 @@ function Harness(
   const [query, setQuery] = useState(properties.initial);
   const names = {
     filter: query.filtering?.rules.map(({ field }) => field),
-    group: query.grouping?.levels,
-    sort: query.sorting?.levels.map(({ field }) => field),
+    group: query.grouping?.facets,
+    sort: query.sorting?.facets.map(({ field }) => field),
   }[strip];
 
   return (
@@ -76,9 +76,9 @@ const rules = (...list: QueryFilterRule[]): QueryState => ({
   ...EMPTY,
   filtering: { rules: list },
 });
-const grouped = (...levels: string[]): QueryState => ({
+const grouped = (...facets: string[]): QueryState => ({
   ...EMPTY,
-  grouping: { levels },
+  grouping: { facets },
 });
 
 async function focused(name: string): Promise<void> {
@@ -188,7 +188,7 @@ describe(FacetActions, () => {
     expect(items()).toStrictEqual(["Move left (off)", "Move right", "Only"]);
   });
 
-  it("moves a level, keeping the focus on its name", async () => {
+  it("moves a facet, keeping the focus on its name", async () => {
     render(
       <Harness
         initial={grouped("color", "shape")}
@@ -198,7 +198,7 @@ describe(FacetActions, () => {
     await open("color");
     pick("Move right");
 
-    expect(emitted.at(-1)?.grouping?.levels).toStrictEqual(["shape", "color"]);
+    expect(emitted.at(-1)?.grouping?.facets).toStrictEqual(["shape", "color"]);
 
     await focused("color");
   });
@@ -208,7 +208,7 @@ describe(FacetActions, () => {
       <Harness
         initial={{
           ...EMPTY,
-          sorting: { levels: [{ field: "color", order: "ASCENDING" }] },
+          sorting: { facets: [{ field: "color", order: "ASCENDING" }] },
         }}
         strip="sort"
       />,
@@ -219,7 +219,7 @@ describe(FacetActions, () => {
 
     pick("Descending");
 
-    expect(emitted.at(-1)?.sorting?.levels[0]?.order).toBe("DESCENDING");
+    expect(emitted.at(-1)?.sorting?.facets[0]?.order).toBe("DESCENDING");
 
     await focused("color");
     await open("color");
@@ -239,7 +239,7 @@ describe(FacetActions, () => {
     await open("shape");
     pick("Remove");
 
-    expect(emitted.at(-1)?.grouping?.levels).toStrictEqual(["color", "finish"]);
+    expect(emitted.at(-1)?.grouping?.facets).toStrictEqual(["color", "finish"]);
     expect(onRemove).toHaveBeenCalledTimes(1);
 
     await focused("finish");

@@ -67,7 +67,11 @@ export class DocumentsService {
     }
 
     if (destination.output !== undefined) {
-      await writeFile(destination.output, `${section}\n`, "utf8");
+      await writeFile(
+        destination.output,
+        args.isEmptyOutput === true ? "" : `${section}\n`,
+        "utf8",
+      );
       this.logger.info("📝 Wrote a report", undefined, {
         label,
         path: destination.output,

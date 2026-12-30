@@ -2,9 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { groupNode } from "../../../../../../../../../testing/calendar/calendar-builders";
+import { CalendarGroupsHarness } from "../../../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 
 import { EventGroupCalendarCard } from "./event-group-calendar-card";
+
+import type { ReactNode } from "react";
 
 const GROUP = groupNode({
   events: [createRecord("a", "2026-03-04T10:00:00Z")],
@@ -74,6 +77,32 @@ describe(EventGroupCalendarCard, () => {
     );
 
     expect(screen.getByText("inside")).toBeDefined();
+  });
+
+  it("shows icons in place of names while closed, when the display asks", () => {
+    const ui = (isOpen: boolean): ReactNode => (
+      <CalendarGroupsHarness
+        groups={[]}
+        icons
+      >
+        <EventGroupCalendarCard
+          group={GROUP}
+          isOpen={isOpen}
+          nested={false}
+          onToggle={() => {}}
+        />
+      </CalendarGroupsHarness>
+    );
+    const { rerender } = render(ui(false));
+
+    expect(screen.queryByText("Aspect")).toBeNull();
+    expect(screen.getByTestId("calendar-group-pill").ariaLabel).toMatch(
+      /^Aspect/u,
+    );
+
+    rerender(ui(true));
+
+    expect(screen.getByText("Aspect")).toBeDefined();
   });
 
   it("asks to toggle when its pill is pressed", () => {

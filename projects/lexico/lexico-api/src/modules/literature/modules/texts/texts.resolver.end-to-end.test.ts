@@ -1,15 +1,17 @@
 /* cspell:words Carmina */
 
-import { DataSource } from "typeorm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { collectStatements } from "../../../../../testing/applications/graphql-client";
 import {
-  type AuthorTextApplication,
-  startAuthorTextApplication,
-} from "../../../../../testing/applications/author-text-application";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../testing/applications/seeded-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/database";
 import {
+  type AuthorTextCatalog,
   PROEM_LINE_LABELS,
+  seedAuthorTextCatalog,
   TEXT_TITLES_IN_ORDER,
 } from "../../../../../testing/fixtures/author-text-catalog";
 import {
@@ -136,50 +138,20 @@ const TEXTS = `
  * Lexico API and a real database.
  */
 describe("texts resolver end-to-end suite", () => {
-  let application: AuthorTextApplication;
-
-  /** Executes an operation expected to succeed and returns its data. */
-  async function query<Data>(
-    document: string,
-    variables?: Record<string, unknown>,
-  ): Promise<Data> {
-    const body = await application.execute(document, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    if (!body.data) {
-      throw new Error("GraphQL returned no data");
-    }
-    return body.data as Data;
-  }
-
-  /** Runs an operation and collects every SQL statement it issued. */
-  async function statementsOf<Page>(
-    run: () => Promise<Page>,
-  ): Promise<{ page: Page; statements: string[] }> {
-    const logQuery = vi.spyOn(
-      application.server.get(DataSource).logger,
-      "logQuery",
-    );
-    const page = await run();
-    const statements = logQuery.mock.calls.map(([statement]) => statement);
-    logQuery.mockRestore();
-    return { page, statements };
-  }
+  let application: SeededApplication<AuthorTextCatalog>;
 
   /** Fetches one page of the `texts` connection. */
   async function textsPage(
     variables: Record<string, unknown>,
   ): Promise<ConnectionPage<TextsNode>> {
-    const { texts } = await query<{ texts: ConnectionPage<TextsNode> }>(
-      TEXTS,
-      variables,
-    );
+    const { texts } = await application.query<{
+      texts: ConnectionPage<TextsNode>;
+    }>(TEXTS, variables);
     return texts;
   }
 
   beforeAll(async () => {
-    application = await startAuthorTextApplication();
+    application = await startSeededApplication(seedAuthorTextCatalog);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -190,11 +162,11 @@ describe("texts resolver end-to-end suite", () => {
     it("finds a section by slug and climbs to its book and corpus", async () => {
       expect.hasAssertions();
 
-      const { text } = await query<{ text: TextNode }>(TEXT, {
+      const { text } = await application.query<{ text: TextNode }>(TEXT, {
         slug: "vergil/aeneid/1/proem",
       });
 
-      expect(text.id).toBe(application.catalog.proem.id);
+      expect(text.id).toBe(application.seeded.proem.id);
       expect(text.author.slug).toBe("vergil");
       expect(text.parentText).toStrictEqual({
         parentText: { parentText: null, slug: "vergil/aeneid" },
@@ -206,8 +178,8 @@ describe("texts resolver end-to-end suite", () => {
     it("lists a section's lines in index order", async () => {
       expect.hasAssertions();
 
-      const { text } = await query<{ text: TextNode }>(TEXT, {
-        id: application.catalog.proem.id,
+      const { text } = await application.query<{ text: TextNode }>(TEXT, {
+        id: application.seeded.proem.id,
       });
 
       const lines = nodesOf([text.lines]);
@@ -224,8 +196,8 @@ describe("texts resolver end-to-end suite", () => {
       expect.hasAssertions();
 
       const pages = await walkForward(async (after) => {
-        const { text } = await query<{ text: TextNode }>(TEXT, {
-          id: application.catalog.proem.id,
+        const { text } = await application.query<{ text: TextNode }>(TEXT, {
+          id: application.seeded.proem.id,
           linesAfter: after,
           linesFirst: 2,
         });
@@ -240,7 +212,7 @@ describe("texts resolver end-to-end suite", () => {
     it("runs a page of lines on through the line asked for", async () => {
       expect.hasAssertions();
 
-      const { text } = await query<{ text: TextNode }>(TEXT, {
+      const { text } = await application.query<{ text: TextNode }>(TEXT, {
         linesFirst: 1,
         linesThrough: 1,
         slug: "vergil/aeneid/1/proem",
@@ -255,7 +227,7 @@ describe("texts resolver end-to-end suite", () => {
     it("finds a corpus through the lookup input with its children and no parent", async () => {
       expect.hasAssertions();
 
-      const { text } = await query<{ text: TextNode }>(TEXT, {
+      const { text } = await application.query<{ text: TextNode }>(TEXT, {
         lookup: { slug: "vergil/aeneid" },
       });
 
@@ -271,8 +243,12 @@ describe("texts resolver end-to-end suite", () => {
     it("returns null without errors when neither an id nor a slug is given", async () => {
       expect.hasAssertions();
 
-      await expect(query(TEXT)).resolves.toStrictEqual({ text: null });
-      await expect(query(TEXT, { lookup: {} })).resolves.toStrictEqual({
+      await expect(application.query(TEXT)).resolves.toStrictEqual({
+        text: null,
+      });
+      await expect(
+        application.query(TEXT, { lookup: {} }),
+      ).resolves.toStrictEqual({
         text: null,
       });
     });
@@ -280,7 +256,7 @@ describe("texts resolver end-to-end suite", () => {
     it("returns null for a slug no text has", async () => {
       expect.hasAssertions();
       await expect(
-        query(TEXT, { slug: "vergil/georgics" }),
+        application.query(TEXT, { slug: "vergil/georgics" }),
       ).resolves.toStrictEqual({ text: null });
     });
   });
@@ -319,13 +295,13 @@ describe("texts resolver end-to-end suite", () => {
       expect.hasAssertions();
 
       const byAuthor = await textsPage({
-        authorId: application.catalog.caesar.id,
+        authorId: application.seeded.caesar.id,
       });
       const byParent = await textsPage({
-        parentTextId: application.catalog.aeneid.id,
+        parentTextId: application.seeded.aeneid.id,
       });
       const byNeither = await textsPage({
-        authorId: application.catalog.cicero.id,
+        authorId: application.seeded.cicero.id,
       });
 
       expect(byAuthor.edges.map((edge) => edge.node.title)).toStrictEqual([
@@ -351,7 +327,7 @@ describe("texts resolver end-to-end suite", () => {
       expect.hasAssertions();
 
       const pages = await walkForward(async (after) =>
-        textsPage({ after, authorId: application.catalog.vergil.id, first: 2 }),
+        textsPage({ after, authorId: application.seeded.vergil.id, first: 2 }),
       );
 
       expect(pages.map((page) => page.edges.length)).toStrictEqual([2, 2, 1]);
@@ -383,10 +359,14 @@ describe("texts resolver end-to-end suite", () => {
     it("costs the same statements for one text as for every text, whatever each one nests", async () => {
       expect.hasAssertions();
 
-      const one = await statementsOf(async () => textsPage({ first: 1 }));
-      const every = await statementsOf(async () => textsPage({}));
+      const one = await collectStatements(application.server, async () =>
+        textsPage({ first: 1 }),
+      );
+      const every = await collectStatements(application.server, async () =>
+        textsPage({}),
+      );
 
-      expect(every.page.edges).toHaveLength(7);
+      expect(every.result.edges).toHaveLength(7);
       expect(every.statements).toHaveLength(one.statements.length);
     });
   });
@@ -419,21 +399,21 @@ describe("texts resolver end-to-end suite", () => {
     it("resolves every hit's parent text, a joined null included, in one statement", async () => {
       expect.hasAssertions();
 
-      const one = await statementsOf(async () =>
-        query<{ searchTexts: SearchTextsPage }>(SEARCH_TEXTS, {
+      const one = await collectStatements(application.server, async () =>
+        application.query<{ searchTexts: SearchTextsPage }>(SEARCH_TEXTS, {
           first: 1,
           query: "vergil",
         }),
       );
-      const every = await statementsOf(async () =>
-        query<{ searchTexts: SearchTextsPage }>(SEARCH_TEXTS, {
+      const every = await collectStatements(application.server, async () =>
+        application.query<{ searchTexts: SearchTextsPage }>(SEARCH_TEXTS, {
           query: "vergil",
         }),
       );
 
       expect(
         Object.fromEntries(
-          every.page.searchTexts.edges.map((edge) => [
+          every.result.searchTexts.edges.map((edge) => [
             edge.node.slug,
             edge.node.parentText?.slug ?? null,
           ]),
@@ -446,7 +426,7 @@ describe("texts resolver end-to-end suite", () => {
         "vergil/eclogues": null,
       });
       expect(
-        every.page.searchTexts.edges.flatMap((edge) =>
+        every.result.searchTexts.edges.flatMap((edge) =>
           edge.node.parentText === null ? [] : [edge.node.parentText.author],
         ),
       ).toStrictEqual([
@@ -454,7 +434,7 @@ describe("texts resolver end-to-end suite", () => {
         { slug: "vergil" },
         { slug: "vergil" },
       ]);
-      expect(every.page.searchTexts.totalCount).toBe(5);
+      expect(every.result.searchTexts.totalCount).toBe(5);
       expect(every.statements).toHaveLength(one.statements.length);
     });
   });

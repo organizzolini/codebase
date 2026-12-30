@@ -254,7 +254,7 @@ describe(DictionaryFilteringService, () => {
     expect(query).not.toHaveBeenCalled();
   });
 
-  it("joins what a path or level reads beside the filter", async () => {
+  it("joins what a path or facet reads beside the filter", async () => {
     const { map } = await service.prepare(undefined, new QuerySqlBinder(), [
       "gender",
     ]);

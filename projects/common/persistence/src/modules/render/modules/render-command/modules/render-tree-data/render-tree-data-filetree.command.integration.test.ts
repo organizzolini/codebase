@@ -1,25 +1,12 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../../../testing/fixtures/fixture-persistence";
+import { createTemporaryDirectory } from "@codebase/testing";
 
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { useRenderCommand } from "../../../../../../../testing/scenarios/render/render-command";
 
 /** The adjacency-list entity, which reads the `list_tags` table. */
 const LIST_GLOB = path.join(
@@ -36,50 +23,25 @@ const FILE_TREE = [
   "Errands",
 ].join("\n");
 
+/** The table the entity reads, and its rows. */
+const STATEMENTS = [
+  "DROP TABLE IF EXISTS list_tags",
+  "CREATE TABLE list_tags (id integer PRIMARY KEY, name text NOT NULL, parent_id integer)",
+  "INSERT INTO list_tags (id, name, parent_id) VALUES (1, 'Work', NULL), (2, 'Email', 1), (3, 'Meetings', 1), (4, 'Inbox', 2), (5, 'Errands', NULL)",
+];
+
 describe("render-tree-data --diagram filetree", () => {
-  let source: FixtureDatabase;
+  const { runRender } = useRenderCommand(
+    "render-tree-data",
+    STATEMENTS,
+    "--entities",
+    LIST_GLOB,
+  );
   let directory: string;
 
-  /** Runs `render-tree-data` on the list tree, resolving names in the `fixture` schema. */
-  async function runRender(
-    argv: readonly string[],
-  ): ReturnType<typeof runCliCommandLine> {
-    return runCliCommandLine({
-      argv: [
-        "render-tree-data",
-        "--source-uri",
-        source.uri,
-        "--schema",
-        "fixture",
-        "--entities",
-        LIST_GLOB,
-        ...argv,
-      ],
-    });
-  }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
-  beforeEach(async () => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "render-tree-filetree-"));
-    for (const statement of [
-      "DROP TABLE IF EXISTS list_tags",
-      "CREATE TABLE list_tags (id integer PRIMARY KEY, name text NOT NULL, parent_id integer)",
-      "INSERT INTO list_tags (id, name, parent_id) VALUES (1, 'Work', NULL), (2, 'Email', 1), (3, 'Meetings', 1), (4, 'Inbox', 2), (5, 'Errands', NULL)",
-    ]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterEach(() => {
-    fs.rmSync(directory, { force: true, recursive: true });
+  beforeEach(() => {
+    directory = createTemporaryDirectory("render-output");
   });
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(
     "draws the tree as a text file tree on stdout",

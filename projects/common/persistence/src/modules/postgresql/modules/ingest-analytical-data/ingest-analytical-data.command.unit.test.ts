@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { runCliCommandLine } from "../../../../../testing/command-line-runner";
+import { runWithoutConnection } from "../../../../../testing/command-line-runner";
+import { DEFAULT_LOCAL_CONNECTION } from "../../../../../testing/fixtures/fixture-persistence";
 
 import { IngestAnalyticalDataCommand } from "./ingest-analytical-data.command";
 import { IngestRunService } from "./modules/ingest-run/ingest-run.service";
@@ -12,34 +13,12 @@ import type { MockInstance } from "vitest";
 
 const moduleOptions = { mocks: [IngestRunService] };
 
-/** The local database a project's default variables describe. */
-const DEFAULT_LOCAL = {
-  database: "fixture_development",
-  host: "localhost",
-  password: "fixture_password",
-  port: 5432,
-  schema: "fixture",
-  username: "fixture_username",
-};
-
 /** Runs `ingest-analytical-data` with `argv` and a clean `FIXTURE_POSTGRES_*` environment. */
-async function runIngest(
+const runIngest = async (
   argv: readonly string[],
-  env: Readonly<Record<string, string | undefined>> = {},
-): ReturnType<typeof runCliCommandLine> {
-  return runCliCommandLine({
-    argv: ["ingest-analytical-data", ...argv],
-    env: {
-      FIXTURE_POSTGRES_DATABASE: undefined,
-      FIXTURE_POSTGRES_HOST: undefined,
-      FIXTURE_POSTGRES_PASSWORD: undefined,
-      FIXTURE_POSTGRES_PORT: undefined,
-      FIXTURE_POSTGRES_SCHEMA: undefined,
-      FIXTURE_POSTGRES_USERNAME: undefined,
-      ...env,
-    },
-  });
-}
+  env?: Readonly<Record<string, string | undefined>>,
+): ReturnType<typeof runWithoutConnection> =>
+  runWithoutConnection(["ingest-analytical-data", ...argv], env);
 
 /** Stands in for the service, so no command reaches a database. */
 function stubService(): MockInstance<IngestRunService["run"]> {
@@ -116,7 +95,7 @@ describe(IngestAnalyticalDataCommand, () => {
     expect(service).toHaveBeenCalledExactlyOnceWith({
       dryRun: true,
       environment: "local",
-      local: { ...DEFAULT_LOCAL, port: 5433 },
+      local: { ...DEFAULT_LOCAL_CONNECTION, port: 5433 },
       project: "fixture",
       replace: true,
       schema: "fixture",
@@ -126,94 +105,51 @@ describe(IngestAnalyticalDataCommand, () => {
 
   it.each([
     [
-      "is missing",
-      [],
+      "a missing environment",
+      { "--environment": undefined },
       "--environment is required: local, production, or staging",
     ],
     [
-      "is not an environment",
-      ["--environment", "development"],
+      "an environment that is not one",
+      { "--environment": "development" },
       "--environment must be local, production, or staging",
     ],
-  ])(
-    "refuses before connecting when --environment %s",
-    async (_, extra, message) => {
-      expect.hasAssertions();
-
-      const service = stubService();
-
-      const result = await runIngest([
-        "--project",
-        "fixture",
-        "--schema",
-        "fixture",
-        ...extra,
-      ]);
-
-      expect(result.exitCode).toBe(1);
-      expect(result.stderr).toContain(message);
-      expect(service).not.toHaveBeenCalled();
-    },
-  );
-
-  it("refuses a missing or malformed project", async () => {
+    ["a missing project", { "--project": undefined }, "--project is required"],
+    [
+      "a malformed project",
+      { "--project": "Fixture_Bad" },
+      "--project must be lowercase",
+    ],
+    ["a missing schema", { "--schema": undefined }, "--schema is required"],
+    [
+      "a malformed schema",
+      { "--schema": "fixture.widgets" },
+      "--schema must be lowercase",
+    ],
+    [
+      "a malformed table name",
+      { "--table": "widgets; DROP TABLE x" },
+      "--table must be lowercase",
+    ],
+  ])("refuses %s before connecting", async (_, changed, message) => {
     expect.hasAssertions();
 
     const service = stubService();
+    const options = {
+      "--environment": "production",
+      "--project": "fixture",
+      "--schema": "fixture",
+      ...changed,
+    };
 
-    const missing = await runIngest([
-      "--environment",
-      "production",
-      "--schema",
-      "fixture",
-    ]);
-    const malformed = await runIngest([
-      "--project",
-      "Fixture_Bad",
-      "--environment",
-      "production",
-      "--schema",
-      "fixture",
-    ]);
+    const result = await runIngest(
+      Object.entries(options).flatMap(([name, value]) =>
+        value === undefined ? [] : [name, value],
+      ),
+    );
 
-    expect(missing.stderr).toContain("--project is required");
-    expect(malformed.stderr).toContain("--project must be lowercase");
-    expect(service).not.toHaveBeenCalled();
-  });
-
-  it("refuses a missing or malformed schema or table name", async () => {
-    expect.hasAssertions();
-
-    const service = stubService();
-
-    const missing = await runIngest([
-      "--project",
-      "fixture",
-      "--environment",
-      "production",
-    ]);
-    const malformedSchema = await runIngest([
-      "--project",
-      "fixture",
-      "--environment",
-      "production",
-      "--schema",
-      "fixture.widgets",
-    ]);
-    const malformedTable = await runIngest([
-      "--project",
-      "fixture",
-      "--environment",
-      "production",
-      "--schema",
-      "fixture",
-      "--table",
-      "widgets; DROP TABLE x",
-    ]);
-
-    expect(missing.stderr).toContain("--schema is required");
-    expect(malformedSchema.stderr).toContain("--schema must be lowercase");
-    expect(malformedTable.stderr).toContain("--table must be lowercase");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain(message);
     expect(service).not.toHaveBeenCalled();
   });
 });

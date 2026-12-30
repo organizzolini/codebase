@@ -68,14 +68,14 @@ export class EventPageService {
     const { dates, filter, index, page, sort } = query;
     const binder = new EventsBinder(dates);
     const sorted = this.sortedBy(query, binder);
-    const sorting = sort.flatMap((level): QuerySqlSorting[] => {
-      const field = `${SORTED_PREFIX}${level.kind === "attribute" ? level.attribute : level.kind}`;
+    const sorting = sort.flatMap((facet): QuerySqlSorting[] => {
+      const field = `${SORTED_PREFIX}${facet.kind === "attribute" ? facet.attribute : facet.kind}`;
 
       return sorted.has(field)
         ? [
             {
               field,
-              order: level.direction === "asc" ? "ascending" : "descending",
+              order: facet.direction === "asc" ? "ascending" : "descending",
             },
           ]
         : [];

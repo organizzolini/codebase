@@ -13,7 +13,6 @@ describe(useYearPeriods, () => {
 
     expect(result.current).toStrictEqual({
       getYearGrid: expect.any(Function),
-      listYearPeriods: expect.any(Function),
     });
   });
 
