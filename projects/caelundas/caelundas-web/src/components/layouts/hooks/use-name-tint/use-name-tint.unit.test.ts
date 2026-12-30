@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useNameTint } from "./use-name-tint";
 
 const { getNameTint } = renderHook(() => useNameTint()).result.current;
@@ -15,12 +17,7 @@ describe(useNameTint, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useNameTint());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getNameTint).toBe(first.getNameTint);
+    expect(readChangedMembers(() => useNameTint())).toStrictEqual([]);
   });
 
   describe(getNameTint, () => {

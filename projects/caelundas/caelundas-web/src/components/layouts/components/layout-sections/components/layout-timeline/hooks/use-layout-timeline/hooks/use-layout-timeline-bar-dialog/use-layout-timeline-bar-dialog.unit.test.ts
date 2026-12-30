@@ -2,23 +2,22 @@ import { act, renderHook } from "@testing-library/react";
 import { isValidElement } from "react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
+
 import { useLayoutTimelineBarDialog } from "./use-layout-timeline-bar-dialog";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type { GanttOccurrence } from "@codebase/presentation";
 
-const RECORD: CalendarEventRecord = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: new Date(Date.UTC(2026, 2, 4)),
+const RECORD: CalendarEventRecord = createEventRecord({
   id: "a",
   name: "♂️ → ♈ Mars enters Aries",
   note: "Mars enters Aries",
   start: new Date(Date.UTC(2026, 2, 4)),
-  timezone: "UTC",
-};
+});
 
 function readDialog(dialog: unknown): { members: unknown; title: unknown } {
   if (!isValidElement<{ members: unknown; title: unknown }>(dialog)) {
@@ -92,14 +91,8 @@ describe(useLayoutTimelineBarDialog, () => {
   });
 
   it("keeps its handler and dialog across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useLayoutTimelineBarDialog("UTC"),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.handleEventClick).toBe(first.handleEventClick);
-    expect(result.current.dialog).toBe(first.dialog);
+    expect(
+      readChangedMembers(() => useLayoutTimelineBarDialog("UTC")),
+    ).toStrictEqual([]);
   });
 });

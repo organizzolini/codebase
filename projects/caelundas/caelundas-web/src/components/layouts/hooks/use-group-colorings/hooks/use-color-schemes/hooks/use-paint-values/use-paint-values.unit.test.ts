@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { usePaintValues } from "./use-paint-values";
 
 describe(usePaintValues, () => {
@@ -13,11 +15,6 @@ describe(usePaintValues, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => usePaintValues());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.paintValues).toBe(first.paintValues);
+    expect(readChangedMembers(() => usePaintValues())).toStrictEqual([]);
   });
 });

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useEdgeSpans } from "./use-edge-spans";
 
 const getZonedMidnight = vi.fn<(day: string, timeZone: string) => Date>();
@@ -16,14 +18,8 @@ describe(useEdgeSpans, () => {
   });
 
   it("keeps each member the same across renders", () => {
-    const { rerender, result } = renderHook(() =>
-      useEdgeSpans(getZonedMidnight),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getStartEdge).toBe(first.getStartEdge);
-    expect(result.current.getEndEdge).toBe(first.getEndEdge);
+    expect(
+      readChangedMembers(() => useEdgeSpans(getZonedMidnight)),
+    ).toStrictEqual([]);
   });
 });

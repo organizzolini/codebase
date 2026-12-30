@@ -15,12 +15,11 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { readMetricTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { BUILDER_WAIT } from "../../../../../../../testing/calendar/calendar-page";
 import { signsParameters } from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
-import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
+import { loadMetricLayout } from "../../../../../../../testing/metrics/loaded-metrics";
 import {
   CATALOG,
   renderWithCatalog,
@@ -149,16 +148,7 @@ describe("totals layout", () => {
       serveCalendarApi();
 
       const onDispatch = vi.fn<() => void>();
-      const loaded = {
-        anchor: new Date("2026-03-01T12:00:00.000Z"),
-        compare: false,
-        grouping: { levels: ["year", "month"] },
-        loadedMetrics: createLoadedMetrics(),
-        onNavigationChange: vi.fn<() => void>(),
-        sort: undefined,
-        timeZone: "America/New_York",
-      };
-      const properties = { ...loaded, tree: await readMetricTree(loaded) };
+      const properties = await loadMetricLayout();
       const { rerender } = renderWithCatalog(
         <LayoutGroupsSpy onDispatch={onDispatch}>
           <LayoutDatabaseTotals {...properties} />

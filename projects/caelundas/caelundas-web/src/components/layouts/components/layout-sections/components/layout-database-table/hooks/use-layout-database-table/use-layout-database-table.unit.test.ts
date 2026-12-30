@@ -5,6 +5,7 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { useGroupLevels } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
 import { useLayoutOpen } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useTableColumns } from "../use-table-columns/use-table-columns";
@@ -74,18 +75,9 @@ function useTableParts(
 }
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
-  groups: [],
-  id,
-  name: `Event ${id}`,
-  note: "",
-  start: AT,
-  timezone: "UTC",
-}));
+const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) =>
+  createEventRecord({ id, name: `Event ${id}`, start: AT }),
+);
 const FACETS = [
   facet({
     id: "type",

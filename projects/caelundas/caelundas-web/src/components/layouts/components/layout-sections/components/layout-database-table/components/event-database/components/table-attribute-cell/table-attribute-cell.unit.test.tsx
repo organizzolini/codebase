@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { AttributeIconsContext } from "../../../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead-icons.constants";
 import { CalendarSymbolsContext } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 
@@ -9,7 +10,7 @@ import { TableAttributeCell } from "./table-attribute-cell";
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
-const RECORD: CalendarEventRecord = {
+const RECORD: CalendarEventRecord = createEventRecord({
   attributes: [
     { depth: 0, id: "body", name: "Body", names: ["Body"], path: "body" },
     {
@@ -34,15 +35,10 @@ const RECORD: CalendarEventRecord = {
       path: "body_other",
     },
   ],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
   id: "event",
   name: "Event",
-  note: "",
   start: AT,
-  timezone: "UTC",
-};
+});
 
 describe(TableAttributeCell, () => {
   it("applies its class name", () => {

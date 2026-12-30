@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import { useEventColors } from "./use-event-colors";
@@ -41,7 +42,7 @@ function eventWith(
   keys: string[],
   color: null | string = null,
 ): CalendarEventRecord {
-  return {
+  return createEventRecord({
     attributes: keys.map((key) => ({
       depth: 1,
       id: key.replace("_", "-"),
@@ -50,14 +51,11 @@ function eventWith(
       path: key,
     })),
     color,
-    durationMinutes: 0,
-    end: new Date("2026-03-01T00:00:00Z"),
     id: keys.join("|"),
     name: "An event",
-    note: "",
     start: new Date("2026-03-01T00:00:00Z"),
     timezone: "America/New_York",
-  };
+  });
 }
 
 describe(useEventColors, () => {

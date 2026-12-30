@@ -57,32 +57,13 @@ export const GIT_SETTINGS = [
   "core.splitIndex=false",
 ];
 
-/** The age past which a temporary folder is left behind. */
-export const LEFTOVER_AGE_MILLISECONDS = 24 * 60 * 60 * 1000;
-
 /** Room for the listing of a very large repository. */
 export const MAXIMUM_OUTPUT_BYTES = 1024 * 1024 * 1024;
-
-/** Either platform's, which no folder prefix may hold. */
-export const PATH_SEPARATOR = /[/\\]/;
-
-/** The characters `mkdtemp` adds after a prefix. */
-export const SCRATCH_SUFFIX_LENGTH = 6;
 
 /** A submodule's mode: a commit, not a file. */
 export const SUBMODULE_MODE = "160000";
 
 // 🚨 Errors
-
-/** Raised when a prefix cannot name a folder of the temporary directory. */
-export class InvalidPrefixError extends Error {
-  constructor(prefix: string) {
-    super(
-      `"${prefix}" cannot name a temporary folder: a prefix is not empty and holds no path separator.`,
-    );
-    this.name = "InvalidPrefixError";
-  }
-}
 
 /** Raised when two commits have no history in common, as in a shallow clone. */
 export class NoSharedCommitError extends Error {

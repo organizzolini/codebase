@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createChartBar } from "../../../../../../../../../testing/metrics/chart-bars";
 import { getMetric } from "../../../../../../../../../testing/metrics/metric-catalog";
 
@@ -21,14 +23,7 @@ const MINUTES = {
 
 describe(useChartsAxis, () => {
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useChartsAxis());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.buildChartAxis).toBe(first.buildChartAxis);
-    expect(result.current.findChartMaximum).toBe(first.findChartMaximum);
-    expect(result.current.formatChartTick).toBe(first.formatChartTick);
+    expect(readChangedMembers(() => useChartsAxis())).toStrictEqual([]);
   });
 
   describe(buildChartAxis, () => {

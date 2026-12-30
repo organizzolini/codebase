@@ -1,19 +1,72 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import {
+  ChangesModule,
+  ChangesService,
+  ComparisonModule,
+  ComparisonService,
+  RunModule,
+  RunService,
+} from "@codometer/core";
+import { Test } from "@nestjs/testing";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { z } from "zod";
 
+import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 
 import { environmentWithoutGit } from "./mocks";
 
-const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
+import type { TestingModule } from "@nestjs/testing";
+
+const CONFIGURATION = path.resolve(
+  import.meta.dirname,
+  "../../configuration/ic-suite/codometer.config.ts",
+);
+
+/** A side's request file: the projects it is to measure. */
+const requestSchema = z.object({ projects: z.array(z.unknown()) });
+
+/** The services `codometer compare` runs, one set for the file. */
+let codometer: TestingModule;
 
 /** What a branch does to `main`, which holds `base`. */
 interface Changes {
   base?: Record<string, string>;
   removed?: string[];
+}
+
+/**
+ * Stands in for each side's process, which measures the projects' sizes and
+ * counts. No change type reads those, and each process compiles codometer anew.
+ */
+function answerForSides(): void {
+  const execution = codometer.get(ExecutionService, { strict: false });
+
+  vi.spyOn(execution, "executeAsync").mockImplementation(async (command) => {
+    // A side's command ends in its request and output files.
+    const [request = "", output = ""] = command.slice(-2);
+    const { projects } = requestSchema.parse(
+      JSON.parse(await readFile(request, "utf8")),
+    );
+    const outcomes = projects.map(() => ({
+      report: { failures: [], targets: [] },
+    }));
+    await writeFile(output, JSON.stringify({ outcomes }));
+
+    return { status: 0, stderr: "", stdout: "", timedOut: false };
+  });
 }
 
 /** Creates a repository on a branch that writes `files` over `main`. */
@@ -51,35 +104,29 @@ function createBranch(
 }
 
 /** The section `codometer compare` prints under the repository's own configuration. */
-function reportChanges(
+async function reportChanges(
   files: Record<string, string>,
   changes: Changes = {},
-): string {
+): Promise<string> {
   const root = createBranch(files, changes);
   const output = path.join(createTemporaryDirectory("codometer-section"), "md");
-
-  execFileSync(
-    process.execPath,
-    [
-      "--import",
-      "@swc-node/register/esm-register",
-      "projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts",
-      "compare",
-      "--base",
-      "main",
-      "--config",
-      "configuration/ic-suite/codometer.config.ts",
-      "--directory",
-      root,
-      "--output",
-      output,
-    ],
-    {
-      cwd: WORKSPACE_ROOT,
-      env: { ...environmentWithoutGit(), NODE_OPTIONS: "" },
-      stdio: "pipe",
-    },
-  );
+  // `markdown`, since `output` is left empty when nothing changed.
+  const options = {
+    base: "main",
+    config: CONFIGURATION,
+    directory: root,
+    markdown: output,
+  };
+  const { report, types } = await codometer
+    .get(ChangesService, { strict: false })
+    .report(
+      codometer
+        .get(ComparisonService, { strict: false })
+        .readArguments(options),
+    );
+  await codometer
+    .get(RunService, { strict: false })
+    .emitChanges(options, report, types);
 
   return readFileSync(output, "utf8");
 }
@@ -261,10 +308,26 @@ const declarations = (value: number): string =>
     "",
   ].join("\n");
 
-// Each case runs the command from source, which takes a few seconds.
-describe("the codometer change types", { timeout: 60_000 }, () => {
-  it("lists each type once, in order, with its names", () => {
-    const section = reportChanges(EVERY_TYPE);
+/** Each test runs git processes, slow on a busy machine. */
+const PROCESSES = { timeout: 30_000 };
+
+describe("the codometer change types", PROCESSES, () => {
+  beforeAll(async () => {
+    codometer = await Test.createTestingModule({
+      imports: [ChangesModule, ComparisonModule, RunModule],
+    }).compile();
+  });
+
+  beforeEach(() => {
+    answerForSides();
+  });
+
+  afterAll(async () => {
+    await codometer.close();
+  });
+
+  it("lists each type once, in order, with its names", async () => {
+    const section = await reportChanges(EVERY_TYPE);
     const rows = rowsOf(section);
 
     expect(rows.map(([, type, names]) => [type, names])).toStrictEqual(
@@ -274,8 +337,8 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     expect(section).not.toContain("{{nameKebabCase}}");
   });
 
-  it("lists nothing for the files it leaves out", () => {
-    const section = reportChanges(
+  it("lists nothing for the files it leaves out", async () => {
+    const section = await reportChanges(
       Object.fromEntries(LEFT_OUT.map((file) => [file, "text\n"])),
     );
 
@@ -283,8 +346,8 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     expect(section).not.toContain("Also changed");
   });
 
-  it("lists the tooling files under their types", () => {
-    const section = reportChanges(
+  it("lists the tooling files under their types", async () => {
+    const section = await reportChanges(
       Object.fromEntries(TOOLING.map((file) => [file, "text\n"])),
     );
 
@@ -304,8 +367,8 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     expect(section).not.toContain("Also changed");
   });
 
-  it("keeps source in folders named testing or documentation", () => {
-    const section = reportChanges(
+  it("keeps source in folders named testing or documentation", async () => {
+    const section = await reportChanges(
       Object.fromEntries(
         KEPT_SOURCE.map((file) => [file, "export const one = 1;\n"]),
       ),
@@ -316,9 +379,9 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     }
   });
 
-  it("keeps the manifests of a project named testing or documentation", () => {
+  it("keeps the manifests of a project named testing or documentation", async () => {
     const rows = rowsOf(
-      reportChanges({
+      await reportChanges({
         "tools/documentation/package.json": "{}\n",
         "tools/testing/project.json": '{ "name": "testing" }\n',
       }),
@@ -331,8 +394,8 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     ]);
   });
 
-  it("lists examples and vendored files only under Also changed", () => {
-    const section = reportChanges(
+  it("lists examples and vendored files only under Also changed", async () => {
+    const section = await reportChanges(
       Object.fromEntries(NOT_SOURCE.map((file) => [file, declarations(2)])),
       {
         base: Object.fromEntries(
@@ -348,10 +411,10 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     }
   });
 
-  it("gives a project a row when it moves, not when it is edited", () => {
+  it("gives a project a row when it moves, not when it is edited", async () => {
     const manifest = '{ "name": "library" }\n';
     const rows = rowsOf(
-      reportChanges(
+      await reportChanges(
         {
           "app/src/index.ts": "export const one = 2;\n",
           "moved/library/project.json": manifest,
@@ -372,9 +435,9 @@ describe("the codometer change types", { timeout: 60_000 }, () => {
     ]);
   });
 
-  it("counts prose under the types that count ignored files", () => {
+  it("counts prose under the types that count ignored files", async () => {
     const rows = rowsOf(
-      reportChanges({
+      await reportChanges({
         ".github/PULL_REQUEST_TEMPLATE.md": "## Summary\n",
         "configuration/ic-suite/conformetry-templates/service/README.md":
           "# Service\n",

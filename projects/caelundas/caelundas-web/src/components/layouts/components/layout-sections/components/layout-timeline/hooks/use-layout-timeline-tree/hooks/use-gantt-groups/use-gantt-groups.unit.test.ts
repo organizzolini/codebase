@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useLayoutOpen } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useGanttGroups } from "./use-gantt-groups";
@@ -108,16 +110,10 @@ describe(useGanttGroups, () => {
   });
 
   it("keeps its change handler and labels across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.onCollapsedGroupsChange).toBe(
-      first.onCollapsedGroupsChange,
-    );
-    expect(result.current.renderResourceLabel).toBe(first.renderResourceLabel);
+    expect(
+      readChangedMembers(() =>
+        useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
+      ),
+    ).toStrictEqual([]);
   });
 });
