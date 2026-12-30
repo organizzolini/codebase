@@ -8,7 +8,7 @@ import { MeandersQueryService } from "./meanders-query.service";
 
 import type { GraphQLData } from "@codebase/interface";
 
-/** Serves the `meanders` query. */
+/** Serves the `meanders` and `meandersByPath` queries. */
 @Resolver(() => MeandersPageEntity)
 export class MeandersQueryResolver {
   // 🏗 Dependency Injection
@@ -31,6 +31,21 @@ export class MeandersQueryResolver {
     query: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<MeandersPageEntity>> {
     return this.meandersQueryService.meanders(query);
+  }
+
+  /** The same page for each of several opened paths. */
+  @Query(() => [MeandersPageEntity], {
+    description:
+      "What `meanders` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.",
+    name: "meandersByPath",
+  })
+  async meandersByPath(
+    @Arguments("query", { type: () => QueryInput })
+    query: GraphQLData<QueryInput>,
+    @Arguments("paths", { type: () => [[String]] })
+    paths: string[][],
+  ): Promise<GraphQLData<MeandersPageEntity>[]> {
+    return this.meandersQueryService.meandersByPath(query, paths);
   }
 
   // 🖋️ Mutations

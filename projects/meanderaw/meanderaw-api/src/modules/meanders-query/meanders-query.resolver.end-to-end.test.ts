@@ -101,6 +101,22 @@ const pageInfoSchema = z.object({
   total: z.number(),
 });
 
+const PATHS_QUERY = `query ($query: QueryInput!, $paths: [[String!]!]!) {
+  meandersByPath(query: $query, paths: $paths) {
+    groups {
+      headings { filter name note count metrics { slug value } }
+      pageInfo { page size total }
+    }
+    meanders { code columns rows repeats attributes { slug values } }
+    pageInfo { page size total }
+  }
+}`;
+
+/** The same page of one path, read alone. */
+const PATH_QUERY = PATHS_QUERY.replace(", $paths: [[String!]!]!", "")
+  .replace("meandersByPath", "meanders")
+  .replace(", paths: $paths", "");
+
 const groupedSchema = z.object({
   meanders: z.object({
     groups: z
@@ -852,7 +868,7 @@ describe("meanders query end-to-end suite", () => {
     ];
 
     for (const query of queries) {
-      const { statement } = await service.compile(query);
+      const { statement } = await service.compile([query]);
 
       await expect(fromCopies(statement)).resolves.toStrictEqual(
         await fromPostgres(statement),
@@ -1366,6 +1382,99 @@ describe("meanders query end-to-end suite", () => {
     });
   });
 
+  it.each<[string, Record<string, unknown>, string[][]]>([
+    [
+      "the headings",
+      { grouping: { levels: ["pattern", "rows"] } },
+      [["pattern/arcade"], ["pattern/bars"], ["pattern/other"]],
+    ],
+    [
+      "a category's headings, one path holding nothing",
+      { grouping: { levels: ["columns", "pattern"] } },
+      [["columns/3"], ["columns/4"], ["columns/1"]],
+    ],
+    [
+      "a second page of headings",
+      {
+        grouping: { levels: ["columns", "pattern"] },
+        pagination: { page: 2, size: 4 },
+      },
+      [["columns/1"], ["columns/2"]],
+    ],
+    [
+      // Some meanders hold two patterns.
+      "the meanders",
+      {
+        grouping: { levels: ["pattern"] },
+        selecting: { attributes: ["dot-count", "pattern"] },
+        sorting: { levels: [{ field: "dot-count", order: "DESCENDING" }] },
+      },
+      PATTERNS.map((pattern) => [`pattern/${pattern}`]),
+    ],
+    [
+      "a second page of meanders two levels deep",
+      {
+        grouping: { levels: ["rows", "columns"] },
+        pagination: { page: 2, size: 3 },
+      },
+      [
+        ["rows/2", "columns/1"],
+        ["rows/4", "columns/3"],
+        ["rows/4", "columns/4"],
+      ],
+    ],
+    [
+      "one path, twice",
+      { grouping: { levels: ["rows"] } },
+      [["rows/2"], ["rows/2"]],
+    ],
+    ["the unopened path", { grouping: { levels: ["rows"] } }, [[]]],
+  ])(
+    "answers %s of several paths as of each alone",
+    async (_case, part, paths) => {
+      expect.hasAssertions();
+
+      const query = { ...where(EVERY_ROW), ...part };
+      const together = await application.query(PATHS_QUERY, { paths, query });
+      const alone = await Promise.all(
+        paths.map(async (path) =>
+          application.query(PATH_QUERY, { query: { ...query, path } }),
+        ),
+      );
+
+      expect(together.errors).toBeUndefined();
+      expect(together.data).toStrictEqual({
+        meandersByPath: alone.map(({ data }) => data?.["meanders"]),
+      });
+    },
+  );
+
+  it.each<[string, Record<string, unknown>, string[][], string]>([
+    [
+      "several depths",
+      {},
+      [["rows/2"], ["rows/2", "columns/1"]],
+      "must be equally deep",
+    ],
+    ["no path", {}, [], "1 to 32 paths"],
+    ["a path beside them", { path: ["rows/2"] }, [["rows/4"]], "not both"],
+    ["a bad path among them", {}, [["rows/2"], ["columns/1"]], "columns/1"],
+  ])("refuses paths of %s", async (_case, part, paths, message) => {
+    expect.hasAssertions();
+
+    const body = await application.query(PATHS_QUERY, {
+      paths,
+      query: {
+        ...where(EVERY_ROW),
+        grouping: { levels: ["rows", "columns"] },
+        ...part,
+      },
+    });
+
+    expect(body.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    expect(body.errors?.[0]?.message).toContain(message);
+  });
+
   it.each<[string, Record<string, unknown>, string]>([
     ["level", { grouping: { levels: ["no-level"] } }, "no-level"],
     [
@@ -1466,19 +1575,21 @@ describe("meanders query end-to-end suite", () => {
       const service = application.database.module.get(MeandersQueryService, {
         strict: false,
       });
-      const { statement } = await service.compile({
-        filtering: {
-          root: {
-            condition: {
-              field: "rows",
-              operator: ConditionOperator.ANY,
-              values: [],
+      const { statement } = await service.compile([
+        {
+          filtering: {
+            root: {
+              condition: {
+                field: "rows",
+                operator: ConditionOperator.ANY,
+                values: [],
+              },
             },
           },
+          pagination,
+          ...part,
         },
-        pagination,
-        ...part,
-      });
+      ]);
 
       await expect(fromCopies(statement)).resolves.toStrictEqual(
         await fromPostgres(statement),

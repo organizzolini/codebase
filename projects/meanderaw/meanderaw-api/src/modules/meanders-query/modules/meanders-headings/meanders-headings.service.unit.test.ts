@@ -176,7 +176,7 @@ describe(MeandersHeadingsService, () => {
 
   it("answers a category's headings by their values' names and notes", async () => {
     const service = await build();
-    const row = { items: 7, total: 3 };
+    const row = { items: 7, path: 0, total: 3 };
     const page = service.pageOf(
       [
         { ...row, count: 2, slug: "bet" },
@@ -213,7 +213,7 @@ describe(MeandersHeadingsService, () => {
   it("answers a number's heading by its slug, named as the number", async () => {
     const service = await build();
     const page = service.pageOf(
-      [{ count: 2, items: 2, slug: "0-125", total: 1 }],
+      [{ count: 2, items: 2, path: 0, slug: "0-125", total: 1 }],
       { catalog: CATALOG, field: COUNT, pagination },
     );
 
@@ -231,7 +231,7 @@ describe(MeandersHeadingsService, () => {
   it("answers a page past the end with both totals", async () => {
     const service = await build();
     const page = service.pageOf(
-      [{ count: null, items: 7, slug: null, total: 3 }],
+      [{ count: null, items: 7, path: 0, slug: null, total: 3 }],
       { catalog: CATALOG, field: COUNT, pagination },
     );
 

@@ -16,6 +16,8 @@ export interface HeadingRow {
   readonly count: null | number;
   /** The meanders under the path. */
   readonly items: number;
+  /** The place of the path answered. */
+  readonly path: number;
   /** A number's or value's slug, or `other`. */
   readonly slug: null | string;
   /** The headings the level holds. */

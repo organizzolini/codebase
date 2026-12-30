@@ -140,7 +140,7 @@ describe("meanderaw api bootstrap suite", () => {
   });
 
   const SCHEMA = buildSchema(
-    "type Query { meanders(page: Int): Int attributes: Int other: Int }",
+    "type Query { meanders(page: Int): Int meandersByPath: Int attributes: Int other: Int }",
   );
 
   /** What the rule says of a document. */
@@ -167,6 +167,11 @@ describe("meanderaw api bootstrap suite", () => {
 
     it.each<[string, string, string]>([
       ["two aliases", "{ a: meanders b: meanders }", "meanders"],
+      [
+        "two aliases of paths",
+        "{ a: meandersByPath b: meandersByPath }",
+        "meandersByPath",
+      ],
       [
         "an alias beside the field",
         "{ attributes b: attributes }",

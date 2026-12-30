@@ -13,7 +13,7 @@ import type {
 // 🔐 Private Constants
 
 /** Root fields scanning the copies; the site sends one an operation. */
-const SINGLE_SCAN_FIELDS = ["attributes", "meanders"];
+const SINGLE_SCAN_FIELDS = ["attributes", "meanders", "meandersByPath"];
 
 /** Adds the response name of each root field; one name runs once. */
 const collectRootFields = (
