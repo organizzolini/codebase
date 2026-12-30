@@ -1,7 +1,10 @@
-import { expandGrouping, expandSorting } from "@codebase/presentation";
+import {
+  expandGrouping,
+  expandSorting,
+  readDates,
+} from "@codebase/presentation";
 
 import {
-  describeDataset,
   findAttributes,
   metricCatalogOptions,
   readShared,
@@ -24,10 +27,7 @@ import {
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { toLayoutAttributes } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { listAttributeKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
-import {
-  readDates,
-  readDateView,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,
@@ -46,7 +46,6 @@ import {
 import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   DateSpan,
-  EventsDataset,
   FacetFieldsFragment,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
@@ -70,10 +69,10 @@ export async function loadCalendar(
     attributes,
     catalog,
     chosen,
-    dataset,
     facets,
     read,
     search,
+    timezone,
     visible,
   } = await readBasics(client, linkSearch, wanted);
   const failure = new AbortController();
@@ -122,7 +121,6 @@ export async function loadCalendar(
     groups,
     metrics,
     describeLoad(client, search, {
-      dataset,
       events,
       filter: queries.filter,
       filtered: queries.filter !== null,
@@ -136,7 +134,6 @@ export async function loadCalendar(
     anchor,
     attributes,
     catalog,
-    dataset,
     emptiness,
     events: eventRead.events,
     facets,
@@ -146,6 +143,7 @@ export async function loadCalendar(
     layout: search.layout,
     metrics: metricRead,
     page: eventRead.page,
+    timezone,
   };
 }
 
@@ -207,7 +205,7 @@ function findUnknownMetric(
 }
 
 /**
- * Resolves the link's days, then reads the facets, dataset and metric catalog, and refuses a link whose names they cannot answer.
+ * Resolves the link's days, then reads the facets and metric catalog, and refuses a link whose names they cannot answer.
  */
 async function readBasics(
   client: QueryClient,
@@ -218,10 +216,10 @@ async function readBasics(
   attributes: AttributeFieldsFragment[];
   catalog: MetricCatalog;
   chosen: ChosenMetrics | null;
-  dataset: EventsDataset | null;
   facets: FacetFieldsFragment[];
   read: DateSpan;
   search: CalendarSearch;
+  timezone: string;
   visible: DateSpan;
 }> {
   const {
@@ -231,9 +229,8 @@ async function readBasics(
     search: linked,
     visible,
   } = resolveWindow(linkSearch);
-  const [{ attributes, facets }, dataset, catalog] = await Promise.all([
+  const [{ attributes, facets, timezone }, catalog] = await Promise.all([
     findAttributes(client, days, signal),
-    describeDataset(client, signal),
     readMetricCatalog(client, signal),
   ]);
 
@@ -253,10 +250,10 @@ async function readBasics(
     attributes,
     catalog,
     chosen,
-    dataset,
     facets,
     read,
     search,
+    timezone,
     visible,
   };
 }

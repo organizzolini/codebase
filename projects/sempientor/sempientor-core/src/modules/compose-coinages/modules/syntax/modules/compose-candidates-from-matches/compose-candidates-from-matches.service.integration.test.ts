@@ -23,6 +23,7 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { clusterAffixSenses } from "../../../../../../../testing/affixes";
 import {
   removeLineFiles,
   writeStreamFile,
@@ -345,9 +346,9 @@ describe(ComposeCandidatesFromMatchesService, () => {
         BASE_MODEL,
       ],
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: BASE_MODEL });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: BASE_MODEL,
+    });
     matches = {
       affixes: [await affixOf("un", "prefix"), await affixOf("er", "suffix")],
       roots: [
@@ -681,9 +682,11 @@ describe(ComposeCandidatesFromMatchesService, () => {
         database.dataSource,
         new TranscriptionsService(),
       ).loadModel();
-      const expected = scoreWordlikenessService.scoreTranscription(
+      const expected = scoreWordlikenessService.scoreSyllables(
         learned,
-        unnew?.phonotactics.transcription ?? "",
+        new TranscriptionsService().parseTranscription(
+          unnew?.phonotactics.transcription ?? "",
+        ) ?? [],
       );
 
       expect(unnew?.phonotactics.transcription).toMatch(/^\/[aʌ]n\.n/u);

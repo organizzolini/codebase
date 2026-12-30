@@ -457,7 +457,7 @@ describe("table layout", () => {
       ).toBe(true);
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
+    it("shows the groups a link holds open, read once the first level shows", async () => {
       await renderCalendarRoute(levelsLink([year]));
 
       const table = await screen.findByTestId("layout-database-table");
@@ -469,13 +469,10 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
-      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
-        readServedApi()
-          .requests.calendarEvents.filter(
-            (call) => !isCalendarEventsDatasetCall(call),
-          )
-          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsOpenKeys(call.filtering),
+        ),
       ).toStrictEqual([[], ["year-2026"]]);
     });
   });

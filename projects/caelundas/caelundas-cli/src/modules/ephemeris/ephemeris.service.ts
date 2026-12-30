@@ -343,23 +343,6 @@ export class EphemerisService {
   }
 
   /**
-   * Safely extracts illumination fraction from ephemeris.
-   *
-   * @throws When timestamp or field is missing from ephemeris.
-   */
-  public getIlluminationFromEphemeris(
-    ephemeris: IlluminationEphemeris,
-    timestamp: string,
-    fieldName: string,
-  ): number {
-    const data = ephemeris[timestamp];
-    if (data?.illumination === undefined) {
-      throw new Error(`Missing ${fieldName} at ${timestamp}`);
-    }
-    return data.illumination;
-  }
-
-  /**
    * Ecliptic longitudes at the previous, current and next minute, in one call;
    * throws when any timestamp is missing.
    */

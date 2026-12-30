@@ -1,4 +1,5 @@
-import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
+import { DATE_FIELD } from "@codebase/presentation";
+
 import { listClauses } from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 
 import {

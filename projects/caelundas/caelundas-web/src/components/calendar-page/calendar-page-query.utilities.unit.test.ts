@@ -1,9 +1,10 @@
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { serveGraphqlApi } from "@codebase/interface/testing";
-
-import { caelundasApi } from "../../../testing/api/caelundas-api";
+import {
+  caelundasApi,
+  serveCaelundasApi,
+} from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { dateRule, periodRule } from "../../../testing/event-filters";
@@ -19,7 +20,7 @@ describe(calendarPageOptions, () => {
   it("leaves retrying to each read, so a failing one is sent three times in all", async () => {
     serveCalendarApi();
     let sent = 0;
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(AttributesDocument, () => {
         sent += 1;
 

@@ -1,11 +1,17 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  dateRule,
+  filterRule,
+} from "../../../../../../../testing/event-filters";
+
 import { getLayoutDays, toDays } from "./calendar-days.utilities";
 import { useCalendarDays } from "./use-calendar-days";
 
-const { periodDates, snapDates } = renderHook(() => useCalendarDays()).result
-  .current;
+const { periodDates, readTimelineScale, snapDates } = renderHook(() =>
+  useCalendarDays(),
+).result.current;
 
 describe(useCalendarDays, () => {
   it("returns its result", () => {
@@ -16,6 +22,7 @@ describe(useCalendarDays, () => {
       getZonedMidnight: expect.anything(),
       isWholeMonth: expect.anything(),
       periodDates: expect.anything(),
+      readTimelineScale: expect.anything(),
       snapDates: expect.anything(),
       snapLinkDays: expect.anything(),
     });
@@ -32,6 +39,20 @@ describe(useCalendarDays, () => {
     expect(result.current.isWholeMonth).toBe(first.isWholeMonth);
     expect(result.current.periodDates).toBe(first.periodDates);
     expect(result.current.snapDates).toBe(first.snapDates);
+  });
+
+  describe("readTimelineScale", () => {
+    it("is the smallest scale holding the link's days", () => {
+      expect(readTimelineScale([dateRule("2026-03-01", "2026-03-07")])).toBe(
+        "week",
+      );
+    });
+
+    it("is the month for a link naming no days", () => {
+      expect(readTimelineScale([filterRule("body", "IS", ["body_sun"])])).toBe(
+        "month",
+      );
+    });
   });
 
   describe("getZonedMidnight", () => {

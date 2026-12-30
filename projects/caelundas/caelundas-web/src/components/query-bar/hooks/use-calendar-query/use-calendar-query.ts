@@ -2,15 +2,16 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Shapes, Smile } from "lucide-react";
 import { createElement, useMemo } from "react";
 
+import { useCalendarDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useLayoutNames } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { PAGE_SIZES } from "../../query-string.constants";
 import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useDateRules } from "../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
 import { isPagedLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
+import { listKnownViews } from "./use-calendar-query.utilities";
 
 import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
@@ -46,14 +47,25 @@ export function useCalendarQuery(
     structuralSharing: true,
   });
   const { catalog: metricCatalog } = useMetricCatalog();
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  // Worked out here, as the link's own hooks would pass the depth limit.
+  const context = useMemo(() => {
+    const fields = createEventGroupFields(facets);
+
+    return {
+      attributes,
+      fields,
+      layout,
+      metricCatalog,
+      views: listKnownViews(fields),
+    };
+  }, [attributes, facets, layout, metricCatalog]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
-  const { readTimelineScale } = useDateRules();
+  const { readTimelineScale } = useCalendarDays();
   const { toLayoutOptionSlug } = useLayoutNames();
 
   // 🏗 Setup
   const value = {
-    ...toCalendarQuery(search, { attributes, fields, layout, metricCatalog }),
+    ...toCalendarQuery(search, context),
     layout: toLayoutOptionSlug(
       layout,
       readTimelineScale(search.filtering?.rules),
@@ -69,10 +81,7 @@ export function useCalendarQuery(
       search: (previous) =>
         toQueryString(next, {
           ...edit,
-          attributes,
-          fields,
-          layout,
-          metricCatalog,
+          ...context,
           previous,
         }),
     });
@@ -100,13 +109,7 @@ export function useCalendarQuery(
     });
   };
   const toSearch: UseCalendarQueryResult["toSearch"] = (next, previous) =>
-    toQueryString(next, {
-      attributes,
-      fields,
-      layout,
-      metricCatalog,
-      previous,
-    });
+    toQueryString(next, { ...context, previous });
   const onColumnsChange: UseCalendarQueryResult["onColumnsChange"] = (
     columns,
   ) => {

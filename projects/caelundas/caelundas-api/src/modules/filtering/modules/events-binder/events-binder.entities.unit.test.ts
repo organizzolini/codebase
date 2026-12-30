@@ -14,26 +14,30 @@ describe(EventsBinder, () => {
     );
   });
 
-  it("reads each named attribute's links once, among the days' events", () => {
+  it("reads the links of the days' events to the attributes bound", () => {
     expect.hasAssertions();
 
     const binder = new EventsBinder(["2026-03-01", "2026-03-31"]);
 
-    binder.link(["mars", "moon"]);
-    binder.link(["mars"]);
+    binder.bind("mars", "uuid");
+    binder.bind("moon", "uuid");
+    binder.bind("mars", "uuid");
+    binder.bind("text", "text");
 
+    expect(binder.links.table).toBe("links");
     expect(binder.expressions[1]).toBe(
-      "links as (select l.calendar_event_id, l.attribute_id from events e join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start where l.attribute_id in (values (cast('mars' as uuid)), (cast('moon' as uuid))))",
+      "links as (select l.calendar_event_id, l.attribute_id from events e join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start where l.attribute_id in ($1::text::uuid, $2::text::uuid))",
     );
   });
 
-  it("gives each link its attribute's place", () => {
+  it("reads every link where no days narrow the events", () => {
     expect.hasAssertions();
 
     const binder = new EventsBinder(null);
 
-    expect(binder.link(["mars", "moon"])).toContain(
-      "(cast('mars' as uuid), 0), (cast('moon' as uuid), 1)",
-    );
+    binder.bind("mars", "uuid");
+
+    expect(binder.links.table).toBe("calendar_event_attributes");
+    expect(binder.expressions).toHaveLength(1);
   });
 });

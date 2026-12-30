@@ -10,6 +10,7 @@ import type {
   QuerySqlPaging,
   QuerySqlPagingRequest,
   QuerySqlSortKey,
+  QuerySqlStorage,
 } from "../../query-sql.types";
 
 /**
@@ -48,6 +49,32 @@ export class QuerySqlPageService {
       ],
       total: `select count(*) from ${source}`,
     };
+  }
+
+  /** The place of the first value a record holds, in menu order. */
+  private placeTerm(
+    storage: Extract<QuerySqlStorage, { kind: "flags" | "link" }>,
+    binder: QuerySqlBinder,
+  ): string {
+    if (storage.kind === "link") {
+      const { idsOf, table, values } = storage;
+      const places = values.flatMap((slug, place) =>
+        idsOf(slug).map((id): [string, number] => [id, place]),
+      );
+
+      // Reversed, so an id two values share keeps its first place.
+      return binder.least(table, new Map(places.toReversed()));
+    }
+    const places = storage.values.map((slug, place) => {
+      const held = this.querySqlFilterService.compileValueHeading(slug, {
+        binder,
+        storage,
+      });
+
+      return `when ${held} then ${String(place)}`;
+    });
+
+    return `case ${places.join(" ")} end`;
   }
 
   /**
@@ -106,18 +133,9 @@ export class QuerySqlPageService {
 
       throw new RangeError(`${field} cannot be sorted by.`);
     }
-    // The place of the first value held, in menu order.
-    const places: string[] = [];
-    for (const [place, slug] of storage.values.entries()) {
-      const held = this.querySqlFilterService.compileValueHeading(slug, {
-        binder,
-        map,
-        storage,
-      });
-      places.push(`when ${held} then ${String(place)}`);
-    }
+    if (storage.kind === "number") return binder.numberOf(storage);
 
-    return `case ${places.join(" ")} end`;
+    return this.placeTerm(storage, binder);
   }
 
   // 🌎 Public Methods
@@ -157,9 +175,11 @@ export class QuerySqlPageService {
       map.paging?.(request) ?? this.offsetPaging(request);
     const join =
       read.length === 0 ? "" : `\nleft join "sorting" as s on s."id" = p."id"`;
+    // Before the expressions, which may tell of all that is bound.
+    const from = `${map.items.from}${binder.joins(map.items.id)}`;
     const statements = [
       ...binder.expressions,
-      `"sorting" as (select ${columns.join(", ")} from ${map.items.from} where ${condition})`,
+      `"sorting" as (select ${columns.join(", ")} from ${from} where ${condition})`,
       ...clauses,
     ];
 

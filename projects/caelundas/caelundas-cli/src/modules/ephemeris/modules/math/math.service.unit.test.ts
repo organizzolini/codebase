@@ -12,14 +12,6 @@ describe(MathService, () => {
     service = instance;
   });
 
-  describe("static constants", () => {
-    it("has correct arcseconds per degree", () => {
-      expect(MathService.arcsecondsPerArcminute).toBe(60);
-      expect(MathService.arcminutesPerDegree).toBe(60);
-      expect(MathService.arcsecondsPerDegree).toBe(3600);
-    });
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MathService);
 
@@ -115,7 +107,7 @@ describe(MathService, () => {
     });
 
     it("stays exact for separations of a few arcseconds", () => {
-      const oneArcsecond = 1 / MathService.arcsecondsPerDegree;
+      const oneArcsecond = 1 / 3600;
 
       expect(
         service.getAngularSeparation([45, 10], [45, 10 + oneArcsecond]),
@@ -321,7 +313,7 @@ describe(MathService, () => {
           centuries: 0,
         }).longitude;
 
-      expect(advance * MathService.arcsecondsPerDegree).toBeCloseTo(50.3, 0);
+      expect(advance * 3600).toBeCloseTo(50.3, 0);
     });
   });
 

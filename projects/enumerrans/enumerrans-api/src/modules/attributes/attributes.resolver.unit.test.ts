@@ -1,4 +1,3 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import {
@@ -12,7 +11,7 @@ import {
 } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { QueryRootsService } from "@codebase/interface";
+import { GRAPHQL_SERVER_OPTIONS, QueryRootsService } from "@codebase/interface";
 import {
   AnalyticalIngestService,
   QuerySqlFilterService,
@@ -32,6 +31,7 @@ import { RequestsService } from "../requests/requests.service";
 import { AttributesResolver } from "./attributes.resolver";
 import { AttributesService } from "./attributes.service";
 
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -50,11 +50,7 @@ describe(AttributesResolver, () => {
   beforeAll(async () => {
     const { module } = await buildTestingModule(AttributesResolver, {
       imports: [
-        GraphQLModule.forRoot<ApolloDriverConfig>({
-          autoSchemaFile: true,
-          driver: ApolloDriver,
-          playground: false,
-        }),
+        GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
       ],
       providers: [
         AttributesService,

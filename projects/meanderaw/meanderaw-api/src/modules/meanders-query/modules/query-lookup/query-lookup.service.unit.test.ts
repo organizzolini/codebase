@@ -24,7 +24,20 @@ const ROW = {
   note: null,
   parent_id: null,
   slug: "rows",
+  value: null,
   value_type: "number",
+};
+
+/** The value of a number, which is read apart. */
+const VALUE_ROW = {
+  ...ROW,
+  id: "r4",
+  is_filter_required: false,
+  level: "value",
+  parent_id: "r",
+  slug: "rows-4",
+  value: 4,
+  value_type: null,
 };
 
 const ROWS: NamedAttribute = {
@@ -51,6 +64,7 @@ const FOURS: NamedAttribute = {
 
 const CATALOG: AttributeCatalog = {
   bySlug: new Map([["rows", ROWS]]),
+  numbers: new Map(),
   required: [ROWS],
 };
 
@@ -81,7 +95,14 @@ describe(QueryLookupService, () => {
 
   it("reads the named attributes, once each, and every required one", async () => {
     const query = vi.fn<(sql: string, parameters?: unknown[]) => object[]>(
-      (sql) => (sql.includes("from attributes") ? [ROW] : []),
+      (sql) =>
+        sql.includes("from attributes")
+          ? [
+              ROW,
+              VALUE_ROW,
+              { ...VALUE_ROW, id: "r5", slug: "rows-5", value: 5 },
+            ]
+          : [],
     );
     const runner = {
       commitTransaction: vi.fn<() => void>(),
@@ -105,6 +126,7 @@ describe(QueryLookupService, () => {
     const catalog = await instance.readAttributes([
       "rows",
       "rows",
+      "rows-5",
       "bad\0slug",
     ]);
 
@@ -120,16 +142,29 @@ describe(QueryLookupService, () => {
     expect(catalog.required.map(({ slug }) => slug)).toStrictEqual(["rows"]);
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining(`${ATTRIBUTE_LEVEL_SQL} as level`),
-      ["rows"],
+      ["rows", "rows-5"],
+    );
+    // A number's values are apart, but for one that is named.
+    expect([...catalog.bySlug.keys()]).toStrictEqual(["rows", "rows-5"]);
+    expect(catalog.numbers).toStrictEqual(
+      new Map([
+        [
+          "r",
+          new Map([
+            ["r4", 4],
+            ["r5", 5],
+          ]),
+        ],
+      ]),
     );
     const [sql = ""] =
       query.mock.calls.find(([text]) => text.includes("from attributes")) ?? [];
 
-    // Each named row, a named root's fields, and every category's values.
+    // Each named row, what is under it, and the values of a named root.
     for (const term of [
-      "is_filter_required or slug = $1 or ",
-      "parent_id in (select id from attributes where (value_type = 'category' or value_type is null) and (slug = $1))",
-      "parent_id in (select id from attributes where value_type = 'category' and parent_id in (select id from attributes where value_type is null and (slug = $1)))",
+      "is_filter_required or slug = $1 or slug = $2 or ",
+      "parent_id in (select id from attributes where (slug = $1 or slug = $2))",
+      "parent_id in (select id from attributes where parent_id in (select id from attributes where (slug = $1 or slug = $2)))",
     ]) {
       expect(sql).toContain(term);
     }
@@ -164,9 +199,7 @@ describe(QueryLookupService, () => {
     );
   });
 
-  it("writes a number as a heading's slug, and reads it back", () => {
-    expect(service.headingSlug(4)).toBe("4");
-    expect(service.headingSlug(0.125)).toBe("0-125");
+  it("reads a heading's slug as its number", () => {
     expect(service.headingNumber("0-125")).toBe(0.125);
     expect(service.headingNumber("4")).toBe(4);
     expect(service.headingNumber("rows-4")).toBeUndefined();
@@ -196,6 +229,7 @@ describe(QueryLookupService, () => {
         field("loop", { level: "value", parentId: "trait" }),
       ].map((attribute) => [attribute.slug, attribute]),
     ),
+    numbers: new Map(),
     required: [],
   };
 

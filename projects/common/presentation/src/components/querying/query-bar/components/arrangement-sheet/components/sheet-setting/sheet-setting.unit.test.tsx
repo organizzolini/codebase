@@ -42,6 +42,19 @@ describe(SheetSetting, () => {
     });
   });
 
+  it("leaves the scrolling of a menu to the sheet", () => {
+    render(
+      <SheetSetting
+        catalog={CATALOG}
+        onChange={vi.fn<() => void>()}
+        setting="layout"
+        value={QUERY}
+      />,
+    );
+
+    expect(screen.getByRole("tree").className).toBe("p-1");
+  });
+
   it("draws the pager for the page, with its class name", () => {
     render(
       <SheetSetting

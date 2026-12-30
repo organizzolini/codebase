@@ -1,4 +1,5 @@
 import { Button } from "../../../../../../../../ui/button";
+import { PickedCount } from "../../../../../attribute-menu/components/attribute-row/components/picked-count/picked-count";
 import { useAttributeRows } from "../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 import { useAttributePaths } from "../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
@@ -60,9 +61,7 @@ export function AttributeList(
             variant="outline"
           >
             {attribute.name}
-            {beneath === undefined ? null : (
-              <span className="text-muted-foreground text-xs">{beneath}</span>
-            )}
+            <PickedCount beneath={beneath} />
           </Button>
         ))}
       </div>

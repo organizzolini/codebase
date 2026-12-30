@@ -278,11 +278,6 @@ export class RenderMermaidService {
       : this.renderGraphMermaid(graph, options);
   }
 
-  /** Wraps a rendering in a fence of its language, its warnings after. */
-  renderGraphMarkdown(rendering: GraphMermaidRendering): string {
-    return this.sections.renderGraphMarkdown(rendering);
-  }
-
   /**
    * Draws `graph` as a compact flowchart, or small ones with `sections`.
    * @throws Error on a duplicate id, or an edge naming no node.

@@ -174,16 +174,6 @@ export class NumbersMapService {
     return bounds;
   }
 
-  /** The rank of the bucket at `start`, as `bucketRankSql` computes it. */
-  public bucketKeyOf(bucket: BucketDefinition, start: string): number {
-    const bounds = this.boundsAt(bucket, start);
-
-    // `below-1` has no start, and ranks 0.
-    return Math.round(
-      (bounds.start ?? 0) * (this.isFractional(bucket) ? 10 : 1),
-    );
-  }
-
   /** The start of a number `n`'s bucket, in tenths for a fraction. */
   public bucketRankSql(bucket: BucketDefinition): string {
     const column = `n."${this.columnOf(bucket)}"`;

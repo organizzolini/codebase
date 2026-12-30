@@ -4,8 +4,16 @@ import type { AllDayMode } from "../../../../../../../layouts/components/layout-
 import type { LayoutName } from "../../../../layout-names.types";
 import type { DisplaySlug } from "../../../../use-layout-parameters.types";
 import type { CalendarSearch } from "../../../use-layout-query/calendar-search.types";
+import type { UseStatedQueryResult } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/** What a change of display is read against, and its writer. */
+export interface DisplayContext {
+  attributes: readonly AttributeFieldsFragment[];
+  layout: LayoutName;
+  toTickedDisplay: UseStatedQueryResult["toTickedDisplay"];
+}
 
 /**
  * What the display link gives.
@@ -20,10 +28,7 @@ export interface UseDisplayLinkResult {
   toDisplaySearch: (
     previous: Readonly<CalendarSearch>,
     display: readonly string[],
-    context: Readonly<{
-      attributes: readonly AttributeFieldsFragment[];
-      layout: LayoutName;
-    }>,
+    context: DisplayContext,
   ) => DisplaySlug[] | undefined;
   /** What the link ticks of what the layout offers. */
   toShownDisplay: (

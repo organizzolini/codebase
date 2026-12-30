@@ -80,16 +80,6 @@ export class TranslationsService {
     return [...new Set(references)];
   }
 
-  /** Finds all `Translation` rows whose text contains `{*...*}` reference markers. */
-  async findAllTranslationsWithReferences(take = 100): Promise<Translation[]> {
-    return this.translationsRepository.find({
-      order: { data: "ASC" as const },
-      relations: { lexeme: true },
-      take,
-      where: { data: Like("%{*%*}%") },
-    });
-  }
-
   /** Finds all `Translation` rows for a single lexeme whose text contains
    * `{*...*}` reference markers. */
   async findTranslationsWithReferences(

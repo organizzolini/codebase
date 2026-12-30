@@ -2,9 +2,10 @@ import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { serveGraphqlApi } from "@codebase/interface/testing";
-
-import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
+import {
+  caelundasApi,
+  serveCaelundasApi,
+} from "../../../../../../../testing/api/caelundas-api";
 import { createBareSky } from "../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
@@ -80,7 +81,7 @@ describe(useSkyfieldQueue, () => {
     });
     let calls = 0;
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, async () => {
         calls += 1;
 
@@ -153,7 +154,7 @@ describe(useSkyfieldQueue, () => {
       })),
     });
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({
           data: {
@@ -302,7 +303,7 @@ describe(useSkyfieldQueue, () => {
       namedStars: [],
     });
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({
           data: {
@@ -345,7 +346,7 @@ describe(useSkyfieldQueue, () => {
   it("asks once for a keyframe queued again while it was in flight", async () => {
     const moments: string[] = [];
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, ({ variables }) => {
         moments.push(variables.input.time ?? "");
 
@@ -379,7 +380,7 @@ describe(useSkyfieldQueue, () => {
   it("ignores concurrent drains, skips superseded queued items, and resets inFlight on error", async () => {
     const errorSpy = vi.spyOn(console, "error").mockReturnValue(undefined);
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, () => HttpResponse.error()),
     );
 

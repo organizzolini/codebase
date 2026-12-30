@@ -9,14 +9,13 @@ import { PHONE_LAYOUT_CLASS_NAME } from "../../../../../layouts/layouts.constant
 
 import { LAYOUT_UNITS } from "./use-layouts.constants";
 
-import type { EventsDataset } from "../../../../../calendar-frame/events-api.types";
 import type { CreateDatePicker } from "../../../../../layouts/hooks/use-layout-toolbar/hooks/use-toolbar-filters/use-toolbar-filters.types";
 import type { UseLayoutsResult } from "./use-layouts.types";
 
 // 🧩 Hook
 
 /**
- * Gives what the layouts share under the toolbar: its date picker, the class names of the layout, and the zone to render times in.
+ * Gives what the layouts share under the toolbar: its date picker and the class names of the layout.
  */
 export function useLayouts(): UseLayoutsResult {
   // 🪝 Hooks
@@ -57,17 +56,8 @@ export function useLayouts(): UseLayoutsResult {
     [],
   );
 
-  /**
-   * The render zone: the data's own, or the browser's before any data.
-   */
-  const readTimeZone = useCallback(
-    (dataset: EventsDataset | null): string =>
-      dataset?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-    [],
-  );
-
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createDatePicker, getLayoutClassName, readTimeZone };
+  return { createDatePicker, getLayoutClassName };
 }

@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.21.2](https://github.com/organizzolini/codebase/compare/v8.21.1...v8.21.2) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **presentation:** 🐛 keep the picked count on its name's line in attribute menus ([#4363](https://github.com/organizzolini/codebase/issues/4363)) ([a53dd0e](https://github.com/organizzolini/codebase/commit/a53dd0e9e347fa626f04537e6ec13c1e6cb31692)), closes [#4338](https://github.com/organizzolini/codebase/issues/4338)
+
+## [8.21.1](https://github.com/organizzolini/codebase/compare/v8.21.0...v8.21.1) (2026-12-30)
+
+### ⚡ Performance Improvements
+
+* **caelundas,persistence:** ⚡️ read the events and their links once in each query ([#4301](https://github.com/organizzolini/codebase/issues/4301)) ([77430e0](https://github.com/organizzolini/codebase/commit/77430e0ac4403dc25efeb48e9e2a53605c625a01)), closes [#4295](https://github.com/organizzolini/codebase/issues/4295), references [#4290](https://github.com/organizzolini/codebase/issues/4290) [#4296](https://github.com/organizzolini/codebase/issues/4296) [#4296](https://github.com/organizzolini/codebase/issues/4296) [#4290](https://github.com/organizzolini/codebase/issues/4290) [#4296](https://github.com/organizzolini/codebase/issues/4296)
+
+### 📝 Documentation
+
+* **caelundas:** 📝 warn of percentage heights in a phone's layout ([#4321](https://github.com/organizzolini/codebase/issues/4321)) ([d40fe7a](https://github.com/organizzolini/codebase/commit/d40fe7a9bdf4713c0ccac03c16dcf0c680fafd4c)), closes [#4320](https://github.com/organizzolini/codebase/issues/4320), references [#4305](https://github.com/organizzolini/codebase/issues/4305)
+* **documentation:** 📝 record the lessons from shipping the caelundas list ([#4319](https://github.com/organizzolini/codebase/issues/4319)) ([90659c0](https://github.com/organizzolini/codebase/commit/90659c002d1acdd5260dd97a1b553f8fd1aa9a0c)), closes [#4318](https://github.com/organizzolini/codebase/issues/4318)
+* **documentation:** 📝 record the lessons from shipping the simpler attributes ([#4324](https://github.com/organizzolini/codebase/issues/4324)) ([ea64244](https://github.com/organizzolini/codebase/commit/ea64244803e365f501808891d9bc5e7b39663fc1)), closes [#4323](https://github.com/organizzolini/codebase/issues/4323), references [#4300](https://github.com/organizzolini/codebase/issues/4300)
+* **meanderaw:** 📝 say how to add, change or remove a pattern ([#4329](https://github.com/organizzolini/codebase/issues/4329)) ([d2e4d8f](https://github.com/organizzolini/codebase/commit/d2e4d8f5562aa46d3f3e5d8a3dc95e638377d445)), closes [#4328](https://github.com/organizzolini/codebase/issues/4328), references [#4293](https://github.com/organizzolini/codebase/issues/4293)
+
+### ♻️ Code Refactoring
+
+* **caelundas,presentation:** ♻️ share the rules for a link's query ([#4314](https://github.com/organizzolini/codebase/issues/4314)) ([5cb3708](https://github.com/organizzolini/codebase/commit/5cb37084f0e7e0776e8e175bed3b874e4632aa6b)), closes [#4274](https://github.com/organizzolini/codebase/issues/4274), references [#4303](https://github.com/organizzolini/codebase/issues/4303) [#4303](https://github.com/organizzolini/codebase/issues/4303) [#4250](https://github.com/organizzolini/codebase/issues/4250)
+* **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/issues/4294)) ([8aa4fb9](https://github.com/organizzolini/codebase/commit/8aa4fb9eb8d5e18100114c093cacd51ceb35acd9)), closes [#4277](https://github.com/organizzolini/codebase/issues/4277)
+* **conformetry:** 🔥 remove methods only tests call ([#4311](https://github.com/organizzolini/codebase/issues/4311)) ([800ba88](https://github.com/organizzolini/codebase/commit/800ba884cb44b8f28da48697fc0a08bf8743731f)), closes [#4310](https://github.com/organizzolini/codebase/issues/4310)
+
 ## [8.21.0](https://github.com/organizzolini/codebase/compare/v8.20.0...v8.21.0) (2026-12-29)
 
 ### ✨ Features

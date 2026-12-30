@@ -30,7 +30,7 @@ import type {
   InnerPlanetPhaseEventArguments,
   MartianPhaseEventArguments,
 } from "./modules/orbital-events/modules/phases/phases.types";
-import type { DetectorFamily } from "./perfective.types";
+import type { DetectorFamily, PerfectiveOptions } from "./perfective.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Moment } from "moment-timezone";
 
@@ -115,6 +115,11 @@ describe(PerfectiveService, () => {
     ],
   };
 
+  /** Every event of a sweep, its days joined. */
+  function sweep(options?: PerfectiveOptions): DetectedCalendarEvent[] {
+    return [...service.detectByDay(baseInput, options)].flat();
+  }
+
   beforeAll(async () => {
     const { instance, logger } = await buildTestingModule(
       PerfectiveService,
@@ -151,11 +156,11 @@ describe(PerfectiveService, () => {
     });
   });
 
-  describe("detect", () => {
+  describe("a whole sweep", () => {
     it("returns an empty array when no dates are generated", () => {
       datetimeMock.generateDates.mockReturnValue([]);
 
-      const result = service.detect(baseInput);
+      const result = sweep();
 
       expect(result).toStrictEqual([]);
     });
@@ -166,7 +171,7 @@ describe(PerfectiveService, () => {
       ephemerisAggMock.getEphemerides.mockReturnValue(emptyEphemerides);
       datetimeMock.generateMinutes.mockReturnValue([]);
 
-      const result = service.detect(baseInput);
+      const result = sweep();
 
       expect(result).toStrictEqual([]);
     });
@@ -177,7 +182,7 @@ describe(PerfectiveService, () => {
       ephemerisAggMock.getEphemerides.mockReturnValue(emptyEphemerides);
       datetimeMock.generateMinutes.mockReturnValue([]);
 
-      service.detect(baseInput);
+      sweep();
 
       expect(ephemerisAggMock.getEphemerides).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -234,7 +239,7 @@ describe(PerfectiveService, () => {
       phasesMock.getMartianPhaseEvents.mockReturnValue([]);
       phasesMock.getInnerPlanetPhaseEvents.mockReturnValue([]);
 
-      const result = service.detect(baseInput);
+      const result = sweep();
 
       expect(result).toContain(fakeEvent1);
       expect(result).toContain(fakeEvent2);
@@ -266,7 +271,7 @@ describe(PerfectiveService, () => {
         subMock.detect.mockReturnValue([]);
       }
 
-      service.detect(baseInput);
+      sweep();
 
       expect(monthlyLunarCycleMock.detectApsides).toHaveBeenCalledWith({
         minute,
@@ -302,7 +307,7 @@ describe(PerfectiveService, () => {
         subMock.detect.mockReturnValue([]);
       }
 
-      const result = service.detect(baseInput);
+      const result = sweep();
 
       expect(aspectsMock.seed).toHaveBeenCalledExactlyOnceWith({
         coordinateEphemerisByBody: emptyEphemerides.coordinateEphemerisByBody,
@@ -334,7 +339,7 @@ describe(PerfectiveService, () => {
       ephemerisAggMock.getEphemerides.mockReturnValue(emptyEphemerides);
       ingressesMock.detect.mockReturnValue([ingressEvent]);
 
-      const result = service.detect(baseInput, {
+      const result = sweep({
         families: new Set(["ingresses"]),
       });
 
@@ -378,13 +383,11 @@ describe(PerfectiveService, () => {
         phaseEvent("Martian"),
       ]);
 
-      const markers = service
-        .detect(baseInput)
-        .flatMap(({ tags }) =>
-          tags.filter((tag) =>
-            ["Martian", "Mercurian", "Venusian"].includes(tag),
-          ),
-        );
+      const markers = sweep().flatMap(({ tags }) =>
+        tags.filter((tag) =>
+          ["Martian", "Mercurian", "Venusian"].includes(tag),
+        ),
+      );
 
       expect(markers.toSorted()).toStrictEqual([
         "Martian",
@@ -399,7 +402,7 @@ describe(PerfectiveService, () => {
       ephemerisAggMock.getEphemerides.mockReturnValue(emptyEphemerides);
       datetimeMock.generateMinutes.mockReturnValue([]);
 
-      const result = service.detect(baseInput);
+      const result = sweep();
 
       expect(mockLoggerService.info).toHaveBeenCalledWith(
         "🔭 Finished a perfective sweep",

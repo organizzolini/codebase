@@ -32,7 +32,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Reconciles derived pull request template content. `check` runs on a pull request; `write` runs on the default branch's release. Reads only files in the repository, so it needs no token.",
+      "description": "Reconciles derived pull request template content. `check` runs on a pull request; `write` runs in 🧝 Continuous Reporting. Reads only files in the repository, so it needs no token.",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/**/*.ts",

@@ -1,15 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { MalformedTileError } from "./tile.constants";
-
-import type {
-  Directions,
-  Edges,
-  EdgesDraft,
-  Tile,
-  TilePoint,
-  TileShape,
-} from "./tile.types";
+import type { Edges, EdgesDraft, Tile, TileShape } from "./tile.types";
 
 /**
  * Converts a `mosaic` tile between its two faces, edges and directions.
@@ -29,52 +20,6 @@ export class TileService {
 
   // 🔏 Private Methods
 
-  /**
-   * Refuses one point whose bits disagree with its neighbors'. Called only from
-   * {@link assertWellFormed}.
-   */
-  private assertPointAgrees(tile: Tile, row: number, column: number): void {
-    const { columns, points } = tile;
-    const point = points[row]?.[column];
-    const rightward = points[row]?.[(column + 1) % columns];
-
-    if (point === undefined || rightward === undefined) {
-      throw new MalformedTileError(`row ${row} is ragged`);
-    }
-
-    if (point.east !== rightward.west) {
-      throw new MalformedTileError(
-        `east at row ${row} column ${column} is not west at the point it reaches`,
-      );
-    }
-
-    this.assertPointJoinsBelow(point, points[row + 1]?.[column], {
-      column,
-      row,
-    });
-  }
-
-  /** Refuses one point whose southward bit the point below does not answer, or whose north is claimed where the cap tick sits. */
-  private assertPointJoinsBelow(
-    point: Directions,
-    below: Directions | undefined,
-    at: TilePoint,
-  ): void {
-    const { column, row } = at;
-
-    if (point.south !== (below?.north ?? false)) {
-      throw new MalformedTileError(
-        `south at row ${row} column ${column} is not north at the point below it`,
-      );
-    }
-
-    if (row === 0 && point.north) {
-      throw new MalformedTileError(
-        "the first row carries no north; the border at y = 0 is a cap tick",
-      );
-    }
-  }
-
   /** Whether the eastward edge leaving `(row, column)` is set, reading a row or column the tile does not have as unset. */
   private horizontal(edges: Edges, row: number, column: number): boolean {
     return edges.horizontal[row]?.[column] ?? false;
@@ -86,32 +31,6 @@ export class TileService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Refuses a grid of direction bits that is not a tile. Its east-west wrap
-   * makes a tile join with its next repeat.
-   */
-  assertWellFormed(tile: Tile): void {
-    const { columns, points, rows } = tile;
-
-    if (points.length !== rows) {
-      throw new MalformedTileError(
-        `a ${rows}-row tile has ${rows} rows, not ${points.length}`,
-      );
-    }
-
-    for (const [row, rowEntries] of points.entries()) {
-      if (rowEntries.length !== columns) {
-        throw new MalformedTileError(
-          `row ${row} spans ${rowEntries.length} columns, not ${columns}`,
-        );
-      }
-
-      for (const [column] of rowEntries.entries()) {
-        this.assertPointAgrees(tile, row, column);
-      }
-    }
-  }
 
   /** A tile's worth of unset edges, ready to be marked one at a time and handed to {@link build}. */
   blankEdges(shape: TileShape): EdgesDraft {
@@ -145,19 +64,6 @@ export class TileService {
     };
   }
 
-  /**
-   * A point's degree: how many of its four direction bits are set. A dot is 0,
-   * a corner 2, a crossing 4.
-   */
-  degree(directions: Directions): number {
-    return [
-      directions.east,
-      directions.north,
-      directions.south,
-      directions.west,
-    ].filter(Boolean).length;
-  }
-
   /** A tile's edges, each held once, at the point that owns it. */
   edges(tile: Tile): Edges {
     return {
@@ -166,22 +72,6 @@ export class TileService {
         .slice(0, -1)
         .map((row) => row.map(({ south }) => south)),
     };
-  }
-
-  /**
-   * Distinct edges touching a point. Differs from {@link degree} only at one
-   * column, where an eastward edge loops back.
-   */
-  incidentEdges(tile: Tile, row: number, column: number): number {
-    const directions = tile.points[row]?.[column];
-
-    if (directions === undefined) {
-      return 0;
-    }
-
-    const loops = tile.columns === 1 && directions.east;
-
-    return this.degree(directions) - (loops ? 1 : 0);
   }
 
   /** Sets one edge of a draft, ignoring rows the draft lacks, so a caller can walk past the last row. */

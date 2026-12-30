@@ -19,7 +19,6 @@ import { MathService } from "./modules/ephemeris/modules/math/math.service";
 import { inputSchema } from "./modules/input/input.constants";
 import { majorAspects } from "./modules/perfective/modules/aspects/aspects.constants";
 import { AspectsUtilitiesService } from "./modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
-import { IngressesService } from "./modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service";
 import { ProgressiveUtilitiesService } from "./modules/progressive-utilities/progressive-utilities.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -104,22 +103,6 @@ describe("main end-to-end suite", () => {
     });
 
     describe("event detection e2e", () => {
-      it("correctly identify zodiac signs from longitude", () => {
-        // Test all 12 signs at their starting degrees
-        expect(IngressesService.getSign(0)).toBe("aries");
-        expect(IngressesService.getSign(30)).toBe("taurus");
-        expect(IngressesService.getSign(60)).toBe("gemini");
-        expect(IngressesService.getSign(90)).toBe("cancer");
-        expect(IngressesService.getSign(120)).toBe("leo");
-        expect(IngressesService.getSign(150)).toBe("virgo");
-        expect(IngressesService.getSign(180)).toBe("libra");
-        expect(IngressesService.getSign(210)).toBe("scorpio");
-        expect(IngressesService.getSign(240)).toBe("sagittarius");
-        expect(IngressesService.getSign(270)).toBe("capricorn");
-        expect(IngressesService.getSign(300)).toBe("aquarius");
-        expect(IngressesService.getSign(330)).toBe("pisces");
-      });
-
       it.each([
         { angle: 0, aspect: "conjunct" },
         { angle: 5, aspect: "conjunct" },

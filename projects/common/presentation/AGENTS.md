@@ -168,6 +168,13 @@ and in the sheet; `icons={false}` draws no icon in either.
 days. Every "or" applies before an "and", which nothing but the words says, so
 draw the two alike: inline between facets, and on the line between a sheet's rows.
 
+**A page's own link.** `useStatedQuery` leaves defaults and empty parts out of a
+link, returns to the first page after a change, drops the sorts of hidden columns,
+and keeps the display options a layout hides. The days shown are one rule of the
+field `date`: `readDates` and `readRules` tell it from the others, and
+`useDateRules` replaces it. `toKnownQuery` cuts a preset view down to the attributes there are,
+and `findCountFailure` and `findOrderFailure` say what is wrong with a comparison.
+
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
 `withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
 so that all share one read key. The bar never removes the last rule meeting one:
@@ -222,7 +229,8 @@ The display strip ticks its picks in its menu alone, with no facet of its own.
 The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
-`focusSearch` for its search box where nothing else focuses it.
+`focusSearch` for its search box where nothing else focuses it, and `listClassName`
+for its rows, which scroll by themselves unless what holds them does, as the sheet.
 
 A menu's search box is a combobox: Up and Down highlight a row while typing goes
 on, skipping disabled rows. Enter picks a row that can be picked, a branch with
@@ -297,8 +305,16 @@ step, never in the index.
 ### Query Client
 
 `querying/query-client/` is how a web application reads a GraphQL API:
-`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
-signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createApiReader({ name?, url })` makes `queryApi(document, variables, {
+isBatched?, schema?, signal? })`, which throws an `ApiError` with `message`,
+`code` and `status`; `name` is what a reader is told is unavailable.
+
+Reads with `isBatched` that start within a few milliseconds of each other share
+one request, each keeping its own answer, error and cancellation, up to 10 reads
+or 90 KB. All are answered when the slowest is, so batch only what is shown
+together. Ten groups of Meanderaw, whose API reads them in turn, finished no
+sooner in one request (1.6 s), and the first showed after 1.6 s, not 0.35 s.
+
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
 more, never what the API refuses. `isPassingFailure(error)` is that rule, for code
