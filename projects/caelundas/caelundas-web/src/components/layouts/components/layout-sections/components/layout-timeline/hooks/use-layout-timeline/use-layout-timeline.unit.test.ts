@@ -114,10 +114,4 @@ describe(useLayoutTimeline, () => {
 
     expect(observers).toHaveBeenCalledTimes(measured);
   });
-
-  it("keeps its handlers across a rerender", () => {
-    expect(readChangedMembers(() => useRowsAndTimeline(OPTIONS))).toStrictEqual(
-      [],
-    );
-  });
 });

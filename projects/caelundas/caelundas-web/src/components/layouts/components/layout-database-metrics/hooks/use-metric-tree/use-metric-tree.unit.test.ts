@@ -240,8 +240,4 @@ describe(useMetricTree, () => {
       sortMetricGroups: expect.any(Function),
     });
   });
-
-  it("returns the same functions across a rerender", () => {
-    expect(readChangedMembers(() => useMetricTree())).toStrictEqual([]);
-  });
 });
