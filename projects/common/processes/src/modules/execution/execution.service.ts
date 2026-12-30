@@ -379,6 +379,13 @@ export class ExecutionService {
     return result;
   }
 
+  /** This process's environment, less the variables named. */
+  public readEnvironmentWithout(names: ReadonlySet<string>): NodeJS.ProcessEnv {
+    return Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !names.has(name)),
+    );
+  }
+
   /**
    * Returns a finished process's stdout, or throws naming the failed command,
    * as `set -e` did in the shell scripts these commands replace.

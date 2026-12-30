@@ -11,7 +11,7 @@ export const DECLARATION_FILE_EXTENSION = ".d.ts";
  * Raised when a project's tsconfig cannot be parsed.
  *
  * Parsing failures are fatal rather than skipped: a project silently dropped
- * from the export makes `codependix map --check` unable to tell a genuinely empty
+ * from the export makes `codependix measure --check` unable to tell a genuinely empty
  * import graph from one it never actually built.
  */
 export class TypescriptProjectConfigurationError extends Error {

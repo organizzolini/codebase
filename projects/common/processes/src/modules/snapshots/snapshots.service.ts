@@ -16,12 +16,16 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
+  DELETION_ARGUMENTS,
   DIFF_ARGUMENTS,
   GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
+  HeadNotCheckedOutError,
+  INDEX_COMMANDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
   NotARepositoryError,
@@ -30,10 +34,12 @@ import {
 } from "./snapshots.constants";
 
 import type { ExecutionResult } from "../execution/execution.types";
+import type { LinkArguments } from "./modules/links/links.types";
 import type {
   Branch,
   ChangedFile,
   CompareArguments,
+  Deletions,
   GitArguments,
   Snapshot,
 } from "./snapshots.types";
@@ -49,6 +55,7 @@ export class SnapshotsService {
 
   constructor(
     private readonly execution: ExecutionService,
+    private readonly linksService: LinksService,
     private readonly scratchService: ScratchService,
   ) {}
 
@@ -203,11 +210,11 @@ export class SnapshotsService {
     return this.execution.requireSuccess(result, "git rev-parse").trim();
   }
 
-  /** The head commit, and where it left the base. */
+  /** The head commit, the base's name, and where the head left it. */
   private resolveSides(
     root: string,
-    { base, head = "HEAD" }: CompareArguments,
-  ): { headCommit: string; mergeBase: string } {
+    { base, head = "HEAD" }: Omit<CompareArguments, "prefix">,
+  ): { baseName: string; headCommit: string; mergeBase: string } {
     const baseName =
       base ?? (this.hasBranch(root, "main") ? "main" : "origin/main");
     const baseCommit = this.resolveCommit(root, baseName);
@@ -217,15 +224,13 @@ export class SnapshotsService {
       head: [head, headCommit],
     });
 
-    return { headCommit, mergeBase };
+    return { baseName, headCommit, mergeBase };
   }
 
   /** Runs git with an argument list, never a shell. Never throws. */
   private run({ args, directory, index }: GitArguments): ExecutionResult {
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-      ),
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
     );
 
     return this.execution.execute(
@@ -306,6 +311,35 @@ export class SnapshotsService {
   // 🌎 Public Methods
 
   /**
+   * The base ref and files deleted since the branch left it, renamed ones included. Refuses a head that is not checked out.
+   */
+  listDeletions(args: Omit<CompareArguments, "prefix">): Deletions {
+    const root = this.findRoot(args.workingDirectory);
+    const { baseName, headCommit, mergeBase } = this.resolveSides(root, args);
+
+    // A caller takes its projects from the checked-out files, so it could miss one.
+    if (
+      args.head !== undefined &&
+      headCommit !== this.resolveCommit(root, "HEAD")
+    ) {
+      throw new HeadNotCheckedOutError(args.head);
+    }
+
+    const deleted = this.git({
+      args: [
+        ...DELETION_ARGUMENTS,
+        mergeBase,
+        ...(args.head === undefined ? [] : [headCommit]),
+      ],
+      directory: args.workingDirectory,
+    })
+      .split("\0")
+      .filter((file) => file !== "");
+
+    return { base: baseName, deleted };
+  }
+
+  /**
    * Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller gives back to `remove`.
    */
   open(args: CompareArguments): Branch {
@@ -343,6 +377,28 @@ export class SnapshotsService {
 
       throw error;
     }
+  }
+
+  /**
+   * Makes a side ready to run: a repository of its own, so its tools ignore the checkout around it, then the installed links.
+   */
+  prepare({ directory, root }: LinkArguments): void {
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
+    );
+
+    for (const command of INDEX_COMMANDS) {
+      this.execution.requireSuccess(
+        this.execution.execute(["git", "-C", directory, ...command], {
+          env: environment,
+          replaceEnvironment: true,
+        }),
+        `git ${command.join(" ")}`,
+      );
+    }
+
+    // Linked last, so no link is among the repository's files.
+    this.linksService.link({ directory, root });
   }
 
   /**

@@ -5,7 +5,7 @@ description: "Use when a pull request is about to open or has just opened, after
 
 # Review a Change
 
-**Passing the checks is not a review.** `codometer-measure`, `codependix-bound`,
+**Passing the checks is not a review.** `codometer-measure`, `codependix-measure`,
 `coinagerie-check`, `conformetry-validate`, and the `callidescope` gate say a
 number cleared a ceiling. They cannot say whether a call stack reads, whether an
 added interface is needed, whether a new word means anything, or whether a new
@@ -48,7 +48,7 @@ to skip a view; a view with nothing to say reports "none".
    `NODE_OPTIONS='' node --import @swc-node/register/esm-register projects/ic-suite/<tool>/<tool>-cli/src/<tool>-cli.main.ts`
    with `--config configuration/ic-suite/<tool>.config.ts`, and fetch `main`
    first: a stale one reports other pull requests' changes as this branch's.
-   When `callidescope-restrict` fails with zero stacks and zero callables over
+   When `callidescope-measure` fails with zero stacks and zero callables over
    their limits, a component tree breached: find the `dom-breadth`-style
    heading that reads `n > limit`, since the `floor` ones do not fail.
 3. **Fix what the report finds**, then re-run only the views whose findings you

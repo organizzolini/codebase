@@ -91,14 +91,6 @@ export class WorkspaceService {
   }
 
   /**
-   * True when a project may join another's closure. Roots without a `package.json`,
-   * and the workspace root, are refused.
-   */
-  private isClosureDestination(project: WorkspaceProject): boolean {
-    return project.root !== "" && project.hasPackageManifest;
-  }
-
-  /**
    * True when a project's root is a path-segment prefix of a file's path; the empty
    * root contains every file.
    */
@@ -208,6 +200,14 @@ export class WorkspaceService {
     return projects.toSorted((first, second) =>
       first.name.localeCompare(second.name),
     );
+  }
+
+  /**
+   * True when other projects' calls are traced into a project. Roots without a
+   * `package.json`, and the workspace root, are refused.
+   */
+  public isClosureDestination(project: WorkspaceProject): boolean {
+    return project.root !== "" && project.hasPackageManifest;
   }
 
   /** True when a path names a test file, or scaffolding written for tests. */

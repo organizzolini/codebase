@@ -2,8 +2,6 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
-
 import {
   EMPTY_GRAPH_RUN_OUTCOME,
   EMPTY_GRAPH_TYPE_PASS_OUTCOME,
@@ -19,7 +17,7 @@ import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-gra
 import type { GraphRunContext } from "../run-context/run-context.types";
 import type {
   GraphTypePassOutcome,
-  MapRunResult,
+  MeasureRunResult,
   WorkspaceGraphRunOutcome,
 } from "./graph-run.types";
 import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
@@ -37,7 +35,6 @@ export class GraphRunService {
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly neighborhoodService: NeighborhoodService,
     private readonly projectGraphsService: ProjectGraphsService,
     private readonly pythonImportsService: PythonImportsService,
     private readonly workspaceGraphsService: WorkspaceGraphsService,
@@ -119,7 +116,7 @@ export class GraphRunService {
   /**
    * Runs every configured graph export. Every pass is attempted, since the graph types are independent.
    */
-  async exportGraphs(context: GraphRunContext): Promise<MapRunResult> {
+  async exportGraphs(context: GraphRunContext): Promise<MeasureRunResult> {
     const { enabledGraphTypes } = context;
     const nxOutcome = enabledGraphTypes.has(NX_PROJECTS_GRAPH_TYPE)
       ? this.exportNxGraphs(context)
@@ -210,15 +207,8 @@ export class GraphRunService {
    * whole-workspace Workspace Graph, from `WorkspaceGraphsService`.
    */
   exportNxGraphs(context: GraphRunContext): GraphTypePassOutcome {
-    const neighborhoods = this.neighborhoodService.buildNeighborhoods(
-      context.graph,
-      context.projects,
-    );
     const { failures, results } =
-      this.projectGraphsService.exportNxProjectsGraphs({
-        context,
-        neighborhoods,
-      });
+      this.projectGraphsService.exportNxProjectsGraphs(context);
     const workspaceEntry = this.collectWorkspaceOutcome({
       build: () => this.workspaceGraphsService.exportNxWorkspaceGraph(context),
       failures,
