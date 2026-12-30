@@ -133,8 +133,8 @@ export function CalendarMonthCell(
         ) : (
           <TimeLabel
             day={day}
-            level="month"
             label={`Open the week of ${day}`}
+            level="month"
             opener={onOpenDay}
           >
             {number}

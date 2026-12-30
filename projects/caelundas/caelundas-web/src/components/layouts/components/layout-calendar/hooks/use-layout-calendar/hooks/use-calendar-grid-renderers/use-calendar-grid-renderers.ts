@@ -107,9 +107,9 @@ export function useCalendarGridRenderers(
             {
               // Fills the heading's own box, so the hover is as round as the box and no ellipse.
               day,
-              level: isWeek ? "week" : "day",
               label: `Open ${day}`,
               labelClassName: "-mx-2 -my-0.5 block px-2 py-0.5",
+              level: isWeek ? "week" : "day",
               opener: onOpenDay,
             },
             formatDayHeading(heading.day, timeZone),
