@@ -46,7 +46,7 @@ export function useDictionaryQuery(
   const { recordSearch } = useLookupHistory();
 
   // 🏗 Setup
-  const search = findSearch(catalog, value);
+  const search = findSearch(value);
   const columns = shown.selecting.attributes;
   const { depth, headers } = toResultsShape(catalog, shown, nameOf);
   const unknownError = toUnknownError(catalog, value, findUnknownSlug);
@@ -57,10 +57,12 @@ export function useDictionaryQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(
-      toChosen(next, value, { selecting: catalog.defaultSelecting }),
-      options,
-    );
+    const read =
+      catalog.isLoading === true
+        ? undefined
+        : { selecting: catalog.defaultSelecting };
+
+    changeQuery(toChosen(next, value, read), options);
   };
 
   // ♻️ Lifecycle

@@ -1,8 +1,14 @@
-import { toKnownQuery } from "@codebase/presentation";
+import { hashKey } from "@tanstack/react-query";
+
+import { readRules, toKnownQuery } from "@codebase/presentation";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
-import type { ViewLink } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
+import type {
+  ViewLink,
+  ViewSearch,
+} from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -46,4 +52,62 @@ export function listKnownViews(
   return views;
 }
 
+/**
+ * What the database has of the view a link holds; none where it holds none, or has all of it.
+ */
+export function toKnownView(
+  search: Readonly<ViewSearch>,
+  facets: Parameters<typeof listAttributeKeys>[0],
+): undefined | ViewSearch {
+  const held = hashView(search);
+  const views = new Map<string, ViewSearch>();
+
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const offered of VIEWS) {
+    views.set(hashView(offered.search), offered.search);
+  }
+
+  const view = views.get(held);
+
+  if (view === undefined) return undefined;
+
+  const known = toKnownQuery(view, listAttributeKeys(facets)) ?? {};
+
+  if (hashView(known) === held) return undefined;
+
+  const rules = listShownRules(search, known);
+
+  return {
+    filtering: rules.length > 0 ? { rules } : undefined,
+    grouping: known.grouping,
+    sorting: known.sorting,
+  };
+}
+
 // 🔏 Private Functions
+
+/** What a view narrows, groups and sorts by, as one key. */
+function hashView({ filtering, grouping, sorting }: ViewSearch): string {
+  const rules: unknown[] = [];
+
+  // A rule may write out that it is not negated.
+  for (const { negated, ...rule } of readRules(filtering?.rules)) {
+    rules.push([rule, negated === true]);
+  }
+
+  return hashKey([rules, grouping?.levels ?? [], sorting?.levels ?? []]);
+}
+
+/** The days a link shows, which are no part of its view, then a view's rules. */
+function listShownRules(
+  { filtering }: ViewSearch,
+  view: ViewSearch,
+): QueryFilterRule[] {
+  const rules = filtering?.rules ?? [];
+  const narrowing = new Set(readRules(rules));
+
+  return [
+    ...rules.filter((rule) => !narrowing.has(rule)),
+    ...(view.filtering?.rules ?? []),
+  ];
+}

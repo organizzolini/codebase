@@ -8,7 +8,6 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api/calendar-api";
-import { getRenderedRouter } from "../../testing/calendar/calendar-api/index-route/calendar-route-helpers";
 import { FIXTURE_ATTRIBUTES } from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
@@ -274,7 +273,7 @@ describe("index", () => {
     });
   });
 
-  it("explains a first load whose attributes cannot be read, and retries by reloading", async () => {
+  it("explains a first load whose attributes cannot be read, and reads it again on Retry", async () => {
     const api = serveCalendarApi();
 
     api.fail("The events are unavailable.");
@@ -285,9 +284,13 @@ describe("index", () => {
       expect.stringContaining("The events are unavailable."),
     );
 
-    const go = vi.spyOn(getRenderedRouter().history, "go");
+    serveCalendarApi();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-    expect(go).toHaveBeenCalledWith(0);
+    await expect(findToolbar()).resolves.toBeDefined();
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByTestId("layout-loading")).toBeNull();
+    }, BUILDER_WAIT);
   });
 });

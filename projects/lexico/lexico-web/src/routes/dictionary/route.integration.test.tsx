@@ -1,6 +1,12 @@
 /* cspell:words rosae */
 
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 
@@ -240,26 +246,39 @@ describe("route", () => {
     ).resolves.toBeDefined();
   });
 
-  it("shows the strips while the rows are slow", async () => {
+  it("shows a link's search and facets while the first read is slow, and changes them", async () => {
     const api = serveDictionaryApi();
     const router = getRouter();
     await renderRoute(router, "/history");
     const release = api.hold();
 
     act(() => {
-      void router.navigate({ href: "/dictionary" });
+      void router.navigate({ href: link(SHARED) });
     });
 
-    await expect(
-      screen.findByRole("group", { name: "Layout" }),
-    ).resolves.toBeDefined();
+    const group = await screen.findByRole("group", { name: "Group" });
+    const facet = within(group).getByRole("button", { name: "Part of speech" });
+    const box = screen.getByRole("searchbox");
+    expect(box).toHaveProperty("value", "rosa");
+    expect(router.state.matches.at(-1)?.meta).toContainEqual({
+      title: "Lexico - Search: rosa",
+    });
     expect(screen.queryByRole("rowheader")).toBeNull();
+
+    fireEvent.click(facet);
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Remove/u }));
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty("grouping");
+    });
 
     release();
 
     await expect(
       screen.findByRole("rowheader", { name: /rosa/u }),
     ).resolves.toBeDefined();
+    // The same box: nothing was drawn anew as the attributes came.
+    expect(screen.getByRole("searchbox")).toBe(box);
+    expect(api.levelRequests).toHaveLength(0);
   });
 
   it.each([

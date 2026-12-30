@@ -59,8 +59,12 @@ export {
   createQueryClient,
   isPassingFailure,
 } from "./components/querying/query-client/query-client.utilities";
+export * from "./components/querying/query-link/hooks/use-catalog-query/use-catalog-query";
+export type * from "./components/querying/query-link/hooks/use-catalog-query/use-catalog-query.types";
 export * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules";
 export type * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules.types";
+export * from "./components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog";
+export type * from "./components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.types";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
 export * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog";
@@ -77,6 +81,7 @@ export {
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-link/query-rules.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
+export { QUERY_MENU_LOADING_REASON } from "./components/querying/query-menu-tree/query-menu-tree.constants";
 export type {
   QueryMenuInput,
   QueryMenuLimit,

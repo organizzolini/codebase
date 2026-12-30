@@ -1,5 +1,7 @@
 import { createContext } from "react";
 
+import { DEFAULT_METRICS } from "../../layout-database-metrics.constants";
+
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 
 // 🔐 Private Constants
@@ -14,6 +16,14 @@ export const EMPTY_CATALOG: MetricCatalog = {
   defaults: { charts: [], totals: [] },
   measures: [],
   metrics: [],
+};
+
+/**
+ * The catalog until it is read: each layout's own metrics alone.
+ */
+export const UNREAD_CATALOG: MetricCatalog = {
+  ...EMPTY_CATALOG,
+  defaults: DEFAULT_METRICS,
 };
 
 /**

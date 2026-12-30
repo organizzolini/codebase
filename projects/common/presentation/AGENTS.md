@@ -152,6 +152,15 @@ Results. `toIcon` draws an attribute's icon in menus, facets and Select, and
 `failedAttributes` apply wherever a menu or opener is drawn. `onLoadOptions` is
 asked for a category with nothing beneath it.
 
+**While the catalog is read.** Never hide the bar behind a skeleton: draw the
+same page over `useCatalogQuery`, or, where a page reads more than its
+attributes, `useLoadingCatalog`'s `toLoadingCatalog(catalog, query)`, given the
+catalog of an empty answer. It names what the link picked by its slugs, so
+each facet shows and can be changed, and sets `isLoading`: the menus say the rest
+is loading, the search box holds its text, and `QueryResults` reads nothing and
+draws skeletons. Keep the page mounted when the catalog lands, so that an open
+menu and its search stay.
+
 **The bar.** `QueryBar` draws the search box, then Layout, Display, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Display and `toQueryInput`

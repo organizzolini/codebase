@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import { useColumnFocus } from "./hooks/use-column-focus/use-column-focus";
+import { useOpenPath } from "./hooks/use-open-path/use-open-path";
 
 import type { AttributeRowModel } from "../../attribute-menu.types";
 import type {
@@ -32,9 +33,11 @@ export function useMenuNavigation({
   const idPrefix = useId();
   const rootReference = useReference<HTMLDivElement>(null);
   const pending = useReference<ColumnFocus | null>(null);
-  const [open, setOpen] = useState<readonly string[]>(
-    toOpenPath(index, strip, opensOn),
-  );
+  const { open, setOpen } = useOpenPath({
+    index,
+    opensOn,
+    toPath: (slug) => toOpenPath(index, strip, slug),
+  });
   const [search, setSearched] = useState("");
   const [highlighted, setHighlighted] = useState(-1);
   // The first of two asks wins: a row leaving must not undo a key's move.

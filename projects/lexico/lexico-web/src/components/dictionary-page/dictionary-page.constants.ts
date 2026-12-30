@@ -3,6 +3,7 @@ import {
   ConditionOperator,
 } from "../../graphql/generated/operations";
 
+import type { ApiAttributes } from "./dictionary-page.types";
 import type {
   QueryCatalog,
   QueryCatalogOption,
@@ -59,4 +60,24 @@ export const VALUE_TYPES: Readonly<
   [AttributeValueType.Number]: "NUMBER",
   [AttributeValueType.Period]: "PERIOD",
   [AttributeValueType.Text]: "TEXT",
+};
+
+/** The operators only text takes; every search uses one. */
+export const TEXT_OPERATORS: ReadonlySet<QueryOperator> = new Set([
+  "CONTAINS",
+  "MATCHES",
+  "MEANS",
+  "SIMILAR_TO",
+  "STARTS_WITH",
+]);
+
+/** What stands for the API's answer until it is read. */
+export const EMPTY_ATTRIBUTES: ApiAttributes = {
+  attributes: [],
+  limits: {
+    filterNodes: Number.POSITIVE_INFINITY,
+    groupingLevels: Number.POSITIVE_INFINITY,
+    selectingAttributes: Number.POSITIVE_INFINITY,
+    sortingLevels: Number.POSITIVE_INFINITY,
+  },
 };
