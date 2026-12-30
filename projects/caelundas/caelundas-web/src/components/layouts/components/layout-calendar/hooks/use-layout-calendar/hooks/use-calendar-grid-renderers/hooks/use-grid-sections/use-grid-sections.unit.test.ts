@@ -8,8 +8,10 @@ import type { UseGridSectionsProperties } from "./use-grid-sections.types";
 const PROPERTIES: UseGridSectionsProperties = {
   allDayMode: "grouped",
   events: [],
+  getDayMode: () => "grouped",
   groupColors: undefined,
-  onAllDayModeChange: undefined,
+  onAllDayModeChange: () => {},
+  onOpenDay: undefined,
   timeZone: "UTC",
 };
 

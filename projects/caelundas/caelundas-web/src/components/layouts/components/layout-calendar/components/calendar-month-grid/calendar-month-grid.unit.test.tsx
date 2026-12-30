@@ -10,7 +10,7 @@ import { getMonthGrid } from "../../../../../calendar-page/components/index-cale
 import { CalendarMonthGrid } from "./calendar-month-grid";
 import { toMonthSpans } from "./calendar-month-grid.utilities";
 
-import type { DayOpener } from "../time-label/time-label.types";
+import type { DayOpener } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
@@ -90,16 +90,82 @@ describe(CalendarMonthGrid, () => {
     }
   });
 
-  it("opens a day's week", () => {
-    const onOpenDay = vi.fn<DayOpener>();
-
-    renderMonth(onOpenDay);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Open the week of 2026-03-12" }),
+  it("steps one date alone, and sets every date and bar from any menu", () => {
+    render(
+      <CalendarGroupsHarness
+        grouping={GROUPING}
+        groups={[
+          createLoadedGroup("Aspect", {
+            days: { "2026-03-03": 1, "2026-03-05": 1 },
+            spanCounts: SPAN_COUNTS.map((count, index) =>
+              index === 2 ? count : 0,
+            ),
+          }),
+        ]}
+        spans={SPANS}
+      >
+        <CalendarMonthGrid
+          anchor={MARCH}
+          groupColors={undefined}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
     );
 
-    expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-12");
+    const readIcons = (): (string | undefined)[] =>
+      screen
+        .getAllByTestId("calendar-month-cell")
+        .filter((cell) =>
+          cell.querySelector("[data-testid=calendar-all-day-icons]"),
+        )
+        .map((cell) => cell.dataset["day"]);
+    const date = /^Tue 3, March 2026: /u;
+
+    fireEvent.click(screen.getByRole("button", { name: date }));
+    fireEvent.click(screen.getByRole("button", { name: date }));
+
+    expect(readIcons()).toStrictEqual(["2026-03-03"]);
+    expect(
+      screen.getByRole("button", { name: /^Week 11: Name/u }),
+    ).toBeDefined();
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: date }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Icon" }));
+
+    expect(readIcons()).toHaveLength(35);
+    expect(
+      screen.getByRole("button", { name: /^Week 11: Icon/u }),
+    ).toBeDefined();
+  });
+
+  it("opens the month's first day from its bar, and a week's from its own", () => {
+    const onOpenDay = vi.fn<DayOpener>();
+
+    render(
+      <CalendarGroupsHarness
+        grouping={GROUPING}
+        groups={null}
+      >
+        <CalendarMonthGrid
+          anchor={new Date("2026-04-10T12:00:00Z")}
+          groupColors={undefined}
+          onOpenDay={onOpenDay}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
+    );
+
+    for (const name of [/^April: /u, /^Week 14: /u, /^Week 15: /u]) {
+      fireEvent.contextMenu(screen.getByRole("button", { name }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Open week" }));
+    }
+
+    // April's first week starts in March, so it opens on April's own first day.
+    expect(onOpenDay.mock.calls).toStrictEqual([
+      ["week", "2026-04-01"],
+      ["week", "2026-04-01"],
+      ["week", "2026-04-05"],
+    ]);
   });
 
   it("draws what the API counted through a week in its bar, through the month in the month's, and leaves a day neither", () => {

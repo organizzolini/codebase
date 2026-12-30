@@ -64,10 +64,10 @@ export function useLayoutQuery(): UseLayoutQueryResult {
     void navigate({
       replace,
       search: (previous) => ({
-        ...(scale === undefined
+        ...(scale === undefined || day !== undefined
           ? toDaysSearch(
               previous,
-              { dates, day, layout: change.layout },
+              { dates, day, layout: change.layout, scale },
               { periodDates, readLinkDays, snapLinkDays, toDatesSearch },
             )
           : toScaleSearch(previous, scale, { periodDates, toDatesSearch })),
@@ -106,6 +106,7 @@ function toDaysSearch(
     dates: LinkDays | undefined;
     day: string | undefined;
     layout: LayoutName | undefined;
+    scale: TimelineScale | undefined;
   }>,
   {
     periodDates,
@@ -117,7 +118,7 @@ function toDaysSearch(
       Pick<UseDateRulesResult, "readLinkDays" | "toDatesSearch">
   >,
 ): CalendarSearch {
-  const { dates, day, layout } = change;
+  const { dates, day, layout, scale } = change;
   const linked = readLinkDays(previous.filtering?.rules);
 
   if (dates !== undefined) return toDatesSearch(previous, dates);
@@ -126,6 +127,7 @@ function toDaysSearch(
     return toPeriodSearch(previous, day, {
       layout,
       periodDates,
+      scale,
       toDatesSearch,
     });
   }
@@ -187,28 +189,30 @@ function toOfferedGrouping(
   return offered.length === 0 ? undefined : { levels: offered };
 }
 
-/** The link showing the period of a day that the layout, else the one shown, takes. */
+/** The link showing the period of a day that the layout, else the one shown, takes; a timeline's at a scale, else at its own. */
 function toPeriodSearch(
   previous: CalendarSearch,
   day: string,
   {
     layout,
     periodDates,
+    scale,
     toDatesSearch,
   }: Readonly<
     Pick<UseCalendarDaysResult, "periodDates"> &
       Pick<UseDateRulesResult, "toDatesSearch"> & {
         layout: LayoutName | undefined;
+        scale: TimelineScale | undefined;
       }
   >,
 ): CalendarSearch {
   const shown = layout ?? readOpeningLayout(previous.layout);
   const linked = readDates(previous.filtering?.rules);
-  const scale = linked === undefined ? undefined : fitScale(linked);
+  const shownScale = linked === undefined ? undefined : fitScale(linked);
 
   return toDatesSearch(
     previous,
-    periodDates(shown ?? "calendar-month", day, scale),
+    periodDates(shown ?? "calendar-month", day, scale ?? shownScale),
   );
 }
 

@@ -1,5 +1,6 @@
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../../components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "../../../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -10,8 +11,13 @@ import type { ReactNode } from "react";
 export interface UseGridSectionsProperties {
   allDayMode: AllDayMode;
   events: readonly CalendarEventRecord[];
+  /**
+   * How much of one day's column shows.
+   */
+  getDayMode: (day: string) => AllDayMode;
   groupColors: ReadonlyMap<string, string> | undefined;
-  onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
+  onAllDayModeChange: (mode: AllDayMode) => void;
+  onOpenDay: DayOpener | undefined;
   timeZone: string;
 }
 

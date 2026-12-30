@@ -12,8 +12,8 @@ import { useYearNavigation } from "./hooks/use-year-navigation/use-year-navigati
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

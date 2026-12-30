@@ -1,19 +1,16 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type { UseDayFormatResult } from "./hooks/use-day-format/use-day-format.types";
 
 // 🏷️ Types
 
 /**
  * What event format gives.
  */
-export interface UseEventFormatResult {
+export interface UseEventFormatResult extends UseDayFormatResult {
   /**
    * Spells out an event's attribute paths and its duration.
    */
   describeEvent: (event: CalendarEventRecord) => string;
-  /**
-   * Writes a day's heading in a zone, such as "Wed 25".
-   */
-  formatDayHeading: (day: Date, timeZone: string) => string;
   /**
    * Names a duration in centuries down to minutes, skipping zero units.
    */

@@ -23,9 +23,11 @@ const navigate = vi.hoisted(() =>
   >(),
 );
 
+const link = vi.hoisted(() => ({ current: {} as { layout?: string } }));
+
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => navigate as never,
-  useSearch: (() => ({})) as never,
+  useSearch: (() => link.current) as never,
 }));
 
 /**
@@ -47,6 +49,7 @@ function readWritten(previous: CalendarSearch = {}): {
 describe(useLayout, () => {
   afterEach(() => {
     vi.useRealTimers();
+    link.current = {};
   });
 
   it("returns its result", () => {
@@ -76,14 +79,22 @@ describe(useLayout, () => {
     });
   });
 
-  it("writes nothing for a level no layout shows", () => {
-    navigate.mockClear();
+  it("shows a day at another scale of the timeline, which stays the layout", () => {
+    link.current = { layout: "timeline" };
 
     const { result } = renderHook(() => useLayout("America/New_York"));
 
-    result.current.handleDayOpen("hour", "2026-03-12");
+    result.current.handleDayOpen("week", "2026-03-12");
 
-    expect(navigate).not.toHaveBeenCalled();
+    expect(
+      readWritten({
+        filtering: { rules: [dateRule("2026-01-01", "2026-12-31")] },
+        layout: "timeline",
+      }).search,
+    ).toMatchObject({
+      filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
+      layout: "timeline",
+    });
   });
 
   it("snaps the linked days to a new calendar layout, leaving them for any other", () => {

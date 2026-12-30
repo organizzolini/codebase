@@ -33,7 +33,7 @@ import type {
   TimelineScale,
 } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
+import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
   DateRangeValue,
@@ -116,7 +116,7 @@ export interface LayoutsProperties {
    */
   onDateChange: (date: Date) => void;
   /**
-   * Called when a month's day or a week's day heading opens the layout below it.
+   * Called when a date's or bar's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
   /**
@@ -233,6 +233,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
+            onOpenDay={properties.onDayOpen}
             onRangeChange={properties.onRangeChange}
             onSortChange={properties.onSortChange}
             scale={scale}

@@ -7,7 +7,10 @@ import { CalendarAllDayCell } from "../../../calendar-all-day/components/calenda
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
-import type { BandKind } from "../../../../layout-calendar.types";
+import type {
+  BandKind,
+  LayoutOpening,
+} from "../../../../layout-calendar.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -39,6 +42,10 @@ export interface CalendarPeriodBandProperties {
    */
   onSetAll?: ((mode: AllDayMode) => void) | undefined;
   /**
+   * The day the button's menu opens in the other layouts.
+   */
+  opening?: LayoutOpening | undefined;
+  /**
    * The period, whose first day names the place its groups open in.
    */
   span: EventSpan;
@@ -62,6 +69,7 @@ export function CalendarPeriodBand(
     mode,
     onModeChange,
     onSetAll,
+    opening,
     span,
     timeZone,
   } = properties;
@@ -112,6 +120,7 @@ export function CalendarPeriodBand(
           mode={mode}
           onModeChange={changeMode}
           onSetAll={onSetAll}
+          opening={opening}
         />
         <CalendarAllDayCell
           className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto"

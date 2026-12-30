@@ -17,8 +17,15 @@ import type {
 export function useGridSections(
   properties: Readonly<UseGridSectionsProperties>,
 ): UseGridSectionsResult {
-  const { allDayMode, events, groupColors, onAllDayModeChange, timeZone } =
-    properties;
+  const {
+    allDayMode,
+    events,
+    getDayMode,
+    groupColors,
+    onAllDayModeChange,
+    onOpenDay,
+    timeZone,
+  } = properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
@@ -41,14 +48,21 @@ export function useGridSections(
     (section: { days: Date[] }) =>
       createElement(CalendarAllDay, {
         days: section.days,
+        getDayMode,
         groupColors,
         mode: allDayMode,
-        onModeChange: (mode) => {
-          onAllDayModeChange?.(mode);
-        },
+        onModeChange: onAllDayModeChange,
+        onOpenDay,
         timeZone,
       }),
-    [allDayMode, groupColors, onAllDayModeChange, timeZone],
+    [
+      allDayMode,
+      getDayMode,
+      groupColors,
+      onAllDayModeChange,
+      onOpenDay,
+      timeZone,
+    ],
   );
 
   // ♻️ Lifecycle

@@ -8,6 +8,7 @@ import {
   MINUTES_PER_YEAR,
   NAMED_DURATIONS,
 } from "./calendar-format.constants";
+import { useDayFormat } from "./hooks/use-day-format/use-day-format";
 import { useEventStamps } from "./hooks/use-event-stamps/use-event-stamps";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
@@ -20,6 +21,7 @@ import type { UseEventFormatResult } from "./use-event-format.types";
  */
 export function useEventFormat(): UseEventFormatResult {
   // 🪝 Hooks
+  const { formatDayHeading, formatDayName } = useDayFormat();
   const { formatEventStamp, formatEventTime, readYear } = useEventStamps();
 
   // 🏗 Setup
@@ -65,25 +67,6 @@ export function useEventFormat(): UseEventFormatResult {
       return `${attributePaths}. ${formatDuration(event.durationMinutes)}`;
     },
     [formatDuration],
-  );
-
-  /**
-   * Writes a day's heading in a zone, such as "Wed 25".
-   */
-  const formatDayHeading = useCallback(
-    (day: Date, timeZone: string): string => {
-      const weekday = day.toLocaleDateString("en-US", {
-        timeZone,
-        weekday: "short",
-      });
-      const date = day.toLocaleDateString("en-US", {
-        day: "numeric",
-        timeZone,
-      });
-
-      return `${weekday} ${date}`;
-    },
-    [],
   );
 
   /**
@@ -134,6 +117,7 @@ export function useEventFormat(): UseEventFormatResult {
   return {
     describeEvent,
     formatDayHeading,
+    formatDayName,
     formatDuration,
     formatEventRange,
     formatEventSpan,

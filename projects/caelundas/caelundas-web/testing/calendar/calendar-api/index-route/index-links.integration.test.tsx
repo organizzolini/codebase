@@ -385,7 +385,7 @@ describe("index", () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
     const router = getRenderedRouter();
 
-    await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
+    await screen.findByRole("button", { name: /^Thu 12, March 2026: /u });
 
     // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
     let sawInternalId = false;
@@ -449,39 +449,6 @@ describe("index", () => {
     expect(router.state.location.search).toMatchObject({ layout: "table" });
   });
 
-  it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
-    await renderCalendarRoute(
-      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%5D`,
-    );
-    const router = getRenderedRouter();
-
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Open the week of 2026-03-12",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
-        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
-        layout: "calendar-week",
-      });
-    });
-
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Open 2026-03-12" }),
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
-        filtering: { rules: [dateRule("2026-03-12")] },
-        layout: "calendar-day",
-      });
-    });
-  });
-
   it("opens a day's level from its right-click menu, keeping the rest of the link", async () => {
     await renderCalendarRoute(
       `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%2C%22all-day-contracted%22%5D`,
@@ -490,7 +457,7 @@ describe("index", () => {
 
     fireEvent.contextMenu(
       await screen.findByRole("button", {
-        name: "Open the week of 2026-03-12",
+        name: /^Thu 12, March 2026: /u,
       }),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Open day" }));
@@ -509,7 +476,7 @@ describe("index", () => {
     });
 
     fireEvent.contextMenu(
-      await screen.findByRole("button", { name: "Open 2026-03-12" }),
+      await screen.findByRole("button", { name: /^Thu 12, March 2026: /u }),
     );
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Open month" }),

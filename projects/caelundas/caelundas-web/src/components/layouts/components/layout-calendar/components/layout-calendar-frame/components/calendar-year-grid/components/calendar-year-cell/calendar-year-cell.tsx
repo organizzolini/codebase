@@ -1,17 +1,13 @@
-import { use, useMemo } from "react";
-
-import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
-import { useGridViews } from "../../../../../calendar-month-grid/hooks/use-grid-views/use-grid-views";
+import { usePlaceMode } from "../../../../../../hooks/use-place-mode/use-place-mode";
+import { CalendarAllDayControl } from "../../../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
+import { CalendarAllDayIcons } from "../../../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
+import { useCellGroups } from "../../../../../calendar-month-grid/hooks/use-cell-groups/use-cell-groups";
 import { CalendarOpenGroups } from "../../../../../calendar-open-groups/calendar-open-groups";
-import { usePlacedGroups } from "../../../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
-import { TimeLabel } from "../../../../../time-label/time-label";
-import {
-  DAY_PILL_CLASS_NAME,
-  MONTH_CELL_CLASS_NAME,
-} from "../../../layout-calendar-month/layout-calendar-month.constants";
+import { MONTH_CELL_CLASS_NAME } from "../../../layout-calendar-month/layout-calendar-month.constants";
 
 import type { EventSpan } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { DayOpener } from "../../../../../time-label/time-label.types";
+import type { DayOpener } from "../../../../../../layout-calendar.types";
+import type { AllDayMode } from "../../../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,10 +20,19 @@ export interface CalendarYearCellProperties {
   groupColors: ReadonlyMap<string, string> | undefined;
   isCurrent: boolean;
   /**
+   * How much of its groups shows: icons, names, or open cards.
+   */
+  mode: AllDayMode;
+  /**
    * The month as `YYYY-MM`, which also names the place its groups open in.
    */
   month: string;
+  onModeChange: (mode: AllDayMode) => void;
   onOpenDay?: DayOpener | undefined;
+  /**
+   * Sets every bar and month to a state, from the button's menu.
+   */
+  onSetAll?: ((mode: AllDayMode) => void) | undefined;
   /**
    * The month's quarter, whose events through all of it its bar draws.
    */
@@ -38,7 +43,7 @@ export interface CalendarYearCellProperties {
 // 🧩 Component
 
 /**
- * Renders a month of the year: its name, which opens it, over all its groups, which open in place and scroll.
+ * Renders a month of the year: its name, a button stepping how its groups show, over all of them, which open in place and scroll.
  */
 export function CalendarYearCell(
   properties: Readonly<CalendarYearCellProperties>,
@@ -47,50 +52,27 @@ export function CalendarYearCell(
     className = MONTH_CELL_CLASS_NAME,
     groupColors,
     isCurrent,
+    mode,
     month,
+    onModeChange,
     onOpenDay,
+    onSetAll,
     quarter,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorOf,
-    expanded,
-    failed,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
-  const { toCellView } = useGridViews();
-  const { toPlacedGroups } = usePlacedGroups();
-  const groups = useMemo(
-    () =>
-      toPlacedGroups(
-        loaded ?? [],
-        toCellView(month, {
-          colorOf,
-          colors: groupColors,
-          expanded,
-          failed,
-          leftOut: quarter,
-          spans,
-          timeZone,
-        }),
-      ),
-    [
-      colorOf,
-      expanded,
-      failed,
-      groupColors,
-      loaded,
-      month,
-      quarter,
-      spans,
-      timeZone,
-      toCellView,
-      toPlacedGroups,
-    ],
-  );
+  const { groups } = useCellGroups({
+    groupColors,
+    leftOut: quarter,
+    period: month,
+    timeZone,
+  });
+  const { changeMode } = usePlaceMode({
+    mode,
+    onModeChange,
+    places: groups.length === 0 ? [] : [month],
+  });
 
   // 🏗 Setup
   const firstDay = `${month}-01`;
@@ -99,13 +81,6 @@ export function CalendarYearCell(
     timeZone: "UTC",
     year: "numeric",
   });
-  const name = (
-    <span
-      className={`${DAY_PILL_CLASS_NAME} ${isCurrent ? "bg-primary text-primary-foreground border-transparent" : ""}`}
-    >
-      {title.replace(/ \d+$/u, "")}
-    </span>
-  );
 
   // 💪 Handlers
 
@@ -122,25 +97,29 @@ export function CalendarYearCell(
       data-today={isCurrent || undefined}
       role="gridcell"
     >
-      <div className="flex justify-end">
-        {onOpenDay === undefined ? (
-          name
-        ) : (
-          <TimeLabel
-            day={firstDay}
-            label={`Open ${title}`}
-            level="year"
-            opener={onOpenDay}
-          >
-            {name}
-          </TimeLabel>
-        )}
-      </div>
-      <CalendarOpenGroups
-        groups={groups}
-        place={month}
-        timeZone={timeZone}
+      <CalendarAllDayControl
+        className="max-w-full self-end"
+        isCurrent={isCurrent}
+        label={title.replace(/ \d+$/u, "")}
+        mode={mode}
+        name={title}
+        onModeChange={changeMode}
+        onSetAll={onSetAll}
+        opening={{ current: "year", day: firstDay, onOpenDay }}
       />
+      {mode === "contracted" ? (
+        <CalendarAllDayIcons
+          groups={groups}
+          place={month}
+          timeZone={timeZone}
+        />
+      ) : (
+        <CalendarOpenGroups
+          groups={groups}
+          place={month}
+          timeZone={timeZone}
+        />
+      )}
     </div>
   );
 }

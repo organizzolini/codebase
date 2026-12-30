@@ -7,9 +7,11 @@ import type {
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { EventGroupField } from "../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { GridLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type {
+  GridLayoutName,
+  TimelineScale,
+} from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./components/time-label/time-label.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -101,7 +103,7 @@ export interface CalendarLayoutProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
-   * Opens the view below a day: the month's day opens its week, the week's its day.
+   * Opens a day in another layout, from the menu of any date or bar button.
    */
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
@@ -130,12 +132,32 @@ export interface DayGroupsView extends Pick<
 }
 
 /**
+ * Opens a day, as `YYYY-MM-DD`, in a layout of that span.
+ */
+export type DayOpener = (level: TimelineScale, day: string) => void;
+
+/**
  * A scale's layout: the vendored calendar's class names, page-or-content scrolling.
  */
 export interface LayoutCalendarGeometry {
   classNames: Record<string, string>;
   contentClassName: string | undefined;
   scrollMode: "contained" | "page";
+}
+
+/**
+ * What a button's menu opens in the other layouts.
+ */
+export interface LayoutOpening {
+  /**
+   * The span on screen, which the menu leaves out.
+   */
+  current: TimelineScale;
+  day: string;
+  /**
+   * The menu opens no layout without it.
+   */
+  onOpenDay: DayOpener | undefined;
 }
 
 /**

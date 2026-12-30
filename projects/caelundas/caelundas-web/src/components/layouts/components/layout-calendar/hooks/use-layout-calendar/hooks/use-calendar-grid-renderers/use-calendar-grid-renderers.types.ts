@@ -4,7 +4,7 @@ import type {
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { AllDayMode } from "../../../../components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "../../../../components/time-label/time-label.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { UseLayoutCalendarClustersResult } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.types";
 import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -32,7 +32,7 @@ export interface UseCalendarGridRenderersProperties {
 export interface UseCalendarGridRenderersResult {
   renderAllDaySection: (section: { days: Date[] }) => ReactNode;
   /**
-   * A week's day heading as a button that opens the day; nothing for any other heading, which the calendar draws itself.
+   * A week's or day's heading as a button stepping its all-day column; nothing for any other, which the calendar draws itself.
    */
   renderDayHeader: (heading: { day: Date; view: string }) => ReactNode;
   renderEvent: (

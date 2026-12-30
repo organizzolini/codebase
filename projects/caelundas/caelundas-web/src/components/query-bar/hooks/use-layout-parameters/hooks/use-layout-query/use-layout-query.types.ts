@@ -14,7 +14,7 @@ export type LayoutQueryChange = Partial<
     dates: LinkDays;
     /** A day to show the layout's period of. */
     day: string;
-    /** The timeline's period to show, around the days the link holds. */
+    /** The timeline's period to show, around `day`, else the link's days. */
     scale: TimelineScale;
   }
 >;

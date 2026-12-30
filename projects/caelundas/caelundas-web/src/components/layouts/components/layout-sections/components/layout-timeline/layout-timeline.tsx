@@ -11,6 +11,7 @@ import { useLayoutPaging } from "../../../../../calendar-page/components/index-c
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { LayoutTimelineSkeleton } from "../../../../../layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton";
 
+import { TimelineDateMenu } from "./components/timeline-date-menu/timeline-date-menu";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
 import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows";
 import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
@@ -33,6 +34,7 @@ import type {
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { DayOpener } from "../../../layout-calendar/layout-calendar.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";
 
@@ -74,6 +76,10 @@ export interface LayoutTimelineProperties {
    */
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
+   * Shows the period of a day, from a date's menu.
+   */
+  onOpenDay?: DayOpener | undefined;
+  /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.
    */
@@ -103,6 +109,7 @@ export function LayoutTimeline(
     grouping,
     onDateChange,
     onNavigationChange,
+    onOpenDay,
     scale = "month",
     timeZone,
     tree,
@@ -185,9 +192,15 @@ export function LayoutTimeline(
         zoomRange={timeline.zoomRange}
       >
         <TimelineNavigation onNavigationChange={onNavigationChange} />
-        <GanttView
-          className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
-        />
+        <TimelineDateMenu
+          current={scale}
+          onOpenDay={onOpenDay}
+          timeZone={timeZone}
+        >
+          <GanttView
+            className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
+          />
+        </TimelineDateMenu>
       </Gantt>
       {timeline.dialog}
     </div>

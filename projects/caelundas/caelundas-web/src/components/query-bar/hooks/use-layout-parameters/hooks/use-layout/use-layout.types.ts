@@ -1,4 +1,4 @@
-import type { DayOpener } from "../../../../../layouts/components/layout-calendar/components/time-label/time-label.types";
+import type { DayOpener } from "../../../../../layouts/components/layout-calendar/layout-calendar.types";
 import type { LayoutName } from "../../layout-names.types";
 import type { DateRangeValue, RelativePeriod } from "@codebase/presentation";
 
@@ -13,7 +13,7 @@ export type LinkDays = readonly [RelativePeriod] | readonly [string, string];
 export interface UseLayoutResult {
   /** Shows the layout's period of a day. */
   handleDateChange: (date: Date) => void;
-  /** Opens the layout below a day. */
+  /** Opens a day in another layout, or the timeline at another scale. */
   handleDayOpen: DayOpener;
   /** Switches the layout. */
   handleLayoutChange: (layout: LayoutName) => void;

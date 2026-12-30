@@ -11,6 +11,7 @@ import { useAllDayColumns } from "./hooks/use-all-day-columns/use-all-day-column
 import { useAllDayModes } from "./hooks/use-all-day-modes/use-all-day-modes";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
+import type { DayOpener } from "../../layout-calendar.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -22,9 +23,14 @@ import type { ReactNode } from "react";
 export interface CalendarAllDayProperties {
   className?: string;
   days: readonly Date[];
+  /**
+   * How much of one day's column shows, which its date sets apart from the row.
+   */
+  getDayMode: (day: string) => AllDayMode;
   groupColors: ReadonlyMap<string, string> | undefined;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
+  onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
 
@@ -39,9 +45,11 @@ export function CalendarAllDay(
   const {
     className = ALL_DAY_CLASS_NAME,
     days,
+    getDayMode,
     groupColors,
     mode,
     onModeChange,
+    onOpenDay,
     timeZone,
   } = properties;
 
@@ -58,6 +66,11 @@ export function CalendarAllDay(
 
   // 🏗 Setup
   const dates = columns.map((column) => column.day);
+  const opening = {
+    current: days.length > 1 ? "week" : "day",
+    day: dates[0] ?? "",
+    onOpenDay,
+  } as const;
 
   // 💪 Handlers
 
@@ -86,6 +99,7 @@ export function CalendarAllDay(
               mode={weekMode}
               onModeChange={changeWeekMode}
               onSetAll={setAll}
+              opening={opening}
             />
           </div>
           <CalendarAllDayCell
@@ -108,6 +122,7 @@ export function CalendarAllDay(
             mode={mode}
             onModeChange={changeDaysMode}
             onSetAll={week === null ? undefined : setAll}
+            opening={opening}
           />
         </div>
         <div
@@ -125,7 +140,7 @@ export function CalendarAllDay(
               <CalendarAllDayCell
                 className="contents"
                 groups={column.groups}
-                mode={mode}
+                mode={getDayMode(column.day)}
                 place={column.place}
                 timeZone={timeZone}
               />

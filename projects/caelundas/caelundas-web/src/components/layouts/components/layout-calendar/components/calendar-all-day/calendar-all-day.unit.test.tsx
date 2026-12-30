@@ -14,6 +14,7 @@ import type {
   LevelsGrouping,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
+import type { DayOpener } from "../../layout-calendar.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -121,10 +122,12 @@ function Stepped({ days = [DAY] }: Readonly<{ days?: Date[] }>): ReactNode {
 function ui(
   properties: Readonly<{
     days?: readonly Date[];
+    getDayMode?: (day: string) => AllDayMode;
     grouping?: LevelsGrouping;
     groups?: null | readonly LoadedGroup[];
     mode: AllDayMode;
     onModeChange?: (mode: AllDayMode) => void;
+    onOpenDay?: DayOpener;
   }>,
 ): ReactNode {
   const { grouping = FLAT, groups = GROUPS } = properties;
@@ -137,9 +140,11 @@ function ui(
     >
       <CalendarAllDay
         days={properties.days ?? [DAY]}
+        getDayMode={properties.getDayMode ?? (() => properties.mode)}
         groupColors={undefined}
         mode={properties.mode}
         onModeChange={properties.onModeChange ?? (() => {})}
+        onOpenDay={properties.onOpenDay}
         timeZone="UTC"
       />
     </CalendarGroupsHarness>
@@ -152,6 +157,7 @@ describe(CalendarAllDay, () => {
       <CalendarAllDay
         className="calendar-all-day"
         days={[DAY]}
+        getDayMode={() => "grouped"}
         groupColors={undefined}
         mode="grouped"
         onModeChange={vi.fn<(mode: AllDayMode) => void>()}
@@ -435,6 +441,32 @@ describe(CalendarAllDay, () => {
     );
 
     expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
+  });
+
+  it("draws a day in its own state and the rest in the row's, both buttons opening the first day", () => {
+    const onOpenDay = vi.fn<DayOpener>();
+
+    render(
+      ui({
+        days: [DAY, NEXT],
+        getDayMode: (day) => (day === "2026-03-03" ? "contracted" : "grouped"),
+        groups: SHARED,
+        mode: "grouped",
+        onOpenDay,
+      }),
+    );
+
+    expect(screen.getAllByTestId("calendar-all-day-icons")).toHaveLength(1);
+
+    for (const name of [/^W10: /u, /^Mar 3-4: /u]) {
+      fireEvent.contextMenu(screen.getByRole("button", { name }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Open day" }));
+    }
+
+    expect(onOpenDay.mock.calls).toStrictEqual([
+      ["day", "2026-03-03"],
+      ["day", "2026-03-03"],
+    ]);
   });
 
   describe("the All week row", () => {

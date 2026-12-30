@@ -10,7 +10,8 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import { CalendarMonthCell } from "./calendar-month-cell";
 
 import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { DayOpener } from "../../../time-label/time-label.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
+import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
 const DAY = "2026-03-10";
@@ -38,6 +39,8 @@ function GroupsWrapper({
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
     groups?: null | readonly LoadedGroup[];
+    mode?: AllDayMode;
+    onModeChange?: (mode: AllDayMode) => void;
     onOpenDay?: DayOpener | undefined;
     open?: readonly string[];
   } = {},
@@ -52,6 +55,8 @@ function renderCell(
         groupColors={undefined}
         isOutside={properties.isOutside ?? false}
         isToday={properties.isToday ?? false}
+        mode={properties.mode ?? "grouped"}
+        onModeChange={properties.onModeChange ?? (() => {})}
         onOpenDay={properties.onOpenDay}
         timeZone="UTC"
         week={WEEK}
@@ -69,6 +74,8 @@ describe(CalendarMonthCell, () => {
         groupColors={undefined}
         isOutside={false}
         isToday={false}
+        mode="grouped"
+        onModeChange={() => {}}
         timeZone="UTC"
         week={WEEK}
       />,
@@ -89,7 +96,11 @@ describe(CalendarMonthCell, () => {
     ).toStrictEqual(["2", "1"]);
     expect(
       screen.getAllByRole("button").map((button) => button.ariaLabel),
-    ).toStrictEqual(["Aspect, 2 events", "Sign, 1 events"]);
+    ).toStrictEqual([
+      "Tue 10, March 2026: Name. Click for Card. Right-click to choose.",
+      "Aspect, 2 events",
+      "Sign, 1 events",
+    ]);
   });
 
   it("draws no pills while the groups load", () => {
@@ -108,31 +119,53 @@ describe(CalendarMonthCell, () => {
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("opens the week from the number alone, not from the cell, a group or its events", () => {
+  it("steps its state from the date alone, opening its groups with Card and closing them with Icon", () => {
+    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+
+    renderCell({ onModeChange });
+
+    fireEvent.click(screen.getByTestId("calendar-month-cell"));
+
+    expect(onModeChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Tue 10/u }));
+
+    expect(onModeChange).toHaveBeenCalledExactlyOnceWith("expanded");
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Tue 10/u }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Icon" }));
+
+    expect(onModeChange).toHaveBeenLastCalledWith("contracted");
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
+  });
+
+  it("draws its groups as one row of icons in Icon", () => {
+    renderCell({ mode: "contracted" });
+
+    expect(screen.getByTestId("calendar-all-day-icons")).toBeDefined();
+    expect(screen.getAllByTestId("pill-count")).toHaveLength(2);
+  });
+
+  it("opens the day in another layout from the date's menu", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
     renderCell({ onOpenDay });
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Tue 10/u }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open week" }));
 
-    fireEvent.click(screen.getByTestId("calendar-month-cell"));
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
-    fireEvent.click(screen.getByTestId("calendar-group-list"));
-
-    expect(onOpenDay).not.toHaveBeenCalled();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Open the week of 2026-03-10" }),
-    );
-
-    expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("week", "2026-03-10");
+    expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("week", DAY);
   });
 
-  it("is plain without a way to open a day", () => {
-    renderCell({ isOutside: true, isToday: true });
+  it("marks today, its date filled", () => {
+    renderCell({ isToday: true });
 
-    expect(screen.queryByTestId("calendar-month-cell-area")).toBeNull();
+    expect(screen.getByTestId("calendar-month-cell").dataset["today"]).toBe(
+      "true",
+    );
     expect(
-      screen.getByTestId("calendar-month-cell").matches("[data-today=true]"),
-    ).toBe(true);
+      screen.getByRole("button", { name: /^Tue 10/u }).className,
+    ).toContain("bg-primary");
   });
 
   it("dims a day outside the month through its marker", () => {

@@ -8,9 +8,9 @@ import { MONTH_CLASS_NAME } from "../layout-calendar-month/layout-calendar-month
 
 import { CalendarYearCell } from "./components/calendar-year-cell/calendar-year-cell";
 
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { CalendarPeriodBandProperties } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
-import type { DayOpener } from "../../../time-label/time-label.types";
 import type { YearPeriod } from "./calendar-year-grid.types";
 import type { ReactNode } from "react";
 
@@ -59,18 +59,30 @@ export function CalendarYearGrid(
     () => listYearPeriods(grid).map(({ place }) => place),
     [grid, listYearPeriods],
   );
-  const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
+  const bars = usePeriodBands(mode, places);
+  // The months start in Name whatever the link's state, which is the bars'.
+  const months = usePeriodBands(
+    "grouped",
+    grid.halves.flatMap(({ quarters }) =>
+      quarters.flatMap((quarter) => quarter.months),
+    ),
+  );
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
+  const setAll = (next: AllDayMode): void => {
+    bars.setAll(next);
+    months.setAll(next);
+  };
   const toBand = (
     period: YearPeriod,
   ): Omit<CalendarPeriodBandProperties, "kind"> => ({
     groupColors,
     label: period.label,
-    mode: getBarMode(period.place),
-    onModeChange: setBarMode(period.place),
+    mode: bars.getBarMode(period.place),
+    onModeChange: bars.setBarMode(period.place),
     onSetAll: setAll,
+    opening: { current: "year", day: period.span.first, onOpenDay },
     span: period.span,
     timeZone,
   });
@@ -117,8 +129,11 @@ export function CalendarYearGrid(
                     key={month}
                     groupColors={groupColors}
                     isCurrent={today.startsWith(month)}
+                    mode={months.getBarMode(month)}
                     month={month}
+                    onModeChange={months.setBarMode(month)}
                     onOpenDay={onOpenDay}
+                    onSetAll={setAll}
                     quarter={quarter.span}
                     timeZone={timeZone}
                   />
