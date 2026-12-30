@@ -7,6 +7,7 @@ import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/mo
 import { startPostgresContainer } from "../../../postgres-container/postgres-container.utilities";
 
 import type {
+  QuerySqlEntity,
   QuerySqlMap,
   QuerySqlStorage,
 } from "../../../../src/modules/query-sql/query-sql.types";
@@ -83,6 +84,30 @@ const ITEM_ROWS = `
 const TAG_ROWS =
   "(1, 1), (2, 2), (3, 2), (3, 3), (4, 3), (5, 1), (5, 2), (6, 9), (10, 1), (10, 3)";
 
+/** The attributes whose headings stand for an entity, each with its table. */
+const ENTITY_ATTRIBUTES = new Set(["color", "material"]);
+
+/** Each property's terms over an entity. */
+const PROPERTY_TERMS: Readonly<Record<string, readonly string[]>> = {
+  "full-title": [`e."title"`],
+  key: [`e."title"`],
+  weight: [`e."weight"`],
+  years: [`e."first"`, `e."last"`],
+};
+
+/** Tags' entities: one twice, one with no end, a decoy. */
+const TAG_ENTITY_ROWS = `
+  ('wood', 'Wood, "hard"', 5, 1, 10),
+  ('wood', 'Wood, "hard"', 5, 1, 10),
+  ('oak', 'Oak', NULL, 4, NULL),
+  ('other', 'Decoy', 9, 9, 9)`;
+
+/** Flags' entities, blue having no start and green only a title. */
+const COLOR_ENTITY_ROWS = `
+  ('red', 'Red', 7, 2, 3),
+  ('green', 'Green', NULL, NULL, NULL),
+  ('blue', 'Blue', NULL, NULL, 3)`;
+
 // 🧩 Helpers
 
 /** Creates and fills both copies in `fixture_analytical`, the other columns following `id`. */
@@ -96,6 +121,8 @@ class CreateQuerySqlFixture1767225900000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     const columns = `id bigint, name text, rank bigint, is_red boolean, is_green boolean, is_blue boolean,
       score double precision, born date, seen timestamptz, key uuid, active boolean`;
+    const entity =
+      "slug text, title text, weight bigint, first bigint, last bigint";
     // Records without a rank have none of these either.
     await queryRunner.query(
       `CREATE SCHEMA fixture_analytical;
@@ -108,6 +135,14 @@ class CreateQuerySqlFixture1767225900000 implements MigrationInterface {
            CASE WHEN v.rank IS NOT NULL THEN v.id % 2 = 1 END
          FROM (VALUES ${ITEM_ROWS}) AS v(id, name, rank, is_red, is_green, is_blue);
        INSERT INTO fixture_analytical.item_tag_source VALUES ${TAG_ROWS};
+       CREATE TABLE fixture_analytical.item_material_source (${entity});
+       CREATE TABLE fixture_analytical.item_color_source (${entity});
+       INSERT INTO fixture_analytical.item_material_source VALUES ${TAG_ENTITY_ROWS};
+       INSERT INTO fixture_analytical.item_color_source VALUES ${COLOR_ENTITY_ROWS};
+       CREATE TABLE fixture_analytical.item_material (${entity}) USING ducklake;
+       CREATE TABLE fixture_analytical.item_color (${entity}) USING ducklake;
+       INSERT INTO fixture_analytical.item_material SELECT * FROM fixture_analytical.item_material_source;
+       INSERT INTO fixture_analytical.item_color SELECT * FROM fixture_analytical.item_color_source;
        CREATE TABLE fixture_analytical.item (${columns}) USING ducklake;
        CREATE TABLE fixture_analytical.item_tag (item_id bigint, tag_id bigint) USING ducklake;
        INSERT INTO fixture_analytical.item SELECT * FROM fixture_analytical.item_source;
@@ -191,6 +226,15 @@ export function querySqlFixtureMap(
   ]);
 
   return {
+    entityOf: (attribute): QuerySqlEntity | undefined =>
+      ENTITY_ATTRIBUTES.has(attribute)
+        ? {
+            from: `"item_${attribute}${suffix}" as e`,
+            key: `e."slug"`,
+            read: () => undefined,
+            termsOf: (slug) => PROPERTY_TERMS[slug] ?? [],
+          }
+        : undefined,
     items: { from: `"item${suffix}" as n`, id: `n."id"` },
     read: (slug) => storages.get(slug),
     ties: [`n."id"`],

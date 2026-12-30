@@ -684,13 +684,13 @@ with a letter, so it can prefix a variable and name a database unquoted.
 
 One service writes each part of a query. Import its module and inject it:
 
-| Service                     | Writes                                                  |
-| --------------------------- | ------------------------------------------------------- |
-| `QuerySqlFilteringService`  | Which records a filter and the opened paths keep        |
-| `QuerySqlGroupingService`   | A page of headings, with their counts and metrics       |
-| `QuerySqlPaginationService` | A page of records                                       |
-| `QuerySqlSelectingService`  | The columns, measures and metrics those two pages read  |
-| `QuerySqlSortingService`    | The terms a page of records is sorted by, ties included |
+| Service                     | Writes                                                   |
+| --------------------------- | -------------------------------------------------------- |
+| `QuerySqlFilteringService`  | Which records a filter and the opened paths keep         |
+| `QuerySqlGroupingService`   | A page of headings, their counts, metrics and properties |
+| `QuerySqlPaginationService` | A page of records                                        |
+| `QuerySqlSelectingService`  | The columns, measures and metrics those two pages read   |
+| `QuerySqlSortingService`    | The terms a page of records is sorted by, ties included  |
 
 A site needs the first three; the other two are what the pages are built from.
 
@@ -751,8 +751,8 @@ names its ids twice, joined and in a `where`, as the join alone reads every file
 `QuerySqlGroupingService.compileFacet(query, map, binder)` is a page of the
 headings of `query.field` among the records `filter` and `paths` keep. Its
 statement's rows hold `total` (headings with records), `items` (records kept),
-`slug`, `count` and one column per metric; a page with no heading keeps one row,
-its `slug` and `count` null.
+`slug`, `count` and one column per metric and property; a page with no heading
+keeps one row, its `slug` and `count` null.
 
 - A `flags` or `link` attribute lists its `values` in menu order; a `column` or
   `custom` one its keys in their own order, `slug` being the key as text (a
@@ -769,6 +769,17 @@ its `slug` and `count` null.
   measure a `sum`, `min` or `max` over a record's term. Guard divisions with
   `nullif` and divide doubles. One measure name means one SQL and aggregate.
   Names and SQL come from constants.
+- `properties` reads what each heading stands for, whatever the filter. The
+  map's `entityOf` gives an attribute's entity: its table (`from`), the `key`
+  matching a heading's slug, and each property's terms (`termsOf`), one or two for
+  a period. All of that SQL comes from constants, never from a reader.
+- A property's column, named by its slug, holds its values as text: an empty
+  array when every term is null, an empty string for the open side of a period,
+  and null under `other` or a heading with no entity. A term must already be
+  written as filters write it: a whole double reads `2.0` on DuckDB and `2` on
+  Postgres.
+- Properties of a field without an entity, or unknown ones, throw a `RangeError`;
+  one named as a metric or a column above throws an `Error`.
 
 ```ts
 const binder = new QuerySqlBinder();

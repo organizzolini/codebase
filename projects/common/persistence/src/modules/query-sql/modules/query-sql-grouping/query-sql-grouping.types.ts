@@ -51,3 +51,12 @@ export interface HeadingSql {
   /** The heading's slug, null under none. */
   readonly slug: string;
 }
+
+/** The properties read for each heading, both parts empty for none. */
+export interface PropertiesSql {
+  /** The result's columns, one a property. */
+  readonly columns: readonly string[];
+
+  /** What joins at most one entity to each heading, `p`. */
+  readonly join: string;
+}

@@ -116,6 +116,7 @@ export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
 export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
 export type {
   QuerySqlCondition,
+  QuerySqlEntity,
   QuerySqlGroupingQuery,
   QuerySqlHeading,
   QuerySqlLinkTable,

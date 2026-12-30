@@ -34,7 +34,7 @@ type Case = readonly [
 interface Row {
   readonly count: null | number;
   readonly items: number;
-  readonly [metric: string]: null | number | string;
+  readonly [column: string]: null | number | readonly string[] | string;
   readonly slug: null | string;
   readonly total: number;
 }
@@ -619,6 +619,134 @@ describe(QuerySqlGroupingService, () => {
 
         await expect(facet(own, { field: "material" })).resolves.toStrictEqual([
           { count: 12, items: 12, slug: "other", total: 1 },
+        ]);
+      });
+
+      it("shows each of a record's headings its own properties", async () => {
+        expect.hasAssertions();
+
+        // Records 3 and 5 are both wood and oak.
+        const rows = await facet(map, {
+          field: "material",
+          filter: {
+            or: ["3", "5"].map((rank) => ({
+              condition: { field: "rank", operator: "is", values: [rank] },
+            })),
+          },
+          metrics: METRICS.slice(0, 1),
+          properties: ["years", "full-title", "weight", "years"],
+        });
+
+        expect(rows).toStrictEqual([
+          {
+            count: 2,
+            "full-title": ['Wood, "hard"'],
+            items: 2,
+            mean: 4,
+            slug: "wood",
+            total: 3,
+            weight: ["5"],
+            years: ["1", "10"],
+          },
+          {
+            count: 2,
+            "full-title": ["Oak"],
+            items: 2,
+            mean: 4,
+            slug: "oak",
+            total: 3,
+            weight: [],
+            years: ["4", ""],
+          },
+          {
+            count: 1,
+            "full-title": null,
+            items: 2,
+            mean: 3,
+            slug: "metal",
+            total: 3,
+            weight: null,
+            years: null,
+          },
+        ]);
+      });
+
+      it("reads each nested facet's own properties", async () => {
+        expect.hasAssertions();
+
+        const properties = ["full-title", "years"];
+        const outer = await facet(map, { field: "color", properties });
+        const inner = await facet(map, {
+          field: "material",
+          paths: [[{ field: "color", value: "red" }]],
+          properties,
+        });
+
+        expect(
+          [...outer, ...inner].map((row) => [
+            row.slug,
+            row.count,
+            row["full-title"],
+            row["years"],
+          ]),
+        ).toStrictEqual([
+          ["blue", 2, ["Blue"], ["", "3"]],
+          ["green", 4, ["Green"], []],
+          ["red", 4, ["Red"], ["2", "3"]],
+          ["other", 5, null, null],
+          ["wood", 4, ['Wood, "hard"'], ["1", "10"]],
+          ["oak", 2, ["Oak"], ["4", ""]],
+          ["metal", 2, null, null],
+        ]);
+      });
+
+      it("gives the records with no value none, not an entity named `other`", async () => {
+        expect.hasAssertions();
+
+        const rows = await facet(
+          { ...map, entityOf: () => map.entityOf?.("material") },
+          { field: "name", properties: ["full-title"] },
+        );
+
+        expect(
+          rows
+            .filter(({ slug }) => slug === "other")
+            .map((row) => row["full-title"]),
+        ).toStrictEqual([["Decoy"], null]);
+      });
+
+      it("reads a property named as a statement's own part", async () => {
+        expect.hasAssertions();
+
+        const rows = await facet(map, {
+          field: "color",
+          page: { limit: 1, offset: 0 },
+          properties: ["key"],
+        });
+
+        expect(rows).toStrictEqual([
+          { count: 2, items: 12, key: ["Blue"], slug: "blue", total: 4 },
+        ]);
+      });
+
+      it("reads the properties of the page's headings alone", async () => {
+        expect.hasAssertions();
+
+        const query = { field: "material", properties: ["weight"] };
+        const second = await facet(map, {
+          ...query,
+          page: { limit: 1, offset: 1 },
+        });
+        const past = await facet(map, {
+          ...query,
+          page: { limit: 1, offset: 50 },
+        });
+
+        expect(second).toStrictEqual([
+          { count: 3, items: 12, slug: "oak", total: 4, weight: [] },
+        ]);
+        expect(past).toStrictEqual([
+          { count: null, items: 12, slug: null, total: 4, weight: null },
         ]);
       });
 

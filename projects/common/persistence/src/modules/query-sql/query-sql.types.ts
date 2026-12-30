@@ -15,6 +15,21 @@ export interface QuerySqlCondition {
   readonly values: readonly string[];
 }
 
+/** What headings stand for. Its SQL comes from constants, never a reader. */
+export interface QuerySqlEntity {
+  /** The entities' `from` clause, one row or equal rows for each. */
+  readonly from: string;
+
+  /** The term over an entity matching a heading's slug. */
+  readonly key: string;
+
+  /** A property's storage over an entity, or undefined for an unknown slug. */
+  readonly read: (slug: string) => QuerySqlStorage | undefined;
+
+  /** Its terms as filters write them: two a period, none when unknown. */
+  readonly termsOf: (slug: string) => readonly string[];
+}
+
 /** One facet of headings to compile. */
 export interface QuerySqlGroupingQuery {
   /** The facet's attribute. */
@@ -34,6 +49,9 @@ export interface QuerySqlGroupingQuery {
 
   /** The headings opened on the way to each page, one page a path; one path of none by default. */
   readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
+
+  /** The slugs of the properties read for each heading. */
+  readonly properties?: readonly string[] | undefined;
 }
 
 /** One heading of an opened path. */
@@ -77,6 +95,9 @@ export interface QuerySqlLinkTable {
 
 /** Where a project's records and their attributes are stored. */
 export interface QuerySqlMap {
+  /** What an attribute's headings stand for, or undefined for nothing. */
+  readonly entityOf?: (attribute: string) => QuerySqlEntity | undefined;
+
   /** The records' `from` clause, and the term of one record's id. */
   readonly items: { readonly from: string; readonly id: string };
 

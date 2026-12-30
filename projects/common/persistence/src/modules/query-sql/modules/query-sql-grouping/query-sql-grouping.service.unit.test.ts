@@ -130,6 +130,52 @@ describe(QuerySqlGroupingService, () => {
     });
 
     it.each([
+      ["rank", "years", "rank has no properties."],
+      ["material", "height", "Unknown property height."],
+    ])("refuses a facet of %s with its %s", async (field, slug, message) => {
+      expect.hasAssertions();
+
+      await expect(
+        service.compileFacet(
+          { field, page: { limit: 1, offset: 0 }, properties: [slug] },
+          facetMap(),
+          new QuerySqlBinder(),
+        ),
+      ).rejects.toThrow(new RangeError(message));
+    });
+
+    it.each(["count", "items", "slug", "total", "mean"])(
+      "refuses a property named as the %s column",
+      async (slug) => {
+        expect.hasAssertions();
+
+        const metrics = [{ measures: [], slug: "mean", sql: `"count"` }];
+        const map: QuerySqlMap = {
+          ...facetMap(),
+          entityOf: () => ({
+            from: "entities as e",
+            key: `e."slug"`,
+            read: () => undefined,
+            termsOf: () => [`e."title"`],
+          }),
+        };
+
+        await expect(
+          service.compileFacet(
+            {
+              field: "material",
+              metrics,
+              page: { limit: 1, offset: 0 },
+              properties: [slug],
+            },
+            map,
+            new QuerySqlBinder(),
+          ),
+        ).rejects.toThrow(`Two columns are named ${slug}.`);
+      },
+    );
+
+    it.each([
       ["SQL", { aggregate: "sum", name: "part", sql: `n."id"` }],
       ["aggregate", { aggregate: "max", name: "part", sql: `n."rank"` }],
     ] as const)(
