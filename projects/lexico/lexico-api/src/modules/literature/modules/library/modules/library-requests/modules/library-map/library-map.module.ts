@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { QuerySqlFilteringModule } from "@codebase/persistence";
 
-import { QueryErrorsModule } from "../../../../../queries/modules/query-errors/query-errors.module";
+import { QueryErrorsModule } from "../../../../../../../queries/modules/query-errors/query-errors.module";
 
 import { LibraryMapService } from "./library-map.service";
 

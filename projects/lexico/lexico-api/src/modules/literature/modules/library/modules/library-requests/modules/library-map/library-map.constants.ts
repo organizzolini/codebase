@@ -1,7 +1,7 @@
 import {
   LIBRARY_ERAS,
   LIBRARY_SEARCH_ATTRIBUTE,
-} from "../library-attributes/library-attributes.constants";
+} from "../../../library-attributes/library-attributes.constants";
 
 import type { LibraryColumn, LibraryEntity } from "./library-map.types";
 

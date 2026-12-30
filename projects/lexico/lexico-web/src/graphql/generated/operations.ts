@@ -827,6 +827,8 @@ export type Query = {
   /** Every root, attribute and value a library query can name, its limits, and the metrics of a heading. */
   libraryAttributes: Attributes;
   libraryChildren: LibraryTextsPage;
+  /** One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for. */
+  libraryFacet: FacetPage;
   libraryFacets: LibraryFacets;
   libraryWorks: LibraryTextsPage;
   lines: LineConnection;
@@ -908,6 +910,12 @@ export type QueryLibraryChildrenArgs = {
   pageSize?: InputMaybe<Scalars['Int']['input']>;
   parentTextId: Scalars['ID']['input'];
   search?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryLibraryFacetArgs = {
+  metrics?: InputMaybe<Array<Scalars['String']['input']>>;
+  query: QueryInput;
 };
 
 

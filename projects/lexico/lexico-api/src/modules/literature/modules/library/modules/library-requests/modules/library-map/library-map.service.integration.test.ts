@@ -26,24 +26,24 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
-} from "../../../../../../../testing/database";
-import { seedLibraryTexts } from "../../../../../../../testing/literature/library-texts";
-import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
-import { QueryFiltersService } from "../../../../../queries/modules/query-filters/query-filters.service";
-import { LiteratureMappingService } from "../../../literature-mapping/literature-mapping.service";
-import { LibraryService } from "../../library.service";
-import { LibraryAttributesService } from "../library-attributes/library-attributes.service";
-import { LibraryQueryService } from "../library-query/library-query.service";
+} from "../../../../../../../../../testing/database";
+import { seedLibraryTexts } from "../../../../../../../../../testing/literature/library-texts";
+import { QueryErrorsService } from "../../../../../../../queries/modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "../../../../../../../queries/modules/query-filters/query-filters.service";
+import { LiteratureMappingService } from "../../../../../literature-mapping/literature-mapping.service";
+import { LibraryService } from "../../../../library.service";
+import { LibraryAttributesService } from "../../../library-attributes/library-attributes.service";
+import { LibraryQueryService } from "../../../library-query/library-query.service";
 import {
   andClauses,
   authorFilterClause,
   textScopeClause,
-} from "../library-query/library.functions";
+} from "../../../library-query/library.functions";
 
 import { LibraryMapService } from "./library-map.service";
 
-import type { QueryFiltering } from "../../../../../queries/queries.types";
-import type { LibraryFilters } from "../library-query/library-query.types";
+import type { QueryFiltering } from "../../../../../../../queries/queries.types";
+import type { LibraryFilters } from "../../../library-query/library-query.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 type Node = QueryFiltering["root"];
@@ -652,7 +652,7 @@ describe("library map integration suite", () => {
 
     await expect(
       readFacet("work", {
-        path: [{ field: "author", value: "ovid" }],
+        paths: [[{ field: "author", value: "ovid" }]],
         properties,
       }),
     ).resolves.toStrictEqual([
@@ -665,14 +665,14 @@ describe("library map integration suite", () => {
     expect.hasAssertions();
 
     await expect(
-      readFacet("material", { path: [{ field: "era", value: "other" }] }),
+      readFacet("material", { paths: [[{ field: "era", value: "other" }]] }),
     ).resolves.toStrictEqual([
       ["bronze", 1],
       ["marble", 2],
       ["marble-limestone", 1],
     ]);
     await expect(
-      readFacet("work", { path: [{ field: "province", value: "other" }] }),
+      readFacet("work", { paths: [[{ field: "province", value: "other" }]] }),
     ).resolves.toHaveLength(7);
   });
 

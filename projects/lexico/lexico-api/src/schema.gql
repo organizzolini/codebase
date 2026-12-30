@@ -981,6 +981,11 @@ type Query {
     """Marks matches in the children; never narrows them."""
     search: String
   ): LibraryTextsPage!
+
+  """
+  One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for.
+  """
+  libraryFacet(metrics: [String!], query: QueryInput!): FacetPage!
   libraryFacets: LibraryFacets!
   libraryWorks(
     authorId: ID!

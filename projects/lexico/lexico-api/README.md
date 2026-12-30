@@ -207,6 +207,25 @@ Its limits:
 - When a vector cannot be had, the query fails with `MEANING_UNAVAILABLE`, and
   the cause is logged. Queries without `means` are not affected.
 
+## Library queries
+
+The library's readable texts are queried as the lemmas are, with the same
+`QueryInput`:
+
+- `libraryAttributes`: what a query may name, its limits and its metrics.
+- `libraryFacet`: one page of headings, such as each author, with how many texts
+  each holds.
+
+Beside its `query`, `libraryFacet` takes `metrics`, the slugs of what to total
+over a heading's texts: `texts`, `works` and `total-words`. They follow the
+filter. A heading's `properties`, such as an author's full name, era and years,
+do not: they are the selected attributes that the heading fixes, or all of them
+without a `selecting`, and each is on the outermost facet that fixes it.
+
+`sorting` orders headings by `count`, by any metric, asked for or not, by the
+facet's own attribute when it can be sorted by, or by a property of what they
+stand for. Any other sort leaves the facet in its own order.
+
 ## GraphQL types
 
 The API's object types are its own, not lexico-db' TypeORM entities.
