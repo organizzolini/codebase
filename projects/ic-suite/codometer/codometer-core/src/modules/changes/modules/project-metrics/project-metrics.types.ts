@@ -1,14 +1,11 @@
+import type { SideProject } from "../side-measurement/side-measurement.types";
+import type { Branch } from "@codebase/processes";
+import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
-  MeasureArguments,
-  MeasurementResult,
-} from "../../../measure/measure.types";
-import type { Project } from "../projects/projects.types";
-import type { Branch, Snapshot } from "@codebase/processes";
-import type {
-  ResolvedCodometerChanges,
-  ResolvedCodometerConfiguration,
-} from "@codometer/input";
-import type { ChangeFailure, ProjectMetrics } from "@codometer/interface";
+  ChangeFailure,
+  CodometerReport,
+  ProjectMetrics,
+} from "@codometer/interface";
 
 // 🏷️ Types
 
@@ -23,37 +20,30 @@ export interface MeasureProjectsArguments {
   branch: Branch;
   /** The top configuration's path, which measures the repository root. */
   configurationPath: string;
+  /** The folder of the one project to measure; every touched project when undefined. */
+  project?: string | undefined;
   settings: ResolvedCodometerChanges;
 }
 
 /** A touched project, and how to measure it. */
 export interface PreparedProject {
-  /** Why it cannot be measured, else the measurement of each side. */
-  sides:
-    | Error
-    | { after: MeasureArguments; before: MeasureArguments | undefined };
+  /** What each side measures, or why it cannot. */
+  sides: Error | { after: SideProject; before: SideProject | undefined };
   /** What is left unread on both sides. */
   skipped: ChangeFailure[];
   target: ProjectTarget;
 }
 
-/** What measuring one project gave: each side's measurement, or what was thrown. */
+/** What measuring a project gave: each side's report, or why none. */
 export interface ProjectOutcome {
   measured: {
-    after: MeasurementResult | undefined;
-    before?: MeasurementResult | undefined;
-    /** Thrown by the before side when `after` is there, else by the project. */
+    after: CodometerReport | undefined;
+    before?: CodometerReport | undefined;
+    /** The before side's when `after` is there, else the project's. */
     error?: unknown;
   };
   skipped: ChangeFailure[];
   target: ProjectTarget;
-}
-
-/** A project of the after side, and where it was before. */
-export interface ProjectPair {
-  after: Project;
-  /** Undefined for a new project. */
-  before: string | undefined;
 }
 
 /** One project to measure on both sides. */
@@ -64,14 +54,4 @@ export interface ProjectTarget {
   name: string;
   /** Its folder now, relative. */
   root: string;
-}
-
-/** One side of one project, to be measured. */
-export interface SideArguments {
-  branch: Branch;
-  configuration: ResolvedCodometerConfiguration;
-  /** The project's folder on that side, relative. */
-  root: string;
-  side: Snapshot;
-  target: ProjectTarget;
 }

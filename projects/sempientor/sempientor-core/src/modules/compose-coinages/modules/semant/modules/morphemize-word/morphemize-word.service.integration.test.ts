@@ -1,20 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
+  insertedId,
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../testing/database/sempientor-database";
 
 import { MorphemizeWordModule } from "./morphemize-word.module";
 import { MorphemizeWordService } from "./morphemize-word.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** One dictionary entry of the hand-built lexicon: senses in dictionary order. */
 interface Entry {
@@ -80,16 +76,6 @@ describe(MorphemizeWordService, () => {
   let database: DatabaseTestingModule;
   let service: MorphemizeWordService;
 
-  /** The one value of an insert that returns `id`. */
-  async function one(sql: string, parameters: unknown[]): Promise<string> {
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      sql,
-      parameters,
-    );
-
-    return rows[0]?.id ?? "";
-  }
-
   /** States that `word` splits into the morphemes, in word order, as Wiktionary lists it. */
   async function state(
     lemma: string,
@@ -109,14 +95,16 @@ describe(MorphemizeWordService, () => {
   /** Builds the lexicon, the affixes with their senses, and stated readings. */
   async function seed(): Promise<void> {
     for (const entry of ENTRIES) {
-      const word = await one(
+      const word = await insertedId(
+        database,
         `insert into words (language, lemma, part_of_speech, etymology_number)
          values ($1, $2, $3, 0) returning id`,
         [entry.language ?? "en", entry.lemma, entry.partOfSpeech],
       );
 
       for (const [position, gloss] of entry.glosses.entries()) {
-        await one(
+        await insertedId(
+          database,
           "insert into senses (word_id, position, gloss) values ($1, $2, $3) returning id",
           [word, position, gloss],
         );
@@ -124,21 +112,24 @@ describe(MorphemizeWordService, () => {
     }
 
     for (const form of ["happy", "doable", "kind", "well"]) {
-      await one(
+      await insertedId(
+        database,
         "insert into morphemes (form, kind, language) values ($1, 'root', 'en') returning id",
         [form],
       );
     }
 
     for (const affix of AFFIXES) {
-      const id = await one(
+      const id = await insertedId(
+        database,
         `insert into morphemes (form, kind, language, word_count)
          values ($1, $2, 'en', $3) returning id`,
         [affix.form, affix.kind, affix.words],
       );
 
       if (affix.words > 0) {
-        await one(
+        await insertedId(
+          database,
           `insert into morpheme_speech_parts (morpheme_id, part_of_speech, word_count)
            values ($1, 'noun', $2) returning id`,
           [id, affix.words],
@@ -146,7 +137,8 @@ describe(MorphemizeWordService, () => {
       }
 
       for (const [position, definition] of affix.definitions.entries()) {
-        await one(
+        await insertedId(
+          database,
           `insert into morpheme_senses (morpheme_id, position, definition, selected_parts_of_speech)
            values ($1, $2, $3, '{}') returning id`,
           [id, position, definition],
@@ -190,16 +182,9 @@ describe(MorphemizeWordService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [MorphemizeWordModule],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(MorphemizeWordModule);
     service = database.module.get(MorphemizeWordService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(

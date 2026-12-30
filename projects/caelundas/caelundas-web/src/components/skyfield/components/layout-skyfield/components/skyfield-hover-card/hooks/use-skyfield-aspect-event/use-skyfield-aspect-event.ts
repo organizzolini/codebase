@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
 
 import { calendarEventsOptions } from "../../../../../../../calendar-frame/events-api.utilities";
-import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";

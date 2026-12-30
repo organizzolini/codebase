@@ -12,7 +12,6 @@ import type { UseLayoutParametersResult } from "../../../query-bar/hooks/use-lay
 import type { CalendarData } from "./calendar-loader.types";
 
 const HANDLERS: UseLayoutParametersResult = {
-  handleAllDayModeChange: () => {},
   handleDateChange: () => {},
   handleDayOpen: () => {},
   handleLayoutChange: () => {},
@@ -26,14 +25,14 @@ const LOADED: CalendarData = {
   catalog: CATALOG,
   emptiness: null,
   events: [],
-  facets: [],
   filter: undefined,
-  grouping: { levels: [] },
+  grouping: { facets: [] },
   groups: null,
   layout: "calendar-month",
   metrics: null,
   page: null,
   timezone: "America/New_York",
+  valuedAttributes: [],
 };
 
 describe(IndexCalendar, () => {

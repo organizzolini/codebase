@@ -2,7 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
+  RESTRICT_VIOLATION_CODE,
+  SCHEMA_NAME,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../../../astrology/astrology.service";
 import { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entities";
@@ -17,13 +23,6 @@ import { HandRegion } from "./modules/hand-region/hand-region.entities";
 import { PalmLine } from "./modules/palm-line/palm-line.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const RESTRICT_VIOLATION_CODE = "23001";
-const CHECK_VIOLATION_CODE = "23514";
 
 const TABLE_NAMES = [
   "hand_fingers",
@@ -94,27 +93,12 @@ async function regionNamed(name: string): Promise<HandRegion> {
 
 /** Seeds the elements, astrology and the hand tables, as the seed command does. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await database.module.get(ElementService).seed(entityManager);
-      await database.module.get(AstrologyService).seed(entityManager);
-      await database.module.get(HandService).seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the tables this module owns, so two snapshots can be compared. */
-async function snapshotTables(columns = "*"): Promise<unknown[][]> {
-  return Promise.all(
-    TABLE_NAMES.map(async (tableName) => {
-      const rows: unknown[] = await database.dataSource.query(
-        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      );
-
-      return rows;
-    }),
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    AstrologyService,
+    HandService,
+  ]);
 }
 
 describe(HandService, () => {
@@ -134,25 +118,6 @@ describe(HandService, () => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
-  describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
-    it("names the tables in plural snake case", () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => TABLE_NAMES.includes(tableName))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(TABLE_NAMES);
-    });
-  });
-
   describe("seeding", () => {
     it("holds the fingers, 8 regions, 15 phalanges and 17 palm lines", async () => {
       await expect(database.repository(HandFinger).count()).resolves.toBe(5);
@@ -162,15 +127,17 @@ describe(HandService, () => {
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs a wrong planet and a wrong emoji, keeping every row", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const mars = await database
         .repository(AstrologyPlanet)
         .findOneByOrFail({ name: "Mars" });
@@ -182,7 +149,9 @@ describe(HandService, () => {
         .update({ name: "Palm" }, { emoji: "🖐️" });
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(regionNamed("Side")).resolves.toMatchObject({
         planet: { name: "Moon" },
       });

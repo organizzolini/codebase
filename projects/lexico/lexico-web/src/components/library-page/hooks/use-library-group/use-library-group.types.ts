@@ -25,7 +25,7 @@ export interface UseLibraryGroupResult {
     groups: readonly LibraryGroupField[],
   ) => null | string;
   /**
-   * The levels in the order the attributes are given.
+   * The facets in the order the attributes are given.
    */
   reorderGroups: (
     groups: readonly LibraryGroupField[],

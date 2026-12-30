@@ -1,47 +1,29 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { AFFIRMANCY_DATABASE_MIGRATIONS } from "@codebase/affirmancy-db";
-import { startPostgresContainer } from "@codebase/persistence/testing";
+import {
+  runCommand,
+  startAffirmancyCli,
+  STARTUP_TIMEOUT_MILLISECONDS,
+} from "../../../../../testing/run-command";
 
-import { runCommand } from "../../../../../testing/run-command";
+import type { AffirmancyCli } from "../../../../../testing/run-command";
 
-import type { StartedPostgresContainer } from "@codebase/persistence/testing";
-import type { Type } from "@nestjs/common";
-
-const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The application module, imported after the environment is set. */
-let AffirmancyCliModule: Type<unknown>;
-let container: StartedPostgresContainer;
-let previousEnvironment: NodeJS.ProcessEnv;
+let affirmancy: AffirmancyCli;
 
 describe("affirmancy-cli threads", () => {
   beforeAll(async () => {
-    previousEnvironment = { ...process.env };
-    container = await startPostgresContainer({
-      migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
-      project: "affirmancy",
-    });
-    Object.assign(process.env, container.environment);
-    ({ AffirmancyCliModule } =
-      await import("../../../../affirmancy-cli.module"));
+    affirmancy = await startAffirmancyCli();
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previousEnvironment)) {
-        Reflect.deleteProperty(process.env, key);
-      }
-    }
-
-    Object.assign(process.env, previousEnvironment);
-    await container.stop();
+    await affirmancy.stop();
   });
 
   it("says no thread matches when nothing was ever run", async () => {
-    const { failures, output } = await runCommand(AffirmancyCliModule, [
-      "threads",
-    ]);
+    const { failures, output } = await runCommand(
+      affirmancy.applicationModule,
+      ["threads"],
+    );
 
     expect(failures).toStrictEqual([]);
     expect(output).toBe("No threads match.\n");
@@ -51,7 +33,7 @@ describe("affirmancy-cli threads", () => {
     Reflect.deleteProperty(process.env, "OPENROUTER_API_KEY");
     Reflect.deleteProperty(process.env, "OPENROUTER_MODEL");
 
-    const { failures } = await runCommand(AffirmancyCliModule, [
+    const { failures } = await runCommand(affirmancy.applicationModule, [
       "threads",
       "--subject",
       "fehu",
@@ -63,7 +45,7 @@ describe("affirmancy-cli threads", () => {
   });
 
   it("refuses a limit that is not a whole number", async () => {
-    const { failures } = await runCommand(AffirmancyCliModule, [
+    const { failures } = await runCommand(affirmancy.applicationModule, [
       "threads",
       "--limit",
       "0",
@@ -78,7 +60,9 @@ describe("affirmancy-cli threads", () => {
     vi.stubEnv("AFFIRMANCY_LIMIT", "0");
 
     try {
-      const { failures } = await runCommand(AffirmancyCliModule, ["threads"]);
+      const { failures } = await runCommand(affirmancy.applicationModule, [
+        "threads",
+      ]);
 
       expect(failures.map(({ message }) => message)).toStrictEqual([
         '--limit (or AFFIRMANCY_LIMIT) must be a whole number of at least 1, not "0"',
@@ -92,11 +76,10 @@ describe("affirmancy-cli threads", () => {
     vi.stubEnv("AFFIRMANCY_LIMIT", "0");
 
     try {
-      const { failures, output } = await runCommand(AffirmancyCliModule, [
-        "threads",
-        "--limit",
-        "5",
-      ]);
+      const { failures, output } = await runCommand(
+        affirmancy.applicationModule,
+        ["threads", "--limit", "5"],
+      );
 
       expect(failures).toStrictEqual([]);
       expect(output).toBe("No threads match.\n");

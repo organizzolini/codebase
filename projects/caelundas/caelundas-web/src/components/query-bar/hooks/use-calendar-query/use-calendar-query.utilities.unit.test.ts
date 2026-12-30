@@ -8,7 +8,7 @@ import { listKnownViews, toKnownView } from "./use-calendar-query.utilities";
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 
 /** Attributes holding nothing but these keys. */
-function toFacets(
+function toValuedAttributes(
   keys: Iterable<string>,
 ): Parameters<typeof listKnownViews>[0] {
   return Array.from(keys, (id) => ({ id, isDerived: false, values: [] }));
@@ -20,7 +20,8 @@ describe("calendar query rules", () => {
       known: readonly string[],
       id: string,
     ): undefined | ViewSearch =>
-      listKnownViews(toFacets(known)).find((entry) => entry.id === id)?.search;
+      listKnownViews(toValuedAttributes(known)).find((entry) => entry.id === id)
+        ?.search;
 
     it("keeps only the view of every event on an empty database", () => {
       expect(listKnownViews([]).map(({ id }) => id)).toStrictEqual([
@@ -49,9 +50,9 @@ describe("calendar query rules", () => {
             filterRule("sign-portion", "IS", ["sign-portion-whole"]),
           ],
         },
-        grouping: { levels: ["sign", "body"] },
+        grouping: { facets: ["sign", "body"] },
         sorting: {
-          levels: [
+          facets: [
             { field: "sign", order: "ASCENDING" },
             { field: "body", order: "ASCENDING" },
           ],
@@ -71,13 +72,16 @@ describe("calendar query rules", () => {
             field,
             ...values.map(String),
           ]),
-          ...(search.grouping?.levels ?? []),
-          ...(search.sorting?.levels ?? []).map(({ field }) => field),
+          ...(search.grouping?.facets ?? []),
+          ...(search.sorting?.facets ?? []).map(({ field }) => field),
         ]),
       );
 
       expect(
-        listKnownViews(toFacets(known)).map(({ id, search }) => [id, search]),
+        listKnownViews(toValuedAttributes(known)).map(({ id, search }) => [
+          id,
+          search,
+        ]),
       ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
     });
   });
@@ -93,11 +97,13 @@ describe("calendar query rules", () => {
         for (const value of values) everything.add(value);
       }
 
-      for (const level of signs.grouping?.levels ?? []) everything.add(level);
+      for (const facet of signs.grouping?.facets ?? []) everything.add(facet);
 
-      expect(toKnownView(signs, toFacets(everything))).toBeUndefined();
       expect(
-        toKnownView({ grouping: { levels: ["sign"] } }, toFacets([])),
+        toKnownView(signs, toValuedAttributes(everything)),
+      ).toBeUndefined();
+      expect(
+        toKnownView({ grouping: { facets: ["sign"] } }, toValuedAttributes([])),
       ).toBeUndefined();
     });
 
@@ -110,7 +116,7 @@ describe("calendar query rules", () => {
             ...signs,
             filtering: { rules: [days, ...(signs.filtering?.rules ?? [])] },
           },
-          toFacets(["body", "event-type", "event-type-sign"]),
+          toValuedAttributes(["body", "event-type", "event-type-sign"]),
         ),
       ).toStrictEqual({
         filtering: { rules: [days] },
@@ -120,7 +126,7 @@ describe("calendar query rules", () => {
     });
 
     it("keeps no key of a view the database has nothing of", () => {
-      expect(toKnownView(signs, toFacets([]))).toStrictEqual({
+      expect(toKnownView(signs, toValuedAttributes([]))).toStrictEqual({
         filtering: undefined,
         grouping: undefined,
         sorting: undefined,

@@ -1,6 +1,6 @@
-import type { QueryLevelPage } from "../../../query-link/query-link.types";
+import type { QueryFacetPage } from "../../../query-link/query-link.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryResultsSettings,
   QueryRowsAnswer,
 } from "../../query-results.types";
@@ -9,42 +9,42 @@ import type { QueryPageRead, QueryReadKey } from "./use-query-read.types";
 // 🌎 Public Functions
 
 /** The query options of one page of the headings at a path. */
-export function toLevelRead(
-  level: Readonly<QueryLevelPage>,
+export function toFacetRead(
+  facet: Readonly<QueryFacetPage>,
   settings: Readonly<
-    Pick<QueryResultsSettings<never>, "noun" | "readLevel" | "request">
+    Pick<QueryResultsSettings<never>, "noun" | "readFacet" | "request">
   >,
   path: readonly string[],
-): QueryPageRead<QueryLevelAnswer> {
-  const { noun, readLevel, request } = settings;
+): QueryPageRead<QueryFacetAnswer> {
+  const { noun, readFacet, request } = settings;
 
   return {
-    queryFn: async ({ signal }) => readLevel(level.query, path, { signal }),
-    queryKey: toReadKey({ kind: "levels", level, noun, path, request }),
+    queryFn: async ({ signal }) => readFacet(facet.query, path, { signal }),
+    queryKey: toReadKey({ facet, kind: "facets", noun, path, request }),
   };
 }
 
-/** The key of one level's page; rows are not read with metrics. */
+/** The key of one facet's page; rows are not read with metrics. */
 export function toReadKey(
   read: Readonly<{
+    facet: QueryFacetPage;
     kind: QueryReadKey[1];
-    level: QueryLevelPage;
     noun: string;
     path: readonly string[];
     /** By `toRequest`. */
     request: string;
   }>,
 ): QueryReadKey {
-  const { kind, level, noun, path, request } = read;
-  const { page, query, size } = level;
-  const metrics = kind === "levels" ? (query.selecting?.metrics ?? []) : [];
+  const { facet, kind, noun, path, request } = read;
+  const { page, query, size } = facet;
+  const metrics = kind === "facets" ? (query.selecting?.metrics ?? []) : [];
 
   return [noun, kind, JSON.stringify([path, metrics, request]), page, size];
 }
 
 /** The query options of one page of the rows at a path. */
 export function toRowsRead<TRow>(
-  level: Readonly<QueryLevelPage>,
+  facet: Readonly<QueryFacetPage>,
   settings: Readonly<
     Pick<QueryResultsSettings<TRow>, "noun" | "readRows" | "request">
   >,
@@ -53,8 +53,8 @@ export function toRowsRead<TRow>(
   const { noun, readRows, request } = settings;
 
   return {
-    queryFn: async ({ signal }) => readRows(level.query, path, { signal }),
-    queryKey: toReadKey({ kind: "rows", level, noun, path, request }),
+    queryFn: async ({ signal }) => readRows(facet.query, path, { signal }),
+    queryKey: toReadKey({ facet, kind: "rows", noun, path, request }),
   };
 }
 

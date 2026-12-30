@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   UNMEASURED_HEIGHT,
   UNMEASURED_WIDTH,
@@ -91,15 +93,10 @@ describe(useVirtualList, () => {
   });
 
   it("returns the same members across a rerender with the same inputs", () => {
-    const { rerender, result } = renderHook(() =>
-      useVirtualList(ROWS, getRowHeight, { size: SIZE }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.handleScroll).toBe(first.handleScroll);
-    expect(result.current.offsets).toBe(first.offsets);
-    expect(result.current.shownRows).toBe(first.shownRows);
+    expect(
+      readChangedMembers(() =>
+        useVirtualList(ROWS, getRowHeight, { size: SIZE }),
+      ),
+    ).toStrictEqual([]);
   });
 });

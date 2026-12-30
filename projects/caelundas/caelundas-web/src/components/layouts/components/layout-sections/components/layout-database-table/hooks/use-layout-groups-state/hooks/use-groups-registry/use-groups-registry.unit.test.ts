@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { INITIAL_LAYOUT_GROUPS } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useGroupsRegistry } from "./use-groups-registry";
@@ -18,16 +20,7 @@ describe(useGroupsRegistry, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupsRegistry());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.areSameIds).toBe(first.areSameIds);
-    expect(result.current.registerLayoutGroups).toBe(
-      first.registerLayoutGroups,
-    );
-    expect(result.current.resetLayoutGroups).toBe(first.resetLayoutGroups);
+    expect(readChangedMembers(() => useGroupsRegistry())).toStrictEqual([]);
   });
 
   it("compares ids by value and order", () => {

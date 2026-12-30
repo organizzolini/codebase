@@ -14,8 +14,8 @@ import {
 import {
   listClauses,
   toCalendarEventsInput,
-} from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
-import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+} from "../layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
+import { TOP_FACET } from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 
 import type {
   CalendarEventRecord,
@@ -30,15 +30,15 @@ import type {
 } from "../../calendar-loader.types";
 import type {
   GroupTree,
-  LoadedLevel,
-} from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+  LoadedFacet,
+} from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
 /**
- * Explains why the load's days hold no events: from the top level's total on a grouped layout, from the events on another.
+ * Explains why the load's days hold no events: from the top facet's total on a grouped layout, from the events on another.
  */
 export async function describeLoad(
   client: QueryClient,
@@ -65,7 +65,7 @@ export async function describeLoad(
       {
         eventDays,
         layout: search.layout,
-        top: groups.store.levels.get(TOP_LEVEL),
+        top: groups.store.facets.get(TOP_FACET),
       },
       context.visible,
     )
@@ -181,7 +181,7 @@ function hasGroupedEvents(
   load: Readonly<{
     eventDays: readonly (readonly [string, string])[];
     layout: CalendarSearch["layout"];
-    top: LoadedLevel | undefined;
+    top: LoadedFacet | undefined;
   }>,
   visible: DateSpan,
 ): boolean {
@@ -190,14 +190,14 @@ function hasGroupedEvents(
     return hasShown(load.eventDays, toDays(visible)) || hasRunThrough(load.top);
   }
 
-  // A top level without groups lists no events, as for any empty load.
+  // A top facet without groups lists no events, as for any empty load.
   return load.top?.page.total !== 0;
 }
 
 /**
  * Whether a top-level group counts an event running through a shown day, by a span count above none.
  */
-function hasRunThrough(top: LoadedLevel | undefined): boolean {
+function hasRunThrough(top: LoadedFacet | undefined): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
   for (const node of top?.nodes ?? []) {
     if (node.spanCounts?.some((count) => count > 0)) {

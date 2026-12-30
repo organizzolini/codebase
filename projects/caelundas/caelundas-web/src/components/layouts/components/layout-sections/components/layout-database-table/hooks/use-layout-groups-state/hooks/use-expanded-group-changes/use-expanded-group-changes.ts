@@ -12,14 +12,14 @@ import type { UseExpandedGroupChangesResult } from "./use-expanded-group-changes
 // 🧩 Hook
 
 /**
- * Gives what changes which groups are open: collapse actions, opening or closing levels, toggling and the groups picked by name.
+ * Gives what changes which groups are open: collapse actions, opening or closing facets, toggling and the groups picked by name.
  */
 export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
   // 🪝 Hooks
   const { clearPlaces, findPlaces } = useOpenPlaces();
 
   // 🏗 Setup
-  // What can be done to the groups at some levels: close some while one is open, open some while one is closed.
+  // What can be done to the groups at some facets: close some while one is open, open some while one is closed.
   const getCollapseActions = useCallback(
     (
       state: Pick<LayoutGroupsState, "expanded" | "groupIds" | "groupLevels">,
@@ -65,8 +65,8 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
     },
     [],
   );
-  // The state after the groups at some levels are all closed or all opened, the other levels left as they are.
-  const setLevelsExpanded = useCallback(
+  // The state after the groups at some facets are all closed or all opened, the other facets left as they are.
+  const setFacetsExpanded = useCallback(
     (
       state: LayoutGroupsState,
       action: Extract<
@@ -123,14 +123,14 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
   return {
     getCollapseActions,
     keepPickedGroups,
-    setLevelsExpanded,
+    setFacetsExpanded,
     toggleExpanded,
   };
 }
 
 // 🔏 Private Functions
 
-/** The last Expand all, with a new serial for another one; a Collapse all takes its levels from it. */
+/** The last Expand all, with a new serial for another one; a Collapse all takes its facets from it. */
 function nextExpansion(
   { expansion }: LayoutGroupsState,
   action: Extract<LayoutGroupsAction, { type: "collapse-all" | "expand-all" }>,

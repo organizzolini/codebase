@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { getMetric } from "../../../../../../../testing/metrics/metric-catalog";
 
 import { useMetricCompact } from "./use-metric-compact";
@@ -14,14 +16,7 @@ const DAY = 24 * HOUR;
 
 describe(useMetricCompact, () => {
   it("returns the same function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useMetricCompact());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.formatMetricValueCompact).toBe(
-      first.formatMetricValueCompact,
-    );
+    expect(readChangedMembers(() => useMetricCompact())).toStrictEqual([]);
   });
 
   describe(formatMetricValueCompact, () => {

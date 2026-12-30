@@ -1,6 +1,6 @@
 import { TOTAL_DURATION_NAME } from "../../../../../../../calendar-frame/events-api.constants";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../../layout-database-metrics.types";
 
 // 🌎 Public Functions
@@ -10,7 +10,7 @@ import type { MetricCatalog } from "../../../../layout-database-metrics.types";
  */
 export function getSortMetric(
   catalog: Readonly<MetricCatalog>,
-  { field }: SortLevelInput,
+  { field }: SortingFacetInput,
 ): string | undefined {
   if (field === "count") {
     return "events";

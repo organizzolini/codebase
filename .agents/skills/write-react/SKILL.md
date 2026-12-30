@@ -75,7 +75,9 @@ section: its parent renders `tr` and `td`, and the component draws what is
 inside the cell. A folder holding only constants, types, or utilities matches no
 template, so put those files in the hook or component that owns them. Folder breadth is gated by codometer: no folder
 holds more than eight entries, unless the project declares its own higher
-number, which may only descend.
+number, which may only descend. It gates depth too, at 12 folders, so count the
+new path before planning to nest a component that has children of its own. When
+it does not fit, leave the component beside its user.
 
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
@@ -282,6 +284,18 @@ import { cn } from "@codebase/presentation";
 >
 ```
 
+### Negative Margins
+
+Take a negative margin that cancels a container's padding from the container's own variable, with a fallback of zero, so the component also fits where that container is absent:
+
+```typescript
+// ✅ CORRECT: Edge to edge in a card, flush anywhere else
+<Frame className="-mx-(--card-spacing,0px)">
+
+// ❌ AVOID: Overflows, and scrolls sideways, outside a card
+<Frame className="-mx-3">
+```
+
 ## TanStack Start Routes
 
 A web application is TanStack Start on Vite, with file-based TanStack Router from `src/routes/`, React 19 and Tailwind CSS 4, shared UI from `@codebase/presentation`, and Vitest with React Testing Library under jsdom. An application may build as a static single-page app with no server functions; its own `AGENTS.md` says so when it does.
@@ -349,6 +363,8 @@ function handler that grows past a few lines moves its logic to
 `<feature>.utilities.ts` (generate it with `typescript-utilities-file`), outside
 `createServerFn`, so the logic is unit tested without the Start runtime.
 
+> ⚠️ **Warning:** A static single-page app hydrates the one page its build drew, at every path, so the browser's first render must match that page. Draw `<Outlet />` inside `ClientOnly` in `__root.tsx`, unless the build drew the same loading screen the route starts with. Otherwise a route that loads before hydration, such as one whose loader awaits nothing, is in the first render but not in that page, and React logs error 418 and draws everything again. After changing what a route waits for, build the site, serve it, and read the browser's console.
+
 ## State Management
 
 | Scenario               | Pattern                 |
@@ -361,6 +377,12 @@ function handler that grows past a few lines moves its logic to
 **Look in what the page has already loaded before adding a read.** A count or a
 name is often in the loader's answer or a query's `page.total`; a second request
 for it costs a round trip and can disagree with what is drawn.
+
+**Pass `resetScroll: false` to a navigation that keeps the reader's place.** Every
+web application's router has `scrollRestoration` on, so any `navigate` or `<Link>`
+scrolls the page to its top, even one that only writes search parameters. Opening
+a group, changing a look, and filling in a link stay put; a new page, period, or
+filter starts at the top.
 
 ## Common Patterns
 

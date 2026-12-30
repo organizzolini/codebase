@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   SCROLLING_GEOMETRY,
   WEEK_GEOMETRY,
@@ -22,15 +24,11 @@ describe(useLayoutCalendarScale, () => {
   });
 
   it("keeps each member of its result across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useLayoutCalendarScale({ compact: true, layout: "calendar-week" }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.geometry).toBe(first.geometry);
-    expect(result.current.crowdingLimit).toBe(first.crowdingLimit);
+    expect(
+      readChangedMembers(() =>
+        useLayoutCalendarScale({ compact: true, layout: "calendar-week" }),
+      ),
+    ).toStrictEqual([]);
   });
 
   it("merges nothing in the month, and as the week does in a phone's day", () => {

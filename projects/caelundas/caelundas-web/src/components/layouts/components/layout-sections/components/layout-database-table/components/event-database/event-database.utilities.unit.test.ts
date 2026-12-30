@@ -1,22 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { areEventRowsEqual } from "./event-database.utilities";
 
 import type { EventRowComparison } from "./event-database.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const RECORD = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
-  groups: [],
-  id: "a",
-  name: "A",
-  note: "",
-  start: AT,
-  timezone: "UTC",
-};
+const RECORD = createEventRecord({ id: "a", name: "A", start: AT });
 const COLUMN = { id: "name", kind: "name" as const, label: "Name" };
 const BASE: EventRowComparison = {
   column: COLUMN,

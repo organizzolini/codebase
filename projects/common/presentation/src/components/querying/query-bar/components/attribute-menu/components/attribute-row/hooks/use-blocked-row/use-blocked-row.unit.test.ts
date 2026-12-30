@@ -13,7 +13,7 @@ import type {
 } from "../../../../attribute-menu.types";
 
 describe(useBlockedRow, () => {
-  it("blocks a tick past the levels a grouping may have", () => {
+  it("blocks a tick past the facets a grouping may have", () => {
     const { indexAttributes } = renderHook(() => useAttributeIndex()).result
       .current;
     const { toBlockedRow } = renderHook(() => useBlockedRow()).result.current;
@@ -45,7 +45,7 @@ describe(useBlockedRow, () => {
     expect(
       toBlockedRow(row, {
         ...view,
-        limits: { ...view.limits, groupingLevels: 0 },
+        limits: { ...view.limits, groupingFacets: 0 },
       }).blocked,
     ).toBeDefined();
     expect(toBlockedRow(row, view).blocked).toBeUndefined();

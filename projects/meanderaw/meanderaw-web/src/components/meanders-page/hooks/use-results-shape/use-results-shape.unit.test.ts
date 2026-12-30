@@ -71,7 +71,7 @@ describe(useResultsShape, () => {
   });
 
   describe("toResultsShape", () => {
-    it("counts a level for an attribute no meander has, as the API does", () => {
+    it("counts a facet for an attribute no meander has, as the API does", () => {
       const catalog = toQueryCatalog({
         ...API_ATTRIBUTES,
         attributes: [
@@ -92,7 +92,7 @@ describe(useResultsShape, () => {
         toResultsShape(
           catalog,
           {
-            grouping: { levels: ["size"] },
+            grouping: { facets: ["size"] },
             selecting: { attributes: [] },
           },
           nameOf,

@@ -45,19 +45,19 @@ export function validateNumbersSearch(
 
   return state.sorting === undefined
     ? state
-    : { ...state, sorting: { levels: latestSortLevels(state.sorting.levels) } };
+    : { ...state, sorting: { facets: latestSortFacets(state.sorting.facets) } };
 }
 
 // 🔏 Private Functions
 
-/** The sort levels the API takes: only the latest chosen count level and field level. */
-function latestSortLevels<TLevel extends { field: string }>(
-  levels: readonly TLevel[],
-): TLevel[] {
-  const lastCount = levels.findLastIndex(({ field }) => field === COUNT_SORT);
-  const lastField = levels.findLastIndex(({ field }) => field !== COUNT_SORT);
+/** The sort facets the API takes: only the latest chosen count facet and field facet. */
+function latestSortFacets<TFacet extends { field: string }>(
+  facets: readonly TFacet[],
+): TFacet[] {
+  const lastCount = facets.findLastIndex(({ field }) => field === COUNT_SORT);
+  const lastField = facets.findLastIndex(({ field }) => field !== COUNT_SORT);
 
-  return levels.filter(
-    (_level, index) => index === lastCount || index === lastField,
+  return facets.filter(
+    (_facet, index) => index === lastCount || index === lastField,
   );
 }

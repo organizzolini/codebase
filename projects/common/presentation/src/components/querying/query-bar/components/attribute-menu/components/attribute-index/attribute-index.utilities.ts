@@ -2,34 +2,19 @@ import type { Attribute } from "../../attribute-menu.types";
 
 // 🌎 Public Functions
 
-/** The grouping with each root written out as its attributes; none where nothing is left. */
-export function expandGrouping(
-  attributes: readonly Attribute[],
-  grouping: undefined | { levels: readonly string[] },
-): undefined | { levels: string[] } {
-  const levels: string[] = [];
-
-  // Loops rather than callbacks keep these call stacks shallow.
-  for (const level of expandLevels(attributes, grouping?.levels ?? [])) {
-    if (!isRoot(attributes, level)) levels.push(level);
-  }
-
-  return levels.length > 0 ? { levels } : undefined;
-}
-
 /**
- * A grouping's levels or a sort's fields as the APIs count them: a root as its
+ * A grouping's facets or a sort's fields as the APIs count them: a root as its
  * attributes, disabled too, each once.
  */
-export function expandLevels(
+export function expandFacets(
   attributes: readonly Attribute[],
-  levels: readonly string[],
+  facets: readonly string[],
   strip: "group" | "sort" = "group",
 ): string[] {
   const expanded = new Set<string>();
 
   // Loops rather than callbacks keep these call stacks shallow.
-  for (const level of levels) {
+  for (const facet of facets) {
     const found: { order: number; slug: string }[] = [];
 
     // Only a root holds what these take: an attribute holds values, never taken.
@@ -39,7 +24,7 @@ export function expandLevels(
         strip === "sort" ? isSortable : isGroupable || isGroupingRequired;
 
       for (const link of isTaken ? attribute.parents : []) {
-        if (link.slug !== level) continue;
+        if (link.slug !== facet) continue;
 
         // A stepped attribute is grouped by its first step.
         const step =
@@ -55,33 +40,48 @@ export function expandLevels(
 
     for (const { slug } of found) expanded.add(slug);
 
-    if (found.length === 0) expanded.add(level);
+    if (found.length === 0) expanded.add(facet);
   }
 
   return [...expanded];
+}
+
+/** The grouping with each root written out as its attributes; none where nothing is left. */
+export function expandGrouping(
+  attributes: readonly Attribute[],
+  grouping: undefined | { facets: readonly string[] },
+): undefined | { facets: string[] } {
+  const facets: string[] = [];
+
+  // Loops rather than callbacks keep these call stacks shallow.
+  for (const facet of expandFacets(attributes, grouping?.facets ?? [])) {
+    if (!isRoot(attributes, facet)) facets.push(facet);
+  }
+
+  return facets.length > 0 ? { facets } : undefined;
 }
 
 /**
  * The sort with each root written out as its attributes, each once and no more
  * than a sort takes; none where nothing is left.
  */
-export function expandSorting<TLevel extends { field: string }>(
+export function expandSorting<TFacet extends { field: string }>(
   attributes: readonly Attribute[],
-  sorting: undefined | { levels: readonly TLevel[] },
+  sorting: undefined | { facets: readonly TFacet[] },
   maximum: number,
-): undefined | { levels: TLevel[] } {
-  const sorted = new Map<string, TLevel>();
+): undefined | { facets: TFacet[] } {
+  const sorted = new Map<string, TFacet>();
 
-  for (const level of sorting?.levels ?? []) {
-    for (const slug of expandLevels(attributes, [level.field], "sort")) {
+  for (const facet of sorting?.facets ?? []) {
+    for (const slug of expandFacets(attributes, [facet.field], "sort")) {
       if (!isRoot(attributes, slug) && !sorted.has(slug)) {
-        sorted.set(slug, { ...level, field: slug });
+        sorted.set(slug, { ...facet, field: slug });
       }
     }
   }
 
   return sorted.size > 0
-    ? { levels: [...sorted.values()].slice(0, maximum) }
+    ? { facets: [...sorted.values()].slice(0, maximum) }
     : undefined;
 }
 

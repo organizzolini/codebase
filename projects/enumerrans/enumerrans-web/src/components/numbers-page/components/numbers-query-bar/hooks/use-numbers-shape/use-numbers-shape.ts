@@ -1,4 +1,4 @@
-import { ApiError, expandLevels } from "@codebase/presentation";
+import { ApiError, expandFacets } from "@codebase/presentation";
 
 import type {
   Columns,
@@ -50,19 +50,19 @@ function toColumns(
   return columns;
 }
 
-/** The levels headings nest by: the query's own, else its view's, as the API resolves them. */
-function toGroupingLevels(
+/** The facets headings nest by: the query's own, else its view's, as the API resolves them. */
+function toGroupingFacets(
   catalog: NumbersCatalog,
   value: QueryState,
 ): readonly string[] {
   return (
-    value.grouping?.levels ??
+    value.grouping?.facets ??
     catalog.views.find((view) => view.slug === value.viewing?.view)?.grouping ??
     []
   );
 }
 
-/** The levels and selection a query takes, its view's before the defaults. */
+/** The facets and selection a query takes, its view's before the defaults. */
 function toQueryDefaults(
   catalog: NumbersCatalog,
   value: QueryState,
@@ -70,7 +70,7 @@ function toQueryDefaults(
   const view = catalog.views.find(({ slug }) => slug === value.viewing?.view);
 
   return {
-    depth: expandLevels(catalog.attributes, toGroupingLevels(catalog, value))
+    depth: expandFacets(catalog.attributes, toGroupingFacets(catalog, value))
       .length,
     selecting: view?.selecting ?? catalog.defaultSelecting,
     sorting: view?.sorting,

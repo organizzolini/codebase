@@ -12,7 +12,7 @@ import {
   renderCard,
   renderCells,
   serveReads,
-  toLevelOptions,
+  toFacetOptions,
   toMemory,
   toRowsOptions,
   withClient,
@@ -30,7 +30,7 @@ const VALUE: QueryState = { display: [], layout: "list" };
 /** Open headings, each on its second page of one row. */
 const OPENED: QueryState = {
   display: [],
-  grouping: { levels: ["color"] },
+  grouping: { facets: ["color"] },
   layout: "list",
   open: { "color/blue": 2, "color/red": 2 },
   pagination: { page: 1, size: 2 },
@@ -50,17 +50,17 @@ function drawHeadings(paths: readonly string[]): void {
 
 /** Reads into a client what a query shows, as the drawn results read it. */
 async function fill(client: QueryClient, value: QueryState): Promise<void> {
-  const { readLevel, readRows } = serveReads();
-  const settings = { noun: "items", readLevel, readRows, value };
+  const { readFacet, readRows } = serveReads();
+  const settings = { noun: "items", readFacet, readRows, value };
 
-  const depth = value.grouping?.levels.length ?? 0;
+  const depth = value.grouping?.facets.length ?? 0;
   let paths: (readonly string[])[] = [[]];
 
   for (let reached = 0; reached < depth; reached += 1) {
     const opened: (readonly string[])[] = [];
 
     for (const path of paths) {
-      const { headings } = await client.query(toLevelOptions(settings, path));
+      const { headings } = await client.query(toFacetOptions(settings, path));
 
       for (const { filter } of headings) {
         const child = [...path, filter];
@@ -167,7 +167,7 @@ describe(useResults, () => {
           new Promise<number>((resolve) => {
             answer = () => resolve(0);
           }),
-        queryKey: ["items", "levels"],
+        queryKey: ["items", "facets"],
       });
       const resized = { ...VALUE, pagination: { page: 1, size: 25 } };
 
@@ -217,7 +217,7 @@ describe(useResults, () => {
     async (_, value, total) => {
       const client = createQueryClient();
       await fill(client, value);
-      const other: QueryState = { ...value, grouping: { levels: ["shape"] } };
+      const other: QueryState = { ...value, grouping: { facets: ["shape"] } };
 
       /** The total the query bar is first drawn with, of one query. */
       function Total(properties: { shown: QueryState }): ReactNode {
@@ -240,10 +240,10 @@ describe(useResults, () => {
 
   it("counts the headings the client holds of a query its view groups", () => {
     const client = createQueryClient();
-    const { readLevel } = serveReads();
+    const { readFacet } = serveReads();
     const value = { ...VALUE, viewing: { view: "by-color" } };
-    const { queryKey } = toLevelOptions(
-      { noun: "items", readLevel, value },
+    const { queryKey } = toFacetOptions(
+      { noun: "items", readFacet, value },
       [],
     );
     client.setQueryData(queryKey, { headings: [], total: 7 });
@@ -280,7 +280,7 @@ describe(useResults, () => {
       "nested headings with metrics, in a table",
       {
         display: [],
-        grouping: { levels: ["color", "shape"] },
+        grouping: { facets: ["color", "shape"] },
         layout: "table",
         open: { "color/red": 1, "color/red>shape/round": 1 },
         selecting: { attributes: [], metrics: ["mean-weight"] },
@@ -301,11 +301,11 @@ describe(useResults, () => {
         return createElement(QueryResults<Item>, {
           catalog: CATALOG,
           columns: COLUMNS,
-          depth: value.grouping?.levels.length ?? 0,
+          depth: value.grouping?.facets.length ?? 0,
           noun: "items",
           onChange: () => {},
           onTotal,
-          readLevel: unread.readLevel,
+          readFacet: unread.readFacet,
           readRows: unread.readRows,
           renderCard,
           renderCells,
@@ -321,7 +321,7 @@ describe(useResults, () => {
 
       expect(html).toContain(value === OPENED ? "item-3" : "item-1");
       expect(unread.rowRequests).toStrictEqual([]);
-      expect(unread.levelRequests).toStrictEqual([]);
+      expect(unread.facetRequests).toStrictEqual([]);
     },
   );
 });

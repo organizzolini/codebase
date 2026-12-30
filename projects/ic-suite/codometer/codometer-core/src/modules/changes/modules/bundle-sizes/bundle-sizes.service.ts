@@ -130,6 +130,7 @@ export class BundleSizesService {
       ),
     );
     const weighed = [...projects.values()]
+      .filter(({ root }) => args.only === undefined || root === args.only)
       .toSorted((left, right) => left.name.localeCompare(right.name))
       .map((project) => this.weighProject(args, project));
 

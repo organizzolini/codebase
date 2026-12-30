@@ -1,4 +1,4 @@
-import type { LevelRow } from "../numbers-query/numbers-query.types";
+import type { FacetRow } from "../numbers-query/numbers-query.types";
 import type {
   EnumerransAttributeEntity,
   EnumerransAttributesEntity,
@@ -21,7 +21,7 @@ export type AttributeDefinitions = Omit<
 > & { attributes: AttributeDefinition[] };
 
 /** A row of `bucketsSql`: one set's bucket, and its numbers. */
-export type BucketRow = Pick<LevelRow, "count" | "slug"> &
+export type BucketRow = Pick<FacetRow, "count" | "slug"> &
   Readonly<{ set: string }>;
 
 /** A grouping step as the constants define it. */

@@ -56,14 +56,14 @@ describe("attribute-query-strip utilities", () => {
     };
     const value: QueryState = {
       ...EMPTY,
-      sorting: { levels: [{ field: "look", order: "ASCENDING" }] },
+      sorting: { facets: [{ field: "look", order: "ASCENDING" }] },
     };
 
     it("is refused past the attributes a sort may reach", () => {
       const reach = (sortingAttributes: number): unknown => {
         const capped = {
           ...catalog,
-          limits: { sortingAttributes, sortingLevels: 4 },
+          limits: { sortingAttributes, sortingFacets: 4 },
         };
 
         return toMenuAttributes(capped, toDrawing(capped, value)).find(
@@ -78,12 +78,12 @@ describe("attribute-query-strip utilities", () => {
     it("counts an attribute sorted twice once", () => {
       const capped = {
         ...catalog,
-        limits: { sortingAttributes: 5, sortingLevels: 4 },
+        limits: { sortingAttributes: 5, sortingFacets: 4 },
       };
       const twice: QueryState = {
         ...EMPTY,
         sorting: {
-          levels: [
+          facets: [
             { field: "look", order: "ASCENDING" },
             { field: "color", order: "ASCENDING" },
           ],

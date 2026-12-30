@@ -1,25 +1,27 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  BASE_MODEL,
+  clearSenses,
+  placeSense,
+} from "../../../../../../../testing/database/embeddings";
+import {
+  ingestLines,
+  senseIds,
+} from "../../../../../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../../../testing/line-files";
+import { sparse, WIDTH } from "../../../../../../../testing/vectors";
 import { IngestionModule } from "../../../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../../../core/modules/ingestion/ingestion.service";
 import { VectorsService } from "../../../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
 import {
@@ -37,32 +39,6 @@ import { ReduceDomainService } from "./reduce-domain.service";
 
 import type { AxisInput } from "./reduce-domain.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon slice whose senses are reduced. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
-);
-
-/** The model every healthy embedding carries. */
-const BASE_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
-
-/** The vector with these dimensions set and every other zero. */
-function sparse(components: Record<number, number>): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  for (const [dimension, value] of Object.entries(components)) {
-    vector[Number(dimension)] = value;
-  }
-
-  return vector;
-}
 
 /** The vector scaled to unit length. */
 function unit(vector: number[]): number[] {
@@ -88,18 +64,6 @@ describe(ReduceDomainService, () => {
     };
   }
 
-  /** Gives a sense this vector, as the model that made it. */
-  async function place(
-    id: string | undefined,
-    vector: number[],
-  ): Promise<void> {
-    await database.dataSource.query(
-      `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
-              embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorsService.vectorLiteral(vector), BASE_MODEL, WIDTH],
-    );
-  }
-
   /** Senses of a part of speech, by id. */
   async function sensesOf(partOfSpeech: string): Promise<string[]> {
     const rows = await database.dataSource.query<{ id: string }[]>(
@@ -113,43 +77,21 @@ describe(ReduceDomainService, () => {
 
   /** Places senses on the first four dimensions, as the poles of two axes. */
   async function placePoles(): Promise<void> {
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], sparse({ 1: 1 }));
-    await place(ids[2], sparse({ 2: 1 }));
-    await place(ids[3], sparse({ 3: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], sparse({ 1: 1 }));
+    await placeSense(database, ids[2], sparse({ 2: 1 }));
+    await placeSense(database, ids[3], sparse({ 3: 1 }));
   }
 
   beforeAll(async () => {
     ({ instance: vectorsService } = await buildTestingModule(VectorsService));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(IngestionModule);
 
-    const text = await readFile(FIXTURE, "utf8");
-    const lines = text.split("\n").filter(Boolean);
+    const lines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
 
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          Readable.from(lines.map((line) => `${line}\n`)),
-          "jsonl",
-        ),
-      );
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      "select id from senses order by id",
-    );
-
-    ids = rows.map(({ id }) => id);
+    await ingestLines(database, lines);
+    ids = await senseIds(database);
     const model = new DeterministicModelService();
     similar = new SimilarSensesService(
       database.dataSource,
@@ -168,27 +110,24 @@ describe(ReduceDomainService, () => {
       ),
       similar,
     );
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    await database.dataSource.query(
-      `update senses set embedding = null, embedding_model = null,
-              embedding_dimensions = null, embedding_version = null`,
-    );
+    await clearSenses(database);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("recovers known coordinates along two named axes", async () => {
     expect.hasAssertions();
 
     await placePoles();
-    await place(ids[4], sparse({ 0: 0.6, 2: 0.8 }));
-    await place(ids[5], unit(sparse({ 0: 0.3, 3: -0.4 })));
-    await place(ids[6], sparse({ 4: 1 }));
+    await placeSense(database, ids[4], sparse({ 0: 0.6, 2: 0.8 }));
+    await placeSense(database, ids[5], unit(sparse({ 0: 0.3, 3: -0.4 })));
+    await placeSense(database, ids[6], sparse({ 4: 1 }));
 
     const { axes, points } = await reduce.reduceDomain({
       axes: [
@@ -234,8 +173,8 @@ describe(ReduceDomainService, () => {
     expect.hasAssertions();
 
     await placePoles();
-    await place(ids[4], unit(sparse({ 0: 1, 2: 1 })));
-    await place(ids[5], unit(sparse({ 0: 1, 1: 0.5 })));
+    await placeSense(database, ids[4], unit(sparse({ 0: 1, 2: 1 })));
+    await placeSense(database, ids[5], unit(sparse({ 0: 1, 1: 0.5 })));
 
     const second = axis("second", ids[2] ?? "", ids[3] ?? "");
     const seeds = [{ sense: ids[5] ?? "" }];
@@ -270,10 +209,10 @@ describe(ReduceDomainService, () => {
     expect.hasAssertions();
 
     await placePoles();
-    await place(ids[4], unit(sparse({ 0: 1, 5: 0.1 })));
-    await place(ids[5], unit(sparse({ 0: 1, 5: 0.5 })));
-    await place(ids[6], unit(sparse({ 0: 1, 5: 2 })));
-    await place(ids[7], sparse({ 5: 1 }));
+    await placeSense(database, ids[4], unit(sparse({ 0: 1, 5: 0.1 })));
+    await placeSense(database, ids[5], unit(sparse({ 0: 1, 5: 0.5 })));
+    await placeSense(database, ids[6], unit(sparse({ 0: 1, 5: 2 })));
+    await placeSense(database, ids[7], sparse({ 5: 1 }));
 
     const { points } = await reduce.reduceDomain({
       axes: [
@@ -303,9 +242,9 @@ describe(ReduceDomainService, () => {
     const verbs = await sensesOf("verb");
 
     await placePoles();
-    await place(adjectives[0], unit(sparse({ 0: 1, 5: 0.1 })));
-    await place(verbs[0], unit(sparse({ 0: 1, 5: 0.2 })));
-    await place(adjectives[1], unit(sparse({ 0: 1, 5: 0.9 })));
+    await placeSense(database, adjectives[0], unit(sparse({ 0: 1, 5: 0.1 })));
+    await placeSense(database, verbs[0], unit(sparse({ 0: 1, 5: 0.2 })));
+    await placeSense(database, adjectives[1], unit(sparse({ 0: 1, 5: 0.9 })));
 
     const input = {
       axes: [
@@ -345,8 +284,8 @@ describe(ReduceDomainService, () => {
     expect.hasAssertions();
 
     await placePoles();
-    await place(ids[4], sparse({ 0: 0.6, 2: 0.8 }));
-    await place(ids[5], sparse({ 1: 0.6, 3: 0.8 }));
+    await placeSense(database, ids[4], sparse({ 0: 0.6, 2: 0.8 }));
+    await placeSense(database, ids[5], sparse({ 1: 0.6, 3: 0.8 }));
 
     const input = {
       axes: [
@@ -365,12 +304,12 @@ describe(ReduceDomainService, () => {
     expect.hasAssertions();
 
     // Unit poles at 60 degrees are exactly one apart, so the divisor 2 / L is 2.
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], sparse({ 0: 0.5, 1: Math.sqrt(0.75) }));
-    await place(ids[2], sparse({ 2: 1 }));
-    await place(ids[3], sparse({ 3: 1 }));
-    await place(ids[4], sparse({ 1: 1 }));
-    await place(ids[5], sparse({ 4: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], sparse({ 0: 0.5, 1: Math.sqrt(0.75) }));
+    await placeSense(database, ids[2], sparse({ 2: 1 }));
+    await placeSense(database, ids[3], sparse({ 3: 1 }));
+    await placeSense(database, ids[4], sparse({ 1: 1 }));
+    await placeSense(database, ids[5], sparse({ 4: 1 }));
 
     const { axes } = await reduce.reduceDomain({
       axes: [
@@ -396,11 +335,15 @@ describe(ReduceDomainService, () => {
   it("measures coordinates in pole units, so close poles widen the range past one", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], sparse({ 0: Math.cos(0.1), 1: Math.sin(0.1) }));
-    await place(ids[2], sparse({ 2: 1 }));
-    await place(ids[3], sparse({ 3: 1 }));
-    await place(ids[4], sparse({ 1: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(
+      database,
+      ids[1],
+      sparse({ 0: Math.cos(0.1), 1: Math.sin(0.1) }),
+    );
+    await placeSense(database, ids[2], sparse({ 2: 1 }));
+    await placeSense(database, ids[3], sparse({ 3: 1 }));
+    await placeSense(database, ids[4], sparse({ 1: 1 }));
 
     const { axes, points } = await reduce.reduceDomain({
       axes: [
@@ -439,13 +382,21 @@ describe(ReduceDomainService, () => {
       for (const [index, id] of rest.entries()) {
         const cosine = 0.99 - index * 0.0012;
 
-        await place(id, sparse({ 0: cosine, 1: Math.sqrt(1 - cosine ** 2) }));
+        await placeSense(
+          database,
+          id,
+          sparse({ 0: cosine, 1: Math.sqrt(1 - cosine ** 2) }),
+        );
       }
 
       for (const [index, id] of adjectives.entries()) {
         const cosine = 0.2 - index * 0.0012;
 
-        await place(id, sparse({ 0: cosine, 1: Math.sqrt(1 - cosine ** 2) }));
+        await placeSense(
+          database,
+          id,
+          sparse({ 0: cosine, 1: Math.sqrt(1 - cosine ** 2) }),
+        );
       }
 
       return { adjectives, rest };
@@ -516,14 +467,14 @@ describe(ReduceDomainService, () => {
           );
         }
       },
-      CONTAINER_TIMEOUT_MILLISECONDS,
+      SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
     );
 
     it("keeps the ordered index scan under a part of speech filter", async () => {
       expect.hasAssertions();
 
-      await place(ids[0], sparse({ 0: 1 }));
-      await place(ids[1], sparse({ 1: 1 }));
+      await placeSense(database, ids[0], sparse({ 0: 1 }));
+      await placeSense(database, ids[1], sparse({ 1: 1 }));
 
       const plan = await database.dataSource.transaction(async (manager) => {
         // A table this small is scanned in order unless the sequential scan is ruled out.
@@ -609,7 +560,11 @@ describe(ReduceDomainService, () => {
         }),
       ).rejects.toThrow(ZeroAxisError);
 
-      await place(ids[4], sparse({ 0: Math.cos(0.04), 1: Math.sin(0.04) }));
+      await placeSense(
+        database,
+        ids[4],
+        sparse({ 0: Math.cos(0.04), 1: Math.sin(0.04) }),
+      );
 
       await expect(
         reduce.reduceDomain({

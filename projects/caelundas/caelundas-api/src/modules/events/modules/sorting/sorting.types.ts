@@ -12,8 +12,8 @@ export interface OrderKey {
 /** Which way SQL orders. */
 export type SortDirection = "asc" | "desc";
 
-/** A resolved sort level: reserved field, attribute or metric. */
-export type SortLevel =
+/** A resolved sort facet: reserved field, attribute or metric. */
+export type SortFacet =
   | {
       /** An attribute root's or an attribute's key. */
       attribute: string;

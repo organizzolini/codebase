@@ -67,7 +67,7 @@ export function PickedList(
   const { query, strip } = shared;
 
   // 🪝 Hooks
-  const { toLevels } = useAttributePicks();
+  const { toFacets } = useAttributePicks();
   const list = useReference<HTMLElement>(null);
   /** The facet the focus goes to once the query chosen on changes. */
   const pending = useReference<null | {
@@ -81,7 +81,7 @@ export function PickedList(
   const rules =
     strip === "filter"
       ? (query.filtering?.rules ?? [])
-      : toLevels(query, strip);
+      : toFacets(query, strip);
   const groups = toGroups(rules, either);
   /** The picks in the order drawn. */
   const drawn = groups.flatMap(({ picks }) => picks);
@@ -148,7 +148,7 @@ export function PickedList(
         date={isDated ? date : undefined}
         said={said}
       />
-      {before.map((level) => toLocked(level))}
+      {before.map((facet) => toLocked(facet))}
       {groups.map(({ key, picks }, place) => (
         <li
           key={key}
@@ -176,7 +176,7 @@ export function PickedList(
           ))}
         </li>
       ))}
-      {after.map((level) => toLocked(level))}
+      {after.map((facet) => toLocked(facet))}
     </ul>
   );
 }
@@ -242,7 +242,7 @@ function toGroups(
   return listed;
 }
 
-/** A level the page sets, which nothing here changes, and why. */
+/** A facet the page sets, which nothing here changes, and why. */
 function toLocked({ key, label, lockedReason }: QueryFacetModel): ReactElement {
   return (
     <li
@@ -264,7 +264,7 @@ function toNext(drawn: readonly SheetPick[], removed: SheetPick): string {
   return `[data-at="${at > removed.at ? at - 1 : at}"]`;
 }
 
-/** Each rule or level as a pick, keyed so that moving keeps it. */
+/** Each rule or facet as a pick, keyed so that moving keeps it. */
 function toPicks(
   rules: readonly { either?: string | undefined; field: string }[],
 ): SheetPick[] {

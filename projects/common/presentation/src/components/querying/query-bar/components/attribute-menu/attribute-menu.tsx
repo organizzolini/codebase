@@ -199,8 +199,8 @@ function toOpeningAttribute(
   const { filtering, grouping, sorting } = query;
   const picked = {
     filter: filtering?.rules.find((rule) => rule.either === either)?.field,
-    group: grouping?.levels[0],
-    sort: sorting?.levels[0]?.field,
+    group: grouping?.facets[0],
+    sort: sorting?.facets[0]?.field,
   }[strip];
   // A step's filter is picked on its attribute.
   const own = index.ranged.get(picked ?? "") ?? picked ?? "";

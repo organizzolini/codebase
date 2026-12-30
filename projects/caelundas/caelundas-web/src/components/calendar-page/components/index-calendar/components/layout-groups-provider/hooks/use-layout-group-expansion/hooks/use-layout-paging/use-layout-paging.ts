@@ -11,7 +11,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads on through every page of an open level and of an open leaf's events, so a layout draws all of them.
+ * Reads on through every page of an open facet and of an open leaf's events, so a layout draws all of them.
  */
 export function useLayoutPaging(
   properties: Readonly<UseLayoutPagingProperties>,
@@ -26,7 +26,7 @@ export function useLayoutPaging(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    readOnLevels({ failed, loadMore, open, pages });
+    readOnFacets({ failed, loadMore, open, pages });
     readOnLeaves({ failed, groups, loadMoreEvents, open });
   }, [failed, groups, loadMore, loadMoreEvents, open, pages]);
 
@@ -49,6 +49,26 @@ function listUnfinished({ events, id, placeEvents }: LoadedGroup): string[] {
   }
 
   return ids;
+}
+
+/**
+ * Asks for the next page of each open facet, and of the top one, that has pages left.
+ */
+function readOnFacets(
+  reads: Readonly<
+    Pick<UseLayoutPagingProperties, "failed" | "loadMore" | "open" | "pages">
+  >,
+): void {
+  const { failed, loadMore, open, pages } = reads;
+  const shown = new Set(Array.from(open, toGroupId));
+
+  for (const [parent, facet] of pages) {
+    const isShown = parent === "" || shown.has(parent);
+
+    if (facet.page < facet.count && isShown && !failed.has(parent)) {
+      loadMore(parent);
+    }
+  }
 }
 
 /**
@@ -77,26 +97,6 @@ function readOnLeaves(
       }
 
       pending.push(...(group.children ?? []));
-    }
-  }
-}
-
-/**
- * Asks for the next page of each open level, and of the top one, that has pages left.
- */
-function readOnLevels(
-  reads: Readonly<
-    Pick<UseLayoutPagingProperties, "failed" | "loadMore" | "open" | "pages">
-  >,
-): void {
-  const { failed, loadMore, open, pages } = reads;
-  const shown = new Set(Array.from(open, toGroupId));
-
-  for (const [parent, level] of pages) {
-    const isShown = parent === "" || shown.has(parent);
-
-    if (level.page < level.count && isShown && !failed.has(parent)) {
-      loadMore(parent);
     }
   }
 }

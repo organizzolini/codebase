@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useLanePacking } from "./use-lane-packing";
 
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
@@ -136,13 +138,8 @@ describe(useLanePacking, () => {
 
   it("keeps its layout across a rerender of the same inputs", () => {
     const bars = [bar("a", 0, 1)];
-    const { rerender, result } = renderHook(() =>
-      useLanePacking(ROWS, bars, 0),
-    );
-    const first = result.current.layout;
-
-    rerender();
-
-    expect(result.current.layout).toBe(first);
+    expect(
+      readChangedMembers(() => useLanePacking(ROWS, bars, 0)),
+    ).toStrictEqual([]);
   });
 });

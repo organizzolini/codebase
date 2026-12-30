@@ -37,7 +37,7 @@ vi.mock(import("../../router"), async (importOriginal) => {
 // Each test renders the whole route, which a loaded continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 45_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify({ levels: ["year", "month"] }));
+const GROUP = encodeURIComponent(JSON.stringify({ facets: ["year", "month"] }));
 const TABLE_DAYS = `/?layout=table&grouping=${GROUP}`;
 const TABLE = `${TABLE_DAYS}&${dateParameter("2026-03-01", "2026-03-30")}`;
 
@@ -163,7 +163,7 @@ describe("the query bar", () => {
     });
 
     it("draws a pill of its value", async () => {
-      const group = encodeURIComponent(JSON.stringify({ levels: ["mood"] }));
+      const group = encodeURIComponent(JSON.stringify({ facets: ["mood"] }));
 
       await renderCalendarRoute(
         `/?layout=calendar-month&grouping=${group}&${monthParameter("2026-03-04")}`,

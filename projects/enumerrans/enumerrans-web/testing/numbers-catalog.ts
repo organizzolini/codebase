@@ -17,7 +17,7 @@ const VIEWS: NumbersCatalog["views"] = [
     grouping: ["parity"],
     name: "Biggest first",
     slug: "biggest-first",
-    sorting: { levels: [{ field: "count", order: "DESCENDING" }] },
+    sorting: { facets: [{ field: "count", order: "DESCENDING" }] },
   },
 ];
 

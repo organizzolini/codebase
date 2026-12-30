@@ -97,7 +97,7 @@ const recordedSchema = z.object({
 
 /** A group as the API answers it now. */
 const groupSchema = z.object({
-  levels: z.array(z.object({ key: z.string().nullable(), label: z.string() })),
+  facets: z.array(z.object({ key: z.string().nullable(), label: z.string() })),
   values: z.array(
     z.object({ field: z.string(), value: z.number().nullable() }),
   ),
@@ -227,7 +227,7 @@ async function askRead(
           attributes: attributes.map((name) => toExternalKey(name)),
         },
       }),
-      ...(sorting && { sorting: { levels: sorting } }),
+      ...(sorting && { sorting: { facets: sorting } }),
     },
   });
 }
@@ -287,21 +287,21 @@ async function askDays(
 async function askEdge(
   ask: Ask,
   { filtering, grouping = [] }: Recorded,
-  level: "day" | "end-day",
+  facet: "day" | "end-day",
 ): Promise<Map<null | string, [string, number][]>> {
   const pairs = await askGroups(ask, {
     filtering,
-    grouping: [...grouping, [level]],
+    grouping: [...grouping, [facet]],
     metrics: ["events"],
   });
   const edges = new Map<null | string, [string, number][]>();
 
-  for (const { levels, values } of pairs) {
-    const key = levels[0]?.key ?? null;
+  for (const { facets, values } of pairs) {
+    const key = facets[0]?.key ?? null;
     // An open edge is before every day as a start, after every day as an end.
     const day =
-      levels[1]?.key?.slice(level.length + 1) ??
-      (level === "day" ? "" : "9999-99-99");
+      facets[1]?.key?.slice(facet.length + 1) ??
+      (facet === "day" ? "" : "9999-99-99");
 
     edges.set(key, [...(edges.get(key) ?? []), [day, values[0]?.value ?? 0]]);
   }
@@ -349,8 +349,8 @@ async function askSpans(
 
       return {
         counts: new Map(
-          groups.map(({ levels, values }) => [
-            levels[0]?.key ?? null,
+          groups.map(({ facets, values }) => [
+            facets[0]?.key ?? null,
             values[0]?.value ?? null,
           ]),
         ),
@@ -412,7 +412,7 @@ async function toGroupPage(
       : new Map<null | string, RecordedValue[]>(),
   ]);
   const nodes = page.nodes.map((group) => {
-    const key = group.levels[0]?.key ?? null;
+    const key = group.facets[0]?.key ?? null;
     const values = [
       ...rename(group, selected),
       ...spans.map(({ counts, metric }) =>
@@ -423,7 +423,7 @@ async function toGroupPage(
 
     return ordered(
       ["key", key],
-      ["label", group.levels[0]?.label],
+      ["label", group.facets[0]?.label],
       ["values", values],
     );
   });

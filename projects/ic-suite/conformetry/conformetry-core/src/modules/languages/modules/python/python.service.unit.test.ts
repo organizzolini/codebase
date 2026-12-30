@@ -2,13 +2,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
 import { DifferencesService } from "../differences/differences.service";
 import { ScoringService } from "../scoring/scoring.service";
 
 import { PythonBridgeService } from "./modules/python-bridge/python-bridge.service";
 import { PythonService } from "./python.service";
 
-import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 const TEMPLATE = [
@@ -21,25 +21,12 @@ const TEMPLATE = [
   "",
 ].join("\n");
 
-function createDocument(args: {
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return {
-    filename: "widget.py",
-    instance: args.instance,
-    instanceFilePath: "/project/widget.py",
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: "/templates/widget.py",
-  };
-}
-
 describe(PythonService, () => {
   let service: PythonService;
 
   function validate(instance: string): ConformetryDifference[] {
     return service.validateDocument(
-      createDocument({ instance, renderedTemplate: TEMPLATE }),
+      preparedDocument("widget.py", { instance, renderedTemplate: TEMPLATE }),
     ).differences;
   }
 

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { DatabaseListNodes } from "./database-list-nodes";
 
 import type { DatabaseListNode } from "../../hooks/use-layout-database-list/use-layout-database-list.types";
@@ -15,17 +17,11 @@ const EVENT: DatabaseListNode = {
     id: "event",
     kind: "event",
     position: 1,
-    record: {
-      attributes: [],
-      color: null,
-      durationMinutes: 0,
-      end: AT,
+    record: createEventRecord({
       id: "event",
       name: "Mars Conjunct Venus",
-      note: "",
       start: AT,
-      timezone: "UTC",
-    },
+    }),
   },
 };
 
@@ -94,7 +90,7 @@ function renderNodes(
   render(
     <DatabaseListNodes
       columns={[{ id: "name", kind: "name", label: "Name" }]}
-      levelIcons={[]}
+      facetIcons={[]}
       nodeColors={undefined}
       nodes={nodes}
       timeZone="UTC"
@@ -112,7 +108,7 @@ describe(DatabaseListNodes, () => {
       <DatabaseListNodes
         className="database-list-nodes"
         columns={[]}
-        levelIcons={[]}
+        facetIcons={[]}
         nodeColors={undefined}
         nodes={[]}
         onMore={() => {}}

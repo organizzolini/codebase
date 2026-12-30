@@ -42,7 +42,7 @@ export function useSpanGroups(
   // The groups read may count another layout's spans, until this one's land.
   const isUnread = useCallback(
     (wanted: readonly EventSpan[]): boolean =>
-      grouping.levels[0] !== undefined &&
+      grouping.facets[0] !== undefined &&
       (groups === null || !isCounted(spans, wanted)),
     [grouping, groups, isCounted, spans],
   );

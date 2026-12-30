@@ -24,7 +24,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { MockInstance } from "vitest";
 
 const { loadForms } = renderHook(() => useFormLoader()).result.current;
-const { readLevel, readRows } = renderHook(() => useDictionaryReads()).result
+const { readFacet, readRows } = renderHook(() => useDictionaryReads()).result
   .current;
 const { toShownQuery } = renderHook(() => useResultsShape()).result.current;
 
@@ -220,7 +220,7 @@ describe("dictionary-page utilities", () => {
         .getAll()
         .map(({ queryKey }) => queryKey),
     ).toStrictEqual([["dictionary-attributes"]]);
-    expect(api.levelRequests).toStrictEqual([]);
+    expect(api.facetRequests).toStrictEqual([]);
     expect(api.lemmaRequests).toStrictEqual([]);
   });
 
@@ -230,8 +230,8 @@ describe("dictionary-page utilities", () => {
 
     await readCatalog(createQueryClient());
     await readRows({ display: [], layout: "table" }, []);
-    await readLevel(
-      { display: [], grouping: { levels: ["gender"] }, layout: "table" },
+    await readFacet(
+      { display: [], grouping: { facets: ["gender"] }, layout: "table" },
       [],
     );
     await loadForms("rosa");
@@ -246,7 +246,7 @@ describe("dictionary-page utilities", () => {
 
   const value: QueryState = {
     display: [],
-    grouping: { levels: ["gender"] },
+    grouping: { facets: ["gender"] },
     layout: "table",
   };
 
@@ -266,8 +266,8 @@ describe("dictionary-page utilities", () => {
       "headings",
       async (client: QueryClient) =>
         client.query({
-          queryFn: async ({ signal }) => readLevel(value, [], { signal }),
-          queryKey: ["lemmas", "levels"],
+          queryFn: async ({ signal }) => readFacet(value, [], { signal }),
+          queryKey: ["lemmas", "facets"],
         }),
     ],
   ])("a page of %s read through the client", (_kind, read) => {

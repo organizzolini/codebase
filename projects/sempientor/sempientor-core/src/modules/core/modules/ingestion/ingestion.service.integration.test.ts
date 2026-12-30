@@ -1,21 +1,17 @@
-import { appendFile, readFile } from "node:fs/promises";
-import path from "node:path";
+import { appendFile } from "node:fs/promises";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  Pronunciation,
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-  Sense,
-  Word,
-} from "@codebase/sempientor-db";
+import { Pronunciation, Sense, Word } from "@codebase/sempientor-db";
 
 import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import {
+  fixturePath,
   healFile,
+  readFixtureLines,
   removeLineFiles,
   writeLinesFile,
 } from "../../../../../testing/line-files";
@@ -25,16 +21,9 @@ import { IngestionService } from "./ingestion.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
 // 36 entries in the extract's order, 35 distinct words because two `tables`
 // nouns share a natural key.
-/** A genuine slice of the kaikki.org English extract. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
-);
+const FIXTURE = fixturePath("wiktionary/english-lexicon.jsonl");
 const FIXTURE_ENTRIES = 36;
 const FIXTURE_WORDS = 35;
 const FIXTURE_SENSES = 48;
@@ -51,13 +40,6 @@ describe(IngestionService, () => {
   let database: DatabaseTestingModule;
   let fixtureLines: string[];
   let service: IngestionService;
-
-  /** The fixture's lines, each as the stream would deliver them. */
-  async function readFixtureLines(): Promise<string[]> {
-    const text = await readFile(FIXTURE, "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
 
   /** The fixture line for one entry, changed by `change`. */
   function changedEntry(
@@ -133,20 +115,10 @@ describe(IngestionService, () => {
   }
 
   beforeAll(async () => {
-    fixtureLines = await readFixtureLines();
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    fixtureLines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
+    database = await startSempientorDatabase(IngestionModule);
     service = database.module.get(IngestionService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -157,7 +129,7 @@ describe(IngestionService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("writes every entry of the fixture lexicon and summarizes the run", async () => {
     expect.hasAssertions();

@@ -1,7 +1,7 @@
 import { toQueryInput } from "@codebase/presentation";
 
 import {
-  LevelDocument,
+  FacetDocument,
   NumbersDocument,
 } from "../../../../graphql/generated/operations";
 import { queryApi } from "../../numbers-page.constants";
@@ -10,7 +10,7 @@ import type { QueryInput } from "../../../../graphql/generated/operations";
 import type { NumberRow, NumbersCatalogView } from "../../numbers-page.types";
 import type { UseNumbersReadsResult } from "./use-numbers-reads.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -30,19 +30,19 @@ export function useNumbersReads(): UseNumbersReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, readRows };
+  return { readFacet, readRows };
 }
 
 // 🔏 Private Functions
 
 /** One page of the headings at a path, with the metrics selected. */
-async function readLevel(
+async function readFacet(
   views: readonly NumbersCatalogView[],
   { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
   read: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<QueryLevelAnswer> {
+): Promise<QueryFacetAnswer> {
   const { numbers } = await queryApi(
-    LevelDocument,
+    FacetDocument,
     {
       metrics: [...(query.selecting?.metrics ?? [])],
       query: toApiQuery(views, query, path),
@@ -50,7 +50,7 @@ async function readLevel(
     read,
   );
 
-  // Null only at the last level of a grouping, where no headings are read.
+  // Null only at the last facet of a grouping, where no headings are read.
   return {
     headings: numbers.groups?.headings ?? [],
     total: numbers.groups?.pageInfo.total ?? 0,
@@ -69,7 +69,7 @@ async function readRows(
     read,
   );
 
-  // Null only above the last level of a grouping, where no rows are read.
+  // Null only above the last facet of a grouping, where no rows are read.
   return { rows: numbers.numbers ?? [], total: numbers.pageInfo.total };
 }
 
@@ -84,7 +84,7 @@ function resolveView(
     ? query
     : {
         ...query,
-        grouping: query.grouping ?? { levels: view.grouping },
+        grouping: query.grouping ?? { facets: view.grouping },
         selecting: query.selecting ?? view.selecting ?? undefined,
         sorting: query.sorting ?? view.sorting,
       };

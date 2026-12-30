@@ -1,10 +1,8 @@
 import { createElement, useCallback } from "react";
 
-import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { EventCalendar } from "../../../../components/event-calendar/event-calendar";
 import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
-import { TimeLabel } from "../../../../components/time-label/time-label";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
@@ -19,35 +17,27 @@ import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Makes the functions the event calendar draws its events, its all-day row, its week's day headings and its "+N more" lists with.
+ * Makes the functions the event calendar draws its events, its all-day row, its day headings and its "+N more" lists with.
  */
 export function useCalendarGridRenderers(
   properties: Readonly<UseCalendarGridRenderersProperties>,
 ): UseCalendarGridRenderersResult {
   const {
-    allDayMode,
     clustered,
     events,
     fields,
     groupColors,
     grouping,
-    onAllDayModeChange,
     onOpenDay,
     timeZone,
   } = properties;
   const { expanded, groups, members, origins } = clustered;
 
   // 🪝 Hooks
-  const { formatCalendarDate } = useCalendarDays();
-  const { describeEvent, formatDayHeading } = useEventFormat();
+  const { describeEvent } = useEventFormat();
   const { isEdgeId } = useWeekEdges();
-  const { renderAllDaySection, renderMoreContent } = useGridSections({
-    allDayMode,
-    events,
-    groupColors,
-    onAllDayModeChange,
-    timeZone,
-  });
+  const { renderAllDaySection, renderDayHeader, renderMoreContent } =
+    useGridSections({ events, groupColors, onOpenDay, timeZone });
   // A pill's label holds only title and time; its attributes are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
@@ -93,30 +83,6 @@ export function useCalendarGridRenderers(
       origins,
       timeZone,
     ],
-  );
-  const renderDayHeader = useCallback(
-    (heading: { day: Date; view: string }) => {
-      const day = formatCalendarDate(heading.day, timeZone);
-
-      const isWeek = heading.view === "week";
-
-      // The week's heading opens its day and the day's its week. No other heading is the app's.
-      return onOpenDay !== undefined && (isWeek || heading.view === "day")
-        ? createElement(
-            TimeLabel,
-            {
-              // Fills the heading's own box, so the hover is as round as the box and no ellipse.
-              day,
-              label: `Open ${day}`,
-              labelClassName: "-mx-2 -my-0.5 block px-2 py-0.5",
-              level: isWeek ? "week" : "day",
-              opener: onOpenDay,
-            },
-            formatDayHeading(heading.day, timeZone),
-          )
-        : undefined;
-    },
-    [formatCalendarDate, formatDayHeading, onOpenDay, timeZone],
   );
 
   // 🏗 Setup

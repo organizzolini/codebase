@@ -30,6 +30,8 @@ describe(UserCard, () => {
 });
 ```
 
+A test of what `__root.tsx` draws before the browser takes over goes beside the router, in `src/router.integration.test.ts`: beside `__root.tsx`, it makes `conformetry-validate` check the root against the page template. Draw the router with `renderToString` at several paths and expect one `<body>`; titles may differ.
+
 A web application's unit tests share a module registry per worker, so one that uses `vi.mock` or `vi.doMock` also calls `vi.resetModules()` in a `vi.hoisted`. Read the [shared registry rules](../../../../projects/common/testing/AGENTS.md#shared-module-registry) before writing one.
 
 ## Browser APIs
@@ -37,6 +39,16 @@ A web application's unit tests share a module registry per worker, so one that u
 `matchMediaStandIn`, from `@codebase/testing/react`, stands in for `window.matchMedia`, which jsdom lacks.
 
 The GraphQL mock server for a client test is in `@codebase/interface/testing`. Each web application answers GraphQL through one typed link in `testing/` (`graphql.link(<API URL constant>)` from `msw/graphql`), and a test calls `api.query(XDocument, resolver)` with the document from `generated/operations`, so variables and data are typed without casts. Importing that entry registers the server, which the shared setup starts and, after each test, resets: msw settles a request a few ticks after `fetch`, so the reset waits until no request is pending before it drops the handlers, or a request a test leaves in flight answers with the next test's. Do not scope handlers with msw's `server.boundary`: React's scheduler is one long-lived loop that keeps the async context of the test that started it, so a later test's effects meet the earlier test's handlers. Wait for the rendered result of a request before asserting on what it recorded.
+
+## Waiting for Something to Be Replaced
+
+New data can replace an element that still matches the query. A test that finds it too early holds a detached element, and a click there does nothing. A settled request is not enough, since React draws the answer afterwards. Keep the old element and wait for it to leave before finding the new one:
+
+```typescript
+await waitFor(() => {
+  expect(oldRow.isConnected).toBe(false);
+});
+```
 
 ## Waiting for Something to Close
 
