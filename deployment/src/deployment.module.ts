@@ -5,6 +5,8 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./deployment.constants";
+import { IngestDataModule } from "./modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.module";
+import { PromoteDataModule } from "./modules/helm-releases/modules/cluster-jobs/modules/promote-data/promote-data.module";
 import { HelmLintModule } from "./modules/helm-releases/modules/helm-lint/helm-lint.module";
 import { HelmRenderModule } from "./modules/helm-releases/modules/helm-render/helm-render.module";
 import { LandCommitModule } from "./modules/land-commit/land-commit.module";
@@ -30,8 +32,10 @@ import { VersionPackagesModule } from "./modules/version-packages/version-packag
     LoggerModule,
     HelmLintModule,
     HelmRenderModule,
+    IngestDataModule,
     LandCommitModule,
     LinkPackagesModule,
+    PromoteDataModule,
     PublishPackagesModule,
     TagCodebaseModule,
     PushImagesModule,

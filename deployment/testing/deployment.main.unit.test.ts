@@ -7,6 +7,8 @@ import "zod";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { IngestDataModule } from "../src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.module";
+import type { PromoteDataModule } from "../src/modules/helm-releases/modules/cluster-jobs/modules/promote-data/promote-data.module";
 import type { HelmLintModule } from "../src/modules/helm-releases/modules/helm-lint/helm-lint.module";
 import type { HelmRenderModule } from "../src/modules/helm-releases/modules/helm-render/helm-render.module";
 import type { LandCommitModule } from "../src/modules/land-commit/land-commit.module";
@@ -36,6 +38,8 @@ const tagPackagesModuleMock = createMock<TagPackagesModule>();
 const publishPackagesModuleMock = createMock<PublishPackagesModule>();
 const helmLintModuleMock = createMock<HelmLintModule>();
 const helmRenderModuleMock = createMock<HelmRenderModule>();
+const ingestDataModuleMock = createMock<IngestDataModule>();
+const promoteDataModuleMock = createMock<PromoteDataModule>();
 const landCommitModuleMock = createMock<LandCommitModule>();
 const linkPackagesModuleMock = createMock<LinkPackagesModule>();
 
@@ -73,6 +77,24 @@ vi.mock(
   () => ({
     HelmLintModule: function HelmLintModule() {
       return helmLintModuleMock;
+    },
+  }),
+);
+
+vi.mock(
+  "../src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.module",
+  () => ({
+    IngestDataModule: function IngestDataModule() {
+      return ingestDataModuleMock;
+    },
+  }),
+);
+
+vi.mock(
+  "../src/modules/helm-releases/modules/cluster-jobs/modules/promote-data/promote-data.module",
+  () => ({
+    PromoteDataModule: function PromoteDataModule() {
+      return promoteDataModuleMock;
     },
   }),
 );

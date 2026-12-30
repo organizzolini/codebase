@@ -1,6 +1,6 @@
 # deployment
 
-**Purpose**: The release pipeline of Continuous Deployment as tested commands. The Nx task-cache and affected-run steps live in the `integration` project. Commands only compute and print and set an exit code; services hold the logic behind injected file-system and process wrappers.
+**Purpose**: The release pipeline of Continuous Deployment, and the start of ingestion and copy Jobs in the cluster, as tested commands. The Nx task-cache and affected-run steps live in the `integration` project. Commands only compute and print and set an exit code; services hold the logic behind injected file-system and process wrappers.
 
 ## Commands
 
@@ -9,17 +9,21 @@ actions set them, print what they decide, and set the exit code. Anything that
 runs a child process goes through `ExecutionService` from
 `@codebase/processes`, so a test replaces one class with its fake.
 
-| Command            | Module                                               | Called from                                                            |
-| ------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| `version-packages` | `src/modules/version-packages`                       | 🏷️ Version Packages in Continuous Deployment                           |
-| `push-images`      | `src/modules/push-images`                            | 🐳 Push Images in Continuous Deployment, before 🔏 Attest Images       |
-| `tag-codebase`     | `src/modules/tag-codebase`                           | 🔖 Tag Codebase in Continuous Deployment                               |
-| `tag-packages`     | `src/modules/tag-packages`                           | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first |
-| `publish-packages` | `src/modules/release-group/modules/publish-packages` | 📦 Publish Packages in Continuous Deployment                           |
-| `link-packages`    | `src/modules/release-group/modules/link-packages`    | 🔗 Link Packages in Continuous Deployment                              |
-| `land-commit`      | `src/modules/land-commit`                            | 🛬 Land Reports in Continuous Reporting                                |
-| `helm-lint`        | `src/modules/helm-releases/modules/helm-lint`        | The `helm-lint` target of this project                                 |
-| `helm-render`      | `src/modules/helm-releases/modules/helm-render`      | The `helm-render` target of this project, with `--directory`           |
+| Command            | Module                                                                | Called from                                                            |
+| ------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `version-packages` | `src/modules/version-packages`                                        | 🏷️ Version Packages in Continuous Deployment                           |
+| `push-images`      | `src/modules/push-images`                                             | 🐳 Push Images in Continuous Deployment, before 🔏 Attest Images       |
+| `tag-codebase`     | `src/modules/tag-codebase`                                            | 🔖 Tag Codebase in Continuous Deployment                               |
+| `tag-packages`     | `src/modules/tag-packages`                                            | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first |
+| `publish-packages` | `src/modules/release-group/modules/publish-packages`                  | 📦 Publish Packages in Continuous Deployment                           |
+| `link-packages`    | `src/modules/release-group/modules/link-packages`                     | 🔗 Link Packages in Continuous Deployment                              |
+| `land-commit`      | `src/modules/land-commit`                                             | 🛬 Land Reports in Continuous Reporting                                |
+| `ingest-data`      | `src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data`  | The `<project>-cli` workflows, people and agents                       |
+| `promote-data`     | `src/modules/helm-releases/modules/cluster-jobs/modules/promote-data` | People and agents, to copy staging onto production                     |
+| `helm-lint`        | `src/modules/helm-releases/modules/helm-lint`                         | The `helm-lint` target of this project                                 |
+| `helm-render`      | `src/modules/helm-releases/modules/helm-render`                       | The `helm-render` target of this project, with `--directory`           |
+
+`src/modules/helm-releases/modules/cluster-jobs` renders a project's Job from the `kubernetes-job` chart, removes the finished one by its uid, and creates it; [Ingest and Copy Data in the Cluster](../infrastructure/README.md#ingest-and-copy-data-in-the-cluster) shows how to use it. Its integration test boots k3s and applies the `cluster-jobs` chart, so it needs Docker, helm and kubectl.
 
 `src/modules/helm-releases` holds the discovery of every Helm release that both helm commands share, and
 Child processes run through `@codebase/processes`: `execute` captures the output,
