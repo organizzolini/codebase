@@ -12,23 +12,25 @@ import { RequestsService } from "../requests/requests.service";
 import { FacetsService } from "./facets.service";
 
 import type { FacetRow } from "../numbers-query/numbers-query.types";
+import type { AnalyticalStatement } from "@codebase/persistence";
 
-const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
+const statement =
+  vi.fn<(sql: string, parameters: readonly unknown[]) => unknown>();
 
-/** Every other statement the session runs. */
-const setting = vi.fn<(sql: string) => void>();
+/** The threads a statement asks for. */
+const setting = vi.fn<(threads: number | undefined) => void>();
 
-/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
-const runner = {
-  commitTransaction: vi.fn<() => void>(),
-  query: (sql: string, parameters?: unknown[]): unknown => {
-    if (sql === "statement\norder by position")
-      return statement(sql, parameters);
-    setting(sql);
-    return [];
+/** Answers each statement as `AnalyticalIngestService.query` sends it, sorted. */
+const analyticalIngestService = {
+  query: (
+    _dataSource: unknown,
+    { sort, sql, threads }: AnalyticalStatement,
+    parameters: readonly unknown[],
+  ): unknown => {
+    setting(threads);
+
+    return statement(`${sql}\norder by ${sort.join(", ")}`, parameters);
   },
-  release: vi.fn<() => void>(),
-  startTransaction: vi.fn<() => void>(),
 };
 
 const compileFacet = vi.fn<NumbersQueryService["compileFacet"]>();
@@ -37,19 +39,17 @@ const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
   (rows) => rows[0]?.total ?? 0,
 );
 
-const dataSource = {
-  createQueryRunner: (): typeof runner => runner,
-  options: { schema: "enumerrans", type: "postgres" },
-};
-
 const build = async (): Promise<FacetsService> => {
   const { instance } = await buildTestingModule(FacetsService, {
     providers: [
       { provide: NumbersQueryService, useValue: { compileFacet, totalOf } },
-      { provide: getDataSourceToken(), useValue: dataSource },
+      { provide: getDataSourceToken(), useValue: {} },
       BucketsService,
       RequestsService,
-      AnalyticalIngestService,
+      {
+        provide: AnalyticalIngestService,
+        useValue: analyticalIngestService,
+      },
       QueryRootsService,
     ],
   });
@@ -151,9 +151,7 @@ describe(FacetsService, () => {
         path: ["abundance/abundant"],
       }),
     );
-    expect(setting).toHaveBeenCalledWith(
-      "SELECT ducklake.raw_query('SET threads = 2')",
-    );
+    expect(setting).toHaveBeenCalledWith(2);
   });
 
   it("answers no headings, no numbers and a total of zero for no rows", async () => {
