@@ -46,6 +46,29 @@ describe(useLibraryReads, () => {
     ]);
   });
 
+  it.each([
+    ["an author", [], ["texts", "works"]],
+    ["a work", ["author/ovid"], ["texts"]],
+    ["what a work holds", ["work/ovid-metamorphoses"], ["texts"]],
+  ])("counts the works of %s", async (_, path, slugs) => {
+    serveLibraryApi();
+    const facets = path[0]?.startsWith("work/")
+      ? ["work", "province"]
+      : ["author", "work"];
+
+    const { headings } = await readFacet(
+      {
+        ...QUERY,
+        grouping: { facets },
+        selecting: { attributes: [], metrics: ["texts", "works"] },
+      },
+      path,
+    );
+
+    // A work, and all it holds, is of the one work.
+    expect(headings[0]?.metrics.map(({ slug }) => slug)).toStrictEqual(slugs);
+  });
+
   it("asks for no metrics when none are selected", async () => {
     const api = serveLibraryApi();
 

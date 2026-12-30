@@ -5,7 +5,6 @@ import {
   QueryBar,
   QueryFailure,
   QueryResults,
-  useQueryCatalog,
 } from "@codebase/presentation";
 
 import { useQueryFailure } from "../dictionary-page/hooks/use-query-failure/use-query-failure";
@@ -52,34 +51,50 @@ export function LibraryPage(
   const { describeFailure } = useQueryFailure();
   const { readFacet, readRows } = useLibraryReads();
   const { findMatches, toValueText } = useLibraryValues();
-  const { nameOf } = useQueryCatalog();
   const query = useLibraryQuery({ catalog, onChange, value });
 
   // 🏗 Setup
   const { handleChange, searches, shown, unknownError } = query;
 
   // 💪 Handlers
-  // The shared drawing cannot word years, nor mark a search.
-  const renderProperties = (heading: QueryHeading): ReactNode =>
-    heading.properties?.map((property) => {
-      const { slug } = property;
-      const text = toValueText(property, attributes);
+  const renderName = ({ filter, name }: QueryHeading): ReactNode => {
+    const [field = "", slug] = filter.split("/");
+    // "Other" is what no value heads, not a name that a search looks in.
+    const matches = slug === "other" ? [] : findMatches(field, name, searches);
 
-      return text === "" ? null : (
-        <Fragment key={slug}>
-          <span>
-            <span className="text-muted-foreground">
-              {nameOf(attributes, slug)}:
-            </span>{" "}
+    return (
+      <LibraryHighlight
+        field={field}
+        matches={matches}
+        value={name}
+      />
+    );
+  };
+  // Unlabelled, as a name, an era and years each say what they are.
+  const renderProperties = (heading: QueryHeading): ReactNode => {
+    const facts = (heading.properties ?? [])
+      .map((property) => ({
+        slug: property.slug,
+        text: toValueText(property, attributes),
+      }))
+      .filter(({ text }) => text !== "");
+
+    return facts.length === 0 ? null : (
+      <span className="text-muted-foreground">
+        {facts.map(({ slug, text }, index) => (
+          <Fragment key={slug}>
+            {index === 0 ? "" : " · "}
             <LibraryHighlight
+              className="inline-block"
               field={slug}
               matches={findMatches(slug, text, searches)}
               value={text}
             />
-          </span>{" "}
-        </Fragment>
-      );
-    });
+          </Fragment>
+        ))}
+      </span>
+    );
+  };
 
   // ♻️ Lifecycle
 
@@ -135,6 +150,7 @@ export function LibraryPage(
                 text={text}
               />
             )}
+            renderName={renderName}
             renderProperties={renderProperties}
             results={query.results}
             rowKey={({ slug }) => slug}

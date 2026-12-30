@@ -78,6 +78,15 @@ describe(useLibraryValues, () => {
       ]);
     });
 
+    it.each(["author-full-name", "work", "province"])(
+      "looks in a heading's %s",
+      (field) => {
+        expect(findMatches(field, "Roma", ["rom"])).toStrictEqual([
+          { end: 3, field, start: 0 },
+        ]);
+      },
+    );
+
     it("marks nothing in what a search does not look in", () => {
       expect(findMatches("era", "Classical", ["class"])).toStrictEqual([]);
     });

@@ -60,8 +60,18 @@ async function readFacet(
     },
   );
 
+  // A text is of one work, so a work, and all under it, counts just the one.
+  const headings = (page?.headings ?? []).map((heading) =>
+    [...path, heading.filter].some((step) => step.startsWith("work/"))
+      ? {
+          ...heading,
+          metrics: heading.metrics.filter(({ slug }) => slug !== "works"),
+        }
+      : heading,
+  );
+
   return {
-    headings: page?.headings ?? [],
+    headings,
     total: page?.pageInfo.total ?? 0,
   };
 }

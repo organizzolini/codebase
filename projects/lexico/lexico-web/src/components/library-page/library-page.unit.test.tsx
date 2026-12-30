@@ -109,17 +109,17 @@ describe(LibraryPage, () => {
     const api = serveLibraryApi();
     renderPage();
 
-    const cicero = await screen.findByRole("button", { name: /^Cicero /u });
+    await expect(
+      screen.findByRole("button", {
+        name: "Cicero Marcus Tullius Cicero · Classical · 106 BCE–43 BCE Texts: 1 Works: 3 1",
+      }),
+    ).resolves.toBeDefined();
+    // Nothing is drawn of what is not known, not even a gap.
+    const ovid = screen.getByRole("button", {
+      name: "Ovid Texts: 1 Works: 1 1",
+    });
 
-    expect(cicero.textContent).toContain(
-      "Author full name: Marcus Tullius Cicero",
-    );
-    expect(cicero.textContent).toContain("Era: Classical");
-    expect(cicero.textContent).toContain("Author years: 106 BCE–43 BCE");
-    // Nothing is said of what is not known.
-    expect(
-      screen.getByRole("button", { name: /^Ovid /u }).textContent,
-    ).not.toContain(":");
+    expect(ovid.querySelector(".text-muted-foreground")).toBeNull();
     expect(api.textRequests).toStrictEqual([]);
     expect(api.facetRequests).toStrictEqual([
       {
@@ -133,6 +133,21 @@ describe(LibraryPage, () => {
         },
       },
     ]);
+  });
+
+  it.each([
+    ["a full name", "author-full-name", "Classical · 106 BCE–43 BCE"],
+    ["an era", "era", "Marcus Tullius Cicero · 106 BCE–43 BCE"],
+    ["years", "author-years", "Marcus Tullius Cicero · Classical"],
+  ])("says what is known of an author without %s", async (_, slug, said) => {
+    serveLibraryApi().unknown = slug;
+    renderPage();
+
+    await expect(
+      screen.findByRole("button", {
+        name: `Cicero ${said} Texts: 1 Works: 3 1`,
+      }),
+    ).resolves.toBeDefined();
   });
 
   it("opens an author to its works, and a work to its texts", async () => {
@@ -318,7 +333,7 @@ describe(LibraryPage, () => {
     await settleGraphqlMockServer();
   });
 
-  it("sets a search in bold in a heading's properties and in a text", async () => {
+  it("sets a search in bold in a heading's name and properties, and in a title", async () => {
     const api = serveLibraryApi();
     api.texts = [
       toText("De Cicerone", {
@@ -329,9 +344,10 @@ describe(LibraryPage, () => {
 
     const cicero = await screen.findByRole("button", { name: /^Cicero /u });
 
+    // In its name, and in the author's full name.
     expect(
-      within(cicero).getByText("Cicero", { selector: "strong" }),
-    ).toBeDefined();
+      within(cicero).getAllByText("Cicero", { selector: "strong" }),
+    ).toHaveLength(2);
 
     await press("Ovid");
     await press("Metamorphoses");
@@ -345,6 +361,17 @@ describe(LibraryPage, () => {
         { selector: "strong" },
       ),
     ).toBeDefined();
+  });
+
+  it("sets no search in bold in the heading of the texts left over", async () => {
+    serveLibraryApi();
+    renderPage({ ...toLibrarySearch("o"), grouping: { facets: ["province"] } });
+
+    const named = await screen.findByRole("button", { name: /^Roma /u });
+    const other = screen.getByRole("button", { name: /^Other /u });
+
+    expect(within(named).getByText("o", { selector: "strong" })).toBeDefined();
+    expect(other.querySelector("strong")).toBeNull();
   });
 
   it("asks for the page turned to", async () => {

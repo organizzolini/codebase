@@ -119,10 +119,15 @@ export const LIBRARY_SEARCH: QuerySearchWay = {
   operator: "CONTAINS",
 };
 
-/** The properties of a heading that a search looks in. */
+/** What a heading stands for, or has, that a search looks in. */
 export const LIBRARY_SEARCHED_PROPERTIES: ReadonlySet<string> = new Set([
   "author",
   "author-full-name",
+  "collection",
+  "inscription-type",
+  "material",
+  "province",
+  "work",
 ]);
 
 /** What stands for the API's answer until it is read. */

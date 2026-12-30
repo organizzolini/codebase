@@ -178,7 +178,10 @@ const HEADINGS: Readonly<Record<string, readonly Heading[]>> = {
     ]),
   ],
   era: [toHeading("era/classical", "Classical")],
-  province: [toHeading("province/roma", "Roma")],
+  province: [
+    toHeading("province/roma", "Roma"),
+    toHeading("province/other", "Other"),
+  ],
   work: [toHeading("work/ovid-metamorphoses", "Metamorphoses")],
 };
 
@@ -196,6 +199,8 @@ export interface LibraryApi {
   texts: LibraryText[];
   /** How many texts, or headings, there are over every page. */
   total: number | undefined;
+  /** The property that no heading has a value of. */
+  unknown: string | undefined;
 }
 
 /** A text row with a title and, optionally, children. */
@@ -240,6 +245,7 @@ export function serveLibraryApi(): LibraryApi {
     textRequests: [],
     texts: [toText("Liber I")],
     total: undefined,
+    unknown: undefined,
   };
   const toError = (): Response =>
     HttpResponse.json({
@@ -267,7 +273,7 @@ export function serveLibraryApi(): LibraryApi {
         : HttpResponse.json({
             data: {
               libraryFacetByPath: reads.map((read) => {
-                const headings = toHeadings(read);
+                const headings = toHeadings(read, api.unknown);
 
                 return {
                   headings,
@@ -321,15 +327,28 @@ function toHeading(
   return { count: 1, filter, metrics: [], name, properties };
 }
 
-/** The headings a path opens. */
-function toHeadings({
-  query,
-}: PathRead<LibraryFacetQueryVariables>): Heading[] {
+/** The headings a path opens, none with a value of the unknown property. */
+function toHeadings(
+  { metrics, query }: PathRead<LibraryFacetQueryVariables>,
+  unknown: string | undefined,
+): Heading[] {
   // As the API, a root in Group is the attributes it groups by.
   const facets = expandFacets(
     LIBRARY_ATTRIBUTES.attributes,
     query.grouping?.facets ?? [],
   );
 
-  return [...(HEADINGS[facets[query.path?.length ?? 0] ?? ""] ?? [])];
+  return (HEADINGS[facets[query.path?.length ?? 0] ?? ""] ?? []).map(
+    (heading) => ({
+      ...heading,
+      metrics: [metrics ?? []].flat().map((slug) => ({
+        slug,
+        value: slug === "works" && heading.name === "Cicero" ? 3 : 1,
+      })),
+      properties:
+        heading.properties?.map((property) =>
+          property.slug === unknown ? { ...property, values: [] } : property,
+        ) ?? null,
+    }),
+  );
 }
