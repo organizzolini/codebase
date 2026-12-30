@@ -13,6 +13,7 @@ import type { UsePeriodBandsResult } from "./use-period-bands.types";
 export function usePeriodBands(
   initial: AllDayMode,
   places: readonly string[],
+  layout?: string,
 ): UsePeriodBandsResult {
   // 🪝 Hooks
   const { setPlaces } = use(CalendarGroupsContext);
@@ -20,11 +21,11 @@ export function usePeriodBands(
     () => new Map(),
   );
   const [allMode, setAllMode] = useState<AllDayMode | undefined>();
-  const [linked, setLinked] = useState(initial);
+  const [linked, setLinked] = useState({ initial, layout });
 
-  // A new state from the link, as from the Display strip, clears every bar's own.
-  if (linked !== initial) {
-    setLinked(initial);
+  // A new state from the link, as from the Display strip, or another layout clears every bar's own.
+  if (linked.initial !== initial || linked.layout !== layout) {
+    setLinked({ initial, layout });
     setAllMode(undefined);
     setBarModes(new Map());
   }

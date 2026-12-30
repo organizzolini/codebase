@@ -484,9 +484,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   clipped side of a block is squared off, with no marker.
 - Every date is the row button above (`CalendarAllDayControl`) for its own groups: a month's day, a year's month
   and a week's day heading, whose state is its all-day column's until the days' button sets them all again; the day
-  view's heading shares its one row's state. None of these states is in the link but the days' row's.
+  view's heading shares its one row's state. A change of layout drops them all. A week's heading has no
+  "Set all to", as the days' button beside it sets them. None of these states is in the link but the days' row's.
 - Every date's and every bar's or row's menu ends in Open day, week, month and year (`OpenLayoutOptions`), less the
-  one on screen, at its first day (`onDayOpen`), keeping every other link parameter. The timeline's dates have the same menu
+  one on screen, at its first day, or a month's first week at the month's (`onDayOpen`), keeping every other link parameter. The timeline's dates have the same menu
   (`TimelineDateMenu`), which stays in the timeline and changes its scale; a click there does nothing, as its groups open by
   row and not by date. The Gantt has no slot for its dates, so `useAxisDay` reads the day under the pointer from its axis.
 - Each load reads only the days the view shows plus a day either side

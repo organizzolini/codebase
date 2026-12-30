@@ -3,6 +3,7 @@ import type {
   LevelsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { GridLayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { AllDayMode } from "../../../../components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../layout-calendar.types";
 import type { UseLayoutCalendarClustersResult } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.types";
@@ -21,6 +22,7 @@ export interface UseCalendarGridRenderersProperties {
   fields: readonly EventGroupField[];
   groupColors: ReadonlyMap<string, string> | undefined;
   grouping: LevelsGrouping;
+  layout: GridLayoutName;
   onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
   onOpenDay: DayOpener | undefined;
   timeZone: string;

@@ -30,6 +30,7 @@ export function useCalendarGridRenderers(
     fields,
     groupColors,
     grouping,
+    layout,
     onAllDayModeChange,
     onOpenDay,
     timeZone,
@@ -41,6 +42,7 @@ export function useCalendarGridRenderers(
   const { isEdgeId } = useWeekEdges();
   const { changeRowMode, getDayMode, renderDayHeader } = useDayHeadings({
     allDayMode,
+    layout,
     onAllDayModeChange,
     onOpenDay,
     timeZone,

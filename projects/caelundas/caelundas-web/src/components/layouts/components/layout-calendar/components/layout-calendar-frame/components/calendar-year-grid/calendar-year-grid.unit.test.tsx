@@ -149,7 +149,7 @@ describe(CalendarYearGrid, () => {
     expect(screen.queryByLabelText("H2")).toBeNull();
   });
 
-  it("sets every bar from one bar's menu", async () => {
+  it("sets every bar and month from one bar's menu", async () => {
     render(
       <CalendarYearGrid
         anchor={ANCHOR}
@@ -170,5 +170,8 @@ describe(CalendarYearGrid, () => {
           screen.getByTestId(`calendar-all-${kind}-bar`).dataset["mode"],
       ),
     ).toStrictEqual(["contracted", "contracted", "contracted"]);
+    expect(
+      screen.getAllByRole("button", { hidden: true, name: /2026: Icon\./u }),
+    ).toHaveLength(13);
   });
 });

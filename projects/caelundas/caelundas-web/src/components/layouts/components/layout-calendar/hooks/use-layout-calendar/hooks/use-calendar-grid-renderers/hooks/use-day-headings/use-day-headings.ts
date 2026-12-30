@@ -22,7 +22,8 @@ import type {
 export function useDayHeadings(
   properties: Readonly<UseDayHeadingsProperties>,
 ): UseDayHeadingsResult {
-  const { allDayMode, onAllDayModeChange, onOpenDay, timeZone } = properties;
+  const { allDayMode, layout, onAllDayModeChange, onOpenDay, timeZone } =
+    properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
@@ -33,6 +34,7 @@ export function useDayHeadings(
   const { getBarMode, setAll, setBarMode } = usePeriodBands(
     allDayMode,
     NO_PLACES,
+    layout,
   );
 
   // 🏗 Setup

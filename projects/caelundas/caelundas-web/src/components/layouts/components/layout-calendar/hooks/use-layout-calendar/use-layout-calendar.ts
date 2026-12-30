@@ -62,6 +62,7 @@ export function useLayoutCalendar(
     fields,
     groupColors,
     grouping,
+    layout,
     onAllDayModeChange,
     onOpenDay,
     timeZone,

@@ -1,3 +1,4 @@
+import type { GridLayoutName } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { AllDayMode } from "../../../../../../components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../../../layout-calendar.types";
 import type { ReactNode } from "react";
@@ -9,6 +10,10 @@ import type { ReactNode } from "react";
  */
 export interface UseDayHeadingsProperties {
   allDayMode: AllDayMode;
+  /**
+   * The layout shown, a change of which drops each day's own state.
+   */
+  layout: GridLayoutName;
   onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
   onOpenDay: DayOpener | undefined;
   timeZone: string;

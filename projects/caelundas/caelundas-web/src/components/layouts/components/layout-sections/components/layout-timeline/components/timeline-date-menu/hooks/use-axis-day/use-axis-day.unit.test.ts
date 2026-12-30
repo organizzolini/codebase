@@ -9,7 +9,11 @@ const DAY = 86_400_000;
 const START = Date.parse("2026-06-01T04:00:00.000Z");
 
 /** The Gantt's two rows of dates, 100 pixels a day from 50 pixels in, and a row beneath them. */
-function createTimeline(): { axis: Element; month: Element; row: Element } {
+function createTimeline(): {
+  axis: HTMLElement;
+  month: Element;
+  row: Element;
+} {
   const header = document.createElement("div");
   const axis = document.createElement("div");
   const month = document.createElement("div");
@@ -62,6 +66,18 @@ describe(useAxisDay, () => {
 
   it("stays within the days shown at the last pixel", () => {
     expect(press(createTimeline().axis, 3050).day).toBe("2026-06-30");
+  });
+
+  it("reads the right day where the clocks change, its day drawn as wide as it is long", () => {
+    const { axis } = createTimeline();
+    const start = Date.parse("2026-11-01T04:00:00.000Z");
+
+    // New York's first day of November has 25 hours, so its column ends at 154 and not 150 pixels.
+    axis.dataset["ganttRangeStart"] = String(start);
+    axis.dataset["ganttRangeEnd"] = String(start + 30 * DAY + DAY / 24);
+
+    expect(press(axis, 153).day).toBe("2026-11-01");
+    expect(press(axis, 155).day).toBe("2026-11-02");
   });
 
   it("reads no day from a press on the rows", () => {
