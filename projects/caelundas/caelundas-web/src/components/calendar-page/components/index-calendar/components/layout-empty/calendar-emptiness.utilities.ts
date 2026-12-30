@@ -1,3 +1,5 @@
+import { listMissingRules } from "@codebase/presentation";
+
 import {
   calendarEventsOptions,
   readCalendarEvents,
@@ -14,6 +16,7 @@ import {
 import {
   listClauses,
   toCalendarEventsInput,
+  toEventFilterInput,
 } from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
@@ -57,6 +60,7 @@ export async function describeLoad(
     context.events,
     context.groups,
   ]);
+  const cleared = toEventFilterInput(listMissingRules([], context.attributes));
   // Each event's days, read once for every check below.
   const eventDays = Array.from(events, toOwnEventDays);
 
@@ -70,7 +74,7 @@ export async function describeLoad(
       context.visible,
     )
       ? null
-      : describeEmptiness(client, { ...context, eventDays: [] });
+      : describeEmptiness(client, { ...context, cleared, eventDays: [] });
   }
 
   if (isMetricLayout(search.layout)) {
@@ -79,6 +83,7 @@ export async function describeLoad(
 
   return describeEmptiness(client, {
     ...context,
+    cleared,
     eventDays: await readShownEventDays(client, {
       context,
       eventDays,
@@ -128,10 +133,12 @@ async function describeDataset(
 async function describeEmptiness(
   client: QueryClient,
   data: EmptinessContext & {
+    /** What clearing the filters leaves: the required ones, or null. */
+    cleared: null | QueryFilterNode;
     eventDays: readonly (readonly [string, string])[];
   },
 ): Promise<CalendarEmptiness | null> {
-  const { cleared, eventDays, filtered, signal, visible } = data;
+  const { cleared, eventDays, filter, signal, visible } = data;
   const days = toDays(visible);
 
   if (hasShown(eventDays, days)) {
@@ -152,7 +159,8 @@ async function describeEmptiness(
     return { dataset, jumpTo: dataset.end, kind: "range" };
   }
 
-  if (!filtered) {
+  // Clearing filters that are already the required ones would change nothing.
+  if (JSON.stringify(filter) === JSON.stringify(cleared)) {
     return { kind: "match" };
   }
 

@@ -10,15 +10,18 @@ import { describeLoad } from "./calendar-emptiness.utilities";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 const SETTLE = {
-  cleared: null,
+  attributes: [],
   filter: null,
-  filtered: false,
   visible: {
     end: new Date("2026-03-21T00:00:00.000Z"),
     start: new Date("2026-03-10T00:00:00.000Z"),
   },
+};
+const SIGN_FILTER: QueryFilterNode = {
+  condition: { field: "sign", operator: "IS", values: ["sign-aries"] },
 };
 const PAGE = { count: 1, page: 1, size: 500 };
 // Starts before the shown days and ends after them, so no edge of a day holds it.
@@ -111,7 +114,7 @@ describe(describeLoad, () => {
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
-          filtered: true,
+          filter: SIGN_FILTER,
           groups: Promise.resolve(createTree(0)),
         },
       ),
@@ -129,15 +132,15 @@ describe(describeLoad, () => {
         { layout: "calendar-month" },
         {
           ...SETTLE,
-          cleared: {
-            condition: {
-              field: "body",
-              operator: "IS",
-              values: ["body-saturn"],
+          attributes: [
+            {
+              defaultFilter: { operator: "IS", values: ["body-saturn"] },
+              isFilteringRequired: true,
+              slug: "body",
             },
-          },
+          ],
           events: Promise.resolve({ events: [] }),
-          filtered: true,
+          filter: SIGN_FILTER,
           groups: Promise.resolve(createTree(0)),
         },
       ),

@@ -1,7 +1,6 @@
 import {
   expandGrouping,
   expandSorting,
-  listMissingRules,
   readDates,
 } from "@codebase/presentation";
 
@@ -40,7 +39,6 @@ import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../query-bar/query-string.const
 
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
-import { toEventFilterInput } from "./components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
 import {
   getLayoutDays,
@@ -90,7 +88,6 @@ export async function loadCalendar(
     chosen,
     facets,
   });
-  const cleared = toEventFilterInput(listMissingRules([], attributes));
   const plan = planGroupTree(search, inputs);
   // Every read starts here and is waited on below, so one that fails leaves none to fail unseen.
   const groups =
@@ -127,10 +124,9 @@ export async function loadCalendar(
     groups,
     metrics,
     describeLoad(client, search, {
-      cleared,
+      attributes,
       events,
       filter: queries.filter,
-      filtered: JSON.stringify(queries.filter) !== JSON.stringify(cleared),
       groups,
       signal,
       visible,

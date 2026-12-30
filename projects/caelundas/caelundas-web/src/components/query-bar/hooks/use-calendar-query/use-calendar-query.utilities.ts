@@ -53,9 +53,16 @@ export function listKnownViews(
 
     if (search === undefined) continue;
 
+    const rules = listRules(search);
+
     views.push({
       ...view,
-      search: { ...search, ...toRequiredSearch(search, attributes) },
+      search: {
+        ...search,
+        filtering: {
+          rules: [...listMissingRules(rules, attributes), ...rules],
+        },
+      },
     });
   }
 
@@ -79,18 +86,22 @@ export function toKnownView(
   }
 
   const view = views.get(held);
+  const present = view && (toKnownQuery(view, listAttributeKeys(facets)) ?? {});
+  const kept = listRules(present ?? search);
+  const missing = listMissingRules(kept, attributes);
+  const filtering = { rules: [...missing, ...kept] };
 
-  if (view === undefined) return toRequiredSearch(search, attributes);
+  // A link that is no view keeps all but what it lacks.
+  if (present === undefined) {
+    return missing.length > 0 ? { filtering } : undefined;
+  }
 
-  const present = toKnownQuery(view, listAttributeKeys(facets)) ?? {};
-  const known = { ...present, ...toRequiredSearch(present, attributes) };
+  const known = { ...present, filtering };
 
   if (hashView(known) === held) return undefined;
 
-  const rules = listShownRules(search, known);
-
   return {
-    filtering: rules.length > 0 ? { rules } : undefined,
+    filtering: toShownFilter(search, known),
     grouping: known.grouping,
     sorting: known.sorting,
   };
@@ -110,29 +121,22 @@ function hashView({ filtering, grouping, sorting }: ViewSearch): string {
   return hashKey([rules, grouping?.levels ?? [], sorting?.levels ?? []]);
 }
 
-/** The days a link shows, which are no part of its view, then a view's rules. */
-function listShownRules(
-  { filtering }: ViewSearch,
-  view: ViewSearch,
-): QueryFilterRule[] {
-  const rules = filtering?.rules ?? [];
-  const narrowing = new Set(readRules(rules));
-
-  return [
-    ...rules.filter((rule) => !narrowing.has(rule)),
-    ...(view.filtering?.rules ?? []),
-  ];
+/** The rules a link or a view holds. */
+function listRules({ filtering }: ViewSearch): readonly QueryFilterRule[] {
+  return filtering?.rules ?? [];
 }
 
-/** The filter with each required one it lacks ahead of it; none where it lacks none. */
-function toRequiredSearch(
-  { filtering }: ViewSearch,
-  attributes: readonly RequiredFilter[],
-): Pick<ViewSearch, "filtering"> | undefined {
-  const rules = filtering?.rules ?? [];
-  const missing = listMissingRules(rules, attributes);
+/** The days a link shows, which are no part of its view, then a view's rules; none where there are neither. */
+function toShownFilter(
+  search: ViewSearch,
+  view: ViewSearch,
+): ViewSearch["filtering"] {
+  const shown = listRules(search);
+  const narrowing = new Set(readRules(search.filtering?.rules));
+  const rules = [
+    ...shown.filter((rule) => !narrowing.has(rule)),
+    ...listRules(view),
+  ];
 
-  return missing.length === 0
-    ? undefined
-    : { filtering: { rules: [...missing, ...rules] } };
+  return rules.length > 0 ? { rules } : undefined;
 }
