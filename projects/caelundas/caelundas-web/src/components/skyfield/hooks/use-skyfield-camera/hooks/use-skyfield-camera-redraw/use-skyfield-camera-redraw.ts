@@ -81,8 +81,8 @@ export function useSkyfieldCameraRedraw(
     motion.symbols = symbols;
     motion.viewport = size;
     renderMotionFrame(motion);
-    // The backdrop drifts by the settings and size it was just given.
-    if (!options.interactive) {
+    // The backdrop drifts by what it was just given, and a focus is framed in it.
+    if (!options.interactive || motion.focus !== undefined) {
       startMotionLoop(motion);
     }
   }, [almanac, options, size, symbols]);

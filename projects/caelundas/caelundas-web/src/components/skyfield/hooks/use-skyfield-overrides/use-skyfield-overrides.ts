@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { skyfieldProjectionSchema } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
 import {
   COLOR_DIGITS_PATTERN,
@@ -8,10 +9,13 @@ import {
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
   LINE_WIDTH_RANGE,
+  MAXIMUM_STANDARD_PARALLEL_DEGREES,
   OPACITY_RANGE,
+  SKYFIELD_POLES,
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../use-skyfield/skyfield.constants";
 
+import type { SkyfieldPole } from "../use-skyfield/skyfield.types";
 import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
 import type { UseSkyfieldOverridesResult } from "./use-skyfield-overrides.types";
 
@@ -69,11 +73,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       DEFAULT_OPTIONS.faintestMagnitude,
     ),
     ...readStrokes(search),
-    latitudeDegrees: readNumber(
-      search["skyfield.lat"],
-      z.number().min(-90).max(90),
-      DEFAULT_OBSERVER.latitudeDegrees,
-    ),
+    latitudeDegrees: readLatitude(search),
     lines: z
       .boolean()
       .catch(DEFAULT_OPTIONS.lines)
@@ -89,15 +89,21 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().positive().max(1000),
       DEFAULT_OPTIONS.pixelsPerSecond,
     ),
-    pole: DEFAULT_OPTIONS.pole,
-    projection: DEFAULT_OPTIONS.projection,
+    pole: readPole(search),
+    projection: skyfieldProjectionSchema
+      .catch(DEFAULT_OPTIONS.projection)
+      .parse(search["skyfield.projection"]),
     signPie: z.boolean().catch(false).parse(search["skyfield.signPie"]),
     skyOpacity: clampNumber(
       search["skyfield.opacity"],
       OPACITY_RANGE,
       DEFAULT_OPTIONS.skyOpacity,
     ),
-    standardParallelDegrees: DEFAULT_OPTIONS.standardParallelDegrees,
+    standardParallelDegrees: readNumber(
+      search["skyfield.standardParallel"],
+      z.number().min(0).max(MAXIMUM_STANDARD_PARALLEL_DEGREES),
+      DEFAULT_OPTIONS.standardParallelDegrees,
+    ),
     starCards: z.boolean().catch(false).parse(search["skyfield.starCards"]),
     stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
     starScale: readNumber(
@@ -185,6 +191,17 @@ function readConstellationNames(
 }
 
 /**
+ * Reads the latitude the sky is seen from, south below zero.
+ */
+function readLatitude(search: Readonly<Record<string, unknown>>): number {
+  return readNumber(
+    search["skyfield.lat"],
+    z.number().min(-90).max(90),
+    DEFAULT_OBSERVER.latitudeDegrees,
+  );
+}
+
+/**
  * Reads a number the schema accepts, or the fallback.
  */
 function readNumber(
@@ -193,6 +210,16 @@ function readNumber(
   fallback: number,
 ): number {
   return schema.catch(fallback).parse(value);
+}
+
+/**
+ * Reads the pole the sky is drawn about, else the one a latitude sees.
+ */
+function readPole(search: Readonly<Record<string, unknown>>): SkyfieldPole {
+  return z
+    .enum(SKYFIELD_POLES)
+    .catch(readLatitude(search) < 0 ? "south" : DEFAULT_OPTIONS.pole)
+    .parse(search["skyfield.pole"]);
 }
 
 /**

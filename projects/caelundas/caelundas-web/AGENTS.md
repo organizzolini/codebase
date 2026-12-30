@@ -182,6 +182,15 @@ data (`use-sky-rows.constants.ts`): checkbox, slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
+**Projections.** `skyfield.projection` holds a map's formal name, and `SKYFIELD_PROJECTIONS`
+(`layout-names.constants.ts`) the name, note and order every menu gives it. Each belongs to a
+family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole `skyfield.pole` or the latitude's
+sign picks; cylindrical, whose altitude is a declination and whose `equirectangular` alone reads
+`skyfield.standardParallel`; and ellipse, which has no altitude. `toProjectionSearch` writes a
+pick for both menus, dropping `skyfield.altBottom` between families. The Display menu hides
+what a family ignores (`FAMILY_UNUSED_KEYS`), and in the Skyfield layout shows a map's own
+settings but no picker, which is the Layout menu's.
+
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
 `aspect:trine:mars:venus`) is the only record of what the view is centered on;
 `use-skyfield-target` parses, names, writes and clears it. A click on the sky or
@@ -239,6 +248,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.
+  Its Skyfield branch holds the nine projections (`skyfield-mercator`) the same way: a pick writes `skyfield`
+  and `skyfield.projection` at once, and a `skyfield` link without that key is Dome.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - The List (`LayoutDatabaseList`) draws the table's rows (`useTableRows`) as cards nested by depth, group cards

@@ -420,6 +420,34 @@ describe(QueryBar, () => {
 
       expect(getSearch().layout).toBe("timeline");
     });
+
+    it("writes a picked projection to the link with the skyfield, and ticks it", async () => {
+      const { getSearch } = await renderBar(
+        { layout: "skyfield" },
+        {
+          ...compact,
+          layout: "skyfield",
+          "skyfield.projection": "hammer",
+        },
+      );
+      await openRest();
+      fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
+
+      const hammer = await findLayoutRow("skyfield-hammer");
+      const mercator = await findLayoutRow("skyfield-mercator");
+
+      expect(hammer.getAttribute("aria-selected")).toBe("true");
+      expect(mercator.getAttribute("aria-selected")).toBe("false");
+
+      fireEvent.click(mercator);
+
+      await waitFor(() => {
+        expect(getSearch()).toMatchObject({
+          layout: "skyfield",
+          "skyfield.projection": "mercator",
+        });
+      });
+    });
   });
 
   describe("display", () => {

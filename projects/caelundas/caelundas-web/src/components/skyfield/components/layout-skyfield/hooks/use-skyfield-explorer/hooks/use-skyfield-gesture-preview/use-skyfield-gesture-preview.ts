@@ -112,7 +112,7 @@ function clampFieldOfView(
   return clampNumber(
     roundAngle(degrees),
     MINIMUM_FIELD_OF_VIEW_DEGREES,
-    WIDEST_FIELDS_OF_VIEW[SKYFIELD_PROJECTION_FAMILIES[projection]],
+    WIDEST_FIELDS_OF_VIEW[projection],
   );
 }
 

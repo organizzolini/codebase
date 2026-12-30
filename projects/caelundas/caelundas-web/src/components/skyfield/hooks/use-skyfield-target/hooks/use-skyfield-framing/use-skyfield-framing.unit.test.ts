@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useSkyfieldProjection } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 
 import { useSkyfieldFraming } from "./use-skyfield-framing";
@@ -33,6 +34,8 @@ const {
 } = renderHook(() => useSkyfieldProjection()).result.current;
 
 const VIEWPORT = { height: 800, width: 1280 };
+
+const DESKTOP = { height: 900, width: 1440 };
 
 const PHONE = { height: 844, width: 390 };
 
@@ -343,14 +346,25 @@ describe(useSkyfieldFraming, () => {
       }
     });
 
-    it("frames the whole sky about the pole", () => {
-      const context = makeContext();
-      const pose = frame({ kind: "sky", slug: "whole" }, context);
+    it.each([
+      ["stereographic", VIEWPORT],
+      ["gnomonic", VIEWPORT],
+      ["stereographic", PHONE],
+      ["gnomonic", PHONE],
+    ] as const)(
+      "frames the whole sky about the pole: %s in %o",
+      (projection, viewport) => {
+        const context = makeContext({
+          plane: createPlaneFrame(viewport, { projection }),
+          viewport,
+        });
+        const pose = frame({ kind: "sky", slug: "whole" }, context);
 
-      expect(pose.altitudeDegrees).toBe(90);
-      expect(pose.zoom).toBeCloseTo(90 / 225, 9);
-      expectCentered(pose, { x: 0, y: 0 }, context);
-    });
+        expect(pose.altitudeDegrees).toBe(90);
+        expect(pose.zoom).toBeCloseTo(90 / 225, 9);
+        expectCentered(pose, { x: 0, y: 0 }, context);
+      },
+    );
 
     it("holds a fitted field of view between 20° and 450°", () => {
       const together = makeContext({
@@ -533,37 +547,61 @@ describe(useSkyfieldFraming, () => {
       expect(pose.zoom).toBeCloseTo(frame(PAIR, contextTurned(12)).zoom, 9);
     });
 
-    it.each(["equirectangular", "mercator"] as const)(
-      "fits the whole %s map with a margin, centered on the equator",
-      (projection) => {
+    // A phone is taller than the map, so there is no sky at its top edge.
+    it.each([
+      { top: expect.closeTo(74, 0) as unknown, viewport: DESKTOP },
+      { top: undefined, viewport: PHONE },
+    ])(
+      "fits the width of a Mercator map alone, in $viewport",
+      ({ top, viewport }) => {
         const context = makeContext({
-          plane: createPlaneFrame(VIEWPORT, {
-            projection,
-            standardParallelDegrees: 40,
-          }),
+          plane: createPlaneFrame(viewport, { projection: "mercator" }),
+          viewport,
         });
         const pose = frame({ kind: "sky", slug: "whole" }, context);
-        const { halfHeight, halfWidth } = computeMapEdge(viewOf(pose, context));
+        const view = viewOf(pose, context);
 
         expect(pose.altitudeDegrees).toBeCloseTo(0, 9);
-        expect(halfWidth).toBeLessThan(640);
-        expect(halfHeight).toBeLessThan(400);
-        // As large as fits, short of the margin or of the widest zoom.
-        expect(Math.max(halfWidth / 640, halfHeight / 400)).toBeGreaterThan(
-          0.8,
+        expect(2 * computeMapEdge(view).halfWidth).toBeCloseTo(
+          viewport.width,
+          6,
         );
+        expect(
+          unprojectScreenPoint(view, { x: viewport.width / 2, y: 0 })?.[1],
+        ).toStrictEqual(top);
       },
     );
 
+    it("fits the whole equirectangular map with a margin, centered on the equator", () => {
+      const context = makeContext({
+        plane: createPlaneFrame(VIEWPORT, {
+          projection: "equirectangular",
+          standardParallelDegrees: 40,
+        }),
+      });
+      const pose = frame({ kind: "sky", slug: "whole" }, context);
+      const { halfHeight, halfWidth } = computeMapEdge(viewOf(pose, context));
+
+      expect(pose.altitudeDegrees).toBeCloseTo(0, 9);
+      expect(halfWidth).toBeLessThan(640);
+      expect(halfHeight).toBeLessThan(400);
+      // As large as fits, short of the margin or of the widest zoom.
+      expect(Math.max(halfWidth / 640, halfHeight / 400)).toBeGreaterThan(0.8);
+    });
+
     it.each([
       ["equirectangular", VIEWPORT],
-      ["mercator", VIEWPORT],
       ["mollweide", VIEWPORT],
       ["hammer", VIEWPORT],
+      ["azimuthalEquidistant", VIEWPORT],
+      ["lambertEqualArea", VIEWPORT],
+      ["orthographic", VIEWPORT],
       ["equirectangular", PHONE],
-      ["mercator", PHONE],
       ["mollweide", PHONE],
       ["hammer", PHONE],
+      ["azimuthalEquidistant", PHONE],
+      ["lambertEqualArea", PHONE],
+      ["orthographic", PHONE],
     ] as const)(
       "fits the whole %s map with its margin in %o",
       (projection, viewport) => {
@@ -574,7 +612,10 @@ describe(useSkyfieldFraming, () => {
         const pose = frame({ kind: "sky", slug: "whole" }, context);
         const { halfHeight, halfWidth } = computeMapEdge(viewOf(pose, context));
 
-        expect(pose.altitudeDegrees).toBeCloseTo(0, 9);
+        expect(pose.altitudeDegrees).toBeCloseTo(
+          SKYFIELD_PROJECTION_FAMILIES[projection] === "polar" ? 90 : 0,
+          9,
+        );
         expect(
           Math.max(
             (2 * halfWidth) / viewport.width,
@@ -617,6 +658,27 @@ describe(useSkyfieldFraming, () => {
           expect(x).toBeCloseTo(640, 6);
           expect(Math.abs(y - 400)).toBeLessThanOrEqual(400 / 1.2 + 1e-6);
         }
+      },
+    );
+
+    it.each(["mollweide", "hammer"] as const)(
+      "fits a high star to a phone's height alone on the %s map",
+      (projection) => {
+        const star: SkyPoint = [2.5, 80];
+        const context = makeContext({
+          findStar: () => ({
+            declinationDegrees: 80,
+            rightAscensionHours: 2.5,
+          }),
+          plane: createPlaneFrame(PHONE, { projection }),
+          viewport: PHONE,
+        });
+        const pose = frame({ hipparcosNumber: 1, kind: "star" }, context);
+
+        expect(drawPoints(pose, [star], context)[0]?.y).toBeCloseTo(
+          PHONE.height / 2 - PHONE.height / 2 / 1.2,
+          6,
+        );
       },
     );
 

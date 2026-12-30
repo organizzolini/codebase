@@ -117,19 +117,44 @@ the router reads an all-digit value such as `123456` or `1e5` as a number,
 which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
-- `skyfield.lat` and `skyfield.lon` move the observer, the north pole (90) and New
+- `skyfield.projection` names the map the sky is drawn as, `stereographic` by
+  default and for a name it does not know. The Layout menu lists all nine beneath
+  Skyfield, and the Display menu beneath the backdrop's Projection:
+
+  | Link                   | Menu       | Family      | Shows                  |
+  | ---------------------- | ---------- | ----------- | ---------------------- |
+  | `stereographic`        | Dome       | polar       | shapes kept true       |
+  | `azimuthalEquidistant` | Disc       | polar       | distances kept true    |
+  | `lambertEqualArea`     | Equal area | polar       | sizes kept true        |
+  | `orthographic`         | Globe      | polar       | half the sky, a ball   |
+  | `gnomonic`             | Window     | polar       | half the sky, straight |
+  | `equirectangular`      | Grid       | cylindrical | an even grid           |
+  | `mercator`             | Mercator   | cylindrical | stretched at the poles |
+  | `mollweide`            | Oval       | ellipse     | sizes kept true        |
+  | `hammer`               | Hammer     | ellipse     | curved parallels       |
+
+  Picking one of another family removes `skyfield.altBottom`, which means
+  something else there.
+
+- `skyfield.pole`, `north` or `south`, is the pole a polar map is drawn around.
+  Absent, it is the south for a `skyfield.lat` below 0 and the north otherwise.
+- `skyfield.standardParallel`, from 0 to 80 and 0 by default, is the declination
+  `equirectangular` keeps shapes true at; a higher one draws a narrower map.
+- `skyfield.lat` and `skyfield.lon` move the observer, from -90 to 90, the north pole (90) and New
   York's longitude by default; the pole stands as many degrees high as the
   latitude is from 0, and a latitude of 0 draws nothing. That holds for the maps
   drawn about a pole only: the latitude changes no other map. The view faces
   north, and at the pole altitude is declination.
 - `skyfield.vFov` sets the degrees of altitude shown, 90 by default, and
-  `skyfield.altBottom` the altitude at the bottom edge, from -45 to 89 and 0 by
-  default, so the default view, the whole sky above the horizon from the
+  `skyfield.altBottom` the altitude at the bottom edge, from -90 to 90, held to
+  what the map can show, and 0 by default, so the default view, the whole sky above the horizon from the
   pole, holds the northern half of the ecliptic and the northern zodiac's
   figures as they turn past; a bottom below the horizon reaches further south. The pole
   stays a degree above the top edge, so a field of view that would show it is
   cut to fit, 89° at the defaults, and a cut of more than that degree is
-  warned of once.
+  warned of once. On a cylindrical map `skyfield.altBottom` is the declination at
+  the bottom edge, and in the Skyfield layout the one in the middle. An ellipse
+  holds the whole sky, so its backdrop reads neither key and does not drift.
 - `skyfield.pixelsPerSecond` sets the drift speed in on-screen pixels per second,
   3 by default.
 - `skyfield.maxMag` sets the faintest magnitude drawn, and `skyfield.starScale`

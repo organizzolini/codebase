@@ -1,4 +1,5 @@
 import {
+  Globe,
   Info,
   Orbit,
   Palette,
@@ -14,7 +15,10 @@ import { CONSTELLATION_OPTION_VALUES } from "../../use-sky-rows.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { ConstellationRegion } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
+import type {
+  ConstellationRegion,
+  SkyfieldPole,
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
   UseSkyfieldDisplayParameters,
@@ -25,7 +29,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the skyfield's Display rows: Stars, Constellations, Ecliptic, Info cards and sky colors.
+ * Builds the skyfield's Display rows: Stars, Constellations, Ecliptic, Info cards, sky colors and the projection's own settings.
  */
 export function useSkyfieldDisplay(
   parameters: Readonly<UseSkyfieldDisplayParameters>,
@@ -48,6 +52,7 @@ export function useSkyfieldDisplay(
         constellationCards: settings.constellationCards,
         ecliptic: settings.ecliptic,
         lines: settings.lines,
+        pole: settings.pole,
         shownConstellations,
         signPie: settings.signPie,
         starCards: settings.starCards,
@@ -258,6 +263,13 @@ function buildDisplayItems(
       note: "Top and bottom gradient colors of the sky background.",
       value: "branch:background",
     },
+    // The Layout menu picks the projection, so only its settings are here.
+    ...readBranchChildren(byValue, "branch:projection")
+      .filter((item) => item.radio !== true)
+      .map((item) => ({
+        ...item,
+        icon: createElement(Globe, { "aria-hidden": "true" }),
+      })),
   ];
 }
 
@@ -268,13 +280,14 @@ function buildDisplayValues(
     constellationCards: boolean;
     ecliptic: boolean;
     lines: boolean;
+    pole: SkyfieldPole;
     shownConstellations: ReadonlySet<string>;
     signPie: boolean;
     starCards: boolean;
     stars: boolean;
   }>,
 ): string[] {
-  const values: string[] = [];
+  const values = [`pole:${context.pole}`];
 
   for (const name of context.shownConstellations) {
     values.push(`constellation:${name}`);

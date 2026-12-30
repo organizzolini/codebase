@@ -15,6 +15,9 @@ import { addCalendarDays } from "../../../../../calendar-page/components/index-c
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   COLOR_DIGITS_PATTERN,
+  DEFAULT_OPTIONS,
+  MAXIMUM_STANDARD_PARALLEL_DEGREES,
+  SKYFIELD_POLES,
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
@@ -27,7 +30,10 @@ import {
 } from "../../../../query-string.constants";
 import { findUnofferedPeriod } from "../../../use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
-import { layoutNameSchema } from "../../layout-names.constants";
+import {
+  layoutNameSchema,
+  skyfieldProjectionSchema,
+} from "../../layout-names.constants";
 import { isDatabaseLayout } from "../../layout-names.utilities";
 
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
@@ -160,7 +166,13 @@ const SKYFIELD_SHAPE = {
   "skyfield.maxMag": between(-2, 12),
   "skyfield.opacity": between(0, 1),
   "skyfield.pixelsPerSecond": upTo(1000),
+  "skyfield.pole": z.enum(SKYFIELD_POLES),
+  // A name no menu lists still opens the link.
+  "skyfield.projection": skyfieldProjectionSchema.catch(
+    DEFAULT_OPTIONS.projection,
+  ),
   "skyfield.signPie": z.boolean(),
+  "skyfield.standardParallel": between(0, MAXIMUM_STANDARD_PARALLEL_DEGREES),
   "skyfield.starCards": z.boolean(),
   "skyfield.stars": z.boolean(),
   "skyfield.starScale": upTo(10),

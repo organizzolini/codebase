@@ -12,11 +12,11 @@ import { useSkyfieldFraming } from "../../../../../use-skyfield-target/hooks/use
 import {
   DEFAULT_OPTIONS,
   SKYFIELD_DETAILS_STORE,
+  WIDEST_FIELDS_OF_VIEW,
 } from "../../../../../use-skyfield/skyfield.constants";
 import {
   DRIFT_STEP_PIXELS,
   MAXIMUM_ZOOM,
-  MINIMUM_ZOOMS,
 } from "../../../../use-skyfield-camera.constants";
 import { useSkyfieldEasing } from "../use-skyfield-easing/use-skyfield-easing";
 import { useSkyfieldMotionTargets } from "../use-skyfield-motion-targets/use-skyfield-motion-targets";
@@ -173,7 +173,8 @@ function applyFramedPose(
       motion.focusZoom ??
       steps.clampNumber(
         framed.zoom,
-        MINIMUM_ZOOMS[SKYFIELD_PROJECTION_FAMILIES[projection]],
+        DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
+          WIDEST_FIELDS_OF_VIEW[projection],
         MAXIMUM_ZOOM,
       ),
   };
@@ -363,7 +364,8 @@ function holdCamera(
     altitudeDegrees: clampNumber(camera.altitudeDegrees, minimum, maximum),
     zoom: clampNumber(
       focusZoom ?? camera.zoom,
-      MINIMUM_ZOOMS[SKYFIELD_PROJECTION_FAMILIES[projection]],
+      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
+        WIDEST_FIELDS_OF_VIEW[projection],
       MAXIMUM_ZOOM,
     ),
   };

@@ -6,7 +6,10 @@ import {
   filterRule,
 } from "../../../../../../../testing/event-filters";
 import { VIEWS } from "../../../use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
-import { LAYOUT_NAMES } from "../../layout-names.constants";
+import {
+  LAYOUT_NAMES,
+  SKYFIELD_PROJECTIONS,
+} from "../../layout-names.constants";
 
 import { calendarSearchSchema } from "./calendar-search.schemas";
 
@@ -33,6 +36,9 @@ const SKY = {
   "skyfield.maxMag": 5,
   "skyfield.opacity": 0.4,
   "skyfield.pixelsPerSecond": 20,
+  "skyfield.pole": "south",
+  "skyfield.projection": "equirectangular",
+  "skyfield.standardParallel": 40,
   "skyfield.starScale": 1.5,
   "skyfield.top": "04060f",
   "skyfield.vFov": 30,
@@ -257,6 +263,27 @@ describe("calendar search schemas", () => {
       expect(isRead({ "skyfield.vFov": 750 })).toBe(true);
     });
 
+    it.each(SKYFIELD_PROJECTIONS)(
+      "reads the projection $name back",
+      ({ name }) => {
+        const search = { "skyfield.projection": name };
+
+        expect(read(search)).toStrictEqual(search);
+      },
+    );
+
+    it.each(["globe", "Mercator", 5, true])(
+      "reads the unknown projection %o as stereographic, the rest of the link kept",
+      (projection) => {
+        expect(
+          read({ layout: "skyfield", "skyfield.projection": projection }),
+        ).toStrictEqual({
+          layout: "skyfield",
+          "skyfield.projection": "stereographic",
+        });
+      },
+    );
+
     it("reads each sky key as the type it has", () => {
       expect(read({ ...SKY })).toStrictEqual(SKY);
     });
@@ -265,6 +292,10 @@ describe("calendar search schemas", () => {
       { "skyfield.lat": { nested: true } },
       { "skyfield.lat": "51.5" },
       { "skyfield.lat": 91 },
+      { "skyfield.lat": -91 },
+      { "skyfield.pole": "east" },
+      { "skyfield.standardParallel": 81 },
+      { "skyfield.standardParallel": -1 },
       { "skyfield.maxMag": "dim" },
       { "skyfield.vFov": 751 },
       { "skyfield.lines": "false" },

@@ -312,7 +312,7 @@ describe("skyfield focus", () => {
 
     expect(readLinkSearch()).not.toHaveProperty(["skyfield.focus"]);
 
-    await pickCalendarLayout("Skyfield");
+    await pickCalendarLayout("Skyfield-stereographic");
     await screen.findByTestId("skyfield-explorer-surface");
     await settleCamera();
 

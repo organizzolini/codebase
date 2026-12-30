@@ -5,36 +5,8 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 
 import { useSkyfieldLink } from "./use-skyfield-link";
 
-vi.hoisted(() => {
-  vi.resetModules();
-});
-
-const chosen = vi.hoisted(() => ({ overrides: {} }));
-
-// The link has no key for either yet, so the reader is given them.
-vi.mock(
-  import("../../../use-skyfield-overrides/use-skyfield-overrides"),
-  async (importOriginal) => {
-    const { useSkyfieldOverrides } = await importOriginal();
-
-    return {
-      useSkyfieldOverrides: () => {
-        const { readSkyfieldOverrides } = useSkyfieldOverrides();
-
-        return {
-          readSkyfieldOverrides: (search) => ({
-            ...readSkyfieldOverrides(search),
-            ...chosen.overrides,
-          }),
-        };
-      },
-    };
-  },
-);
-
 describe(useSkyfieldLink, () => {
   afterEach(() => {
-    chosen.overrides = {};
     vi.restoreAllMocks();
   });
 
@@ -50,14 +22,32 @@ describe(useSkyfieldLink, () => {
   it.each([{}, { layout: "skyfield" }])(
     "keeps the chosen pole and projection for %o",
     async (search) => {
-      chosen.overrides = { pole: "south", projection: "gnomonic" };
-
-      const { wrapper } = await createSearchWrapper(search);
+      const { wrapper } = await createSearchWrapper({
+        ...search,
+        "skyfield.pole": "south",
+        "skyfield.projection": "gnomonic",
+      });
       const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
 
-      expect(result.current.options).toMatchObject(chosen.overrides);
+      expect(result.current.options).toMatchObject({
+        pole: "south",
+        projection: "gnomonic",
+      });
     },
   );
+
+  it("keeps the south pole of a southern latitude, which the Skyfield layout resets", async () => {
+    const { wrapper } = await createSearchWrapper({
+      layout: "skyfield",
+      "skyfield.lat": -40,
+    });
+    const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
+
+    expect(result.current.options).toMatchObject({
+      latitudeDegrees: 90,
+      pole: "south",
+    });
+  });
 
   it.each([
     ["gnomonic", 90, "84.0"],
@@ -68,13 +58,11 @@ describe(useSkyfieldLink, () => {
     async (projection, latitudeDegrees, limit) => {
       const warn = vi.spyOn(console, "warn").mockReturnValue();
 
-      chosen.overrides = {
-        latitudeDegrees,
-        projection,
-        verticalFieldOfViewDegrees: 90,
-      };
-
-      const { wrapper } = await createSearchWrapper({});
+      const { wrapper } = await createSearchWrapper({
+        "skyfield.lat": latitudeDegrees,
+        "skyfield.projection": projection,
+        "skyfield.vFov": 90,
+      });
 
       renderHook(() => useSkyfieldLink(), { wrapper });
 
@@ -89,13 +77,11 @@ describe(useSkyfieldLink, () => {
     async (projection) => {
       const warn = vi.spyOn(console, "warn").mockReturnValue();
 
-      chosen.overrides = {
-        latitudeDegrees: 40,
-        projection,
-        verticalFieldOfViewDegrees: 90,
-      };
-
-      const { wrapper } = await createSearchWrapper({});
+      const { wrapper } = await createSearchWrapper({
+        "skyfield.lat": 40,
+        "skyfield.projection": projection,
+        "skyfield.vFov": 90,
+      });
 
       renderHook(() => useSkyfieldLink(), { wrapper });
 

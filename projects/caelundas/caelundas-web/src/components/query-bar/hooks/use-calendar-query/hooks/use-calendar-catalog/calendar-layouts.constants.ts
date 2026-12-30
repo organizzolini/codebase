@@ -1,10 +1,19 @@
 import {
+  AppWindow as ApplicationWindow,
   Calendar,
   ChartColumn,
   ChartGantt,
+  CircleEqual,
   Database,
+  Disc,
+  Egg,
   Galaxy,
+  Globe,
+  Grid3x3,
+  Hammer,
   LayoutList,
+  Map,
+  Rainbow,
   Sigma,
   Table,
 } from "lucide-react";
@@ -14,9 +23,11 @@ import { AttributeLead } from "../../../../../calendar-page/components/index-cal
 import {
   LAYOUT_LABELS,
   LAYOUT_NOTES,
+  SKYFIELD_PROJECTIONS,
   TIMELINE_NOTES,
 } from "../../../use-layout-parameters/layout-names.constants";
 
+import type { SkyfieldProjectionName } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
   LAYOUT_NAMES,
   TIMELINE_SCALES,
@@ -55,7 +66,22 @@ export const LAYOUT_ICONS: Readonly<
 };
 
 /**
- * The layout menu's rows: layouts and branches.
+ * The icon each of the skyfield's projections carries.
+ */
+const PROJECTION_ICONS: Readonly<Record<SkyfieldProjectionName, ReactNode>> = {
+  azimuthalEquidistant: createElement(Disc, { "aria-hidden": "true" }),
+  equirectangular: createElement(Grid3x3, { "aria-hidden": "true" }),
+  gnomonic: createElement(ApplicationWindow, { "aria-hidden": "true" }),
+  hammer: createElement(Hammer, { "aria-hidden": "true" }),
+  lambertEqualArea: createElement(CircleEqual, { "aria-hidden": "true" }),
+  mercator: createElement(Map, { "aria-hidden": "true" }),
+  mollweide: createElement(Egg, { "aria-hidden": "true" }),
+  orthographic: createElement(Globe, { "aria-hidden": "true" }),
+  stereographic: createElement(Rainbow, { "aria-hidden": "true" }),
+};
+
+/**
+ * The layout menu's rows: branches of layouts, scales or projections.
  */
 export const LAYOUT_MENU = [
   {
@@ -84,7 +110,13 @@ export const LAYOUT_MENU = [
     note: "The events as rows, cards, charts or totals.",
     slug: "database",
   },
-  "skyfield",
+  {
+    icon: LAYOUT_ICONS.skyfield,
+    name: LAYOUT_LABELS.skyfield,
+    note: LAYOUT_NOTES.skyfield,
+    projections: SKYFIELD_PROJECTIONS,
+    slug: "skyfield",
+  },
 ] as const;
 
 /**
@@ -112,22 +144,45 @@ const toScaleOption = (
 });
 
 /**
+ * A projection of the skyfield as a row of the Layout menu.
+ */
+const toProjectionOption = ({
+  formalName,
+  label,
+  name,
+  note,
+}: (typeof SKYFIELD_PROJECTIONS)[number]): QueryCatalogOption => ({
+  icon: PROJECTION_ICONS[name],
+  keywords: [formalName],
+  name: label,
+  note,
+  slug: `skyfield-${name}`,
+});
+
+/**
+ * The rows beneath a branch of the Layout menu.
+ */
+const toBranchOptions = (
+  row: (typeof LAYOUT_MENU)[number],
+): QueryCatalogOption[] => {
+  if ("scales" in row) return row.scales.map((scale) => toScaleOption(scale));
+
+  return "projections" in row
+    ? row.projections.map((projection) => toProjectionOption(projection))
+    : row.layouts.map((name) => toLayoutOption(name));
+};
+
+/**
  * The Layout menu's rows, the same for every link.
  */
 export const LAYOUT_OPTIONS: readonly QueryCatalogOption[] = LAYOUT_MENU.map(
-  (row) =>
-    typeof row === "string"
-      ? toLayoutOption(row)
-      : {
-          children:
-            "scales" in row
-              ? row.scales.map((scale) => toScaleOption(scale))
-              : row.layouts.map((name) => toLayoutOption(name)),
-          defaultOpen: true,
-          folder: true,
-          icon: row.icon,
-          name: row.name,
-          note: row.note,
-          slug: row.slug,
-        },
+  (row) => ({
+    children: toBranchOptions(row),
+    defaultOpen: true,
+    folder: true,
+    icon: row.icon,
+    name: row.name,
+    note: row.note,
+    slug: row.slug,
+  }),
 );

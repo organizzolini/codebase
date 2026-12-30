@@ -1,9 +1,11 @@
 import { SKYFIELD_ASPECT_STYLES } from "../../../../components/layout-skyfield/layout-skyfield.constants";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { DEFAULT_OPTIONS } from "../../../use-skyfield/skyfield.constants";
 import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
 import { SKYFIELD_TARGET_NAMES } from "../../use-skyfield-target.constants";
 
 import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldProjectionName } from "../../../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "../../use-skyfield-target.types";
 import type { UseSkyfieldTargetLinksResult } from "./use-skyfield-target-links.types";
 
@@ -27,6 +29,7 @@ export function useSkyfieldTargetLinks(): UseSkyfieldTargetLinksResult {
     mergeSkyfieldChange,
     nameSkyfieldTarget,
     toLayoutViewSearch,
+    toProjectionSearch,
     toTargetSearch,
   };
 }
@@ -129,6 +132,22 @@ function toLayoutViewSearch(
   return enters === (from === "skyfield")
     ? {}
     : toTargetSearch(enters ? { kind: "sky", slug: "whole" } : undefined);
+}
+
+/** The link change to another projection, without the altitude when it means another thing there. */
+function toProjectionSearch(
+  from: SkyfieldProjectionName | undefined,
+  to: SkyfieldProjectionName,
+): Partial<SkyfieldParameters> {
+  const { projection } = DEFAULT_OPTIONS;
+  const isSameFamily =
+    SKYFIELD_PROJECTION_FAMILIES[from ?? projection] ===
+    SKYFIELD_PROJECTION_FAMILIES[to];
+
+  return {
+    ...(!isSameFamily && { "skyfield.altBottom": undefined }),
+    "skyfield.projection": to === projection ? undefined : to,
+  };
 }
 
 /** Writes a target as link keys, or none, leaving the view to it. */

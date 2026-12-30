@@ -1,9 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-import {
-  SKYFIELD_ALTITUDES,
-  SKYFIELD_PROJECTION_FAMILIES,
-} from "../../../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import { SKYFIELD_ALTITUDES } from "../../../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../../../skyfield/hooks/use-skyfield-store/use-skyfield-store";
 import {
@@ -56,7 +53,7 @@ export function useSkyfieldViewedSettings(
   );
   const wide = Math.min(
     settings.verticalFieldOfViewDegrees,
-    WIDEST_FIELDS_OF_VIEW[SKYFIELD_PROJECTION_FAMILIES[settings.projection]],
+    WIDEST_FIELDS_OF_VIEW[settings.projection],
   );
   const free =
     linked === settings.bottomAltitudeDegrees &&

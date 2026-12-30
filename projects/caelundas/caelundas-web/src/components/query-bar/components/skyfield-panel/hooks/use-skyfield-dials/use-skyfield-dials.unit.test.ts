@@ -1,47 +1,22 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 import { useSkyfieldStrips } from "../../../skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips";
 
 import { useSkyfieldDials } from "./use-skyfield-dials";
 
+import type { SkyfieldProjectionName } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkyfieldDialModel } from "./use-skyfield-dials.types";
 
-vi.hoisted(() => {
-  vi.resetModules();
-});
-
-const chosen = vi.hoisted(() => ({ overrides: {} }));
-
-// The link has no key for the projection yet, so the reader is given it.
-vi.mock(
-  import("../../../../../skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides"),
-  async (importOriginal) => {
-    const { useSkyfieldOverrides } = await importOriginal();
-
-    return {
-      useSkyfieldOverrides: () => {
-        const { readSkyfieldOverrides } = useSkyfieldOverrides();
-
-        return {
-          readSkyfieldOverrides: (search) => ({
-            ...readSkyfieldOverrides(search),
-            ...chosen.overrides,
-          }),
-        };
-      },
-    };
-  },
-);
-
 /** The dials of a skyfield link, and what the link then says. */
-async function draw(): Promise<{
+async function draw(projection?: SkyfieldProjectionName): Promise<{
   getDials: () => SkyfieldDialModel[];
   getSearch: () => Record<string, unknown>;
 }> {
   const { getSearch, wrapper } = await createSearchWrapper({
     layout: "skyfield",
+    "skyfield.projection": projection,
   });
   const { result } = renderHook(() => useSkyfieldDials(useSkyfieldStrips()), {
     wrapper,
@@ -54,10 +29,6 @@ async function draw(): Promise<{
 }
 
 describe(useSkyfieldDials, () => {
-  afterEach(() => {
-    chosen.overrides = {};
-  });
-
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
     const { result } = renderHook(() => useSkyfieldDials(useSkyfieldStrips()), {
@@ -111,9 +82,7 @@ describe(useSkyfieldDials, () => {
   ] as const)(
     "turns the altitude of a %s map from %d to %d",
     async (projection, minimum, maximum, value) => {
-      chosen.overrides = { projection };
-
-      const { getDials, getSearch } = await draw();
+      const { getDials, getSearch } = await draw(projection);
 
       expect(getDials()[0]).toMatchObject({ maximum, minimum, value });
 
@@ -129,11 +98,12 @@ describe(useSkyfieldDials, () => {
   );
 
   it("holds an ellipse's altitude at 0", async () => {
-    chosen.overrides = { projection: "mollweide" };
+    const { getDials } = await draw("mollweide");
+    const [altitude] = getDials();
 
-    const { getDials } = await draw();
-
-    expect(getDials()[0]).toMatchObject({ maximum: 0, minimum: 0, value: 0 });
+    expect(altitude).toMatchObject({ maximum: 0, minimum: 0, value: 0 });
+    expect(altitude?.strip.title).toBe("Altitude");
+    expect(altitude?.strip.facets[0]?.onPress).toBeUndefined();
   });
 
   it.each([
@@ -141,9 +111,7 @@ describe(useSkyfieldDials, () => {
     ["mercator", "0.12×"],
     ["hammer", "0.12×"],
   ] as const)("zooms a %s map out to %s", async (projection, widest) => {
-    chosen.overrides = { projection };
-
-    const { getDials } = await draw();
+    const { getDials } = await draw(projection);
     const zoom = getDials().at(-1);
 
     expect(zoom?.toText(zoom.minimum)).toBe(widest);

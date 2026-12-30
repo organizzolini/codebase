@@ -9,7 +9,11 @@ import {
 
 import { useSkyfieldNavigation } from "./use-skyfield-navigation";
 
+import type { SkyfieldOverrides } from "../../../../../../../skyfield/hooks/use-skyfield/use-skyfield.types";
 import type { QueryStripModel } from "@codebase/presentation";
+import type { Mock } from "vitest";
+
+type SkyfieldMap = Pick<SkyfieldOverrides, "pole" | "projection">;
 
 const {
   getSkyfieldPlayback,
@@ -63,6 +67,25 @@ const BASE_SETTINGS = {
   starScale: DEFAULT_OPTIONS.starScale,
   verticalFieldOfViewDegrees: DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
 };
+
+/** The strips of a map, with what they write. */
+function drawStrips(settings: Partial<SkyfieldMap>): {
+  change: Mock<(next: Record<string, unknown>) => void>;
+  strips: readonly QueryStripModel[];
+} {
+  const change = vi.fn<(next: Record<string, unknown>) => void>();
+  const { result } = renderHook(() =>
+    useSkyfieldNavigation({
+      centerAltitude: 0,
+      change,
+      controls: { toSkyParameterChange: (key, value) => ({ [key]: value }) },
+      playback: BASE_PLAYBACK,
+      settings: { ...BASE_SETTINGS, ...settings },
+    }),
+  );
+
+  return { change, strips: result.current.strips };
+}
 
 /** What a stepper's value button says. */
 function toValue(strip: QueryStripModel | undefined): string | undefined {
@@ -168,6 +191,93 @@ describe(useSkyfieldNavigation, () => {
     expect(zoomOut(to)).toBeUndefined();
   });
 
+  it.each(["north", "south"] as const)(
+    "centers the %s pole the map is drawn about",
+    (pole) => {
+      const { change, strips } = drawStrips({ pole });
+      const menu = strips[0]?.menu;
+
+      expect(menu?.items[0]).toMatchObject({
+        label: "Center pole (90°)",
+        note: `Center the celestial ${pole} pole and the sky around it.`,
+      });
+
+      menu?.onValueChange(["preset:center"]);
+
+      expect(change).toHaveBeenCalledExactlyOnceWith({
+        "skyfield.altBottom": 45,
+      });
+    },
+  );
+
+  it("centers the equator of a cylindrical map, from -90° to 90°", () => {
+    const { change, strips } = drawStrips({ projection: "mercator" });
+    const menu = strips[0]?.menu;
+
+    expect(menu?.items.map(({ label }) => label)).toStrictEqual([
+      "Center equator (0°)",
+      "Center declination",
+    ]);
+    expect(menu?.items[1]?.input).toMatchObject({ maximum: 90, minimum: -90 });
+
+    menu?.onValueChange(["preset:center"]);
+
+    expect(change).toHaveBeenCalledExactlyOnceWith({ "skyfield.altBottom": 0 });
+  });
+
+  it.each(["mollweide", "hammer"] as const)(
+    "disables the altitude of a %s map, still the first strip",
+    (projection) => {
+      const { strips } = drawStrips({ projection });
+      const [facet] = strips[0]?.facets ?? [];
+
+      expect(strips[0]?.title).toBe("Altitude");
+      expect(strips[0]?.menu).toBeUndefined();
+      expect(facet?.onPress).toBeUndefined();
+      expect(
+        facet?.segments?.map(({ menu, onPress }) => menu ?? onPress),
+      ).toStrictEqual([undefined, undefined]);
+      expect(facet?.segments?.[0]?.disabled).toBe(true);
+    },
+  );
+
+  it.each([
+    [
+      "stereographic",
+      "Full sky (0.2×)",
+      { "skyfield.altBottom": 45, "skyfield.vFov": 450 },
+    ],
+    [
+      "mercator",
+      "Full sky (0.12×)",
+      { "skyfield.altBottom": 0, "skyfield.vFov": 750 },
+    ],
+    ["hammer", "Full sky (0.12×)", { "skyfield.vFov": 750 }],
+  ] as const)("zooms a %s map out with %s", (projection, label, written) => {
+    const { change, strips } = drawStrips({ projection });
+    const menu = strips[2]?.menu;
+
+    expect(menu?.items[0]?.label).toBe(label);
+
+    menu?.onValueChange(["preset:sky"]);
+
+    expect(change).toHaveBeenCalledExactlyOnceWith(written);
+  });
+
+  it("offers the whole ecliptic only where centering a pole shows it", () => {
+    const listPresets = (
+      projection: SkyfieldMap["projection"],
+    ): (string | undefined)[] =>
+      drawStrips({ projection }).strips[2]?.menu?.items.map(
+        ({ value }) => value,
+      ) ?? [];
+
+    expect(listPresets("stereographic")).toContain("preset:ecliptic");
+    expect(listPresets("orthographic")).not.toContain("preset:ecliptic");
+    expect(listPresets("equirectangular")).not.toContain("preset:ecliptic");
+    expect(listPresets("mollweide")).not.toContain("preset:ecliptic");
+  });
+
   it("steps altitude, longitude, zoom, and playback speed, loop, and reset controls", () => {
     const change = vi.fn<(next: Record<string, unknown>) => void>();
     const wideSettings = { ...BASE_SETTINGS, verticalFieldOfViewDegrees: 225 };
@@ -233,7 +343,7 @@ describe(useSkyfieldNavigation, () => {
       altitudeSlider.onValueChange(25);
     }
 
-    altitude?.menu?.onValueChange(["preset:pole"]);
+    altitude?.menu?.onValueChange(["preset:center"]);
     altitude?.menu?.onValueChange([]);
     altitude?.menu?.onValueChange(["unknown"]);
     longitude?.facets[0]?.onPress?.();

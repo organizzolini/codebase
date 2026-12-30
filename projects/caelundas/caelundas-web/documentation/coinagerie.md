@@ -112,6 +112,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
+- **egg**: The icon of the Oval (Mollweide) projection in the Layout menu.
 - **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the value and icon that group them.
 - **either**:
 - **elapse**:
@@ -126,7 +127,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **fall**: Weak dignity of a planet opposite its exaltation, drawn as an orange skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
-- **family**: The shape of map a projection draws, polar or cylindrical (`SkyfieldProjectionFamily`).
+- **family**: The shape of map a projection draws: polar, cylindrical or an ellipse (`SkyfieldProjectionFamily`).
 - **fault**: Why a link's filter rule is refused, which the error screen then states.
 - **few**:
 - **filterable**:
@@ -134,6 +135,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
 - **flight**:
 - **forget**:
+- **formal**: Of a projection's name as mapmakers know it (`formalName`), such as Mollweide, which a menu search finds beneath its short label.
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
@@ -276,6 +278,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
+- **rainbow**: The icon of the Dome (stereographic) projection in the Layout menu.
 - **recoverable**: Describes an error React repairs by itself, as when the browser's first render differs from the page the build drew; React's `onRecoverableError` reports it.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.

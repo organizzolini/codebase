@@ -1,6 +1,7 @@
 import { Galaxy } from "lucide-react";
 import { createElement } from "react";
 
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import {
   CONSTELLATION_CHOICES,
   CONSTELLATION_OPTIONS,
@@ -8,11 +9,17 @@ import {
   SKY_DESCRIPTIONS,
 } from "../../use-sky-rows.constants";
 
-import { OPACITY_SLIDER } from "./hooks/use-skyfield-controls/skyfield-controls.constants";
+import { useDisplayProjection } from "./hooks/use-display-projection/use-display-projection";
+import {
+  FAMILY_SLIDER_RANGES,
+  FAMILY_UNUSED_KEYS,
+  OPACITY_SLIDER,
+  STANDARD_PARALLEL_SLIDER,
+} from "./hooks/use-skyfield-controls/skyfield-controls.constants";
 import { useSkyfieldControls } from "./hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "./hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { SkyBranch, SkyOption } from "../../use-sky-rows.types";
+import type { SkyOption } from "../../use-sky-rows.types";
 import type { SkySliderControl } from "./hooks/use-skyfield-controls/skyfield-controls.types";
 import type { SkyTools, UseDisplaySkyResult } from "./use-display-sky.types";
 import type { QueryMenuNode } from "@codebase/presentation";
@@ -26,18 +33,34 @@ export function useDisplaySky(): UseDisplaySkyResult {
   // 🪝 Hooks
   const sky = useSkyfieldSettings();
   const controls = useSkyfieldControls();
+  const projection = useDisplayProjection(sky);
 
   // 🏗 Setup
-  const tools: SkyTools = { controls, sky };
+  const tools: SkyTools = {
+    controls,
+    family: SKYFIELD_PROJECTION_FAMILIES[sky.settings.projection],
+    sky,
+  };
   const branches: QueryMenuNode[] = [];
   const options = toOptions(CONSTELLATION_OPTIONS, tools);
 
-  for (const branch of SKY_BRANCHES) {
-    branches.push(toBranch(branch, tools));
+  // Only an even grid has a parallel to choose.
+  const parallel = toOptions(
+    sky.settings.projection === "equirectangular"
+      ? [{ control: STANDARD_PARALLEL_SLIDER, kind: "slider" }]
+      : [],
+    tools,
+  );
+
+  for (const { label, options: settings, value } of SKY_BRANCHES) {
+    branches.push(
+      toNode(label, value, { children: toOptions(settings, tools) }),
+    );
   }
 
   // 💪 Handlers
-  const onPick = (leaf: string): boolean => pickLeaf(leaf, tools);
+  const onPick = (leaf: string): boolean =>
+    projection.onPick(leaf) || pickLeaf(leaf, tools);
 
   // ♻️ Lifecycle
 
@@ -51,13 +74,16 @@ export function useDisplaySky(): UseDisplaySkyResult {
         toNode(OPACITY_SLIDER.label, OPACITY_SLIDER.key, {
           input: toSliderInput(OPACITY_SLIDER, tools),
         }),
+        toNode("Projection", "branch:projection", {
+          children: [...projection.items, ...parallel],
+        }),
         toFigures(sky.constellations, options),
         ...branches,
       ],
       icon: createElement(Galaxy, { "aria-hidden": "true" }),
     },
     onPick,
-    value: listTicked(tools),
+    value: [...listTicked(tools), ...projection.picked],
   };
 }
 
@@ -167,19 +193,6 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
 }
 
 /**
- * A branch of settings, each option a row holding its slider or color picker.
- */
-function toBranch(branch: Readonly<SkyBranch>, tools: SkyTools): QueryMenuNode {
-  const children: QueryMenuNode[] = [];
-
-  for (const option of branch.options) {
-    children.push(toOptionNode(option, tools));
-  }
-
-  return toNode(branch.label, branch.value, { children });
-}
-
-/**
  * The figures drawn: radios, the zodiac's and the others' as boxes, then the lines and boundaries options.
  */
 function toFigures(
@@ -263,7 +276,7 @@ function toOptionNode(
 }
 
 /**
- * The rows of some options.
+ * The rows of some options, without those that change nothing on the map drawn.
  */
 function toOptions(
   options: readonly SkyOption[],
@@ -272,7 +285,12 @@ function toOptions(
   const nodes: QueryMenuNode[] = [];
 
   for (const option of options) {
-    nodes.push(toOptionNode(option, tools));
+    if (
+      option.kind !== "slider" ||
+      !FAMILY_UNUSED_KEYS[tools.family].includes(option.control.key)
+    ) {
+      nodes.push(toOptionNode(option, tools));
+    }
   }
 
   return nodes;
@@ -289,6 +307,7 @@ function toSliderInput(
     kind: "slider",
     maximum: control.maximum,
     minimum: control.minimum,
+    ...FAMILY_SLIDER_RANGES[tools.family][control.key],
     onValueChange: (next) => {
       tools.sky.change(tools.controls.toSkyParameterChange(control.key, next));
     },

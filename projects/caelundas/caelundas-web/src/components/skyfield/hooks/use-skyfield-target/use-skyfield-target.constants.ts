@@ -8,6 +8,7 @@ import {
   ZODIAC_SIGNS,
 } from "../use-skyfield/skyfield.constants";
 
+import type { SkyfieldProjectionName } from "../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "./use-skyfield-target.types";
 
 // 🔐 Private Constants
@@ -61,6 +62,22 @@ export const OPEN_OVERLAY_SELECTOR =
 export const SKYFIELD_TARGET_FIELDS_OF_VIEW: Readonly<
   Partial<Record<SkyfieldTarget["kind"], number>>
 > = { apsis: 50, body: 50, division: 50, sign: 65, sky: 225, star: 35 };
+
+/** What "Whole sky" fits; `none` keeps the fixed field of view. */
+export const SKYFIELD_WHOLE_SKY_FITS: Readonly<
+  Record<SkyfieldProjectionName, "edge" | "none" | "width">
+> = {
+  azimuthalEquidistant: "edge",
+  equirectangular: "edge",
+  gnomonic: "none",
+  hammer: "edge",
+  lambertEqualArea: "edge",
+  // Its poles stretch so far that the whole of it is a strip.
+  mercator: "width",
+  mollweide: "edge",
+  orthographic: "edge",
+  stereographic: "none",
+};
 
 /** The narrowest a fitted view gets. */
 export const SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW = 20;

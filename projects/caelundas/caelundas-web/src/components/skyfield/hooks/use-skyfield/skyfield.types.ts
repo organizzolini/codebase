@@ -1,3 +1,4 @@
+import type { SKYFIELD_POLES } from "./skyfield.constants";
 import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -266,7 +267,7 @@ export type SkyfieldPolarProjectionName =
   | "stereographic";
 
 /** The celestial pole a sky is drawn about. */
-export type SkyfieldPole = "north" | "south";
+export type SkyfieldPole = (typeof SKYFIELD_POLES)[number];
 
 /** A disc about a pole, an unrolled cylinder, or an ellipse. */
 export type SkyfieldProjectionFamily = "cylindrical" | "ellipse" | "polar";

@@ -58,29 +58,6 @@ vi.mock(import("@tanstack/react-router"), () => ({
   }) => options.select({ location: { search: router.search } })) as never,
 }));
 
-const chosen = vi.hoisted(() => ({ overrides: {} }));
-
-// The link has no key for the projection yet, so the reader is given it.
-vi.mock(
-  import("../use-skyfield-overrides/use-skyfield-overrides"),
-  async (importOriginal) => {
-    const { useSkyfieldOverrides } = await importOriginal();
-
-    return {
-      useSkyfieldOverrides: () => {
-        const { readSkyfieldOverrides } = useSkyfieldOverrides();
-
-        return {
-          readSkyfieldOverrides: (search) => ({
-            ...readSkyfieldOverrides(search),
-            ...chosen.overrides,
-          }),
-        };
-      },
-    };
-  },
-);
-
 const PLAYBACK_START = Date.parse("2026-12-01T00:00:00.000Z");
 const DAY = 86_400_000;
 
@@ -265,7 +242,6 @@ describe(useSkyfieldCamera, () => {
       namedStars: [],
     });
     router.navigate.mockClear();
-    chosen.overrides = {};
     setSkyfieldPlaybackRange(0, 0);
     resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
@@ -296,8 +272,11 @@ describe(useSkyfieldCamera, () => {
     (projection, linked, altitudeDegrees) => {
       const run = controlFrames();
 
-      chosen.overrides = { projection };
-      router.search = { layout: "skyfield", "skyfield.altBottom": linked };
+      router.search = {
+        layout: "skyfield",
+        "skyfield.altBottom": linked,
+        "skyfield.projection": projection,
+      };
       mountCamera(buildSky({}));
       run();
 
@@ -319,8 +298,11 @@ describe(useSkyfieldCamera, () => {
       const run = controlFrames();
       const zoom = 90 / widest;
 
-      chosen.overrides = { projection };
-      router.search = { layout: "skyfield", "skyfield.vFov": 750 };
+      router.search = {
+        layout: "skyfield",
+        "skyfield.projection": projection,
+        "skyfield.vFov": 750,
+      };
       const { unmount } = mountCamera(buildSky({}), { projection });
 
       run();
@@ -350,8 +332,10 @@ describe(useSkyfieldCamera, () => {
       interactive: false,
     });
 
-    chosen.overrides = { projection: "mollweide" };
-    router.search = { layout: "calendar-month" };
+    router.search = {
+      layout: "calendar-month",
+      "skyfield.projection": "mollweide",
+    };
     const { draw } = mountCamera(backdrop(120), { projection: "mollweide" });
 
     expect(run(0)).toBe(0);
@@ -374,8 +358,10 @@ describe(useSkyfieldCamera, () => {
   it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {
     const run = controlFrames();
 
-    chosen.overrides = { projection: "hammer" };
-    router.search = { layout: "skyfield" };
+    router.search = {
+      layout: "skyfield",
+      "skyfield.projection": "hammer",
+    };
     const { draw } = mountCamera(buildSky({}), { projection: "hammer" });
 
     run();
@@ -1236,6 +1222,43 @@ describe(useSkyfieldCamera, () => {
     // The target's own zoom, not the previewed one
     expect(cameraOf()).toHaveProperty("zoom", 1.8);
   });
+
+  it.each([false, true])(
+    "frames the focus again on a new map, with reduced motion %s",
+    (isReduced) => {
+      const run = controlFrames();
+      const sky = buildSky({ mars: [300, 200] });
+      let options = createSkyfieldOptions({
+        interactive: true,
+        projection: "mollweide",
+      });
+
+      if (isReduced) reduceMotion();
+
+      router.search = { layout: "skyfield", "skyfield.focus": "body:mars" };
+
+      const { rerender } = renderHook(() =>
+        useSkyfieldCamera({ options, sky }),
+      );
+
+      run();
+
+      expect(getSkyfieldCameraPose()?.altitudeDegrees).toBe(0);
+
+      // The link's own camera is the same for both, so only the map says so.
+      options = createSkyfieldOptions({
+        interactive: true,
+        projection: "mercator",
+      });
+      rerender();
+      run();
+
+      expect(getSkyfieldCameraPose()?.altitudeDegrees).toBeCloseTo(
+        sky.bodies[0]?.declinationDegrees ?? Number.NaN,
+        1,
+      );
+    },
+  );
 
   it("ignores the focus outside the Skyfield layout", () => {
     const run = controlFrames();

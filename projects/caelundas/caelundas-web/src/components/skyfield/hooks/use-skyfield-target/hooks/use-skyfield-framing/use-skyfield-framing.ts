@@ -18,6 +18,7 @@ import {
   SKYFIELD_DIVISIONS,
   SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW,
   SKYFIELD_TARGET_FIELDS_OF_VIEW,
+  SKYFIELD_WHOLE_SKY_FITS,
 } from "../../use-skyfield-target.constants";
 
 import type {
@@ -28,6 +29,7 @@ import type {
   SkyfieldBodyPoint,
   SkyfieldCameraPose,
   SkyfieldEquatorialPoint,
+  SkyfieldProjectionFamily,
 } from "../../../use-skyfield/skyfield.types";
 import type {
   SkyfieldFramingContext,
@@ -271,12 +273,32 @@ function locateTarget(
     : undefined;
 }
 
+/** How far points reach from a center, any way they lie but on an ellipse, which only turns sideways. */
+function measureReach(
+  points: readonly SkyfieldBodyPoint[],
+  center: SkyfieldBodyPoint,
+  family: SkyfieldProjectionFamily,
+): Readonly<{ halfHeight: number; halfWidth: number }> {
+  if (family === "ellipse") {
+    return {
+      halfHeight: Math.max(...points.map(({ y }) => Math.abs(y - center.y))),
+      halfWidth: Math.max(...points.map(({ x }) => Math.abs(x - center.x))),
+    };
+  }
+
+  const radius = Math.max(
+    ...points.map(({ x, y }) => Math.hypot(x - center.x, y - center.y)),
+  );
+
+  return { halfHeight: radius, halfWidth: radius };
+}
+
 /** Halfway between the least and greatest of some coordinates. */
 function middle(values: readonly number[]): number {
   return (Math.min(...values) + Math.max(...values)) / 2;
 }
 
-/** The zoom fitting a target's farthest point, or a whole map, with a margin; a set zoom goes no closer than that. */
+/** The zoom fitting a target's farthest point, or a map's edge or width; a set zoom goes no closer than that. */
 function zoomFor(
   target: SkyfieldTarget,
   {
@@ -294,24 +316,22 @@ function zoomFor(
   const full = DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
   const { height, width } = plane.viewport;
   const family = SKYFIELD_PROJECTION_FAMILIES[plane.projection];
-  const isWholeMap = target.kind === "sky" && family !== "polar";
+  const fit =
+    target.kind === "sky" ? SKYFIELD_WHOLE_SKY_FITS[plane.projection] : "none";
   const fixed = SKYFIELD_TARGET_FIELDS_OF_VIEW[target.kind];
-  const radius = Math.max(
-    ...points.map((point) =>
-      Math.hypot(point.x - center.x, point.y - center.y),
-    ),
-  );
-  const { halfHeight, halfWidth } = isWholeMap
-    ? projection.computeMapEdge(plane)
-    : { halfHeight: radius, halfWidth: radius };
-
+  const { halfHeight, halfWidth } =
+    fit === "none"
+      ? measureReach(points, center, family)
+      : projection.computeMapEdge(plane);
   const fitted = projection.clampNumber(
-    Math.min(width / halfWidth, height / halfHeight) / (2 * 1.2),
-    full / WIDEST_FIELDS_OF_VIEW[family],
+    fit === "width"
+      ? width / (2 * halfWidth)
+      : Math.min(width / halfWidth, height / halfHeight) / (2 * 1.2),
+    full / WIDEST_FIELDS_OF_VIEW[plane.projection],
     full / SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW,
   );
 
-  return fixed === undefined || isWholeMap
+  return fixed === undefined || fit !== "none"
     ? fitted
     : Math.min(full / fixed, fitted);
 }

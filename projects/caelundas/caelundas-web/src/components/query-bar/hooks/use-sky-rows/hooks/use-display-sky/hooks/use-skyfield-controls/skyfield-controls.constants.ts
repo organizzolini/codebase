@@ -2,10 +2,12 @@ import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
+  MAXIMUM_STANDARD_PARALLEL_DEGREES,
   MINIMUM_BOTTOM_ALTITUDE_DEGREES,
   OPACITY_RANGE,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
+import type { SkyfieldProjectionFamily } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
   SkyColorControl,
   SkyParameterKey,
@@ -25,7 +27,7 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
     key: "skyfield.lat",
     label: "Latitude",
     maximum: 90,
-    minimum: 1,
+    minimum: -90,
     step: 0.5,
     unit: "°",
   },
@@ -57,6 +59,45 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
     unit: "°",
   },
 ];
+
+/** Ranges a family of maps has in place of a slider's own. */
+export const FAMILY_SLIDER_RANGES: Readonly<
+  Record<
+    SkyfieldProjectionFamily,
+    Partial<
+      Record<SkyParameterKey, Pick<SkySliderControl, "maximum" | "minimum">>
+    >
+  >
+> = {
+  cylindrical: { "skyfield.altBottom": { maximum: 89, minimum: -90 } },
+  ellipse: {},
+  polar: {},
+};
+
+/** The settings that change nothing on a family's backdrop. */
+export const FAMILY_UNUSED_KEYS: Readonly<
+  Record<SkyfieldProjectionFamily, readonly SkyParameterKey[]>
+> = {
+  cylindrical: ["skyfield.lat"],
+  ellipse: [
+    "skyfield.altBottom",
+    "skyfield.lat",
+    "skyfield.pixelsPerSecond",
+    "skyfield.vFov",
+  ],
+  polar: [],
+};
+
+/** The latitude an even grid keeps its shapes at. */
+export const STANDARD_PARALLEL_SLIDER: SkySliderControl = {
+  field: "standardParallelDegrees",
+  key: "skyfield.standardParallel",
+  label: "Standard parallel",
+  maximum: MAXIMUM_STANDARD_PARALLEL_DEGREES,
+  minimum: 0,
+  step: 1,
+  unit: "°",
+};
 
 /** The skyfield opacity, for readable text. */
 export const OPACITY_SLIDER: SkySliderControl = {
@@ -180,6 +221,7 @@ export const ECLIPTIC_SLIDERS: readonly SkySliderControl[] = [
 export const SKY_SLIDERS: readonly SkySliderControl[] = [
   ...ANGLE_SLIDERS,
   OPACITY_SLIDER,
+  STANDARD_PARALLEL_SLIDER,
   ...STAR_SLIDERS,
   ...LINE_SLIDERS,
   ...BOUNDARY_SLIDERS,
@@ -261,6 +303,7 @@ export const SKY_DEFAULTS: Readonly<
   "skyfield.maxMag": DEFAULT_OPTIONS.faintestMagnitude,
   "skyfield.opacity": DEFAULT_OPTIONS.skyOpacity,
   "skyfield.pixelsPerSecond": DEFAULT_OPTIONS.pixelsPerSecond,
+  "skyfield.standardParallel": DEFAULT_OPTIONS.standardParallelDegrees,
   "skyfield.starScale": DEFAULT_OPTIONS.starScale,
   "skyfield.top": DEFAULT_OPTIONS.backgroundTopColor,
   "skyfield.vFov": DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
@@ -275,6 +318,8 @@ export const RESET_SKY_KEYS: readonly SkyParameterKey[] = [
   "skyfield.constellations",
   "skyfield.ecliptic",
   "skyfield.lines",
+  "skyfield.pole",
+  "skyfield.projection",
   ...SKY_SLIDERS.map((slider) => slider.key),
   ...SKY_COLORS.map((color) => color.key),
 ];

@@ -2,10 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { periodRule } from "../../../../../testing/event-filters";
-import {
-  createSearchWrapper,
-  watchScroll,
-} from "../../../../../testing/render-with-search";
+import { createSearchWrapper, watchScroll } from "../../../../../testing/render-with-search";
 
 import { useCalendarQuery } from "./use-calendar-query";
 
@@ -93,6 +90,27 @@ describe(useCalendarQuery, () => {
     expect(result.current.value.layout).toBe("timeline-week");
   });
 
+  it.each([
+    [undefined, "skyfield-stereographic"],
+    ["mercator", "skyfield-mercator"],
+    ["globe", "skyfield-stereographic"],
+  ])("names the skyfield's row by its projection, %s as %s", async (projection, row) => {
+    const { wrapper } = await createSearchWrapper({
+      layout: "skyfield",
+      "skyfield.projection": projection,
+    });
+    const { result } = renderHook(
+      () => useCalendarQuery({ attributes: [], layout: "skyfield", valuedAttributes: [] }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current.value.layout).toBe(row);
+  });
+
   it("writes a new sort and returns to the first page", async () => {
     const { getSearch, result } = await renderCalendarQuery({
       pagination: PAGED,
@@ -152,9 +170,7 @@ describe(useCalendarQuery, () => {
     });
 
     expect(getHistoryLength()).toBe(before + 1);
-    expect(scrollTo).toHaveBeenCalledWith(
-      expect.objectContaining({ left: 0, top: 0 }),
-    );
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 0, top: 0 }));
 
     await write({
       sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
@@ -224,8 +240,8 @@ describe(useCalendarQuery, () => {
   it("writes a state over a previous link, keeping its other keys", async () => {
     const { result } = await renderCalendarQuery({});
 
-    expect(
-      result.current.toSearch(result.current.value, { "skyfield.lat": 10 }),
-    ).toMatchObject({ "skyfield.lat": 10 });
+    expect(result.current.toSearch(result.current.value, { "skyfield.lat": 10 })).toMatchObject({
+      "skyfield.lat": 10,
+    });
   });
 });
