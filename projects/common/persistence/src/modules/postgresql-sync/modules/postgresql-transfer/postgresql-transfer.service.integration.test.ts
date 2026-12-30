@@ -256,9 +256,11 @@ describe(PostgresqlTransferService, () => {
         }),
       );
 
-      await expect(
-        production?.query("SELECT id, name FROM fixture.labels ORDER BY id"),
-      ).resolves.toStrictEqual([
+      const rows: unknown = await production?.query(
+        "SELECT id, name FROM fixture.labels ORDER BY id",
+      );
+
+      expect(rows).toStrictEqual([
         { id: 1, name: "new" },
         { id: 2, name: "changed" },
         ...(mode === "merge" ? [{ id: 3, name: "extra" }] : []),
