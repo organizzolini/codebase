@@ -150,6 +150,17 @@ enum AttributeValueType {
   TEXT
 }
 
+type Attributes {
+  """One per slug, each field then its values, in menu order."""
+  attributes: [Attribute!]!
+
+  """The most of each part a query may hold."""
+  limits: CatalogLimits!
+
+  """The metrics a query may ask for, in menu order."""
+  metrics: [AttributeMetric!]!
+}
+
 type Author {
   createdAt: DateTime!
   createdBy: ID
@@ -954,6 +965,11 @@ type Query {
     """
     sort: [LibrarySort!]
   ): LibraryPage!
+
+  """
+  Every root, attribute and value a library query can name, its limits, and the metrics of a heading.
+  """
+  libraryAttributes: Attributes!
   libraryChildren(
     """The 1-based page to return. Defaults to 1."""
     page: Int

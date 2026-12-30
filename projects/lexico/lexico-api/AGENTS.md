@@ -20,7 +20,7 @@ run ingestion separately.
 - `dictionary/` — lists, groups, filters and searches the lemmas (`DictionaryService`): `dictionaryFacet` pages a facet's headings and `dictionaryLemmas` a path's lemmas, and `dictionaryFacetByPath` and `dictionaryLemmasByPath` answer the same for each of 1 to 32 opened paths, all different and equally deep, from one analytical statement; its `modules/search-matching` names how a lemma matched (`SearchMatchingService`), and its `modules/macrons` handles Latin vowel-length marks (`MacronsService`).
 - `health/` — the health check query (`HealthService`).
 - `lexemes/` — dictionary lexeme lookup queries (`LexemesService`).
-- `literature/` — author, text, line, and token literature resolution (`LiteratureService`).
+- `literature/` — author, text, line, and token literature resolution (`LiteratureService`); its `modules/library/modules/library-attributes` lists what a library query can name (`LibraryAttributesService`), its values read from `lexico_analytical`.
 - `pagination/` — pages a filtered query into a Relay connection for literature (`PaginationService`).
 - `queries/` — checks a query against any set of attributes (`QueriesService`); its `modules/query-filters` reads a filter tree (`QueryFiltersService`), and its `modules/query-errors` builds the refusals (`QueryErrorsService`).
 - `words/` — resolves surface Latin words to their lexical and morphological mapping (`WordsService`).

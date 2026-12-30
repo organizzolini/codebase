@@ -2,6 +2,8 @@ import { DataSource } from "typeorm";
 import { expect, vi } from "vitest";
 import { z } from "zod";
 
+import { LibraryAttributesService } from "../../src/modules/literature/modules/library/modules/library-attributes/library-attributes.service";
+
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -40,6 +42,8 @@ export async function collectStatements<Result>(
   server: INestApplication<Server>,
   run: () => Promise<Result>,
 ): Promise<{ result: Result; statements: string[] }> {
+  // 🚀 What the server reads as it starts is no part of the operation.
+  await server.get(LibraryAttributesService).findAll();
   const logQuery = vi.spyOn(server.get(DataSource).logger, "logQuery");
   const result = await run();
   const statements = logQuery.mock.calls.map(([statement]) => statement);

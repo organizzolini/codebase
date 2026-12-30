@@ -141,6 +141,16 @@ export enum AttributeValueType {
   Text = 'TEXT'
 }
 
+export type Attributes = {
+  __typename?: 'Attributes';
+  /** One per slug, each field then its values, in menu order. */
+  attributes: Array<Attribute>;
+  /** The most of each part a query may hold. */
+  limits: CatalogLimits;
+  /** The metrics a query may ask for, in menu order. */
+  metrics: Array<AttributeMetric>;
+};
+
 export type Author = {
   __typename?: 'Author';
   createdAt: Scalars['DateTime']['output'];
@@ -814,6 +824,8 @@ export type Query = {
   /** Retrieves multiple dictionary lexemes by ID. */
   lexemes: Array<Lexeme>;
   library: LibraryPage;
+  /** Every root, attribute and value a library query can name, its limits, and the metrics of a heading. */
+  libraryAttributes: Attributes;
   libraryChildren: LibraryTextsPage;
   libraryFacets: LibraryFacets;
   libraryWorks: LibraryTextsPage;
