@@ -319,6 +319,35 @@ describe(CalendarEventsInputService, () => {
       );
     });
 
+    it.each([
+      ["events", ["month"], 4, 800, 801],
+      ["events, one path", ["month"], 1, 1000, 1001],
+      ["groups", ["month", "body"], 4, 25_000, 25_001],
+    ])(
+      "limits the page of several paths' %s",
+      async (_name, facets, count, most, over) => {
+        expect.hasAssertions();
+
+        const service = await create();
+        const index = await createAttributeIndex(ATTRIBUTES);
+        const parse = (size: number): unknown =>
+          service.parse(
+            {
+              queries: Array.from({ length: count }, (_, at) => ({
+                grouping: { facets },
+                pagination: { page: 1, size },
+                path: [`month/month-2026-0${String(at + 1)}`],
+              })),
+            },
+            index,
+            createSeedCatalog(),
+          );
+
+        expect(parse(most)).toMatchObject({ page: { size: most } });
+        expect(() => parse(over)).toThrow(BadRequestException);
+      },
+    );
+
     it("reads a filtering alone, as attributes takes it", async () => {
       expect.hasAssertions();
 

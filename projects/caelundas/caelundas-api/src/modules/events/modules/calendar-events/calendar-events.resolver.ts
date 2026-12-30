@@ -55,7 +55,7 @@ export class CalendarEventsResolver {
   /** The same answer for each of several opened paths. */
   @Query(() => [CalendarEventsResultEntity], {
     description:
-      "What `calendarEvents` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 3,200 rows in all, their number times the page's size.",
+      "What `calendarEvents` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 groups in all, or 3,200 events, their number times the page's size.",
     name: "calendarEventsByPath",
   })
   public async calendarEventsByPath(

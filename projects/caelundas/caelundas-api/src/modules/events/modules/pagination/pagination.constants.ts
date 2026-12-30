@@ -13,6 +13,9 @@ export const MAXIMUM_GROUP_PAGE_SIZE = 25_000;
 /** The most events one page may hold. */
 export const MAXIMUM_PAGE_SIZE = 1000;
 
+/** The most events the pages of several paths hold, each read by its id. */
+export const MAXIMUM_PATHS_EVENTS = 3200;
+
 /** One page as a query names it: its place from 1 and its size. */
 export const pageSchema = z.object({
   page: z.number().int().min(1),
