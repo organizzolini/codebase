@@ -9,7 +9,10 @@ import {
 } from "../../../../../testing/browser/skyfield-scene";
 import { createEventRecord } from "../../../../../testing/calendar/calendar-records";
 import { useSkyfieldHoverCardView } from "../../components/layout-skyfield/components/skyfield-hover-card/hooks/use-skyfield-hover-card-view/use-skyfield-hover-card-view";
-import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
+import {
+  EMPTY_SKYFIELD_ALMANAC,
+  SKYFIELD_DETAILS_STORE,
+} from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldStore } from "./use-skyfield-store";
 
@@ -39,6 +42,7 @@ describe(useSkyfieldStore, () => {
   afterEach(() => {
     publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
     publishSkyfieldEvents([]);
+    SKYFIELD_DETAILS_STORE.cameraPose = undefined;
   });
 
   it("returns its result", () => {
