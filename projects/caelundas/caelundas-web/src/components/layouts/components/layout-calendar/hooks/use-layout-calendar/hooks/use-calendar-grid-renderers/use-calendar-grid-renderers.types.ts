@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { DayOpener } from "../../../../layout-calendar.types";
@@ -18,7 +18,7 @@ export interface UseCalendarGridRenderersProperties {
   events: readonly CalendarEventRecord[];
   fields: readonly EventGroupField[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   onOpenDay: DayOpener | undefined;
   timeZone: string;
 }

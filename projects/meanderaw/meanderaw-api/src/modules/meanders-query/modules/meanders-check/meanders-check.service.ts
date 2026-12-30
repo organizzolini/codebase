@@ -40,7 +40,7 @@ export class MeandersCheckService {
     const attribute = this.queryLookupService.attributeOf(catalog, field);
 
     // A root's attributes, and a value, are no attribute to compare.
-    if (attribute.level !== "attribute" || !attribute.isFilterable) {
+    if (attribute.kind !== "attribute" || !attribute.isFilterable) {
       throw this.queryLookupService.badInput(`${field} cannot be filtered by.`);
     }
 

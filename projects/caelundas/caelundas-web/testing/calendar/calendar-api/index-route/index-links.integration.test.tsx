@@ -401,7 +401,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        grouping: { levels: ["sign"] },
+        grouping: { facets: ["sign"] },
       }),
       to: "/",
     });
@@ -418,7 +418,7 @@ describe("index", () => {
 
   it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
     const group = encodeURIComponent(
-      JSON.stringify({ levels: ["month", "end-month"] }),
+      JSON.stringify({ facets: ["month", "end-month"] }),
     );
 
     await renderCalendarRoute(
@@ -532,7 +532,7 @@ describe("index", () => {
     );
 
     await waitFor(() => {
-      expect(router.state.location.search.sorting?.levels).toStrictEqual([
+      expect(router.state.location.search.sorting?.facets).toStrictEqual([
         { field: "group", order: "ASCENDING" },
         { field: "duration", order: "ASCENDING" },
       ]);
@@ -546,7 +546,7 @@ describe("index", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
     await screen.findAllByRole("treeitem", { name: /^Body/u });
 
-    // A level is a whole attribute, never one of its values.
+    // A facet is a whole attribute, never one of its values.
     expect(screen.queryByRole("treeitem", { name: /^Mars/u })).toBeNull();
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
@@ -571,7 +571,7 @@ describe("index", () => {
 
     expect(error.textContent).toContain("isSortable");
     expect(router.state.location.search).toHaveProperty("sorting", {
-      levels: sort,
+      facets: sort,
     });
   });
 
@@ -601,7 +601,7 @@ describe("index", () => {
 
   it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
-      JSON.stringify({ levels: ["sign", "body"] }),
+      JSON.stringify({ facets: ["sign", "body"] }),
     );
     const staleSort = sortingParameter([
       { field: "sign", order: "ASCENDING" },
@@ -638,9 +638,9 @@ describe("index", () => {
       "filtering: A filter holds at most 233 rules and values.",
     ],
     [
-      "an attribute grouped at two levels",
-      `grouping=${encodeURIComponent(JSON.stringify({ levels: ["body", "body-mars"] }))}`,
-      "grouping: Each group level names one attribute of its own.",
+      "an attribute grouped at two facets",
+      `grouping=${encodeURIComponent(JSON.stringify({ facets: ["body", "body-mars"] }))}`,
+      "grouping: Each group facet names one attribute of its own.",
     ],
   ])("refuses %s, telling the reader", async (_name, parameter, message) => {
     expect.hasAssertions();
@@ -655,7 +655,7 @@ describe("index", () => {
 
   it("renders LayoutError when a link names a flag-blocked attribute in group", async () => {
     const blockedGroup = encodeURIComponent(
-      JSON.stringify({ levels: ["body-mars"] }),
+      JSON.stringify({ facets: ["body-mars"] }),
     );
 
     await renderCalendarRoute(
@@ -735,15 +735,15 @@ describe("index", () => {
   });
 
   it("reads a link's roots written out, drawing and keeping them as made", async () => {
-    const grouping = { levels: ["root-event"] };
+    const grouping = { facets: ["root-event"] };
     const sorting = {
-      levels: [{ field: "root-event", order: "DESCENDING" as const }],
+      facets: [{ field: "root-event", order: "DESCENDING" as const }],
     };
     const except = filterRule("root-event", "ANY", ["body-sun"]);
 
     setViewportWidth(1280);
     await renderCalendarRoute(
-      `/?layout=table&${filteringParameter([except, monthRule("2026-03-01")])}&grouping=${encodeURIComponent(JSON.stringify(grouping))}&${sortingParameter(sorting.levels)}`,
+      `/?layout=table&${filteringParameter([except, monthRule("2026-03-01")])}&grouping=${encodeURIComponent(JSON.stringify(grouping))}&${sortingParameter(sorting.facets)}`,
     );
     const router = getRenderedRouter();
     const strip = await screen.findByRole(
@@ -763,7 +763,7 @@ describe("index", () => {
 
     const calls = await waitFor(() => {
       const made = readServedApi().requests.calendarEvents.filter(
-        ({ grouping: levels }) => levels !== undefined,
+        ({ grouping: facets }) => facets !== undefined,
       );
 
       expect(made).not.toHaveLength(0);
@@ -771,9 +771,9 @@ describe("index", () => {
       return made;
     }, BUILDER_WAIT);
 
-    for (const { filtering, grouping: levels = [], sorting: sorts } of calls) {
+    for (const { filtering, grouping: facets = [], sorting: sorts } of calls) {
       const sent = [
-        ...levels.flat(),
+        ...facets.flat(),
         ...(sorts ?? []).map(({ field }) => field),
       ];
 
@@ -808,13 +808,13 @@ describe("index", () => {
     );
 
     await waitFor(() => {
-      const levels = router.state.location.search.sorting?.levels;
+      const facets = router.state.location.search.sorting?.facets;
 
-      expect(levels?.[0]).toStrictEqual({
+      expect(facets?.[0]).toStrictEqual({
         field: "start",
         order: "ASCENDING",
       });
-      expect(levels?.slice(1).map(({ field }) => field)).toContain("end");
+      expect(facets?.slice(1).map(({ field }) => field)).toContain("end");
     });
 
     expect(router.state.location.search.grouping).toStrictEqual(grouping);

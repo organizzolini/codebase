@@ -31,7 +31,7 @@ In a cloud session without `gh`, use the GitHub MCP `get_job_logs` tool. CI's St
 
 ## Step 2: Name the Failure
 
-From the output, name the **Nx target** (`oxfmt`, `eslint`, `typecheck`, `spell-check`, `codependix-bound`, …), the **project**, and the **tool's own message**. One import cycle can crash the Nx plugin worker and fail dozens of tasks at once; look for the first error, not the count.
+From the output, name the **Nx target** (`oxfmt`, `eslint`, `typecheck`, `spell-check`, `codependix-measure`, …), the **project**, and the **tool's own message**. One import cycle can crash the Nx plugin worker and fail dozens of tasks at once; look for the first error, not the count.
 
 ## Step 3: Fix It
 
@@ -54,6 +54,8 @@ sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:<targe
 The configuration is `check` for a static target. For `vitest` it is `unit`, `integration`, or `coverage`, whichever failed: `vitest:check` silently runs coverage.
 
 Do not run the rest of the suite. CI does that on the next push.
+
+A failure that comes and goes is not proven unrelated by one passing rerun, nor by one failure on `main`. Run the single test five or more times on the branch and on `origin/main`: a branch that fails more often has made a race likelier, so find the race and fix it. Log from the failure path only, since a log or wait before it changes the timing and hides the race.
 
 ## Step 5: Report
 

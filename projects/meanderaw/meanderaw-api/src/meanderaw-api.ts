@@ -1,50 +1,22 @@
 import "reflect-metadata";
-import { NestFactory } from "@nestjs/core";
-import { createLightship } from "lightship";
 
-import { CorsService } from "@codebase/interface";
-import { LoggerService } from "@codebase/observability";
+import { bootstrapApi } from "@codebase/interface/bootstrap";
 
 import { environmentSchema } from "./meanderaw-api.constants";
 import { MeanderawApiModule } from "./meanderaw-api.module";
-
-import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 
 /**
  * Bootstraps the NestJS GraphQL API application.
  */
 async function bootstrap(): Promise<void> {
   const environment = environmentSchema.parse(process.env);
-  const logger = new LoggerService();
-  logger.setContext("NestApplication");
 
-  const lightship = await createLightship({
-    port: environment.MEANDERAW_API_LIGHTSHIP_PORT,
+  await bootstrapApi({
+    applicationModule: MeanderawApiModule,
+    corsOrigins: environment.MEANDERAW_API_CORS_ORIGINS,
+    lightshipPort: environment.MEANDERAW_API_LIGHTSHIP_PORT,
+    port: environment.MEANDERAW_API_PORT,
   });
-
-  const options: Readonly<NestApplicationOptions> = {
-    bufferLogs: true,
-    logger,
-  };
-  const application: INestApplication = await NestFactory.create(
-    MeanderawApiModule,
-    options,
-  );
-
-  application.enableCors(
-    new CorsService().getOptions(environment.MEANDERAW_API_CORS_ORIGINS),
-  );
-
-  lightship.registerShutdownHandler(async () => {
-    await application.close();
-  });
-
-  await application.listen(environment.MEANDERAW_API_PORT);
-  lightship.signalReady();
-
-  logger.log(
-    `🌐 Serving GraphQL API on http://localhost:${environment.MEANDERAW_API_PORT}/graphql`,
-  );
 }
 
 void bootstrap();

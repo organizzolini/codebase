@@ -1,5 +1,5 @@
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { LevelPainter } from "../../../../calendar-color-schemes.types";
+import type { FacetPainter } from "../../../../calendar-color-schemes.types";
 
 // 🏷️ Types
 
@@ -10,5 +10,5 @@ export interface UsePaintAttributesResult {
   /**
    * Gives each value of a field a palette color.
    */
-  paintAttributes: (field: EventGroupField, offset: number) => LevelPainter;
+  paintAttributes: (field: EventGroupField, offset: number) => FacetPainter;
 }

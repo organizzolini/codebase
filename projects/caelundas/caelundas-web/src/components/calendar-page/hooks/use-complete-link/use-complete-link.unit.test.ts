@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { findFixtureFacets } from "../../../../../testing/calendar/calendar-facets";
+import { findFixtureAttributes } from "../../../../../testing/calendar/calendar-attributes";
 import { dateRule } from "../../../../../testing/event-filters";
 import {
   createSearchWrapper,
@@ -18,12 +18,16 @@ describe(useCompleteLink, () => {
     const { getSearch, wrapper } = await createSearchWrapper(SIGNS);
     const { result } = renderHook(
       () =>
-        useCompleteLink({ attributes: [], facets: undefined, search: SIGNS }),
+        useCompleteLink({
+          attributes: [],
+          valuedAttributes: undefined,
+          search: SIGNS,
+        }),
       { wrapper },
     );
 
     expect(result.current).toStrictEqual({ known: undefined });
-    expect(getSearch().grouping?.levels).toStrictEqual(["sign", "body"]);
+    expect(getSearch().grouping?.facets).toStrictEqual(["sign", "body"]);
   });
 
   it("rewrites the view in place to what the database has of it, its days kept", async () => {
@@ -38,19 +42,20 @@ describe(useCompleteLink, () => {
       search,
       { hasScroll: true },
     );
-    const facets = await findFixtureFacets();
-    const known = facets.filter(({ id }) => id === "body");
+    const valuedAttributes = await findFixtureAttributes();
+    const known = valuedAttributes.filter(({ id }) => id === "body");
     const before = getHistoryLength();
 
     renderHook(
-      () => useCompleteLink({ attributes: [], facets: known, search }),
+      () =>
+        useCompleteLink({ attributes: [], valuedAttributes: known, search }),
       {
         wrapper,
       },
     );
 
     await waitFor(() => {
-      expect(getSearch().grouping?.levels ?? []).not.toContain("sign");
+      expect(getSearch().grouping?.facets ?? []).not.toContain("sign");
     });
 
     expect(getSearch().filtering?.rules).toStrictEqual([

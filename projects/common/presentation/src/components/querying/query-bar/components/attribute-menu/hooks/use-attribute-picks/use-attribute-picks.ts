@@ -5,7 +5,7 @@ import {
 
 import type {
   QueryFilterRule,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../../query-bar.types";
 import type {
@@ -35,8 +35,8 @@ export function useAttributePicks(): UseAttributePicksResult {
   return {
     keepRequired,
     pickedSlugs,
+    toFacets,
     toggleFilter,
-    toLevels,
     toPlaces,
     toWrittenQuery,
   };
@@ -100,7 +100,7 @@ function pickedSlugs(
     return picked;
   }
 
-  for (const { field } of toLevels(query, strip)) {
+  for (const { field } of toFacets(query, strip)) {
     for (const slug of toMembers(index, strip, field)) picked.add(slug);
   }
 
@@ -228,6 +228,22 @@ function toClearedRules(
   return next;
 }
 
+/** A query's grouping or sorting facets, shaped alike. */
+function toFacets(
+  { grouping, sorting }: QueryState,
+  strip: "group" | "sort",
+): readonly QuerySortFacet[] {
+  if (strip === "sort") return sorting?.facets ?? [];
+
+  const facets: QuerySortFacet[] = [];
+
+  for (const field of grouping?.facets ?? []) {
+    facets.push({ field, order: "ASCENDING" });
+  }
+
+  return facets;
+}
+
 /**
  * Ticks or clears a box in Filter. Gives the query itself when nothing may
  * change.
@@ -322,34 +338,18 @@ function toJoinedRules(
   return next;
 }
 
-/** A query's grouping or sorting levels, shaped alike. */
-function toLevels(
-  { grouping, sorting }: QueryState,
-  strip: "group" | "sort",
-): readonly QuerySortLevel[] {
-  if (strip === "sort") return sorting?.levels ?? [];
-
-  const levels: QuerySortLevel[] = [];
-
-  for (const field of grouping?.levels ?? []) {
-    levels.push({ field, order: "ASCENDING" });
-  }
-
-  return levels;
-}
-
-/** The attributes a level stands for: a root's, a step's, else itself. */
+/** The attributes a facet stands for: a root's, a step's, else itself. */
 function toMembers(
   { covered, steps }: AttributeIndex,
   strip: AttributeStrip,
-  level: string,
+  facet: string,
 ): readonly string[] {
-  const slug = steps.get(level) ?? level;
+  const slug = steps.get(facet) ?? facet;
 
   return covered[strip].get(slug) ?? [slug];
 }
 
-/** Where each picked attribute, and each level itself, comes in the order. */
+/** Where each picked attribute, and each facet itself, comes in the order. */
 function toPlaces(
   index: AttributeIndex,
   query: QueryState,
@@ -359,7 +359,7 @@ function toPlaces(
 
   if (strip === "filter") return places;
 
-  for (const [position, { field }] of toLevels(query, strip).entries()) {
+  for (const [position, { field }] of toFacets(query, strip).entries()) {
     for (const slug of [field, ...toMembers(index, strip, field)]) {
       places.set(slug, position + 1);
     }

@@ -85,7 +85,7 @@ type AttributeGroupingStep {
   """What it is called."""
   name: String!
 
-  """The grouping level it is."""
+  """The grouping facet it is."""
   slug: String!
 }
 
@@ -215,12 +215,12 @@ type CalendarEventsResult {
   timezone: String!
 }
 
-"""One combination of a key per grouping level, with its measured values."""
+"""One combination of a key per grouping facet, with its measured values."""
 type CalendarGroup {
   """
-  A key and label per grouping level, in order; empty for the whole filtered set.
+  A key and label per grouping facet, in order; empty for the whole filtered set.
   """
-  levels: [CalendarGroupLevel!]!
+  facets: [CalendarGroupFacet!]!
 
   """
   A value per selected name, in order: a metric's value, or a column's or attribute's distinct count.
@@ -228,14 +228,14 @@ type CalendarGroup {
   values: [MetricValue!]!
 }
 
-"""A group's key and label at one grouping level."""
-type CalendarGroupLevel {
+"""A group's key and label at one grouping facet."""
+type CalendarGroupFacet {
   """
-  The level's attribute or time key; null for the Other group of unmatched events.
+  The facet's attribute or time key; null for the Other group of unmatched events.
   """
   key: String
 
-  """The level's display label, or Other for unmatched events."""
+  """The facet's display label, or Other for unmatched events."""
   label: String!
 }
 
@@ -257,8 +257,8 @@ type CatalogLimits {
   """
   filterNodes: Int!
 
-  """Levels in a grouping."""
-  groupingLevels: Int!
+  """Facets in a grouping."""
+  groupingFacets: Int!
 
   """Attributes a selection returns."""
   selectingAttributes: Int!
@@ -268,8 +268,8 @@ type CatalogLimits {
   """
   sortingAttributes: Int
 
-  """Levels in a sorting."""
-  sortingLevels: Int!
+  """Facets in a sorting."""
+  sortingFacets: Int!
 }
 
 """How a filter condition compares its field with its values."""
@@ -308,6 +308,14 @@ type EventPage {
   totalCount: Int!
 }
 
+type FacetPageInfo {
+  page: Int!
+  size: Int!
+
+  """How many headings the facet holds."""
+  total: Int!
+}
+
 input FilterConditionInput {
   """The field's slug."""
   field: String!
@@ -344,7 +352,7 @@ input FilteringInput {
 
 input GroupingInput {
   """Group slugs, outermost first; at most 8."""
-  levels: [String!]!
+  facets: [String!]!
 }
 
 type Heading {
@@ -366,14 +374,6 @@ type HeadingMetric {
 
   """Null when the metric is undefined, as a division by zero."""
   value: Float
-}
-
-type LevelPageInfo {
-  page: Int!
-  size: Int!
-
-  """How many headings the level holds."""
-  total: Int!
 }
 
 type Measure {
@@ -506,7 +506,7 @@ input QueryInput {
   pagination: PaginationInput!
 
   """
-  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping facets.
   """
   path: [String!]
   selecting: SelectingInput
@@ -789,7 +789,13 @@ type SkyfieldWheelDivision {
   slug: String!
 }
 
-input SortLevelInput {
+"""Which way a sort facet orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
+}
+
+input SortingFacetInput {
   """The slug to order by."""
   field: String!
 
@@ -797,15 +803,9 @@ input SortLevelInput {
   order: SortOrder!
 }
 
-"""Which way a sort level orders."""
-enum SortOrder {
-  ASCENDING
-  DESCENDING
-}
-
 input SortingInput {
-  """Sort levels, most significant first; at most 8."""
-  levels: [SortLevelInput!]!
+  """Sort facets, most significant first; at most 8."""
+  facets: [SortingFacetInput!]!
 }
 
 input ViewingInput {

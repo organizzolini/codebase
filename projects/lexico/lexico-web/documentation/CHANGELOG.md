@@ -1,3 +1,24 @@
+## 0.0.19 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+## 0.0.18 (2026-12-30)
+
+This was a version bump only for lexico-web to align it with other projects, there were no code changes.
+
+## 0.0.17 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **lexico-cli,lexico:** ♻️ build word forms, searches and tests from shared code ([#4399](https://github.com/organizzolini/codebase/pull/4399), [#4398](https://github.com/organizzolini/codebase/issues/4398))
+
 ## 0.0.16 (2026-12-30)
 
 ### 🚀 Features

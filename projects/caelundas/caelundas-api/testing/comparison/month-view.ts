@@ -27,7 +27,7 @@ fragment PageInfoFields on NumberedPageInfo {
 }
 
 fragment CalendarGroupFields on CalendarGroup {
-  levels {
+  facets {
     key
     label
   }
@@ -182,7 +182,7 @@ export const GROUP_ATTRIBUTES = [
   "compound-size_12-bodies",
 ];
 
-/** The attributes the view's groups are of, a level holding one. */
+/** The attributes the view's groups are of, a facet holding one. */
 const GROUP_FIELDS = ["simple-aspect", "compound-aspect", "compound-size"];
 
 /** A condition node. */
@@ -251,7 +251,7 @@ export function dayCountsRequest(): RecordedRequest {
         metrics: ["events"],
         query: {
           filtering: toViewFiltering(further),
-          grouping: { levels: ["day"] },
+          grouping: { facets: ["day"] },
           pagination: { page: 1, size: 100 },
         },
       };
@@ -265,20 +265,20 @@ export function dayCountsRequest(): RecordedRequest {
  */
 export function monthViewRequests(): RecordedRequest[] {
   const sorting = {
-    levels: ["simple-aspect", "body"].map((field) => ({
+    facets: ["simple-aspect", "body"].map((field) => ({
       field,
       order: "ASCENDING",
     })),
   };
   const toGroups = (
     pagination: { page: number; size: number },
-    ...levels: string[]
+    ...facets: string[]
   ): Record<string, unknown>[] =>
     GROUP_FIELDS.map((field) => ({
       metrics: ["events"],
       query: {
         filtering: toViewFiltering(),
-        grouping: { levels: [field, ...levels] },
+        grouping: { facets: [field, ...facets] },
         pagination,
         sorting,
       },

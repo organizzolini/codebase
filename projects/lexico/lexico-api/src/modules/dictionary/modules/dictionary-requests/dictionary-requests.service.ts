@@ -48,7 +48,7 @@ export class DictionaryRequestsService {
   // 🔏 Private Methods
 
   /** The query with each root as the attributes it groups by. */
-  private asLevels(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
+  private asFacets(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
     const { grouping } = input;
 
     return grouping
@@ -56,13 +56,31 @@ export class DictionaryRequestsService {
           ...input,
           grouping: {
             ...grouping,
-            levels: this.queryRootsService.expandRoots(
-              grouping.levels,
+            facets: this.queryRootsService.expandRoots(
+              grouping.facets,
               ROOT_ROWS,
             ),
           },
         }
       : input;
+  }
+
+  /** The facets grouped by, each a groupable attribute. */
+  private facetsOf(query: QueryInputValue): string[] {
+    const { attributes } = this.attributesService.findAll();
+    const facets = query.grouping?.facets ?? [];
+
+    for (const facet of facets) {
+      if (!attributes.find(({ slug }) => slug === facet)?.isGroupable) {
+        throw this.attributesService.refusalOf(
+          facet,
+          `${facet} cannot be grouped by.`,
+          this.dictionaryErrorsService.notFound("group or filter", facet),
+        );
+      }
+    }
+
+    return facets;
   }
 
   /** The heading an `attribute/option` or `attribute/other` slug names. */
@@ -93,24 +111,6 @@ export class DictionaryRequestsService {
     return { field: attribute, value: slug };
   }
 
-  /** The levels grouped by, each a groupable attribute. */
-  private levelsOf(query: QueryInputValue): string[] {
-    const { attributes } = this.attributesService.findAll();
-    const levels = query.grouping?.levels ?? [];
-
-    for (const level of levels) {
-      if (!attributes.find(({ slug }) => slug === level)?.isGroupable) {
-        throw this.attributesService.refusalOf(
-          level,
-          `${level} cannot be grouped by.`,
-          this.dictionaryErrorsService.notFound("group or filter", level),
-        );
-      }
-    }
-
-    return levels;
-  }
-
   /** The query as its schema reads it. */
   private parse(input: GraphQLData<QueryInput>): QueryInputValue {
     try {
@@ -125,27 +125,27 @@ export class DictionaryRequestsService {
     }
   }
 
-  /** A path's headings, each of the level at its depth. */
+  /** A path's headings, each of the facet at its depth. */
   private pathOf(
     references: readonly string[],
-    levels: readonly string[],
+    facets: readonly string[],
   ): QuerySqlHeading[] {
     const path = references.map((reference) => this.headingOf(reference));
 
-    if (path.some(({ field }, depth) => field !== levels[depth])) {
+    if (path.some(({ field }, depth) => field !== facets[depth])) {
       throw this.dictionaryErrorsService.badInput(
-        "A path's headings must belong to the grouping levels, in order.",
+        "A path's headings must belong to the grouping facets, in order.",
       );
     }
 
     return path;
   }
 
-  /** The sort levels, a root as its attributes: sortable or added, one count. */
+  /** The sort facets, a root as its attributes: sortable or added, one count. */
   private sortsOf(query: QueryInputValue): DictionarySort[] {
     const { attributes } = this.attributesService.findAll();
-    // Expanded once parsed: the limits count the levels as sent.
-    const sorts = (query.sorting?.levels ?? []).flatMap(({ field, order }) =>
+    // Expanded once parsed: the limits count the facets as sent.
+    const sorts = (query.sorting?.facets ?? []).flatMap(({ field, order }) =>
       this.queryRootsService
         .expandRoots([field], SORT_ROOT_ROWS)
         .map((member) => ({
@@ -169,7 +169,7 @@ export class DictionaryRequestsService {
     }
     if (sorts.filter(({ field }) => field === "count").length > 1) {
       throw this.dictionaryErrorsService.badInput(
-        "A sorting takes at most one count level.",
+        "A sorting takes at most one count facet.",
       );
     }
 
@@ -184,19 +184,20 @@ export class DictionaryRequestsService {
    */
   public read(input: GraphQLData<QueryInput>): DictionaryRequest {
     // Roots expand first, so headings are checked against what they stand for.
-    const query = this.parse(this.asLevels(input));
+    const query = this.parse(this.asFacets(input));
 
     if (query.viewing)
       throw this.dictionaryErrorsService.notFound("view", query.viewing.view);
 
-    const levels = this.levelsOf(query);
-    const path = this.pathOf(query.path ?? [], levels);
+    const facets = this.facetsOf(query);
+    const path = this.pathOf(query.path ?? [], facets);
     const sorts = this.sortsOf(query);
 
     const { filtering, pagination } = query;
 
     return {
       // Expanded once parsed: the limits count the tree as sent.
+      facets,
       filtering: filtering
         ? {
             root: this.queryRootsService.expandRootFilters(
@@ -205,7 +206,6 @@ export class DictionaryRequestsService {
             ),
           }
         : undefined,
-      levels,
       pagination,
       path,
       sorts,

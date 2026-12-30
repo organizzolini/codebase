@@ -3,10 +3,10 @@ import { AddressReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
-import { CallableBreadthService } from "../../../graph/modules/callable-breadth/callable-breadth.service";
-import { CallableDepthService } from "../../../graph/modules/callable-depth/callable-depth.service";
 import { readRejection } from "../../callidescope.constants";
 import { CallidescopeService } from "../../callidescope.service";
+import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
+import { CallableDepthService } from "../graph/modules/callable-depth/callable-depth.service";
 
 import {
   ADDRESS_NOT_FOUND_ADVICE,

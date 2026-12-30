@@ -18,7 +18,7 @@ import type { QueryFilterRule, RequiredFilter } from "@codebase/presentation";
 
 /** The key of every attribute there is: each field and each of its values. */
 export function listAttributeKeys(
-  facets: readonly Readonly<{
+  valuedAttributes: readonly Readonly<{
     id: string;
     isDerived: boolean;
     values: readonly Readonly<{ id: string }>[];
@@ -26,7 +26,7 @@ export function listAttributeKeys(
 ): ReadonlySet<string> {
   const keys = new Set<string>();
 
-  for (const { id, isDerived, values } of facets) {
+  for (const { id, isDerived, values } of valuedAttributes) {
     if (isDerived) continue;
 
     keys.add(id);
@@ -41,10 +41,10 @@ export function listAttributeKeys(
  * Each view naming only attributes the database has, as the API refuses others, and each required filter; one matching nothing is left out.
  */
 export function listKnownViews(
-  facets: Parameters<typeof listAttributeKeys>[0],
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
   attributes: readonly RequiredFilter[],
 ): ViewLink[] {
-  const known = listAttributeKeys(facets);
+  const known = listAttributeKeys(valuedAttributes);
   const views: ViewLink[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -74,7 +74,7 @@ export function listKnownViews(
  */
 export function toCompleteLink(
   search: Readonly<ViewSearch>,
-  facets: Parameters<typeof listAttributeKeys>[0],
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
   attributes: readonly RequiredFilter[],
 ): undefined | ViewSearch {
   const held = hashView(search);
@@ -86,7 +86,8 @@ export function toCompleteLink(
   }
 
   const view = views.get(held);
-  const present = view && (toKnownQuery(view, listAttributeKeys(facets)) ?? {});
+  const present =
+    view && (toKnownQuery(view, listAttributeKeys(valuedAttributes)) ?? {});
   const kept = listRules(present ?? search);
   const missing = listMissingRules(kept, attributes);
   const filtering = { rules: [...missing, ...kept] };
@@ -118,7 +119,7 @@ function hashView({ filtering, grouping, sorting }: ViewSearch): string {
     rules.push([rule, negated === true]);
   }
 
-  return hashKey([rules, grouping?.levels ?? [], sorting?.levels ?? []]);
+  return hashKey([rules, grouping?.facets ?? [], sorting?.facets ?? []]);
 }
 
 /** The rules a link or a view holds. */

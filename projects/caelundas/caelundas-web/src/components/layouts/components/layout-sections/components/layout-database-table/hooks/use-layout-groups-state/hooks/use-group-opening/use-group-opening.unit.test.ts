@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { INITIAL_LAYOUT_GROUPS } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useGroupOpening } from "./use-group-opening";
@@ -25,15 +27,9 @@ describe(useGroupOpening, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupOpening(OPTIONS));
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.openGroups).toBe(first.openGroups);
-    expect(result.current.placeGroups).toBe(first.placeGroups);
-    expect(result.current.pruneGroups).toBe(first.pruneGroups);
-    expect(result.current.toggleGroup).toBe(first.toggleGroup);
+    expect(readChangedMembers(() => useGroupOpening(OPTIONS))).toStrictEqual(
+      [],
+    );
   });
 
   it("opens groups on top of the open ones, or of the set given", () => {

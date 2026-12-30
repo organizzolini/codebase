@@ -89,7 +89,7 @@ export function readOpeningView(
   const views =
     answer === undefined
       ? VIEWS
-      : listKnownViews(answer.facets, answer.attributes);
+      : listKnownViews(answer.valuedAttributes, answer.attributes);
 
   return views.find(({ id }) => id === OPENING_VIEW_ID)?.search;
 }

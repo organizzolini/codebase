@@ -54,7 +54,7 @@ const ROW = {
   is_selected_default: false,
   is_sortable: false,
   is_sorted_default: false,
-  level: "attribute",
+  kind: "attribute",
   link: null,
   name: "Lone",
   note: null,
@@ -69,7 +69,7 @@ const ROW = {
 /** A value of the field. */
 const VALUE = {
   ...ROW,
-  level: "value",
+  kind: "value",
   parent_slug: "lone",
   rank: 0,
   value_type: null,
@@ -78,7 +78,7 @@ const VALUE = {
 /** A root. */
 const ROOT = {
   ...ROW,
-  level: "root",
+  kind: "root",
   parent_slug: null,
   value_type: null,
 };

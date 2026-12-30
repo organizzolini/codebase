@@ -13,7 +13,7 @@ import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catal
 import type { RequiredFilter } from "@codebase/presentation";
 
 /** Attributes holding nothing but these keys. */
-function toFacets(
+function toValuedAttributes(
   keys: Iterable<string>,
 ): Parameters<typeof listKnownViews>[0] {
   return Array.from(keys, (id) => ({ id, isDerived: false, values: [] }));
@@ -34,8 +34,8 @@ const VIEW_KEYS = new Set(
       field,
       ...values.map(String),
     ]),
-    ...(search.grouping?.levels ?? []),
-    ...(search.sorting?.levels ?? []).map(({ field }) => field),
+    ...(search.grouping?.facets ?? []),
+    ...(search.sorting?.facets ?? []).map(({ field }) => field),
   ]),
 );
 
@@ -45,8 +45,9 @@ describe("calendar query rules", () => {
       known: readonly string[],
       id: string,
     ): undefined | ViewSearch =>
-      listKnownViews(toFacets(known), []).find((entry) => entry.id === id)
-        ?.search;
+      listKnownViews(toValuedAttributes(known), []).find(
+        (entry) => entry.id === id,
+      )?.search;
 
     it("keeps only the view of every event on an empty database", () => {
       expect(listKnownViews([], []).map(({ id }) => id)).toStrictEqual([
@@ -75,9 +76,9 @@ describe("calendar query rules", () => {
             filterRule("sign-portion", "IS", ["sign-portion-whole"]),
           ],
         },
-        grouping: { levels: ["sign", "body"] },
+        grouping: { facets: ["sign", "body"] },
         sorting: {
-          levels: [
+          facets: [
             { field: "sign", order: "ASCENDING" },
             { field: "body", order: "ASCENDING" },
           ],
@@ -92,15 +93,14 @@ describe("calendar query rules", () => {
 
     it("changes nothing when the database has every attribute", () => {
       expect(
-        listKnownViews(toFacets(VIEW_KEYS), []).map(({ id, search }) => [
-          id,
-          search,
-        ]),
+        listKnownViews(toValuedAttributes(VIEW_KEYS), []).map(
+          ({ id, search }) => [id, search],
+        ),
       ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
     });
 
     it("starts each view on the required bodies, but one with a rule on them", () => {
-      const bodies = listKnownViews(toFacets(VIEW_KEYS), [BODY]).map(
+      const bodies = listKnownViews(toValuedAttributes(VIEW_KEYS), [BODY]).map(
         ({ id, search }) => [
           id,
           search.filtering?.rules.filter(({ field }) => field === "body"),
@@ -129,11 +129,17 @@ describe("calendar query rules", () => {
         for (const value of values) everything.add(value);
       }
 
-      for (const level of signs.grouping?.levels ?? []) everything.add(level);
+      for (const facet of signs.grouping?.facets ?? []) everything.add(facet);
 
-      expect(toCompleteLink(signs, toFacets(everything), [])).toBeUndefined();
       expect(
-        toCompleteLink({ grouping: { levels: ["sign"] } }, toFacets([]), []),
+        toCompleteLink(signs, toValuedAttributes(everything), []),
+      ).toBeUndefined();
+      expect(
+        toCompleteLink(
+          { grouping: { facets: ["sign"] } },
+          toValuedAttributes([]),
+          [],
+        ),
       ).toBeUndefined();
     });
 
@@ -146,7 +152,7 @@ describe("calendar query rules", () => {
             ...signs,
             filtering: { rules: [days, ...(signs.filtering?.rules ?? [])] },
           },
-          toFacets(["body", "event-type", "event-type-sign"]),
+          toValuedAttributes(["body", "event-type", "event-type-sign"]),
           [],
         ),
       ).toStrictEqual({
@@ -160,12 +166,15 @@ describe("calendar query rules", () => {
       const days = dateRule("2026-03-01");
 
       expect(
-        toCompleteLink({ filtering: { rules: [days] } }, toFacets(VIEW_KEYS), [
-          BODY,
-        ])?.filtering,
+        toCompleteLink(
+          { filtering: { rules: [days] } },
+          toValuedAttributes(VIEW_KEYS),
+          [BODY],
+        )?.filtering,
       ).toStrictEqual({ rules: [days, LUMINARIES] });
       expect(
-        toCompleteLink(signs, toFacets(VIEW_KEYS), [BODY])?.filtering?.rules,
+        toCompleteLink(signs, toValuedAttributes(VIEW_KEYS), [BODY])?.filtering
+          ?.rules,
       ).toStrictEqual([LUMINARIES, ...(signs.filtering?.rules ?? [])]);
     });
 
@@ -173,7 +182,9 @@ describe("calendar query rules", () => {
       const sign = filterRule("sign", "IS", ["sign-aries"]);
       const link = { filtering: { rules: [sign] } };
 
-      expect(toCompleteLink(link, toFacets([]), [BODY])).toStrictEqual({
+      expect(
+        toCompleteLink(link, toValuedAttributes([]), [BODY]),
+      ).toStrictEqual({
         filtering: { rules: [LUMINARIES, sign] },
       });
     });
@@ -184,12 +195,16 @@ describe("calendar query rules", () => {
       ["all but one", excludingRule("body", "IS", ["body-moon"])],
     ])("leaves a link that filters by %s", (_, rule) => {
       expect(
-        toCompleteLink({ filtering: { rules: [rule] } }, toFacets([]), [BODY]),
+        toCompleteLink(
+          { filtering: { rules: [rule] } },
+          toValuedAttributes([]),
+          [BODY],
+        ),
       ).toBeUndefined();
     });
 
     it("keeps no key of a view the database has nothing of", () => {
-      expect(toCompleteLink(signs, toFacets([]), [])).toStrictEqual({
+      expect(toCompleteLink(signs, toValuedAttributes([]), [])).toStrictEqual({
         filtering: undefined,
         grouping: undefined,
         sorting: undefined,

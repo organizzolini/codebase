@@ -154,14 +154,14 @@ describe("query rules utilities", () => {
   describe(toKnownQuery, () => {
     const query = {
       filtering: { rules: [{ ...RULE, values: ["body_sun", "body_moon"] }] },
-      grouping: { levels: ["body", "sign"] },
-      sorting: { levels: [{ field: "sign", order: "ASCENDING" as const }] },
+      grouping: { facets: ["body", "sign"] },
+      sorting: { facets: [{ field: "sign", order: "ASCENDING" as const }] },
     };
 
     it("names only the attributes there are", () => {
       expect(toKnownQuery(query, new Set(["body", "body_sun"]))).toStrictEqual({
         filtering: { rules: [RULE] },
-        grouping: { levels: ["body"] },
+        grouping: { facets: ["body"] },
         sorting: undefined,
       });
     });

@@ -1,6 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { OPEN_START } from "../../../../../../../../../calendar-frame/events-api.constants";
 
 import { useTableCells } from "./use-table-cells";
@@ -16,7 +19,7 @@ const {
   isTimeColumn,
 } = renderHook(() => useTableCells()).result.current;
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const EVENT: CalendarEventRecord = {
+const EVENT: CalendarEventRecord = createEventRecord({
   attributes: [
     {
       depth: 1,
@@ -40,15 +43,10 @@ const EVENT: CalendarEventRecord = {
       path: "sign_aries",
     },
   ],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
   id: "a",
   name: "Event a",
-  note: "",
   start: AT,
-  timezone: "UTC",
-};
+});
 
 function column(kind: TableColumn["kind"]): TableColumn {
   return { id: kind, kind, label: kind };
@@ -117,11 +115,6 @@ describe(useTableCells, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTableCells());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
+    expect(readChangedMembers(() => useTableCells())).toStrictEqual([]);
   });
 });

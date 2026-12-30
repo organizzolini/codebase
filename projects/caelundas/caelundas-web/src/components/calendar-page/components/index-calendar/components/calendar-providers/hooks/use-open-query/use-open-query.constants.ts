@@ -25,12 +25,12 @@ export const CLOSED_PREFIX = "!";
 export const EVERY_GROUP = "/*";
 
 /**
- * What tells a whole place's entries: of every level, or of one.
+ * What tells a whole place's entries: of every facet, or of one.
  */
 export const EVERY_GROUP_ENTRY = /\/(?:\d+:)?\*$/u;
 
 /**
- * A group's level, read from its id's last part.
+ * A group's facet, read from its id's last part.
  */
 export const GROUP_LEVEL = /^.*\/(\d+):.*$/u;
 

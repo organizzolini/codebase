@@ -1,4 +1,4 @@
-import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
+import type { ValuedAttribute } from "../../../calendar-frame/events-api.types";
 import type { ViewSearch } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { RequiredFilter } from "@codebase/presentation";
@@ -11,9 +11,9 @@ import type { RequiredFilter } from "@codebase/presentation";
 export interface UseCompleteLinkOptions {
   /** The rows, which say what filter is required. */
   attributes: readonly RequiredFilter[];
-  /** None while they are unread. */
-  facets: readonly FacetFieldsFragment[] | undefined;
   search: CalendarSearch;
+  /** None while they are unread. */
+  valuedAttributes: readonly ValuedAttribute[] | undefined;
 }
 
 /**

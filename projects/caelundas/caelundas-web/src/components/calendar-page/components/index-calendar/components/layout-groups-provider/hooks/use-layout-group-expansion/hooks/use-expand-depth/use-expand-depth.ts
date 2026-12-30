@@ -3,7 +3,7 @@ import type { UseExpandDepthResult } from "./use-expand-depth.types";
 // 🧩 Hook
 
 /**
- * Says how deep a read opening every level goes.
+ * Says how deep a read opening every facet goes.
  */
 export function useExpandDepth(): UseExpandDepthResult {
   // 🪝 Hooks
@@ -20,7 +20,7 @@ export function useExpandDepth(): UseExpandDepthResult {
 
 // 🔏 Private Functions
 
-/** Depth opening every level beneath a parent down to the last level's first events. */
-function expandDepth(levelCount: number, parentId: string): number {
-  return levelCount - (parentId.match(/\/\d+:/gu)?.length ?? 0) + 1;
+/** Depth opening every facet beneath a parent down to the last facet's first events. */
+function expandDepth(facetCount: number, parentId: string): number {
+  return facetCount - (parentId.match(/\/\d+:/gu)?.length ?? 0) + 1;
 }

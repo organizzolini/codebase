@@ -3,12 +3,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { Test } from "@nestjs/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import {
   captureOutput,
   createTemporaryDirectory,
+  loadTypescriptInChildren,
   writeFileTree,
 } from "@codebase/testing";
 
@@ -96,7 +97,15 @@ async function runCompare(
   return { errors, exitCode, stdout: output.stdout() };
 }
 
-describe("compare command over a real branch", () => {
+// Each run starts a process for each side, which loads its TypeScript from source.
+describe("compare command over a real branch", { timeout: 30_000 }, () => {
+  // The side processes start from source, in test repositories that resolve no package.
+  beforeEach(() => {
+    loadTypescriptInChildren(
+      path.resolve(import.meta.dirname, "../../../configuration/tsconfig.json"),
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -123,6 +132,20 @@ describe("compare command over a real branch", () => {
     expect(stdout).toContain("`first`");
     expect(stdout).toContain("`second`");
     expect(stdout).not.toContain("Bundle size");
+  });
+
+  it("compares with main without --base, measuring both sides", async () => {
+    const root = enterBranch();
+
+    const { errors, exitCode, stdout } = await runCompare({
+      config: path.join(root, "codometer.config.json"),
+    });
+
+    expect(errors).toStrictEqual([]);
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("`first`");
+    expect(stdout).toContain("All metrics");
+    expect(stdout).not.toContain("Problems");
   });
 
   it("leaves the working tree out when given --head", async () => {
@@ -154,27 +177,35 @@ describe("compare command over a real branch", () => {
     expect(stdout).toContain("`first`");
   });
 
-  it("links names, and keeps the whole section, markers included, within the limit", async () => {
+  /** The section a run writes, linked to a pull request. */
+  async function readSection(maximumCharacters?: string): Promise<string> {
     const root = enterBranch();
     const output = path.join(root, "section.md");
-    const read = async (maximumCharacters?: string): Promise<string> => {
-      await runCompare({
-        base: "main",
-        config: path.join(root, "codometer.config.json"),
-        maximumCharacters,
-        output,
-        pullRequestUrl: "https://example.com/pull/1",
-      });
 
-      return readFileSync(output, "utf8").trimEnd();
-    };
+    await runCompare({
+      base: "main",
+      config: path.join(root, "codometer.config.json"),
+      maximumCharacters,
+      output,
+      pullRequestUrl: "https://example.com/pull/1",
+    });
 
-    const whole = await read();
-    const limit = whole.length - 1;
-    const shortened = await read(String(limit));
+    return readFileSync(output, "utf8").trimEnd();
+  }
 
-    expect(whole).toContain("https://example.com/pull/1");
-    expect(shortened.length).toBeLessThanOrEqual(limit);
+  it("links names to the pull request", async () => {
+    await expect(readSection()).resolves.toContain(
+      "https://example.com/pull/1",
+    );
+  });
+
+  it("keeps the whole section, markers included, within --maximum-characters", async () => {
+    // Room for the table, not for the fold of all metrics.
+    const section = await readSection("1000");
+
+    expect(section.length).toBeLessThanOrEqual(1000);
+    expect(section).toContain("All metrics are left out");
+    expect(section).toContain("`first`");
   });
 
   /** The one line a refused run logs, carrying no stack trace. */
@@ -233,10 +264,6 @@ describe("compare command over a real branch", () => {
   });
 
   it.each([
-    {
-      options: { config: "codometer.config.json" },
-      reason: "--base is required, naming the ref the branch left.",
-    },
     {
       options: { base: "main" },
       reason:

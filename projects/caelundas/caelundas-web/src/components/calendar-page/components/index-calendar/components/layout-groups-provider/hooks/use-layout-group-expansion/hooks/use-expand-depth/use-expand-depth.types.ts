@@ -5,7 +5,7 @@
  */
 export interface UseExpandDepthResult {
   /**
-   * Depth opening every level beneath a parent.
+   * Depth opening every facet beneath a parent.
    */
-  expandDepth: (levelCount: number, parentId: string) => number;
+  expandDepth: (facetCount: number, parentId: string) => number;
 }

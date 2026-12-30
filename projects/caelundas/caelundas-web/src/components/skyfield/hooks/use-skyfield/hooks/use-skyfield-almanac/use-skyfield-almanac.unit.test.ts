@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import {
   excludingRule,
   filterRule,
@@ -21,7 +22,7 @@ function makeEvent(
   attributeIds: readonly string[],
   overrides?: Readonly<{ end?: Date; start?: Date }>,
 ): CalendarEventRecord {
-  return {
+  return createEventRecord({
     attributes: attributeIds.map((attributeId) => ({
       depth: 1,
       id: attributeId,
@@ -29,15 +30,13 @@ function makeEvent(
       names: [attributeId],
       path: attributeId,
     })),
-    color: null,
     durationMinutes: 60,
     end: overrides?.end ?? new Date("2026-06-21T18:00:00.000Z"),
     id,
     name,
     note: name,
     start: overrides?.start ?? new Date("2026-06-21T06:00:00.000Z"),
-    timezone: "UTC",
-  };
+  });
 }
 
 describe(useSkyfieldAlmanac, () => {

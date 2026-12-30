@@ -54,7 +54,7 @@ describe(CalendarEventsRootsService, () => {
     const rows = await readRows();
 
     expect(
-      service.expandGrouping({ levels: ["body", "root-body"] }, rows)?.levels,
+      service.expandGrouping({ facets: ["body", "root-body"] }, rows)?.facets,
     ).toStrictEqual(["body", "body-type"]);
     expect(
       service.expandSorting(

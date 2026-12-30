@@ -37,7 +37,7 @@ export function useOpenPlaces(): UseOpenPlacesResult {
 // 🔏 Private Functions
 
 /**
- * The open ids once every place opens or closes some levels; a whole place that says the opposite keeps its others.
+ * The open ids once every place opens or closes some facets; a whole place that says the opposite keeps its others.
  */
 function clearPlaces(
   open: ReadonlySet<string>,
@@ -69,7 +69,7 @@ function clearPlaces(
 }
 
 /**
- * Whether any place has a choice of its own, open and closed, at some levels.
+ * Whether any place has a choice of its own, open and closed, at some facets.
  */
 function findPlaces(
   open: ReadonlySet<string>,
@@ -84,7 +84,7 @@ function findPlaces(
 
     for (const level of levels) {
       const entry = `${isClosed ? "" : CLOSED_PREFIX}${place}/${String(level)}:*`;
-      // A whole place speaks for the levels it has no opposite entry for.
+      // A whole place speaks for the facets it has no opposite entry for.
       const isWithin = id.endsWith(EVERY_GROUP)
         ? !open.has(entry)
         : Number(id.replace(GROUP_LEVEL, "$1")) === level;

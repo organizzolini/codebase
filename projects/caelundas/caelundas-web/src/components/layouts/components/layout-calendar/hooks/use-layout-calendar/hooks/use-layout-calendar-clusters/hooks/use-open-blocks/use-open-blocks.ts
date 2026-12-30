@@ -24,7 +24,7 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 export function useOpenBlocks(
   properties: Readonly<UseOpenBlocksProperties>,
 ): UseOpenBlocksResult {
-  const { events, groups, levels, members, opening, placeSpans } = properties;
+  const { events, facets, groups, members, opening, placeSpans } = properties;
   const { expanded: openGroups, toggle } = opening;
 
   // 🪝 Hooks
@@ -76,7 +76,7 @@ export function useOpenBlocks(
         behind === undefined
           ? 0
           : event.start.getTime() +
-            getOpenBlockMinutes(behind, levels) * 60_000;
+            getOpenBlockMinutes(behind, facets) * 60_000;
 
       open.push(
         needed > event.end.getTime()
@@ -86,7 +86,7 @@ export function useOpenBlocks(
     }
 
     return open;
-  }, [events, expanded, getOpenBlockMinutes, levels, members]);
+  }, [events, expanded, getOpenBlockMinutes, facets, members]);
 
   // 💪 Handlers
   const handleEventClick = useCallback(

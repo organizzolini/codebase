@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { getMetric } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 
 import { useTotalsSubtotal } from "./use-totals-subtotal";
@@ -24,12 +26,7 @@ const GROUP: MetricGroup = {
 
 describe(useTotalsSubtotal, () => {
   it("returns the same function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTotalsSubtotal());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.readRowFigures).toBe(first.readRowFigures);
+    expect(readChangedMembers(() => useTotalsSubtotal())).toStrictEqual([]);
   });
 
   it("returns its result", () => {

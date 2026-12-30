@@ -7,6 +7,7 @@ import {
   createSkyfieldScene,
   createSkyfieldStar,
 } from "../../../../../testing/browser/skyfield-scene";
+import { createEventRecord } from "../../../../../testing/calendar/calendar-records";
 import { useSkyfieldHoverCardView } from "../../components/layout-skyfield/components/skyfield-hover-card/hooks/use-skyfield-hover-card-view/use-skyfield-hover-card-view";
 import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
@@ -112,17 +113,14 @@ describe(useSkyfieldStore, () => {
       wheel: [],
     };
     const nextEvents = [
-      {
-        attributes: [],
-        color: null,
+      createEventRecord({
         durationMinutes: 60,
         end: new Date("2026-01-01T01:00:00.000Z"),
         id: "ev-1",
         name: "Test",
         note: "Test",
         start: new Date("2026-01-01T00:00:00.000Z"),
-        timezone: "UTC",
-      },
+      }),
     ];
 
     publishSkyfieldDetails({

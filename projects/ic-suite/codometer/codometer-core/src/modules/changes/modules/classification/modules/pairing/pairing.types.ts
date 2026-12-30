@@ -1,5 +1,5 @@
 import type { TreeItem } from "../../../items/items.types";
-import type { Branch } from "@codebase/processes";
+import type { Branch, Side } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 
 // 🏷️ Types
@@ -41,7 +41,7 @@ export interface PairArguments {
 export interface PairingState {
   branch: Branch;
   /** An item's own code, `undefined` when it has nothing to compare. */
-  code: (side: "after" | "before", item: TreeItem) => string | undefined;
+  code: (side: Side, item: TreeItem) => string | undefined;
   /** A before item's path with git's renames applied. */
   translated: (item: TreeItem) => string;
   /** Whether a file counts for an item's type. */

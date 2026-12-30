@@ -34,7 +34,7 @@ import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.
 
 import { useDisplayLink } from "./hooks/use-display-link/use-display-link";
 
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
@@ -94,8 +94,8 @@ export function useQueryLink(): UseQueryLinkResult {
           query: toNamedParts(named),
           slug: id,
         })),
-        // A sort of no levels is none.
-        sorting?.levels.length === 0 ? { ...query, sorting: undefined } : query,
+        // A sort of no facets is none.
+        sorting?.facets.length === 0 ? { ...query, sorting: undefined } : query,
       );
 
       return view === undefined ? query : { ...query, viewing: { view } };
@@ -178,9 +178,9 @@ export function useQueryLink(): UseQueryLinkResult {
 // 🔏 Private Functions
 
 /** Whether a grouping holds a date group. */
-function hasDateGroup(grouping: LevelsGrouping | undefined): boolean {
+function hasDateGroup(grouping: FacetsGrouping | undefined): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
-  for (const slug of grouping?.levels ?? []) {
+  for (const slug of grouping?.facets ?? []) {
     if (PERIODS_BY_SLUG.get(slug) !== undefined) return true;
   }
 
@@ -291,7 +291,7 @@ function toStatedSearch(
     previous,
     { filtering, grouping: state.grouping, sorting: state.sorting },
     {
-      grouping: defaultGroup(fields).levels,
+      grouping: defaultGroup(fields).facets,
       pageSize: DEFAULT_PAGE_SIZE,
       sorting: DEFAULT_SORT,
     },

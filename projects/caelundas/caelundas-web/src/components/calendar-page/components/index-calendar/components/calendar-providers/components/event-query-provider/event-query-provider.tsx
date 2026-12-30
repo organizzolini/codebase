@@ -5,7 +5,7 @@ import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
 import type {
   AttributeFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
   GroupingWrite,
@@ -32,7 +32,7 @@ export interface EventQueryProviderProperties {
   onFilterChange?: ((filter: QueryFilterRule[]) => void) | undefined;
   onGroupingChange?: GroupingWrite | undefined;
   onSortChange?: SortWrite | undefined;
-  sort?: readonly SortLevelInput[] | undefined;
+  sort?: readonly SortingFacetInput[] | undefined;
 }
 
 // 🧩 Component

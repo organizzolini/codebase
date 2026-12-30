@@ -6,7 +6,7 @@ import {
 } from "./query-link.constants";
 
 import type { QueryState } from "../query-bar/query-bar.types";
-import type { QueryLevelPage, QueryReadOptions } from "./query-link.types";
+import type { QueryFacetPage, QueryReadOptions } from "./query-link.types";
 
 // 🌎 Public Functions
 
@@ -49,17 +49,17 @@ export function readQuery(
     : {
         ...state,
         sorting: {
-          levels: latestSortLevels(state.sorting.levels, exclusiveSorts),
+          facets: latestSortFacets(state.sorting.facets, exclusiveSorts),
         },
       };
 }
 
-/** The page of one level: the query's at the top, else the one `open` holds. */
-export function toLevelPage(
+/** The page of one facet: the query's at the top, else the one `open` holds. */
+export function toFacetPage(
   value: QueryState,
   path: readonly string[],
   defaultPageSize: number,
-): QueryLevelPage {
+): QueryFacetPage {
   const size = value.pagination?.size ?? defaultPageSize;
 
   if (path.length === 0) {
@@ -93,20 +93,20 @@ export function withOpenPaths(
 
 // 🔏 Private Functions
 
-/** The sort levels that apply: the latest of each field and of each exclusive set. */
-function latestSortLevels<TLevel extends { field: string }>(
-  levels: readonly TLevel[],
+/** The sort facets that apply: the latest of each field and of each exclusive set. */
+function latestSortFacets<TFacet extends { field: string }>(
+  facets: readonly TFacet[],
   exclusiveSorts: readonly (readonly string[])[],
-): TLevel[] {
-  const latest = new Map<readonly string[] | string, TLevel>();
+): TFacet[] {
+  const latest = new Map<readonly string[] | string, TFacet>();
 
-  for (const level of levels) {
+  for (const facet of facets) {
     const key =
-      exclusiveSorts.find((set) => set.includes(level.field)) ?? level.field;
+      exclusiveSorts.find((set) => set.includes(facet.field)) ?? facet.field;
 
-    // Deleted first, so that the order is that of the levels kept.
+    // Deleted first, so that the order is that of the facets kept.
     latest.delete(key);
-    latest.set(key, level);
+    latest.set(key, facet);
   }
 
   return [...latest.values()];

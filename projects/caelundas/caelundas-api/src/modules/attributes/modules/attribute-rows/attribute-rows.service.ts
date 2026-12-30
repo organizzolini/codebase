@@ -211,7 +211,7 @@ export class AttributeRowsService {
           { ...value, isSortable: false },
           {
             count: counts?.get(value.id) ?? 0,
-            // Only an attribute is a level; its values are headings of one.
+            // Only an attribute is a facet; its values are headings of one.
             isGroupable: false,
             parents: [{ order: at + 1, slug: field.key }],
             section: value.section,

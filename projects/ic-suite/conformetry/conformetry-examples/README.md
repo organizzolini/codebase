@@ -233,7 +233,7 @@ collision is answered rather than suppressed:
 | `jscpd` duplication | Twelve parallel examples are near-identical by design. | The fixture trees are excluded, exactly as `configuration/ic-suite/conformetry-templates/**` already is |
 | ESLint, `oxfmt`, `tsc` | A template file holds mustache where an identifier belongs, and is not parseable as the language its extension names. | `examples/*/*/templates/**` and `examples/*/*/instances/**` are excluded; each example's `conformetry.config.ts` and `embed.ts` are **not**, and are linted and type-checked like any other source |
 | Project structure | `examples/` is not one of the fixed set of project subfolders. | Declared in `configuration/lint/codebase-structure.json` |
-| `codometer` `sizeLimit` | Nothing here is built or shipped, so there is no compiled output to size. | A `codometer` target with no `PROJECT_LIMITS` entry, the same as the two `*-agents` packages |
+| `codometer` `sizeLimit` | Nothing here is built or shipped, so there is no compiled output to size. | A `codometer-measure` target with no `PROJECT_LIMITS` entry, the same as the two `*-agents` packages |
 | Project tags | `framework:nestjs` is accurate — the embedding example boots a real Nest container — and it is safe because every tag-scoped instance glob in `configuration/ic-suite/conformetry.config.ts` is under `src/modules/`, which this package does not have. Carrying the tag under a `src/modules/` layout would sweep the drifted fixtures into this repository's own conformance run. | `framework:nestjs`, `language:typescript`, `name:conformetry-examples`, `type:package` — and no `src/`, which is what keeps the tag free to be accurate |
 
 ## Layout

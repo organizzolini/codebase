@@ -12,7 +12,7 @@ import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+const GROUP = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 /**
  * Whether any element of the screen, or of one in it, reads exactly this text.

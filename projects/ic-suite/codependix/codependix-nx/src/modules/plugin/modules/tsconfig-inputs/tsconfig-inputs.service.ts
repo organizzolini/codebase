@@ -16,9 +16,9 @@ import { ToolInputsService } from "../tool-inputs/tool-inputs.service";
 import type {
   ExtendedBase,
   ExtendsChain,
+  InferenceLogger,
   InferredInput,
   ResolveTsconfigInputsArguments,
-  ToolInputsLogger,
 } from "../../plugin.types";
 
 /** Resolves cache inputs for the root tsconfig and every base it extends. */
@@ -48,7 +48,7 @@ export class TsconfigInputsService {
    * even when absent.
    */
   private followExtendsChain(args: {
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
     workspaceRoot: string;
   }): ExtendsChain {
     const rootFile = path.join(args.workspaceRoot, "tsconfig.json");
@@ -92,7 +92,7 @@ export class TsconfigInputsService {
    */
   private readExtends(args: {
     file: string;
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
     workspaceRoot: string;
   }): string[] {
     try {
@@ -237,7 +237,7 @@ export class TsconfigInputsService {
   private warnSkipped(args: {
     base: Exclude<ExtendedBase, { kind: "file" | "package" }>;
     file: string;
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
     specifier: string;
     workspaceRoot: string;
   }): void {

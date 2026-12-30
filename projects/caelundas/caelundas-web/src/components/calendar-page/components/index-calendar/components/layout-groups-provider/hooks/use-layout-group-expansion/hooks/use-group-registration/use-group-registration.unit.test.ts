@@ -85,7 +85,7 @@ describe(useGroupRegistration, () => {
       return dispatch.mock.calls[0]?.[0];
     };
 
-    it("lists every group loaded at every level, with its level, in the tree's order", () => {
+    it("lists every group loaded at every facet, with its level, in the tree's order", () => {
       expect(
         register([
           group("a", 0, [group("a-x", 1, []), group("a-y", 1, [])]),

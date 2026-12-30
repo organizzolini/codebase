@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
   LoadedGroup,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { TimelineRows } from "../../layout-timeline.types";
@@ -29,9 +29,9 @@ export interface UseLayoutTimelineRowsOptions {
    * The colors of the groups by attribute id; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
-   * The top level with the levels loaded beneath it; null until it loads, and the last read stays while the next loads.
+   * The top facet with the facets loaded beneath it; null until it loads, and the last read stays while the next loads.
    */
   groups: null | readonly LoadedGroup[];
 }

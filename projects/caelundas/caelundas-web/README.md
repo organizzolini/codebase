@@ -4,7 +4,7 @@
 nx run caelundas-web:start
 ```
 
-The app holds no data of its own: every event, facet, filter collection,
+The app holds no data of its own: every event, attribute, filter collection,
 calendar window and skyfield star comes from the `caelundas-api` GraphQL
 API, which reads the Caelundas Postgres. Bring those up first, then the app:
 
@@ -101,10 +101,10 @@ zone (weeks start on Sunday). The date picker's This week, This month and This y
 write the word where the layout draws that whole period, else two days, as an arrow
 or any other pick does. A rule with empty `values` is unfinished and not sent. A link
 with a value that fails these shows the error screen, as does a filter of more than
-45 rules and values, or a `grouping` level naming an attribute another level does.
-`grouping` is `{"levels":["sign","body"]}`: one field or time step a level, which
+45 rules and values, or a `grouping` facet naming an attribute another facet does.
+`grouping` is `{"facets":["sign","body"]}`: one field or time step a facet, which
 only says how events nest; `filtering` alone narrows them. `sorting` is
-`{"levels":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
+`{"facets":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
 ## Skyfield link parameters
 

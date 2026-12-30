@@ -5,8 +5,8 @@ import { readDates, readRules } from "@codebase/presentation";
 
 import {
   attributeRow,
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import {
   dateRule,
@@ -32,23 +32,23 @@ import type { ViewSearch } from "../use-calendar-catalog/use-calendar-catalog.ty
 import type { QueryFilterRule, QueryState } from "@codebase/presentation";
 
 const FIELDS = createEventGroupFields([
-  facet({
+  valuedAttribute({
     id: "body",
     name: "Body",
     values: [
-      facetValue({
+      attributeValue({
         count: 1,
         id: "planet",
         name: "Planet",
       }),
-      facetValue({
+      attributeValue({
         count: 1,
         id: "venus",
         name: "Venus",
       }),
     ],
   }),
-  facet({ id: "zodiac", name: "Zodiac" }),
+  valuedAttribute({ id: "zodiac", name: "Zodiac" }),
 ]);
 const CONTEXT = {
   attributes: [],
@@ -89,9 +89,9 @@ const VIEW_FIELDS = createEventGroupFields(
       field,
       ...values.map(String),
     ]),
-    ...(search.grouping?.levels ?? []),
-    ...(search.sorting?.levels ?? []).map(({ field }) => field),
-  ]).map((id) => facet({ id, name: id })),
+    ...(search.grouping?.facets ?? []),
+    ...(search.sorting?.facets ?? []).map(({ field }) => field),
+  ]).map((id) => valuedAttribute({ id, name: id })),
 );
 
 /** The view the strips say a link shows. */
@@ -172,7 +172,7 @@ describe(useQueryLink, () => {
     });
 
     it("takes an empty sort for none", () => {
-      expect(viewOf({ sorting: { levels: [] } })).toBe("all-events");
+      expect(viewOf({ sorting: { facets: [] } })).toBe("all-events");
     });
 
     it("takes an alternative for no view's rules", () => {
@@ -189,15 +189,15 @@ describe(useQueryLink, () => {
       ).toBeUndefined();
     });
 
-    it("takes one level named like two for no view's grouping", () => {
+    it("takes one facet named like two for no view's grouping", () => {
       const view = VIEWS.find(
-        ({ search }) => (search.grouping?.levels.length ?? 0) > 1,
+        ({ search }) => (search.grouping?.facets.length ?? 0) > 1,
       );
-      const joined = view?.search.grouping?.levels.join(",") ?? "";
+      const joined = view?.search.grouping?.facets.join(",") ?? "";
 
       expect(viewOf({ ...view?.search })).toBe(view?.id);
       expect(
-        viewOf({ ...view?.search, grouping: { levels: [joined] } }),
+        viewOf({ ...view?.search, grouping: { facets: [joined] } }),
       ).toBeUndefined();
     });
   });
@@ -207,14 +207,14 @@ describe(useQueryLink, () => {
       expect(
         toCalendarQuery(
           {
-            sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+            sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
           },
           { ...CONTEXT, layout: "timeline" },
         ),
       ).toStrictEqual({
         display: ["colors"],
         layout: "timeline",
-        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
       });
     });
 
@@ -230,11 +230,11 @@ describe(useQueryLink, () => {
   describe(toQueryString, () => {
     it.each([
       [{}],
-      [{ sorting: { levels: [{ field: "count", order: "DESCENDING" }] } }],
+      [{ sorting: { facets: [{ field: "count", order: "DESCENDING" }] } }],
       [
         {
           sorting: {
-            levels: [
+            facets: [
               { field: "group", order: "ASCENDING" },
               { field: "name", order: "ASCENDING" },
             ],
@@ -266,7 +266,7 @@ describe(useQueryLink, () => {
     it("leaves out the default sort, keeping the page", () => {
       const state = {
         ...read({}, "table"),
-        sorting: { levels: DEFAULT_SORT },
+        sorting: { facets: DEFAULT_SORT },
       };
       const pagination = { page: 2, size: 100 as const };
       const context = {
@@ -288,7 +288,7 @@ describe(useQueryLink, () => {
       const state = {
         display: ["colors"],
         layout: "table",
-        sorting: { levels: [{ field: "name", order: "ASCENDING" as const }] },
+        sorting: { facets: [{ field: "name", order: "ASCENDING" as const }] },
       };
 
       const context = {
@@ -365,22 +365,22 @@ describe(useQueryLink, () => {
 
   describe("grouping", () => {
     const groups = createEventGroupFields([
-      facet({
+      valuedAttribute({
         id: "body",
         name: "Body",
         values: [
-          facetValue({
+          attributeValue({
             count: 1,
             id: "planet",
             name: "Planet",
           }),
         ],
       }),
-      facet({
+      valuedAttribute({
         id: "sign",
         name: "Sign",
         values: [
-          facetValue({
+          attributeValue({
             count: 1,
             id: "aries",
             name: "Aries",
@@ -395,9 +395,9 @@ describe(useQueryLink, () => {
       metricCatalog: CATALOG,
       views: listKnownViews(groups, []),
     };
-    it("reads the levels as the link holds them", () => {
+    it("reads the facets as the link holds them", () => {
       const grouping = {
-        levels: ["body", "during_month", "nothing"],
+        facets: ["body", "during_month", "nothing"],
       };
 
       expect(toCalendarQuery({ grouping }, context).grouping).toStrictEqual(
@@ -407,7 +407,7 @@ describe(useQueryLink, () => {
 
     it("writes a link back as it was read, keeping the page", () => {
       const grouping = {
-        levels: ["sign", "body", "during_month"],
+        facets: ["sign", "body", "during_month"],
       };
       const pagination = { page: 2, size: 100 as const };
       const next = toQueryString(toCalendarQuery({ grouping }, context), {
@@ -419,8 +419,8 @@ describe(useQueryLink, () => {
       expect(next.pagination).toStrictEqual(pagination);
     });
 
-    it("writes no grouping for no level, or for the default", () => {
-      for (const grouping of [{ levels: [] }, defaultGroup(groups)]) {
+    it("writes no grouping for no facet, or for the default", () => {
+      for (const grouping of [{ facets: [] }, defaultGroup(groups)]) {
         const state = { display: ["colors"], grouping, layout: "table" };
 
         expect(
@@ -489,7 +489,7 @@ describe(useQueryLink, () => {
     it("ticks no comparison while grouped by dates, the link keeping it", () => {
       const previous: CalendarSearch = {
         display: ["colors", "compare"],
-        grouping: { levels: ["month"] },
+        grouping: { facets: ["month"] },
       };
 
       expect(read(previous, "charts").display).toStrictEqual(["colors"]);
@@ -613,18 +613,18 @@ describe(useQueryLink, () => {
     });
 
     it("drops a hidden column's sort and returns to the first page", () => {
-      const levels: NonNullable<CalendarSearch["sorting"]>["levels"] = [
+      const facets: NonNullable<CalendarSearch["sorting"]>["facets"] = [
         { field: "name", order: "ASCENDING" },
         { field: "duration", order: "DESCENDING" },
       ];
       const previous = {
         pagination: { page: 3, size: 100 as const },
-        sorting: { levels },
+        sorting: { facets },
       };
       const next = select(previous, "table", ["name", "start"]);
 
       expect(next.pagination).toBeUndefined();
-      expect(next.sorting?.levels).toStrictEqual(levels.slice(0, 1));
+      expect(next.sorting?.facets).toStrictEqual(facets.slice(0, 1));
     });
 
     it("keeps the page through a metric change", () => {
@@ -643,7 +643,7 @@ describe(useQueryLink, () => {
       toColumnsSearch(
         {
           sorting: {
-            levels: fields.map((field) => ({
+            facets: fields.map((field) => ({
               field,
               order: "ASCENDING" as const,
             })),
@@ -651,7 +651,7 @@ describe(useQueryLink, () => {
         },
         columns,
         CATALOG,
-      ).sorting?.levels.map((level) => level.field);
+      ).sorting?.facets.map((facet) => facet.field);
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
       const sorts = ["name", "duration", "start"];

@@ -16,7 +16,7 @@ import type {
 export function useCompleteLink(
   options: Readonly<UseCompleteLinkOptions>,
 ): UseCompleteLinkResult {
-  const { attributes, facets, search } = options;
+  const { attributes, search, valuedAttributes } = options;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -24,10 +24,10 @@ export function useCompleteLink(
   // 🏗 Setup
   const known = useMemo(
     () =>
-      facets === undefined
+      valuedAttributes === undefined
         ? undefined
-        : toCompleteLink(search, facets, attributes),
-    [attributes, facets, search],
+        : toCompleteLink(search, valuedAttributes, attributes),
+    [attributes, search, valuedAttributes],
   );
 
   // 💪 Handlers

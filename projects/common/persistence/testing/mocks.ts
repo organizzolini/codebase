@@ -136,30 +136,6 @@ export function mockProcesses(outcome: ProcessOutcome = {}): SpawnedProcess[] {
 }
 
 /**
- * Lets a test set whether `process.stdin` reads as a terminal, restoring the
- * real value after that test.
- */
-export function mockStandardInputTerminal(): (isTerminal: boolean) => void {
-  const original = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
-
-  return (isTerminal) => {
-    Object.defineProperty(process.stdin, "isTTY", {
-      configurable: true,
-      value: isTerminal,
-      writable: true,
-    });
-
-    onTestFinished(() => {
-      if (original) {
-        Object.defineProperty(process.stdin, "isTTY", original);
-      } else {
-        Reflect.deleteProperty(process.stdin, "isTTY");
-      }
-    });
-  };
-}
-
-/**
  * A fixture database for the whole suite, `seed` run against it before each
  * test. Readable once the suite has started.
  */

@@ -42,8 +42,8 @@ export function useStripDrawing(): UseStripDrawingResult {
     const names: StripDrawing["names"][number][] = [];
     const items = {
       filter: query.filtering?.rules,
-      group: query.grouping?.levels,
-      sort: query.sorting?.levels,
+      group: query.grouping?.facets,
+      sort: query.sorting?.facets,
     };
 
     // A loop rather than a mapping callback keeps the call stacks shallow.

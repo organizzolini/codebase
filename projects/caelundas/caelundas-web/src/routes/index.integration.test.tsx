@@ -147,7 +147,7 @@ describe("index", () => {
 
     await screen.findByRole("grid", { name: "January 2025" });
 
-    // The month reads its groups, whose empty top level then explains the days.
+    // The month reads its groups, whose empty top facet then explains the days.
     await expect(screen.findByText("Outside the data")).resolves.toBeDefined();
     expect(
       screen.getByText("Events run from Feb 26, 2026 to Jun 21, 2026."),
@@ -180,7 +180,7 @@ describe("index", () => {
 
     await screen.findByRole("grid", { name: "May 2026" });
 
-    // The month reads its groups, whose empty top level then explains the days.
+    // The month reads its groups, whose empty top facet then explains the days.
     await expect(
       screen.findByText("No events this month"),
     ).resolves.toBeDefined();
@@ -321,7 +321,7 @@ describe("index", () => {
     await findToolbar();
 
     expect(readLinkSearch()["grouping"]).toStrictEqual({
-      levels: ["sign", "body"],
+      facets: ["sign", "body"],
     });
   });
 

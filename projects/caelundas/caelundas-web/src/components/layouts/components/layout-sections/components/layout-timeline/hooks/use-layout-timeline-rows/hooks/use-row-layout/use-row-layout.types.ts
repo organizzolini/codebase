@@ -21,7 +21,7 @@ export interface TimelineLoaded {
    */
   failed: ReadonlySet<string>;
   /**
-   * The top level with the levels loaded beneath it; null until it loads.
+   * The top facet with the facets loaded beneath it; null until it loads.
    */
   groups: null | readonly LoadedGroup[];
   isGrouped: boolean;

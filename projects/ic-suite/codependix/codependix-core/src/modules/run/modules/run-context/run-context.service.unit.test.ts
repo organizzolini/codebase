@@ -69,6 +69,14 @@ describe(RunContextService, () => {
       workspace: {},
     });
     vi.mocked(configurationService.isProjectSelected).mockReturnValue(true);
+    vi.mocked(configurationService.listSelectionProbes).mockImplementation(
+      // Pure, so the real one serves.
+      (configuration) =>
+        ConfigurationService.prototype.listSelectionProbes.call(
+          configurationService,
+          configuration,
+        ),
+    );
     vi.mocked(configurationService.loadProjectConfiguration).mockResolvedValue(
       undefined,
     );

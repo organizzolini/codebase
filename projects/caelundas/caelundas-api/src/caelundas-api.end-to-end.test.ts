@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
-  CorsModule,
-  CorsService,
+  ApiBootstrapModule,
+  ApiBootstrapService,
   GRAPHQL_SERVER_OPTIONS,
 } from "@codebase/interface";
 
@@ -58,13 +58,15 @@ describe("caelundas-api end-to-end suite", () => {
       const module = await Test.createTestingModule({
         imports: [
           GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
-          CorsModule,
+          ApiBootstrapModule,
           HealthModule,
         ],
       }).compile();
 
       application = module.createNestApplication<INestApplication<Server>>();
-      application.enableCors(module.get(CorsService).getOptions([webOrigin]));
+      application.enableCors(
+        module.get(ApiBootstrapService).getCorsOptions([webOrigin]),
+      );
       await application.listen(0);
       url = `${await application.getUrl()}/graphql`;
     });
