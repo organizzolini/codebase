@@ -35,6 +35,14 @@ async function importing(batches: string[][]): Promise<{
 }
 
 describe(FileImportService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(FileImportService, {
+      mocks: [DataSource, GraphRunsService],
+    });
+
+    expect(instance).toBeInstanceOf(FileImportService);
+  });
+
   it("adds the batches' counts and gives the run's resume point", async () => {
     const { service } = await importing([["a", "b"], ["c"]]);
 

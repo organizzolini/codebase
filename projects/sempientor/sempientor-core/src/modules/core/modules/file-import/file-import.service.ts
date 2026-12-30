@@ -28,7 +28,7 @@ export class FileImportService {
 
   /**
    * Imports a local file after the lines already saved; a changed file starts
-   * afresh. Gives the batches' counts added, and the line it resumed from.
+   * afresh. Gives the batches' counts added, and where it resumed.
    */
   async importFile<Count extends string>({
     commit,
@@ -42,8 +42,8 @@ export class FileImportService {
     });
     const total: Record<Count, number> = { ...empty };
 
-    for (const name of Object.keys(empty) as Count[]) {
-      for (const result of results) {
+    for (const result of results) {
+      for (const name in total) {
         total[name] += result[name];
       }
     }

@@ -2,25 +2,22 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import {
-  CheckpointerModule,
   DailyQuotaExhaustedError,
   GraphRunsModule,
   GraphRunsService,
   InferenceMissError,
 } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
 
 import {
   seedMorpheme,
   seedReading,
   seedSurvey,
-} from "../../../../../testing/coinages";
-import { forgetRuns } from "../../../../../testing/forget-runs";
+} from "../../../../../testing/database/coinages";
+import { forgetRuns } from "../../../../../testing/database/forget-runs";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
 import { NO_USAGE } from "../../../model/model.constants";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 
@@ -34,9 +31,6 @@ import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DataSource } from "typeorm";
 import type { z } from "zod";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** A definition a person wrote, which a run must never replace. */
 const HUMAN = "Not new in the way that matters: worn into familiarity.";
@@ -190,19 +184,11 @@ describe(DefineCoinagesService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        GraphRunsModule,
-        DefineCoinagesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    database = await startSempientorDatabase(
+      GraphRunsModule,
+      DefineCoinagesModule,
+    );
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -216,7 +202,7 @@ describe(DefineCoinagesService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("writes a definition for each approved reading that has none, and never replaces a person's", async () => {
     expect.hasAssertions();

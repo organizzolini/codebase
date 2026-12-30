@@ -8,7 +8,7 @@ export interface ImportFileInput<Count extends string> extends Omit<
   Parameters<GraphRunsService["runFile"]>[0],
   "commit"
 > {
-  /** Writes one batch of lines in its transaction, and counts what it did. */
+  /** Writes one batch of lines in its transaction, and counts them. */
   readonly commit: (
     lines: string[],
     manager: EntityManager,

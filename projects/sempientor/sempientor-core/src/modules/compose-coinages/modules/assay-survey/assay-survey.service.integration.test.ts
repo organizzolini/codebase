@@ -10,20 +10,18 @@ import {
 import { ZodError } from "zod";
 
 import {
-  CheckpointerModule,
   DailyQuotaExhaustedError,
   GraphRunsModule,
   GraphRunsService,
 } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { forgetRuns } from "../../../../../testing/forget-runs";
+import { forgetRuns } from "../../../../../testing/database/forget-runs";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import { WIDTH } from "../../../../../testing/vectors";
 import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
@@ -38,14 +36,8 @@ import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { z } from "zod";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
 /** The model the deterministic embeddings claim to come from. */
 const EMBEDDING_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** `un-` readings' bases, best score first, with glosses. */
 const BASES = [
@@ -383,19 +375,11 @@ describe(AssaySurveyService, () => {
       DeterministicModelService,
     ));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        GraphRunsModule,
-        ScoreCoinagesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    database = await startSempientorDatabase(
+      GraphRunsModule,
+      ScoreCoinagesModule,
+    );
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -407,7 +391,7 @@ describe(AssaySurveyService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("resumes a quota stop in the judge at the next unjudged reading, judging none twice", async () => {
     expect.hasAssertions();

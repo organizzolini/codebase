@@ -9,6 +9,11 @@ const directories: string[] = [];
 /** The backslash that opens a JSON unicode escape. */
 const BACKSLASH = String.fromCodePoint(0x5c);
 
+/** The path of a genuine extract in the fixture folder. */
+export function fixturePath(name: string): string {
+  return path.join(import.meta.dirname, "fixtures", name);
+}
+
 /**
  * Swaps a bad line's NUL, raw or JSON-escaped, for a same-length `0`, so the
  * file keeps its size and resumes.
@@ -22,6 +27,13 @@ export async function healFile(file: string): Promise<void> {
       .replaceAll(`${BACKSLASH}u0000`, `${BACKSLASH}u0030`)
       .replaceAll(String.fromCodePoint(0), "0"),
   );
+}
+
+/** The lines of a genuine extract in the fixture folder, blank ones left out. */
+export async function readFixtureLines(name: string): Promise<string[]> {
+  const text = await readFile(fixturePath(name), "utf8");
+
+  return text.split("\n").filter(Boolean);
 }
 
 /** Removes every file the helpers above wrote; call it in `afterAll`. */

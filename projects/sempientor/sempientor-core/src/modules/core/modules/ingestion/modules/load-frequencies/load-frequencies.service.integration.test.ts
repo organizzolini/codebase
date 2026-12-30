@@ -1,44 +1,32 @@
-import { appendFile, readFile } from "node:fs/promises";
-import path from "node:path";
+import { appendFile } from "node:fs/promises";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import { ingestLines } from "../../../../../../../testing/database/lexicon";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../testing/database/sempientor-database";
 import {
+  fixturePath,
   healFile,
+  readFixtureLines,
   removeLineFiles,
   writeLinesFile,
 } from "../../../../../../../testing/line-files";
 import { IngestionModule } from "../../ingestion.module";
-import { IngestionService } from "../../ingestion.service";
 
 import { LoadFrequenciesModule } from "./load-frequencies.module";
 import { LoadFrequenciesService } from "./load-frequencies.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
 /** The distinct tokens the fixture corpus counts. */
 const FIXTURE_WORDS = 117;
 
-/** The fixtures directory of the project. */
-const FIXTURES = path.join(
-  import.meta.dirname,
-  "../../../../../../../testing/fixtures",
-);
-
 /** Genuine counts of the words in the glosses of the fixture lexicon. */
-const CORPUS_FILE = path.join(FIXTURES, "corpus-frequencies.tsv");
+const CORPUS_FILE = fixturePath("corpus-frequencies.tsv");
 
 describe(LoadFrequenciesService, () => {
   let database: DatabaseTestingModule;
@@ -59,41 +47,26 @@ describe(LoadFrequenciesService, () => {
   }
 
   beforeAll(async () => {
-    const lexicon = await readFile(
-      path.join(FIXTURES, "wiktionary/affix-sense-lexicon.jsonl"),
-      "utf8",
+    wordLines = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      LoadFrequenciesModule,
+      IngestionModule,
     );
-
-    wordLines = lexicon.split("\n").filter(Boolean);
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        LoadFrequenciesModule,
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
     service = database.module.get(LoadFrequenciesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table surveys, corpus_frequencies, senses, pronunciations, words cascade",
     );
-    await database.module
-      .get(IngestionService)
-      .ingestFile(await writeLinesFile(wordLines));
+    await ingestLines(database, wordLines);
     await service.loadFrequenciesFile({ path: CORPUS_FILE });
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("loading a corpus", () => {
     /** A corpus file of `lines`; the counts below are synthetic, written for this test. */
