@@ -1,13 +1,12 @@
 import { useMemo } from "react";
 
+import { readDates } from "@codebase/presentation";
+
 import {
   formatCalendarDate,
   parseCalendarDate,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import {
-  readDates,
-  readDateView,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { DEFAULT_ANCHOR } from "../../layouts-skeleton.constants";
 import { useLayouts } from "../use-index-parts/hooks/use-layouts/use-layouts";
