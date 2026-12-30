@@ -199,7 +199,7 @@ describe(QuerySheet, () => {
       expect(button(/^Group/u).textContent).toBe("Group2");
       expect(button(/^Filter/u).textContent).toBe("Filter2");
       expect(button(/^Sort/u).textContent).toBe("Sort1");
-      expect(screen.queryByRole("button", { name: /more/u })).toBeNull();
+      expect(button("All options")).toBeDefined();
     });
 
     it("applies its class name and floats at the bottom with room beneath", () => {
@@ -917,14 +917,20 @@ describe(QuerySheet, () => {
       {
         label: "View",
         render: () => createElement("p", null, "Every view"),
+        strip: "view" as const,
         value: "Signs",
       },
-      { label: "Layout", render: () => null },
+      { label: "Layout", render: () => null, strip: "layout" as const },
+      {
+        keepsPage: true,
+        label: "Sky",
+        render: () => createElement("p", null, "Every star"),
+      },
     ];
 
-    it("lists the entries behind the fourth button and draws the one picked", () => {
+    it("lists every strip behind the ellipsis and draws the one picked", () => {
       show({ entries });
-      press("2 more: View, Layout");
+      press("All options");
 
       expect(button(/^View/u).textContent).toBe("ViewSigns");
 
@@ -937,9 +943,64 @@ describe(QuerySheet, () => {
       expect(button(/^Layout/u)).toBeDefined();
     });
 
+    it("lists the attribute strips too, in a phone's order, and comes back to them", () => {
+      show({ entries, query: PICKED });
+      press("All options");
+
+      expect(
+        within(screen.getByTestId("sheet-rest"))
+          .getAllByRole("button")
+          .map((row) => row.textContent),
+      ).toStrictEqual([
+        "Sky",
+        "Filter2 picked",
+        "Sort1 picked",
+        "Group2 picked",
+        "ViewSigns",
+        "Layout",
+      ]);
+
+      fireEvent.click(
+        within(screen.getByTestId("sheet-rest")).getByRole("button", {
+          name: /^Filter/u,
+        }),
+      );
+
+      expect(screen.getByRole("list", { name: "Picked" })).toBeDefined();
+
+      press("All options");
+
+      expect(document.activeElement?.textContent).toBe("Filter2 picked");
+    });
+
+    it("opens an entry from its own button, and closes it there again", async () => {
+      show({ entries, variant: "bottom" });
+      press("View");
+
+      expect(screen.getByText("Every view")).toBeDefined();
+
+      press("Close");
+      await closed();
+    });
+
+    it("leaves the page in use beside an entry that asks for it", async () => {
+      show({ entries });
+      press("Sky");
+
+      const box = screen.getByLabelText<HTMLInputElement>("Page box");
+      fireEvent.pointerDown(box);
+      fireEvent.click(box);
+
+      expect(screen.getByText("Every star")).toBeDefined();
+      expect(box.closest('[aria-hidden="true"], [inert]')).toBeNull();
+
+      press("Close");
+      await closed();
+    });
+
     it("goes back to the list on Escape before closing", async () => {
       show({ entries });
-      press("2 more: View, Layout");
+      press("All options");
       press(/^View/u);
       button("All options").focus();
       escape();

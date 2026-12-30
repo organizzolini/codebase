@@ -109,7 +109,7 @@ async function openDisplayMenu(): Promise<HTMLElement> {
 
 /** Opens the list of the rest, and one of its entries. */
 async function openEntry(label: string): Promise<HTMLElement> {
-  fireEvent.click(screen.getByRole("button", { name: / more: / }));
+  fireEvent.click(screen.getByRole("button", { name: "All options" }));
   const list = await screen.findByTestId("sheet-rest");
   const entry = list.querySelector<HTMLElement>(`[data-entry="${label}"]`);
   fireEvent.click(entry ?? list);
@@ -177,13 +177,6 @@ function renderBar(
   );
 
   return onChange;
-}
-
-/** The labels of the rest, as its button says them. */
-function rest(): null | string {
-  return screen
-    .getByRole("button", { name: / more: / })
-    .getAttribute("aria-label");
 }
 
 describe(QueryBar, () => {
@@ -1163,7 +1156,7 @@ describe(QueryBar, () => {
 
         fireEvent.click(
           screen.getByRole("button", {
-            name: "4 more: Layout, Display, View, Sky",
+            name: "All options",
           }),
         );
         fireEvent.click(await screen.findByRole("button", { name: /^Sky/ }));
@@ -1349,7 +1342,7 @@ describe(QueryBar, () => {
           total={1}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: / more: / }));
+      fireEvent.click(screen.getByRole("button", { name: "All options" }));
 
       expect(
         screen.getByRole("button", { name: "Show 1 result" }),
@@ -1365,9 +1358,7 @@ describe(QueryBar, () => {
         />,
       );
 
-      expect(rest()).toBe("5 more: Layout, Display, View, Select, Page");
-
-      fireEvent.click(screen.getByRole("button", { name: / more: / }));
+      fireEvent.click(screen.getByRole("button", { name: "All options" }));
       const list = await screen.findByTestId("sheet-rest");
 
       expect(
@@ -1375,11 +1366,14 @@ describe(QueryBar, () => {
           .getAllByRole("button")
           .map((button) => button.textContent),
       ).toStrictEqual([
-        "LayoutTable",
-        "DisplayIcons",
-        "ViewCustom",
-        "SelectDefault",
         "PagePage 1",
+        "FilterNone",
+        "SortNone",
+        "GroupNone",
+        "SelectDefault",
+        "ViewCustom",
+        "DisplayIcons",
+        "LayoutTable",
       ]);
       expect(
         screen.getByRole("button", { name: "Show 1,234 results" }),
@@ -1458,7 +1452,13 @@ describe(QueryBar, () => {
         />,
       );
 
-      expect(rest()).toBe("1 more: Page");
+      fireEvent.click(screen.getByRole("button", { name: "All options" }));
+
+      expect(
+        within(screen.getByTestId("sheet-rest"))
+          .getAllByRole("button")
+          .map((button) => button.textContent),
+      ).toStrictEqual(["PagePage 1", "FilterNone", "SortNone", "GroupNone"]);
     });
 
     it("edits Group, Sort and Filter as the strips do", async () => {

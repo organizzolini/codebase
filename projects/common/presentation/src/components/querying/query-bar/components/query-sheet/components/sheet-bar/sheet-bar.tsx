@@ -1,25 +1,22 @@
 import { cn } from "cn";
+import { Ellipsis } from "lucide-react";
 
 import { Button } from "../../../../../../ui/button";
 import { SheetButtons } from "../sheet-buttons/sheet-buttons";
 
-import type { QueryBarIcons } from "../../../../query-bar.types";
-import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
-import type { QuerySheetEntry } from "../../query-sheet.types";
+import type { QuerySheetRow, QuerySheetView } from "../../query-sheet.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The counts, the rest, the bar's place and its press. */
+/** The strips, the bar's place and its press. */
 export interface SheetBarProperties {
   className?: string | undefined;
-  counts: Readonly<Record<AttributeStrip, number>>;
-  entries: readonly QuerySheetEntry[];
-  /** Which button's sheet is open. */
+  /** The name of the button whose sheet is open, or "rest" for the ellipsis. */
   held: string | undefined;
-  icons?: QueryBarIcons | undefined;
-  onPick: (menu: "rest" | AttributeStrip, button: HTMLElement) => void;
-  strips?: readonly AttributeStrip[] | undefined;
+  onPick: (view: QuerySheetView, button: HTMLElement) => void;
+  /** Every strip, in order; the list behind the ellipsis has them all. */
+  rows: readonly QuerySheetRow[];
   variant: "bottom" | "side";
 }
 
@@ -29,13 +26,16 @@ export interface SheetBarProperties {
  * Renders the buttons that open the sheet: floating at the bottom of a phone, or in the page.
  */
 export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
-  const { className, counts, entries, held, onPick, variant } = properties;
+  const { className, held, onPick, rows, variant } = properties;
   const isBottom = variant === "bottom";
-  const labels = entries.map(({ label }) => label);
 
   // 🪝 Hooks
 
   // 🏗 Setup
+  // A phone draws all that fit; a desktop's Compact keeps to the three named.
+  const drawn = rows.filter(({ isListedOnly, view }) =>
+    isBottom ? !isListedOnly : view.menu !== "rest",
+  );
 
   // 💪 Handlers
 
@@ -56,35 +56,40 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
       ) : null}
       <div
         className={cn(
-          "flex items-center gap-1",
+          "flex items-center",
           isBottom
-            ? "bg-popover fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm justify-around rounded-2xl border p-1 shadow-lg"
-            : "flex-wrap",
+            ? "bg-popover fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm rounded-2xl border p-1 shadow-lg"
+            : "flex-wrap gap-1",
           className,
         )}
         data-testid="query-sheet-bar"
       >
         <SheetButtons
-          counts={counts}
           current={held}
-          icons={properties.icons}
-          onPick={onPick}
-          strips={properties.strips}
+          isFitted={isBottom}
+          onPick={(row, button) => {
+            onPick(row.view, button);
+          }}
+          rows={drawn}
         />
-        {entries.length === 0 ? null : (
-          <Button
-            aria-expanded={held === "rest"}
-            aria-haspopup="dialog"
-            aria-label={`${entries.length} more: ${labels.join(", ")}`}
-            className="min-h-11 min-w-11"
-            onClick={(event) => {
-              onPick("rest", event.currentTarget);
-            }}
-            variant="ghost"
-          >
-            +{entries.length}
-          </Button>
-        )}
+        <Button
+          aria-expanded={held === "rest"}
+          aria-haspopup="dialog"
+          aria-label="All options"
+          className={cn(
+            "min-h-11",
+            isBottom ? "min-w-0 flex-1 px-0" : "min-w-11",
+          )}
+          onClick={(event) => {
+            onPick({ menu: "rest" }, event.currentTarget);
+          }}
+          variant="ghost"
+        >
+          <Ellipsis
+            aria-hidden="true"
+            className="size-5"
+          />
+        </Button>
       </div>
     </>
   );

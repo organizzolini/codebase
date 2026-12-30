@@ -1,26 +1,45 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Eye } from "lucide-react";
 import { useState } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SheetRest } from "./sheet-rest";
 
+import type { QuerySheetView } from "../../query-sheet.types";
+import type { SheetRestProperties } from "./sheet-rest";
 import type { ReactNode } from "react";
 
 const ENTRIES = [
   { icon: Eye, label: "View", render: () => <p>Every view</p> },
-  { icon: null, label: "Page", render: () => <p>Every page</p> },
+  {
+    icon: null,
+    keepsPage: true,
+    label: "Page",
+    render: () => <p>Every page</p>,
+  },
 ];
+const ROWS: SheetRestProperties["rows"] = ENTRIES.map(({ icon, label }) => ({
+  count: 0,
+  icon,
+  name: label,
+  view: { entry: label, menu: "rest" },
+}));
 
-function Harness(): ReactNode {
-  const [entry, setEntry] = useState<string>();
+function Harness({
+  onClose = vi.fn<() => void>(),
+}: Readonly<Partial<Pick<SheetRestProperties, "onClose">>>): ReactNode {
+  const [view, setView] = useState<QuerySheetView>({ menu: "rest" });
+  const { entry, left } =
+    view.menu === "rest" ? view : { entry: undefined, left: undefined };
 
   return (
     <SheetRest
       className="sheet-rest"
-      entries={ENTRIES}
-      entry={entry}
-      onEntry={setEntry}
+      entry={ENTRIES.find(({ label }) => label === entry)}
+      left={left}
+      onClose={onClose}
+      onView={setView}
+      rows={ROWS}
     />
   );
 }
@@ -36,7 +55,7 @@ describe(SheetRest, () => {
     expect(screen.getByTestId("sheet-rest").className).toBe("sheet-rest");
   });
 
-  it("draws an entry's icon, where it has one", () => {
+  it("draws a row's icon, where it has one", () => {
     render(<Harness />);
 
     expect(
@@ -52,9 +71,19 @@ describe(SheetRest, () => {
 
     expect(screen.getByText("Every view")).toBeDefined();
     expect(document.activeElement?.textContent).toBe("All options");
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "All options" }));
 
     expect(document.activeElement?.textContent).toBe("View");
+  });
+
+  it("closes from beside an entry that keeps the page in use", () => {
+    const onClose = vi.fn<() => void>();
+    render(<Harness onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

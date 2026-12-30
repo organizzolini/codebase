@@ -45,7 +45,7 @@ function toCloseLabel(total: number | undefined): string {
 }
 
 /**
- * The strips behind the sheet's fourth button that the catalog offers, each
+ * The strips drawn in place that the catalog offers, each
  * with its setting.
  */
 function toSheetEntries(
@@ -97,8 +97,11 @@ function toSheetEntries(
     if (setting !== false && !hidden.includes(key)) {
       entries.push({
         icon: icons[key],
+        // Few layouts have either, and a phone's bar has room for no more.
+        isListedOnly: key === "select" || key === "page",
         label,
         render: (): ReactNode => render(key),
+        strip: key,
         value: setting,
       });
     }

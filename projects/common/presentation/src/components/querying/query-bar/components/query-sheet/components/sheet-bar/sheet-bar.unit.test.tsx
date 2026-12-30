@@ -3,33 +3,71 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SheetBar } from "./sheet-bar";
 
-const COUNTS = { filter: 0, group: 0, sort: 0 };
+import type { SheetBarProperties } from "./sheet-bar";
+
+const ROWS: SheetBarProperties["rows"] = [
+  { count: 2, name: "Filter", strip: "filter", view: { menu: "filter" } },
+  { count: 0, name: "View", view: { entry: "View", menu: "rest" } },
+  {
+    count: 0,
+    isListedOnly: true,
+    name: "Page",
+    view: { entry: "Page", menu: "rest" },
+  },
+];
+
+/** The names of the bar's buttons, in order. */
+function names(): (null | string)[] {
+  return screen
+    .getAllByRole("button")
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+}
 
 describe(SheetBar, () => {
   beforeEach(() => {
     cleanup();
   });
 
-  it("applies its class name and tells the rest was pressed", () => {
-    const onPick = vi.fn<(menu: string, button: HTMLElement) => void>();
+  it("applies its class name and tells what was pressed", () => {
+    const onPick = vi.fn<SheetBarProperties["onPick"]>();
     render(
       <SheetBar
         className="sheet-bar"
-        counts={COUNTS}
-        entries={[{ label: "View", render: () => null }]}
         held="rest"
         onPick={onPick}
-        variant="side"
+        rows={ROWS}
+        variant="bottom"
       />,
     );
-    const rest = screen.getByRole("button", { name: "1 more: View" });
+    const rest = screen.getByRole("button", { name: "All options" });
+    const view = screen.getByRole("button", { name: "View" });
 
     fireEvent.click(rest);
+    fireEvent.click(view);
 
     expect(rest.getAttribute("aria-expanded")).toBe("true");
-    expect(onPick).toHaveBeenCalledExactlyOnceWith("rest", rest);
+    expect(onPick.mock.calls).toStrictEqual([
+      [{ menu: "rest" }, rest],
+      [{ entry: "View", menu: "rest" }, view],
+    ]);
     expect(screen.getByTestId("query-sheet-bar").className).toContain(
       "sheet-bar",
     );
+  });
+
+  it.each([
+    ["bottom", ["Filter2", "View", "All options"]],
+    ["side", ["Filter2", "All options"]],
+  ] as const)("draws what fits at the %s", (variant, expected) => {
+    render(
+      <SheetBar
+        held={undefined}
+        onPick={vi.fn<() => void>()}
+        rows={ROWS}
+        variant={variant}
+      />,
+    );
+
+    expect(names()).toStrictEqual(expected);
   });
 });

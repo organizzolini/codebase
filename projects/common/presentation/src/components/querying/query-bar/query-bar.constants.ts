@@ -155,6 +155,18 @@ export const STRIP_MENUS = {
   },
 } as const satisfies Record<string, QueryMenuOptions>;
 
+/** Every strip in a desktop's order, which a phone's bar reverses. */
+export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
+  "layout",
+  "display",
+  "view",
+  "select",
+  "group",
+  "sort",
+  "filter",
+  "page",
+];
+
 /** What each strip's search box says while empty. */
 export const STRIP_PLACEHOLDERS: Readonly<
   Record<"filter" | "group" | "sort", string>
