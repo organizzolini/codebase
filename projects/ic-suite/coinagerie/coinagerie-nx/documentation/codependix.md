@@ -8,13 +8,19 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   coinagerie_core["coinagerie-core"]
+  coinagerie_input["coinagerie-input"]
   coinagerie_interface["coinagerie-interface"]
   coinagerie_nx["coinagerie-nx"]
+  coinagerie_output["coinagerie-output"]
   configuration["configuration"]
+  processes["processes"]
   testing["testing"]
   coinagerie_nx --> coinagerie_core
+  coinagerie_nx --> coinagerie_input
   coinagerie_nx --> coinagerie_interface
+  coinagerie_nx --> coinagerie_output
   coinagerie_nx --> configuration
+  coinagerie_nx --> processes
   coinagerie_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class coinagerie_nx subject
@@ -26,42 +32,91 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  CheckModule
+  AffectedProjectsModule
+  BranchComparisonModule
+  CompareTaskModule
+  ComparisonDeliveryModule
+  ComparisonLayoutModule
   ComparisonModule
+  ComparisonReportModule
   ConfigurationModule
+  CreatedRowsModule
   DeliveryModule
   DiscoveryModule
+  ExecutionModule
   FoldingModule
+  IgnoredFilesModule
   JsonModule
   LanguagesModule
   LexicalLanguagesModule
+  LinksModule
   MainModule
   MarkdownModule
+  MeasurementModule
+  MeasureTaskModule
+  MovedRowsModule
+  NxModule
   OptionsModule
   PluginModule
+  ProjectMovesModule
+  ReconciliationModule
   RunModule
   ScannerModule
+  ScratchModule
+  SidesModule
+  SnapshotsModule
+  TargetsModule
   TypescriptModule
   VocabularyModule
   WordsModule
+  WorkspaceProjectModule
   YamlModule
-  DeliveryModule --> ComparisonModule
+  AffectedProjectsModule --> NxModule
+  AffectedProjectsModule --> SnapshotsModule
+  BranchComparisonModule --> ComparisonModule
+  BranchComparisonModule --> ProjectMovesModule
+  BranchComparisonModule --> SidesModule
+  BranchComparisonModule --> SnapshotsModule
+  CompareTaskModule --> AffectedProjectsModule
+  CompareTaskModule --> BranchComparisonModule
+  CompareTaskModule --> ComparisonDeliveryModule
+  CompareTaskModule --> ComparisonReportModule
+  ComparisonReportModule --> ComparisonLayoutModule
+  ComparisonReportModule --> CreatedRowsModule
+  ComparisonReportModule --> MovedRowsModule
   DeliveryModule --> JsonModule
   DeliveryModule --> MarkdownModule
+  DeliveryModule --> ReconciliationModule
+  IgnoredFilesModule --> ExecutionModule
   LanguagesModule --> LexicalLanguagesModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
   LexicalLanguagesModule --> ScannerModule
-  MainModule --> CheckModule
+  MainModule --> CompareTaskModule
+  MainModule --> MeasureTaskModule
   MainModule --> PluginModule
   MainModule --> RunModule
+  MeasurementModule --> ConfigurationModule
+  MeasurementModule --> DeliveryModule
+  MeasurementModule --> DiscoveryModule
+  MeasurementModule --> ProjectMovesModule
+  MeasurementModule --> VocabularyModule
+  NxModule --> ExecutionModule
   PluginModule --> OptionsModule
-  RunModule --> ComparisonModule
-  RunModule --> ConfigurationModule
+  PluginModule --> TargetsModule
+  PluginModule --> WorkspaceProjectModule
   RunModule --> DeliveryModule
   RunModule --> JsonModule
   RunModule --> MarkdownModule
-  RunModule --> VocabularyModule
+  RunModule --> MeasurementModule
+  RunModule --> ReconciliationModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
+  TargetsModule --> ConfigurationModule
+  TargetsModule --> IgnoredFilesModule
   VocabularyModule --> DiscoveryModule
   VocabularyModule --> FoldingModule
   VocabularyModule --> LanguagesModule
@@ -82,21 +137,39 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_coinagerie_nx_module_ts["src/coinagerie-nx.module.ts"]
-  file_src_executors_check_batch_executor_ts["src/executors/check/batch-executor.ts"]
-  file_src_executors_check_batch_executor_unit_test_ts["src/executors/check/batch-executor.unit.test.ts"]
-  file_src_executors_check_executor_ts["src/executors/check/executor.ts"]
-  file_src_executors_check_executor_unit_test_ts["src/executors/check/executor.unit.test.ts"]
+  file_src_executors_compare_executor_ts["src/executors/compare/executor.ts"]
+  file_src_executors_compare_executor_unit_test_ts["src/executors/compare/executor.unit.test.ts"]
+  file_src_executors_measure_batch_executor_ts["src/executors/measure/batch-executor.ts"]
+  file_src_executors_measure_batch_executor_unit_test_ts["src/executors/measure/batch-executor.unit.test.ts"]
+  file_src_executors_measure_executor_ts["src/executors/measure/executor.ts"]
+  file_src_executors_measure_executor_unit_test_ts["src/executors/measure/executor.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_check_check_module_ts["src/modules/check/check.module.ts"]
-  file_src_modules_check_check_service_ts["src/modules/check/check.service.ts"]
-  file_src_modules_check_check_service_unit_test_ts["src/modules/check/check.service.unit.test.ts"]
-  file_src_modules_check_check_types_ts["src/modules/check/check.types.ts"]
+  file_src_modules_compare_task_compare_task_module_ts["src/modules/compare-task/compare-task.module.ts"]
+  file_src_modules_compare_task_compare_task_service_ts["src/modules/compare-task/compare-task.service.ts"]
+  file_src_modules_compare_task_compare_task_service_unit_test_ts["src/modules/compare-task/compare-task.service.unit.test.ts"]
+  file_src_modules_compare_task_compare_task_types_ts["src/modules/compare-task/compare-task.types.ts"]
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts["src/modules/compare-task/modules/affected-projects/affected-projects.constants.ts"]
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts["src/modules/compare-task/modules/affected-projects/affected-projects.module.ts"]
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts["src/modules/compare-task/modules/affected-projects/affected-projects.service.ts"]
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts["src/modules/compare-task/modules/affected-projects/affected-projects.service.unit.test.ts"]
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts["src/modules/compare-task/modules/affected-projects/affected-projects.types.ts"]
+  file_src_modules_measure_task_measure_task_module_ts["src/modules/measure-task/measure-task.module.ts"]
+  file_src_modules_measure_task_measure_task_service_ts["src/modules/measure-task/measure-task.service.ts"]
+  file_src_modules_measure_task_measure_task_service_unit_test_ts["src/modules/measure-task/measure-task.service.unit.test.ts"]
+  file_src_modules_measure_task_measure_task_types_ts["src/modules/measure-task/measure-task.types.ts"]
   file_src_modules_options_options_constants_ts["src/modules/options/options.constants.ts"]
   file_src_modules_options_options_module_ts["src/modules/options/options.module.ts"]
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
+  file_src_modules_plugin_modules_ignored_files_ignored_files_constants_ts["src/modules/plugin/modules/ignored-files/ignored-files.constants.ts"]
+  file_src_modules_plugin_modules_ignored_files_ignored_files_module_ts["src/modules/plugin/modules/ignored-files/ignored-files.module.ts"]
+  file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts["src/modules/plugin/modules/ignored-files/ignored-files.service.ts"]
+  file_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts["src/modules/plugin/modules/ignored-files/ignored-files.service.unit.test.ts"]
+  file_src_modules_plugin_modules_targets_targets_module_ts["src/modules/plugin/modules/targets/targets.module.ts"]
+  file_src_modules_plugin_modules_targets_targets_service_ts["src/modules/plugin/modules/targets/targets.service.ts"]
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts["src/modules/plugin/modules/targets/targets.service.unit.test.ts"]
   file_src_modules_plugin_plugin_context_utilities_ts["src/modules/plugin/plugin-context.utilities.ts"]
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts["src/modules/plugin/plugin-context.utilities.unit.test.ts"]
   file_src_modules_plugin_plugin_constants_ts["src/modules/plugin/plugin.constants.ts"]
@@ -108,33 +181,64 @@ graph LR
   file_testing_fake_workspace_ts["testing/fake-workspace.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_spies_ts["testing/run-spies.ts"]
-  file_src_coinagerie_nx_module_ts --> file_src_modules_check_check_module_ts
+  file_src_coinagerie_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts
+  file_src_coinagerie_nx_module_ts --> file_src_modules_measure_task_measure_task_module_ts
   file_src_coinagerie_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
-  file_src_executors_check_batch_executor_ts --> file_src_modules_check_check_service_ts
-  file_src_executors_check_batch_executor_ts --> file_src_modules_check_check_types_ts
-  file_src_executors_check_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_executors_check_batch_executor_unit_test_ts --> file_src_executors_check_batch_executor_ts
-  file_src_executors_check_batch_executor_unit_test_ts --> file_src_modules_check_check_types_ts
-  file_src_executors_check_batch_executor_unit_test_ts --> file_testing_run_spies_ts
-  file_src_executors_check_executor_ts --> file_src_modules_check_check_service_ts
-  file_src_executors_check_executor_ts --> file_src_modules_check_check_types_ts
-  file_src_executors_check_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_executors_check_executor_unit_test_ts --> file_src_executors_check_executor_ts
-  file_src_executors_check_executor_unit_test_ts --> file_src_modules_check_check_types_ts
-  file_src_executors_check_executor_unit_test_ts --> file_testing_run_spies_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_compare_executor_unit_test_ts --> file_src_executors_compare_executor_ts
+  file_src_executors_compare_executor_unit_test_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_executors_measure_batch_executor_ts --> file_src_modules_measure_task_measure_task_service_ts
+  file_src_executors_measure_batch_executor_ts --> file_src_modules_measure_task_measure_task_types_ts
+  file_src_executors_measure_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_measure_batch_executor_unit_test_ts --> file_src_executors_measure_batch_executor_ts
+  file_src_executors_measure_batch_executor_unit_test_ts --> file_src_modules_measure_task_measure_task_types_ts
+  file_src_executors_measure_batch_executor_unit_test_ts --> file_testing_run_spies_ts
+  file_src_executors_measure_executor_ts --> file_src_modules_measure_task_measure_task_service_ts
+  file_src_executors_measure_executor_ts --> file_src_modules_measure_task_measure_task_types_ts
+  file_src_executors_measure_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_measure_executor_unit_test_ts --> file_src_executors_measure_executor_ts
+  file_src_executors_measure_executor_unit_test_ts --> file_src_modules_measure_task_measure_task_types_ts
+  file_src_executors_measure_executor_unit_test_ts --> file_testing_run_spies_ts
   file_src_index_ts --> file_src_modules_options_options_constants_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_testing_fake_workspace_ts
-  file_src_modules_check_check_module_ts --> file_src_modules_check_check_service_ts
-  file_src_modules_check_check_service_ts --> file_src_modules_check_check_types_ts
-  file_src_modules_check_check_service_ts --> file_src_modules_options_options_constants_ts
-  file_src_modules_check_check_service_unit_test_ts --> file_src_modules_check_check_service_ts
+  file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts
+  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
+  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
+  file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
+  file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_measure_task_measure_task_service_ts
+  file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_measure_task_measure_task_types_ts
+  file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_measure_task_measure_task_service_unit_test_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_modules_options_options_module_ts --> file_src_modules_options_options_service_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_modules_ignored_files_ignored_files_module_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
+  file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_constants_ts
+  file_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
+  file_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts --> file_testing_fake_workspace_ts
+  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_module_ts
+  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_testing_fake_workspace_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_coinagerie_nx_module_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
@@ -142,12 +246,14 @@ graph LR
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_targets_targets_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_testing_fake_workspace_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_options_options_types_ts

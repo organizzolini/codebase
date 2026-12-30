@@ -54,11 +54,11 @@ What this project is judged against, as declared in its own `callidescope.config
                            ↳ Adds the PostgreSQL apt source and its signing key.
                           └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:83]
                              ↳ Runs a command as root: directly when this process is root, else through `sudo`.
-                            └─> ExecutionService.executeAsyncOrThrow(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:348]
+                            └─> ExecutionService.executeAsyncOrThrow(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:359]
                                ↳ Runs a command without blocking, and rejects unless it exits 0.
-                              └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+                              └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
                                  ↳ Runs a command to completion without blocking. Never rejects.
-                                └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+                                └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
                                    ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
@@ -85,11 +85,11 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Adds the PostgreSQL apt source and its signing key.
                   └─> SoftwareDatabaseService.asRoot(command: string, args: string[]): Promise<void> [installation/src/modules/software/modules/software-database/software-database.service.ts:83]
                      ↳ Runs a command as root: directly when this process is root, else through `sudo`.
-                    └─> ExecutionService.executeAsyncOrThrow(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:348]
+                    └─> ExecutionService.executeAsyncOrThrow(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:359]
                        ↳ Runs a command without blocking, and rejects unless it exits 0.
-                      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+                      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
                          ↳ Runs a command to completion without blocking. Never rejects.
-                        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+                        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
                            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
@@ -113,7 +113,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Runs one `git` query or command, without printing anything.
                 └─> InstalledSkillsProcessService.run(command: ProcessCommand): ProcessResult [installation/src/modules/dependencies/modules/installed-skills/modules/installed-skills-process/installed-skills-process.service.ts:35]
                    ↳ Runs one process to completion in the current directory, returning whether it started and its exit status.
-                  └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+                  └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
                      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -160,9 +160,9 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Starts a daemon of its own, detached, and waits for it to answer.
             └─> SupervisorService.detach(command: Command): void [projects/common/processes/src/modules/supervisor/supervisor.service.ts:33]
                ↳ Starts a command that keeps running after this process, and returns without waiting for it.
-              └─> ExecutionService.startDetached(command: Command): void [projects/common/processes/src/modules/execution/execution.service.ts:403]
+              └─> ExecutionService.startDetached(command: Command): void [projects/common/processes/src/modules/execution/execution.service.ts:421]
                  ↳ Starts a command that outlives this process, without waiting. Never throws: a command that never starts goes unreported.
-                └─> ExecutionService.on(…)(): void [projects/common/processes/src/modules/execution/execution.service.ts:412]
+                └─> ExecutionService.on(…)(): void [projects/common/processes/src/modules/execution/execution.service.ts:430]
 ```
 
 **6. `UpgradeDependenciesCommand.run`** — depth 6 · decorated-method
@@ -192,9 +192,9 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Configures one startup file.
       └─> ShellConfigurationService.findNvmPrefix(): string [installation/src/modules/shell-configuration/shell-configuration.service.ts:118]
          ↳ Where Homebrew put nvm, which its startup script is sourced from.
-        └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:360]
+        └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:371]
            ↳ Runs a command and throws unless it exits 0, as `set -e` would.
-          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
              ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -207,9 +207,9 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Installs every dependency.
     └─> DependenciesService.resetNxCache(): void [installation/src/modules/dependencies/dependencies.service.ts:36]
        ↳ Resets the Nx cache unless already running inside an Nx task. `nx reset` would delete the workspace data of the process…
-      └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:360]
+      └─> ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:371]
          ↳ Runs a command and throws unless it exits 0, as `set -e` would.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -238,7 +238,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Returns the linked worktree the current directory roots, or undefined.
       └─> SessionWorktreeNameService.readGit(args: readonly string[]): string [installation/src/modules/session-worktree-name/session-worktree-name.service.ts:81]
          ↳ What `git` printed, trimmed, or an empty string when it failed.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -253,7 +253,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The decoded kubeconfig of the cluster, or nothing after saying why.
       └─> KubeconfigService.ask(args: string[]): unknown [installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:56]
          ↳ Runs `linode-cli` and returns its parsed JSON, or says why it cannot.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -279,7 +279,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether the checked-out branch follows the convention, if there is one.
     └─> SessionBranchNameService.readCurrentBranch(): string [installation/src/modules/session-branch-name/session-branch-name.service.ts:42]
        ↳ The checked-out branch, or an empty string when there is none to ask about.
-      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
          ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -292,7 +292,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Bootstraps every project's `.env` from its `.env.default`.
     └─> EnvironmentFilesService.findTargets(): EnvironmentFileTarget[] [installation/src/modules/setup/modules/environment-files/environment-files.service.ts:83]
        ↳ Lists every directory Git knows holds a `.env.default`, sorted and unique.
-      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
          ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -305,7 +305,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Creates the read-only key and its file, unless this machine has them or cannot make them.
     └─> RemoteCacheService.createKey(): undefined | { access_key: string; secret_key: string; } [installation/src/modules/setup/modules/remote-cache/remote-cache.service.ts:51]
        ↳ Asks `linode-cli` for a key that can only read the bucket; says why when it cannot.
-      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+      └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
          ↳ Runs a command to completion, returning its output and exit code.
 ```
 

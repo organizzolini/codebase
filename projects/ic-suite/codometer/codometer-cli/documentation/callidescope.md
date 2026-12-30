@@ -6,9 +6,9 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-cli`, deepest 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 42 |
+| Callables | 40 |
 | Files | 20 |
-| Calls traced | 28 |
+| Calls traced | 24 |
 | Call stacks | 12 |
 | Deepest stack | 15 |
 | Stacks through recursion | 0 |
@@ -28,11 +28,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `CompareCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 CompareCommand.run(_passedParameters: string[], options: CompareRunOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:196]
-   ↳ Lists what changed since `--base`. `report` is called here to limit call depth.
-  └─> ChangesService.report(args: ReportChangesArguments): Promise<BranchReport> [projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:165]
+🚀 CompareCommand.run(passedParameters: string[], options: CompareRunOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:136]
+   ↳ Lists what changed since the base. `report` is called here to limit call depth.
+  └─> ChangesService.report(args: ReportChangesArguments): Promise<BranchReport> [projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:192]
      ↳ Lists what the branch changed since it left `base`, and measures every touched project on both sides.
-    └─> ClassificationService.classify(args: ClassifyArguments): Classification [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:191]
+    └─> ClassificationService.classify(args: ClassifyArguments): Classification [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:245]
        ↳ Compares the items of the two sides. Both searches must have been given the same changed paths.
       └─> DecisionsService.decide(args: DecideArguments): Decision[] [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/decisions/decisions.service.ts:296]
          ↳ Rules 4, 5 and 7: what happened to each pair, leaving out unchanged ones and changes their type does not list.
@@ -64,7 +64,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.run(directories: string[], options: MeasureCommandOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:246]
    ↳ Measure the working directory, or each named directory, and fail on any failed run.
-  └─> RunService.measureDirectory(options: MeasureCommandOptions, directory: string): Promise<MeasuredDirectory> [projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:367]
+  └─> RunService.measureDirectory(options: MeasureCommandOptions, directory: string): Promise<MeasuredDirectory> [projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:368]
      ↳ Measures one directory from plan to delivered outputs. A refusal is `start.rejection`; a fault mid-run is `failure`.
     └─> MeasureService.measure(args: MeasureArguments): MeasurementResult [projects/ic-suite/codometer/codometer-core/src/modules/measure/measure.service.ts:292]
        ↳ Measures every declared input in declaration order.
@@ -95,7 +95,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 ConfigurationCommand.run(_passedParameters: string[], options?: ConfigurationRunOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:90]
    ↳ Lists the configuration beneath the directory to standard output, since the listing is read or piped, not a report.
-  └─> RunService.listConfigurations(…): Promise<ConfigurationRun> [projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:327]
+  └─> RunService.listConfigurations(…): Promise<ConfigurationRun> [projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:328]
      ↳ Finds and renders the configuration beneath the directory.
     └─> ConfigurationListingService.describeConfigurations(args: DescribeConfigurationsArguments): Promise<ConfiguredTree> [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/configuration-listing/configuration-listing.service.ts:100]
        ↳ Resolves the configuration each file in a tree answers with, by its own path, matching a run given that file.
@@ -125,7 +125,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **4. `CompareCommand.parseDirectory`** — depth 5 · decorated-method
 
 ```text
-🚀 CompareCommand.parseDirectory(value: unknown): string [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:141]
+🚀 CompareCommand.parseDirectory(value: unknown): string [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:81]
    ↳ Parse the directory the comparison runs in.
   └─> ConfigurationService.parseDirectoryOption(value: unknown): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:109]
      ↳ Reads a directory option, falling back to the working directory.
@@ -168,7 +168,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **7. `CompareCommand.parseBaseline`** — depth 3 · decorated-method
 
 ```text
-🚀 CompareCommand.parseBaseline(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:114]
+🚀 CompareCommand.parseBaseline(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:54]
    ↳ Parse the baseline directory holding a snapshot of the reports.
   └─> ConfigurationService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:114]
      ↳ Reads an option that carries text, or nothing at all.
@@ -179,7 +179,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **8. `CompareCommand.parseBaselineUrl`** — depth 3 · decorated-method
 
 ```text
-🚀 CompareCommand.parseBaselineUrl(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:123]
+🚀 CompareCommand.parseBaselineUrl(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:63]
    ↳ Parse the run URL the baseline came from, linked from the summary.
   └─> ConfigurationService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:114]
      ↳ Reads an option that carries text, or nothing at all.
@@ -190,7 +190,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **9. `CompareCommand.parseMarkdown`** — depth 3 · decorated-method
 
 ```text
-🚀 CompareCommand.parseMarkdown(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:160]
+🚀 CompareCommand.parseMarkdown(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:100]
    ↳ Parse the markdown document the report is spliced into.
   └─> ConfigurationService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:114]
      ↳ Reads an option that carries text, or nothing at all.
@@ -201,7 +201,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **10. `CompareCommand.parseOutput`** — depth 3 · decorated-method
 
 ```text
-🚀 CompareCommand.parseOutput(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:178]
+🚀 CompareCommand.parseOutput(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:118]
    ↳ Parse the file the report is written to on its own.
   └─> ConfigurationService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:114]
      ↳ Reads an option that carries text, or nothing at all.
@@ -212,7 +212,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **11. `CompareCommand.parsePullRequestUrl`** — depth 3 · decorated-method
 
 ```text
-🚀 CompareCommand.parsePullRequestUrl(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:187]
+🚀 CompareCommand.parsePullRequestUrl(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:127]
    ↳ Parse the pull request whose files the names link to.
   └─> ConfigurationService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:114]
      ↳ Reads an option that carries text, or nothing at all.
@@ -236,22 +236,21 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `MeasureCommand.run` | 7 | `MeasureCommand.resolveTargets`, `RunService.measureDirectory`, `MeasureCommand.scopeConfiguration`, `MeasureCommand.logStart`, `MeasureCommand.logFindings`, `MeasureCommand.failDirectory`, `MeasureCommand.printVerdicts` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:246` |
-| `CompareCommand.readComparison` | 3 | `ConfigurationService.parseOptionalOption`, `CompareCommand.refuseCharacterLimit`, `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:46` |
-| `CompareCommand.run` | 3 | `ChangesService.report`, `CompareCommand.readComparison`, `RunService.emitChanges` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:196` |
+| `CompareCommand.run` | 3 | `ChangesService.report`, `ComparisonService.readArguments`, `RunService.emitChanges` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:136` |
+| `MeasureCommand.resolveTargets` | 2 | `MeasureCommand.map(…)`, `MeasureCommand.resolveWorkingDirectory` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:139` |
 
 <details>
-<summary>11 more callables</summary>
+<summary>10 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `MeasureCommand.resolveTargets` | 2 | `MeasureCommand.map(…)`, `MeasureCommand.resolveWorkingDirectory` | `projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.command.ts:139` |
 | `main` | 2 | `withDefaultCommand`, `createCommandFactoryOptions` | `projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts:16` |
-| `CompareCommand.parseBaseline` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:114` |
-| `CompareCommand.parseBaselineUrl` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:123` |
-| `CompareCommand.parseDirectory` | 1 | `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:141` |
-| `CompareCommand.parseMarkdown` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:160` |
-| `CompareCommand.parseOutput` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:178` |
-| `CompareCommand.parsePullRequestUrl` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:187` |
+| `CompareCommand.parseBaseline` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:54` |
+| `CompareCommand.parseBaselineUrl` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:63` |
+| `CompareCommand.parseDirectory` | 1 | `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:81` |
+| `CompareCommand.parseMarkdown` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:100` |
+| `CompareCommand.parseOutput` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:118` |
+| `CompareCommand.parsePullRequestUrl` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:127` |
 | `ConfigurationCommand.parseDirectory` | 1 | `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:58` |
 | `ConfigurationCommand.parseFormat` | 1 | `ConfigurationService.parseDefaultedOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:67` |
 | `ConfigurationCommand.run` | 1 | `RunService.listConfigurations` | `projects/ic-suite/codometer/codometer-cli/src/modules/configuration/configuration.command.ts:90` |

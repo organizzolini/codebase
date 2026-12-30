@@ -15,6 +15,7 @@ graph LR
   callidescope_output["callidescope-output"]
   configuration["configuration"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   callidescope_cli --> callidescope_core
   callidescope_core --> callidescope_input
@@ -22,6 +23,7 @@ graph LR
   callidescope_core --> callidescope_output
   callidescope_core --> configuration
   callidescope_core --> observability
+  callidescope_core --> processes
   callidescope_core --> testing
   callidescope_nx --> callidescope_core
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -36,6 +38,7 @@ graph LR
 flowchart LR
   AddressLookupModule
   AddressReportModule
+  BranchComparisonModule
   CallableAddressModule
   CallableBreadthModule
   CallableDepthModule
@@ -44,7 +47,9 @@ flowchart LR
   CallablesModule
   CallidescopeModule
   CallSitesModule
+  CallStacksModule
   ClassesModule
+  ComparisonModule
   ComponentChildrenModule
   ComponentGraphModule
   ComponentMeasurementModule
@@ -58,25 +63,34 @@ flowchart LR
   DomTreeModule
   EdgesModule
   EntriesModule
+  ExecutionModule
   ExternalModule
+  FileMovesModule
   FlagResolutionModule
   GraphDepthModule
   GraphModule
   InputModule
   LimitsModule
+  LinksModule
   LoggerModule([LoggerModule])
   MermaidReportModule
   OutputJsonModule
   OutputMarkdownModule
+  PackageExportsModule
   ProgramModule
   ProjectConfigurationModule
+  ProjectMovesModule
   ProjectReportsModule
   ReactGraphModule
   ReportBuilderModule
   ReportModule
   RunModule
   RunPlanModule
+  ScratchModule
+  SideMeasurementModule
+  SidesModule
   SignaturesModule
+  SnapshotsModule
   StronglyConnectedComponentsModule
   SymbolResolutionModule
   TagsModule
@@ -89,6 +103,11 @@ flowchart LR
   AddressLookupModule --> ConfigurationModule
   AddressLookupModule --> GraphModule
   AddressReportModule --> ReportModule
+  BranchComparisonModule --> ComparisonModule
+  BranchComparisonModule --> FileMovesModule
+  BranchComparisonModule --> ProjectMovesModule
+  BranchComparisonModule --> SidesModule
+  BranchComparisonModule --> SnapshotsModule
   CallableDepthModule --> CallablePathsModule
   CallableGraphModule --> CallableBreadthModule
   CallableGraphModule --> GraphDepthModule
@@ -99,6 +118,7 @@ flowchart LR
   CallablesModule --> ProgramModule
   CallablesModule --> WorkspaceModule
   CallidescopeModule --> CallablesModule
+  CallidescopeModule --> CallStacksModule
   CallidescopeModule --> ClassesModule
   CallidescopeModule --> ConfigurationModule
   CallidescopeModule --> EntriesModule
@@ -107,7 +127,10 @@ flowchart LR
   CallidescopeModule --> ProjectReportsModule
   CallidescopeModule --> ReportBuilderModule
   CallidescopeModule --> WorkspaceModule
+  CallStacksModule --> CallablesModule
+  CallStacksModule --> GraphModule
   ClassesModule --> ExternalModule
+  ClassesModule --> ProgramModule
   ComponentGraphModule --> GraphDepthModule
   ComponentGraphModule --> StronglyConnectedComponentsModule
   ComponentMeasurementModule --> ComponentGraphModule
@@ -129,6 +152,8 @@ flowchart LR
   EdgesModule --> SymbolResolutionModule
   EdgesModule --> WorkspaceModule
   EntriesModule --> CallablesModule
+  EntriesModule --> PackageExportsModule
+  FileMovesModule --> ProjectMovesModule
   GraphModule --> CallableBreadthModule
   GraphModule --> CallableDepthModule
   GraphModule --> CallableGraphModule
@@ -139,6 +164,9 @@ flowchart LR
   GraphModule --> StronglyConnectedComponentsModule
   LimitsModule --> ConfigurationModule
   LimitsModule --> WorkspaceModule
+  PackageExportsModule --> CallablesModule
+  PackageExportsModule --> ProgramModule
+  PackageExportsModule --> WorkspaceModule
   ProgramModule --> WorkspaceModule
   ProjectConfigurationModule --> ConfigurationFileModule
   ReactGraphModule --> ComponentChildrenModule
@@ -156,7 +184,16 @@ flowchart LR
   RunModule --> ReportModule
   RunModule --> WriteDestinationsModule
   RunPlanModule --> FlagResolutionModule
+  SideMeasurementModule --> CallidescopeModule
+  SideMeasurementModule --> ConfigurationModule
+  SideMeasurementModule --> ProjectMovesModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SymbolResolutionModule --> ClassesModule
+  WorkspaceModule --> ExecutionModule
   WriteDestinationsModule --> OutputJsonModule
   WriteDestinationsModule --> OutputMarkdownModule
   WriteDestinationsModule --> ReportModule
@@ -202,11 +239,100 @@ graph LR
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts["src/modules/callidescope/modules/address-lookup/address-lookup.service.ts"]
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts["src/modules/callidescope/modules/address-lookup/address-lookup.service.unit.test.ts"]
   file_src_modules_callidescope_modules_address_lookup_address_lookup_types_ts["src/modules/callidescope/modules/address-lookup/address-lookup.types.ts"]
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts["src/modules/callidescope/modules/call-stacks/call-stacks.module.ts"]
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts["src/modules/callidescope/modules/call-stacks/call-stacks.service.ts"]
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_unit_test_ts["src/modules/callidescope/modules/call-stacks/call-stacks.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts["src/modules/callidescope/modules/call-stacks/call-stacks.types.ts"]
   file_src_modules_callidescope_modules_entries_entries_constants_ts["src/modules/callidescope/modules/entries/entries.constants.ts"]
   file_src_modules_callidescope_modules_entries_entries_module_ts["src/modules/callidescope/modules/entries/entries.module.ts"]
   file_src_modules_callidescope_modules_entries_entries_service_ts["src/modules/callidescope/modules/entries/entries.service.ts"]
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts["src/modules/callidescope/modules/entries/entries.service.unit.test.ts"]
   file_src_modules_callidescope_modules_entries_entries_types_ts["src/modules/callidescope/modules/entries/entries.types.ts"]
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_constants_ts["src/modules/callidescope/modules/entries/modules/package-exports/package-exports.constants.ts"]
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts["src/modules/callidescope/modules/entries/modules/package-exports/package-exports.module.ts"]
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_integration_test_ts["src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.integration.test.ts"]
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts["src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts"]
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_unit_test_ts["src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_types_ts["src/modules/callidescope/modules/entries/modules/package-exports/package-exports.types.ts"]
+  file_src_modules_callidescope_modules_graph_graph_module_ts["src/modules/callidescope/modules/graph/graph.module.ts"]
+  file_src_modules_callidescope_modules_graph_graph_service_ts["src/modules/callidescope/modules/graph/graph.service.ts"]
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts["src/modules/callidescope/modules/graph/graph.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_graph_types_ts["src/modules/callidescope/modules/graph/graph.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_module_ts["src/modules/callidescope/modules/graph/modules/callable-breadth/callable-breadth.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts["src/modules/callidescope/modules/graph/modules/callable-breadth/callable-breadth.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/callable-breadth/callable-breadth.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_constants_ts["src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_module_ts["src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts["src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_constants_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts["src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_module_ts["src/modules/callidescope/modules/graph/modules/callable-graph/callable-graph.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts["src/modules/callidescope/modules/graph/modules/callable-graph/callable-graph.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/callable-graph/callable-graph.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts["src/modules/callidescope/modules/graph/modules/callable-graph/callable-graph.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_module_ts["src/modules/callidescope/modules/graph/modules/component-templates/component-templates.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts["src/modules/callidescope/modules/graph/modules/component-templates/component-templates.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/component-templates/component-templates.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_types_ts["src/modules/callidescope/modules/graph/modules/component-templates/component-templates.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_constants_ts["src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_module_ts["src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts["src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_types_ts["src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_constants_ts["src/modules/callidescope/modules/graph/modules/edges/edges.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts["src/modules/callidescope/modules/graph/modules/edges/edges.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts["src/modules/callidescope/modules/graph/modules/edges/edges.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/edges/edges.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts["src/modules/callidescope/modules/graph/modules/edges/edges.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_module_ts["src/modules/callidescope/modules/graph/modules/edges/modules/call-sites/call-sites.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts["src/modules/callidescope/modules/graph/modules/edges/modules/call-sites/call-sites.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/edges/modules/call-sites/call-sites.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts["src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts["src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_module_ts["src/modules/callidescope/modules/graph/modules/graph-depth/graph-depth.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts["src/modules/callidescope/modules/graph/modules/graph-depth/graph-depth.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/graph-depth/graph-depth.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-children/component-children.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-children/component-children.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-children/component-children.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.types.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts["src/modules/callidescope/modules/graph/modules/react-graph/react-graph.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts["src/modules/callidescope/modules/graph/modules/react-graph/react-graph.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/react-graph/react-graph.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_constants_ts["src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.constants.ts"]
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts["src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.module.ts"]
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts["src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.service.ts"]
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts["src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.service.unit.test.ts"]
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_types_ts["src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.types.ts"]
   file_src_modules_callidescope_modules_limits_limits_constants_ts["src/modules/callidescope/modules/limits/limits.constants.ts"]
   file_src_modules_callidescope_modules_limits_limits_module_ts["src/modules/callidescope/modules/limits/limits.module.ts"]
   file_src_modules_callidescope_modules_limits_limits_service_ts["src/modules/callidescope/modules/limits/limits.service.ts"]
@@ -229,85 +355,22 @@ graph LR
   file_src_modules_classes_modules_external_external_module_ts["src/modules/classes/modules/external/external.module.ts"]
   file_src_modules_classes_modules_external_external_service_ts["src/modules/classes/modules/external/external.service.ts"]
   file_src_modules_classes_modules_external_external_service_unit_test_ts["src/modules/classes/modules/external/external.service.unit.test.ts"]
-  file_src_modules_graph_graph_module_ts["src/modules/graph/graph.module.ts"]
-  file_src_modules_graph_graph_service_ts["src/modules/graph/graph.service.ts"]
-  file_src_modules_graph_graph_service_unit_test_ts["src/modules/graph/graph.service.unit.test.ts"]
-  file_src_modules_graph_graph_types_ts["src/modules/graph/graph.types.ts"]
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_module_ts["src/modules/graph/modules/callable-breadth/callable-breadth.module.ts"]
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts["src/modules/graph/modules/callable-breadth/callable-breadth.service.ts"]
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts["src/modules/graph/modules/callable-breadth/callable-breadth.service.unit.test.ts"]
-  file_src_modules_graph_modules_callable_depth_callable_depth_constants_ts["src/modules/graph/modules/callable-depth/callable-depth.constants.ts"]
-  file_src_modules_graph_modules_callable_depth_callable_depth_module_ts["src/modules/graph/modules/callable-depth/callable-depth.module.ts"]
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_ts["src/modules/graph/modules/callable-depth/callable-depth.service.ts"]
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts["src/modules/graph/modules/callable-depth/callable-depth.service.unit.test.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.module.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.unit.test.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_constants_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.constants.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.module.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service.unit.test.ts"]
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts["src/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.types.ts"]
-  file_src_modules_graph_modules_callable_graph_callable_graph_module_ts["src/modules/graph/modules/callable-graph/callable-graph.module.ts"]
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts["src/modules/graph/modules/callable-graph/callable-graph.service.ts"]
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts["src/modules/graph/modules/callable-graph/callable-graph.service.unit.test.ts"]
-  file_src_modules_graph_modules_callable_graph_callable_graph_types_ts["src/modules/graph/modules/callable-graph/callable-graph.types.ts"]
-  file_src_modules_graph_modules_component_templates_component_templates_module_ts["src/modules/graph/modules/component-templates/component-templates.module.ts"]
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts["src/modules/graph/modules/component-templates/component-templates.service.ts"]
-  file_src_modules_graph_modules_component_templates_component_templates_service_unit_test_ts["src/modules/graph/modules/component-templates/component-templates.service.unit.test.ts"]
-  file_src_modules_graph_modules_component_templates_component_templates_types_ts["src/modules/graph/modules/component-templates/component-templates.types.ts"]
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_constants_ts["src/modules/graph/modules/component-templates/modules/tags/tags.constants.ts"]
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_module_ts["src/modules/graph/modules/component-templates/modules/tags/tags.module.ts"]
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts["src/modules/graph/modules/component-templates/modules/tags/tags.service.ts"]
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts["src/modules/graph/modules/component-templates/modules/tags/tags.service.unit.test.ts"]
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_types_ts["src/modules/graph/modules/component-templates/modules/tags/tags.types.ts"]
-  file_src_modules_graph_modules_edges_edges_constants_ts["src/modules/graph/modules/edges/edges.constants.ts"]
-  file_src_modules_graph_modules_edges_edges_module_ts["src/modules/graph/modules/edges/edges.module.ts"]
-  file_src_modules_graph_modules_edges_edges_service_ts["src/modules/graph/modules/edges/edges.service.ts"]
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts["src/modules/graph/modules/edges/edges.service.unit.test.ts"]
-  file_src_modules_graph_modules_edges_edges_types_ts["src/modules/graph/modules/edges/edges.types.ts"]
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_module_ts["src/modules/graph/modules/edges/modules/call-sites/call-sites.module.ts"]
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts["src/modules/graph/modules/edges/modules/call-sites/call-sites.service.ts"]
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts["src/modules/graph/modules/edges/modules/call-sites/call-sites.service.unit.test.ts"]
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts["src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.module.ts"]
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts["src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts"]
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts["src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.unit.test.ts"]
-  file_src_modules_graph_modules_graph_depth_graph_depth_module_ts["src/modules/graph/modules/graph-depth/graph-depth.module.ts"]
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_ts["src/modules/graph/modules/graph-depth/graph-depth.service.ts"]
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts["src/modules/graph/modules/graph-depth/graph-depth.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts["src/modules/graph/modules/react-graph/modules/component-children/component-children.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts["src/modules/graph/modules/react-graph/modules/component-children/component-children.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/component-children/component-children.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts["src/modules/graph/modules/react-graph/modules/component-graph/component-graph.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts["src/modules/graph/modules/react-graph/modules/component-graph/component-graph.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/component-graph/component-graph.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts["src/modules/graph/modules/react-graph/modules/component-graph/component-graph.types.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts["src/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.constants.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts["src/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts["src/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts["src/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts["src/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts["src/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts["src/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts["src/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.types.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.constants.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.module.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.ts"]
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts["src/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.unit.test.ts"]
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts["src/modules/graph/modules/react-graph/react-graph.module.ts"]
-  file_src_modules_graph_modules_react_graph_react_graph_service_ts["src/modules/graph/modules/react-graph/react-graph.service.ts"]
-  file_src_modules_graph_modules_react_graph_react_graph_service_unit_test_ts["src/modules/graph/modules/react-graph/react-graph.service.unit.test.ts"]
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_constants_ts["src/modules/graph/modules/strongly-connected-components/strongly-connected-components.constants.ts"]
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts["src/modules/graph/modules/strongly-connected-components/strongly-connected-components.module.ts"]
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts["src/modules/graph/modules/strongly-connected-components/strongly-connected-components.service.ts"]
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts["src/modules/graph/modules/strongly-connected-components/strongly-connected-components.service.unit.test.ts"]
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_types_ts["src/modules/graph/modules/strongly-connected-components/strongly-connected-components.types.ts"]
+  file_src_modules_comparison_comparison_constants_ts["src/modules/comparison/comparison.constants.ts"]
+  file_src_modules_comparison_comparison_module_ts["src/modules/comparison/comparison.module.ts"]
+  file_src_modules_comparison_comparison_service_ts["src/modules/comparison/comparison.service.ts"]
+  file_src_modules_comparison_comparison_service_unit_test_ts["src/modules/comparison/comparison.service.unit.test.ts"]
+  file_src_modules_comparison_comparison_types_ts["src/modules/comparison/comparison.types.ts"]
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts["src/modules/comparison/modules/branch-comparison/branch-comparison.constants.ts"]
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_module_ts["src/modules/comparison/modules/branch-comparison/branch-comparison.module.ts"]
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts["src/modules/comparison/modules/branch-comparison/branch-comparison.service.integration.test.ts"]
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts["src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts"]
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts["src/modules/comparison/modules/branch-comparison/branch-comparison.service.unit.test.ts"]
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_types_ts["src/modules/comparison/modules/branch-comparison/branch-comparison.types.ts"]
+  file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts["src/modules/comparison/modules/side-measurement/side-measurement.constants.ts"]
+  file_src_modules_comparison_modules_side_measurement_side_measurement_module_ts["src/modules/comparison/modules/side-measurement/side-measurement.module.ts"]
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts["src/modules/comparison/modules/side-measurement/side-measurement.service.ts"]
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts["src/modules/comparison/modules/side-measurement/side-measurement.service.unit.test.ts"]
+  file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts["src/modules/comparison/modules/side-measurement/side-measurement.types.ts"]
   file_src_modules_program_compiler_host_service_ts["src/modules/program/compiler-host.service.ts"]
   file_src_modules_program_compiler_host_service_unit_test_ts["src/modules/program/compiler-host.service.unit.test.ts"]
   file_src_modules_program_program_constants_ts["src/modules/program/program.constants.ts"]
@@ -327,6 +390,8 @@ graph LR
   file_src_modules_workspace_workspace_service_ts["src/modules/workspace/workspace.service.ts"]
   file_src_modules_workspace_workspace_service_unit_test_ts["src/modules/workspace/workspace.service.unit.test.ts"]
   file_src_modules_workspace_workspace_types_ts["src/modules/workspace/workspace.types.ts"]
+  file_src_side_ts["src/side.ts"]
+  file_testing_branch_repository_ts["testing/branch-repository.ts"]
   file_testing_component_templates_children_unit_test_ts["testing/component-templates-children.unit.test.ts"]
   file_testing_component_templates_ts["testing/component-templates.ts"]
   file_testing_discovered_callable_ts["testing/discovered-callable.ts"]
@@ -369,10 +434,11 @@ graph LR
   file_src_modules_callidescope_callidescope_constants_ts --> file_src_modules_callidescope_callidescope_types_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callables_callables_module_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_callidescope_service_ts
+  file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_modules_entries_entries_module_ts
+  file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_modules_graph_graph_module_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_module_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_classes_classes_module_ts
-  file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_graph_graph_module_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_program_program_module_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_workspace_workspace_module_ts
   file_src_modules_callidescope_callidescope_service_integration_test_ts --> file_src_modules_callidescope_callidescope_service_ts
@@ -382,12 +448,14 @@ graph LR
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callables_callables_types_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_callidescope_constants_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_callidescope_types_ts
+  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_entries_entries_service_ts
+  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_entries_entries_types_ts
+  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_graph_graph_service_ts
+  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_service_ts
-  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_classes_classes_service_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_classes_modules_external_external_service_ts
-  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_graph_graph_service_ts
-  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_graph_graph_types_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_program_program_service_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_program_program_types_ts
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_workspace_file_filter_service_ts
@@ -395,34 +463,38 @@ graph LR
   file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_workspace_workspace_types_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callables_modules_callable_address_callable_address_service_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_callidescope_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_callidescope_types_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_entries_entries_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_graph_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_react_graph_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_signatures_signatures_service_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_testing_programs_ts
   file_src_modules_callidescope_callidescope_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_callidescope_types_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
   file_src_modules_callidescope_callidescope_types_ts --> file_src_modules_callidescope_modules_entries_entries_types_ts
-  file_src_modules_callidescope_callidescope_types_ts --> file_src_modules_graph_graph_types_ts
+  file_src_modules_callidescope_callidescope_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_module_ts --> file_src_modules_callables_callables_module_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_module_ts --> file_src_modules_callidescope_callidescope_module_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_module_ts --> file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_callidescope_modules_address_lookup_address_lookup_module_ts --> file_src_modules_graph_graph_module_ts
+  file_src_modules_callidescope_modules_address_lookup_address_lookup_module_ts --> file_src_modules_callidescope_modules_graph_graph_module_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callables_modules_callable_address_callable_address_service_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callables_modules_callable_address_callable_address_types_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_callidescope_constants_ts
@@ -430,38 +502,373 @@ graph LR
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_callidescope_types_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_modules_address_lookup_address_lookup_constants_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_modules_address_lookup_address_lookup_types_ts
-  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_graph_modules_callable_depth_callable_depth_service_ts
+  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callables_modules_callable_address_callable_address_service_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_callidescope_service_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_callidescope_types_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_modules_address_lookup_address_lookup_service_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_modules_address_lookup_address_lookup_types_ts
-  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_callable_depth_service_ts
+  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts
   file_src_modules_callidescope_modules_address_lookup_address_lookup_types_ts --> file_src_modules_callidescope_callidescope_types_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts --> file_src_modules_callables_callables_module_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts --> file_src_modules_callidescope_modules_graph_graph_module_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts --> file_src_modules_callables_callable_identity_service_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_unit_test_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_unit_test_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_service_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts --> file_src_modules_callidescope_modules_entries_entries_types_ts
+  file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
   file_src_modules_callidescope_modules_entries_entries_module_ts --> file_src_modules_callables_callables_module_ts
   file_src_modules_callidescope_modules_entries_entries_module_ts --> file_src_modules_callidescope_modules_entries_entries_service_ts
+  file_src_modules_callidescope_modules_entries_entries_module_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts
   file_src_modules_callidescope_modules_entries_entries_service_ts --> file_src_modules_callables_callables_types_ts
   file_src_modules_callidescope_modules_entries_entries_service_ts --> file_src_modules_callables_modules_callable_address_callable_address_service_ts
+  file_src_modules_callidescope_modules_entries_entries_service_ts --> file_src_modules_callables_modules_callable_address_callable_address_types_ts
   file_src_modules_callidescope_modules_entries_entries_service_ts --> file_src_modules_callidescope_modules_entries_entries_constants_ts
   file_src_modules_callidescope_modules_entries_entries_service_ts --> file_src_modules_callidescope_modules_entries_entries_types_ts
+  file_src_modules_callidescope_modules_entries_entries_service_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callables_modules_callable_address_callable_address_service_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_entries_entries_service_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_entries_entries_types_ts
-  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts
+  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_testing_index_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_callidescope_modules_entries_entries_service_unit_test_ts --> file_testing_programs_ts
   file_src_modules_callidescope_modules_entries_entries_types_ts --> file_src_modules_callables_callables_types_ts
   file_src_modules_callidescope_modules_entries_entries_types_ts --> file_src_modules_callables_modules_callable_address_callable_address_types_ts
-  file_src_modules_callidescope_modules_entries_entries_types_ts --> file_src_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_entries_entries_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_constants_ts --> file_src_modules_workspace_workspace_constants_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts --> file_src_modules_callables_callables_module_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts --> file_src_modules_program_program_module_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts --> file_src_modules_workspace_workspace_module_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_integration_test_ts --> file_src_modules_callables_callables_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_integration_test_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_integration_test_ts --> file_src_modules_program_program_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_integration_test_ts --> file_src_modules_workspace_workspace_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_integration_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_constants_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_types_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts --> file_src_modules_program_program_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts --> file_src_modules_program_program_types_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts --> file_src_modules_workspace_workspace_constants_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts --> file_src_modules_workspace_workspace_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_unit_test_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_types_ts --> file_src_modules_program_program_types_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts
+  file_src_modules_callidescope_modules_graph_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
+  file_src_modules_callidescope_modules_graph_graph_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_graph_graph_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_graph_types_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_testing_index_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_signatures_signatures_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_testing_index_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_src_modules_signatures_signatures_module_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_signatures_signatures_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_signatures_signatures_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_testing_index_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_module_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_module_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_module_ts --> file_src_modules_callables_callables_module_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_module_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_module_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_module_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callables_callable_identity_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_testing_component_templates_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_module_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_module_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_modules_program_program_types_ts
+  file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_constants_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_module_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts --> file_src_modules_classes_classes_module_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts --> file_src_modules_program_program_module_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_module_ts --> file_src_modules_workspace_workspace_module_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_classes_modules_external_external_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_program_program_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts --> file_src_modules_workspace_workspace_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_classes_classes_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_module_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts --> file_src_modules_callables_callables_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts --> file_src_modules_classes_classes_module_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_classes_classes_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_classes_modules_external_external_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_program_program_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_classes_modules_external_external_service_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_testing_programs_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_module_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_testing_component_templates_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_testing_component_templates_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_constants_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_types_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_callidescope_modules_limits_limits_module_ts --> file_src_modules_callidescope_modules_limits_limits_service_ts
   file_src_modules_callidescope_modules_limits_limits_module_ts --> file_src_modules_workspace_workspace_module_ts
   file_src_modules_callidescope_modules_limits_limits_service_ts --> file_src_modules_callidescope_callidescope_constants_ts
@@ -474,12 +881,12 @@ graph LR
   file_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_src_modules_workspace_file_filter_service_ts
   file_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_src_modules_workspace_workspace_service_ts
   file_src_modules_callidescope_modules_limits_limits_types_ts --> file_src_modules_callidescope_callidescope_types_ts
+  file_src_modules_callidescope_modules_report_builder_report_builder_module_ts --> file_src_modules_callidescope_modules_graph_graph_module_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_module_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_service_ts
-  file_src_modules_callidescope_modules_report_builder_report_builder_module_ts --> file_src_modules_graph_graph_module_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_module_ts --> file_src_modules_signatures_signatures_module_ts
+  file_src_modules_callidescope_modules_report_builder_report_builder_service_ts --> file_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_service_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_constants_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_service_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_types_ts
-  file_src_modules_callidescope_modules_report_builder_report_builder_service_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_service_ts --> file_src_modules_program_program_types_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_service_ts --> file_src_modules_signatures_signatures_service_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
@@ -489,8 +896,8 @@ graph LR
   file_src_modules_callidescope_modules_report_builder_report_builder_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_types_ts --> file_src_modules_callables_callables_types_ts
   file_src_modules_callidescope_modules_report_builder_report_builder_types_ts --> file_src_modules_callidescope_modules_entries_entries_types_ts
-  file_src_modules_callidescope_modules_report_builder_report_builder_types_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_callidescope_modules_report_builder_report_builder_types_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
+  file_src_modules_callidescope_modules_report_builder_report_builder_types_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_src_modules_callidescope_modules_report_builder_report_builder_types_ts --> file_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
   file_src_modules_callidescope_modules_run_run_module_ts --> file_src_modules_callables_callables_module_ts
   file_src_modules_callidescope_modules_run_run_module_ts --> file_src_modules_callidescope_modules_run_run_service_ts
   file_src_modules_callidescope_modules_run_run_service_ts --> file_src_modules_callables_modules_callable_address_callable_address_service_ts
@@ -507,9 +914,11 @@ graph LR
   file_src_modules_callidescope_modules_run_run_types_ts --> file_src_modules_callidescope_callidescope_types_ts
   file_src_modules_classes_classes_module_ts --> file_src_modules_classes_classes_service_ts
   file_src_modules_classes_classes_module_ts --> file_src_modules_classes_modules_external_external_module_ts
+  file_src_modules_classes_classes_module_ts --> file_src_modules_program_program_module_ts
   file_src_modules_classes_classes_service_ts --> file_src_modules_classes_classes_constants_ts
   file_src_modules_classes_classes_service_ts --> file_src_modules_classes_classes_types_ts
   file_src_modules_classes_classes_service_ts --> file_src_modules_classes_modules_external_external_service_ts
+  file_src_modules_classes_classes_service_ts --> file_src_modules_program_program_service_ts
   file_src_modules_classes_classes_service_ts --> file_src_modules_program_program_types_ts
   file_src_modules_classes_classes_service_unit_test_ts --> file_src_modules_classes_classes_constants_ts
   file_src_modules_classes_classes_service_unit_test_ts --> file_src_modules_classes_classes_service_ts
@@ -521,304 +930,41 @@ graph LR
   file_src_modules_classes_modules_external_external_module_ts --> file_src_modules_classes_modules_external_external_service_ts
   file_src_modules_classes_modules_external_external_service_unit_test_ts --> file_src_modules_classes_modules_external_external_service_ts
   file_src_modules_classes_modules_external_external_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_graph_service_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_callable_depth_callable_depth_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_component_templates_component_templates_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_edges_edges_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_react_graph_react_graph_module_ts
-  file_src_modules_graph_graph_module_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
-  file_src_modules_graph_graph_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_graph_service_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_graph_service_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_graph_service_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_graph_graph_service_ts --> file_src_modules_graph_modules_edges_edges_service_ts
-  file_src_modules_graph_graph_service_ts --> file_src_modules_graph_modules_react_graph_react_graph_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_graph_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_module_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_react_graph_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_graph_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_graph_graph_types_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_graph_types_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_module_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_testing_index_ts
-  file_src_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_module_ts --> file_src_modules_graph_modules_callable_depth_callable_depth_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_module_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_graph_modules_callable_depth_callable_depth_constants_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_callable_depth_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_src_modules_signatures_signatures_service_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_testing_index_ts
-  file_src_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_src_modules_signatures_signatures_module_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts --> file_src_modules_signatures_signatures_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_src_modules_signatures_signatures_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_testing_index_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_constants_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_types_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_module_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_module_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_module_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_component_templates_component_templates_module_ts --> file_src_modules_callables_callables_module_ts
-  file_src_modules_graph_modules_component_templates_component_templates_module_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_graph_modules_component_templates_component_templates_module_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_module_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callables_callable_identity_service_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_graph_modules_component_templates_component_templates_types_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_types_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_src_index_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_testing_component_templates_ts
-  file_src_modules_graph_modules_component_templates_component_templates_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_component_templates_component_templates_types_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_component_templates_component_templates_types_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_module_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_constants_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_types_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_index_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_module_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_src_modules_program_program_types_ts
-  file_src_modules_graph_modules_component_templates_modules_tags_tags_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_graph_modules_edges_edges_constants_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_edges_edges_module_ts --> file_src_modules_classes_classes_module_ts
-  file_src_modules_graph_modules_edges_edges_module_ts --> file_src_modules_graph_modules_edges_edges_service_ts
-  file_src_modules_graph_modules_edges_edges_module_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_module_ts
-  file_src_modules_graph_modules_edges_edges_module_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts
-  file_src_modules_graph_modules_edges_edges_module_ts --> file_src_modules_program_program_module_ts
-  file_src_modules_graph_modules_edges_edges_module_ts --> file_src_modules_workspace_workspace_module_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_classes_modules_external_external_service_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_program_program_service_ts
-  file_src_modules_graph_modules_edges_edges_service_ts --> file_src_modules_workspace_workspace_service_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_classes_classes_constants_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_service_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_edges_edges_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_graph_modules_edges_edges_types_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_module_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts --> file_src_modules_callables_callables_types_ts
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts --> file_src_modules_classes_classes_module_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_module_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_classes_classes_service_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_classes_modules_external_external_service_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_graph_modules_edges_edges_constants_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_classes_classes_service_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_classes_modules_external_external_service_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_constants_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_module_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_module_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_testing_component_templates_ts
-  file_src_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_testing_component_templates_ts
-  file_src_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts
-  file_src_modules_graph_modules_react_graph_react_graph_module_ts --> file_src_modules_graph_modules_react_graph_react_graph_service_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_ts --> file_src_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_src_modules_graph_modules_react_graph_react_graph_service_ts
-  file_src_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_constants_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_types_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_graph_graph_types_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_graph_modules_callable_breadth_callable_breadth_service_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_graph_modules_edges_edges_types_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_src_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_comparison_comparison_module_ts --> file_src_modules_comparison_comparison_service_ts
+  file_src_modules_comparison_comparison_service_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_comparison_comparison_service_ts --> file_src_modules_comparison_comparison_types_ts
+  file_src_modules_comparison_comparison_service_unit_test_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_comparison_comparison_service_unit_test_ts --> file_src_modules_comparison_comparison_service_ts
+  file_src_modules_comparison_comparison_types_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_src_modules_comparison_comparison_module_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_callidescope_callidescope_service_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_testing_branch_repository_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_testing_modules_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_comparison_comparison_service_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_comparison_comparison_types_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_types_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_comparison_comparison_module_ts
+  file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_src_modules_callidescope_callidescope_module_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_callidescope_callidescope_service_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_callidescope_callidescope_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_callidescope_callidescope_module_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_callidescope_callidescope_service_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_callidescope_callidescope_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
+  file_src_modules_comparison_modules_side_measurement_side_measurement_types_ts --> file_src_modules_comparison_comparison_types_ts
   file_src_modules_program_compiler_host_service_unit_test_ts --> file_src_modules_program_compiler_host_service_ts
   file_src_modules_program_compiler_host_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_program_program_module_ts --> file_src_modules_program_compiler_host_service_ts
@@ -860,30 +1006,41 @@ graph LR
   file_src_modules_workspace_workspace_service_unit_test_ts --> file_src_modules_workspace_workspace_service_ts
   file_src_modules_workspace_workspace_service_unit_test_ts --> file_src_modules_workspace_workspace_types_ts
   file_src_modules_workspace_workspace_service_unit_test_ts --> file_testing_modules_ts
-  file_testing_component_templates_children_unit_test_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
-  file_testing_component_templates_children_unit_test_ts --> file_src_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_src_side_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_side_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_module_ts
+  file_src_side_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_comparison_comparison_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_module_ts
+  file_testing_branch_repository_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_comparison_modules_branch_comparison_branch_comparison_types_ts
+  file_testing_branch_repository_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_module_ts
+  file_testing_branch_repository_ts --> file_src_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_testing_component_templates_children_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_testing_component_templates_children_unit_test_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
   file_testing_component_templates_children_unit_test_ts --> file_testing_component_templates_ts
   file_testing_component_templates_children_unit_test_ts --> file_testing_modules_ts
   file_testing_component_templates_ts --> file_src_modules_callables_callables_types_ts
-  file_testing_component_templates_ts --> file_src_modules_graph_graph_types_ts
-  file_testing_component_templates_ts --> file_src_modules_graph_modules_component_templates_component_templates_service_ts
+  file_testing_component_templates_ts --> file_src_modules_callidescope_modules_graph_graph_types_ts
+  file_testing_component_templates_ts --> file_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
   file_testing_component_templates_ts --> file_testing_programs_ts
   file_testing_discovered_callable_ts --> file_src_modules_callables_callables_types_ts
   file_testing_modules_ts --> file_src_modules_callables_callables_module_ts
+  file_testing_modules_ts --> file_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts
   file_testing_modules_ts --> file_src_modules_callidescope_modules_entries_entries_module_ts
+  file_testing_modules_ts --> file_src_modules_callidescope_modules_entries_modules_package_exports_package_exports_module_ts
+  file_testing_modules_ts --> file_src_modules_callidescope_modules_graph_graph_module_ts
   file_testing_modules_ts --> file_src_modules_callidescope_modules_report_builder_report_builder_module_ts
   file_testing_modules_ts --> file_src_modules_classes_classes_module_ts
-  file_testing_modules_ts --> file_src_modules_graph_graph_module_ts
   file_testing_modules_ts --> file_src_modules_program_program_module_ts
   file_testing_modules_ts --> file_src_modules_signatures_signatures_module_ts
   file_testing_modules_ts --> file_src_modules_workspace_workspace_module_ts
   file_testing_programs_ts --> file_src_modules_callables_callable_identity_service_ts
   file_testing_programs_ts --> file_src_modules_callables_callables_service_ts
+  file_testing_programs_ts --> file_src_modules_callidescope_modules_graph_modules_edges_edges_service_ts
+  file_testing_programs_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
+  file_testing_programs_ts --> file_src_modules_callidescope_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
   file_testing_programs_ts --> file_src_modules_classes_classes_service_ts
   file_testing_programs_ts --> file_src_modules_classes_modules_external_external_service_ts
-  file_testing_programs_ts --> file_src_modules_graph_modules_edges_edges_service_ts
-  file_testing_programs_ts --> file_src_modules_graph_modules_edges_modules_call_sites_call_sites_service_ts
-  file_testing_programs_ts --> file_src_modules_graph_modules_edges_modules_symbol_resolution_symbol_resolution_service_ts
   file_testing_programs_ts --> file_src_modules_program_compiler_host_service_ts
   file_testing_programs_ts --> file_src_modules_program_program_service_ts
   file_testing_programs_ts --> file_src_modules_program_program_types_ts

@@ -14,7 +14,6 @@ graph LR
   codometer_interface["codometer-interface"]
   codometer_output["codometer-output"]
   configuration["configuration"]
-  integration["integration"]
   observability["observability"]
   testing["testing"]
   codometer_cli --> codometer_core
@@ -25,7 +24,6 @@ graph LR
   codometer_cli --> observability
   codometer_cli --> testing
   codometer_examples -.-> codometer_cli
-  integration -.-> codometer_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class codometer_cli subject
 ```
@@ -39,6 +37,7 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 ```mermaid
 flowchart LR
   BlockCommentsModule
+  BranchMeasurementModule
   BundleSizesModule
   ChangeProblemsModule
   ChangesModule
@@ -63,6 +62,7 @@ flowchart LR
   DestinationsModule
   DiscoveryModule
   DocumentsModule
+  EntriesModule
   ExecutionModule
   HashCommentsModule
   HclCommentsModule
@@ -76,6 +76,7 @@ flowchart LR
   LanguagesModule
   LimitsModule
   LinesModule
+  LinksModule
   LoggerModule([LoggerModule])
   MarkdownBadgeModule
   MarkdownGroupsModule
@@ -87,6 +88,7 @@ flowchart LR
   PairingModule
   PatternLanguagesModule
   ProjectMetricsModule
+  ProjectMovesModule
   ProjectsModule
   PythonModule
   RenderConfigurationModule
@@ -95,9 +97,11 @@ flowchart LR
   ReportModule
   ReportsModule
   RunModule
+  ScratchModule
   ScriptSyntaxModule
   SectionFitModule
   ShellModule
+  SidesModule
   SizeModule
   SnapshotsModule
   SourceScopeModule
@@ -111,13 +115,14 @@ flowchart LR
   UnlistedModule
   YamlCommentsModule
   YamlModule
+  BranchMeasurementModule --> SidesModule
   BundleSizesModule --> ReportsModule
   ChangeProblemsModule --> RenderFormatModule
+  ChangesModule --> BranchMeasurementModule
   ChangesModule --> BundleSizesModule
   ChangesModule --> ClassificationModule
   ChangesModule --> ConfigurationModule
   ChangesModule --> ItemsModule
-  ChangesModule --> MeasureModule
   ChangesModule --> ProjectMetricsModule
   ChangesModule --> ProjectsModule
   ChangesModule --> SnapshotsModule
@@ -141,8 +146,10 @@ flowchart LR
   CommentsModule --> TypescriptCommentsModule
   CommentsModule --> YamlCommentsModule
   CompareModule --> ChangesModule
+  CompareModule --> ComparisonModule
   CompareModule --> ConfigurationModule
   CompareModule --> RunModule
+  ComparisonModule --> ConfigurationModule
   ConfigurationListingModule --> ConfigurationModule
   ConfigurationListingModule --> DiscoveryModule
   ConfigurationModule --> ConfigurationFlagsModule
@@ -150,7 +157,7 @@ flowchart LR
   ConfigurationModule --> ConfigurationModule
   ConfigurationModule --> ConfigurationResolverModule
   ConfigurationModule --> RunModule
-  ContentsModule --> SnapshotsModule
+  ContentsModule --> EntriesModule
   ContentsModule --> SyntaxModule
   CustomizationModule --> TreeModule
   DecisionsModule --> ContentsModule
@@ -162,9 +169,9 @@ flowchart LR
   DiscoveryModule --> IgnoreRulesModule
   HclCommentsModule --> BlockCommentsModule
   HclModule --> SyntaxModule
+  ItemsModule --> EntriesModule
   ItemsModule --> NamesModule
   ItemsModule --> ProjectsModule
-  ItemsModule --> SnapshotsModule
   ItemsModule --> SyntaxModule
   JupyterModule --> JsonModule
   JupyterModule --> MarkdownModule
@@ -202,10 +209,9 @@ flowchart LR
   PatternLanguagesModule --> SqlModule
   PatternLanguagesModule --> TomlModule
   ProjectMetricsModule --> ConfigurationModule
-  ProjectMetricsModule --> DestinationsModule
   ProjectMetricsModule --> ProjectsModule
-  ProjectMetricsModule --> ReportModule
   ProjectMetricsModule --> SourceScopeModule
+  ProjectsModule --> ProjectMovesModule
   RenderConfigurationModule --> RenderFormatModule
   RenderModule --> ChangeProblemsModule
   RenderModule --> ChangeTableModule
@@ -221,7 +227,11 @@ flowchart LR
   RunModule --> RenderModule
   RunModule --> ReportModule
   RunModule --> SourceScopeModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SqlCommentsModule --> BlockCommentsModule
   SyntaxModule --> HclSyntaxModule
   SyntaxModule --> ScriptSyntaxModule

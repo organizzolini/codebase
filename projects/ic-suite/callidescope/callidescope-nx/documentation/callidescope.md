@@ -6,13 +6,13 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-nx`, dee
 
 | Measure | Value |
 | --- | --- |
-| Callables | 89 |
-| Files | 35 |
-| Calls traced | 128 |
-| Call stacks | 7 |
+| Callables | 136 |
+| Files | 49 |
+| Calls traced | 185 |
+| Call stacks | 12 |
 | Deepest stack | 17 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 4 |
+| Unfollowable calls | 5 |
 
 ### Limits
 
@@ -25,7 +25,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `breadthExecutor`** — depth ≥ 17 · orphan-root
+**1. `breadthExecutor`** — depth ≥ 17 · exported
 
 ```text
 🚀 breadthExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/executors/breadth/executor.ts:11]
@@ -38,31 +38,33 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Traces the selection, then renders every address against it.
         └─> AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
            ↳ Loads the configuration and traces the workspace, matching nothing yet.
-          └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:414]
+          └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395]
              ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
-            └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/graph.service.ts:40]
+            └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
                ↳ Builds the callable graph and everything derived from it.
-              └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:240]
+              └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:264]
                  ↳ Builds every edge in the graph, and records the calls it could not.
-                └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:55]
+                └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:55]
                    ↳ Turns one call site into the edges and non-resolutions it produced.
-                  └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:215]
+                  └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:241]
                      ↳ Resolves one call site, choosing the right strategy for its shape.
-                    └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:252]
+                    └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:256]
                        ↳ Resolves a call expression to every declaration it can reach.
-                      └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:153]
+                      └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:154]
                          ↳ Resolves an already-identified callee symbol to its declarations.
-                        └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:202]
+                        └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:205]
                            ↳ Expands an interface or abstract member to its implementations.
-                          └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:190]
-                             ↳ Finds the concrete declarations an interface member resolves to.
-                            └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:218]
-                              └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:138]
-                                 ↳ Reads one member's concrete declarations off a candidate class.
-                                └─> ClassesService.filter(…)(member: ts.MethodDeclaration | ts.PropertyDeclaration): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:152]
+                          └─> ClassesService.resolveImplementations(args: ResolveImplementationsArguments): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:228]
+                             ↳ Finds the concrete declarations an interface member resolves to, among the classes of the calling program.
+                            └─> ClassesService.indexProgram(projectProgram: ProjectProgram, checker: ts.TypeChecker): ProgramClassIndex [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:134]
+                               ↳ Indexes the classes one program holds, each file once.
+                              └─> ExternalService.isExternal(sourceFile: ts.SourceFile): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:59]
+                                 ↳ True when a declaration's file is not part of the traced code.
+                                └─> ExternalService.computeVerdict(sourceFile: ts.SourceFile): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:31]
+                                   ↳ Works out whether a file is outside the traced set.
 ```
 
-**2. `depthExecutor`** — depth ≥ 17 · orphan-root
+**2. `depthExecutor`** — depth ≥ 17 · exported
 
 ```text
 🚀 depthExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/executors/depth/executor.ts:11]
@@ -75,161 +77,216 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Traces the selection, then renders every address against it.
         └─> AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
            ↳ Loads the configuration and traces the workspace, matching nothing yet.
-          └─> CallidescopeService.locate(args: TraceArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:414]
+          └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395]
              ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
-            └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/graph.service.ts:40]
+            └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
                ↳ Builds the callable graph and everything derived from it.
-              └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:240]
+              └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:264]
                  ↳ Builds every edge in the graph, and records the calls it could not.
-                └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:55]
+                └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:55]
                    ↳ Turns one call site into the edges and non-resolutions it produced.
-                  └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:215]
+                  └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:241]
                      ↳ Resolves one call site, choosing the right strategy for its shape.
-                    └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:252]
+                    └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:256]
                        ↳ Resolves a call expression to every declaration it can reach.
-                      └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:153]
+                      └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:154]
                          ↳ Resolves an already-identified callee symbol to its declarations.
-                        └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:202]
+                        └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:205]
                            ↳ Expands an interface or abstract member to its implementations.
-                          └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:190]
-                             ↳ Finds the concrete declarations an interface member resolves to.
-                            └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:218]
-                              └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:138]
-                                 ↳ Reads one member's concrete declarations off a candidate class.
-                                └─> ClassesService.filter(…)(member: ts.MethodDeclaration | ts.PropertyDeclaration): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:152]
+                          └─> ClassesService.resolveImplementations(args: ResolveImplementationsArguments): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:228]
+                             ↳ Finds the concrete declarations an interface member resolves to, among the classes of the calling program.
+                            └─> ClassesService.indexProgram(projectProgram: ProjectProgram, checker: ts.TypeChecker): ProgramClassIndex [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:134]
+                               ↳ Indexes the classes one program holds, each file once.
+                              └─> ExternalService.isExternal(sourceFile: ts.SourceFile): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:59]
+                                 ↳ True when a declaration's file is not part of the traced code.
+                                └─> ExternalService.computeVerdict(sourceFile: ts.SourceFile): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:31]
+                                   ↳ Works out whether a file is outside the traced set.
 ```
 
-**3. `gateBatchExecutor`** — depth ≥ 16 · orphan-root
+**3. `measureBatchExecutor`** — depth ≥ 17 · exported
 
 ```text
-🚀 gateBatchExecutor(…): Promise<Record<string, GateBatchTaskResult>> [projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/batch-executor.ts:30]
-   ↳ Gates every task Nx batched from one shared trace, judging each task by its own project's findings.
-  └─> PluginService.runGateBatch(args: RunGateBatchArguments): Promise<Record<string, RunTraceResult>> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:418]
-     ↳ Gates every task of a batch from one trace of their combined scope, judging each task by the projects it owns.
-    └─> PluginService.traceWorkspace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:268]
-       ↳ Traces a workspace, writing the same two log lines `callidescope` does, so a gate and a command line read alike.
-      └─> CallidescopeService.trace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:428]
-         ↳ Traces a workspace and returns everything the run found.
-        └─> CallidescopeService.analyze(…): AnalyzeOutcome [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:328]
-           ↳ Derives every finding from the collected callables.
-          └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/graph.service.ts:40]
-             ↳ Builds the callable graph and everything derived from it.
-            └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:240]
-               ↳ Builds every edge in the graph, and records the calls it could not.
-              └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:55]
-                 ↳ Turns one call site into the edges and non-resolutions it produced.
-                └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:215]
-                   ↳ Resolves one call site, choosing the right strategy for its shape.
-                  └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:252]
-                     ↳ Resolves a call expression to every declaration it can reach.
-                    └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:153]
-                       ↳ Resolves an already-identified callee symbol to its declarations.
-                      └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:202]
-                         ↳ Expands an interface or abstract member to its implementations.
-                        └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:190]
-                           ↳ Finds the concrete declarations an interface member resolves to.
-                          └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:218]
-                            └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:138]
-                               ↳ Reads one member's concrete declarations off a candidate class.
-                              └─> ClassesService.filter(…)(member: ts.MethodDeclaration | ts.PropertyDeclaration): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:152]
+🚀 measureBatchExecutor(…): Promise<Record<string, MeasureBatchTaskResult>> [projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:28]
+   ↳ Checks every task Nx batched from one shared trace, judging each task by its own project's findings.
+  └─> writeTasks(…): Promise<Record<string, MeasureBatchTaskResult>> [projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:158]
+     ↳ Writes one task at a time, since each traces and writes files, failing each alone.
+    └─> MeasureTaskService.publishReports(…): Promise<MeasureBatchTaskResult> [projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:69]
+       ↳ Writes one task's reports: every project's for the workspace's own target, unless projects are named.
+      └─> PublishService.publish(args: PublishArguments): Promise<RunTraceResult> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/publish/publish.service.ts:85]
+         ↳ Writes the reports and returns what was found.
+        └─> RunService.sync(args: TracedRunArguments): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:275]
+           ↳ Brings every destination up to date, or compares it, and returns the stale ones.
+          └─> WriteDestinationsService.syncDestinations(args: SyncDestinationsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:110]
+             ↳ Writes every configured destination, returning the stale ones.
+            └─> WriteDestinationsService.syncProjectDestinations(args: SyncDestinationsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:42]
+               ↳ Writes the destinations each project declared for itself, returning the stale ones.
+              └─> WriteDestinationsService.syncProjectSections(args: SyncProjectSectionsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:69]
+                 ↳ Writes one project's declared destinations, returning the stale ones.
+                └─> MarkdownReportService.renderProjectSection(args: RenderProjectSectionArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:299]
+                   ↳ Renders one project's section, for splicing into its own README.
+                  └─> MarkdownReportService.renderStacks(args: RenderStacksArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:388]
+                     ↳ Renders every stack, drawn as a diagram when asked, otherwise the first few openly and the rest behind a disclosure, so…
+                    └─> MarkdownReportService.map(…)(stack: CallStack, index: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:397]
+                      └─> MarkdownReportService.renderStack(args: { index: number; stack: CallStack; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:196]
+                         ↳ Renders one stack: a labelled heading line and its tree in a fence.
+                        └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121]
+                           ↳ Renders every frame of a stack, entry point first, from anything holding a frame list, not only a full `CallStack`.
+                          └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:123]
+                            └─> ReportService.renderFrame(args: { depth: number; frame: StackFrame; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44]
+                               ↳ Renders one frame at its indentation, with whatever it says about itself.
+                              └─> ReportService.shortenSummary(summary: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84]
+                                 ↳ Shortens a summary to fit an indented frame, keeping the opening sentence whole, or cutting on a word and marking it.
+                                └─> ReportService.readFirstSentence(summary: string): string | undefined [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:37]
+                                   ↳ Reads a summary's opening sentence, when it has more than one.
 ```
 
 <details>
-<summary>4 more call stacks</summary>
+<summary>9 more call stacks</summary>
 
-**4. `gateExecutor`** — depth ≥ 16 · orphan-root
+**4. `measureExecutor`** — depth ≥ 17 · exported
 
 ```text
-🚀 gateExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/executor.ts:16]
-   ↳ Fails one project's task when its call stacks break their limits. Prints only the deciding stacks.
-  └─> PluginService.runGate(args: RunGateArguments): Promise<RunTraceResult> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:395]
-     ↳ Traces the resolved directories and judges the findings against each in-scope project's declared limits.
-    └─> PluginService.traceWorkspace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:268]
-       ↳ Traces a workspace, writing the same two log lines `callidescope` does, so a gate and a command line read alike.
-      └─> CallidescopeService.trace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:428]
-         ↳ Traces a workspace and returns everything the run found.
-        └─> CallidescopeService.analyze(…): AnalyzeOutcome [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:328]
-           ↳ Derives every finding from the collected callables.
-          └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/graph.service.ts:40]
-             ↳ Builds the callable graph and everything derived from it.
-            └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:240]
-               ↳ Builds every edge in the graph, and records the calls it could not.
-              └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:55]
-                 ↳ Turns one call site into the edges and non-resolutions it produced.
-                └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:215]
-                   ↳ Resolves one call site, choosing the right strategy for its shape.
-                  └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:252]
-                     ↳ Resolves a call expression to every declaration it can reach.
-                    └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:153]
-                       ↳ Resolves an already-identified callee symbol to its declarations.
-                      └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:202]
-                         ↳ Expands an interface or abstract member to its implementations.
-                        └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:190]
-                           ↳ Finds the concrete declarations an interface member resolves to.
-                          └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:218]
-                            └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:138]
-                               ↳ Reads one member's concrete declarations off a candidate class.
-                              └─> ClassesService.filter(…)(member: ts.MethodDeclaration | ts.PropertyDeclaration): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:152]
+🚀 measureExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/executor.ts:11]
+   ↳ Fails one project's task when its call stacks break their limits, or writes its reports.
+  └─> MeasureTaskService.runExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:110]
+     ↳ Fails a run whose call stacks break their limits, or writes its reports.
+    └─> MeasureTaskService.publishReports(…): Promise<MeasureBatchTaskResult> [projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:69]
+       ↳ Writes one task's reports: every project's for the workspace's own target, unless projects are named.
+      └─> PublishService.publish(args: PublishArguments): Promise<RunTraceResult> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/publish/publish.service.ts:85]
+         ↳ Writes the reports and returns what was found.
+        └─> RunService.sync(args: TracedRunArguments): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:275]
+           ↳ Brings every destination up to date, or compares it, and returns the stale ones.
+          └─> WriteDestinationsService.syncDestinations(args: SyncDestinationsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:110]
+             ↳ Writes every configured destination, returning the stale ones.
+            └─> WriteDestinationsService.syncProjectDestinations(args: SyncDestinationsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:42]
+               ↳ Writes the destinations each project declared for itself, returning the stale ones.
+              └─> WriteDestinationsService.syncProjectSections(args: SyncProjectSectionsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:69]
+                 ↳ Writes one project's declared destinations, returning the stale ones.
+                └─> MarkdownReportService.renderProjectSection(args: RenderProjectSectionArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:299]
+                   ↳ Renders one project's section, for splicing into its own README.
+                  └─> MarkdownReportService.renderStacks(args: RenderStacksArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:388]
+                     ↳ Renders every stack, drawn as a diagram when asked, otherwise the first few openly and the rest behind a disclosure, so…
+                    └─> MarkdownReportService.map(…)(stack: CallStack, index: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:397]
+                      └─> MarkdownReportService.renderStack(args: { index: number; stack: CallStack; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:196]
+                         ↳ Renders one stack: a labelled heading line and its tree in a fence.
+                        └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121]
+                           ↳ Renders every frame of a stack, entry point first, from anything holding a frame list, not only a full `CallStack`.
+                          └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:123]
+                            └─> ReportService.renderFrame(args: { depth: number; frame: StackFrame; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44]
+                               ↳ Renders one frame at its indentation, with whatever it says about itself.
+                              └─> ReportService.shortenSummary(summary: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84]
+                                 ↳ Shortens a summary to fit an indented frame, keeping the opening sentence whole, or cutting on a word and marking it.
+                                └─> ReportService.readFirstSentence(summary: string): string | undefined [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:37]
+                                   ↳ Reads a summary's opening sentence, when it has more than one.
 ```
 
-**5. `traceExecutor`** — depth ≥ 16 · orphan-root
+**5. `compareExecutor`** — depth ≥ 16 · exported
 
 ```text
-🚀 traceExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/executors/trace/executor.ts:15]
-   ↳ Traces one selection of Nx projects, defaulting to the target's own project when none are named.
-  └─> PluginService.runTrace(args: RunTraceArguments): Promise<RunTraceResult> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:457]
-     ↳ Traces the resolved directories and renders the report, judged by the gate's predicate.
-    └─> PluginService.traceWorkspace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:268]
-       ↳ Traces a workspace, writing the same two log lines `callidescope` does, so a gate and a command line read alike.
-      └─> CallidescopeService.trace(args: TraceArguments): Promise<TraceOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:428]
-         ↳ Traces a workspace and returns everything the run found.
-        └─> CallidescopeService.analyze(…): AnalyzeOutcome [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:328]
-           ↳ Derives every finding from the collected callables.
-          └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/graph.service.ts:40]
-             ↳ Builds the callable graph and everything derived from it.
-            └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:240]
-               ↳ Builds every edge in the graph, and records the calls it could not.
-              └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:55]
-                 ↳ Turns one call site into the edges and non-resolutions it produced.
-                └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/edges.service.ts:215]
-                   ↳ Resolves one call site, choosing the right strategy for its shape.
-                  └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:252]
-                     ↳ Resolves a call expression to every declaration it can reach.
-                    └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:153]
-                       ↳ Resolves an already-identified callee symbol to its declarations.
-                      └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:202]
-                         ↳ Expands an interface or abstract member to its implementations.
-                        └─> ClassesService.resolveImplementations(…): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:190]
-                           ↳ Finds the concrete declarations an interface member resolves to.
-                          └─> ClassesService.flatMap(…)(this: undefined, candidate: ts.ClassDeclaration): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:218]
-                            └─> ClassesService.readMemberDeclarations(…): ts.Declaration[] [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:138]
-                               ↳ Reads one member's concrete declarations off a candidate class.
-                              └─> ClassesService.filter(…)(member: ts.MethodDeclaration | ts.PropertyDeclaration): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:152]
+🚀 compareExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/executors/compare/executor.ts:11]
+   ↳ Reports how the call stacks changed since a base ref, of one project or of every affected one.
+  └─> CompareTaskService.runExecutor(args: CompareTaskArguments): Promise<{ success: boolean; }> [projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/compare-task.service.ts:89]
+     ↳ Reports the comparison of one `compare` run. It passes whatever changed.
+    └─> CompareTaskService.renderSelection(…): Promise<string | undefined> [projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/compare-task.service.ts:37]
+       ↳ Renders how the selected directories' call stacks changed.
+      └─> ComparisonReportService.render(args: RenderComparisonArguments): string | undefined [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:453]
+         ↳ A comparison as markdown, never longer than asked: empty when nothing changed, and `undefined` when a limit leaves no…
+        └─> ComparisonReportService.countFitting(…): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:55]
+           ↳ The most items that fit, by bisection: more items rarely shorten a report, until all drop the note.
+          └─> ComparisonReportService.renderKept(…): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:266]
+             ↳ Every section of a report showing the first `kept` items.
+            └─> ComparisonReportService.renderProjects(shown: readonly ComparisonItem[]): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:305]
+               ↳ A section for each project with rows or stacks to show.
+              └─> ComparisonReportService.flatMap(…)(this: undefined, name: string): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:312]
+                └─> ComparisonReportService.renderProject(projectName: string, items: readonly ComparisonItem[]): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:290]
+                   ↳ One project's tables and stacks.
+                  └─> ComparisonReportService.renderTables(items: readonly ComparisonItem[]): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:388]
+                     ↳ One project's two tables, its rows named apart.
+                    └─> ComparisonReportService.renderUpdateTable(…): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:424]
+                       ↳ The table of callables whose depth or breadth moved.
+                      └─> ComparisonReportService.map(…)(update: CallStackUpdate): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:431]
+                        └─> ComparisonReportService.describeAffected(update: CallStackUpdate, label: (address: string) => string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:77]
+                           ↳ Why a row names the entry points it does, or none.
+                          └─> ComparisonReportService.renderEntryPoints(entryPoints: readonly string[], itself: boolean): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:225]
+                             ↳ The entry points a cause moved, itself first, a long list folded.
+                            └─> ComparisonReportService.labelNames(addresses: readonly string[]): (address: string) => string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:120]
+                               ↳ Names each address by its callable, adding the file where two would match.
+                              └─> ComparisonItemsService.shortenAddress(address: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/modules/comparison-items/comparison-items.service.ts:415]
+                                 ↳ The `Type.member` of an address.
 ```
 
-**6. `anonymous`** — depth ≥ 8 · orphan-root
+**6. `anonymous`** — depth ≥ 9 · orphan-root
 
 ```text
-🚀 anonymous(…): Promise<CreateNodesResultArray> [projects/ic-suite/callidescope/callidescope-nx/src/index.ts:53]
-  └─> PluginService.inferTargets(args: InferTargetsArguments): Promise<Map<string, InferredTargets>> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:310]
-     ↳ Infers this plugin's targets onto every project holding a tsconfig at `projectTsconfigPath`, skipping the workspace…
-    └─> PluginService.buildExclusionFilter(…): Promise<FileFilter> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:85]
-       ↳ Builds the predicate for projects the workspace configuration excludes from every trace.
-      └─> PluginService.loadWorkspaceConfiguration(…): Promise<ResolvedCallidescopeConfiguration | undefined> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:217]
-         ↳ Loads the workspace configuration, or `undefined` when it cannot be read.
-        └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:63]
-           ↳ Loads a configuration, and says what the file itself declared and which file answered.
-          └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:210]
-             ↳ Loads a configuration, returning the authored object and the file it came from.
-            └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:99]
-               ↳ Resolves a configuration path against the working directory, and nothing else.
-              └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
+🚀 anonymous(…): Promise<CreateNodesResultArray> [projects/ic-suite/callidescope/callidescope-nx/src/index.ts:25]
+  └─> PluginService.inferTargets(args: InferTargetsArguments): Promise<Map<string, InferredTargets>> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:297]
+     ↳ Infers targets onto every `project.json` project holding a `projectTsconfigPath`, and onto the workspace…
+    └─> ReportOutputsService.collectReports(…): Promise<Map<string, Partial<Record<"markdownReport" | "mermaidReport", string>>>> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:27]
+       ↳ Each cached project's report files; the workspace's own is never cached.
+      └─> ReportOutputsService.map(…)(…): Promise<readonly [string, Partial<Record<"markdownReport" | "mermaidReport", string>>]> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:39]
+        └─> ReportOutputsService.readProjectReports(…): Promise<Partial<Record<"markdownReport" | "mermaidReport", string>>> [projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:71]
+           ↳ One project's report files; none when its configuration cannot load.
+          └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:63]
+             ↳ Loads a configuration, and says what the file itself declared and which file answered.
+            └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:213]
+               ↳ Loads a configuration, returning the authored object and the file it came from.
+              └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:102]
+                 ↳ Resolves a configuration path against the working directory, and nothing else.
+                └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
 ```
 
-**7. `resolveProjectsService`** — depth 2 · orphan-root
+**7. `ProjectsService.resolveDirectories`** — depth 4 · exported
 
 ```text
-🚀 resolveProjectsService(): Promise<ProjectsService> [projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:42]
+🚀 ProjectsService.resolveDirectories(…): ResolvedProjectDirectories [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:127]
+   ↳ Resolves project names and tags to workspace-relative roots, merging them and collecting unknown names rather than…
+  └─> ProjectsService.resolveProjectNames(…): ResolvedProjectSelection [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:147]
+     ↳ Resolves names and tags to project names, kept separate from directories because widening happens in names.
+    └─> ProjectsService.readProjects(graph: ProjectGraph): NxProject[] [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:73]
+       ↳ Lists every project the graph knows, sorted by name, keeping the root project, which resolves to `.`.
+      └─> ProjectsService.toSorted(…)(…): number [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:80]
+```
+
+**8. `ProjectsService.resolveProjectNames`** — depth 3 · exported
+
+```text
+🚀 ProjectsService.resolveProjectNames(…): ResolvedProjectSelection [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:147]
+   ↳ Resolves names and tags to project names, kept separate from directories because widening happens in names.
+  └─> ProjectsService.readProjects(graph: ProjectGraph): NxProject[] [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:73]
+     ↳ Lists every project the graph knows, sorted by name, keeping the root project, which resolves to `.`.
+    └─> ProjectsService.toSorted(…)(…): number [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:80]
+```
+
+**9. `ProjectsService.toDirectories`** — depth 3 · exported
+
+```text
+🚀 ProjectsService.toDirectories(args: { graph: ProjectGraph; projectNames: readonly string[]; }): string[] [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:185]
+   ↳ Maps project names to their workspace-relative roots, sorted and deduplicated.
+  └─> ProjectsService.readProjects(graph: ProjectGraph): NxProject[] [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:73]
+     ↳ Lists every project the graph knows, sorted by name, keeping the root project, which resolves to `.`.
+    └─> ProjectsService.toSorted(…)(…): number [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:80]
+```
+
+**10. `ProjectsService.readProjects`** — depth 2 · exported
+
+```text
+🚀 ProjectsService.readProjects(graph: ProjectGraph): NxProject[] [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:73]
+   ↳ Lists every project the graph knows, sorted by name, keeping the root project, which resolves to `.`.
+  └─> ProjectsService.toSorted(…)(…): number [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:80]
+```
+
+**11. `ProjectsService.resolveDependencyClosure`** — depth 2 · exported
+
+```text
+🚀 ProjectsService.resolveDependencyClosure(args: { graph: ProjectGraph; projectNames: readonly string[]; }): string[] [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:87]
+   ↳ Widens project names to their dependencies, not dependents, since stacks run downward.
+  └─> ProjectsService.filter(…)(name: string): boolean [projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:93]
+```
+
+**12. `resolveProjectsService`** — depth 2 · exported
+
+```text
+🚀 resolveProjectsService(): Promise<ProjectsService> [projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:49]
    ↳ Resolves the service that reads the workspace's Nx project graph.
   └─> resolvePluginContext(): Promise<INestApplicationContext> [projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:61]
      ↳ Builds or returns this process's NestJS context, caching the pending promise on `globalThis` so concurrent callers…
@@ -241,56 +298,83 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `traceExecutor` | 7 | `resolveScopeService`, `ScopeService.resolveScope`, `resolveOptionsService`, `resolvePluginService`, `PluginService.runTrace`, `OptionsService.readConfiguration`, `OptionsService.readFormat` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/trace/executor.ts:15` |
+| `AffectedProjectsService.list` | 7 | `SnapshotsService.listDeletions`, `NxService.listAffected`, `AffectedProjectsService.readProgramPath`, `AffectedProjectsService.filter(…)`, `AffectedProjectsService.map(…)`, `AffectedProjectsService.map(…)`, `AffectedProjectsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts:49` |
+| `OptionsService.resolvePluginOptions` | 6 | `OptionsService.refuseRenamedOptions`, `ConfigurationService.requireConfigurationPath`, `OptionsService.readString`, `ConfigurationService.requireProjectConfigurationPath`, `ConfigurationService.requireProjectTsconfigPath`, `OptionsService.readInputs` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:146` |
 | `ProjectsService.resolveProjectNames` | 6 | `ProjectsService.readProjects`, `ProjectsService.map(…)`, `ProjectsService.resolveTaggedNames`, `ProjectsService.map(…)`, `ProjectsService.readTags`, `ProjectsService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:147` |
-| `gateExecutor` | 6 | `resolveScopeService`, `ScopeService.resolveScope`, `resolveOptionsService`, `resolvePluginService`, `PluginService.runGate`, `OptionsService.readConfiguration` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/executor.ts:16` |
 
 <details>
-<summary>41 more callables</summary>
+<summary>68 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `OptionsService.readStringList` | 5 | `OptionsService.isUnknownArray`, `OptionsService.filter(…)`, `OptionsService.map(…)`, `OptionsService.flatMap(…)`, `OptionsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:96` |
-| `PluginService.inferTargets` | 5 | `OptionsService.resolvePluginOptions`, `PluginService.buildExclusionFilter`, `PluginService.holdsProgram`, `PluginService.buildInferredTargets`, `PluginService.isExcludedProject` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:310` |
-| `PluginService.runGateBatch` | 5 | `RunService.plan`, `PluginService.flatMap(…)`, `PluginService.map(…)`, `PluginService.traceWorkspace`, `PluginService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:418` |
-| `PluginService.runTrace` | 5 | `RunService.plan`, `PluginService.traceWorkspace`, `VerdictService.judge`, `RunService.renderMarkdown`, `VerdictService.explain` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:457` |
+| `PublishService.publish` | 6 | `RunService.prepare`, `CallidescopeService.measure`, `RunService.render`, `RunService.sync`, `PublishService.narrow`, `PublishService.judgeProjects` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/publish/publish.service.ts:85` |
+| `PluginService.inferTargets` | 6 | `OptionsService.resolvePluginOptions`, `PluginService.loadWorkspaceConfiguration`, `PluginService.buildExclusionFilter`, `PluginService.readProjects`, `ReportOutputsService.collectReports`, `PluginService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:297` |
+| `PluginService.runCheckBatch` | 5 | `RunService.plan`, `PluginService.flatMap(…)`, `PluginService.map(…)`, `PluginService.traceWorkspace`, `PluginService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:408` |
 | `AddressService.runExecutor` | 5 | `AddressService.filter(…)`, `ScopeService.resolveScope`, `OptionsService.readLookupOptions`, `AddressService.runDepth`, `AddressService.runBreadth` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:87` |
-| `gateBatchExecutor` | 5 | `map(…)`, `resolvePluginService`, `PluginService.runGateBatch`, `recordVerdicts`, `printFailures` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/batch-executor.ts:30` |
-| `OptionsService.resolvePluginOptions` | 4 | `ConfigurationService.requireConfigurationPath`, `OptionsService.readString`, `ConfigurationService.requireProjectConfigurationPath`, `ConfigurationService.requireProjectTsconfigPath` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:112` |
-| `PluginService.buildExclusionFilter` | 4 | `PluginService.loadWorkspaceConfiguration`, `ProjectConfigurationPathMismatchError.constructor`, `ProjectTsconfigPathMismatchError.constructor`, `FileFilterService.buildFileFilter` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:85` |
-| `PluginService.renderGateVerdict` | 4 | `VerdictService.judge`, `PluginService.some(…)`, `VerdictService.explain`, `MarkdownReportService.renderFindings` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:236` |
-| `PluginService.resolveTraceScope` | 4 | `ProjectsService.readProjectGraph`, `ProjectsService.resolveProjectNames`, `ProjectsService.resolveDependencyClosure`, `ProjectsService.resolveDirectories` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:358` |
-| `anonymous` | 4 | `resolvePluginService`, `PluginService.inferTargets`, `filter(…)`, `map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/index.ts:53` |
-| `resolveTask` | 4 | `resolveOptionsService`, `resolveScopeService`, `ScopeService.resolveScope`, `OptionsService.readConfiguration` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/batch-executor.ts:107` |
+| `CompareTaskService.runExecutor` | 5 | `ComparisonDeliveryService.readDestination`, `CompareTaskService.selectComparison`, `ComparisonDeliveryService.deliverNothing`, `ComparisonDeliveryService.deliver`, `CompareTaskService.renderSelection` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/compare-task.service.ts:89` |
+| `measureBatchExecutor` | 5 | `map(…)`, `checkTasks`, `filter(…)`, `writeTasks`, `filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:28` |
+| `checkTasks` | 5 | `map(…)`, `resolvePluginService`, `PluginService.runCheckBatch`, `recordVerdicts`, `printFailures` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:49` |
+| `OptionsService.readStringList` | 4 | `OptionsService.filter(…)`, `OptionsService.map(…)`, `OptionsService.flatMap(…)`, `OptionsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:128` |
+| `PluginService.renderVerdict` | 4 | `VerdictService.judge`, `PluginService.some(…)`, `VerdictService.explain`, `MarkdownReportService.renderFindings` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:221` |
+| `PluginService.resolveTraceScope` | 4 | `ProjectsService.readProjectGraph`, `ProjectsService.resolveProjectNames`, `ProjectsService.resolveDependencyClosure`, `ProjectsService.resolveDirectories` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:348` |
+| `MeasureTaskService.publishReports` | 4 | `MeasureTaskService.namesNoProject`, `ScopeService.resolveScope`, `PublishService.publish`, `OptionsService.readConfiguration` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:69` |
 | `ProjectsService.toDirectories` | 3 | `ProjectsService.map(…)`, `ProjectsService.readProjects`, `ProjectsService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:185` |
 | `VerdictService.judge` | 3 | `ProjectReportsService.findOwnedFindings`, `ProjectReportsService.findUnreadProjects`, `VerdictService.some(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/verdict/verdict.service.ts:67` |
-| `PluginService.runGate` | 3 | `RunService.plan`, `PluginService.traceWorkspace`, `PluginService.renderGateVerdict` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:395` |
+| `TargetsService.buildCallStackTargets` | 3 | `TargetsService.buildInputs`, `TargetsService.map(…)`, `TargetsService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/targets/targets.service.ts:45` |
+| `PluginService.buildExclusionFilter` | 3 | `ProjectConfigurationPathMismatchError.constructor`, `ProjectTsconfigPathMismatchError.constructor`, `FileFilterService.buildFileFilter` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:88` |
+| `PluginService.readProjects` | 3 | `PluginService.map(…)`, `WorkspaceProjectService.find`, `PluginService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:175` |
+| `PluginService.runCheck` | 3 | `RunService.plan`, `PluginService.traceWorkspace`, `PluginService.renderVerdict` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:385` |
 | `ScopeService.resolveScope` | 3 | `OptionsService.readStringList`, `PluginService.resolveTraceScope`, `PluginService.describeRefusedScope` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/scope/scope.service.ts:34` |
-| `OptionsService.readLookupOptions` | 2 | `OptionsService.readConfiguration`, `OptionsService.readFormat` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:79` |
+| `MeasureTaskService.selectCheck` | 3 | `MeasureTaskService.namesNoProject`, `ScopeService.resolveScope`, `OptionsService.readConfiguration` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:128` |
+| `anonymous` | 3 | `resolvePluginService`, `PluginService.inferTargets`, `flatMap(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/index.ts:25` |
+| `resolveTask` | 3 | `resolveMeasureTaskService`, `MeasureTaskService.selectCheck`, `readFailure` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:128` |
+| `writeTasks` | 3 | `resolveMeasureTaskService`, `MeasureTaskService.publishReports`, `readFailure` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:158` |
+| `OptionsService.readLookupOptions` | 2 | `OptionsService.readConfiguration`, `OptionsService.readFormat` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:111` |
 | `ProjectsService.readTags` | 2 | `ProjectsService.toSorted(…)`, `ProjectsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:29` |
 | `ProjectsService.resolveTaggedNames` | 2 | `ProjectsService.filter(…)`, `ProjectsService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:39` |
 | `ProjectsService.readProjects` | 2 | `ProjectsService.toSorted(…)`, `ProjectsService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:73` |
 | `ProjectsService.resolveDependencyClosure` | 2 | `ProjectsService.filter(…)`, `ProjectsService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:87` |
 | `ProjectsService.resolveDirectories` | 2 | `ProjectsService.resolveProjectNames`, `ProjectsService.toDirectories` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/projects/projects.service.ts:127` |
+| `PublishService.judgeProjects` | 2 | `VerdictService.judge`, `VerdictService.explain` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/publish/publish.service.ts:36` |
+| `ReportOutputsService.collectReports` | 2 | `ReportOutputsService.filter(…)`, `ReportOutputsService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:27` |
+| `ReportOutputsService.readProjectReports` | 2 | `ConfigurationService.loadConfigurationFile`, `ReportOutputsService.listReports` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:71` |
+| `PluginService.flatMap(…)` | 2 | `PluginService.holdsProgram`, `PluginService.isExcludedProject` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:189` |
+| `PluginService.map(…)` | 2 | `TargetsService.buildLookupTargets`, `TargetsService.buildCallStackTargets` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:326` |
+| `AffectedProjectsService.readProgramPath` | 2 | `ConfigurationService.loadConfigurationFile`, `ConfigurationService.requireProjectTsconfigPath` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts:34` |
+| `CompareTaskService.renderSelection` | 2 | `BranchComparisonService.compareReferences`, `ComparisonReportService.render` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/compare-task.service.ts:37` |
+| `CompareTaskService.selectComparison` | 2 | `OptionsService.readConfiguration`, `AffectedProjectsService.list` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/compare-task/compare-task.service.ts:54` |
+| `MeasureTaskService.checkProject` | 2 | `MeasureTaskService.selectCheck`, `PluginService.runCheck` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:38` |
+| `MeasureTaskService.runExecutor` | 2 | `MeasureTaskService.publishReports`, `MeasureTaskService.checkProject` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:110` |
 | `breadthExecutor` | 2 | `resolveAddressService`, `AddressService.runExecutor` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/breadth/executor.ts:11` |
+| `compareExecutor` | 2 | `resolveCompareTaskService`, `CompareTaskService.runExecutor` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/compare/executor.ts:11` |
 | `depthExecutor` | 2 | `resolveAddressService`, `AddressService.runExecutor` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/depth/executor.ts:11` |
-| `OptionsService.readConfiguration` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:58` |
-| `OptionsService.readFormat` | 1 | `OptionsService.find(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:69` |
+| `measureExecutor` | 2 | `resolveMeasureTaskService`, `MeasureTaskService.runExecutor` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/executor.ts:11` |
+| `OptionsService.readInputs` | 1 | `OptionsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:53` |
+| `OptionsService.flatMap(…)` | 1 | `OptionsService.isInputObject` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:56` |
+| `OptionsService.refuseRenamedOptions` | 1 | `OptionRenamedError.constructor` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:76` |
+| `OptionsService.readConfiguration` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:90` |
+| `OptionsService.readFormat` | 1 | `OptionsService.find(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/options/options.service.ts:101` |
 | `VerdictService.reportUnreadProjects` | 1 | `VerdictService.map(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/verdict/verdict.service.ts:28` |
 | `VerdictService.explain` | 1 | `VerdictService.reportUnreadProjects` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/verdict/verdict.service.ts:55` |
-| `PluginService.loadWorkspaceConfiguration` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:217` |
-| `PluginService.traceWorkspace` | 1 | `CallidescopeService.trace` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:268` |
-| `PluginService.describeRefusedScope` | 1 | `PluginService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:293` |
-| `PluginService.map(…)` | 1 | `PluginService.renderGateVerdict` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:443` |
+| `PublishService.narrow` | 1 | `PublishService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/publish/publish.service.ts:56` |
+| `ReportOutputsService.map(…)` | 1 | `ReportOutputsService.readProjectReports` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:39` |
+| `ReportOutputsService.listReports` | 1 | `ReportOutputsService.toPath` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/report-outputs/report-outputs.service.ts:54` |
+| `TargetsService.buildLookupTargets` | 1 | `TargetsService.lookup` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/targets/targets.service.ts:100` |
+| `TargetsService.lookup` | 1 | `TargetsService.buildInputs` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/modules/targets/targets.service.ts:103` |
+| `PluginService.loadWorkspaceConfiguration` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:159` |
+| `PluginService.traceWorkspace` | 1 | `CallidescopeService.measure` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:253` |
+| `PluginService.describeRefusedScope` | 1 | `PluginService.filter(…)` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:280` |
+| `PluginService.map(…)` | 1 | `PluginService.renderVerdict` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/plugin/plugin.service.ts:433` |
 | `AddressService.lookup` | 1 | `AddressLookupService.locate` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:43` |
 | `AddressService.runBreadth` | 1 | `AddressService.lookup` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:75` |
 | `AddressService.runDepth` | 1 | `AddressService.lookup` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/address/address.service.ts:80` |
+| `MeasureTaskService.namesNoProject` | 1 | `OptionsService.readStringList` | `projects/ic-suite/callidescope/callidescope-nx/src/modules/measure-task/measure-task.service.ts:57` |
 | `resolveAddressService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:21` |
-| `resolveOptionsService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:28` |
-| `resolvePluginService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:35` |
-| `resolveProjectsService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:42` |
-| `resolveScopeService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:49` |
-| `map(…)` | 1 | `resolveTask` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/gate/batch-executor.ts:34` |
+| `resolveCompareTaskService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:28` |
+| `resolveMeasureTaskService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:35` |
+| `resolvePluginService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:42` |
+| `resolveProjectsService` | 1 | `resolvePluginContext` | `projects/ic-suite/callidescope/callidescope-nx/src/plugin-context.utilities.ts:49` |
+| `map(…)` | 1 | `resolveTask` | `projects/ic-suite/callidescope/callidescope-nx/src/executors/measure/batch-executor.ts:54` |
 
 </details>
 <!-- callidescope:end -->

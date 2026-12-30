@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1180 |
-| Files | 194 |
-| Calls traced | 1333 |
-| Call stacks | 51 |
-| Deepest stack | 7 |
+| Callables | 1196 |
+| Files | 200 |
+| Calls traced | 1343 |
+| Call stacks | 87 |
+| Deepest stack | 12 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 112 |
+| Unfollowable calls | 114 |
 
 ### Limits
 
@@ -20,20 +20,179 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallableDepth` | 7 |
+| `maximumCallableDepth` | 12 |
 | `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
 
-**1. `PostgresqlErdCommand.run`** — depth ≥ 7 · decorated-method
+**1. `QuerySqlPaginationService.compilePage`** — depth ≥ 12 · exported
+
+```text
+🚀 QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
+   ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
+  └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
+     ↳ Each sorting facet's term, then the map's ties.
+    └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
+      └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
+         ↳ The term records are sorted by, null for a record with no value.
+        └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
+           ↳ The place of the first value a record holds, in menu order.
+          └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
+            └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
+               ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
+              └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+                 ↳ Flags or links compared, one function deep to spare the call stack.
+                └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+                  └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+                     ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+                    └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+                       ↳ Whether a record holds any of the ids, null for one with no links read.
+                      └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+                         ↳ The place of a question among those asked, once each.
+```
+
+**2. `QuerySqlGroupingService.compileFacet`** — depth ≥ 11 · exported
+
+```text
+🚀 QuerySqlGroupingService.compileFacet(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:272]
+   ↳ A page of one facet's headings for each `path`: `total`, `items`, `slug`, `count` and metrics.
+  └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:392]
+     ↳ The records a filter keeps, once for each opened path they are under.
+    └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:343]
+       ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+      └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:354]
+        └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72]
+           ↳ One condition, true or false and never null.
+          └─> QuerySqlFilteringService.heldSql(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127]
+             ↳ A condition on flags or links, or undefined when they do not take it.
+            └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+               ↳ Flags or links compared, one function deep to spare the call stack.
+              └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+                └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+                   ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+                  └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+                     ↳ Whether a record holds any of the ids, null for one with no links read.
+                    └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+                       ↳ The place of a question among those asked, once each.
+```
+
+**3. `QuerySqlSortingService.compileSorting`** — depth ≥ 11 · exported
+
+```text
+🚀 QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
+   ↳ Each sorting facet's term, then the map's ties.
+  └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
+    └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
+       ↳ The term records are sorted by, null for a record with no value.
+      └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
+         ↳ The place of the first value a record holds, in menu order.
+        └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
+          └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
+             ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
+            └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+               ↳ Flags or links compared, one function deep to spare the call stack.
+              └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+                └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+                   ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+                  └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+                     ↳ Whether a record holds any of the ids, null for one with no links read.
+                    └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+                       ↳ The place of a question among those asked, once each.
+```
+
+<details>
+<summary>84 more call stacks</summary>
+
+**4. `QuerySqlFilteringService.compileKept`** — depth ≥ 10 · exported
+
+```text
+🚀 QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:392]
+   ↳ The records a filter keeps, once for each opened path they are under.
+  └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:343]
+     ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+    └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:354]
+      └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72]
+         ↳ One condition, true or false and never null.
+        └─> QuerySqlFilteringService.heldSql(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127]
+           ↳ A condition on flags or links, or undefined when they do not take it.
+          └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+             ↳ Flags or links compared, one function deep to spare the call stack.
+            └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+              └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+                 ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+                └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+                   ↳ Whether a record holds any of the ids, null for one with no links read.
+                  └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+                     ↳ The place of a question among those asked, once each.
+```
+
+**5. `QuerySqlFilteringService.compileFilter`** — depth ≥ 9 · exported
+
+```text
+🚀 QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:343]
+   ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+  └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:354]
+    └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72]
+       ↳ One condition, true or false and never null.
+      └─> QuerySqlFilteringService.heldSql(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127]
+         ↳ A condition on flags or links, or undefined when they do not take it.
+        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+           ↳ Flags or links compared, one function deep to spare the call stack.
+          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+                 ↳ Whether a record holds any of the ids, null for one with no links read.
+                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+                   ↳ The place of a question among those asked, once each.
+```
+
+**6. `QuerySqlFilteringService.compileHeading`** — depth ≥ 8 · exported
+
+```text
+🚀 QuerySqlFilteringService.compileHeading(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:371]
+   ↳ The condition of an opened heading: `IS` its value, but that a column's `other` is having no value.
+  └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72]
+     ↳ One condition, true or false and never null.
+    └─> QuerySqlFilteringService.heldSql(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127]
+       ↳ A condition on flags or links, or undefined when they do not take it.
+      └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+         ↳ Flags or links compared, one function deep to spare the call stack.
+        └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+          └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+             ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+            └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+               ↳ Whether a record holds any of the ids, null for one with no links read.
+              └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+                 ↳ The place of a question among those asked, once each.
+```
+
+**7. `GraphRepository.findShortestPath`** — depth ≥ 7 · exported
+
+```text
+🚀 GraphRepository.findShortestPath(…): Promise<GraphSubgraph<Node> | null> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:489]
+   ↳ A path from `source` down to `target` with the fewest edges, or null.
+  └─> GraphRepository.findPaths(…): Promise<GraphSubgraph<Node>[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:468]
+     ↳ The paths from `source` down to `target` that pass no node twice, shortest first, within a depth and up to a limit.
+    └─> GraphRepository.findEdgesBetween(source: GraphKey, target: GraphKey): Promise<GraphRepositoryEdge[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:140]
+       ↳ The edges on every walk from `source` to `target`.
+      └─> GraphRepository.describeEdges(): GraphEdges [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:92]
+         ↳ The edges walked: their repository, and the quoted names a walk needs.
+        └─> GraphRepository.nameOf(property: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:103]
+          └─> GraphRepository.quote(path: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:300]
+             ↳ Quotes a dotted path the way the connection's driver does.
+            └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
+```
+
+**8. `PostgresqlErdCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 PostgresqlErdCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:142]
    ↳ Generates selected outputs, or checks them without writing.
   └─> PostgresqlErdModelService.readModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330]
      ↳ Imports matched files and returns validated entity metadata, adding external relation targets as name-only entities.
-    └─> PostgresqlErdModelService.map(…)(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "closure-table" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:345]
-      └─> PostgresqlErdModelService.getEntityModel(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; name: string; relations: { cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"; name: string; target: string; }[]; tableName: string; kind?: "closure-table" | ... 3 more ... | undefined; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:142]
+    └─> PostgresqlErdModelService.map(…)(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; kind?: "closure-table" | "join-table" | "materialized-view" | "view" | undefined; name: string; relations: { ...; }[]; tableName: string; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:345]
+      └─> PostgresqlErdModelService.getEntityModel(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; kind?: "closure-table" | "join-table" | "materialized-view" | "view" | undefined; name: string; relations: { ...; }[]; tableName: string; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:142]
          ↳ Builds one entity record from TypeORM's decorator metadata.
         └─> PostgresqlErdModelService.getEntityColumns(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; }[] [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:101]
            ↳ Reads column options or emitted property types across an entity's bases.
@@ -42,7 +201,23 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Narrows decorator targets to class constructors.
 ```
 
-**2. `PostgresqlSyncCommand.run`** — depth ≥ 7 · decorated-method
+**9. `AnalyticalIngestService.query`** — depth ≥ 7 · exported
+
+```text
+🚀 AnalyticalIngestService.query(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:322]
+   ↳ Runs one statement on `<schema>_analytical`, capped, spilled and sorted, in one transaction, singly per process.
+  └─> AnalyticalIngestService.queryInTransaction(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:103]
+     ↳ Runs the statement in a transaction, repairing the session on failure.
+    └─> AnalyticalIngestService.repairSession(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:157]
+       ↳ Rolls back, then recycles DuckDB; a session either fails on is destroyed.
+      └─> AnalyticalIngestService.attempt(…)(): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:170]
+        └─> AnalyticalIngestService.recycleWithinDeadline(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:138]
+           ↳ Recycles the session's DuckDB, failing when that hangs: ending the connection is then what frees the query's place.
+          └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:140]
+            └─> AnalyticalIngestService.setTimeout(…)(): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:141]
+```
+
+**10. `PostgresqlSyncCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 PostgresqlSyncCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:204]
@@ -59,7 +234,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:112]
 ```
 
-**3. `PostgresqlImportCommand.run`** — depth ≥ 7 · decorated-method
+**11. `PostgresqlImportCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 PostgresqlImportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-import/postgresql-import.command.ts:356]
@@ -76,10 +251,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PostgresqlTablesService.map(…)(part: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:46]
 ```
 
-<details>
-<summary>48 more call stacks</summary>
-
-**4. `IngestAnalyticalDataCommand.run`** — depth ≥ 7 · decorated-method
+**12. `IngestAnalyticalDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 IngestAnalyticalDataCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/ingest-analytical-data/ingest-analytical-data.command.ts:149]
@@ -96,43 +268,43 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:112]
 ```
 
-**5. `RenderDirectedAcyclicGraphDataCommand.run`** — depth ≥ 7 · decorated-method
+**13. `RenderDirectedAcyclicGraphDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RenderDirectedAcyclicGraphDataCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts:176]
    ↳ Validates the options, then draws the picked entity.
-  └─> RenderEntitiesService.prepareEdge(…): Promise<GraphEdgeTarget> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:347]
+  └─> RenderEntitiesService.prepareEdge(…): Promise<GraphEdgeTarget> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:348]
      ↳ Imports the entities, picks the one edge entity of `kinds` to draw, and checks its columns, before any connection opens.
-    └─> RenderEntitiesService.pickEdge(…): GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:292]
+    └─> RenderEntitiesService.pickEdge(…): GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:293]
        ↳ The `@DirectedAcyclicGraph` or `@Graph` entity of one of `kinds` that the command draws; `table` picks among several.
-      └─> RenderEntitiesService.pickEdgeCandidate(…): GraphEdgeCandidate [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:158]
+      └─> RenderEntitiesService.pickEdgeCandidate(…): GraphEdgeCandidate [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:159]
          ↳ The one edge entity of `kinds` the command draws; `table` picks among several.
-        └─> RenderEntitiesService.namedEdges(…): [GraphEdgeCandidate, ...GraphEdgeCandidate[]] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:138]
+        └─> RenderEntitiesService.namedEdges(…): [GraphEdgeCandidate, ...GraphEdgeCandidate[]] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:139]
            ↳ The edge entities `table` names, or all of them without it.
-          └─> RenderEntitiesService.tableNames(candidates: readonly (GraphEdgeCandidate | GraphTreeCandidate)[]): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:186]
+          └─> RenderEntitiesService.tableNames(candidates: readonly (GraphEdgeCandidate | GraphTreeCandidate)[]): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:187]
              ↳ The table name of each candidate, in order.
-            └─> RenderEntitiesService.map(…)(candidate: GraphEdgeCandidate | GraphTreeCandidate): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:189]
+            └─> RenderEntitiesService.map(…)(candidate: GraphEdgeCandidate | GraphTreeCandidate): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:190]
 ```
 
-**6. `RenderGraphDataCommand.run`** — depth ≥ 7 · decorated-method
+**14. `RenderGraphDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RenderGraphDataCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-graph-data/render-graph-data.command.ts:176]
    ↳ Validates the options, then draws the picked entity.
-  └─> RenderEntitiesService.prepareEdge(…): Promise<GraphEdgeTarget> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:347]
+  └─> RenderEntitiesService.prepareEdge(…): Promise<GraphEdgeTarget> [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:348]
      ↳ Imports the entities, picks the one edge entity of `kinds` to draw, and checks its columns, before any connection opens.
-    └─> RenderEntitiesService.pickEdge(…): GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:292]
+    └─> RenderEntitiesService.pickEdge(…): GraphEntity [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:293]
        ↳ The `@DirectedAcyclicGraph` or `@Graph` entity of one of `kinds` that the command draws; `table` picks among several.
-      └─> RenderEntitiesService.pickEdgeCandidate(…): GraphEdgeCandidate [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:158]
+      └─> RenderEntitiesService.pickEdgeCandidate(…): GraphEdgeCandidate [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:159]
          ↳ The one edge entity of `kinds` the command draws; `table` picks among several.
-        └─> RenderEntitiesService.namedEdges(…): [GraphEdgeCandidate, ...GraphEdgeCandidate[]] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:138]
+        └─> RenderEntitiesService.namedEdges(…): [GraphEdgeCandidate, ...GraphEdgeCandidate[]] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:139]
            ↳ The edge entities `table` names, or all of them without it.
-          └─> RenderEntitiesService.tableNames(candidates: readonly (GraphEdgeCandidate | GraphTreeCandidate)[]): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:186]
+          └─> RenderEntitiesService.tableNames(candidates: readonly (GraphEdgeCandidate | GraphTreeCandidate)[]): string[] [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:187]
              ↳ The table name of each candidate, in order.
-            └─> RenderEntitiesService.map(…)(candidate: GraphEdgeCandidate | GraphTreeCandidate): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:189]
+            └─> RenderEntitiesService.map(…)(candidate: GraphEdgeCandidate | GraphTreeCandidate): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:190]
 ```
 
-**7. `RenderTreeDataCommand.run`** — depth ≥ 7 · decorated-method
+**15. `RenderTreeDataCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RenderTreeDataCommand.run(_passedParameters: string[], options: GraphCommandOptions): Promise<void> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/render-tree-data.command.ts:203]
@@ -150,7 +322,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> RenderMermaidSectionsService.map(…)(node: GraphNode): [string, string] [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:50]
 ```
 
-**8. `TypeormMigrationSqlCommand.run`** — depth 7 · decorated-method
+**16. `TypeormMigrationSqlCommand.run`** — depth 7 · decorated-method
 
 ```text
 🚀 TypeormMigrationSqlCommand.run(…): Promise<void> [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts:108]
@@ -168,24 +340,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> TypeormMigrationSqlExtractorService.map(…)(entry: Dirent<string>): string [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:60]
 ```
 
-**9. `GraphRepository.findShortestPath`** — depth ≥ 7 · orphan-root
-
-```text
-🚀 GraphRepository.findShortestPath(…): Promise<GraphSubgraph<Node> | null> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:489]
-   ↳ A path from `source` down to `target` with the fewest edges, or null.
-  └─> GraphRepository.findPaths(…): Promise<GraphSubgraph<Node>[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:468]
-     ↳ The paths from `source` down to `target` that pass no node twice, shortest first, within a depth and up to a limit.
-    └─> GraphRepository.findEdgesBetween(source: GraphKey, target: GraphKey): Promise<GraphRepositoryEdge[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:140]
-       ↳ The edges on every walk from `source` to `target`.
-      └─> GraphRepository.describeEdges(): GraphEdges [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:92]
-         ↳ The edges walked: their repository, and the quoted names a walk needs.
-        └─> GraphRepository.nameOf(property: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:103]
-          └─> GraphRepository.quote(path: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:300]
-             ↳ Quotes a dotted path the way the connection's driver does.
-            └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
-```
-
-**10. `GraphRepositoryModule.useFactory`** — depth ≥ 7 · orphan-root
+**17. `GraphRepositoryModule.useFactory`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 GraphRepositoryModule.useFactory(dataSource: DataSource): GraphRepository<object> [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:32]
@@ -202,7 +357,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**11. `RenderDirectedAcyclicGraphDataCommand.read`** — depth ≥ 7 · orphan-root
+**18. `RenderDirectedAcyclicGraphDataCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RenderDirectedAcyclicGraphDataCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts:195]
@@ -219,7 +374,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ A key naming an edge: undirected, it is the same from either end.
 ```
 
-**12. `RenderGraphDataCommand.read`** — depth ≥ 7 · orphan-root
+**19. `RenderGraphDataCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RenderGraphDataCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-graph-data/render-graph-data.command.ts:195]
@@ -236,7 +391,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ A key naming an edge: undirected, it is the same from either end.
 ```
 
-**13. `RenderTreeDataCommand.read`** — depth ≥ 7 · orphan-root
+**20. `RenderTreeDataCommand.read`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RenderTreeDataCommand.read(paging: GraphPaging | undefined): Promise<GraphModel> [projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/render-tree-data.command.ts:218]
@@ -254,37 +409,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**14. `PostgresqlSeedCommand.run`** — depth ≥ 6 · decorated-method
-
-```text
-🚀 PostgresqlSeedCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.command.ts:90]
-   ↳ Seeds the project as the options say.
-  └─> PostgresqlSeedService.plan(options: PostgresqlSeedCommandOptions): PostgresqlSeedPlan [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:197]
-     ↳ Validates every option and the source.
-    └─> PostgresqlSeedService.limitsOf(…): Pick<PostgresqlSeedPlan, "filters" | "period"> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:65]
-       ↳ The filters with each placeholder filled as a quoted SQL literal.
-      └─> PostgresqlSeedService.map(…)(template: string): string [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:96]
-        └─> PostgresqlSeedService.replaceAll(…)(placeholder: string, name: string, offset: number): string [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:99]
-          └─> PostgresqlSeedError.constructor(message: string): PostgresqlSeedError [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.constants.ts:75]
-```
-
-**15. `anonymous`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 anonymous(target: object): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:121]
-  └─> generateEdgeEntity(…): GraphGeneratedEdge [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:90]
-     ↳ Generates the edge entity, as `@Tree` does its closure table, and registers it with TypeORM.
-    └─> planEdge(…): GraphGeneratedPlan [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:325]
-       ↳ Checks the entities can be joined, then names the edge's columns and table.
-      └─> assertOwnEndpointsUnmarked(graph: GraphEntity, edge: string): void [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:176]
-         ↳ Passes unless `graph` marks endpoints of its own, which a generated edge replaces.
-        └─> edgePropertiesOf(entity: GraphEntity, role: GraphEdgeRole): string[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:45]
-           ↳ The property names marked under `role` up the class chain, nearest class first and without repeats, so a redeclared…
-          └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:17]
-             ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
-```
-
-**16. `GraphRepository.findAncestors`** — depth 6 · orphan-root
+**21. `GraphRepository.findAncestors`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findAncestors(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:409]
@@ -300,7 +425,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**17. `GraphRepository.findChildren`** — depth 6 · orphan-root
+**22. `GraphRepository.findChildren`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findChildren(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:417]
@@ -316,7 +441,22 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**18. `GraphRepository.findDescendants`** — depth 6 · orphan-root
+**23. `GraphRepository.findConnectedComponents`** — depth ≥ 6 · exported
+
+```text
+🚀 GraphRepository.findConnectedComponents(options?: GraphFindOptions<Node>): Promise<GraphSubgraph<Node>[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:425]
+   ↳ The parts of the graph no edge joins, whichever way edges run: every node once, in two queries.
+  └─> GraphRepository.findStored(options: GraphFindOptions<Node>): Promise<GraphSubgraph<Node>> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:187]
+     ↳ Every node, and every edge joining two of them.
+    └─> GraphRepository.describeEdges(): GraphEdges [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:92]
+       ↳ The edges walked: their repository, and the quoted names a walk needs.
+      └─> GraphRepository.nameOf(property: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:103]
+        └─> GraphRepository.quote(path: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:300]
+           ↳ Quotes a dotted path the way the connection's driver does.
+          └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
+```
+
+**24. `GraphRepository.findDescendants`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findDescendants(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:447]
@@ -332,7 +472,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**19. `GraphRepository.findLeaves`** — depth 6 · orphan-root
+**25. `GraphRepository.findLeaves`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findLeaves(options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:455]
@@ -347,7 +487,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**20. `GraphRepository.findParents`** — depth 6 · orphan-root
+**26. `GraphRepository.findParents`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findParents(nodes: GraphNodes<Node>, options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:460]
@@ -363,7 +503,22 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The entity has no single primary key to walk by.
 ```
 
-**21. `GraphRepository.findRoots`** — depth 6 · orphan-root
+**27. `GraphRepository.findPaths`** — depth ≥ 6 · exported
+
+```text
+🚀 GraphRepository.findPaths(…): Promise<GraphSubgraph<Node>[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:468]
+   ↳ The paths from `source` down to `target` that pass no node twice, shortest first, within a depth and up to a limit.
+  └─> GraphRepository.findEdgesBetween(source: GraphKey, target: GraphKey): Promise<GraphRepositoryEdge[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:140]
+     ↳ The edges on every walk from `source` to `target`.
+    └─> GraphRepository.describeEdges(): GraphEdges [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:92]
+       ↳ The edges walked: their repository, and the quoted names a walk needs.
+      └─> GraphRepository.nameOf(property: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:103]
+        └─> GraphRepository.quote(path: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:300]
+           ↳ Quotes a dotted path the way the connection's driver does.
+          └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
+```
+
+**28. `GraphRepository.findRoots`** — depth 6 · exported
 
 ```text
 🚀 GraphRepository.findRoots(options?: GraphFindOptions<Node>): Promise<Node[]> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:484]
@@ -378,7 +533,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**22. `GraphRepository.withEdges`** — depth ≥ 6 · orphan-root
+**29. `GraphRepository.withEdges`** — depth ≥ 6 · exported
 
 ```text
 🚀 GraphRepository.withEdges(edge: GraphEntity): this [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:502]
@@ -395,12 +550,27 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**23. `createDataSource`** — depth 6 · orphan-root
+**30. `PostgresqlErdModelService.readModel`** — depth ≥ 6 · exported
+
+```text
+🚀 PostgresqlErdModelService.readModel(fileGlobs: string[]): Promise<PostgresqlErdModel> [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330]
+   ↳ Imports matched files and returns validated entity metadata, adding external relation targets as name-only entities.
+  └─> PostgresqlErdModelService.map(…)(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; kind?: "closure-table" | "join-table" | "materialized-view" | "view" | undefined; name: string; relations: { ...; }[]; tableName: string; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:345]
+    └─> PostgresqlErdModelService.getEntityModel(…): { columns: { name: string; nullable: boolean; primaryKey: boolean; type: string; }[]; kind?: "closure-table" | "join-table" | "materialized-view" | "view" | undefined; name: string; relations: { ...; }[]; tableName: string; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:142]
+       ↳ Builds one entity record from TypeORM's decorator metadata.
+      └─> PostgresqlErdModelService.getEntityColumns(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; }[] [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:101]
+         ↳ Reads column options or emitted property types across an entity's bases.
+        └─> PostgresqlErdModelService.map(…)(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:112]
+          └─> PostgresqlErdModelService.isEntityClass(value: unknown): value is PostgresqlErdEntityClass [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:252]
+             ↳ Narrows decorator targets to class constructors.
+```
+
+**31. `createDataSource`** — depth 6 · exported
 
 ```text
 🚀 createDataSource(…): DataSource [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:62]
    ↳ The `DataSource` a project's TypeORM command-line entry exports, built from the same options as…
-  └─> withGeneratedEntities(…): NonNullable<MixedList<string | Function | EntitySchema<any>> | undefined> [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:291]
+  └─> withGeneratedEntities(…): NonNullable<MixedList<string | EntitySchema<any> | Function> | undefined> [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:291]
      ↳ `entities` plus the edge, node, and graph entities that each `@Graph` or `@DirectedAcyclicGraph` among them generates,…
     └─> generatedEntitiesOf(entities: readonly unknown[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:56]
        ↳ The edge, node, and graph entities of each generated edge whose graph is among `entities`, other than those `entities`…
@@ -412,7 +582,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**24. `PostgresqlService.createTypeOrmOptions`** — depth ≥ 6 · orphan-root
+**32. `PostgresqlService.createTypeOrmOptions`** — depth ≥ 6 · exported
 
 ```text
 🚀 PostgresqlService.createTypeOrmOptions(): TypeOrmModuleOptions [projects/common/persistence/src/modules/postgresql/postgresql.service.ts:68]
@@ -429,7 +599,127 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
 ```
 
-**25. `PostgresqlExportCommand.run`** — depth ≥ 5 · decorated-method
+**33. `QuerySqlFilteringService.compileValueHeading`** — depth ≥ 6 · exported
+
+```text
+🚀 QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
+   ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
+  └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
+     ↳ Flags or links compared, one function deep to spare the call stack.
+    └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
+      └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+         ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+        └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+           ↳ Whether a record holds any of the ids, null for one with no links read.
+          └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+             ↳ The place of a question among those asked, once each.
+```
+
+**34. `QuerySqlGroupingService.compileHeadingJoin`** — depth ≥ 6 · exported
+
+```text
+🚀 QuerySqlGroupingService.compileHeadingJoin(field: string, context: HeadingContext): HeadingSql [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:296]
+   ↳ Each record's headings to group by: a row for each, or one of nulls.
+  └─> QuerySqlGroupingService.keyOf(…): HeadingKey [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:99]
+     ↳ The one key an attribute heads each record by, stored or a project's own.
+    └─> QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:177]
+       ↳ The number a record's link stands for, or that of holding none.
+      └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:167]
+         ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
+        └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:92]
+           ↳ The least number of those a record holds, null for none.
+          └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+             ↳ The place of a question among those asked, once each.
+```
+
+**35. `PostgresqlSeedCommand.run`** — depth ≥ 6 · decorated-method
+
+```text
+🚀 PostgresqlSeedCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.command.ts:90]
+   ↳ Seeds the project as the options say.
+  └─> PostgresqlSeedService.plan(options: PostgresqlSeedCommandOptions): PostgresqlSeedPlan [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:197]
+     ↳ Validates every option and the source.
+    └─> PostgresqlSeedService.limitsOf(…): Pick<PostgresqlSeedPlan, "filters" | "period"> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:65]
+       ↳ The filters with each placeholder filled as a quoted SQL literal.
+      └─> PostgresqlSeedService.map(…)(template: string): string [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:96]
+        └─> PostgresqlSeedService.replaceAll(…)(placeholder: string, name: string, offset: number): string [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:99]
+          └─> PostgresqlSeedError.constructor(message: string): PostgresqlSeedError [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.constants.ts:75]
+```
+
+**36. `anonymous`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 anonymous(target: object): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:121]
+  └─> generateEdgeEntity(…): GraphGeneratedEdge [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:90]
+     ↳ Generates the edge entity, as `@Tree` does its closure table, and registers it with TypeORM.
+    └─> planEdge(…): GraphGeneratedPlan [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:325]
+       ↳ Checks the entities can be joined, then names the edge's columns and table.
+      └─> assertOwnEndpointsUnmarked(graph: GraphEntity, edge: string): void [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:176]
+         ↳ Passes unless `graph` marks endpoints of its own, which a generated edge replaces.
+        └─> edgePropertiesOf(entity: GraphEntity, role: GraphEdgeRole): string[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:45]
+           ↳ The property names marked under `role` up the class chain, nearest class first and without repeats, so a redeclared…
+          └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:17]
+             ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**37. `getGraphEdgeMetadata`** — depth ≥ 5 · exported
+
+```text
+🚀 getGraphEdgeMetadata(source: GraphEntity): GraphEdgeMetadata [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:65]
+   ↳ Describes `source` by its decorators, or its generated edge's.
+  └─> requiredEdgeProperty(entity: GraphEntity, role: GraphEdgeRole): string [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:145]
+     ↳ The one property under `role`, which an edge must have.
+    └─> singleEdgeProperty(entity: GraphEntity, role: GraphEdgeRole): string | undefined [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:82]
+       ↳ The one property under `role`, or `undefined` when none is marked.
+      └─> edgePropertiesOf(entity: GraphEntity, role: GraphEdgeRole): string[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:45]
+         ↳ The property names marked under `role` up the class chain, nearest class first and without repeats, so a redeclared…
+        └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:17]
+           ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**38. `RenderMermaidService.render`** — depth 5 · exported
+
+```text
+🚀 RenderMermaidService.render(graph: GraphModel, options?: GraphMermaidOptions): GraphMermaidRendering [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:272]
+   ↳ Draws `graph` as the diagram `options` name: a flowchart by default, see `renderGraphMermaid`, or a file tree, see…
+  └─> RenderMermaidService.renderGraphFileTree(graph: GraphModel, options?: GraphMermaidOptions): GraphMermaidRendering [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:215]
+     ↳ Draws `graph` as a text tree, one line per node.
+    └─> RenderMermaidSectionsService.findNeighborhoods(graph: GraphModel): GraphNeighborhood[] [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:161]
+       ↳ Splits the model into weakly connected, titled neighborhoods.
+      └─> RenderMermaidSectionsService.groupMembers(graph: GraphModel): Map<string, { edges: GraphEdge[]; nodes: GraphNode[]; }> [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:47]
+         ↳ The nodes and edges of each weakly connected group, in order of its first node.
+        └─> RenderMermaidSectionsService.map(…)(node: GraphNode): [string, string] [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:50]
+```
+
+**39. `PostgresqlConnectionService.typeOrmOptions`** — depth 5 · exported
+
+```text
+🚀 PostgresqlConnectionService.typeOrmOptions(…): TypeOrmModuleOptions [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:74]
+   ↳ Builds TypeORM's module options for `connection`, expanding generated graph entities and retrying only non-migration…
+  └─> generatedEntitiesOf(entities: readonly unknown[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:56]
+     ↳ The edge, node, and graph entities of each generated edge whose graph is among `entities`, other than those `entities`…
+    └─> withGeneratedEdges(entities: readonly GraphEntity[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:127]
+       ↳ `entities` plus the edge, node, and graph entities of each generated edge in them, once each.
+      └─> generatedEdgeOf(entity: GraphEntity): GraphGeneratedEdge | undefined [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:42]
+         ↳ The edge entity `entity`, or a class it extends, generated, or is one.
+        └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:17]
+           ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**40. `QuerySqlBinder.joins`** — depth 5 · exported
+
+```text
+🚀 QuerySqlBinder.joins(id: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:157]
+   ↳ What follows the records' `from`, once every condition and term is written: one pass over each link table, joined to a…
+  └─> QuerySqlBinder.map(…)(links: QuerySqlLinks): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:159]
+    └─> QuerySqlLinks.join(id: string, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:71]
+       ↳ The pass, joined to a record's `id`.
+      └─> QuerySqlLinks.map(…)(held: string): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:79]
+        └─> QuerySqlBinder.bind(value: number | string, type: QuerySqlType): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:132]
+           ↳ The placeholder of a value, the same one for the same value and type.
+```
+
+**41. `PostgresqlExportCommand.run`** — depth ≥ 5 · decorated-method
 
 ```text
 🚀 PostgresqlExportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-export/postgresql-export.command.ts:243]
@@ -438,13 +728,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Dumps exactly `tables` to a custom-format `file`; `--strict-names` makes a missing table an error.
     └─> PostgresqlUtilitiesService.run(…): Promise<PostgresClientOutput> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:150]
        ↳ Runs `tool` with its connection in the environment, resolving its output once it exits zero.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**26. `PostgresqlModule.dataSourceFactory`** — depth 5 · orphan-root
+**42. `PostgresqlModule.dataSourceFactory`** — depth 5 · orphan-root
 
 ```text
 🚀 PostgresqlModule.dataSourceFactory(dataSourceOptions: DataSourceOptions | undefined): Promise<DataSource> [projects/common/persistence/src/modules/postgresql/postgresql.module.ts:38]
@@ -458,7 +748,33 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Refuses a schema name that could not be written unquoted in a search path.
 ```
 
-**27. `postgresEnvironmentSchema`** — depth 4 · orphan-root
+**43. `RenderMermaidService.renderGraphMermaid`** — depth 4 · exported
+
+```text
+🚀 RenderMermaidService.renderGraphMermaid(graph: GraphModel, options?: GraphMermaidOptions): GraphMermaidRendering [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:285]
+   ↳ Draws `graph` as a compact flowchart, or small ones with `sections`.
+  └─> RenderMermaidFlowchartService.flowchartContext(…): FlowchartContext [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:349]
+     ↳ Each node's declaration, each edge's text and the shared nodes.
+    └─> RenderMermaidFlowchartService.declareNodes(nodes: readonly GraphNode[]): Map<string, FlowchartNode> [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:41]
+       ↳ Declares each node by short id and escaped label, with any icon and note beneath.
+      └─> RenderMermaidFlowchartService.escapeMermaidText(text: string): string [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:334]
+         ↳ Escapes text for a quoted Mermaid label: entity codes for the characters that end or reshape a label, and line breaks…
+```
+
+**44. `RenderMermaidService.renderGraphPagesMarkdown`** — depth ≥ 4 · exported
+
+```text
+🚀 RenderMermaidService.renderGraphPagesMarkdown(…): string [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:321]
+   ↳ Joins page renderings into one Markdown document, with an index when sectioned.
+  └─> RenderMermaidSectionsService.renderSectionsMarkdown(…): string [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:242]
+     ↳ Writes an index of links, then each section under a heading.
+    └─> RenderMermaidSectionsService.pageParts(…): { body: string[]; index: string; } [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:107]
+       ↳ One rendering's index entry and body, under a page heading when paged.
+      └─> RenderMermaidSectionsService.markdownText(text: string): string [projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:173]
+         ↳ Text safe in a heading or link: one line, with Markdown's brackets and escapes marked by a backslash.
+```
+
+**45. `postgresEnvironmentSchema`** — depth 4 · exported
 
 ```text
 🚀 postgresEnvironmentSchema(…): PostgresEnvironmentShape<Project> [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:194]
@@ -471,7 +787,20 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
 ```
 
-**28. `PostgresqlPortForwardService.close`** — depth ≥ 4 · orphan-root
+**46. `QuerySqlBinder.numberOf`** — depth 4 · exported
+
+```text
+🚀 QuerySqlBinder.numberOf(…): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:177]
+   ↳ The number a record's link stands for, or that of holding none.
+  └─> QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:167]
+     ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
+    └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:92]
+       ↳ The least number of those a record holds, null for none.
+      └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+         ↳ The place of a question among those asked, once each.
+```
+
+**47. `PostgresqlPortForwardService.close`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 PostgresqlPortForwardService.close(): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:244]
@@ -481,7 +810,18 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> PostgresqlPortForwardService.once(…)(): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:195]
 ```
 
-**29. `DirectedAcyclicGraph`** — depth ≥ 3 · orphan-root
+**48. `withGeneratedEdges`** — depth 3 · exported
+
+```text
+🚀 withGeneratedEdges(entities: readonly GraphEntity[]): GraphEntity[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:127]
+   ↳ `entities` plus the edge, node, and graph entities of each generated edge in them, once each.
+  └─> generatedEdgeOf(entity: GraphEntity): GraphGeneratedEdge | undefined [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:42]
+     ↳ The edge entity `entity`, or a class it extends, generated, or is one.
+    └─> classChain(entity: GraphEntity): object[] [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:17]
+       ↳ `entity` and each class it extends, nearest first, up to the first class with no base.
+```
+
+**49. `DirectedAcyclicGraph`** — depth ≥ 3 · exported
 
 ```text
 🚀 DirectedAcyclicGraph(names?: Partial<GraphGeneratedNames>): ClassDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:31]
@@ -491,7 +831,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> RenderEntitiesEdgeError.constructor(message: string): RenderEntitiesEdgeError [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.constants.ts:109]
 ```
 
-**30. `Graph`** — depth ≥ 3 · orphan-root
+**50. `Graph`** — depth ≥ 3 · exported
 
 ```text
 🚀 Graph(options?: GraphEdgeOptions | GraphGeneratedOptions): ClassDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:82]
@@ -501,7 +841,18 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> RenderEntitiesEdgeError.constructor(message: string): RenderEntitiesEdgeError [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.constants.ts:109]
 ```
 
-**31. `AnalyticalIngestService.install`** — depth ≥ 3 · orphan-root
+**51. `postgresDataSourceOptions`** — depth 3 · exported
+
+```text
+🚀 postgresDataSourceOptions(…): PostgresDataSourceOptions [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:121]
+   ↳ The TypeORM options for `connection`, shared by runtime and command-line data sources.
+  └─> postgresSearchPathOption(schema: string): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:213]
+     ↳ The startup parameter setting the session's `search_path` to `schema` alone. `public` is left off, so unqualified DDL…
+    └─> assertUnquotedSchema(schema: string): void [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:304]
+       ↳ Refuses a schema name that could not be written unquoted in a search path.
+```
+
+**52. `AnalyticalIngestService.install`** — depth ≥ 3 · exported
 
 ```text
 🚀 AnalyticalIngestService.install(…): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:263]
@@ -511,7 +862,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> AnalyticalIngestService.find(…)(name: string): boolean [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:185]
 ```
 
-**32. `AnalyticalIngestService.uninstall`** — depth ≥ 3 · orphan-root
+**53. `AnalyticalIngestService.uninstall`** — depth ≥ 3 · exported
 
 ```text
 🚀 AnalyticalIngestService.uninstall(queryRunner: QueryRunner, schema: string): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:351]
@@ -521,7 +872,49 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> AnalyticalIngestService.find(…)(name: string): boolean [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:185]
 ```
 
-**33. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
+**54. `PostgresqlService.connection`** — depth ≥ 3 · exported
+
+```text
+🚀 PostgresqlService.connection(): PostgresConnection [projects/common/persistence/src/modules/postgresql/postgresql.service.ts:59]
+   ↳ Where the project's database is, read from its prefixed variables and defaulted from its name.
+  └─> PostgresqlConnectionService.readConnection(project: string, read: (key: string) => unknown): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:41]
+     ↳ Reads and defaults the project's connection through `read`, ignoring unprefixed variables.
+    └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+       ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**55. `QuerySqlBinder.holds`** — depth 3 · exported
+
+```text
+🚀 QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
+   ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
+  └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
+     ↳ Whether a record holds any of the ids, null for one with no links read.
+    └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+       ↳ The place of a question among those asked, once each.
+```
+
+**56. `QuerySqlBinder.least`** — depth 3 · exported
+
+```text
+🚀 QuerySqlBinder.least(table: QuerySqlLinkTable, numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:167]
+   ↳ The least number of the ids a record holds in a link table, null for none; read by `joins`.
+  └─> QuerySqlLinks.least(numbers: ReadonlyMap<string, number>): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:92]
+     ↳ The least number of those a record holds, null for none.
+    └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
+       ↳ The place of a question among those asked, once each.
+```
+
+**57. `QuerySqlSelectingService.compileColumns`** — depth ≥ 3 · exported
+
+```text
+🚀 QuerySqlSelectingService.compileColumns(…): { columns: string[]; keys: QuerySqlSortKey[]; read: string[]; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:53]
+   ↳ What "sorting" selects, the sort keys' names there, and the final select's reading of the query's own columns.
+  └─> QuerySqlSelectingService.map(…)([column, termOf]: [string, (binder: QuerySqlBinder) => string]): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:67]
+    └─> QuerySqlSelectingService.find(…)([other]: [string, string]): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:69]
+```
+
+**58. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
 
 ```text
 🚀 TypeormMigrationSqlExtractorService.visit(node: ts.Node): void [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:283]
@@ -531,7 +924,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ SQL text from a query argument literal.
 ```
 
-**34. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
+**59. `TypeormMigrationSqlExtractorService.visit`** — depth 3 · orphan-root
 
 ```text
 🚀 TypeormMigrationSqlExtractorService.visit(node: ts.Node): void [projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:305]
@@ -541,16 +934,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ SQL statements extracted from one migration method body.
 ```
 
-**35. `main`** — depth 2 · module-bootstrap
-
-```text
-🚀 main(): Promise<void> [projects/common/persistence/src/persistence.main.ts:11]
-   ↳ Bootstraps the database command line with logs routed through a pino `LoggerService`.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/persistence/src/persistence.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
-```
-
-**36. `GraphIncomingEdges`** — depth 2 · orphan-root
+**60. `GraphIncomingEdges`** — depth 2 · exported
 
 ```text
 🚀 GraphIncomingEdges(edge: string): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:109]
@@ -559,7 +943,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Registers the one-to-many side of edge `edge`'s `inverse` relation by name, as its class does not yet exist.
 ```
 
-**37. `GraphOutgoingEdges`** — depth 2 · orphan-root
+**61. `GraphOutgoingEdges`** — depth 2 · exported
 
 ```text
 🚀 GraphOutgoingEdges(edge: string): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:117]
@@ -568,7 +952,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Registers the one-to-many side of edge `edge`'s `inverse` relation by name, as its class does not yet exist.
 ```
 
-**38. `GraphLabel`** — depth 2 · orphan-root
+**62. `GraphLabel`** — depth 2 · exported
 
 ```text
 🚀 GraphLabel(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:92]
@@ -577,7 +961,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**39. `GraphSource`** — depth 2 · orphan-root
+**63. `GraphSource`** — depth 2 · exported
 
 ```text
 🚀 GraphSource(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:97]
@@ -586,7 +970,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**40. `GraphTarget`** — depth 2 · orphan-root
+**64. `GraphTarget`** — depth 2 · exported
 
 ```text
 🚀 GraphTarget(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:102]
@@ -595,7 +979,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**41. `GraphWeight`** — depth 2 · orphan-root
+**65. `GraphWeight`** — depth 2 · exported
 
 ```text
 🚀 GraphWeight(): PropertyDecorator [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:107]
@@ -604,15 +988,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A property decorator that names the property under `role` on its class.
 ```
 
-**42. `anonymous`** — depth 2 · orphan-root
-
-```text
-🚀 anonymous(target: object, propertyKey: string | symbol): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:131]
-  └─> edgeRecordOf(target: object): GraphEdgeRecord [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:61]
-     ↳ The edge record for `target`, created empty on its first decorator.
-```
-
-**43. `GraphRepositoryModule.forFeature`** — depth 2 · orphan-root
+**66. `GraphRepositoryModule.forFeature`** — depth 2 · exported
 
 ```text
 🚀 GraphRepositoryModule.forFeature(entities: readonly GraphEntity[]): DynamicModule [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:28]
@@ -620,7 +996,34 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> GraphRepositoryModule.map(…)(…): { inject: (string | Function | Type<DataSource>)[]; provide: string | Function; useFactory: (dataSource: DataSource) => GraphRepository<object>; } [projects/common/persistence/src/modules/graph-repository/graph-repository.module.ts:29]
 ```
 
-**44. `postgresEnvironment`** — depth 2 · orphan-root
+**67. `RenderMermaidService.limitWarnings`** — depth 2 · exported
+
+```text
+🚀 RenderMermaidService.limitWarnings(edges: number, characters: number): string[] [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:254]
+   ↳ Warnings for an edge count or diagram length nearing or past Mermaid's limits.
+  └─> RenderMermaidService.limitWarning(count: number, maximum: number, unit: "character" | "edge"): string | undefined [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:146]
+     ↳ Warns when a count reaches the warning share of its limit, or passes it.
+```
+
+**68. `RenderMermaidService.truncationParts`** — depth 2 · exported
+
+```text
+🚀 RenderMermaidService.truncationParts(…): { readonly edges: GraphEdge[]; readonly nodes: GraphNode[]; readonly warnings: string[]; } [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:335]
+   ↳ The truncation nodes, edges, and warnings drawn for `truncations`, each node under its parent with an id unused in…
+  └─> RenderMermaidService.truncationId(parent: string, taken: Set<string>): string [projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:242]
+     ↳ A truncation node's id under `parent`, unused by any node in `taken`.
+```
+
+**69. `postgresConnection`** — depth 2 · exported
+
+```text
+🚀 postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+   ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+  └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+     ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**70. `postgresEnvironment`** — depth 2 · exported
 
 ```text
 🚀 postgresEnvironment({ connection, project, }: PostgresEnvironmentSource): Record<string, string> [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:147]
@@ -629,7 +1032,33 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
 ```
 
-**45. `QuerySqlBinder.get expressions`** — depth 2 · orphan-root
+**71. `postgresEnvironmentKeys`** — depth 2 · exported
+
+```text
+🚀 postgresEnvironmentKeys(project: string): string[] [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:180]
+   ↳ The `<PROJECT>_POSTGRES_*` variable names a project reads.
+  └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+     ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**72. `AnalyticalAnswersService.onApplicationBootstrap`** — depth ≥ 2 · lifecycle
+
+```text
+🚀 AnalyticalAnswersService.onApplicationBootstrap(): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:77]
+   ↳ Builds every answer without holding up the start; a failed one waits for its first reader.
+  └─> AnalyticalAnswersService.catch(…)(error: unknown): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:79]
+```
+
+**73. `PostgresqlConnectionService.readConnection`** — depth ≥ 2 · exported
+
+```text
+🚀 PostgresqlConnectionService.readConnection(project: string, read: (key: string) => unknown): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:41]
+   ↳ Reads and defaults the project's connection through `read`, ignoring unprefixed variables.
+  └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+     ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**74. `QuerySqlBinder.get expressions`** — depth 2 · exported
 
 ```text
 🚀 QuerySqlBinder.get expressions(): readonly string[] [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:122]
@@ -637,49 +1066,105 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> QuerySqlBinder.map(…)([sql, name]: [string, string]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:123]
 ```
 
-**46. `anonymous`** — depth 2 · orphan-root
+**75. `QuerySqlSelectingService.collectMeasures`** — depth 2 · exported
 
 ```text
-🚀 anonymous(number: number, operands: readonly (number | undefined)[]): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.constants.ts:67]
-  └─> every(…)(each: number | undefined): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.constants.ts:67]
+🚀 QuerySqlSelectingService.collectMeasures(metrics?: QuerySqlGroupingQuery["metrics"]): QuerySqlMeasure[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:34]
+   ↳ The metrics' measures, each once by name.
+  └─> QuerySqlSelectingService.flatMap(…)(this: undefined, metric: QuerySqlMetric): readonly QuerySqlMeasure[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:38]
 ```
 
-**47. `QuerySqlLevelService.anonymous`** — depth 2 · orphan-root
+**76. `QuerySqlSelectingService.compileMeasures`** — depth 2 · exported
 
 ```text
-🚀 QuerySqlLevelService.anonymous(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:129]
-  └─> QuerySqlLevelService.numberKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:189]
+🚀 QuerySqlSelectingService.compileMeasures(measures: readonly QuerySqlMeasure[]): string[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:86]
+   ↳ Each measure over the records, as its name.
+  └─> QuerySqlSelectingService.map(…)({ aggregate, name, sql }: QuerySqlMeasure): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:88]
+```
+
+**77. `QuerySqlSelectingService.compileMeasureTotals`** — depth 2 · exported
+
+```text
+🚀 QuerySqlSelectingService.compileMeasureTotals(measures: readonly QuerySqlMeasure[], source: string): string[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:93]
+   ↳ Each measure over `source`'s column of its name, as a double.
+  └─> QuerySqlSelectingService.map(…)({ aggregate, name }: QuerySqlMeasure): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:98]
+```
+
+**78. `QuerySqlSelectingService.compileMetrics`** — depth 2 · exported
+
+```text
+🚀 QuerySqlSelectingService.compileMetrics(metrics?: QuerySqlGroupingQuery["metrics"]): Map<string, string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:104]
+   ↳ Each metric's formula over its measures, by slug.
+  └─> QuerySqlSelectingService.map(…)({ slug, sql }: QuerySqlMetric): [string, string] [projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:108]
+```
+
+**79. `main`** — depth 2 · module-bootstrap
+
+```text
+🚀 main(): Promise<void> [projects/common/persistence/src/persistence.main.ts:11]
+   ↳ Bootstraps the database command line with logs routed through a pino `LoggerService`.
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/persistence/src/persistence.constants.ts:10]
+     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+```
+
+**80. `anonymous`** — depth 2 · orphan-root
+
+```text
+🚀 anonymous(target: object, propertyKey: string | symbol): void [projects/common/persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts:131]
+  └─> edgeRecordOf(target: object): GraphEdgeRecord [projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-records.utilities.ts:61]
+     ↳ The edge record for `target`, created empty on its first decorator.
+```
+
+**81. `AnalyticalAnswersService.read`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 AnalyticalAnswersService.read(): Promise<Answer> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:48]
+  └─> AnalyticalAnswersService.finally(…)(): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:52]
+```
+
+**82. `all-of`** — depth 2 · orphan-root
+
+```text
+🚀 all-of(number: number, operands: readonly (number | undefined)[]): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.constants.ts:67]
+  └─> every(…)(each: number | undefined): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.constants.ts:67]
+```
+
+**83. `QuerySqlGroupingService.anonymous`** — depth 2 · orphan-root
+
+```text
+🚀 QuerySqlGroupingService.anonymous(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:113]
+  └─> QuerySqlGroupingService.numberKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:157]
      ↳ A double's key as its slug: DuckDB writes a whole one as `2.0`, not `2`.
 ```
 
-**48. `QuerySqlLevelService.anonymous`** — depth 2 · orphan-root
+**84. `QuerySqlGroupingService.anonymous`** — depth 2 · orphan-root
 
 ```text
-🚀 QuerySqlLevelService.anonymous(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:130]
-  └─> QuerySqlLevelService.textKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:242]
+🚀 QuerySqlGroupingService.anonymous(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:114]
+  └─> QuerySqlGroupingService.textKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:210]
      ↳ A key as its slug, when nothing else writes it.
 ```
 
-**49. `QuerySqlLevelService.anonymous`** — depth 2 · orphan-root
+**85. `QuerySqlGroupingService.anonymous`** — depth 2 · orphan-root
 
 ```text
-🚀 QuerySqlLevelService.anonymous(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:135]
-  └─> QuerySqlLevelService.numberKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:189]
+🚀 QuerySqlGroupingService.anonymous(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:119]
+  └─> QuerySqlGroupingService.numberKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:157]
      ↳ A double's key as its slug: DuckDB writes a whole one as `2.0`, not `2`.
 ```
 
-**50. `QuerySqlLevelService.anonymous`** — depth 2 · orphan-root
+**86. `QuerySqlGroupingService.anonymous`** — depth 2 · orphan-root
 
 ```text
-🚀 QuerySqlLevelService.anonymous(text: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:150]
-  └─> QuerySqlLevelService.textKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:242]
+🚀 QuerySqlGroupingService.anonymous(text: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:134]
+  └─> QuerySqlGroupingService.textKey(key: string): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:210]
      ↳ A key as its slug, when nothing else writes it.
 ```
 
-**51. `PostgresqlPortForwardService.connect`** — depth ≥ 2 · orphan-root
+**87. `PostgresqlPortForwardService.connect`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 PostgresqlPortForwardService.connect(…): { database: string; host: string; port: number; password: string; username: string; } [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:248]
+🚀 PostgresqlPortForwardService.connect(…): { password: string; username: string; database: string; host: string; port: number; } [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:248]
   └─> PostgresPortForwardError.constructor(message: string): PostgresPortForwardError [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.ts:45]
 ```
 
@@ -694,14 +1179,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdModelService.readModel` | 7 | `PostgresqlErdModelService.findEntityFiles`, `PostgresqlErdModelService.importEntityFiles`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.readDerivedTables`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.flatMap(…)`, `PostgresqlErdModelService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330` |
 
 <details>
-<summary>478 more callables</summary>
+<summary>483 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `RenderMermaidFlowchartService.drawFlowchart` | 7 | `RenderMermaidFlowchartService.fanOut`, `RenderMermaidFlowchartService.trails`, `RenderMermaidFlowchartService.trailsOf`, `RenderMermaidFlowchartService.loneNodes`, `RenderMermaidFlowchartService.subgraphLines`, `RenderMermaidFlowchartService.gridRows`, `RenderMermaidFlowchartService.flowchartText` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service.ts:299` |
 | `RenderMermaidService.renderGraphMermaid` | 7 | `RenderMermaidFlowchartService.flowchartContext`, `RenderMermaidSectionsService.packNeighborhoods`, `RenderMermaidSectionsService.findNeighborhoods`, `RenderMermaidFlowchartService.drawFlowchart`, `RenderMermaidService.map(…)`, `RenderMermaidService.groupWarnings`, `RenderMermaidService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:285` |
 | `PostgresqlErdCommand.run` | 7 | `PostgresqlErdCommand.plan`, `PostgresqlErdModelService.readModel`, `PostgresqlErdRenderService.splicePostgresqlErdMarkdown`, `PostgresqlErdCommand.staleFiles`, `PostgresqlErdCheckError.constructor`, `PostgresqlErdCommand.outputPaths`, `PostgresqlErdCommand.writeFiles` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:142` |
-| `QuerySqlPageService.compilePage` | 7 | `QuerySqlFilterService.compileFilter`, `QuerySqlPageService.map(…)`, `QuerySqlPageService.map(…)`, `QuerySqlPageService.map(…)`, `QuerySqlPageService.selectTerms`, `QuerySqlPageService.offsetPaging`, `QuerySqlBinder.joins` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:147` |
 | `PostgresqlMergeLinksService.linkTables` | 7 | `PostgresqlMergeLinksService.translatableKeys`, `PostgresqlMergeLinksService.cyclicKeys`, `PostgresqlMergeLinksService.mapsOf`, `PostgresqlMergeLinksService.withLinks`, `PostgresqlMergeLinksService.createMap`, `PostgresqlMergeLinksService.find(…)`, `PostgresqlMergeLinksService.readParents` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:245` |
 | `PostgresqlMergeRowsService.mergeRows` | 7 | `PostgresqlMergeRowsService.declarationsOf`, `PostgresqlMergeRowsService.linkStatementsOf`, `PostgresqlMergeRowsService.writeStatementsOf`, `PostgresqlMergeRowsService.pagesOf`, `PostgresqlMergeRowsService.verifyPage`, `PostgresqlMergeRowsService.upsertPage`, `PostgresqlMergeRowsService.advanceSequences` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:281` |
 | `PostgresqlMergeService.transfer` | 7 | `PostgresqlMergeCatalogService.tablesOf`, `PostgresqlMergeLimitsService.limitTables`, `PostgresqlMergeLinksService.foreignKeysOf`, `PostgresqlMergeLinksService.linkTables`, `PostgresqlMergeLinksService.orderTables`, `PostgresqlMergeRowsService.mergeRows`, `PostgresqlMergeRowsService.finishDeferred` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:165` |
@@ -712,18 +1196,19 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IngestRunService.run` | 7 | `IngestRunService.open`, `postgresDataSourceOptions`, `IngestRunService.tablesOf`, `ingestStartMessage`, `IngestRunService.preview`, `IngestRunService.call`, `ingestDoneMessage` | `projects/common/persistence/src/modules/postgresql/modules/ingest-analytical-data/modules/ingest-run/ingest-run.service.ts:169` |
 | `RenderOptionsService.plan` | 7 | `RenderOptionsParserService.requireGraphOptions`, `RenderOptionsParserService.parseGraphSource`, `RenderOptionsParserService.parseGraphRows`, `RenderOptionsParserService.parseGraphDrawing`, `RenderOptionsService.resolveGraphOutputs`, `RenderOptionsParserService.parseGraphPaging`, `RenderOptionsService.tableName` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:149` |
 | `RenderEdgesLinksService.buildEdgeGraph` | 7 | `RenderEdgesLinksService.distinctLinks`, `RenderEdgesLinksService.flatMap(…)`, `RenderEdgesLinksService.startIds`, `RenderEdgesLinksService.map(…)`, `RenderEdgesLinksService.map(…)`, `RenderEdgesLinksService.map(…)`, `RenderEdgesCyclesService.findEdgesCycles` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:89` |
-| `RenderEntitiesService.pickTree` | 7 | `RenderEntitiesService.treeCandidates`, `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoTreeMessage`, `renderEntitiesNoTableMessage`, `RenderEntitiesService.tableNames`, `renderEntitiesSeveralTreesMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:315` |
+| `RenderEntitiesService.pickTree` | 7 | `RenderEntitiesService.treeCandidates`, `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoTreeMessage`, `renderEntitiesNoTableMessage`, `RenderEntitiesService.tableNames`, `renderEntitiesSeveralTreesMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:316` |
 | `RenderNodesService.labelSql` | 7 | `RenderNodesService.isEntityClass`, `singleEdgeProperty`, `RenderNodesService.find(…)`, `RenderEntitiesEdgeError.constructor`, `renderNodesColumnMessage`, `RenderNodesService.map(…)`, `RenderOptionsSqlService.escapeName` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:59` |
 | `RenderTreesService.loadTreeGraph` | 7 | `RenderTreesService.treeTable`, `RenderTreesService.treeSql`, `RenderTreesBatchesService.loadTreeRows`, `RenderTreesService.keepMatchingRows`, `RenderTreesService.orderByRank`, `RenderTreesGraphService.pageTreeRows`, `RenderTreesGraphService.buildTreeGraph` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/render-trees.service.ts:135` |
 | `RenderMermaidService.renderGraphFileTree` | 6 | `RenderMermaidService.indexNodes`, `RenderMermaidSectionsService.packNeighborhoods`, `RenderMermaidSectionsService.findNeighborhoods`, `RenderMermaidService.fileTreeLines`, `RenderMermaidService.map(…)`, `RenderMermaidService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:215` |
-| `QuerySqlLevelService.valuesHeaded` | 6 | `QuerySqlBinder.bind`, `QuerySqlLevelService.rankedRow`, `QuerySqlFilterService.compileValueHeading`, `QuerySqlLevelService.overKeys`, `QuerySqlLevelService.aggregated`, `QuerySqlLevelService.groupingSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:255` |
+| `QuerySqlGroupingService.valuesHeaded` | 6 | `QuerySqlBinder.bind`, `QuerySqlGroupingService.rankedRow`, `QuerySqlFilteringService.compileValueHeading`, `QuerySqlGroupingService.overKeys`, `QuerySqlSelectingService.compileMeasureTotals`, `QuerySqlGroupingService.groupingSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:223` |
+| `QuerySqlPaginationService.compilePage` | 6 | `QuerySqlFilteringService.compileKept`, `QuerySqlSortingService.compileSorting`, `QuerySqlSelectingService.compileColumns`, `QuerySqlPaginationService.offsetPaging`, `QuerySqlPaginationService.map(…)`, `QuerySqlBinder.joins` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64` |
 | `PostgresqlMergeCatalogService.readColumns` | 6 | `PostgresqlMergeCatalogService.map(…)`, `PostgresqlMergeCatalogService.map(…)`, `PostgresqlMergeCatalogService.filter(…)`, `PostgresqlMergeCatalogService.filter(…)`, `PostgresqlMergeCatalogService.columnsWhere`, `columnMismatchMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service.ts:79` |
 | `PostgresqlMergeLimitsService.limitTables` | 6 | `PostgresqlMergeLimitsService.checkFilters`, `PostgresqlMergeLimitsService.map(…)`, `PostgresqlMergeLimitsService.limitedBy`, `PostgresqlMergeLimitsService.refuseCycles`, `PostgresqlMergeLimitsService.pathsFrom`, `PostgresqlMergeLimitsService.clauseOf` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service.ts:163` |
 | `PostgresqlExportCommand.run` | 6 | `PostgresqlExportCommand.plan`, `PostgresqlUtilitiesService.ensureTool`, `PostgresqlExportCommand.logDryRun`, `PostgresqlDumpService.describePostgresContent`, `PostgresqlUtilitiesService.dump`, `PostgresqlExportCommand.explain` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-export/postgresql-export.command.ts:243` |
 | `RenderOptionsService.checkOutputFile` | 6 | `RenderOptionsError.constructor`, `renderOptionsOutputDirectoryMessage`, `renderOptionsOutputExistsMessage`, `RenderOptionsService.nearestExistingFolder`, `RenderOptionsService.isWritable`, `renderOptionsOutputParentMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:51` |
 | `RenderEdgesService.loadEdgesGraph` | 6 | `RenderEdgesService.edgeReadSql`, `RenderEdgesService.edgeTable`, `RenderOptionsSqlService.selectPages`, `RenderEdgesService.flatMap(…)`, `RenderEdgesLinksService.buildEdgeGraph`, `renderEdgesIgnoredMessage` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:158` |
 | `RenderEdgesService.pageEdgesGraph` | 6 | `RenderEdgesService.rootIds`, `renderEdgesPageMessage`, `RenderEdgesLinksService.reachableFrom`, `RenderEdgesLinksService.graphLinks`, `RenderEdgesService.filter(…)`, `RenderEdgesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:388` |
-| `RenderEntitiesService.drawnEdge` | 6 | `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesEdgeWrongKindMessage`, `RenderEntitiesService.tableNames`, `renderEntitiesSeveralEdgesMessage`, `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:79` |
+| `RenderEntitiesService.drawnEdge` | 6 | `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesEdgeWrongKindMessage`, `RenderEntitiesService.tableNames`, `renderEntitiesSeveralEdgesMessage`, `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:80` |
 | `RenderTreesGraphService.pageTreeRows` | 6 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `renderTreesPageMessage`, `RenderTreesGraphService.keepRowsIn`, `RenderTreesGraphService.subtreeIds` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:338` |
 | `RenderTreesService.keepMatchingRows` | 6 | `RenderOptionsSqlService.filterClause`, `RenderOptionsSqlService.selectPages`, `RenderTreesService.map(…)`, `RenderTreesGraphService.matchedAncestors`, `RenderTreesGraphService.matchedSubtrees`, `RenderTreesGraphService.keepRowsIn` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/render-trees.service.ts:103` |
 | `planEdge` | 5 | `assertSingleGeneration`, `assertOwnEndpointsUnmarked`, `edgeEndpoints`, `discardStaleEdge`, `assertNoCollision` | `projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities.ts:325` |
@@ -733,8 +1218,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdRenderService.splicePostgresqlErdMarkdown` | 5 | `PostgresqlErdRenderService.renderPostgresqlErdSections(…)`, `PostgresqlErdSectionsService.renderPostgresqlErdSections`, `PostgresqlErdRenderService.findAnchorRange`, `PostgresqlErdRenderService.appendAnchoredBlock`, `PostgresqlErdRenderService.replaceAnchoredBlock` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:231` |
 | `AnalyticalIngestService.install` | 5 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.setDatabaseDuckLakePath`, `AnalyticalIngestService.map(…)`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:263` |
 | `QuerySqlLinks.join` | 5 | `QuerySqlLinks.map(…)`, `QuerySqlLinks.map(…)`, `QuerySqlLinks.flatMap(…)`, `QuerySqlLinks.map(…)`, `QuerySqlLinks.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:71` |
-| `QuerySqlLevelService.pagedLevel` | 5 | `QuerySqlLevelService.map(…)`, `QuerySqlLevelService.map(…)`, `QuerySqlBinder.bind`, `QuerySqlLevelService.map(…)`, `QuerySqlLevelService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:194` |
-| `QuerySqlLevelService.compileLevel` | 5 | `QuerySqlFilterService.compileFilter`, `QuerySqlLevelService.map(…)`, `QuerySqlLevelService.headedSql`, `QuerySqlLevelService.measuresOf`, `QuerySqlLevelService.pagedLevel` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:347` |
+| `QuerySqlFilteringService.compileKept` | 5 | `QuerySqlFilteringService.compileFilter`, `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:392` |
+| `QuerySqlGroupingService.pagedFacet` | 5 | `QuerySqlSelectingService.compileMetrics`, `QuerySqlGroupingService.map(…)`, `QuerySqlBinder.bind`, `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:162` |
 | `PostgresqlSeedService.limitsOf` | 5 | `PostgresqlSeedService.flatMap(…)`, `PostgresqlSeedService.find(…)`, `PostgresqlSeedError.constructor`, `PostgresqlSeedService.periodOf`, `PostgresqlSeedService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:65` |
 | `PostgresqlSeedService.run` | 5 | `PostgresqlSeedService.kubeconfig`, `PostgresqlSeedService.runTarget`, `nothingToLoadMessage`, `PostgresqlSeedService.flatMap(…)`, `PostgresqlSeedService.flatMap(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:225` |
 | `PostgresqlUtilitiesService.recreatingRuns` | 5 | `PostgresqlViewsService.readingViews`, `PostgresqlUtilitiesService.map(…)`, `PostgresqlDumpService.dumpedTables`, `PostgresqlTablesService.quotePostgresTable`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:84` |
@@ -752,7 +1237,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderEdgesService.withoutHidden` | 5 | `RenderEdgesService.filter(…)`, `RenderMermaidService.truncationParts`, `RenderEdgesService.map(…)`, `RenderEdgesService.filter(…)`, `RenderEdgesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:303` |
 | `RenderEdgesService.limitEdgesGraph` | 5 | `RenderEdgesLinksService.graphLinks`, `RenderEdgesService.rootIds`, `RenderEdgesService.withoutHidden`, `RenderEdgesLinksService.reachableFrom`, `RenderEdgesService.walkEdges` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:343` |
 | `RenderEdgesService.load` | 5 | `RenderOptionsColumnsService.resolveGraphView`, `RenderOptionsColumnsService.graphColumns`, `RenderEdgesService.loadEdgesGraph`, `RenderEdgesService.limitEdgesGraph`, `RenderEdgesService.pageEdgesGraph` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:361` |
-| `RenderEntitiesService.namedEdges` | 5 | `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoEdgeMessage`, `renderEntitiesNoEdgeTableMessage`, `RenderEntitiesService.tableNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:138` |
+| `RenderEntitiesService.namedEdges` | 5 | `RenderEntitiesService.filter(…)`, `RenderEntitiesError.constructor`, `renderEntitiesNoEdgeMessage`, `renderEntitiesNoEdgeTableMessage`, `RenderEntitiesService.tableNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:139` |
 | `RenderNodesService.relabel` | 5 | `RenderNodesService.joinedMetadata`, `RenderNodesService.relabelGraph`, `RenderNodesService.labels`, `RenderNodesService.nodeIds`, `RenderNodesService.edgeLabels` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:149` |
 | `RenderDirectedAcyclicGraphDataCommand.run` | 5 | `RenderOptionsService.plan`, `RenderCommandService.dryRun`, `RenderEntitiesService.prepareEdge`, `RenderEntitiesService.describeEdge`, `RenderService.render` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts:176` |
 | `RenderGraphDataCommand.run` | 5 | `RenderOptionsService.plan`, `RenderCommandService.dryRun`, `RenderEntitiesService.prepareEdge`, `RenderEntitiesService.describeEdge`, `RenderService.render` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-graph-data/render-graph-data.command.ts:176` |
@@ -779,12 +1264,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdSectionsService.renderPostgresqlErdSections` | 4 | `PostgresqlErdSectionsService.groupPostgresqlErdTables`, `RenderMermaidSectionsService.fencedBlock`, `RenderMermaidSectionsService.slugger`, `RenderMermaidSectionsService.markdownText` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:136` |
 | `AnalyticalIngestService.repairSession` | 4 | `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt`, `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:157` |
 | `AnalyticalIngestService.query` | 4 | `AnalyticalIngestService.sortedStatement`, `AnalyticalIngestService.takeQueryPlace`, `AnalyticalIngestService.queryInTransaction`, `AnalyticalIngestService.giveBackQueryPlace` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:322` |
-| `QuerySqlFilterService.compileCondition` | 4 | `QuerySqlFilterService.columnSql`, `QuerySqlFilterService.rangeSql`, `QuerySqlFilterService.heldSql`, `QuerySqlFilterService.numberSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:70` |
-| `QuerySqlFilterService.namedValues` | 4 | `QuerySqlFilterService.every(…)`, `QuerySqlFilterService.numberTest`, `QuerySqlFilterService.filter(…)`, `QuerySqlFilterService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:150` |
-| `QuerySqlFilterService.numberSql` | 4 | `QuerySqlFilterService.numberTest`, `QuerySqlFilterService.filter(…)`, `QuerySqlBinder.holds`, `QuerySqlFilterService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:167` |
-| `QuerySqlFilterService.map(…)` | 4 | `QuerySqlBinder.holds`, `QuerySqlFilterService.flatMap(…)`, `QuerySqlFilterService.joined`, `QuerySqlFilterService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:298` |
-| `QuerySqlLevelService.groupingSql` | 4 | `QuerySqlLevelService.map(…)`, `QuerySqlLevelService.map(…)`, `QuerySqlLevelService.map(…)`, `QuerySqlBinder.joins` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:59` |
-| `QuerySqlLevelService.compileHeadingJoin` | 4 | `QuerySqlLevelService.keyOf`, `QuerySqlLevelService.linkRows`, `QuerySqlLevelService.some(…)`, `QuerySqlLevelService.flatMap(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:305` |
+| `QuerySqlFilteringService.compileCondition` | 4 | `QuerySqlFilteringService.columnSql`, `QuerySqlFilteringService.rangeSql`, `QuerySqlFilteringService.heldSql`, `QuerySqlFilteringService.numberSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72` |
+| `QuerySqlFilteringService.namedValues` | 4 | `QuerySqlFilteringService.every(…)`, `QuerySqlFilteringService.numberTest`, `QuerySqlFilteringService.filter(…)`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:152` |
+| `QuerySqlFilteringService.numberSql` | 4 | `QuerySqlFilteringService.numberTest`, `QuerySqlFilteringService.filter(…)`, `QuerySqlBinder.holds`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:169` |
+| `QuerySqlFilteringService.map(…)` | 4 | `QuerySqlBinder.holds`, `QuerySqlFilteringService.flatMap(…)`, `QuerySqlFilteringService.joined`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300` |
+| `QuerySqlGroupingService.groupingSql` | 4 | `QuerySqlGroupingService.map(…)`, `QuerySqlSelectingService.compileMeasures`, `QuerySqlGroupingService.map(…)`, `QuerySqlBinder.joins` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:46` |
+| `QuerySqlGroupingService.compileFacet` | 4 | `QuerySqlFilteringService.compileKept`, `QuerySqlGroupingService.headedSql`, `QuerySqlSelectingService.collectMeasures`, `QuerySqlGroupingService.pagedFacet` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:272` |
+| `QuerySqlGroupingService.compileHeadingJoin` | 4 | `QuerySqlGroupingService.keyOf`, `QuerySqlGroupingService.linkRows`, `QuerySqlGroupingService.some(…)`, `QuerySqlGroupingService.flatMap(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:296` |
 | `PostgresqlSeedService.plan` | 4 | `PostgresqlSeedService.flatMap(…)`, `PostgresqlSeedError.constructor`, `PostgresqlSeedService.map(…)`, `PostgresqlSeedService.limitsOf` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:197` |
 | `PostgresqlDumpService.selectPostgresDumpEntries` | 4 | `PostgresqlDumpService.map(…)`, `PostgresqlDumpService.every(…)`, `PostgresqlDumpService.filter(…)`, `PostgresqlDumpService.every(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:148` |
 | `PostgresqlUtilitiesService.ensureTool` | 4 | `ExecutionService.executeAsync`, `PostgresClientToolError.constructor`, `PostgresqlCredentialsService.describePostgresFailure`, `PostgresqlUtilitiesService.parsePostgresMajorVersion` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:214` |
@@ -807,9 +1293,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderOptionsColumnsService.assertComparable` | 4 | `RenderOptionsError.constructor`, `renderOptionsComparisonKindMessage`, `renderOptionsNumberValueMessage`, `renderOptionsDateValueMessage` | `projects/common/persistence/src/modules/render/modules/render-options/modules/render-options-columns/render-options-columns.service.ts:46` |
 | `RenderService.render` | 4 | `RenderService.readPages`, `RenderMermaidService.render`, `RenderService.emit`, `RenderOptionsService.maskedError` | `projects/common/persistence/src/modules/render/render.service.ts:120` |
 | `RenderEdgesService.edgeReadSql` | 4 | `RenderOptionsSqlService.filterClause`, `RenderOptionsSqlService.sortClause`, `RenderEdgesService.map(…)`, `RenderEdgesService.edgeColumnsSql` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:71` |
-| `RenderEntitiesService.edgeCandidates` | 4 | `RenderEntitiesService.edgeEntities`, `RenderEntitiesGeneratedService.generatedEdge`, `getGraphEdgeDeclaration`, `RenderEntitiesService.tableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:107` |
-| `RenderEntitiesService.prepareEdge` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickEdge`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:347` |
-| `RenderEntitiesService.prepareTree` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickTree`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:372` |
+| `RenderEntitiesService.edgeCandidates` | 4 | `RenderEntitiesService.edgeEntities`, `RenderEntitiesGeneratedService.generatedEdge`, `getGraphEdgeDeclaration`, `RenderEntitiesService.tableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:108` |
+| `RenderEntitiesService.prepareEdge` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickEdge`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:348` |
+| `RenderEntitiesService.prepareTree` | 4 | `RenderEntitiesService.load`, `RenderEntitiesService.createDataSource`, `RenderEntitiesService.pickTree`, `RenderEntitiesService.assertColumns` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:373` |
 | `RenderTreesBatchesService.loadTreeRows` | 4 | `RenderTreesBatchesService.assertBatchSize`, `RenderTreesBatchesService.rankIds`, `RenderTreesBatchesService.readLevels`, `RenderTreesGraphService.orderRowsByRank` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/modules/render-trees-batches/render-trees-batches.service.ts:152` |
 | `RenderTreesService.graphTreeEdge` | 4 | `isGraphEntity`, `generatedEdgeOf`, `RenderOptionsSqlService.escapeName`, `RenderTreesService.column` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/render-trees.service.ts:69` |
 | `RenderTreesService.orderByRank` | 4 | `RenderOptionsSqlService.selectPages`, `RenderOptionsSqlService.sortClause`, `RenderTreesGraphService.orderRowsByRank`, `RenderTreesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/render-trees.service.ts:186` |
@@ -837,16 +1323,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `postgresEnvironmentSchema` | 3 | `postgresSettingsSchema`, `postgresEnvironmentKey`, `assertPostgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:194` |
 | `AnalyticalIngestService.queryInTransaction` | 3 | `postgresSetLocalSearchPath`, `AnalyticalIngestService.queryCapped`, `AnalyticalIngestService.repairSession` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:103` |
 | `AnalyticalIngestService.uninstall` | 3 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:351` |
+| `AnalyticalAnswersService.read` | 3 | `AnalyticalAnswersService.finally(…)`, `AnalyticalIngestService.readSnapshot`, `AnalyticalAnswersService.catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:48` |
 | `PostgresqlService.connection` | 3 | `PostgresqlService.databaseOptions`, `PostgresqlService.readConnection(…)`, `PostgresqlConnectionService.readConnection` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:59` |
 | `PostgresqlService.createTypeOrmOptions` | 3 | `PostgresqlService.databaseOptions`, `PostgresqlConnectionService.typeOrmOptions`, `PostgresqlService.connection` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:68` |
-| `QuerySqlFilterService.columnSql` | 3 | `QuerySqlBinder.bind`, `QuerySqlFilterService.boundTypeOf`, `QuerySqlFilterService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:45` |
-| `QuerySqlFilterService.heldSql` | 3 | `QuerySqlFilterService.namedValues`, `QuerySqlFilterService.valuesParts`, `QuerySqlFilterService.valuesSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:125` |
-| `QuerySqlFilterService.rangeSql` | 3 | `QuerySqlBinder.bind`, `QuerySqlFilterService.boundTypeOf`, `QuerySqlFilterService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:208` |
-| `QuerySqlFilterService.valuesParts` | 3 | `QuerySqlFilterService.map(…)`, `QuerySqlFilterService.find(…)`, `QuerySqlFilterService.filter(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:259` |
-| `QuerySqlFilterService.compileFilter` | 3 | `QuerySqlFilterService.map(…)`, `QuerySqlFilterService.conditionsOf`, `QuerySqlFilterService.treeSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:341` |
-| `QuerySqlLevelService.headedSql` | 3 | `QuerySqlLevelService.valuesHeaded`, `QuerySqlLevelService.keyedHeaded`, `QuerySqlLevelService.keyOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:77` |
-| `QuerySqlPageService.placeTerm` | 3 | `QuerySqlPageService.flatMap(…)`, `QuerySqlBinder.least`, `QuerySqlPageService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:55` |
-| `QuerySqlPageService.selectTerms` | 3 | `QuerySqlPageService.map(…)`, `QuerySqlPageService.map(…)`, `QuerySqlPageService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:84` |
+| `QuerySqlFilteringService.columnSql` | 3 | `QuerySqlBinder.bind`, `QuerySqlFilteringService.boundTypeOf`, `QuerySqlFilteringService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:47` |
+| `QuerySqlFilteringService.heldSql` | 3 | `QuerySqlFilteringService.namedValues`, `QuerySqlFilteringService.valuesParts`, `QuerySqlFilteringService.valuesSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127` |
+| `QuerySqlFilteringService.rangeSql` | 3 | `QuerySqlBinder.bind`, `QuerySqlFilteringService.boundTypeOf`, `QuerySqlFilteringService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:210` |
+| `QuerySqlFilteringService.valuesParts` | 3 | `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.find(…)`, `QuerySqlFilteringService.filter(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:261` |
+| `QuerySqlFilteringService.compileFilter` | 3 | `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.conditionsOf`, `QuerySqlFilteringService.treeSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:343` |
+| `QuerySqlSelectingService.compileColumns` | 3 | `QuerySqlSelectingService.map(…)`, `QuerySqlSelectingService.map(…)`, `QuerySqlSelectingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:53` |
+| `QuerySqlGroupingService.headedSql` | 3 | `QuerySqlGroupingService.valuesHeaded`, `QuerySqlGroupingService.keyedHeaded`, `QuerySqlGroupingService.keyOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:63` |
+| `QuerySqlSortingService.placeTerm` | 3 | `QuerySqlSortingService.flatMap(…)`, `QuerySqlBinder.least`, `QuerySqlSortingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31` |
 | `PostgresqlSeedService.kubeconfig` | 3 | `PostgresqlSeedService.some(…)`, `PostgresqlSeedError.constructor`, `missingKubeconfigMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:51` |
 | `PostgresqlTablesService.qualifyTableNames` | 3 | `PostgresqlTablesService.filter(…)`, `PostgresTableNameError.constructor`, `PostgresqlTablesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:26` |
 | `PostgresqlViewsService.readingViews` | 3 | `PostgresqlCredentialsService.dataSource`, `PostgresViewsError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-views/postgresql-views.service.ts:37` |
@@ -870,7 +1357,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderOptionsService.resolveGraphOutputs` | 3 | `RenderOptionsError.constructor`, `renderOptionsOutputSameFileMessage`, `RenderOptionsService.checkOutputFile` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:214` |
 | `RenderOptionsService.writeGraphOutputs` | 3 | `RenderOptionsService.map(…)`, `RenderOptionsError.constructor`, `renderOptionsOutputExistsMessage` | `projects/common/persistence/src/modules/render/modules/render-options/render-options.service.ts:242` |
 | `RenderEdgesService.edgeTable` | 3 | `RenderOptionsSqlService.escapeName`, `RenderEdgesService.map(…)`, `RenderEdgesService.columnOf` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:91` |
-| `RenderEntitiesService.treeCandidates` | 3 | `RenderEntitiesService.flatMap(…)`, `RenderEntitiesGeneratedService.generatedEdge`, `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:407` |
+| `RenderEntitiesService.treeCandidates` | 3 | `RenderEntitiesService.flatMap(…)`, `RenderEntitiesGeneratedService.generatedEdge`, `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:408` |
 | `RenderCommandService.dryRun` | 3 | `RenderEntitiesService.resolveFiles`, `graphDrawDryRunMessages`, `RenderOptionsService.graphOutputDryRunMessages` | `projects/common/persistence/src/modules/render/modules/render-command/render-command.service.ts:28` |
 | `RenderTreesGraphService.subtreeIds` | 3 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.flatMap(…)`, `RenderTreesGraphService.childrenByParent` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:121` |
 | `RenderTreesGraphService.flatMap(…)` | 3 | `RenderTreesGraphService.map(…)`, `RenderTreesGraphService.filter(…)`, `RenderTreesGraphService.parentIdsOf` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:126` |
@@ -913,13 +1400,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlConnectionService.typeOrmOptions` | 2 | `postgresDataSourceOptions`, `generatedEntitiesOf` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:74` |
 | `QuerySqlBinder.holds` | 2 | `QuerySqlLinks.holds`, `QuerySqlBinder.linksOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149` |
 | `QuerySqlBinder.least` | 2 | `QuerySqlLinks.least`, `QuerySqlBinder.linksOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:167` |
-| `QuerySqlFilterService.treeSql` | 2 | `QuerySqlFilterService.map(…)`, `QuerySqlFilterService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:239` |
-| `QuerySqlFilterService.valuesSql` | 2 | `QuerySqlFilterService.map(…)`, `QuerySqlFilterService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:293` |
-| `QuerySqlFilterService.compileValueHeading` | 2 | `QuerySqlFilterService.valuesParts`, `QuerySqlFilterService.valuesSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:390` |
-| `QuerySqlLevelService.keyedHeaded` | 2 | `QuerySqlLevelService.map(…)`, `QuerySqlLevelService.groupingSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:88` |
-| `QuerySqlLevelService.linkRows` | 2 | `QuerySqlLevelService.textSql`, `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:155` |
-| `QuerySqlPageService.offsetPaging` | 2 | `QuerySqlPageService.map(…)`, `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:33` |
-| `QuerySqlPageService.sortTerm` | 2 | `QuerySqlBinder.numberOf`, `QuerySqlPageService.placeTerm` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:117` |
+| `QuerySqlFilteringService.treeSql` | 2 | `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:241` |
+| `QuerySqlFilteringService.valuesSql` | 2 | `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.joined` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295` |
+| `QuerySqlFilteringService.compileValueHeading` | 2 | `QuerySqlFilteringService.valuesParts`, `QuerySqlFilteringService.valuesSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439` |
+| `QuerySqlGroupingService.keyedHeaded` | 2 | `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.groupingSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:74` |
+| `QuerySqlGroupingService.linkRows` | 2 | `QuerySqlGroupingService.textSql`, `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:139` |
+| `QuerySqlSortingService.sortTerm` | 2 | `QuerySqlBinder.numberOf`, `QuerySqlSortingService.placeTerm` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57` |
+| `QuerySqlSortingService.compileSorting` | 2 | `QuerySqlSortingService.map(…)`, `QuerySqlSortingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87` |
+| `QuerySqlPaginationService.offsetPaging` | 2 | `QuerySqlPaginationService.map(…)`, `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:37` |
 | `PostgresqlSeedService.periodOf` | 2 | `PostgresqlSeedError.constructor`, `PostgresqlSeedService.monthAfter` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:134` |
 | `PostgresqlSeedService.runTarget` | 2 | `ExecutionService.executeAsync`, `PostgresqlSeedError.constructor` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:167` |
 | `PostgresqlSeedCommand.run` | 2 | `PostgresqlSeedService.run`, `PostgresqlSeedService.plan` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.command.ts:90` |
@@ -964,15 +1452,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderEdgesLinksService.linksOf` | 2 | `RenderEdgesLinksService.link`, `RenderEdgesLinksService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/modules/render-edges-links/render-edges-links.service.ts:134` |
 | `RenderEdgesService.rootIds` | 2 | `RenderEdgesService.map(…)`, `RenderEdgesService.filter(…)` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:207` |
 | `RenderEdgesService.walkParent` | 2 | `RenderEdgesService.openChildren`, `RenderEdgesLinksService.edgeKey` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:265` |
-| `RenderEntitiesService.pickEdgeCandidate` | 2 | `RenderEntitiesService.namedEdges`, `RenderEntitiesService.drawnEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:158` |
-| `RenderEntitiesService.assertColumns` | 2 | `RenderOptionsColumnsService.assertGraphColumnNames`, `RenderEntitiesService.columnNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:199` |
-| `RenderEntitiesService.createDataSource` | 2 | `postgresDataSourceOptions`, `RenderEntitiesGeneratedService.withGeneratedEdges` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:231` |
-| `RenderEntitiesService.describeEdge` | 2 | `getGraphEdgeMetadata`, `RenderEntitiesGeneratedService.generatedEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:247` |
-| `RenderEntitiesService.edgeEntities` | 2 | `RenderEntitiesGeneratedService.generatedEdge`, `edgeDeclarationsOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:257` |
-| `RenderEntitiesService.importEntityClasses` | 2 | `RenderEntitiesService.isRecord`, `RenderEntitiesService.isEntityClass` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:270` |
-| `RenderEntitiesService.load` | 2 | `RenderEntitiesService.importEntityClasses`, `RenderEntitiesService.resolveFiles` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:287` |
-| `RenderEntitiesService.pickEdge` | 2 | `RenderEntitiesService.pickEdgeCandidate`, `RenderEntitiesService.edgeCandidates` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:292` |
-| `RenderEntitiesService.resolveFiles` | 2 | `RenderEntitiesError.constructor`, `renderEntitiesGlobMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:389` |
+| `RenderEntitiesService.pickEdgeCandidate` | 2 | `RenderEntitiesService.namedEdges`, `RenderEntitiesService.drawnEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:159` |
+| `RenderEntitiesService.assertColumns` | 2 | `RenderOptionsColumnsService.assertGraphColumnNames`, `RenderEntitiesService.columnNames` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:200` |
+| `RenderEntitiesService.createDataSource` | 2 | `postgresDataSourceOptions`, `withGeneratedEdges` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:232` |
+| `RenderEntitiesService.describeEdge` | 2 | `getGraphEdgeMetadata`, `RenderEntitiesGeneratedService.generatedEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:248` |
+| `RenderEntitiesService.edgeEntities` | 2 | `RenderEntitiesGeneratedService.generatedEdge`, `edgeDeclarationsOf` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:258` |
+| `RenderEntitiesService.importEntityClasses` | 2 | `RenderEntitiesService.isRecord`, `RenderEntitiesService.isEntityClass` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:271` |
+| `RenderEntitiesService.load` | 2 | `RenderEntitiesService.importEntityClasses`, `RenderEntitiesService.resolveFiles` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:288` |
+| `RenderEntitiesService.pickEdge` | 2 | `RenderEntitiesService.pickEdgeCandidate`, `RenderEntitiesService.edgeCandidates` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:293` |
+| `RenderEntitiesService.resolveFiles` | 2 | `RenderEntitiesError.constructor`, `renderEntitiesGlobMessage` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:390` |
 | `RenderNodesService.labels` | 2 | `RenderNodesService.labelSql`, `RenderNodesService.readLabels` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:125` |
 | `RenderDirectedAcyclicGraphDataCommand.read` | 2 | `RenderEdgesService.load`, `RenderNodesService.relabel` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts:195` |
 | `RenderGraphDataCommand.read` | 2 | `RenderEdgesService.load`, `RenderNodesService.relabel` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-graph-data/render-graph-data.command.ts:195` |
@@ -1056,6 +1544,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AnalyticalIngestService.attempt(…)` | 1 | `AnalyticalIngestService.recycleWithinDeadline` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:170` |
 | `AnalyticalIngestService.requireIdentifiers` | 1 | `AnalyticalIngestService.find(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:184` |
 | `AnalyticalIngestService.takeQueryPlace` | 1 | `AnalyticalIngestService.anonymous` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:247` |
+| `AnalyticalAnswersService.onApplicationBootstrap` | 1 | `AnalyticalAnswersService.catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:77` |
 | `PostgresqlModule.dataSourceFactory` | 1 | `openDataSource` | `projects/common/persistence/src/modules/postgresql/postgresql.module.ts:38` |
 | `QuerySqlLinks.holds` | 1 | `QuerySqlLinks.placeOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61` |
 | `QuerySqlLinks.map(…)` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:79` |
@@ -1066,32 +1555,34 @@ What this project is judged against, as declared in its own `callidescope.config
 | `QuerySqlBinder.joins` | 1 | `QuerySqlBinder.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:157` |
 | `QuerySqlBinder.map(…)` | 1 | `QuerySqlLinks.join` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:159` |
 | `QuerySqlBinder.numberOf` | 1 | `QuerySqlBinder.least` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:177` |
-| `anonymous` | 1 | `every(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.constants.ts:67` |
-| `QuerySqlFilterService.conditionsOf` | 1 | `QuerySqlFilterService.flatMap(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:117` |
-| `QuerySqlFilterService.flatMap(…)` | 1 | `QuerySqlFilterService.conditionsOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:119` |
-| `QuerySqlFilterService.every(…)` | 1 | `QuerySqlFilterService.isNumber` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:158` |
-| `QuerySqlFilterService.numberTest` | 1 | `QuerySqlFilterService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:188` |
-| `QuerySqlFilterService.map(…)` | 1 | `QuerySqlFilterService.isNumber` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:194` |
-| `QuerySqlFilterService.map(…)` | 1 | `QuerySqlFilterService.treeSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:245` |
-| `QuerySqlFilterService.map(…)` | 1 | `QuerySqlFilterService.compileCondition` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:352` |
-| `QuerySqlFilterService.compileHeading` | 1 | `QuerySqlFilterService.compileCondition` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filter/query-sql-filter.service.ts:369` |
-| `QuerySqlLevelService.aggregated` | 1 | `QuerySqlLevelService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:45` |
-| `QuerySqlLevelService.keyOf` | 1 | `QuerySqlBinder.numberOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:115` |
-| `QuerySqlLevelService.anonymous` | 1 | `QuerySqlLevelService.numberKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:129` |
-| `QuerySqlLevelService.anonymous` | 1 | `QuerySqlLevelService.textKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:130` |
-| `QuerySqlLevelService.anonymous` | 1 | `QuerySqlLevelService.numberKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:135` |
-| `QuerySqlLevelService.anonymous` | 1 | `QuerySqlLevelService.textKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:150` |
-| `QuerySqlLevelService.measuresOf` | 1 | `QuerySqlLevelService.flatMap(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:173` |
-| `QuerySqlLevelService.rankedRow` | 1 | `QuerySqlLevelService.textSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:235` |
-| `QuerySqlLevelService.overKeys` | 1 | `QuerySqlLevelService.replaceAll(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:263` |
-| `QuerySqlLevelService.flatMap(…)` | 1 | `QuerySqlLevelService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:331` |
-| `QuerySqlLevelService.map(…)` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:332` |
-| `QuerySqlLevelService.map(…)` | 1 | `QuerySqlFilterService.compileHeading` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-level/query-sql-level.service.ts:354` |
-| `QuerySqlPageService.flatMap(…)` | 1 | `QuerySqlPageService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:61` |
-| `QuerySqlPageService.map(…)` | 1 | `QuerySqlFilterService.compileValueHeading` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:68` |
-| `QuerySqlPageService.map(…)` | 1 | `QuerySqlPageService.find(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:98` |
-| `QuerySqlPageService.map(…)` | 1 | `QuerySqlFilterService.compileHeading` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:154` |
-| `QuerySqlPageService.map(…)` | 1 | `QuerySqlPageService.sortTerm` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-page/query-sql-page.service.ts:159` |
+| `all-of` | 1 | `every(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.constants.ts:67` |
+| `QuerySqlFilteringService.conditionsOf` | 1 | `QuerySqlFilteringService.flatMap(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:119` |
+| `QuerySqlFilteringService.flatMap(…)` | 1 | `QuerySqlFilteringService.conditionsOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:121` |
+| `QuerySqlFilteringService.every(…)` | 1 | `QuerySqlFilteringService.isNumber` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160` |
+| `QuerySqlFilteringService.numberTest` | 1 | `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:190` |
+| `QuerySqlFilteringService.map(…)` | 1 | `QuerySqlFilteringService.isNumber` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:196` |
+| `QuerySqlFilteringService.map(…)` | 1 | `QuerySqlFilteringService.treeSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:247` |
+| `QuerySqlFilteringService.map(…)` | 1 | `QuerySqlFilteringService.compileCondition` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:354` |
+| `QuerySqlFilteringService.compileHeading` | 1 | `QuerySqlFilteringService.compileCondition` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:371` |
+| `QuerySqlFilteringService.map(…)` | 1 | `QuerySqlFilteringService.compileHeading` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:404` |
+| `QuerySqlFilteringService.map(…)` | 1 | `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:412` |
+| `QuerySqlSelectingService.collectMeasures` | 1 | `QuerySqlSelectingService.flatMap(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:34` |
+| `QuerySqlSelectingService.map(…)` | 1 | `QuerySqlSelectingService.find(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:67` |
+| `QuerySqlSelectingService.compileMeasures` | 1 | `QuerySqlSelectingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:86` |
+| `QuerySqlSelectingService.compileMeasureTotals` | 1 | `QuerySqlSelectingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:93` |
+| `QuerySqlSelectingService.compileMetrics` | 1 | `QuerySqlSelectingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts:104` |
+| `QuerySqlGroupingService.keyOf` | 1 | `QuerySqlBinder.numberOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:99` |
+| `QuerySqlGroupingService.anonymous` | 1 | `QuerySqlGroupingService.numberKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:113` |
+| `QuerySqlGroupingService.anonymous` | 1 | `QuerySqlGroupingService.textKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:114` |
+| `QuerySqlGroupingService.anonymous` | 1 | `QuerySqlGroupingService.numberKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:119` |
+| `QuerySqlGroupingService.anonymous` | 1 | `QuerySqlGroupingService.textKey` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:134` |
+| `QuerySqlGroupingService.rankedRow` | 1 | `QuerySqlGroupingService.textSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:203` |
+| `QuerySqlGroupingService.overKeys` | 1 | `QuerySqlGroupingService.replaceAll(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:231` |
+| `QuerySqlGroupingService.flatMap(…)` | 1 | `QuerySqlGroupingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:322` |
+| `QuerySqlGroupingService.map(…)` | 1 | `QuerySqlBinder.bind` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:323` |
+| `QuerySqlSortingService.flatMap(…)` | 1 | `QuerySqlSortingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:37` |
+| `QuerySqlSortingService.map(…)` | 1 | `QuerySqlFilteringService.compileValueHeading` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44` |
+| `QuerySqlSortingService.map(…)` | 1 | `QuerySqlSortingService.sortTerm` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93` |
 | `PostgresqlSeedService.flatMap(…)` | 1 | `PostgresqlSeedService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:75` |
 | `PostgresqlSeedService.map(…)` | 1 | `PostgresqlSeedService.replaceAll(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:96` |
 | `PostgresqlSeedService.replaceAll(…)` | 1 | `PostgresqlSeedError.constructor` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service.ts:99` |
@@ -1154,12 +1645,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderEdgesService.flatMap(…)` | 1 | `RenderEdgesService.walkParent` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:246` |
 | `RenderEdgesService.filter(…)` | 1 | `RenderEdgesService.keepEdge` | `projects/common/persistence/src/modules/render/modules/render-edges/render-edges.service.ts:324` |
 | `RenderEntitiesGeneratedService.generatedEdge` | 1 | `classChain` | `projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.service.ts:28` |
-| `RenderEntitiesGeneratedService.withGeneratedEdges` | 1 | `RenderEntitiesGeneratedService.generatedEdge` | `projects/common/persistence/src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.service.ts:37` |
-| `RenderEntitiesService.isEntityClass` | 1 | `RenderEntitiesService.some(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:123` |
-| `RenderEntitiesService.tableNames` | 1 | `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:186` |
-| `RenderEntitiesService.columnNames` | 1 | `classChain` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:216` |
-| `RenderEntitiesService.flatMap(…)` | 1 | `RenderEntitiesService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:411` |
-| `RenderEntitiesService.map(…)` | 1 | `RenderEntitiesService.tableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:423` |
+| `RenderEntitiesService.isEntityClass` | 1 | `RenderEntitiesService.some(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:124` |
+| `RenderEntitiesService.tableNames` | 1 | `RenderEntitiesService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:187` |
+| `RenderEntitiesService.columnNames` | 1 | `classChain` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:217` |
+| `RenderEntitiesService.flatMap(…)` | 1 | `RenderEntitiesService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:412` |
+| `RenderEntitiesService.map(…)` | 1 | `RenderEntitiesService.tableName` | `projects/common/persistence/src/modules/render/modules/render-entities/render-entities.service.ts:424` |
 | `RenderNodesService.joinedMetadata` | 1 | `RenderNodesService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:46` |
 | `RenderNodesService.find(…)` | 1 | `RenderNodesService.some(…)` | `projects/common/persistence/src/modules/render/modules/render-nodes/render-nodes.service.ts:50` |
 | `RenderTreesGraphService.walkTree` | 1 | `RenderTreesGraphService.childrenToShow` | `projects/common/persistence/src/modules/render/modules/render-command/modules/render-tree-data/modules/render-trees/modules/render-trees-graph/render-trees-graph.service.ts:148` |

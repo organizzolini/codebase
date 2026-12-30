@@ -23,6 +23,7 @@ graph LR
   codometer_core["codometer-core"]
   codometer_output["codometer-output"]
   coinagerie_cli["coinagerie-cli"]
+  coinagerie_core["coinagerie-core"]
   compliance["compliance"]
   configuration["configuration"]
   conformetry_cli["conformetry-cli"]
@@ -58,6 +59,7 @@ graph LR
   codometer_core --> observability
   codometer_output --> observability
   coinagerie_cli --> observability
+  coinagerie_core --> observability
   compliance --> observability
   conformetry_cli --> observability
   conformetry_nx --> observability

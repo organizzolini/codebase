@@ -11,13 +11,17 @@ graph LR
   coinagerie_core["coinagerie-core"]
   coinagerie_examples["coinagerie-examples"]
   coinagerie_interface["coinagerie-interface"]
+  coinagerie_output["coinagerie-output"]
   configuration["configuration"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   coinagerie_cli --> coinagerie_core
   coinagerie_cli --> coinagerie_interface
+  coinagerie_cli --> coinagerie_output
   coinagerie_cli --> configuration
   coinagerie_cli --> observability
+  coinagerie_cli --> processes
   coinagerie_cli --> testing
   coinagerie_examples -.-> coinagerie_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -32,44 +36,76 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  BatchModule
+  BranchComparisonModule
   CoinagerieCliModule
-  CollectModule
+  CompareModule
+  ComparisonDeliveryModule
+  ComparisonLayoutModule
   ComparisonModule
+  ComparisonReportModule
   ConfigModule([ConfigModule])
   ConfigurationModule
+  CreatedRowsModule
   DeliveryModule
   DiscoveryModule
+  ExecutionModule
   FoldingModule
   JsonModule
   LanguagesModule
   LexicalLanguagesModule
+  LinksModule
   LoggerModule([LoggerModule])
   MarkdownModule
+  MeasurementModule
+  MeasureModule
+  MovedRowsModule
+  ProjectMovesModule
+  ReconciliationModule
   RunModule
   ScannerModule
+  ScratchModule
+  SidesModule
+  SnapshotsModule
   TypescriptModule
   VocabularyModule
   WordsModule
   YamlModule
-  BatchModule --> RunModule
-  CoinagerieCliModule --> BatchModule
-  CoinagerieCliModule --> CollectModule
+  BranchComparisonModule --> ComparisonModule
+  BranchComparisonModule --> ProjectMovesModule
+  BranchComparisonModule --> SidesModule
+  BranchComparisonModule --> SnapshotsModule
+  CoinagerieCliModule --> CompareModule
   CoinagerieCliModule --> DiscoveryModule
-  CollectModule --> RunModule
-  DeliveryModule --> ComparisonModule
+  CoinagerieCliModule --> MeasureModule
+  CompareModule --> BranchComparisonModule
+  CompareModule --> ComparisonDeliveryModule
+  CompareModule --> ComparisonReportModule
+  ComparisonReportModule --> ComparisonLayoutModule
+  ComparisonReportModule --> CreatedRowsModule
+  ComparisonReportModule --> MovedRowsModule
   DeliveryModule --> JsonModule
   DeliveryModule --> MarkdownModule
+  DeliveryModule --> ReconciliationModule
   LanguagesModule --> LexicalLanguagesModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
   LexicalLanguagesModule --> ScannerModule
-  RunModule --> ComparisonModule
-  RunModule --> ConfigurationModule
+  MeasurementModule --> ConfigurationModule
+  MeasurementModule --> DeliveryModule
+  MeasurementModule --> DiscoveryModule
+  MeasurementModule --> ProjectMovesModule
+  MeasurementModule --> VocabularyModule
+  MeasureModule --> RunModule
   RunModule --> DeliveryModule
   RunModule --> JsonModule
   RunModule --> MarkdownModule
-  RunModule --> VocabularyModule
+  RunModule --> MeasurementModule
+  RunModule --> ReconciliationModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   VocabularyModule --> DiscoveryModule
   VocabularyModule --> FoldingModule
   VocabularyModule --> LanguagesModule
@@ -91,23 +127,26 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
+  file_src_coinagerie_cli_command_ts["src/coinagerie-cli.command.ts"]
   file_src_coinagerie_cli_constants_ts["src/coinagerie-cli.constants.ts"]
   file_src_coinagerie_cli_main_end_to_end_test_ts["src/coinagerie-cli.main.end-to-end.test.ts"]
   file_src_coinagerie_cli_main_ts["src/coinagerie-cli.main.ts"]
   file_src_coinagerie_cli_module_ts["src/coinagerie-cli.module.ts"]
   file_src_coinagerie_cli_repl_ts["src/coinagerie-cli.repl.ts"]
-  file_src_coinagerie_cli_repl_unit_test_ts["src/coinagerie-cli.repl.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_modules_batch_batch_command_ts["src/modules/batch/batch.command.ts"]
-  file_src_modules_batch_batch_command_unit_test_ts["src/modules/batch/batch.command.unit.test.ts"]
-  file_src_modules_batch_batch_constants_ts["src/modules/batch/batch.constants.ts"]
-  file_src_modules_batch_batch_module_ts["src/modules/batch/batch.module.ts"]
-  file_src_modules_batch_batch_types_ts["src/modules/batch/batch.types.ts"]
-  file_src_modules_collect_collect_command_end_to_end_test_ts["src/modules/collect/collect.command.end-to-end.test.ts"]
-  file_src_modules_collect_collect_command_ts["src/modules/collect/collect.command.ts"]
-  file_src_modules_collect_collect_command_unit_test_ts["src/modules/collect/collect.command.unit.test.ts"]
-  file_src_modules_collect_collect_module_ts["src/modules/collect/collect.module.ts"]
+  file_src_modules_compare_compare_command_ts["src/modules/compare/compare.command.ts"]
+  file_src_modules_compare_compare_command_unit_test_ts["src/modules/compare/compare.command.unit.test.ts"]
+  file_src_modules_compare_compare_module_ts["src/modules/compare/compare.module.ts"]
+  file_src_modules_compare_compare_types_ts["src/modules/compare/compare.types.ts"]
+  file_src_modules_measure_measure_command_end_to_end_test_ts["src/modules/measure/measure.command.end-to-end.test.ts"]
+  file_src_modules_measure_measure_command_ts["src/modules/measure/measure.command.ts"]
+  file_src_modules_measure_measure_command_unit_test_ts["src/modules/measure/measure.command.unit.test.ts"]
+  file_src_modules_measure_measure_constants_ts["src/modules/measure/measure.constants.ts"]
+  file_src_modules_measure_measure_module_ts["src/modules/measure/measure.module.ts"]
+  file_src_modules_measure_measure_types_ts["src/modules/measure/measure.types.ts"]
+  file_testing_coinagerie_cli_command_unit_test_ts["testing/coinagerie-cli.command.unit.test.ts"]
   file_testing_coinagerie_cli_packed_test_ts["testing/coinagerie-cli.packed.test.ts"]
+  file_testing_coinagerie_cli_repl_unit_test_ts["testing/coinagerie-cli.repl.unit.test.ts"]
   file_testing_examples_ts["testing/examples.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
@@ -116,17 +155,22 @@ graph LR
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_run_command_ts
   file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_module_ts
+  file_src_coinagerie_cli_module_ts --> file_src_coinagerie_cli_command_ts
   file_src_coinagerie_cli_module_ts --> file_src_coinagerie_cli_constants_ts
-  file_src_coinagerie_cli_module_ts --> file_src_modules_batch_batch_module_ts
-  file_src_coinagerie_cli_module_ts --> file_src_modules_collect_collect_module_ts
+  file_src_coinagerie_cli_module_ts --> file_src_modules_compare_compare_module_ts
+  file_src_coinagerie_cli_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_coinagerie_cli_repl_ts --> file_src_coinagerie_cli_module_ts
-  file_src_modules_batch_batch_command_ts --> file_src_modules_batch_batch_constants_ts
-  file_src_modules_batch_batch_command_ts --> file_src_modules_batch_batch_types_ts
-  file_src_modules_batch_batch_command_unit_test_ts --> file_src_modules_batch_batch_command_ts
-  file_src_modules_batch_batch_module_ts --> file_src_modules_batch_batch_command_ts
-  file_src_modules_collect_collect_command_end_to_end_test_ts --> file_testing_examples_ts
-  file_src_modules_collect_collect_command_end_to_end_test_ts --> file_testing_run_command_ts
-  file_src_modules_collect_collect_command_unit_test_ts --> file_src_modules_collect_collect_command_ts
-  file_src_modules_collect_collect_module_ts --> file_src_modules_collect_collect_command_ts
+  file_src_modules_compare_compare_command_ts --> file_src_modules_compare_compare_types_ts
+  file_src_modules_compare_compare_command_unit_test_ts --> file_src_modules_compare_compare_command_ts
+  file_src_modules_compare_compare_module_ts --> file_src_modules_compare_compare_command_ts
+  file_src_modules_measure_measure_command_end_to_end_test_ts --> file_testing_examples_ts
+  file_src_modules_measure_measure_command_end_to_end_test_ts --> file_testing_run_command_ts
+  file_src_modules_measure_measure_command_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_measure_measure_command_ts --> file_src_modules_measure_measure_types_ts
+  file_src_modules_measure_measure_command_unit_test_ts --> file_src_modules_measure_measure_command_ts
+  file_src_modules_measure_measure_command_unit_test_ts --> file_src_modules_measure_measure_types_ts
+  file_src_modules_measure_measure_constants_ts --> file_src_modules_measure_measure_types_ts
+  file_src_modules_measure_measure_module_ts --> file_src_modules_measure_measure_command_ts
+  file_testing_coinagerie_cli_command_unit_test_ts --> file_src_coinagerie_cli_command_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

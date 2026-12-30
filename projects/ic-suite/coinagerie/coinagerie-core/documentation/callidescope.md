@@ -6,13 +6,13 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-core`, deepe
 
 | Measure | Value |
 | --- | --- |
-| Callables | 89 |
-| Files | 41 |
-| Calls traced | 108 |
-| Call stacks | 2 |
-| Deepest stack | 6 |
-| Stacks through recursion | 0 |
-| Unfollowable calls | 1 |
+| Callables | 148 |
+| Files | 58 |
+| Calls traced | 176 |
+| Call stacks | 10 |
+| Deepest stack | 13 |
+| Stacks through recursion | 1 |
+| Unfollowable calls | 4 |
 
 ### Limits
 
@@ -25,7 +25,157 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `LanguagesService.constructor`** — depth 6 · orphan-root
+**1. `SideMeasurementService.measure`** — depth ≥ 13 · orphan-root
+
+```text
+🚀 SideMeasurementService.measure(args: readonly string[]): Promise<void> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.ts:57]
+   ↳ Measures what the first file asks for, and writes it into the second.
+  └─> MeasurementService.measure(args: MeasureArguments): Promise<CoinagerieMeasurement> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:116]
+     ↳ The words and definitions of each project asked for, or of every one.
+    └─> MeasurementService.measureProject(args: MeasureArguments, directory: string): Promise<MeasuredProject> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:85]
+       ↳ One project's words, each with the definition its glossary gives.
+      └─> DeliveryService.readDefinitions(destinations: DeliveryDestination[]): Glossary [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:105]
+         ↳ The definition the destinations give each word they list, the first that has one winning.
+        └─> DeliveryService.readAll(destinations: DeliveryDestination[]): ReadDestination[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:76]
+           ↳ Reads and parses every destination, throwing before anything is written.
+          └─> DeliveryService.map(…)(…): { content: string | undefined; destination: DeliveryDestination; glossary: Glossary; } [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:77]
+            └─> MarkdownService.read(content: string | undefined, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:226]
+               ↳ Reads a destination's glossary; a missing file holds none.
+              └─> MarkdownService.parse(content: string, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:201]
+                 ↳ The glossary in a file's block, or `undefined` without anchors.
+                └─> MarkdownService.forEach(…)(text: string, index: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:217]
+                  └─> MarkdownService.readLine(state: BlockParserState, text: string, line: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:166]
+                     ↳ Reads one line of the block, or refuses it.
+                    └─> MarkdownService.readBullet(…): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:103]
+                       ↳ Reads one bullet, starting a new word.
+                      └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
+                         ↳ Fails a parse, naming the file and the one-indexed line.
+                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:400]
+```
+
+**2. `MeasurementService.measure`** — depth ≥ 12 · exported
+
+```text
+🚀 MeasurementService.measure(args: MeasureArguments): Promise<CoinagerieMeasurement> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:116]
+   ↳ The words and definitions of each project asked for, or of every one.
+  └─> MeasurementService.measureProject(args: MeasureArguments, directory: string): Promise<MeasuredProject> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:85]
+     ↳ One project's words, each with the definition its glossary gives.
+    └─> DeliveryService.readDefinitions(destinations: DeliveryDestination[]): Glossary [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:105]
+       ↳ The definition the destinations give each word they list, the first that has one winning.
+      └─> DeliveryService.readAll(destinations: DeliveryDestination[]): ReadDestination[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:76]
+         ↳ Reads and parses every destination, throwing before anything is written.
+        └─> DeliveryService.map(…)(…): { content: string | undefined; destination: DeliveryDestination; glossary: Glossary; } [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:77]
+          └─> MarkdownService.read(content: string | undefined, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:226]
+             ↳ Reads a destination's glossary; a missing file holds none.
+            └─> MarkdownService.parse(content: string, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:201]
+               ↳ The glossary in a file's block, or `undefined` without anchors.
+              └─> MarkdownService.forEach(…)(text: string, index: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:217]
+                └─> MarkdownService.readLine(state: BlockParserState, text: string, line: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:166]
+                   ↳ Reads one line of the block, or refuses it.
+                  └─> MarkdownService.readBullet(…): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:103]
+                     ↳ Reads one bullet, starting a new word.
+                    └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
+                       ↳ Fails a parse, naming the file and the one-indexed line.
+                      └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:400]
+```
+
+**3. `RunService.measureDirectories`** — depth ≥ 12 · exported
+
+```text
+🚀 RunService.measureDirectories(args: MeasureDirectoriesArguments): Promise<DirectoryVerdict[]> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:290]
+   ↳ Judges or rewrites each named project in turn, one verdict apiece.
+  └─> RunService.checkOrWrite(…): GlossaryDifference[] | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:93]
+     ↳ Checks or writes the destinations, keeping what a check found out of step or a write changed; none without a…
+    └─> DeliveryService.check(args: DeliverArguments): GlossaryDifference[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:95]
+       ↳ How each destination differs from the vocabulary, writing nothing.
+      └─> DeliveryService.readAll(destinations: DeliveryDestination[]): ReadDestination[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:76]
+         ↳ Reads and parses every destination, throwing before anything is written.
+        └─> DeliveryService.map(…)(…): { content: string | undefined; destination: DeliveryDestination; glossary: Glossary; } [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:77]
+          └─> MarkdownService.read(content: string | undefined, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:226]
+             ↳ Reads a destination's glossary; a missing file holds none.
+            └─> MarkdownService.parse(content: string, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:201]
+               ↳ The glossary in a file's block, or `undefined` without anchors.
+              └─> MarkdownService.forEach(…)(text: string, index: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:217]
+                └─> MarkdownService.readLine(state: BlockParserState, text: string, line: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:166]
+                   ↳ Reads one line of the block, or refuses it.
+                  └─> MarkdownService.readBullet(…): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:103]
+                     ↳ Reads one bullet, starting a new word.
+                    └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
+                       ↳ Fails a parse, naming the file and the one-indexed line.
+                      └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:400]
+```
+
+<details>
+<summary>7 more call stacks</summary>
+
+**4. `RunService.measureDirectory`** — depth ≥ 12 · exported
+
+```text
+🚀 RunService.measureDirectory(options: MeasureOptions, workingDirectory: string): Promise<MeasureResult> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:334]
+   ↳ Collects the vocabulary of the project at `workingDirectory` and prints, checks, or writes it, as the options ask.
+  └─> RunService.checkOrWrite(…): GlossaryDifference[] | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:93]
+     ↳ Checks or writes the destinations, keeping what a check found out of step or a write changed; none without a…
+    └─> DeliveryService.check(args: DeliverArguments): GlossaryDifference[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:95]
+       ↳ How each destination differs from the vocabulary, writing nothing.
+      └─> DeliveryService.readAll(destinations: DeliveryDestination[]): ReadDestination[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:76]
+         ↳ Reads and parses every destination, throwing before anything is written.
+        └─> DeliveryService.map(…)(…): { content: string | undefined; destination: DeliveryDestination; glossary: Glossary; } [projects/ic-suite/coinagerie/coinagerie-output/src/modules/delivery/delivery.service.ts:77]
+          └─> MarkdownService.read(content: string | undefined, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:226]
+             ↳ Reads a destination's glossary; a missing file holds none.
+            └─> MarkdownService.parse(content: string, filePath: string): Glossary | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:201]
+               ↳ The glossary in a file's block, or `undefined` without anchors.
+              └─> MarkdownService.forEach(…)(text: string, index: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:217]
+                └─> MarkdownService.readLine(state: BlockParserState, text: string, line: number): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:166]
+                   ↳ Reads one line of the block, or refuses it.
+                  └─> MarkdownService.readBullet(…): void [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:103]
+                     ↳ Reads one bullet, starting a new word.
+                    └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
+                       ↳ Fails a parse, naming the file and the one-indexed line.
+                      └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:400]
+```
+
+**5. `BranchComparisonService.compareReferences`** — depth ≥ 10 · exported
+
+```text
+🚀 BranchComparisonService.compareReferences(args: CompareReferencesArguments): Promise<CoinagerieComparison> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:187]
+   ↳ The words the head has that the base lacks, moved, or redefined.
+  └─> BranchComparisonService.measureSides(…): Promise<Record<Side, CoinagerieMeasurement>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124]
+     ↳ The words of each side, over the folders named or every project.
+    └─> BranchComparisonService.askSides(…): Promise<ExchangeResults<SideOutcome>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:61]
+       ↳ Runs the side script for both sides at once, each on its own workspace.
+      └─> SidesService.exchange(…): Promise<ExchangeResults<Output>> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:275]
+         ↳ Runs a script for each side at once, exchanging JSON files with it.
+        └─> SidesService.settle(results: SideResults, scrub: (text: string) => string): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:207]
+           ↳ Passes both sides' logs on, then throws if either failed.
+          └─> SidesService.requireSuccess(results: SideResults): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:192]
+             ↳ Throws once both have ended, if either did not exit 0.
+            └─> SidesFailedError.constructor(failures: SideFailure[]): SidesFailedError [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:89]
+              └─> SidesFailedError.map(…)(failure: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:91]
+                └─> SidesFailedError.describe([side, result]: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:97]
+                   ↳ One side's line of the failure message.
+                  └─> SidesFailedError.describeSignal(side: Side, signal: NodeJS.Signals, stderr: string): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:112]
+                     ↳ A killed side's line, with the end of what it logged.
+```
+
+**6. `MeasurementService.readProject`** — depth ≥ 7 · exported
+
+```text
+🚀 MeasurementService.readProject(args: LoadConfigurationArguments): Promise<ReadProject> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:138]
+   ↳ One project's configuration, loaded, and the words collected under it.
+  └─> VocabularyService.collect(configuration: ResolvedCoinagerieConfiguration): Promise<string[]> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:95]
+     ↳ Every word the configured files use, sorted and de-duplicated.
+    └─> DiscoveryService.discover(args: DiscoverArguments): string[] [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:145]
+       ↳ Every file the run scans, relative to the root, sorted so the same tree yields the same list on every machine.
+      └─> DiscoveryService.walk(args: WalkArguments): string[] (cycle) [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:100]
+         ↳ Every unignored file under one folder, as absolute paths. Symbolic links are skipped, so nothing is read twice or loops.
+        └─> DiscoveryService.flatMap(…)(this: undefined, entry: Dirent<string>): string[] (cycle) [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:115]
+          └─> IgnoreRulesService.isIgnored(scopes: IgnoreScope[], relativePath: string): boolean [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:47]
+             ↳ Whether the scopes ignore a repository-relative path.
+            └─> IgnoreRulesService.toScopedPath(scope: IgnoreScope, relativePath: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:27]
+               ↳ A path as a scope sees it, or `undefined` when it lies outside the scope.
+```
+
+**7. `LanguagesService.constructor`** — depth 6 · orphan-root
 
 ```text
 🚀 LanguagesService.constructor(…): LanguagesService [projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/languages.service.ts:22]
@@ -39,7 +189,20 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Whether a node is a string literal naming a key, such as `"quoted-key"`.
 ```
 
-**2. `LexicalLanguagesService.constructor`** — depth 5 · orphan-root
+**8. `ComparisonService.compare`** — depth 5 · exported
+
+```text
+🚀 ComparisonService.compare(args: CompareArguments): CoinagerieComparison [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:162]
+   ↳ What the after side's words differ from the before's in.
+  └─> ComparisonService.classify(…): CoinagerieComparison [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:42]
+     ↳ Sorts each word's changes into the four lists.
+    └─> listByDefinition(entries: readonly ProjectDefinition[]): WordListing[] [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.constants.ts:23]
+       ↳ The projects of each definition, in the order first met.
+      └─> map(…)(definition: string): { definition: string; projects: string[]; } [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.constants.ts:27]
+        └─> map(…)({ project }: ProjectDefinition): string [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.constants.ts:31]
+```
+
+**9. `LexicalLanguagesService.constructor`** — depth 5 · orphan-root
 
 ```text
 🚀 LexicalLanguagesService.constructor(scannerService: ScannerService): LexicalLanguagesService [projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/lexical-languages/lexical-languages.service.ts:16]
@@ -52,39 +215,77 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether the text at `index` matches a sticky pattern.
 ```
 
+**10. `BranchComparisonService.projectOf`** — depth 2 · orphan-root
+
+```text
+🚀 BranchComparisonService.projectOf(file: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:206]
+  └─> projectOf(file: string, configurationPath: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.constants.ts:24]
+     ↳ The folder a configuration file belongs to, templates aside.
+```
+
+</details>
+
 ### Breadth
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `RunService.collect` | 8 | `RunService.prepare`, `RunService.selectMode`, `RunService.print`, `RunService.judge`, `RunService.failed`, `RunService.checkEntries`, `RunService.reportWritten`, `RunService.isFilesystemRefusal` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:353` |
+| `RunService.measureDirectory` | 8 | `RunService.prepare`, `RunService.selectMode`, `RunService.print`, `RunService.checkOrWrite`, `RunService.failed`, `RunService.checkEntries`, `RunService.reportWritten`, `RunService.isFilesystemRefusal` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:334` |
 | `DiscoveryService.discover` | 7 | `DiscoveryService.findRepositoryRoot`, `DiscoveryService.map(…)`, `DiscoveryService.filter(…)`, `DiscoveryService.map(…)`, `DiscoveryService.filter(…)`, `DiscoveryService.walk`, `DiscoveryService.readAncestorScopes` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:145` |
 | `VocabularyService.collect` | 7 | `DiscoveryService.discover`, `VocabularyService.map(…)`, `VocabularyService.excludedHeadwords`, `VocabularyService.collectFile`, `FoldingService.headword`, `VocabularyService.matchesPattern`, `VocabularyService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:95` |
 
 <details>
-<summary>42 more callables</summary>
+<summary>68 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `BranchComparisonService.measureSides` | 6 | `BranchComparisonService.directoriesBySide`, `BranchComparisonService.askSides`, `BranchComparisonService.filter(…)`, `BranchComparisonService.readSides(…)`, `SidesService.readSides`, `BranchComparisonService.requireProjects` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124` |
+| `BranchComparisonService.compareReferences` | 6 | `SnapshotsService.open`, `SnapshotsService.prepare`, `ProjectMovesService.pairProjects`, `BranchComparisonService.measureSides`, `ComparisonService.compare`, `SnapshotsService.remove` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:187` |
+| `ComparisonService.classify` | 5 | `ComparisonService.toSorted(…)`, `listByDefinition`, `ComparisonService.filter(…)`, `ComparisonService.map(…)`, `listRedefinitions` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:42` |
+| `BranchComparisonService.requireProjects` | 5 | `BranchComparisonService.map(…)`, `BranchComparisonService.map(…)`, `BranchComparisonService.filter(…)`, `MissingComparedProjectError.constructor`, `NoComparedProjectError.constructor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:155` |
+| `MeasurementService.measureProject` | 5 | `MeasurementService.readProject`, `DeliveryService.readDefinitions`, `ProjectMovesService.readName`, `MeasurementService.map(…)`, `UnmeasuredProjectError.constructor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:85` |
+| `RunService.prepare` | 5 | `RunService.rejectionOf`, `RunService.failed`, `ConfigurationPathRequiredError.constructor`, `MeasurementService.readProject`, `RunService.overridesFrom` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:156` |
+| `ComparisonService.matchProjects` | 4 | `ComparisonService.map(…)`, `ComparisonService.map(…)`, `ComparisonService.map(…)`, `ComparisonService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:137` |
 | `DiscoveryService.walk` | 4 | `DiscoveryService.toPosix`, `IgnoreRulesService.readScope`, `DiscoveryService.flatMap(…)`, `DiscoveryService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:100` |
-| `RunService.judge` | 4 | `RunService.filter(…)`, `DeliveryService.check`, `RunService.filter(…)`, `DeliveryService.write` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:134` |
-| `RunService.loadConfiguration` | 4 | `RunService.failed`, `ConfigurationPathRequiredError.constructor`, `ConfigurationService.loadConfiguration`, `RunService.overridesFrom` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:158` |
-| `RunService.prepare` | 4 | `RunService.rejectionOf`, `RunService.failed`, `RunService.loadConfiguration`, `RunService.collectWords` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:193` |
-| `RunService.batch` | 4 | `ConfigurationService.loadConfiguration`, `VocabularyService.collect`, `RunService.judge`, `RunService.verdictOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:309` |
-| `YamlService.tokenize` | 3 | `YamlService.isInsideBlock`, `YamlService.readLine`, `YamlService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/yaml/yaml.service.ts:85` |
+| `MeasurementService.listGlossary` | 4 | `ConfigurationService.loadConfiguration`, `ProjectMovesService.readName`, `DeliveryService.readDefinitions`, `UnmeasuredProjectError.constructor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:46` |
+| `MeasurementService.measure` | 4 | `MeasurementService.map(…)`, `MeasurementService.listProjects`, `MeasurementService.measureProject`, `MeasurementService.listGlossary` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:116` |
+| `RunService.checkOrWrite` | 4 | `RunService.filter(…)`, `DeliveryService.check`, `RunService.filter(…)`, `DeliveryService.write` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:93` |
+| `SideMeasurementService.measure` | 4 | `SideMeasurementService.readRequest`, `MeasurementService.measure`, `SideMeasurementService.describeFailure`, `writeOutcome` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.ts:57` |
+| `ComparisonService.compare` | 3 | `ComparisonService.gatherWords`, `ComparisonService.matchProjects`, `ComparisonService.classify` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:162` |
+| `BranchComparisonService.directoriesBySide` | 3 | `BranchComparisonService.map(…)`, `BranchComparisonService.map(…)`, `BranchComparisonService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:88` |
 | `DiscoveryService.readAncestorScopes` | 3 | `DiscoveryService.filter(…)`, `DiscoveryService.toPosix`, `DiscoveryService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:73` |
 | `DiscoveryService.flatMap(…)` | 3 | `IgnoreRulesService.isIgnored`, `DiscoveryService.isExcludedFolder`, `DiscoveryService.walk` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:115` |
+| `YamlService.tokenize` | 3 | `YamlService.isInsideBlock`, `YamlService.readLine`, `YamlService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/yaml/yaml.service.ts:85` |
 | `WordsService.splitIdentifier` | 3 | `WordsService.filter(…)`, `WordsService.map(…)`, `WordsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/words/words.service.ts:40` |
 | `VocabularyService.collectFile` | 3 | `WordsService.splitPath`, `LanguagesService.tokenizerFor`, `VocabularyService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:38` |
-| `RunService.print` | 3 | `ComparisonService.reconcile`, `JsonService.render`, `MarkdownService.render` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:224` |
+| `RunService.print` | 3 | `ReconciliationService.reconcile`, `JsonService.render`, `MarkdownService.render` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:196` |
+| `RunService.measureDirectories` | 3 | `MeasurementService.readProject`, `RunService.checkOrWrite`, `RunService.verdictOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:290` |
+| `listByDefinition` | 2 | `map(…)`, `map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.constants.ts:23` |
+| `map(…)` | 2 | `map(…)`, `filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.constants.ts:27` |
+| `ComparisonService.gatherWords` | 2 | `ComparisonService.toSorted(…)`, `ComparisonService.gatherWord` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:106` |
+| `DiscoveryService.isExcludedFolder` | 2 | `DiscoveryService.toPosix`, `DiscoveryService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:52` |
+| `DiscoveryService.isSelected` | 2 | `DiscoveryService.some(…)`, `DiscoveryService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:63` |
 | `ScannerService.readToken` | 2 | `ScannerService.matchAt`, `ScannerService.isKey` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/lexical-languages/modules/scanner/scanner.service.ts:66` |
 | `YamlService.readLine` | 2 | `YamlService.indentOf`, `YamlService.matchRule` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/yaml/yaml.service.ts:60` |
 | `LanguagesService.set(…)` | 2 | `TypescriptService.tokenize`, `YamlService.tokenize` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/languages.service.ts:31` |
-| `DiscoveryService.isExcludedFolder` | 2 | `DiscoveryService.toPosix`, `DiscoveryService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:52` |
-| `DiscoveryService.isSelected` | 2 | `DiscoveryService.some(…)`, `DiscoveryService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:63` |
-| `RunService.checkEntries` | 2 | `RunService.succeeded`, `RunService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:62` |
-| `RunService.collectWords` | 2 | `VocabularyService.collect`, `RunService.failed` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:89` |
-| `RunService.reportWritten` | 2 | `RunService.succeeded`, `RunService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:249` |
-| `RunService.verdictOf` | 2 | `RunService.relative`, `RunService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:274` |
+| `MeasurementService.listProjects` | 2 | `DiscoveryService.discover`, `MeasurementService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:69` |
+| `MeasurementService.readProject` | 2 | `ConfigurationService.loadConfiguration`, `VocabularyService.collect` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:138` |
+| `RunService.checkEntries` | 2 | `RunService.succeeded`, `RunService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:65` |
+| `RunService.reportWritten` | 2 | `RunService.succeeded`, `RunService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:230` |
+| `RunService.verdictOf` | 2 | `RunService.relative`, `RunService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:255` |
+| `ComparisonService.toSorted(…)` | 1 | `compareKeys` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:50` |
+| `ComparisonService.gatherWord` | 1 | `collapse` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:80` |
+| `ComparisonService.toSorted(…)` | 1 | `compareKeys` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:110` |
+| `writeOutcome` | 1 | `map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/side-measurement/side-measurement.constants.ts:47` |
+| `nameFolder` | 1 | `followLinks` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.constants.ts:19` |
+| `BranchComparisonService.askSides` | 1 | `SidesService.exchange` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:61` |
+| `BranchComparisonService.map(…)` | 1 | `nameFolder` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:102` |
+| `BranchComparisonService.map(…)` | 1 | `ProjectMovesService.findFolderBefore` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:114` |
+| `BranchComparisonService.map(…)` | 1 | `nameFolder` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:117` |
+| `BranchComparisonService.projectOf` | 1 | `projectOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:206` |
+| `IgnoreRulesService.isIgnored` | 1 | `IgnoreRulesService.toScopedPath` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:47` |
+| `DiscoveryService.flatMap(…)` | 1 | `IgnoreRulesService.readScope` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:81` |
+| `DiscoveryService.map(…)` | 1 | `DiscoveryService.toPosix` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:156` |
+| `DiscoveryService.filter(…)` | 1 | `DiscoveryService.isSelected` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:159` |
 | `ScannerService.scan` | 1 | `ScannerService.readToken` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/lexical-languages/modules/scanner/scanner.service.ts:104` |
 | `LexicalLanguagesService.constructor` | 1 | `LexicalLanguagesService.set(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/lexical-languages/lexical-languages.service.ts:16` |
 | `LexicalLanguagesService.set(…)` | 1 | `ScannerService.scan` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/lexical-languages/lexical-languages.service.ts:19` |
@@ -94,19 +295,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `YamlService.isInsideBlock` | 1 | `YamlService.indentOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/yaml/yaml.service.ts:33` |
 | `LanguagesService.constructor` | 1 | `LanguagesService.set(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/languages.service.ts:22` |
 | `LanguagesService.tokenizerFor` | 1 | `LexicalLanguagesService.tokenizerFor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/languages.service.ts:52` |
-| `IgnoreRulesService.isIgnored` | 1 | `IgnoreRulesService.toScopedPath` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:47` |
-| `DiscoveryService.flatMap(…)` | 1 | `IgnoreRulesService.readScope` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:81` |
-| `DiscoveryService.map(…)` | 1 | `DiscoveryService.toPosix` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:156` |
-| `DiscoveryService.filter(…)` | 1 | `DiscoveryService.isSelected` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:159` |
 | `FoldingService.headword` | 1 | `FoldingService.fold` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/folding/folding.service.ts:41` |
 | `WordsService.filter(…)` | 1 | `WordsService.isTerm` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/words/words.service.ts:45` |
 | `WordsService.splitPath` | 1 | `WordsService.splitIdentifier` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/words/words.service.ts:51` |
 | `VocabularyService.flatMap(…)` | 1 | `WordsService.splitIdentifier` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:53` |
 | `VocabularyService.excludedHeadwords` | 1 | `FoldingService.headword` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:62` |
 | `VocabularyService.matchesPattern` | 1 | `VocabularyService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:80` |
-| `RunService.map(…)` | 1 | `RunService.failure` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:74` |
-| `RunService.failed` | 1 | `RunService.failure` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:106` |
-| `RunService.map(…)` | 1 | `RunService.relative` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:294` |
+| `MeasurementService.flatMap(…)` | 1 | `projectOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:77` |
+| `RunService.map(…)` | 1 | `RunService.failure` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:77` |
+| `RunService.failed` | 1 | `RunService.failure` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:117` |
+| `RunService.rejectionOf` | 1 | `findModeConflict` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:205` |
+| `RunService.map(…)` | 1 | `RunService.relative` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:275` |
 
 </details>
 <!-- callidescope:end -->

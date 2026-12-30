@@ -6,12 +6,12 @@ Call stacks traced through `projects/ic-suite/conformetry/conformetry-cli`, deep
 
 | Measure | Value |
 | --- | --- |
-| Callables | 33 |
+| Callables | 34 |
 | Files | 24 |
-| Calls traced | 25 |
+| Calls traced | 26 |
 | Call stacks | 18 |
-| Deepest stack | 15 |
-| Stacks through recursion | 0 |
+| Deepest stack | 23 |
+| Stacks through recursion | 1 |
 | Unfollowable calls | 4 |
 
 ### Limits
@@ -20,12 +20,57 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallableDepth` | 15 |
+| `maximumCallableDepth` | 24 |
 | `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 
-**1. `InstancesCommand.run`** — depth ≥ 15 · decorated-method
+**1. `ValidateCommand.run`** — depth ≥ 23 · decorated-method
+
+```text
+🚀 ValidateCommand.run(_passedParameters: string[], options: ValidateCommandOptions): Promise<void> [projects/ic-suite/conformetry/conformetry-cli/src/modules/validate/validate.command.ts:145]
+   ↳ Runs validation and reports every difference found.
+  └─> RunService.validate(args: ValidateRunArguments): Promise<ValidateOutcome> [projects/ic-suite/conformetry/conformetry-core/src/modules/run/run.service.ts:396]
+     ↳ Narrows the run to the selected templates and instances, then validates.
+    └─> RunService.validateInstances(args: ValidateInstancesArguments): ValidatedRun [projects/ic-suite/conformetry/conformetry-core/src/modules/run/run.service.ts:437]
+       ↳ Measures instances against the configured templates and renders the report.
+      └─> ValidationService.validate(args: RunValidationArguments): RunValidationResult [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/validation.service.ts:217]
+         ↳ Validates every instance and returns the differences found.
+        └─> ValidationService.map(…)(instance: MatchedInstance): InstanceFileResults [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/validation.service.ts:230]
+          └─> ValidationService.compareInstance(…): InstanceFileResults [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/validation.service.ts:92]
+             ↳ Checks one instance's files exist, then compares the documents the validators claim.
+            └─> ValidationService.map(…)(validator: ConformetryLanguageValidator): LanguageValidatorResult [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/validation.service.ts:103]
+              └─> RunnerService.runValidator(args: RunLanguageValidatorArguments): LanguageValidatorResult [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/modules/runner/runner.service.ts:92]
+                 ↳ Compares the documents a validator claims and returns its aggregated result.
+                └─> RunnerService.map(…)(document: PreparedValidationDocument): ValidationFileResult [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/modules/runner/runner.service.ts:99]
+                  └─> RunnerService.validateDocument(…): ValidationFileResult [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/modules/runner/runner.service.ts:44]
+                     ↳ Compares one document and keeps its findings with its requirement size.
+                    └─> JupyterService.validateDocument(document: PreparedValidationDocument): DocumentValidationResult [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/jupyter/jupyter.service.ts:169]
+                       ↳ Reports every notebook difference: envelope, missing cells, cell contents.
+                      └─> JupyterService.map(…)(…): { error: { differenceType: "code"; expected: string; fix: string; language: "python"; message: string; weight: number; }; weight: number; } [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/jupyter/jupyter.service.ts:189]
+                        └─> JupyterService.weighMissingCell(args: { cell: PairedCells; document: PreparedValidationDocument; }): number [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/jupyter/jupyter.service.ts:156]
+                           ↳ Weighs a cell the notebook lacks, against an empty instance. A flat weight would price a large cell like an empty one.
+                          └─> JupyterService.validateCell(…): DocumentValidationResult [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/jupyter/jupyter.service.ts:110]
+                             ↳ Validates one paired cell with the validator matching its kind.
+                            └─> MarkdownService.validateDocument(document: PreparedValidationDocument): DocumentValidationResult [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/markdown.service.ts:48]
+                               ↳ Reports every markdown structure the template requires and the file lacks.
+                              └─> MarkdownTreeService.compareContainer(args: CompareNodeArguments): CompareNodeResult (cycle) [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service.ts:71]
+                                 ↳ Matches a container node, then descends into it.
+                                └─> MarkdownTreeService.map(…)(…): { captures: { [x: string]: string; }; differences: MarkdownComparisonError[]; lastMatchedNode: MarkdownNode; totalWeight: number; } (cycle) [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service.ts:98]
+                                  └─> MarkdownTreeService.compareChildren(args: CompareChildrenArguments): CompareChildrenResult (cycle) [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service.ts:161]
+                                     ↳ Compares one level of two trees, descending into containers.
+                                    └─> MarkdownTreeService.compareLeaf(args: CompareNodeArguments): CompareNodeResult [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service.ts:126]
+                                       ↳ Matches a leaf node on its own identity, without descending.
+                                      └─> MarkdownTreeService.findCandidates(args: CompareNodeArguments): MarkdownNode[] [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service.ts:147]
+                                         ↳ Finds every instance sibling satisfying the template node.
+                                        └─> MarkdownTreeService.filter(…)(instanceNode: MarkdownNode): boolean [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service.ts:148]
+                                          └─> MarkdownNodesService.capture(…): Record<string, string> | undefined [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-nodes/markdown-nodes.service.ts:109]
+                                             ↳ Matches an instance node against a template node, returning placeholder captures.
+                                            └─> MarkdownNodesService.readText(node: MarkdownNode): string [projects/ic-suite/conformetry/conformetry-core/src/modules/languages/modules/markdown/modules/markdown-nodes/markdown-nodes.service.ts:169]
+                                               ↳ Reads a node's rendered plain text.
+```
+
+**2. `InstancesCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
 🚀 InstancesCommand.run(_passedParameters: string[], options: InstancesCommandOptions): Promise<void> [projects/ic-suite/conformetry/conformetry-cli/src/modules/instances/instances.command.ts:80]
@@ -41,7 +86,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Weighs one instance against every template, best fit first.
             └─> InstanceDiscoveryMatchingService.matchTemplates(…): TemplateMatch[] [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:158]
                ↳ Weighs every template sharing a file with the instance, best-first.
-              └─> InstanceDiscoveryMatchingService.map(…)(…): { matchedFileCount: number; matchRatio: number; template: TemplateDefinition; placeholderValues: Substitutions; substitutions: Substitutions; } [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:164]
+              └─> InstanceDiscoveryMatchingService.map(…)(…): { placeholderValues: Substitutions; substitutions: Substitutions; matchedFileCount: number; matchRatio: number; template: TemplateDefinition; } [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:164]
                 └─> TemplateDiscoveryService.countMatchingFiles(…): number [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:159]
                    ↳ Counts how many of a template's files the instance path already has.
                   └─> TemplateDiscoveryService.filter(…)(templateFilePath: string): boolean [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:168]
@@ -56,7 +101,7 @@ What this project is judged against, as declared in its own `callidescope.config
                             └─> RenderingService.walk(spans: TemplateSpans): void [projects/ic-suite/conformetry/conformetry-core/src/modules/rendering/rendering.service.ts:114]
 ```
 
-**2. `TemplatesCommand.run`** — depth ≥ 15 · decorated-method
+**3. `TemplatesCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
 🚀 TemplatesCommand.run(_passedParameters: string[], options: TemplatesCommandOptions): Promise<void> [projects/ic-suite/conformetry/conformetry-cli/src/modules/templates/templates.command.ts:87]
@@ -72,39 +117,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Weighs one instance against every template, best fit first.
             └─> InstanceDiscoveryMatchingService.matchTemplates(…): TemplateMatch[] [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:158]
                ↳ Weighs every template sharing a file with the instance, best-first.
-              └─> InstanceDiscoveryMatchingService.map(…)(…): { matchedFileCount: number; matchRatio: number; template: TemplateDefinition; placeholderValues: Substitutions; substitutions: Substitutions; } [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:164]
-                └─> TemplateDiscoveryService.countMatchingFiles(…): number [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:159]
-                   ↳ Counts how many of a template's files the instance path already has.
-                  └─> TemplateDiscoveryService.filter(…)(templateFilePath: string): boolean [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:168]
-                    └─> TemplateDiscoveryService.resolveInstanceFilePath(…): string [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:215]
-                       ↳ Maps a template file path to the instance file path it governs.
-                      └─> RenderingService.renderPath(…): string [projects/ic-suite/conformetry/conformetry-core/src/modules/rendering/rendering.service.ts:172]
-                         ↳ Renders a template path with mustache.
-                        └─> RenderingService.assertEverySubstitutionSupplied(…): void [projects/ic-suite/conformetry/conformetry-core/src/modules/rendering/rendering.service.ts:36]
-                           ↳ Refuses to render a template asking for a value nobody supplied.
-                          └─> RenderingService.collectInterpolatedNames(template: string): string[] [projects/ic-suite/conformetry/conformetry-core/src/modules/rendering/rendering.service.ts:112]
-                             ↳ Every placeholder a template interpolates, deduplicated.
-                            └─> RenderingService.walk(spans: TemplateSpans): void [projects/ic-suite/conformetry/conformetry-core/src/modules/rendering/rendering.service.ts:114]
-```
-
-**3. `ValidateCommand.run`** — depth ≥ 15 · decorated-method
-
-```text
-🚀 ValidateCommand.run(_passedParameters: string[], options: ValidateCommandOptions): Promise<void> [projects/ic-suite/conformetry/conformetry-cli/src/modules/validate/validate.command.ts:145]
-   ↳ Runs validation and reports every difference found.
-  └─> RunService.validate(args: ValidateRunArguments): Promise<ValidateOutcome> [projects/ic-suite/conformetry/conformetry-core/src/modules/run/run.service.ts:396]
-     ↳ Narrows the run to the selected templates and instances, then validates.
-    └─> RunService.validateInstances(args: ValidateInstancesArguments): ValidatedRun [projects/ic-suite/conformetry/conformetry-core/src/modules/run/run.service.ts:437]
-       ↳ Measures instances against the configured templates and renders the report.
-      └─> ValidationService.validate(args: RunValidationArguments): RunValidationResult [projects/ic-suite/conformetry/conformetry-core/src/modules/validation/validation.service.ts:217]
-         ↳ Validates every instance and returns the differences found.
-        └─> InstanceDiscoveryService.matchInstances(…): ResolvedInstances [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/instance-discovery.service.ts:118]
-           ↳ Resolves every instance to the template, or templates, that explain it.
-          └─> InstanceDiscoveryMatchingService.matchInstances(…): ResolvedInstances [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:100]
-             ↳ Resolves every instance to the template, or templates, that explain it.
-            └─> InstanceDiscoveryMatchingService.matchTemplates(…): TemplateMatch[] [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:158]
-               ↳ Weighs every template sharing a file with the instance, best-first.
-              └─> InstanceDiscoveryMatchingService.map(…)(…): { matchedFileCount: number; matchRatio: number; template: TemplateDefinition; placeholderValues: Substitutions; substitutions: Substitutions; } [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:164]
+              └─> InstanceDiscoveryMatchingService.map(…)(…): { placeholderValues: Substitutions; substitutions: Substitutions; matchedFileCount: number; matchRatio: number; template: TemplateDefinition; } [projects/ic-suite/conformetry/conformetry-core/src/modules/instance-discovery/modules/instance-discovery-matching/instance-discovery-matching.service.ts:164]
                 └─> TemplateDiscoveryService.countMatchingFiles(…): number [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:159]
                    ↳ Counts how many of a template's files the instance path already has.
                   └─> TemplateDiscoveryService.filter(…)(templateFilePath: string): boolean [projects/ic-suite/conformetry/conformetry-core/src/modules/template-discovery/template-discovery.service.ts:168]
@@ -311,14 +324,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `ValidateCommand.run` | 4 | `RunService.validate`, `reportRejection`, `ValidateCommand.reportEmptySelection`, `ValidateCommand.reportResult` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/validate/validate.command.ts:145` |
 | `GenerateCommand.run` | 3 | `RunService.generate`, `reportRejection`, `GenerateCommand.map(…)` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:93` |
-| `InstancesCommand.run` | 2 | `RunService.listInstances`, `reportRejection` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/instances/instances.command.ts:80` |
+| `InstancesCommand.run` | 2 | `RunService.listInstances`, `reportListing` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/instances/instances.command.ts:80` |
 
 <details>
-<summary>15 more callables</summary>
+<summary>16 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `TemplatesCommand.run` | 2 | `RunService.listTemplates`, `reportRejection` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/templates/templates.command.ts:87` |
+| `TemplatesCommand.run` | 2 | `RunService.listTemplates`, `reportListing` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/templates/templates.command.ts:87` |
+| `reportListing` | 1 | `reportRejection` | `projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.constants.ts:34` |
 | `GenerateCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:48` |
 | `GenerateCommand.parseDirectory` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:61` |
 | `GenerateCommand.parseParent` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:70` |

@@ -7,13 +7,13 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  codometer_cli["codometer-cli"]
+  codometer_core["codometer-core"]
   configuration["configuration"]
   integration["integration"]
   observability["observability"]
   processes["processes"]
   testing["testing"]
-  integration -.-> codometer_cli
+  integration --> codometer_core
   integration --> configuration
   integration --> observability
   integration --> processes
@@ -21,8 +21,6 @@ graph LR
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class integration subject
 ```
-
-_Dashed edges are dependencies Nx inferred from configuration rather than from code._
 <!-- codependix:end name="codependix-nx-projects" -->
 
 ### NestJS Module Graph
@@ -36,12 +34,17 @@ flowchart LR
   CatalogManifestsModule
   CleanupCodebaseModule
   CollectCodometerBaselineModule
+  CommentComparisonModule
+  ComparisonDeliveryModule
   ConventionalConfigIoModule
   ConventionalConfigModule
   ConventionalConfigValidatorsModule
+  DescriptionSectionModule
   DevcontainerConfigurationModule
   DiscoveryModule
+  EntriesModule
   ExecutionModule
+  FileMovesModule
   GithubModule
   GitModule
   HelmModule
@@ -57,11 +60,12 @@ flowchart LR
   NxModule
   PackageManifestsModule
   ProcessesModule
+  ProjectMovesModule
   ProjectPortsModule
   PullRequestScreenshotsModule
   ReadmeProjectsModule
-  ReportCodometerChangesModule
   RunAffectedModule
+  ScratchModule
   SetupCodebaseModule
   ShareCacheHitsModule
   SidesModule
@@ -75,15 +79,20 @@ flowchart LR
   VerifyCodeqlModule
   VerifyTaskDatabaseModule
   VscodeExtensionsModule
+  WorkspaceProjectModule
   AdoptTaskDatabaseModule --> TaskDatabaseModule
   AgentInstructionsModule --> ReadmeProjectsModule
   BoundBaseToPushModule --> ProcessesModule
   CatalogManifestsModule --> ReadmeProjectsModule
   CleanupCodebaseModule --> TaskDatabaseModule
   CollectCodometerBaselineModule --> ProcessesModule
+  CommentComparisonModule --> DescriptionSectionModule
+  CommentComparisonModule --> ProcessesModule
   ConventionalConfigModule --> ConventionalConfigIoModule
   ConventionalConfigModule --> ConventionalConfigValidatorsModule
   ConventionalConfigValidatorsModule --> ConventionalConfigIoModule
+  DescriptionSectionModule --> ProcessesModule
+  FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
   HelmModule --> ExecutionModule
@@ -95,12 +104,12 @@ flowchart LR
   MainModule --> BoundBaseToPushModule
   MainModule --> CleanupCodebaseModule
   MainModule --> CollectCodometerBaselineModule
+  MainModule --> CommentComparisonModule
   MainModule --> DiscoveryModule
   MainModule --> ImportPrTaskCacheModule
   MainModule --> KeepTaskDatabaseModule
   MainModule --> MergeTaskCacheModule
   MainModule --> PullRequestScreenshotsModule
-  MainModule --> ReportCodometerChangesModule
   MainModule --> RunAffectedModule
   MainModule --> SetupCodebaseModule
   MainModule --> SynchronizationModule
@@ -109,7 +118,10 @@ flowchart LR
   MergeTaskCacheModule --> TaskDatabaseModule
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -117,11 +129,13 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> WorkspaceProjectModule
   PullRequestScreenshotsModule --> ProcessesModule
-  ReportCodometerChangesModule --> ProcessesModule
   RunAffectedModule --> ProcessesModule
   RunAffectedModule --> ShareCacheHitsModule
   RunAffectedModule --> TargetGroupsModule
@@ -130,8 +144,11 @@ flowchart LR
   SetupCodebaseModule --> TaskDatabaseModule
   ShareCacheHitsModule --> TaskDatabaseModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SkillExclusionsModule --> SkillDescriptionsModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
   SynchronizationModule --> AgentInstructionsModule
   SynchronizationModule --> CatalogManifestsModule
@@ -212,6 +229,25 @@ graph LR
   file_src_modules_cleanup_codebase_cleanup_codebase_command_unit_test_ts["src/modules/cleanup-codebase/cleanup-codebase.command.unit.test.ts"]
   file_src_modules_cleanup_codebase_cleanup_codebase_constants_ts["src/modules/cleanup-codebase/cleanup-codebase.constants.ts"]
   file_src_modules_cleanup_codebase_cleanup_codebase_module_ts["src/modules/cleanup-codebase/cleanup-codebase.module.ts"]
+  file_src_modules_comment_comparison_comment_comparison_command_ts["src/modules/comment-comparison/comment-comparison.command.ts"]
+  file_src_modules_comment_comparison_comment_comparison_command_unit_test_ts["src/modules/comment-comparison/comment-comparison.command.unit.test.ts"]
+  file_src_modules_comment_comparison_comment_comparison_constants_ts["src/modules/comment-comparison/comment-comparison.constants.ts"]
+  file_src_modules_comment_comparison_comment_comparison_module_ts["src/modules/comment-comparison/comment-comparison.module.ts"]
+  file_src_modules_comment_comparison_comment_comparison_service_ts["src/modules/comment-comparison/comment-comparison.service.ts"]
+  file_src_modules_comment_comparison_comment_comparison_service_unit_test_ts["src/modules/comment-comparison/comment-comparison.service.unit.test.ts"]
+  file_src_modules_comment_comparison_comment_comparison_types_ts["src/modules/comment-comparison/comment-comparison.types.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_unit_test_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.command.unit.test.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_constants_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.constants.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.module.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_unit_test_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.unit.test.ts"]
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_types_ts["src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.types.ts"]
+  file_src_modules_comment_comparison_modules_description_section_description_section_constants_ts["src/modules/comment-comparison/modules/description-section/description-section.constants.ts"]
+  file_src_modules_comment_comparison_modules_description_section_description_section_module_ts["src/modules/comment-comparison/modules/description-section/description-section.module.ts"]
+  file_src_modules_comment_comparison_modules_description_section_description_section_service_ts["src/modules/comment-comparison/modules/description-section/description-section.service.ts"]
+  file_src_modules_comment_comparison_modules_description_section_description_section_service_unit_test_ts["src/modules/comment-comparison/modules/description-section/description-section.service.unit.test.ts"]
+  file_src_modules_comment_comparison_modules_description_section_description_section_types_ts["src/modules/comment-comparison/modules/description-section/description-section.types.ts"]
   file_src_modules_pull_request_screenshots_pull_request_screenshots_command_ts["src/modules/pull-request-screenshots/pull-request-screenshots.command.ts"]
   file_src_modules_pull_request_screenshots_pull_request_screenshots_command_unit_test_ts["src/modules/pull-request-screenshots/pull-request-screenshots.command.unit.test.ts"]
   file_src_modules_pull_request_screenshots_pull_request_screenshots_constants_ts["src/modules/pull-request-screenshots/pull-request-screenshots.constants.ts"]
@@ -219,20 +255,6 @@ graph LR
   file_src_modules_pull_request_screenshots_pull_request_screenshots_service_ts["src/modules/pull-request-screenshots/pull-request-screenshots.service.ts"]
   file_src_modules_pull_request_screenshots_pull_request_screenshots_service_unit_test_ts["src/modules/pull-request-screenshots/pull-request-screenshots.service.unit.test.ts"]
   file_src_modules_pull_request_screenshots_pull_request_screenshots_types_ts["src/modules/pull-request-screenshots/pull-request-screenshots.types.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_unit_test_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.command.unit.test.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_constants_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.constants.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.module.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_unit_test_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.unit.test.ts"]
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_types_ts["src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.types.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_command_ts["src/modules/report-codometer-changes/report-codometer-changes.command.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_command_unit_test_ts["src/modules/report-codometer-changes/report-codometer-changes.command.unit.test.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_constants_ts["src/modules/report-codometer-changes/report-codometer-changes.constants.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_module_ts["src/modules/report-codometer-changes/report-codometer-changes.module.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_ts["src/modules/report-codometer-changes/report-codometer-changes.service.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_unit_test_ts["src/modules/report-codometer-changes/report-codometer-changes.service.unit.test.ts"]
-  file_src_modules_report_codometer_changes_report_codometer_changes_types_ts["src/modules/report-codometer-changes/report-codometer-changes.types.ts"]
   file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_constants_ts["src/modules/run-affected/modules/share-cache-hits/share-cache-hits.constants.ts"]
   file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_module_ts["src/modules/run-affected/modules/share-cache-hits/share-cache-hits.module.ts"]
   file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_service_integration_test_ts["src/modules/run-affected/modules/share-cache-hits/share-cache-hits.service.integration.test.ts"]
@@ -379,11 +401,13 @@ graph LR
   file_src_modules_verify_codeql_verify_codeql_service_unit_test_ts["src/modules/verify-codeql/verify-codeql.service.unit.test.ts"]
   file_src_modules_verify_codeql_verify_codeql_types_ts["src/modules/verify-codeql/verify-codeql.types.ts"]
   file_testing_codometer_change_types_integration_test_ts["testing/codometer-change-types.integration.test.ts"]
+  file_testing_comment_comparison_merge_integration_test_ts["testing/comment-comparison-merge.integration.test.ts"]
+  file_testing_commit_hook_targets_integration_test_ts["testing/commit-hook-targets.integration.test.ts"]
   file_testing_integration_main_unit_test_ts["testing/integration.main.unit.test.ts"]
   file_testing_integration_repl_unit_test_ts["testing/integration.repl.unit.test.ts"]
   file_testing_lint_executors_unit_test_ts["testing/lint-executors.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_testing_report_codometer_changes_merge_integration_test_ts["testing/report-codometer-changes-merge.integration.test.ts"]
+  file_testing_publishing_aggregators_integration_test_ts["testing/publishing-aggregators.integration.test.ts"]
   file_src_executors_dependency_cruiser_batch_executor_ts --> file_src_executors_dependency_cruiser_dependency_cruiser_service_ts
   file_src_executors_dependency_cruiser_batch_executor_ts --> file_src_executors_dependency_cruiser_dependency_cruiser_types_ts
   file_src_executors_dependency_cruiser_dependency_cruiser_service_ts --> file_src_executors_dependency_cruiser_dependency_cruiser_types_ts
@@ -435,9 +459,9 @@ graph LR
   file_src_integration_main_ts --> file_src_integration_module_ts
   file_src_integration_module_ts --> file_src_integration_constants_ts
   file_src_integration_module_ts --> file_src_modules_cleanup_codebase_cleanup_codebase_module_ts
+  file_src_integration_module_ts --> file_src_modules_comment_comparison_comment_comparison_module_ts
+  file_src_integration_module_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts
   file_src_integration_module_ts --> file_src_modules_pull_request_screenshots_pull_request_screenshots_module_ts
-  file_src_integration_module_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts
-  file_src_integration_module_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_module_ts
   file_src_integration_module_ts --> file_src_modules_run_affected_run_affected_module_ts
   file_src_integration_module_ts --> file_src_modules_setup_codebase_modules_bound_base_to_push_bound_base_to_push_module_ts
   file_src_integration_module_ts --> file_src_modules_setup_codebase_modules_import_pr_task_cache_import_pr_task_cache_module_ts
@@ -457,6 +481,39 @@ graph LR
   file_src_modules_cleanup_codebase_cleanup_codebase_command_unit_test_ts --> file_src_modules_task_database_task_database_service_ts
   file_src_modules_cleanup_codebase_cleanup_codebase_module_ts --> file_src_modules_cleanup_codebase_cleanup_codebase_command_ts
   file_src_modules_cleanup_codebase_cleanup_codebase_module_ts --> file_src_modules_task_database_task_database_module_ts
+  file_src_modules_comment_comparison_comment_comparison_command_ts --> file_src_modules_comment_comparison_comment_comparison_service_ts
+  file_src_modules_comment_comparison_comment_comparison_command_unit_test_ts --> file_src_modules_comment_comparison_comment_comparison_command_ts
+  file_src_modules_comment_comparison_comment_comparison_command_unit_test_ts --> file_src_modules_comment_comparison_comment_comparison_service_ts
+  file_src_modules_comment_comparison_comment_comparison_constants_ts --> file_src_modules_comment_comparison_comment_comparison_types_ts
+  file_src_modules_comment_comparison_comment_comparison_module_ts --> file_src_modules_comment_comparison_comment_comparison_command_ts
+  file_src_modules_comment_comparison_comment_comparison_module_ts --> file_src_modules_comment_comparison_comment_comparison_service_ts
+  file_src_modules_comment_comparison_comment_comparison_module_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_module_ts
+  file_src_modules_comment_comparison_comment_comparison_service_ts --> file_src_integration_constants_ts
+  file_src_modules_comment_comparison_comment_comparison_service_ts --> file_src_integration_types_ts
+  file_src_modules_comment_comparison_comment_comparison_service_ts --> file_src_modules_comment_comparison_comment_comparison_constants_ts
+  file_src_modules_comment_comparison_comment_comparison_service_ts --> file_src_modules_comment_comparison_comment_comparison_types_ts
+  file_src_modules_comment_comparison_comment_comparison_service_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_service_ts
+  file_src_modules_comment_comparison_comment_comparison_service_unit_test_ts --> file_src_modules_comment_comparison_comment_comparison_service_ts
+  file_src_modules_comment_comparison_comment_comparison_service_unit_test_ts --> file_src_modules_comment_comparison_comment_comparison_types_ts
+  file_src_modules_comment_comparison_comment_comparison_service_unit_test_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_service_ts
+  file_src_modules_comment_comparison_comment_comparison_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_unit_test_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_unit_test_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_constants_ts --> file_src_modules_comment_comparison_comment_comparison_constants_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_integration_types_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_modules_comment_comparison_comment_comparison_constants_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_constants_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_types_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_unit_test_ts --> file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
+  file_src_modules_comment_comparison_modules_collect_codometer_baseline_collect_codometer_baseline_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_comment_comparison_modules_description_section_description_section_module_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_service_ts
+  file_src_modules_comment_comparison_modules_description_section_description_section_service_ts --> file_src_integration_constants_ts
+  file_src_modules_comment_comparison_modules_description_section_description_section_service_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_constants_ts
+  file_src_modules_comment_comparison_modules_description_section_description_section_service_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_types_ts
+  file_src_modules_comment_comparison_modules_description_section_description_section_service_unit_test_ts --> file_src_modules_comment_comparison_modules_description_section_description_section_service_ts
   file_src_modules_pull_request_screenshots_pull_request_screenshots_command_ts --> file_src_modules_pull_request_screenshots_pull_request_screenshots_constants_ts
   file_src_modules_pull_request_screenshots_pull_request_screenshots_command_ts --> file_src_modules_pull_request_screenshots_pull_request_screenshots_service_ts
   file_src_modules_pull_request_screenshots_pull_request_screenshots_command_unit_test_ts --> file_src_modules_pull_request_screenshots_pull_request_screenshots_command_ts
@@ -470,29 +527,6 @@ graph LR
   file_src_modules_pull_request_screenshots_pull_request_screenshots_service_unit_test_ts --> file_src_modules_pull_request_screenshots_pull_request_screenshots_types_ts
   file_src_modules_pull_request_screenshots_pull_request_screenshots_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_pull_request_screenshots_pull_request_screenshots_types_ts --> file_src_modules_pull_request_screenshots_pull_request_screenshots_constants_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_unit_test_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_unit_test_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_command_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_module_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_integration_types_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_constants_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_types_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_unit_test_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_ts
-  file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_command_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_service_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_command_unit_test_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_command_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_command_unit_test_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_service_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_module_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_command_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_module_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_service_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_ts --> file_src_integration_types_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_ts --> file_src_modules_report_codometer_changes_modules_collect_codometer_baseline_collect_codometer_baseline_constants_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_constants_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_types_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_unit_test_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_constants_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_unit_test_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_service_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_unit_test_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_types_ts
-  file_src_modules_report_codometer_changes_report_codometer_changes_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_module_ts --> file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_constants_ts
   file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_module_ts --> file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_service_ts
   file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_module_ts --> file_src_modules_run_affected_modules_share_cache_hits_share_cache_hits_types_ts
@@ -802,6 +836,9 @@ graph LR
   file_src_modules_verify_codeql_verify_codeql_service_unit_test_ts --> file_src_modules_verify_codeql_verify_codeql_service_ts
   file_src_modules_verify_codeql_verify_codeql_types_ts --> file_src_modules_verify_codeql_verify_codeql_constants_ts
   file_testing_codometer_change_types_integration_test_ts --> file_testing_mocks_ts
+  file_testing_comment_comparison_merge_integration_test_ts --> file_src_modules_comment_comparison_comment_comparison_constants_ts
+  file_testing_comment_comparison_merge_integration_test_ts --> file_testing_mocks_ts
+  file_testing_commit_hook_targets_integration_test_ts --> file_testing_mocks_ts
   file_testing_integration_main_unit_test_ts --> file_src_modules_run_affected_run_affected_module_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_dependency_cruiser_batch_executor_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_dependency_cruiser_executor_ts
@@ -817,7 +854,6 @@ graph LR
   file_testing_lint_executors_unit_test_ts --> file_src_executors_spell_check_executor_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_yaml_lint_batch_executor_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_yaml_lint_executor_ts
-  file_testing_report_codometer_changes_merge_integration_test_ts --> file_src_modules_report_codometer_changes_report_codometer_changes_constants_ts
-  file_testing_report_codometer_changes_merge_integration_test_ts --> file_testing_mocks_ts
+  file_testing_publishing_aggregators_integration_test_ts --> file_testing_mocks_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

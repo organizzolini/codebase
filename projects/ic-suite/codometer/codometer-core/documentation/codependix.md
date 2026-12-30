@@ -14,6 +14,7 @@ graph LR
   codometer_nx["codometer-nx"]
   codometer_output["codometer-output"]
   configuration["configuration"]
+  integration["integration"]
   observability["observability"]
   processes["processes"]
   testing["testing"]
@@ -26,6 +27,7 @@ graph LR
   codometer_core --> processes
   codometer_core --> testing
   codometer_nx --> codometer_core
+  integration --> codometer_core
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class codometer_core subject
 ```
@@ -37,6 +39,7 @@ graph LR
 ```mermaid
 flowchart LR
   BlockCommentsModule
+  BranchMeasurementModule
   BundleSizesModule
   ChangeProblemsModule
   ChangesModule
@@ -58,6 +61,7 @@ flowchart LR
   DestinationsModule
   DiscoveryModule
   DocumentsModule
+  EntriesModule
   ExecutionModule
   HashCommentsModule
   HclCommentsModule
@@ -71,6 +75,7 @@ flowchart LR
   LanguagesModule
   LimitsModule
   LinesModule
+  LinksModule
   LoggerModule([LoggerModule])
   MarkdownBadgeModule
   MarkdownGroupsModule
@@ -82,6 +87,7 @@ flowchart LR
   PairingModule
   PatternLanguagesModule
   ProjectMetricsModule
+  ProjectMovesModule
   ProjectsModule
   PythonModule
   RenderConfigurationModule
@@ -90,9 +96,12 @@ flowchart LR
   ReportModule
   ReportsModule
   RunModule
+  ScratchModule
   ScriptSyntaxModule
   SectionFitModule
   ShellModule
+  SideMeasurementModule
+  SidesModule
   SizeModule
   SnapshotsModule
   SourceScopeModule
@@ -106,13 +115,14 @@ flowchart LR
   UnlistedModule
   YamlCommentsModule
   YamlModule
+  BranchMeasurementModule --> SidesModule
   BundleSizesModule --> ReportsModule
   ChangeProblemsModule --> RenderFormatModule
+  ChangesModule --> BranchMeasurementModule
   ChangesModule --> BundleSizesModule
   ChangesModule --> ClassificationModule
   ChangesModule --> ConfigurationModule
   ChangesModule --> ItemsModule
-  ChangesModule --> MeasureModule
   ChangesModule --> ProjectMetricsModule
   ChangesModule --> ProjectsModule
   ChangesModule --> SnapshotsModule
@@ -127,12 +137,13 @@ flowchart LR
   CommentsModule --> SqlCommentsModule
   CommentsModule --> TypescriptCommentsModule
   CommentsModule --> YamlCommentsModule
+  ComparisonModule --> ConfigurationModule
   ConfigurationListingModule --> ConfigurationModule
   ConfigurationListingModule --> DiscoveryModule
   ConfigurationModule --> ConfigurationFlagsModule
   ConfigurationModule --> ConfigurationLoaderModule
   ConfigurationModule --> ConfigurationResolverModule
-  ContentsModule --> SnapshotsModule
+  ContentsModule --> EntriesModule
   ContentsModule --> SyntaxModule
   CustomizationModule --> TreeModule
   DecisionsModule --> ContentsModule
@@ -144,9 +155,9 @@ flowchart LR
   DiscoveryModule --> IgnoreRulesModule
   HclCommentsModule --> BlockCommentsModule
   HclModule --> SyntaxModule
+  ItemsModule --> EntriesModule
   ItemsModule --> NamesModule
   ItemsModule --> ProjectsModule
-  ItemsModule --> SnapshotsModule
   ItemsModule --> SyntaxModule
   JupyterModule --> JsonModule
   JupyterModule --> MarkdownModule
@@ -183,10 +194,9 @@ flowchart LR
   PatternLanguagesModule --> SqlModule
   PatternLanguagesModule --> TomlModule
   ProjectMetricsModule --> ConfigurationModule
-  ProjectMetricsModule --> DestinationsModule
   ProjectMetricsModule --> ProjectsModule
-  ProjectMetricsModule --> ReportModule
   ProjectMetricsModule --> SourceScopeModule
+  ProjectsModule --> ProjectMovesModule
   RenderConfigurationModule --> RenderFormatModule
   RenderModule --> ChangeProblemsModule
   RenderModule --> ChangeTableModule
@@ -202,7 +212,16 @@ flowchart LR
   RunModule --> RenderModule
   RunModule --> ReportModule
   RunModule --> SourceScopeModule
+  SideMeasurementModule --> ConfigurationModule
+  SideMeasurementModule --> DestinationsModule
+  SideMeasurementModule --> MeasureModule
+  SideMeasurementModule --> ReportModule
+  SideMeasurementModule --> SourceScopeModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SqlCommentsModule --> BlockCommentsModule
   SyntaxModule --> HclSyntaxModule
   SyntaxModule --> ScriptSyntaxModule
@@ -229,12 +248,18 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
+  file_src_modules_changes_changes_project_service_integration_test_ts["src/modules/changes/changes-project.service.integration.test.ts"]
   file_src_modules_changes_changes_constants_ts["src/modules/changes/changes.constants.ts"]
   file_src_modules_changes_changes_module_ts["src/modules/changes/changes.module.ts"]
   file_src_modules_changes_changes_service_integration_test_ts["src/modules/changes/changes.service.integration.test.ts"]
   file_src_modules_changes_changes_service_ts["src/modules/changes/changes.service.ts"]
   file_src_modules_changes_changes_service_unit_test_ts["src/modules/changes/changes.service.unit.test.ts"]
   file_src_modules_changes_changes_types_ts["src/modules/changes/changes.types.ts"]
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_constants_ts["src/modules/changes/modules/branch-measurement/branch-measurement.constants.ts"]
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_module_ts["src/modules/changes/modules/branch-measurement/branch-measurement.module.ts"]
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts["src/modules/changes/modules/branch-measurement/branch-measurement.service.ts"]
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts["src/modules/changes/modules/branch-measurement/branch-measurement.service.unit.test.ts"]
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts["src/modules/changes/modules/branch-measurement/branch-measurement.types.ts"]
   file_src_modules_changes_modules_bundle_sizes_bundle_sizes_constants_ts["src/modules/changes/modules/bundle-sizes/bundle-sizes.constants.ts"]
   file_src_modules_changes_modules_bundle_sizes_bundle_sizes_module_ts["src/modules/changes/modules/bundle-sizes/bundle-sizes.module.ts"]
   file_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_integration_test_ts["src/modules/changes/modules/bundle-sizes/bundle-sizes.service.integration.test.ts"]
@@ -270,6 +295,9 @@ graph LR
   file_src_modules_changes_modules_classification_modules_unlisted_unlisted_service_ts["src/modules/changes/modules/classification/modules/unlisted/unlisted.service.ts"]
   file_src_modules_changes_modules_classification_modules_unlisted_unlisted_service_unit_test_ts["src/modules/changes/modules/classification/modules/unlisted/unlisted.service.unit.test.ts"]
   file_src_modules_changes_modules_classification_modules_unlisted_unlisted_types_ts["src/modules/changes/modules/classification/modules/unlisted/unlisted.types.ts"]
+  file_src_modules_changes_modules_comparison_comparison_module_ts["src/modules/changes/modules/comparison/comparison.module.ts"]
+  file_src_modules_changes_modules_comparison_comparison_service_ts["src/modules/changes/modules/comparison/comparison.service.ts"]
+  file_src_modules_changes_modules_comparison_comparison_service_unit_test_ts["src/modules/changes/modules/comparison/comparison.service.unit.test.ts"]
   file_src_modules_changes_modules_items_items_module_ts["src/modules/changes/modules/items/items.module.ts"]
   file_src_modules_changes_modules_items_items_service_ts["src/modules/changes/modules/items/items.service.ts"]
   file_src_modules_changes_modules_items_items_service_unit_test_ts["src/modules/changes/modules/items/items.service.unit.test.ts"]
@@ -288,6 +316,12 @@ graph LR
   file_src_modules_changes_modules_projects_projects_service_ts["src/modules/changes/modules/projects/projects.service.ts"]
   file_src_modules_changes_modules_projects_projects_service_unit_test_ts["src/modules/changes/modules/projects/projects.service.unit.test.ts"]
   file_src_modules_changes_modules_projects_projects_types_ts["src/modules/changes/modules/projects/projects.types.ts"]
+  file_src_modules_changes_modules_side_measurement_side_measurement_constants_ts["src/modules/changes/modules/side-measurement/side-measurement.constants.ts"]
+  file_src_modules_changes_modules_side_measurement_side_measurement_module_ts["src/modules/changes/modules/side-measurement/side-measurement.module.ts"]
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_integration_test_ts["src/modules/changes/modules/side-measurement/side-measurement.service.integration.test.ts"]
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts["src/modules/changes/modules/side-measurement/side-measurement.service.ts"]
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_unit_test_ts["src/modules/changes/modules/side-measurement/side-measurement.service.unit.test.ts"]
+  file_src_modules_changes_modules_side_measurement_side_measurement_types_ts["src/modules/changes/modules/side-measurement/side-measurement.types.ts"]
   file_src_modules_comments_comments_constants_ts["src/modules/comments/comments.constants.ts"]
   file_src_modules_comments_comments_module_ts["src/modules/comments/comments.module.ts"]
   file_src_modules_comments_comments_service_ts["src/modules/comments/comments.service.ts"]
@@ -460,42 +494,56 @@ graph LR
   file_src_modules_syntax_syntax_service_ts["src/modules/syntax/syntax.service.ts"]
   file_src_modules_syntax_syntax_service_unit_test_ts["src/modules/syntax/syntax.service.unit.test.ts"]
   file_src_modules_syntax_syntax_types_ts["src/modules/syntax/syntax.types.ts"]
+  file_src_side_ts["src/side.ts"]
+  file_src_side_unit_test_ts["src/side.unit.test.ts"]
   file_testing_branch_scenario_ts["testing/branch-scenario.ts"]
   file_testing_change_report_ts["testing/change-report.ts"]
   file_testing_fixture_tree_ts["testing/fixture-tree.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_target_tree_ts["testing/target-tree.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
+  file_src_modules_changes_changes_project_service_integration_test_ts --> file_testing_change_report_ts
   file_src_modules_changes_changes_module_ts --> file_src_modules_changes_changes_service_ts
+  file_src_modules_changes_changes_module_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_module_ts
   file_src_modules_changes_changes_module_ts --> file_src_modules_changes_modules_bundle_sizes_bundle_sizes_module_ts
   file_src_modules_changes_changes_module_ts --> file_src_modules_changes_modules_classification_classification_module_ts
   file_src_modules_changes_changes_module_ts --> file_src_modules_changes_modules_items_items_module_ts
   file_src_modules_changes_changes_module_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_module_ts
   file_src_modules_changes_changes_module_ts --> file_src_modules_changes_modules_projects_projects_module_ts
-  file_src_modules_changes_changes_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_modules_changes_changes_service_integration_test_ts --> file_src_modules_changes_changes_constants_ts
   file_src_modules_changes_changes_service_integration_test_ts --> file_testing_change_report_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_changes_constants_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_changes_types_ts
+  file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_classification_classification_service_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_items_items_service_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_service_ts
-  file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_types_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_projects_projects_constants_ts
   file_src_modules_changes_changes_service_ts --> file_src_modules_changes_modules_projects_projects_service_ts
-  file_src_modules_changes_changes_service_ts --> file_src_modules_measure_measure_service_ts
-  file_src_modules_changes_changes_service_ts --> file_src_modules_measure_measure_types_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_changes_constants_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_changes_service_ts
+  file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_modules_classification_classification_service_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_modules_items_items_service_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_service_ts
   file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_changes_modules_projects_projects_service_ts
-  file_src_modules_changes_changes_service_unit_test_ts --> file_src_modules_measure_measure_service_ts
   file_src_modules_changes_changes_types_ts --> file_src_modules_changes_modules_classification_classification_types_ts
   file_src_modules_changes_changes_types_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_types_ts
+  file_src_modules_changes_changes_types_ts --> file_src_modules_changes_modules_projects_projects_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_module_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_constants_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts --> file_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_types_ts
+  file_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
   file_src_modules_changes_modules_bundle_sizes_bundle_sizes_module_ts --> file_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
   file_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_integration_test_ts --> file_testing_change_report_ts
   file_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_src_modules_changes_modules_bundle_sizes_bundle_sizes_constants_ts
@@ -531,6 +579,7 @@ graph LR
   file_src_modules_changes_modules_classification_classification_service_unit_test_ts --> file_src_modules_changes_modules_items_items_service_ts
   file_src_modules_changes_modules_classification_classification_types_ts --> file_src_modules_changes_modules_classification_modules_decisions_decisions_types_ts
   file_src_modules_changes_modules_classification_classification_types_ts --> file_src_modules_changes_modules_items_items_types_ts
+  file_src_modules_changes_modules_classification_classification_types_ts --> file_src_modules_changes_modules_projects_projects_types_ts
   file_src_modules_changes_modules_classification_modules_contents_contents_module_ts --> file_src_modules_changes_modules_classification_modules_contents_contents_service_ts
   file_src_modules_changes_modules_classification_modules_contents_contents_module_ts --> file_src_modules_syntax_syntax_module_ts
   file_src_modules_changes_modules_classification_modules_contents_contents_service_ts --> file_src_modules_changes_modules_classification_modules_contents_contents_types_ts
@@ -618,6 +667,10 @@ graph LR
   file_src_modules_changes_modules_classification_modules_unlisted_unlisted_service_unit_test_ts --> file_src_modules_syntax_syntax_service_ts
   file_src_modules_changes_modules_classification_modules_unlisted_unlisted_types_ts --> file_src_modules_changes_modules_classification_modules_decisions_decisions_types_ts
   file_src_modules_changes_modules_classification_modules_unlisted_unlisted_types_ts --> file_src_modules_changes_modules_items_items_types_ts
+  file_src_modules_changes_modules_comparison_comparison_module_ts --> file_src_modules_changes_modules_comparison_comparison_service_ts
+  file_src_modules_changes_modules_comparison_comparison_service_ts --> file_src_modules_changes_changes_types_ts
+  file_src_modules_changes_modules_comparison_comparison_service_ts --> file_src_modules_run_run_types_ts
+  file_src_modules_changes_modules_comparison_comparison_service_unit_test_ts --> file_src_modules_changes_modules_comparison_comparison_service_ts
   file_src_modules_changes_modules_items_items_module_ts --> file_src_modules_changes_modules_items_items_service_ts
   file_src_modules_changes_modules_items_items_module_ts --> file_src_modules_changes_modules_items_modules_names_names_module_ts
   file_src_modules_changes_modules_items_items_module_ts --> file_src_modules_changes_modules_projects_projects_module_ts
@@ -651,29 +704,43 @@ graph LR
   file_src_modules_changes_modules_project_metrics_project_metrics_module_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_service_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_module_ts --> file_src_modules_changes_modules_projects_projects_module_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_module_ts --> file_src_modules_measure_modules_source_scope_source_scope_module_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_module_ts --> file_src_modules_run_modules_destinations_destinations_module_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_module_ts --> file_src_modules_run_modules_report_report_module_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_changes_changes_constants_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_types_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_changes_modules_projects_projects_constants_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_changes_modules_projects_projects_service_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_changes_modules_projects_projects_types_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_measure_measure_types_ts
+  file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_measure_modules_source_scope_source_scope_service_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_run_modules_destinations_destinations_service_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_src_modules_run_modules_report_report_service_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_src_modules_changes_modules_project_metrics_project_metrics_service_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_src_modules_changes_modules_projects_projects_service_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_src_modules_measure_measure_types_ts
   file_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_src_modules_measure_modules_source_scope_source_scope_service_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_src_modules_run_modules_destinations_destinations_service_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_src_modules_run_modules_report_report_service_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_types_ts --> file_src_modules_changes_modules_projects_projects_types_ts
-  file_src_modules_changes_modules_project_metrics_project_metrics_types_ts --> file_src_modules_measure_measure_types_ts
+  file_src_modules_changes_modules_project_metrics_project_metrics_types_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
   file_src_modules_changes_modules_projects_projects_module_ts --> file_src_modules_changes_modules_projects_projects_service_ts
   file_src_modules_changes_modules_projects_projects_service_ts --> file_src_modules_changes_modules_projects_projects_constants_ts
   file_src_modules_changes_modules_projects_projects_service_ts --> file_src_modules_changes_modules_projects_projects_types_ts
   file_src_modules_changes_modules_projects_projects_service_unit_test_ts --> file_src_modules_changes_modules_projects_projects_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_module_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_module_ts --> file_src_modules_measure_measure_module_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_module_ts --> file_src_modules_measure_modules_source_scope_source_scope_module_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_module_ts --> file_src_modules_run_modules_destinations_destinations_module_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_module_ts --> file_src_modules_run_modules_report_report_module_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_integration_test_ts --> file_src_modules_changes_modules_classification_modules_lines_lines_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_integration_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_integration_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_module_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_integration_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_integration_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_measure_measure_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_measure_measure_types_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_measure_modules_source_scope_source_scope_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_destinations_destinations_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_report_report_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_measure_measure_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_measure_modules_source_scope_source_scope_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_destinations_destinations_service_ts
+  file_src_modules_changes_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_report_report_service_ts
   file_src_modules_comments_comments_module_ts --> file_src_modules_comments_comments_service_ts
   file_src_modules_comments_comments_module_ts --> file_src_modules_comments_language_comments_service_ts
   file_src_modules_comments_comments_module_ts --> file_src_modules_comments_modules_css_comments_css_comments_module_ts
@@ -1075,6 +1142,11 @@ graph LR
   file_src_modules_syntax_syntax_service_unit_test_ts --> file_src_modules_syntax_syntax_service_ts
   file_src_modules_syntax_syntax_service_unit_test_ts --> file_src_modules_syntax_syntax_types_ts
   file_src_modules_syntax_syntax_types_ts --> file_src_modules_syntax_modules_hcl_syntax_hcl_syntax_types_ts
+  file_src_side_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_constants_ts
+  file_src_side_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_module_ts
+  file_src_side_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_service_ts
+  file_src_side_unit_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_module_ts
+  file_src_side_unit_test_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_service_ts
   file_testing_branch_scenario_ts --> file_src_modules_changes_modules_classification_classification_service_ts
   file_testing_branch_scenario_ts --> file_src_modules_changes_modules_classification_classification_types_ts
   file_testing_branch_scenario_ts --> file_src_modules_changes_modules_classification_modules_contents_contents_service_ts
@@ -1093,9 +1165,12 @@ graph LR
   file_testing_change_report_ts --> file_src_modules_changes_changes_module_ts
   file_testing_change_report_ts --> file_src_modules_changes_changes_service_ts
   file_testing_change_report_ts --> file_src_modules_changes_changes_types_ts
-  file_testing_change_report_ts --> file_src_modules_changes_modules_projects_projects_service_ts
+  file_testing_change_report_ts --> file_src_modules_changes_modules_classification_modules_lines_lines_service_ts
+  file_testing_change_report_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_module_ts
+  file_testing_change_report_ts --> file_src_modules_changes_modules_side_measurement_side_measurement_service_ts
   file_testing_change_report_ts --> file_src_modules_measure_measure_service_ts
   file_testing_change_report_ts --> file_src_modules_run_modules_destinations_destinations_service_ts
+  file_testing_change_report_ts --> file_src_modules_run_modules_report_report_service_ts
   file_testing_change_report_ts --> file_testing_branch_scenario_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

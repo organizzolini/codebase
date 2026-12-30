@@ -9,8 +9,8 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-input`, deepes
 | Callables | 90 |
 | Files | 22 |
 | Calls traced | 80 |
-| Call stacks | 8 |
-| Deepest stack | 3 |
+| Call stacks | 18 |
+| Deepest stack | 9 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 0 |
 
@@ -25,7 +25,139 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `superRefine(…)`** — depth 3 · orphan-root
+**1. `ConfigurationService.loadConfiguration`** — depth ≥ 9 · exported
+
+```text
+🚀 ConfigurationService.loadConfiguration(args: LoadConfigurationArguments): Promise<ResolvedCodometerConfiguration> [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:70]
+   ↳ Loads and validates the configuration file at a required path. No ancestor is searched and no default is assumed.
+  └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedConfiguration> [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:81]
+     ↳ Loads a configuration and returns the absolute path of the file that answered, for attribution.
+    └─> ConfigurationService.resolveConfiguration(configuration: CodometerConfiguration): ResolvedCodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:130]
+       ↳ Fills in every field a configuration file may leave out.
+      └─> ConfigurationResolverService.resolveConfiguration(configuration: CodometerConfiguration): ResolvedCodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:358]
+         ↳ Fills in every field a configuration file may leave out, so a host's own object takes the same shape.
+        └─> ConfigurationResolverService.resolveLimits(limits: CodometerLimit[] | undefined): ResolvedCodometerLimit[] [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:275]
+           ↳ Gives every limit its severity and a numeric value. Which metric it lands on is decided at measurement.
+          └─> ConfigurationResolverService.map(…)(…): { label: string | undefined; metric: string; severity: CodometerSeverity; value: number; } [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:278]
+            └─> ConfigurationResolverService.parseLimitValue(limit: CodometerLimit): number [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:98]
+               ↳ Reads a limit's value, in decimal units when written as text. Anything unreadable is refused, not coerced to zero.
+              └─> ConfigurationResolverService.parseLimitValueText(metric: string, text: string): number [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:113]
+                 ↳ Reads a limit written as text, unit included. The rounding keeps `"0.1 KB"` from arriving as a float artifact.
+                └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts:40]
+```
+
+**2. `ConfigurationService.loadConfigurationFile`** — depth ≥ 8 · exported
+
+```text
+🚀 ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedConfiguration> [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:81]
+   ↳ Loads a configuration and returns the absolute path of the file that answered, for attribution.
+  └─> ConfigurationService.resolveConfiguration(configuration: CodometerConfiguration): ResolvedCodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:130]
+     ↳ Fills in every field a configuration file may leave out.
+    └─> ConfigurationResolverService.resolveConfiguration(configuration: CodometerConfiguration): ResolvedCodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:358]
+       ↳ Fills in every field a configuration file may leave out, so a host's own object takes the same shape.
+      └─> ConfigurationResolverService.resolveLimits(limits: CodometerLimit[] | undefined): ResolvedCodometerLimit[] [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:275]
+         ↳ Gives every limit its severity and a numeric value. Which metric it lands on is decided at measurement.
+        └─> ConfigurationResolverService.map(…)(…): { label: string | undefined; metric: string; severity: CodometerSeverity; value: number; } [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:278]
+          └─> ConfigurationResolverService.parseLimitValue(limit: CodometerLimit): number [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:98]
+             ↳ Reads a limit's value, in decimal units when written as text. Anything unreadable is refused, not coerced to zero.
+            └─> ConfigurationResolverService.parseLimitValueText(metric: string, text: string): number [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:113]
+               ↳ Reads a limit written as text, unit included. The rounding keeps `"0.1 KB"` from arriving as a float artifact.
+              └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts:40]
+```
+
+**3. `ConfigurationService.resolveConfiguration`** — depth ≥ 7 · exported
+
+```text
+🚀 ConfigurationService.resolveConfiguration(configuration: CodometerConfiguration): ResolvedCodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:130]
+   ↳ Fills in every field a configuration file may leave out.
+  └─> ConfigurationResolverService.resolveConfiguration(configuration: CodometerConfiguration): ResolvedCodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:358]
+     ↳ Fills in every field a configuration file may leave out, so a host's own object takes the same shape.
+    └─> ConfigurationResolverService.resolveLimits(limits: CodometerLimit[] | undefined): ResolvedCodometerLimit[] [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:275]
+       ↳ Gives every limit its severity and a numeric value. Which metric it lands on is decided at measurement.
+      └─> ConfigurationResolverService.map(…)(…): { label: string | undefined; metric: string; severity: CodometerSeverity; value: number; } [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:278]
+        └─> ConfigurationResolverService.parseLimitValue(limit: CodometerLimit): number [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:98]
+           ↳ Reads a limit's value, in decimal units when written as text. Anything unreadable is refused, not coerced to zero.
+          └─> ConfigurationResolverService.parseLimitValueText(metric: string, text: string): number [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:113]
+             ↳ Reads a limit written as text, unit included. The rounding keeps `"0.1 KB"` from arriving as a float artifact.
+            └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts:40]
+```
+
+<details>
+<summary>15 more call stacks</summary>
+
+**4. `ConfigurationService.selectMode`** — depth 6 · exported
+
+```text
+🚀 ConfigurationService.selectMode(options: MeasureCommandOptions): ModeSelection [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:152]
+   ↳ Reads the flags into what the run writes and what it fails on.
+  └─> ConfigurationFlagsService.selectMode(options: MeasureCommandOptions): ModeSelection [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:156]
+     ↳ Reads the flags into what the run writes and gates. `--check reports` is refused with `--output-*`, as a fresh report…
+    └─> ConfigurationFlagsService.readCheckNames(value: string | true | undefined, errors: string[]): Set<string> [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:47]
+       ↳ Reads `--check` into the set of checks to fail on.
+      └─> ConfigurationFlagsService.validateCheckNames(names: string[], errors: string[]): Set<string> [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:76]
+         ↳ Keeps the names `--check` knows and complains about the rest.
+        └─> ConfigurationFlagsService.describeAcceptedCheckNames(problem: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:37]
+           ↳ States what `--check` accepts, in front of whatever went wrong.
+          └─> ConfigurationFlagsService.map(…)(name: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:38]
+```
+
+**5. `ConfigurationService.parseConfiguration`** — depth ≥ 4 · exported
+
+```text
+🚀 ConfigurationService.parseConfiguration(configuration: unknown): CodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:99]
+   ↳ Validates a configuration object, refusing it in prose rather than JSON.
+  └─> ConfigurationResolverService.parseConfiguration(configuration: unknown): CodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:351]
+     ↳ Validates a configuration object, refusing it in prose rather than in JSON.
+    └─> ConfigurationResolverService.parseConfigurationInternal(configuration: unknown): CodometerConfiguration [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts:83]
+       ↳ Validates a configuration object, refusing it in prose. Loaded files and the empty stand-in fail identically.
+      └─> InvalidConfigurationError.constructor(…): InvalidConfigurationError [projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts:19]
+```
+
+**6. `ConfigurationService.parseDirectoryOption`** — depth 4 · exported
+
+```text
+🚀 ConfigurationService.parseDirectoryOption(value: unknown): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:109]
+   ↳ Reads a directory option, falling back to the working directory.
+  └─> ConfigurationFlagsService.parseDirectoryOption(value: unknown): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:105]
+     ↳ Reads a directory option, falling back to the process's working directory as it stands when read.
+    └─> ConfigurationFlagsService.parseDefaultedOption(value: unknown, fallback: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:98]
+       ↳ Reads an option, returning `fallback` when it was left off. Each command chooses its own fallback.
+      └─> ConfigurationFlagsService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:112]
+         ↳ Reads an option that carries text.
+```
+
+**7. `ConfigurationService.parseDefaultedOption`** — depth 3 · exported
+
+```text
+🚀 ConfigurationService.parseDefaultedOption(value: unknown, fallback: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:104]
+   ↳ Reads an option that carries a default when it was left off.
+  └─> ConfigurationFlagsService.parseDefaultedOption(value: unknown, fallback: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:98]
+     ↳ Reads an option, returning `fallback` when it was left off. Each command chooses its own fallback.
+    └─> ConfigurationFlagsService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:112]
+       ↳ Reads an option that carries text.
+```
+
+**8. `ConfigurationService.requireConfigurationPath`** — depth ≥ 3 · exported
+
+```text
+🚀 ConfigurationService.requireConfigurationPath(value: string | undefined, surface: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:119]
+   ↳ Returns the configuration path a run named, or refuses a run naming none.
+  └─> ConfigurationFlagsService.requireConfigurationPath(value: string | undefined, surface: string): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:119]
+     ↳ Returns the configuration path a run was given, or throws naming `surface`, the flag that should have carried it.
+    └─> ConfigurationPathRequiredError.constructor(surface: string): ConfigurationPathRequiredError [projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts:318]
+```
+
+**9. `ConfigurationService.resolveFormat`** — depth 3 · exported
+
+```text
+🚀 ConfigurationService.resolveFormat(…): "json" | "markdown" | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:139]
+   ↳ Reads `--format` into what the run prints, or the configured format.
+  └─> ConfigurationFlagsService.resolveFormat(…): "json" | "markdown" | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:133]
+     ↳ Reads `--format`, falling back to the configuration's `format` when left off. Never inferred from other flags.
+    └─> ConfigurationFlagsService.find(…)(name: "json" | "markdown"): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:142]
+```
+
+**10. `superRefine(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-input/src/modules/configuration/changes-schema.constants.ts:133]
@@ -34,7 +166,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> flatMap(…)(this: undefined, [field, selector]: (string | undefined)[]): string[] [projects/ic-suite/codometer/codometer-input/src/modules/configuration/changes-schema.constants.ts:95]
 ```
 
-**2. `superRefine(…)`** — depth 3 · orphan-root
+**11. `superRefine(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-input/src/modules/configuration/changes-schema.constants.ts:157]
@@ -42,18 +174,24 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> findIndex(…)(other: CodometerChangeType): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/changes-schema.constants.ts:160]
 ```
 
-**3. `superRefine(…)`** — depth 3 · orphan-root
+**12. `superRefine(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:221]
-  └─> find(…)(output: CodometerMarkdownOutput | CodometerJsonOutput, index: number): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:223]
-    └─> findIndex(…)(other: CodometerMarkdownOutput | CodometerJsonOutput): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:224]
+  └─> find(…)(output: CodometerJsonOutput | CodometerMarkdownOutput, index: number): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:223]
+    └─> findIndex(…)(other: CodometerJsonOutput | CodometerMarkdownOutput): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:224]
 ```
 
-<details>
-<summary>5 more call stacks</summary>
+**13. `ConfigurationService.parseOptionalOption`** — depth 2 · exported
 
-**4. `callbackSchema`** — depth 2 · orphan-root
+```text
+🚀 ConfigurationService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:114]
+   ↳ Reads an option that carries text, or nothing at all.
+  └─> ConfigurationFlagsService.parseOptionalOption(value: unknown): string | undefined [projects/ic-suite/codometer/codometer-input/src/modules/configuration/modules/configuration-flags/configuration-flags.service.ts:112]
+     ↳ Reads an option that carries text.
+```
+
+**14. `callbackSchema`** — depth 2 · orphan-root
 
 ```text
 🚀 callbackSchema<CallbackType>(): z.ZodType<CallbackType> [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:39]
@@ -61,28 +199,28 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> custom(…)(value: unknown): value is Function [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:40]
 ```
 
-**5. `superRefine(…)`** — depth 2 · orphan-root
+**15. `superRefine(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:125]
   └─> some(…)(pattern: string): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:127]
 ```
 
-**6. `refine(…)`** — depth 2 · orphan-root
+**16. `refine(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 refine(…)(statistics: CodometerCustomStatistic[]): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:178]
   └─> map(…)(statistic: CodometerCustomStatistic): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:179]
 ```
 
-**7. `refine(…)`** — depth 2 · orphan-root
+**17. `refine(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 refine(…)(inputs: CodometerInput[]): boolean [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:194]
   └─> map(…)(input: CodometerInput): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:195]
 ```
 
-**8. `superRefine(…)`** — depth 2 · orphan-root
+**18. `superRefine(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 superRefine(…)(…): void [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration-schema.constants.ts:239]

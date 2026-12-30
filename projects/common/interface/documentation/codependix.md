@@ -53,9 +53,14 @@ graph LR
   file_src_interface_main_ts["src/interface.main.ts"]
   file_src_interface_module_ts["src/interface.module.ts"]
   file_src_interface_repl_ts["src/interface.repl.ts"]
-  file_src_modules_cors_cors_module_ts["src/modules/cors/cors.module.ts"]
-  file_src_modules_cors_cors_service_ts["src/modules/cors/cors.service.ts"]
-  file_src_modules_cors_cors_service_unit_test_ts["src/modules/cors/cors.service.unit.test.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_constants_ts["src/modules/api-bootstrap/api-bootstrap.constants.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_constants_unit_test_ts["src/modules/api-bootstrap/api-bootstrap.constants.unit.test.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_module_ts["src/modules/api-bootstrap/api-bootstrap.module.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_service_ts["src/modules/api-bootstrap/api-bootstrap.service.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_service_unit_test_ts["src/modules/api-bootstrap/api-bootstrap.service.unit.test.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_types_ts["src/modules/api-bootstrap/api-bootstrap.types.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_utilities_ts["src/modules/api-bootstrap/api-bootstrap.utilities.ts"]
+  file_src_modules_api_bootstrap_api_bootstrap_utilities_unit_test_ts["src/modules/api-bootstrap/api-bootstrap.utilities.unit.test.ts"]
   file_src_modules_graphql_client_graphql_client_constants_ts["src/modules/graphql-client/graphql-client.constants.ts"]
   file_src_modules_graphql_client_graphql_client_module_ts["src/modules/graphql-client/graphql-client.module.ts"]
   file_src_modules_graphql_client_graphql_client_service_ts["src/modules/graphql-client/graphql-client.service.ts"]
@@ -90,6 +95,9 @@ graph LR
   file_src_modules_query_outputs_query_outputs_attributes_entities_unit_test_ts["src/modules/query-outputs/query-outputs-attributes.entities.unit.test.ts"]
   file_src_modules_query_outputs_query_outputs_entities_ts["src/modules/query-outputs/query-outputs.entities.ts"]
   file_src_modules_query_outputs_query_outputs_entities_unit_test_ts["src/modules/query-outputs/query-outputs.entities.unit.test.ts"]
+  file_src_modules_query_roots_modules_query_paths_query_paths_module_ts["src/modules/query-roots/modules/query-paths/query-paths.module.ts"]
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_ts["src/modules/query-roots/modules/query-paths/query-paths.service.ts"]
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_unit_test_ts["src/modules/query-roots/modules/query-paths/query-paths.service.unit.test.ts"]
   file_src_modules_query_roots_query_roots_module_ts["src/modules/query-roots/query-roots.module.ts"]
   file_src_modules_query_roots_query_roots_service_ts["src/modules/query-roots/query-roots.service.ts"]
   file_src_modules_query_roots_query_roots_service_unit_test_ts["src/modules/query-roots/query-roots.service.unit.test.ts"]
@@ -121,8 +129,13 @@ graph LR
   file_src_interface_module_ts --> file_src_modules_graphql_schema_graphql_schema_module_ts
   file_src_interface_module_ts --> file_src_modules_graphql_server_graphql_server_module_ts
   file_src_interface_repl_ts --> file_src_interface_module_ts
-  file_src_modules_cors_cors_module_ts --> file_src_modules_cors_cors_service_ts
-  file_src_modules_cors_cors_service_unit_test_ts --> file_src_modules_cors_cors_service_ts
+  file_src_modules_api_bootstrap_api_bootstrap_constants_unit_test_ts --> file_src_modules_api_bootstrap_api_bootstrap_constants_ts
+  file_src_modules_api_bootstrap_api_bootstrap_module_ts --> file_src_modules_api_bootstrap_api_bootstrap_service_ts
+  file_src_modules_api_bootstrap_api_bootstrap_service_unit_test_ts --> file_src_modules_api_bootstrap_api_bootstrap_service_ts
+  file_src_modules_api_bootstrap_api_bootstrap_utilities_ts --> file_src_modules_api_bootstrap_api_bootstrap_service_ts
+  file_src_modules_api_bootstrap_api_bootstrap_utilities_ts --> file_src_modules_api_bootstrap_api_bootstrap_types_ts
+  file_src_modules_api_bootstrap_api_bootstrap_utilities_unit_test_ts --> file_src_modules_api_bootstrap_api_bootstrap_service_ts
+  file_src_modules_api_bootstrap_api_bootstrap_utilities_unit_test_ts --> file_src_modules_api_bootstrap_api_bootstrap_utilities_ts
   file_src_modules_graphql_client_graphql_client_module_ts --> file_src_modules_graphql_client_graphql_client_service_ts
   file_src_modules_graphql_client_graphql_client_service_ts --> file_src_modules_graphql_client_graphql_client_types_ts
   file_src_modules_graphql_client_graphql_client_service_ts --> file_src_modules_graphql_client_graphql_client_utilities_ts
@@ -171,6 +184,12 @@ graph LR
   file_src_modules_query_outputs_query_outputs_entities_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
   file_src_modules_query_outputs_query_outputs_entities_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
   file_src_modules_query_outputs_query_outputs_entities_unit_test_ts --> file_src_modules_query_outputs_query_outputs_entities_ts
+  file_src_modules_query_roots_modules_query_paths_query_paths_module_ts --> file_src_modules_query_roots_modules_query_paths_query_paths_service_ts
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_ts --> file_src_modules_query_inputs_query_inputs_constants_ts
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_unit_test_ts --> file_src_modules_query_inputs_query_inputs_constants_ts
+  file_src_modules_query_roots_modules_query_paths_query_paths_service_unit_test_ts --> file_src_modules_query_roots_modules_query_paths_query_paths_service_ts
   file_src_modules_query_roots_query_roots_module_ts --> file_src_modules_query_roots_query_roots_service_ts
   file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_graphql_server_graphql_server_types_ts
   file_src_modules_query_roots_query_roots_service_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
@@ -203,13 +222,14 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  CorsModule
+  ApiBootstrapModule
   DiscoveryModule
   GraphqlClientModule
   GraphqlSchemaModule
   GraphqlServerModule
   InterfaceModule
   LoggerModule([LoggerModule])
+  QueryPathsModule
   QueryRootsModule
   InterfaceModule --> DiscoveryModule
   InterfaceModule --> GraphqlClientModule

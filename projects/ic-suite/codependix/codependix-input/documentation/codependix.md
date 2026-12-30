@@ -41,7 +41,6 @@ flowchart LR
   ConfigurationModule --> FlagResolutionModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> OverrideResolutionModule
-  FlagResolutionModule --> InputModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -71,11 +70,9 @@ graph LR
   file_src_modules_configuration_modules_flag_resolution_flag_resolution_module_ts["src/modules/configuration/modules/flag-resolution/flag-resolution.module.ts"]
   file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_ts["src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts"]
   file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_unit_test_ts["src/modules/configuration/modules/flag-resolution/flag-resolution.service.unit.test.ts"]
-  file_src_modules_input_input_constants_ts["src/modules/input/input.constants.ts"]
   file_src_modules_input_input_module_ts["src/modules/input/input.module.ts"]
   file_src_modules_input_input_service_ts["src/modules/input/input.service.ts"]
   file_src_modules_input_input_service_unit_test_ts["src/modules/input/input.service.unit.test.ts"]
-  file_src_modules_input_input_types_ts["src/modules/input/input.types.ts"]
   file_src_modules_override_resolution_override_resolution_constants_ts["src/modules/override-resolution/override-resolution.constants.ts"]
   file_src_modules_override_resolution_override_resolution_module_ts["src/modules/override-resolution/override-resolution.module.ts"]
   file_src_modules_override_resolution_override_resolution_service_ts["src/modules/override-resolution/override-resolution.service.ts"]
@@ -107,17 +104,9 @@ graph LR
   file_src_modules_configuration_modules_configuration_loader_configuration_loader_service_ts --> file_src_modules_configuration_configuration_constants_ts
   file_src_modules_configuration_modules_configuration_loader_configuration_loader_service_unit_test_ts --> file_src_modules_configuration_modules_configuration_loader_configuration_loader_service_ts
   file_src_modules_configuration_modules_flag_resolution_flag_resolution_module_ts --> file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_ts
-  file_src_modules_configuration_modules_flag_resolution_flag_resolution_module_ts --> file_src_modules_input_input_module_ts
   file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_ts --> file_src_modules_configuration_configuration_constants_ts
-  file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_ts --> file_src_modules_input_input_service_ts
-  file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_src_modules_configuration_configuration_constants_ts
   file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_ts
-  file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_src_modules_input_input_constants_ts
-  file_src_modules_configuration_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_src_modules_input_input_service_ts
   file_src_modules_input_input_module_ts --> file_src_modules_input_input_service_ts
-  file_src_modules_input_input_service_ts --> file_src_modules_input_input_constants_ts
-  file_src_modules_input_input_service_ts --> file_src_modules_input_input_types_ts
-  file_src_modules_input_input_service_unit_test_ts --> file_src_modules_input_input_constants_ts
   file_src_modules_input_input_service_unit_test_ts --> file_src_modules_input_input_service_ts
   file_src_modules_override_resolution_override_resolution_module_ts --> file_src_modules_override_resolution_override_resolution_service_ts
   file_src_modules_override_resolution_override_resolution_service_ts --> file_src_modules_configuration_configuration_types_ts

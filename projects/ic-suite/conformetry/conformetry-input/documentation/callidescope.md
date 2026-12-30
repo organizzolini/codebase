@@ -9,8 +9,8 @@ Call stacks traced through `projects/ic-suite/conformetry/conformetry-input`, de
 | Callables | 76 |
 | Files | 23 |
 | Calls traced | 67 |
-| Call stacks | 3 |
-| Deepest stack | 6 |
+| Call stacks | 15 |
+| Deepest stack | 8 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 2 |
 
@@ -25,7 +25,27 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `InputPromptingService.validate`** — depth 6 · orphan-root
+**1. `ConfigurationService.resolveGeneratorInputs`** — depth ≥ 8 · exported
+
+```text
+🚀 ConfigurationService.resolveGeneratorInputs(args: ResolveGeneratorInputsArguments): Promise<Record<string, string>> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:180]
+   ↳ Resolves generator inputs from raw command-line arguments.
+  └─> InputService.resolveGeneratorInputs(args: ResolveGeneratorInputsArguments): Promise<Record<string, string>> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:120]
+     ↳ Resolves a generator's inputs from raw command-line arguments, prompting for a missing one.
+    └─> InputService.acceptProvidedValue(args: { input: SchemaInput; value: string; }): string [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:36]
+       ↳ Validates a value the caller already had, throwing if it is invalid.
+      └─> InputSchemaService.validateValue(args: { input: SchemaInput; value: unknown; }): string | true [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:188]
+         ↳ Validates a value, returning `true` or the reason it failed. An empty value fails only when the input is required.
+        └─> InputSchemaService.validateEnum(args: { input: SchemaInput; value: string; }): string | true [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:44]
+           ↳ Validates a value against a schema `enum`, when one is declared.
+          └─> InputSchemaService.readEnumValues(propertySchema: unknown): string[] [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:154]
+             ↳ Reads the string members of a schema `enum`.
+            └─> InputSchemaService.readSchemaProperty(propertySchema: unknown, key: string): unknown [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:31]
+               ↳ Reads one property off a schema fragment when it is an object.
+              └─> InputSchemaService.find(…)([entryKey]: [string, any]): boolean [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:36]
+```
+
+**2. `InputPromptingService.validate`** — depth 6 · orphan-root
 
 ```text
 🚀 InputPromptingService.validate(value: unknown): string | true [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:89]
@@ -40,7 +60,66 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> InputSchemaService.find(…)([entryKey]: [string, any]): boolean [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:36]
 ```
 
-**2. `assertNoCollisions`** — depth ≥ 3 · orphan-root
+**3. `ConfigurationService.promptForTemplate`** — depth 4 · exported
+
+```text
+🚀 ConfigurationService.promptForTemplate(…): Promise<string | undefined> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:139]
+   ↳ Asks which single template to run, filtering as the caller types.
+  └─> InputPromptingService.promptForTemplate(templates: readonly TemplateChoice[]): Promise<string | undefined> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:101]
+     ↳ Asks which single template to run, with autocomplete since template names are long.
+    └─> InputPromptingService.map(…)(…): { description?: string; title: string; value: string; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:105]
+      └─> InputPromptingService.describeChoice(…): { description?: string; title: string; value: string; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:45]
+         ↳ Renders one template as a choice, omitting an absent description.
+```
+
+<details>
+<summary>12 more call stacks</summary>
+
+**4. `ConfigurationService.promptForTemplates`** — depth 4 · exported
+
+```text
+🚀 ConfigurationService.promptForTemplates(…): Promise<string[] | undefined> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:146]
+   ↳ Asks which templates to narrow a run to.
+  └─> InputPromptingService.promptForTemplates(templates: readonly TemplateChoice[]): Promise<string[] | undefined> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:120]
+     ↳ Asks which templates to narrow a run to, offering the `all` sentinel alongside them.
+    └─> InputPromptingService.map(…)(…): { description?: string; title: string; value: string; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:130]
+      └─> InputPromptingService.describeChoice(…): { description?: string; title: string; value: string; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:45]
+         ↳ Renders one template as a choice, omitting an absent description.
+```
+
+**5. `ConfigurationService.loadConformetryConfiguration`** — depth ≥ 3 · exported
+
+```text
+🚀 ConfigurationService.loadConformetryConfiguration(configurationPath: string): Promise<ConformetryConfiguration> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:104]
+   ↳ Loads, validates, and normalizes a conformetry configuration file.
+  └─> ConfigurationService.loadConfigurationModule(args: { configurationPath: string; extension: string; }): Promise<unknown> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:49]
+     ↳ Loads a config module, choosing the reader by extension.
+    └─> ConfigurationService.loadJsonConfiguration(args: { configurationPath: string; extension: string; }): Promise<unknown> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:74]
+       ↳ Reads a JSON or JSONC config file.
+```
+
+**6. `ConfigurationService.parseCommaDelimitedOption`** — depth 3 · exported
+
+```text
+🚀 ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:122]
+   ↳ Splits a comma-delimited filter option into its values.
+  └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:74]
+     ↳ Splits a comma-delimited filter option into its values.
+    └─> InputService.filter(…)(item: string): boolean [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:84]
+```
+
+**7. `ConfigurationService.parseThresholdOption`** — depth 3 · exported
+
+```text
+🚀 ConfigurationService.parseThresholdOption(value: string | undefined): number | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:134]
+   ↳ Parses a threshold option as a ratio from 0 to 1.
+  └─> InputService.parseThresholdOption(value: string | undefined): number | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:101]
+     ↳ Parses a threshold option as a ratio from 0 to 1.
+    └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:90]
+       ↳ Trims an optional string option, treating blank as absent.
+```
+
+**8. `assertNoCollisions`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 assertNoCollisions(…): void [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.constants.ts:114]
@@ -50,13 +129,66 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(…): { message: string; path: number[]; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.constants.ts:55]
 ```
 
-**3. `generatorHookSchema`** — depth 2 · orphan-root
+**9. `missingInputError`** — depth ≥ 2 · exported
+
+```text
+🚀 missingInputError(inputName: string): InputError [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.constants.ts:191]
+   ↳ Input needing a terminal; piped stdin would hang the prompt.
+  └─> InputError.constructor(message: string): InputError [projects/ic-suite/conformetry/conformetry-interface/src/modules/conformetry-interface/conformetry-interface.constants.ts:37]
+```
+
+**10. `missingDirectoryError`** — depth ≥ 2 · exported
+
+```text
+🚀 missingDirectoryError(args: { generatorName: string | undefined; hint?: string; }): InputError [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.constants.ts:197]
+   ↳ Refuses a run with no output directory, for both hosts.
+  └─> InputError.constructor(message: string): InputError [projects/ic-suite/conformetry/conformetry-interface/src/modules/conformetry-interface/conformetry-interface.constants.ts:37]
+```
+
+**11. `ConfigurationService.describeInputs`** — depth 2 · exported
+
+```text
+🚀 ConfigurationService.describeInputs(…): { optionalNames: string[]; properties: Record<string, ConformetryGeneratorInputDefinition>; requiredNames: string[]; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:88]
+   ↳ Splits a generator's inputs into required names, optional names, and plain fragments.
+  └─> InputSchemaService.describeInputs(…): { optionalNames: string[]; properties: Record<string, ConformetryGeneratorInputDefinition>; requiredNames: string[]; } [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-schema/input-schema.service.ts:132]
+     ↳ Splits a generator's inputs into required names, optional names, and plain fragments.
+```
+
+**12. `ConfigurationService.isAtTerminal`** — depth 2 · exported
+
+```text
+🚀 ConfigurationService.isAtTerminal(): boolean [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:95]
+   ↳ Whether anybody is there to answer a question.
+  └─> InputPromptingService.isAtTerminal(): boolean [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input-prompting/input-prompting.service.ts:66]
+     ↳ Whether anybody is there to answer a question. `isTTY` is tested as falsy: it is `undefined` off a terminal, despite…
+```
+
+**13. `ConfigurationService.parseOptionalOption`** — depth 2 · exported
+
+```text
+🚀 ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:129]
+   ↳ Trims an optional string option, treating blank as absent.
+  └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/modules/input/input.service.ts:90]
+     ↳ Trims an optional string option, treating blank as absent.
+```
+
+**14. `ConfigurationService.requireConfigurationPath`** — depth ≥ 2 · exported
+
+```text
+🚀 ConfigurationService.requireConfigurationPath(value: string | undefined, surface: string): string [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.service.ts:157]
+   ↳ Returns the configuration path, or throws when it is absent or blank. `surface` names where the path was expected.
+  └─> ConfigurationPathRequiredError.constructor(surface: string): ConfigurationPathRequiredError [projects/ic-suite/conformetry/conformetry-interface/src/modules/conformetry-interface/conformetry-interface.constants.ts:19]
+```
+
+**15. `generatorHookSchema`** — depth 2 · orphan-root
 
 ```text
 🚀 generatorHookSchema(hookName: string): z.ZodType<GeneratorHook> [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.constants.ts:26]
    ↳ A function hook; Zod can only check it is callable.
   └─> custom(…)(value: unknown): value is Function [projects/ic-suite/conformetry/conformetry-input/src/modules/configuration/configuration.constants.ts:27]
 ```
+
+</details>
 
 ### Breadth
 

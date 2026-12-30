@@ -26,8 +26,11 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  ComparisonDeliveryModule
   DiscoveryModule
+  EntriesModule
   ExecutionModule
+  FileMovesModule
   GithubModule
   GitModule
   HelmLintModule
@@ -46,9 +49,11 @@ flowchart LR
   NxExecutorModule
   NxModule
   ProcessesModule
+  ProjectMovesModule
   PublishPackagesModule
   PushImagesModule
   ReleaseGroupModule
+  ScratchModule
   SemanticReleaseModule
   SidesModule
   SnapshotsModule
@@ -56,6 +61,8 @@ flowchart LR
   TagCodebaseModule
   TagPackagesModule
   VersionPackagesModule
+  WorkspaceProjectModule
+  FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
   HelmLintModule --> HelmReleasesModule
@@ -83,7 +90,10 @@ flowchart LR
   MainTipModule --> ProcessesModule
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -91,9 +101,12 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> WorkspaceProjectModule
   PublishPackagesModule --> ProcessesModule
   PublishPackagesModule --> ReleaseGroupModule
   PushImagesModule --> ImageInputsModule
@@ -102,7 +115,10 @@ flowchart LR
   ReleaseGroupModule --> ProcessesModule
   SemanticReleaseModule --> ProcessesModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
   TagCodebaseModule --> MainTipModule
   TagCodebaseModule --> ProcessesModule

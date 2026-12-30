@@ -11,10 +11,12 @@ graph LR
   codometer_interface["codometer-interface"]
   codometer_nx["codometer-nx"]
   configuration["configuration"]
+  processes["processes"]
   testing["testing"]
   codometer_nx --> codometer_core
   codometer_nx --> codometer_interface
   codometer_nx --> configuration
+  codometer_nx --> processes
   codometer_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class codometer_nx subject
@@ -27,32 +29,44 @@ graph LR
 ```mermaid
 flowchart LR
   BlockCommentsModule
+  BranchMeasurementModule
+  BundleSizesModule
   ChangeProblemsModule
+  ChangesModule
   ChangeTableModule
+  ClassificationModule
   CommentsModule
+  CompareTaskModule
   ComparisonModule
   ConfigurationFlagsModule
   ConfigurationListingModule
   ConfigurationLoaderModule
   ConfigurationModule
   ConfigurationResolverModule
+  ContentsModule
   CssCommentsModule
   CssModule
   CustomizationModule
+  DecisionsModule
   DeliveryModule
   DestinationsModule
   DiscoveryModule
   DocumentsModule
+  EntriesModule
+  ExecutionModule
   HashCommentsModule
   HclCommentsModule
   HclModule
   HclSyntaxModule
   IgnoreRulesModule
   InputsModule
+  ItemsModule
   JsonModule
   JupyterModule
   LanguagesModule
   LimitsModule
+  LinesModule
+  LinksModule
   LoggerModule([LoggerModule])
   MainModule
   MarkdownBadgeModule
@@ -61,19 +75,29 @@ flowchart LR
   MeasureModule
   MeasureTaskModule
   MetricTablesModule
+  NamesModule
   OptionsModule
+  OwnershipModule
+  PairingModule
   PatternLanguagesModule
   PluginModule
+  ProjectMetricsModule
+  ProjectMovesModule
+  ProjectsModule
   PythonModule
   RenderConfigurationModule
   RenderFormatModule
   RenderModule
   ReportModule
+  ReportsModule
   RunModule
+  ScratchModule
   ScriptSyntaxModule
   SectionFitModule
   ShellModule
+  SidesModule
   SizeModule
+  SnapshotsModule
   SourceScopeModule
   SqlCommentsModule
   SqlModule
@@ -82,27 +106,57 @@ flowchart LR
   TreeModule
   TypescriptCommentsModule
   TypescriptModule
+  UnlistedModule
+  WorkspaceProjectModule
   YamlCommentsModule
   YamlModule
+  BranchMeasurementModule --> SidesModule
+  BundleSizesModule --> ReportsModule
   ChangeProblemsModule --> RenderFormatModule
+  ChangesModule --> BranchMeasurementModule
+  ChangesModule --> BundleSizesModule
+  ChangesModule --> ClassificationModule
+  ChangesModule --> ConfigurationModule
+  ChangesModule --> ItemsModule
+  ChangesModule --> ProjectMetricsModule
+  ChangesModule --> ProjectsModule
+  ChangesModule --> SnapshotsModule
   ChangeTableModule --> RenderFormatModule
+  ClassificationModule --> DecisionsModule
+  ClassificationModule --> ItemsModule
+  ClassificationModule --> PairingModule
+  ClassificationModule --> UnlistedModule
   CommentsModule --> CssCommentsModule
   CommentsModule --> HashCommentsModule
   CommentsModule --> HclCommentsModule
   CommentsModule --> SqlCommentsModule
   CommentsModule --> TypescriptCommentsModule
   CommentsModule --> YamlCommentsModule
+  CompareTaskModule --> ChangesModule
+  CompareTaskModule --> ComparisonModule
+  CompareTaskModule --> RunModule
+  ComparisonModule --> ConfigurationModule
   ConfigurationListingModule --> ConfigurationModule
   ConfigurationListingModule --> DiscoveryModule
   ConfigurationModule --> ConfigurationFlagsModule
   ConfigurationModule --> ConfigurationLoaderModule
   ConfigurationModule --> ConfigurationResolverModule
+  ContentsModule --> EntriesModule
+  ContentsModule --> SyntaxModule
   CustomizationModule --> TreeModule
+  DecisionsModule --> ContentsModule
+  DecisionsModule --> ItemsModule
+  DecisionsModule --> LinesModule
+  DecisionsModule --> OwnershipModule
   DeliveryModule --> JsonModule
   DeliveryModule --> MarkdownModule
   DiscoveryModule --> IgnoreRulesModule
   HclCommentsModule --> BlockCommentsModule
   HclModule --> SyntaxModule
+  ItemsModule --> EntriesModule
+  ItemsModule --> NamesModule
+  ItemsModule --> ProjectsModule
+  ItemsModule --> SyntaxModule
   JupyterModule --> JsonModule
   JupyterModule --> MarkdownModule
   JupyterModule --> PythonModule
@@ -115,6 +169,7 @@ flowchart LR
   LanguagesModule --> PythonModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
+  MainModule --> CompareTaskModule
   MainModule --> MeasureTaskModule
   MainModule --> PluginModule
   MainModule --> RunModule
@@ -132,11 +187,21 @@ flowchart LR
   MeasureTaskModule --> RunModule
   MetricTablesModule --> ComparisonModule
   MetricTablesModule --> RenderFormatModule
+  NamesModule --> SyntaxModule
+  PairingModule --> ContentsModule
+  PairingModule --> ItemsModule
+  PairingModule --> LinesModule
+  PairingModule --> OwnershipModule
   PatternLanguagesModule --> HclModule
   PatternLanguagesModule --> ShellModule
   PatternLanguagesModule --> SqlModule
   PatternLanguagesModule --> TomlModule
   PluginModule --> OptionsModule
+  PluginModule --> WorkspaceProjectModule
+  ProjectMetricsModule --> ConfigurationModule
+  ProjectMetricsModule --> ProjectsModule
+  ProjectMetricsModule --> SourceScopeModule
+  ProjectsModule --> ProjectMovesModule
   RenderConfigurationModule --> RenderFormatModule
   RenderModule --> ChangeProblemsModule
   RenderModule --> ChangeTableModule
@@ -152,10 +217,18 @@ flowchart LR
   RunModule --> RenderModule
   RunModule --> ReportModule
   RunModule --> SourceScopeModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SqlCommentsModule --> BlockCommentsModule
   SyntaxModule --> HclSyntaxModule
   SyntaxModule --> ScriptSyntaxModule
   TypescriptModule --> CommentsModule
+  UnlistedModule --> ContentsModule
+  UnlistedModule --> ItemsModule
+  UnlistedModule --> OwnershipModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -174,12 +247,18 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_codometer_nx_module_ts["src/codometer-nx.module.ts"]
+  file_src_executors_compare_executor_ts["src/executors/compare/executor.ts"]
+  file_src_executors_compare_executor_unit_test_ts["src/executors/compare/executor.unit.test.ts"]
   file_src_executors_measure_batch_executor_ts["src/executors/measure/batch-executor.ts"]
   file_src_executors_measure_batch_executor_unit_test_ts["src/executors/measure/batch-executor.unit.test.ts"]
   file_src_executors_measure_executor_ts["src/executors/measure/executor.ts"]
   file_src_executors_measure_executor_unit_test_ts["src/executors/measure/executor.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
+  file_src_modules_compare_task_compare_task_module_ts["src/modules/compare-task/compare-task.module.ts"]
+  file_src_modules_compare_task_compare_task_service_ts["src/modules/compare-task/compare-task.service.ts"]
+  file_src_modules_compare_task_compare_task_service_unit_test_ts["src/modules/compare-task/compare-task.service.unit.test.ts"]
+  file_src_modules_compare_task_compare_task_types_ts["src/modules/compare-task/compare-task.types.ts"]
   file_src_modules_measure_task_measure_task_module_ts["src/modules/measure-task/measure-task.module.ts"]
   file_src_modules_measure_task_measure_task_service_ts["src/modules/measure-task/measure-task.service.ts"]
   file_src_modules_measure_task_measure_task_service_unit_test_ts["src/modules/measure-task/measure-task.service.unit.test.ts"]
@@ -200,8 +279,14 @@ graph LR
   file_testing_fake_workspace_ts["testing/fake-workspace.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_spies_ts["testing/run-spies.ts"]
+  file_src_codometer_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts
   file_src_codometer_nx_module_ts --> file_src_modules_measure_task_measure_task_module_ts
   file_src_codometer_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_compare_executor_unit_test_ts --> file_src_executors_compare_executor_ts
+  file_src_executors_compare_executor_unit_test_ts --> file_src_modules_compare_task_compare_task_types_ts
   file_src_executors_measure_batch_executor_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_executors_measure_batch_executor_ts --> file_src_modules_measure_task_measure_task_types_ts
   file_src_executors_measure_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
@@ -219,6 +304,9 @@ graph LR
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_testing_fake_workspace_ts
+  file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_compare_task_service_ts
   file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_measure_task_measure_task_types_ts
   file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_options_options_constants_ts

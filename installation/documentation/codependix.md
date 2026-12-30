@@ -26,10 +26,13 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  ComparisonDeliveryModule
   DependenciesModule
   DiscoveryModule
+  EntriesModule
   EnvironmentFilesModule
   ExecutionModule
+  FileMovesModule
   GithubModule
   GitModule
   HelmModule
@@ -48,8 +51,10 @@ flowchart LR
   PostgresImageModule
   PostgresRolesModule
   ProcessesModule
+  ProjectMovesModule
   ReleaseArchivesModule
   RemoteCacheModule
+  ScratchModule
   SessionBranchNameModule
   SessionWorktreeNameModule
   SetupModule
@@ -82,8 +87,10 @@ flowchart LR
   UpgradePnpmModule
   UpgradePythonModule
   VscodeSettingsModule
+  WorkspaceProjectModule
   DependenciesModule --> ProcessesModule
   EnvironmentFilesModule --> ProcessesModule
+  FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
   HelmModule --> ExecutionModule
@@ -115,7 +122,10 @@ flowchart LR
   NxModule --> ExecutionModule
   PostgresImageModule --> ProcessesModule
   PostgresRolesModule --> ProcessesModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -123,9 +133,12 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> WorkspaceProjectModule
   ReleaseArchivesModule --> ProcessesModule
   RemoteCacheModule --> ProcessesModule
   SessionBranchNameModule --> ProcessesModule
@@ -143,7 +156,10 @@ flowchart LR
   SharedNxCacheServerModule --> SharedNxCacheStorageModule
   ShellConfigurationModule --> ProcessesModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SoftwareBrewModule --> ProcessesModule
   SoftwareDatabaseModule --> ProcessesModule
   SoftwareDockerModule --> ProcessesModule

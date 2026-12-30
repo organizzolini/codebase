@@ -27,9 +27,12 @@ graph LR
 ```mermaid
 flowchart LR
   AuditFilesModule
+  ComparisonDeliveryModule
   ComplianceModule
   DiscoveryModule
+  EntriesModule
   ExecutionModule
+  FileMovesModule
   GithubCliModule
   GithubModule
   GitModule
@@ -49,6 +52,7 @@ flowchart LR
   NxModule
   OrganizationProjectModule
   ProcessesModule
+  ProjectMovesModule
   PullRequestBodyModule
   PullRequestContextModule
   PullRequestDescendantIssuesModule
@@ -63,10 +67,12 @@ flowchart LR
   PullRequestTemplateModule
   PullRequestTitleModule
   PullRequestValidationModule
+  ScratchModule
   SidesModule
   SnapshotsModule
   StepSummaryModule
   SupervisorModule
+  WorkspaceProjectModule
   ComplianceModule --> AuditFilesModule
   ComplianceModule --> DiscoveryModule
   ComplianceModule --> IssueModule
@@ -74,6 +80,7 @@ flowchart LR
   ComplianceModule --> PullRequestModule
   ComplianceModule --> PullRequestStatusModule
   ComplianceModule --> PullRequestTemplateModule
+  FileMovesModule --> ProjectMovesModule
   GithubCliModule --> ProcessesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -95,7 +102,10 @@ flowchart LR
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
   OrganizationProjectModule --> GithubCliModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -103,9 +113,12 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> WorkspaceProjectModule
   PullRequestContextModule --> GithubCliModule
   PullRequestDescendantIssuesModule --> GithubCliModule
   PullRequestLabelsModule --> GithubCliModule
@@ -137,7 +150,10 @@ flowchart LR
   PullRequestValidationModule --> PullRequestReleaseSignificanceModule
   PullRequestValidationModule --> PullRequestTitleModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
 ```
 

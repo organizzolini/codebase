@@ -7,7 +7,17 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  callidescope_cli["callidescope-cli"]
+  callidescope_core["callidescope-core"]
+  callidescope_nx["callidescope-nx"]
+  codependix_cli["codependix-cli"]
+  codependix_core["codependix-core"]
+  codependix_nx["codependix-nx"]
   codometer_core["codometer-core"]
+  codometer_nx["codometer-nx"]
+  coinagerie_cli["coinagerie-cli"]
+  coinagerie_core["coinagerie-core"]
+  coinagerie_nx["coinagerie-nx"]
   compliance["compliance"]
   configuration["configuration"]
   deployment["deployment"]
@@ -16,7 +26,17 @@ graph LR
   persistence["persistence"]
   processes["processes"]
   testing["testing"]
+  callidescope_cli --> processes
+  callidescope_core --> processes
+  callidescope_nx --> processes
+  codependix_cli --> processes
+  codependix_core --> processes
+  codependix_nx --> processes
   codometer_core --> processes
+  codometer_nx --> processes
+  coinagerie_cli --> processes
+  coinagerie_core --> processes
+  coinagerie_nx --> processes
   compliance --> processes
   deployment --> processes
   installation --> processes
@@ -34,7 +54,10 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  ComparisonDeliveryModule
+  EntriesModule
   ExecutionModule
+  FileMovesModule
   GithubModule
   GitModule
   HelmModule
@@ -43,15 +66,22 @@ flowchart LR
   NxExecutorModule
   NxModule
   ProcessesModule
+  ProjectMovesModule
+  ScratchModule
   SidesModule
   SnapshotsModule
   SupervisorModule
+  WorkspaceProjectModule
+  FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
   HelmModule --> ExecutionModule
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -59,11 +89,17 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> WorkspaceProjectModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
@@ -105,17 +141,44 @@ graph LR
   file_src_modules_nx_modules_nx_executor_nx_executor_service_ts["src/modules/nx/modules/nx-executor/nx-executor.service.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts["src/modules/nx/modules/nx-executor/nx-executor.service.unit.test.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_types_ts["src/modules/nx/modules/nx-executor/nx-executor.types.ts"]
+  file_src_modules_nx_modules_workspace_project_workspace_project_constants_ts["src/modules/nx/modules/workspace-project/workspace-project.constants.ts"]
+  file_src_modules_nx_modules_workspace_project_workspace_project_module_ts["src/modules/nx/modules/workspace-project/workspace-project.module.ts"]
+  file_src_modules_nx_modules_workspace_project_workspace_project_service_ts["src/modules/nx/modules/workspace-project/workspace-project.service.ts"]
+  file_src_modules_nx_modules_workspace_project_workspace_project_service_unit_test_ts["src/modules/nx/modules/workspace-project/workspace-project.service.unit.test.ts"]
+  file_src_modules_nx_modules_workspace_project_workspace_project_types_ts["src/modules/nx/modules/workspace-project/workspace-project.types.ts"]
   file_src_modules_nx_nx_constants_ts["src/modules/nx/nx.constants.ts"]
   file_src_modules_nx_nx_module_ts["src/modules/nx/nx.module.ts"]
   file_src_modules_nx_nx_service_ts["src/modules/nx/nx.service.ts"]
   file_src_modules_nx_nx_service_unit_test_ts["src/modules/nx/nx.service.unit.test.ts"]
   file_src_modules_nx_nx_types_ts["src/modules/nx/nx.types.ts"]
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_constants_ts["src/modules/snapshots/modules/comparison-delivery/comparison-delivery.constants.ts"]
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_module_ts["src/modules/snapshots/modules/comparison-delivery/comparison-delivery.module.ts"]
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_ts["src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts"]
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_unit_test_ts["src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.unit.test.ts"]
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_types_ts["src/modules/snapshots/modules/comparison-delivery/comparison-delivery.types.ts"]
+  file_src_modules_snapshots_modules_entries_entries_module_ts["src/modules/snapshots/modules/entries/entries.module.ts"]
+  file_src_modules_snapshots_modules_entries_entries_service_integration_test_ts["src/modules/snapshots/modules/entries/entries.service.integration.test.ts"]
+  file_src_modules_snapshots_modules_entries_entries_service_ts["src/modules/snapshots/modules/entries/entries.service.ts"]
+  file_src_modules_snapshots_modules_entries_entries_service_unit_test_ts["src/modules/snapshots/modules/entries/entries.service.unit.test.ts"]
+  file_src_modules_snapshots_modules_file_moves_file_moves_module_ts["src/modules/snapshots/modules/file-moves/file-moves.module.ts"]
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_ts["src/modules/snapshots/modules/file-moves/file-moves.service.ts"]
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_unit_test_ts["src/modules/snapshots/modules/file-moves/file-moves.service.unit.test.ts"]
+  file_src_modules_snapshots_modules_file_moves_file_moves_types_ts["src/modules/snapshots/modules/file-moves/file-moves.types.ts"]
   file_src_modules_snapshots_modules_links_links_constants_ts["src/modules/snapshots/modules/links/links.constants.ts"]
   file_src_modules_snapshots_modules_links_links_module_ts["src/modules/snapshots/modules/links/links.module.ts"]
   file_src_modules_snapshots_modules_links_links_service_integration_test_ts["src/modules/snapshots/modules/links/links.service.integration.test.ts"]
   file_src_modules_snapshots_modules_links_links_service_ts["src/modules/snapshots/modules/links/links.service.ts"]
   file_src_modules_snapshots_modules_links_links_service_unit_test_ts["src/modules/snapshots/modules/links/links.service.unit.test.ts"]
   file_src_modules_snapshots_modules_links_links_types_ts["src/modules/snapshots/modules/links/links.types.ts"]
+  file_src_modules_snapshots_modules_project_moves_project_moves_constants_ts["src/modules/snapshots/modules/project-moves/project-moves.constants.ts"]
+  file_src_modules_snapshots_modules_project_moves_project_moves_module_ts["src/modules/snapshots/modules/project-moves/project-moves.module.ts"]
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_ts["src/modules/snapshots/modules/project-moves/project-moves.service.ts"]
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_unit_test_ts["src/modules/snapshots/modules/project-moves/project-moves.service.unit.test.ts"]
+  file_src_modules_snapshots_modules_project_moves_project_moves_types_ts["src/modules/snapshots/modules/project-moves/project-moves.types.ts"]
+  file_src_modules_snapshots_modules_scratch_scratch_constants_ts["src/modules/snapshots/modules/scratch/scratch.constants.ts"]
+  file_src_modules_snapshots_modules_scratch_scratch_module_ts["src/modules/snapshots/modules/scratch/scratch.module.ts"]
+  file_src_modules_snapshots_modules_scratch_scratch_service_ts["src/modules/snapshots/modules/scratch/scratch.service.ts"]
+  file_src_modules_snapshots_modules_scratch_scratch_service_unit_test_ts["src/modules/snapshots/modules/scratch/scratch.service.unit.test.ts"]
   file_src_modules_snapshots_modules_sides_sides_constants_ts["src/modules/snapshots/modules/sides/sides.constants.ts"]
   file_src_modules_snapshots_modules_sides_sides_module_ts["src/modules/snapshots/modules/sides/sides.module.ts"]
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts["src/modules/snapshots/modules/sides/sides.service.integration.test.ts"]
@@ -187,6 +250,10 @@ graph LR
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_types_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_types_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_nx_modules_workspace_project_workspace_project_module_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_service_ts
+  file_src_modules_nx_modules_workspace_project_workspace_project_service_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_constants_ts
+  file_src_modules_nx_modules_workspace_project_workspace_project_service_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_types_ts
+  file_src_modules_nx_modules_workspace_project_workspace_project_service_unit_test_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_service_ts
   file_src_modules_nx_nx_module_ts --> file_src_modules_execution_execution_module_ts
   file_src_modules_nx_nx_module_ts --> file_src_modules_nx_nx_service_ts
   file_src_modules_nx_nx_service_ts --> file_src_modules_execution_execution_service_ts
@@ -198,42 +265,87 @@ graph LR
   file_src_modules_nx_nx_service_unit_test_ts --> file_src_modules_nx_nx_service_ts
   file_src_modules_nx_nx_service_unit_test_ts --> file_testing_fake_processes_fake_processes_types_ts
   file_src_modules_nx_nx_service_unit_test_ts --> file_testing_fake_processes_fake_processes_utilities_ts
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_module_ts --> file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_ts
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_ts --> file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_constants_ts
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_ts --> file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_types_ts
+  file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_unit_test_ts --> file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_service_ts
+  file_src_modules_snapshots_modules_entries_entries_module_ts --> file_src_modules_snapshots_modules_entries_entries_service_ts
+  file_src_modules_snapshots_modules_entries_entries_service_integration_test_ts --> file_src_modules_snapshots_modules_entries_entries_service_ts
+  file_src_modules_snapshots_modules_entries_entries_service_unit_test_ts --> file_src_modules_snapshots_modules_entries_entries_service_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_module_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_service_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_module_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_module_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_types_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_service_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_types_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_unit_test_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_service_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_service_unit_test_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_module_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_types_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_types_ts
+  file_src_modules_snapshots_modules_file_moves_file_moves_types_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_modules_links_links_module_ts --> file_src_modules_snapshots_modules_links_links_service_ts
   file_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_src_index_ts
   file_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_src_modules_snapshots_modules_links_links_service_ts
   file_src_modules_snapshots_modules_links_links_service_ts --> file_src_modules_snapshots_modules_links_links_constants_ts
   file_src_modules_snapshots_modules_links_links_service_ts --> file_src_modules_snapshots_modules_links_links_types_ts
   file_src_modules_snapshots_modules_links_links_service_unit_test_ts --> file_src_modules_snapshots_modules_links_links_service_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_constants_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_types_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_module_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_service_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_constants_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_types_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_ts --> file_src_modules_snapshots_snapshots_types_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_unit_test_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_service_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_service_unit_test_ts --> file_src_modules_snapshots_snapshots_types_ts
+  file_src_modules_snapshots_modules_project_moves_project_moves_types_ts --> file_src_modules_snapshots_snapshots_types_ts
+  file_src_modules_snapshots_modules_scratch_scratch_module_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
+  file_src_modules_snapshots_modules_scratch_scratch_service_ts --> file_src_modules_snapshots_modules_scratch_scratch_constants_ts
+  file_src_modules_snapshots_modules_scratch_scratch_service_unit_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_modules_sides_sides_constants_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_snapshots_modules_sides_sides_constants_ts --> file_src_modules_snapshots_modules_sides_sides_types_ts
   file_src_modules_snapshots_modules_sides_sides_module_ts --> file_src_modules_execution_execution_module_ts
+  file_src_modules_snapshots_modules_sides_sides_module_ts --> file_src_modules_snapshots_modules_scratch_scratch_module_ts
   file_src_modules_snapshots_modules_sides_sides_module_ts --> file_src_modules_snapshots_modules_sides_sides_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_index_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
+  file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_modules_sides_sides_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_modules_sides_sides_service_ts
+  file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_modules_sides_sides_types_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_testing_mocks_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_modules_sides_sides_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_modules_sides_sides_types_ts
-  file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_snapshots_types_ts
+  file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_snapshots_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
+  file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_snapshots_modules_sides_sides_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_snapshots_modules_sides_sides_service_ts
+  file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_snapshots_modules_sides_sides_types_ts
   file_src_modules_snapshots_modules_sides_sides_types_ts --> file_src_modules_execution_execution_types_ts
   file_src_modules_snapshots_modules_sides_sides_types_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_snapshots_module_ts --> file_src_modules_execution_execution_module_ts
+  file_src_modules_snapshots_snapshots_module_ts --> file_src_modules_snapshots_modules_links_links_module_ts
+  file_src_modules_snapshots_snapshots_module_ts --> file_src_modules_snapshots_modules_scratch_scratch_module_ts
   file_src_modules_snapshots_snapshots_module_ts --> file_src_modules_snapshots_snapshots_service_ts
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_index_ts
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_modules_links_links_service_ts
+  file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_snapshots_service_ts
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_modules_links_links_service_ts
+  file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_modules_links_links_types_ts
+  file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_snapshots_constants_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_snapshots_service_unit_test_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_snapshots_service_unit_test_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_snapshots_snapshots_service_unit_test_ts --> file_src_modules_snapshots_modules_links_links_service_ts
+  file_src_modules_snapshots_snapshots_service_unit_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_snapshots_service_unit_test_ts --> file_src_modules_snapshots_snapshots_constants_ts
   file_src_modules_snapshots_snapshots_service_unit_test_ts --> file_src_modules_snapshots_snapshots_service_ts
   file_src_modules_supervisor_supervisor_module_ts --> file_src_modules_execution_execution_module_ts
@@ -250,8 +362,14 @@ graph LR
   file_src_processes_module_ts --> file_src_modules_helm_helm_module_ts
   file_src_processes_module_ts --> file_src_modules_locator_locator_module_ts
   file_src_processes_module_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_module_ts
+  file_src_processes_module_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_module_ts
   file_src_processes_module_ts --> file_src_modules_nx_nx_module_ts
+  file_src_processes_module_ts --> file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_module_ts
+  file_src_processes_module_ts --> file_src_modules_snapshots_modules_entries_entries_module_ts
+  file_src_processes_module_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_links_links_module_ts
+  file_src_processes_module_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_module_ts
+  file_src_processes_module_ts --> file_src_modules_snapshots_modules_scratch_scratch_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_sides_sides_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_snapshots_module_ts
   file_src_processes_module_ts --> file_src_modules_supervisor_supervisor_module_ts

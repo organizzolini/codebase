@@ -266,8 +266,8 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-3482-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-197.23_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-3479-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-198.37_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-34-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-69-3178c6?style=flat-square)
 
@@ -439,7 +439,7 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-15-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-1263-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-1265-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-13-7c3aed?style=flat-square)
 ![H2](https://img.shields.io/badge/H2-72-8b5cf6?style=flat-square)
 ![H3](https://img.shields.io/badge/H3-3-a78bfa?style=flat-square)
@@ -451,11 +451,11 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 ![List Items](https://img.shields.io/badge/List_Items-45-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-2-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-11-0284c7?style=flat-square)
-![Table Rows](https://img.shields.io/badge/Table_Rows-96-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-86-059669?style=flat-square)
+![Table Rows](https://img.shields.io/badge/Table_Rows-98-0ea5e9?style=flat-square)
+![Links](https://img.shields.io/badge/Links-88-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-42-dc2626?style=flat-square)
-![Inline Code](https://img.shields.io/badge/Inline_Code-516-ef4444?style=flat-square)
+![Inline Code](https://img.shields.io/badge/Inline_Code-522-ef4444?style=flat-square)
 ![Block Quotes](https://img.shields.io/badge/Block_Quotes-1-ca8a04?style=flat-square)
 ![Thematic Breaks](https://img.shields.io/badge/Thematic_Breaks-1-a16207?style=flat-square)
 <!-- SAMPLE_STATISTICS_END -->

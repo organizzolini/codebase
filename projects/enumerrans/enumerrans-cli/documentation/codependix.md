@@ -51,6 +51,7 @@ flowchart LR
   DatabaseModule --> PostgresqlModule
   EnumerransCliModule --> DiscoveryModule
   EnumerransCliModule --> IngestModule
+  FriendlinessModule --> SievesModule
   IngestModule --> CatalogIngestModule
   IngestModule --> DatabaseModule
   IngestModule --> NumbersIngestModule

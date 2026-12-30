@@ -15,6 +15,7 @@ graph LR
   callidescope_output["callidescope-output"]
   configuration["configuration"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   callidescope_cli --> callidescope_core
   callidescope_cli --> callidescope_input
@@ -22,6 +23,7 @@ graph LR
   callidescope_cli --> callidescope_output
   callidescope_cli --> configuration
   callidescope_cli --> observability
+  callidescope_cli --> processes
   callidescope_cli --> testing
   callidescope_examples -.-> callidescope_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -38,6 +40,7 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 flowchart LR
   AddressLookupModule
   AddressReportModule
+  BranchComparisonModule
   BreadthModule
   CallableAddressModule
   CallableBreadthModule
@@ -48,7 +51,13 @@ flowchart LR
   CallidescopeCliModule
   CallidescopeModule
   CallSitesModule
+  CallStacksModule
   ClassesModule
+  CompareModule
+  ComparisonDeliveryModule
+  ComparisonItemsModule
+  ComparisonModule
+  ComparisonReportModule
   ComponentChildrenModule
   ComponentGraphModule
   ComponentMeasurementModule
@@ -65,18 +74,24 @@ flowchart LR
   DomTreeModule
   EdgesModule
   EntriesModule
+  ExecutionModule
   ExternalModule
+  FileMovesModule
   FlagResolutionModule
   GraphDepthModule
   GraphModule
   InputModule
   LimitsModule
+  LinksModule
   LoggerModule([LoggerModule])
+  MeasureModule
   MermaidReportModule
   OutputJsonModule
   OutputMarkdownModule
+  PackageExportsModule
   ProgramModule
   ProjectConfigurationModule
+  ProjectMovesModule
   ProjectReportsModule
   ReactGraphModule
   RenderLimitsModule
@@ -85,7 +100,10 @@ flowchart LR
   ReportModule
   RunModule
   RunPlanModule
+  ScratchModule
+  SidesModule
   SignaturesModule
+  SnapshotsModule
   StronglyConnectedComponentsModule
   SymbolResolutionModule
   TagsModule
@@ -98,6 +116,11 @@ flowchart LR
   AddressLookupModule --> ConfigurationModule
   AddressLookupModule --> GraphModule
   AddressReportModule --> ReportModule
+  BranchComparisonModule --> ComparisonModule
+  BranchComparisonModule --> FileMovesModule
+  BranchComparisonModule --> ProjectMovesModule
+  BranchComparisonModule --> SidesModule
+  BranchComparisonModule --> SnapshotsModule
   BreadthModule --> AddressLookupModule
   BreadthModule --> ConfigurationModule
   CallableDepthModule --> CallablePathsModule
@@ -110,25 +133,31 @@ flowchart LR
   CallablesModule --> ProgramModule
   CallablesModule --> WorkspaceModule
   CallidescopeCliModule --> BreadthModule
-  CallidescopeCliModule --> CallidescopeModule
+  CallidescopeCliModule --> CompareModule
   CallidescopeCliModule --> ConfigurationModule
   CallidescopeCliModule --> DepthModule
   CallidescopeCliModule --> DiscoveryModule
   CallidescopeCliModule --> LimitsModule
+  CallidescopeCliModule --> MeasureModule
   CallidescopeModule --> CallablesModule
-  CallidescopeModule --> CallidescopeModule
+  CallidescopeModule --> CallStacksModule
   CallidescopeModule --> ClassesModule
-  CallidescopeModule --> ConfigurationModule
   CallidescopeModule --> ConfigurationModule
   CallidescopeModule --> EntriesModule
   CallidescopeModule --> GraphModule
   CallidescopeModule --> ProgramModule
   CallidescopeModule --> ProjectReportsModule
   CallidescopeModule --> ReportBuilderModule
-  CallidescopeModule --> ReportFindingsModule
-  CallidescopeModule --> RunModule
   CallidescopeModule --> WorkspaceModule
+  CallStacksModule --> CallablesModule
+  CallStacksModule --> GraphModule
   ClassesModule --> ExternalModule
+  ClassesModule --> ProgramModule
+  CompareModule --> BranchComparisonModule
+  CompareModule --> ComparisonDeliveryModule
+  CompareModule --> ComparisonReportModule
+  CompareModule --> ConfigurationModule
+  ComparisonReportModule --> ComparisonItemsModule
   ComponentGraphModule --> GraphDepthModule
   ComponentGraphModule --> StronglyConnectedComponentsModule
   ComponentMeasurementModule --> ComponentGraphModule
@@ -152,6 +181,8 @@ flowchart LR
   EdgesModule --> SymbolResolutionModule
   EdgesModule --> WorkspaceModule
   EntriesModule --> CallablesModule
+  EntriesModule --> PackageExportsModule
+  FileMovesModule --> ProjectMovesModule
   GraphModule --> CallableBreadthModule
   GraphModule --> CallableDepthModule
   GraphModule --> CallableGraphModule
@@ -165,6 +196,13 @@ flowchart LR
   LimitsModule --> LimitsModule
   LimitsModule --> RenderLimitsModule
   LimitsModule --> WorkspaceModule
+  MeasureModule --> CallidescopeModule
+  MeasureModule --> ConfigurationModule
+  MeasureModule --> ReportFindingsModule
+  MeasureModule --> RunModule
+  PackageExportsModule --> CallablesModule
+  PackageExportsModule --> ProgramModule
+  PackageExportsModule --> WorkspaceModule
   ProgramModule --> WorkspaceModule
   ProjectConfigurationModule --> ConfigurationFileModule
   ReactGraphModule --> ComponentChildrenModule
@@ -182,7 +220,13 @@ flowchart LR
   RunModule --> ReportModule
   RunModule --> WriteDestinationsModule
   RunPlanModule --> FlagResolutionModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SymbolResolutionModule --> ClassesModule
+  WorkspaceModule --> ExecutionModule
   WriteDestinationsModule --> OutputJsonModule
   WriteDestinationsModule --> OutputMarkdownModule
   WriteDestinationsModule --> ReportModule
@@ -203,6 +247,7 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
+  file_src_callidescope_cli_command_ts["src/callidescope-cli.command.ts"]
   file_src_callidescope_cli_constants_ts["src/callidescope-cli.constants.ts"]
   file_src_callidescope_cli_main_end_to_end_test_ts["src/callidescope-cli.main.end-to-end.test.ts"]
   file_src_callidescope_cli_main_ts["src/callidescope-cli.main.ts"]
@@ -212,10 +257,10 @@ graph LR
   file_src_modules_breadth_breadth_command_ts["src/modules/breadth/breadth.command.ts"]
   file_src_modules_breadth_breadth_command_unit_test_ts["src/modules/breadth/breadth.command.unit.test.ts"]
   file_src_modules_breadth_breadth_module_ts["src/modules/breadth/breadth.module.ts"]
-  file_src_modules_callidescope_callidescope_command_ts["src/modules/callidescope/callidescope.command.ts"]
-  file_src_modules_callidescope_callidescope_command_unit_test_ts["src/modules/callidescope/callidescope.command.unit.test.ts"]
-  file_src_modules_callidescope_callidescope_constants_ts["src/modules/callidescope/callidescope.constants.ts"]
-  file_src_modules_callidescope_callidescope_module_ts["src/modules/callidescope/callidescope.module.ts"]
+  file_src_modules_compare_compare_command_ts["src/modules/compare/compare.command.ts"]
+  file_src_modules_compare_compare_command_unit_test_ts["src/modules/compare/compare.command.unit.test.ts"]
+  file_src_modules_compare_compare_module_ts["src/modules/compare/compare.module.ts"]
+  file_src_modules_compare_compare_types_ts["src/modules/compare/compare.types.ts"]
   file_src_modules_depth_depth_command_ts["src/modules/depth/depth.command.ts"]
   file_src_modules_depth_depth_command_unit_test_ts["src/modules/depth/depth.command.unit.test.ts"]
   file_src_modules_depth_depth_module_ts["src/modules/depth/depth.module.ts"]
@@ -227,6 +272,11 @@ graph LR
   file_src_modules_limits_modules_render_limits_render_limits_module_ts["src/modules/limits/modules/render-limits/render-limits.module.ts"]
   file_src_modules_limits_modules_render_limits_render_limits_service_ts["src/modules/limits/modules/render-limits/render-limits.service.ts"]
   file_src_modules_limits_modules_render_limits_render_limits_service_unit_test_ts["src/modules/limits/modules/render-limits/render-limits.service.unit.test.ts"]
+  file_src_modules_measure_measure_command_ts["src/modules/measure/measure.command.ts"]
+  file_src_modules_measure_measure_command_unit_test_ts["src/modules/measure/measure.command.unit.test.ts"]
+  file_src_modules_measure_measure_constants_ts["src/modules/measure/measure.constants.ts"]
+  file_src_modules_measure_measure_module_ts["src/modules/measure/measure.module.ts"]
+  file_testing_callidescope_cli_command_unit_test_ts["testing/callidescope-cli.command.unit.test.ts"]
   file_testing_callidescope_cli_main_unit_test_ts["testing/callidescope-cli.main.unit.test.ts"]
   file_testing_callidescope_cli_packed_test_ts["testing/callidescope-cli.packed.test.ts"]
   file_testing_callidescope_cli_repl_unit_test_ts["testing/callidescope-cli.repl.unit.test.ts"]
@@ -234,26 +284,27 @@ graph LR
   file_src_callidescope_cli_main_end_to_end_test_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_module_ts
+  file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_command_ts
   file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_breadth_breadth_module_ts
-  file_src_callidescope_cli_module_ts --> file_src_modules_callidescope_callidescope_module_ts
+  file_src_callidescope_cli_module_ts --> file_src_modules_compare_compare_module_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_depth_depth_module_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_limits_limits_module_ts
+  file_src_callidescope_cli_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_callidescope_cli_repl_ts --> file_src_callidescope_cli_module_ts
-  file_src_modules_breadth_breadth_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
+  file_src_modules_breadth_breadth_command_ts --> file_src_modules_measure_measure_constants_ts
   file_src_modules_breadth_breadth_command_unit_test_ts --> file_src_modules_breadth_breadth_command_ts
   file_src_modules_breadth_breadth_module_ts --> file_src_modules_breadth_breadth_command_ts
-  file_src_modules_callidescope_callidescope_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_src_modules_callidescope_callidescope_command_ts
-  file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_callidescope_command_ts
-  file_src_modules_depth_depth_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
+  file_src_modules_compare_compare_command_ts --> file_src_modules_compare_compare_types_ts
+  file_src_modules_compare_compare_command_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_compare_compare_command_unit_test_ts --> file_src_modules_compare_compare_command_ts
+  file_src_modules_compare_compare_module_ts --> file_src_modules_compare_compare_command_ts
+  file_src_modules_depth_depth_command_ts --> file_src_modules_measure_measure_constants_ts
   file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_depth_depth_command_ts
   file_src_modules_depth_depth_module_ts --> file_src_modules_depth_depth_command_ts
-  file_src_modules_limits_limits_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
   file_src_modules_limits_limits_command_ts --> file_src_modules_limits_limits_types_ts
   file_src_modules_limits_limits_command_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
+  file_src_modules_limits_limits_command_ts --> file_src_modules_measure_measure_constants_ts
   file_src_modules_limits_limits_command_unit_test_ts --> file_src_modules_limits_limits_command_ts
   file_src_modules_limits_limits_command_unit_test_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
   file_src_modules_limits_limits_module_ts --> file_src_modules_limits_limits_command_ts
@@ -261,5 +312,11 @@ graph LR
   file_src_modules_limits_modules_render_limits_render_limits_module_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
   file_src_modules_limits_modules_render_limits_render_limits_service_ts --> file_src_modules_limits_modules_render_limits_render_limits_constants_ts
   file_src_modules_limits_modules_render_limits_render_limits_service_unit_test_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
+  file_src_modules_measure_measure_command_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_measure_measure_command_unit_test_ts --> file_src_modules_measure_measure_command_ts
+  file_src_modules_measure_measure_command_unit_test_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_measure_measure_command_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_measure_measure_module_ts --> file_src_modules_measure_measure_command_ts
+  file_testing_callidescope_cli_command_unit_test_ts --> file_src_callidescope_cli_command_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->
