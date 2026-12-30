@@ -1,3 +1,13 @@
+## 0.0.15 (2026-12-30)
+
+### 🩹 Fixes
+
+- **lexico-cli:** 🐛 keep the forms wiktionary tables give ([#4370](https://github.com/organizzolini/codebase/pull/4370), [#4365](https://github.com/organizzolini/codebase/issues/4365))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.38
+
 ## 0.0.14 (2026-12-30)
 
 ### 💅 Refactors
