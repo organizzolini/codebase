@@ -110,7 +110,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **dubhe**: The bright star of Ursa Major that hover tests point at.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
-- **earth**: Earth-centered reference in the Eclipse Viewpoint filter, and the element name of earth signs in the Element filter.
+- **earth**: The body of the Body filter, drawn as a globe; also the center that the Eclipse Viewpoint filter looks from, and the element of the earth signs.
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.

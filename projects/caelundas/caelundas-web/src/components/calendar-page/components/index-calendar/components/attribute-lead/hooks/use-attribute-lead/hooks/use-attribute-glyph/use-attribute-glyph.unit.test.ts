@@ -261,7 +261,7 @@ describe(useAttributeGlyph, () => {
 
   it("gives the elements their alchemical symbols and the polarities two distinct ones", () => {
     expect(glyph("Fire")).toBe("🜂");
-    expect(glyph("Earth")).toBe("🜃");
+    expect(glyph("Element Earth", "element-earth")).toBe("🜃");
     expect(glyph("Air")).toBe("🜁");
     expect(glyph("Water")).toBe("🜄");
     expect(glyph("Positive")).not.toBe(glyph("Negative"));
