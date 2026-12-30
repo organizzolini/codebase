@@ -68,13 +68,13 @@ function resolveSkyfieldOutline(
   events: readonly SkyfieldBodyEventDetail[],
 ): SkyfieldBodyOutline {
   const outline: SkyfieldBodyOutline = {};
-  const stages = new Set<string | undefined>();
+  const phases = new Set<string>();
 
   for (const { kind, slug } of events) {
     const style = SKYFIELD_DIGNITY_STYLES[slug];
 
     if (kind === "synodic") {
-      stages.add(slug);
+      phases.add(slug);
     } else if (kind === "motion") {
       outline.hasMotion = true;
     } else if (kind === "dignity" && style !== undefined) {
@@ -83,7 +83,7 @@ function resolveSkyfieldOutline(
   }
 
   for (const style of SKYFIELD_SYNODIC_STYLES) {
-    if (stages.has(style.slug)) {
+    if (style.phases.some((phase) => phases.has(phase))) {
       outline.stage = style;
       break;
     }

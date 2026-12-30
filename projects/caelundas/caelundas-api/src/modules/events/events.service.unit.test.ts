@@ -216,11 +216,11 @@ describe(EventsService, () => {
       await expect(
         service.countAttributes(["2026-03-01", "2026-03-31"], null, index),
       ).resolves.toStrictEqual(new Map([[MARS, 3]]));
-      expect(COMPILE_ATTRIBUTE_COUNTS).toHaveBeenCalledWith(
-        ["2026-03-01", "2026-03-31"],
-        null,
+      expect(COMPILE_ATTRIBUTE_COUNTS).toHaveBeenCalledWith({
+        dates: ["2026-03-01", "2026-03-31"],
+        filter: null,
         index,
-      );
+      });
       expect(query).toHaveBeenCalledExactlyOnceWith({
         parameters: ["2026-03-01"],
         sort: ["attribute_id"],

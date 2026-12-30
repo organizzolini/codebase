@@ -1,3 +1,4 @@
+import { isMetricLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { COLUMN_COUNTS } from "../../layouts-skeleton.constants";
 import { LayoutCalendarSkeleton } from "../layout-calendar-skeleton/layout-calendar-skeleton";
 import { LayoutDatabaseTableSkeleton } from "../layout-database-table-skeleton/layout-database-table-skeleton";
@@ -6,6 +7,7 @@ import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timel
 import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
 
 import { LayoutCalendarYearSkeleton } from "./components/layout-calendar-year-skeleton/layout-calendar-year-skeleton";
+import { LayoutDatabaseListSkeleton } from "./components/layout-database-list-skeleton/layout-database-list-skeleton";
 
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
@@ -37,10 +39,14 @@ export function SkeletonBody(
 
   if (layout === "calendar-day" || layout === "calendar-week") {
     content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
-  } else if (layout === "charts" || layout === "totals") {
+  } else if (layout === "list" || isMetricLayout(layout)) {
     content = (
       <div className="min-h-0 flex-1 overflow-hidden">
-        <LayoutSkeleton layout={layout} />
+        {layout === "list" ? (
+          <LayoutDatabaseListSkeleton />
+        ) : (
+          <LayoutSkeleton layout={layout} />
+        )}
       </div>
     );
   } else {

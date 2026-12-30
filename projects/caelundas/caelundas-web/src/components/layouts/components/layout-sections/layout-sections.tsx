@@ -1,3 +1,4 @@
+import { LayoutDatabaseList } from "./components/layout-database-list/layout-database-list";
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 
@@ -9,7 +10,10 @@ import type {
   SortWrite,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type {
+  PagedLayoutName,
+  TimelineScale,
+} from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type {
   DateRangeNavigation,
   DateRangeValue,
@@ -19,7 +23,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * Grouped event rows rendered as a database table or Gantt timeline.
+ * Grouped events as a table, a card list or a timeline.
  */
 export interface LayoutSectionsProperties {
   anchor: Date;
@@ -33,7 +37,7 @@ export interface LayoutSectionsProperties {
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: LevelsGrouping;
   lastDay?: string | undefined;
-  layout: "table" | "timeline";
+  layout: "timeline" | PagedLayoutName;
   layoutClassName?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onDateChange: (date: Date) => void;
@@ -49,7 +53,7 @@ export interface LayoutSectionsProperties {
 // 🧩 Component
 
 /**
- * Switches between the sectioned event layouts: database table rows and Gantt timeline lanes.
+ * Switches between the sectioned event layouts: database table rows, nested cards and Gantt timeline lanes.
  */
 export function LayoutSections(
   properties: Readonly<LayoutSectionsProperties>,
@@ -95,6 +99,18 @@ export function LayoutSections(
     tree,
   };
 
+  const paged = {
+    ...shared,
+    columns,
+    facets,
+    firstPosition,
+    lastDay,
+    onColumnsChange,
+    onRangeChange,
+    onSortChange,
+    sort,
+  };
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -107,25 +123,15 @@ export function LayoutSections(
       className={className}
       data-testid="layout-sections"
     >
-      {layout === "table" ? (
-        <LayoutDatabaseTable
-          {...shared}
-          columns={columns}
-          facets={facets}
-          firstPosition={firstPosition}
-          lastDay={lastDay}
-          onColumnsChange={onColumnsChange}
-          onRangeChange={onRangeChange}
-          onSortChange={onSortChange}
-          sort={sort}
-        />
-      ) : (
+      {layout === "table" ? <LayoutDatabaseTable {...paged} /> : null}
+      {layout === "list" ? <LayoutDatabaseList {...paged} /> : null}
+      {layout === "timeline" ? (
         <LayoutTimeline
           {...shared}
           compact={compact}
           scale={scale}
         />
-      )}
+      ) : null}
     </div>
   );
 }

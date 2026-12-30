@@ -226,7 +226,7 @@ describe("dictionary command", { timeout: 60_000 }, () => {
         wiktionaryHtml("amor", {
           headword: "amor",
           meaning,
-          ...(genitive ? { genitive } : {}),
+          ...(genitive ? { forms: ["amor", "amōrēs"], genitive } : {}),
         }),
       ],
     ];
@@ -240,15 +240,12 @@ describe("dictionary command", { timeout: 60_000 }, () => {
     await store(page(undefined, "affection"));
     await command.ingestAll();
 
-    // Words spelling the dropped principal part stay linked, so only rows of the lexeme are counted.
-    const after = await rowCounts();
-    for (const table of ["lexemes", "translations", "principal_parts"]) {
-      expect(after[table]).toBe(fresh[table]);
-    }
-    expect(rows).toMatchObject([{ translations: ["Affection"] }]);
-    await expect(dictionary()).resolves.toMatchObject([
-      { translations: ["Affection"] },
+    // The dropped words themselves stay, linked to nothing.
+    await expect(rowCounts()).resolves.toStrictEqual({ ...fresh, words: "3" });
+    expect(rows).toMatchObject([
+      { translations: ["Affection"], words: ["amor"] },
     ]);
+    await expect(dictionary()).resolves.toStrictEqual(rows);
   });
 
   it("ingests a stored title with a diacritic, not its plain twin", async () => {

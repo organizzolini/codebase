@@ -1,3 +1,35 @@
+## 0.0.98 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.37
+
+## 0.0.97 (2026-12-29)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ say each thing about an event once ([#4300](https://github.com/organizzolini/codebase/pull/4300), [#4282](https://github.com/organizzolini/codebase/issues/4282))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.36
+
+## 0.0.96 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.35
+
+## 0.0.95 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.34
+
 ## 0.0.94 (2026-12-27)
 
 ### 🔥 Performance

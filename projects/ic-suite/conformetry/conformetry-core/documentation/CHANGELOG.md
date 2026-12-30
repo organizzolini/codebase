@@ -1,3 +1,17 @@
+## 0.0.162 (2026-12-30)
+
+### 💅 Refactors
+
+- **conformetry:** 🔥 remove methods only tests call ([#4311](https://github.com/organizzolini/codebase/pull/4311), [#4310](https://github.com/organizzolini/codebase/issues/4310))
+
+## 0.0.161 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.157
+- Updated conformetry-output to 0.0.162
+- Updated conformetry-input to 0.0.162
+
 ## 0.0.160 (2026-12-27)
 
 ### 🧱 Updated Dependencies

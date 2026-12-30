@@ -14,6 +14,8 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { loadCheerioElement } from "../../../../../testing/mocks";
+
 import { PartOfSpeechFormsService } from "./part-of-speech-forms.service";
 import { PartOfSpeechModule } from "./part-of-speech.module";
 import { PartOfSpeechService } from "./part-of-speech.service";
@@ -204,6 +206,25 @@ describe(PartOfSpeechService, () => {
 
       expect(inflection).toBeInstanceOf(UninflectedInflection);
     });
+
+    it.each(["adjective", "noun"] as const)(
+      "keeps an uninflected %s from taking the next entry's declension",
+      (pos) => {
+        const { $, element } = loadCheerioElement(
+          '<p id="entry">entry</p><div class="mw-heading"><h3>Noun</h3></div><p><strong class="Latn headword">amor</strong></p><div class="mw-heading"><h4>Declension</h4></div><p>Third-declension noun.</p>',
+          "#entry",
+        );
+
+        const inflection = service.ingestInflection({
+          $,
+          elt: element,
+          pos,
+          principalParts: [],
+        });
+
+        expect(inflection).toBeInstanceOf(UninflectedInflection);
+      },
+    );
 
     it("returns uninflected adjective inflection when declension text normalizes to empty", () => {
       const $ = cheerio.load(`

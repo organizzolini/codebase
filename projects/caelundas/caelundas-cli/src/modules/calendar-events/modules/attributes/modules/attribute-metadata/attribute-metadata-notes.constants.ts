@@ -206,20 +206,6 @@ export const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Western Elongation": "The planet stands farthest west of the Sun.",
 };
 
-/** What each synodic stage means, whichever planet it is of. */
-export const STAGE_NOTES: Readonly<Record<string, string>> = {
-  Brightest: "The planet shines at its brightest.",
-  Closing:
-    "The span the planet closes on the Sun, from greatest elongation or opposition to set.",
-  Conjunction: "The planet lines up with the Sun, hidden in its glare.",
-  Elongation: "The planet stands farthest from the Sun.",
-  Opposition: "The planet is opposite the Sun.",
-  "Rise and Set": "The planet rises or sets with the Sun's light.",
-  Visibility: "The span the planet is seen at one end of the day.",
-  Widening:
-    "The span the planet widens from the Sun, from rise to greatest elongation or opposition.",
-};
-
 /** The roots every field sits under, in rank order, as name, icon and note. */
 export const ROOT_ATTRIBUTES: readonly (readonly [string, string, string])[] = [
   [

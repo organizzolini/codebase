@@ -14,6 +14,7 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { clusterAffixSenses } from "../../../testing/affixes";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { addSingWord } from "../../../testing/review-survey";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
@@ -179,9 +180,10 @@ describe(ComposeCoinagesService, () => {
         MODEL,
       ],
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: MODEL, minimumWords: 1 });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: MODEL,
+      minimumWords: 1,
+    });
   });
 
   afterAll(async () => {

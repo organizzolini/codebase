@@ -1,3 +1,31 @@
+## 0.0.35 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.37
+
+## 0.0.34 (2026-12-29)
+
+### 🩹 Fixes
+
+- **persistence,caelundas,enumerrans:** 🐛 replace tables that views read ([#4287](https://github.com/organizzolini/codebase/pull/4287), [#4280](https://github.com/organizzolini/codebase/issues/4280))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.36
+
+## 0.0.33 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.35
+
+## 0.0.32 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.34
+
 ## 0.0.31 (2026-12-27)
 
 ### 🧱 Updated Dependencies

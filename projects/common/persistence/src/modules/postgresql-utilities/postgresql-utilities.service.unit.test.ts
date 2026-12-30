@@ -21,13 +21,13 @@ import { mockDataSource, mockProcesses } from "../../../testing/mocks";
 import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlViewsService } from "./modules/postgresql-views/postgresql-views.service";
 import {
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
   PostgresClientError,
   PostgresClientToolError,
   PostgresListTablesError,
   PostgresReferencedTablesError,
-  PostgresTriggersError,
 } from "./postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
 
@@ -44,6 +44,7 @@ const PROVIDERS = [
   PostgresqlCredentialsService,
   PostgresqlDumpService,
   PostgresqlTablesService,
+  PostgresqlViewsService,
   ExecutionService,
 ];
 
@@ -401,60 +402,94 @@ describe(PostgresqlUtilitiesService, () => {
 
       await service.restore({ ...RESTORE, content });
 
-      expect(spawned[0]?.args.slice(6, -2)).toStrictEqual(flags);
+      expect(spawned[0]?.args.slice(3, -2)).toStrictEqual(flags);
     });
 
-    it("runs the triggers of the tables it recreated, and of nothing else selected", async () => {
-      mockProcesses();
-      const query = mockDataSource();
-
-      await service.restore(RESTORE);
-
-      expect(query).not.toHaveBeenCalled();
+    it("recreates tables, the views that read them, and their triggers' work in one transaction", async () => {
+      const spawned = mockProcesses();
+      const query = mockDataSource().mockResolvedValueOnce([
+        { drop: "DROP MATERIALIZED VIEW reports.a;", name: "reports.a" },
+        { drop: 'DROP VIEW reports."B";', name: 'reports."B"' },
+      ]);
 
       await service.restore({
         ...RESTORE,
+        clean: true,
         content: { data: true, ddl: true },
+        // A view is in no dumped table's definition, and takes no delete.
         tables: ["fixture.widgets", "fixture.widget_totals"],
       });
 
-      expect(query.mock.calls).toStrictEqual([
-        ['DELETE FROM "fixture"."widgets" WHERE false'],
+      expect(query.mock.calls[0]?.[1]).toStrictEqual([
+        ["fixture.widgets", "fixture.widget_totals"],
       ]);
+      expect(
+        spawned.map(({ args, file }) => [
+          file,
+          ...args.map((argument) => argument.replace(/=.*\/(?=[^/]+$)/u, "=")),
+        ]),
+      ).toStrictEqual([
+        [
+          "pg_restore",
+          "--file=restore-tables.sql",
+          "--no-owner",
+          "--no-privileges",
+          "--clean",
+          "--if-exists",
+          "--use-list=restore.list",
+          "/tmp/fixture.dump",
+        ],
+        [
+          "pg_dump",
+          "--file=recreate-views.sql",
+          "--no-password",
+          "--strict-names",
+          "--table=reports.a",
+          '--table=reports."B"',
+        ],
+        [
+          "psql",
+          "--no-password",
+          "--no-psqlrc",
+          "--quiet",
+          "--set=ON_ERROR_STOP=1",
+          "--single-transaction",
+          "--file=drop-views.sql",
+          "--file=restore-tables.sql",
+          "--file=recreate-views.sql",
+          "--file=run-triggers.sql",
+        ],
+      ]);
+      expect(spawned.at(-1)?.files["drop-views.sql"]).toBe(
+        'DROP MATERIALIZED VIEW reports.a;\nDROP VIEW reports."B";',
+      );
+      expect(spawned.at(-1)?.files["run-triggers.sql"]).toBe(
+        'RESET search_path;\nDELETE FROM "fixture"."widgets" WHERE false;',
+      );
+      expect(spawned.at(-1)?.environment).toMatchObject({
+        PGDATABASE: CONNECTION.database,
+        PGPASSWORD: CONNECTION.password,
+      });
     });
 
     it.each([
-      [new Error(`login failed for ${CONNECTION.password}`), "login failed"],
-      ["refused", "refused"],
-    ])(
-      "says the tables were restored when running their triggers fails with %s",
-      async (failure, detail) => {
-        mockProcesses();
-        mockDataSource().mockRejectedValue(failure);
-
-        const restoring = service.restore({
-          ...RESTORE,
-          content: { data: true, ddl: true },
-        });
-
-        await expect(restoring).rejects.toThrow(PostgresTriggersError);
-        await expect(restoring).rejects.toThrow(detail);
-        await expect(restoring).rejects.toThrow(
-          'run in the target: DELETE FROM "fixture"."widgets" WHERE false',
-        );
-        await expect(restoring).rejects.not.toThrow(CONNECTION.password);
-      },
-    );
-
-    it("runs no trigger when the restore fails", async () => {
-      mockProcesses({ error: processFailure(1), stderr: "boom\n" });
+      ["the tables no view reads", true],
+      ["tables it does not drop", false],
+    ])("dumps no view when recreating %s", async (_case, clean) => {
+      const spawned = mockProcesses();
       const query = mockDataSource();
 
-      await expect(
-        service.restore({ ...RESTORE, content: { data: true, ddl: true } }),
-      ).rejects.toThrow(PostgresClientError);
+      await service.restore({
+        ...RESTORE,
+        clean,
+        content: { data: true, ddl: true },
+      });
 
-      expect(query).not.toHaveBeenCalled();
+      expect(query).toHaveBeenCalledTimes(clean ? 1 : 0);
+      expect(spawned.map(({ file }) => file)).toStrictEqual([
+        "pg_restore",
+        "psql",
+      ]);
     });
 
     it("removes the list it wrote, whether the restore succeeds or fails", async () => {

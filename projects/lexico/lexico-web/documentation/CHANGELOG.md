@@ -1,3 +1,27 @@
+## 0.0.14 (2026-12-30)
+
+This was a version bump only for lexico-web to align it with other projects, there were no code changes.
+
+## 0.0.13 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+## 0.0.12 (2026-12-29)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ share one query bar and its controls across every site ([#4303](https://github.com/organizzolini/codebase/pull/4303), [#4286](https://github.com/organizzolini/codebase/issues/4286))
+
+## 0.0.11 (2026-12-29)
+
+This was a version bump only for lexico-web to align it with other projects, there were no code changes.
+
+## 0.0.10 (2026-12-29)
+
+This was a version bump only for lexico-web to align it with other projects, there were no code changes.
+
 ## 0.0.9 (2026-12-27)
 
 ### 💅 Refactors

@@ -103,17 +103,19 @@ describe(useSkyfieldAlmanac, () => {
       ]),
       makeEvent("syn-1", "Venus Evening Star", [
         "body-venus",
-        "synodic-stage-visibility",
+        "synodic-phase-morning-visibility",
       ]),
       makeEvent("dig-1", "Sun in Leo Domicile", [
         "body-sun",
         "sign-leo",
         "dignity-domicile",
       ]),
-      makeEvent("moon-1", "Full Moon", ["moon-phase-full"]),
-      makeEvent("apsis-1", "Lunar Perigee", ["lunar-apsis-perigee"]),
-      makeEvent("helios-1", "Perihelion", ["solar-apsis-perihelion"]),
-      makeEvent("eclipse-1", "Total Solar Eclipse", ["eclipse-solar-eclipse"]),
+      makeEvent("moon-1", "Full Moon", ["lunar-phase-full"]),
+      makeEvent("apsis-1", "Lunar Perigee", ["lunar-apsides-perigee"]),
+      makeEvent("helios-1", "Perihelion", ["solar-apsides-perihelion"]),
+      makeEvent("eclipse-1", "Total Solar Eclipse", [
+        "eclipse-type-total-solar",
+      ]),
       makeEvent("aspect-1", "Sun Square Mars", [
         "body-sun",
         "body-mars",
@@ -128,7 +130,7 @@ describe(useSkyfieldAlmanac, () => {
       makeEvent("wheel-1", "Summer Solstice", [
         "season-summer",
         "year-division-eighths",
-        "year-division-hexadecans",
+        "year-division-sixteenths",
         "sign-portion-first-decan",
         "sign-portion-first-half",
       ]),
@@ -166,9 +168,9 @@ describe(useSkyfieldAlmanac, () => {
   it("seeds bodies, signs, and wheel tokens from filter hints even on quiet days", () => {
     const filter = [
       filterRule("sign", "IS", [
-        "eclipse-lunar-eclipse",
-        "moon-phase-full",
-        "year-division-wheel-sixteenths",
+        "eclipse-type-total-lunar",
+        "lunar-phase-full",
+        "year-division-sixteenths",
         "sign-aries",
         "body-mars",
       ]),
@@ -198,7 +200,7 @@ describe(useSkyfieldAlmanac, () => {
 
   it("includes instantaneous events within 12 hours and excludes inactive spans", () => {
     const events: CalendarEventRecord[] = [
-      makeEvent("instant-near", "Exact Eclipse", ["eclipse-lunar-eclipse"], {
+      makeEvent("instant-near", "Exact Eclipse", ["eclipse-type-total-lunar"], {
         end: new Date(NOON + 3_600_000),
         start: new Date(NOON + 3_600_000),
       }),
@@ -225,8 +227,8 @@ describe(useSkyfieldAlmanac, () => {
         "direction-retrograde",
       ]),
       makeEvent("eclipse-dup", "Solar Eclipse", [
-        "eclipse-type-partial",
-        "eclipse-solar-eclipse",
+        "eclipse-type-partial-solar",
+        "eclipse-type-partial-solar",
       ]),
       makeEvent("aspect-dup-1", "Sun Square Mars", [
         "body-sun",
@@ -251,10 +253,7 @@ describe(useSkyfieldAlmanac, () => {
     ];
 
     const filter = [
-      filterRule("sign", "IS", [
-        "event-subtype-sign-transit",
-        "solar-apsis-perihelion",
-      ]),
+      filterRule("sign", "IS", ["event-type-sign", "solar-apsides-perihelion"]),
     ];
 
     const result = scanSkyfieldCalendarEvents(events, NOON, { filter });
@@ -280,8 +279,8 @@ describe(useSkyfieldAlmanac, () => {
         makeEvent("edge-1", "Edge", [
           "body-vulcan",
           "sign-ophiuchus",
-          "year-division-wheel-sixteenths",
-          "event-subtype-simple-aspect",
+          "year-division-sixteenths",
+          "event-type-aspect",
         ]),
       ],
       0,
@@ -295,7 +294,12 @@ describe(useSkyfieldAlmanac, () => {
     expect(edge.wheel).not.toContain("intervals");
 
     const activeInterval = scanSkyfieldCalendarEvents(
-      [makeEvent("interval-1", "Interval", ["year-division-wheel-sixteenths"])],
+      [
+        makeEvent("interval-1", "Pre-Beltane", [
+          "year-division-sixteenths",
+          "year-event-pre-beltane",
+        ]),
+      ],
       NOON,
     );
 
@@ -304,14 +308,14 @@ describe(useSkyfieldAlmanac, () => {
 
     // Synodic filter seeds Sun, Mercury, Venus, Mars; range-window bodies stay plotted when inactive at timeMs
     const synodicFilter = [
-      filterRule("event-subtype", "IS", ["event-subtype-synodic-phase"]),
+      filterRule("synodic-phase", "IS", ["synodic-phase"]),
     ];
     const synodicGap = scanSkyfieldCalendarEvents(
       [
         makeEvent(
           "saturn-later",
           "Saturn Opposition",
-          ["body-saturn", "synodic-stage-opposition"],
+          ["body-saturn", "synodic-phase-solar-opposition"],
           {
             end: new Date("2026-07-05T00:00:00.000Z"),
             start: new Date("2026-07-01T00:00:00.000Z"),
@@ -330,10 +334,7 @@ describe(useSkyfieldAlmanac, () => {
     // Explicit Body filter keeps excluded bodies (such as Moon) out even when events involve them
     const bodyFilter = [
       filterRule("body", "IS", ["body-sun", "body-type-planet"]),
-      filterRule("aspect", "IS", [
-        "event-subtype-simple-aspect",
-        "event-subtype-compound-aspect",
-      ]),
+      filterRule("aspect", "IS", ["event-type-aspect", "aspect-type-compound"]),
     ];
     const filtered = scanSkyfieldCalendarEvents(
       [
@@ -371,10 +372,7 @@ describe(useSkyfieldAlmanac, () => {
         "body-type-asteroid",
         "body-type-point",
       ]),
-      filterRule("aspect", "IS", [
-        "event-subtype-simple-aspect",
-        "event-subtype-compound-aspect",
-      ]),
+      filterRule("aspect", "IS", ["event-type-aspect", "aspect-type-compound"]),
     ];
     const excluded = scanSkyfieldCalendarEvents(
       [
@@ -388,7 +386,7 @@ describe(useSkyfieldAlmanac, () => {
           "body-saturn",
           "simple-aspect-square",
         ]),
-        makeEvent("moon-full", "Full Moon", ["moon-phase-full"]),
+        makeEvent("moon-full", "Full Moon", ["lunar-phase-full"]),
         makeEvent("saturn-retro-1", "Saturn Retrograde", [
           "body-saturn",
           "direction-retrograde",
@@ -398,8 +396,8 @@ describe(useSkyfieldAlmanac, () => {
           "direction-retrograde",
         ]),
         makeEvent("solar-eclipse", "Solar Eclipse", [
-          "eclipse-solar-eclipse",
-          "eclipse-type-annular",
+          "event-type-eclipse",
+          "eclipse-type-annular-solar",
         ]),
         makeEvent("winter-solstice", "Winter Solstice", [
           "year-division-quarters",
@@ -433,13 +431,11 @@ describe(useSkyfieldAlmanac, () => {
 
   it("unlocks the eighths for a Wheel span, on the day and from a filter", () => {
     const event = makeEvent("wheel-1", "Litha to Lammas", [
-      "year-division-wheel-eighths",
+      "year-division-eighths",
     ]);
     const scanned = scanSkyfieldCalendarEvents([event], NOON);
     const hinted = scanSkyfieldCalendarEvents([], NOON, {
-      filter: [
-        filterRule("year-division", "IS", ["year-division-wheel-eighths"]),
-      ],
+      filter: [filterRule("year-division", "IS", ["year-division-eighths"])],
     });
 
     expect(scanned.wheel).toContain("eighths");
@@ -524,7 +520,7 @@ describe(useSkyfieldAlmanac, () => {
           "body-saturn",
           "focal-body-saturn-focal",
           "compound-size-3-bodies",
-          "event-subtype-compound-aspect",
+          "aspect-type-compound",
           "compound-aspect-t-square",
         ]),
       ],
@@ -560,12 +556,12 @@ describe(useSkyfieldAlmanac, () => {
     ["body-class-social", ["jupiter", "saturn"]],
     ["body-class-main-belt", ["ceres", "pallas", "juno", "vesta"]],
     ["body-polarity-benefic", ["venus", "jupiter"]],
-    ["event-subtype-lunar-phase", ["sun", "moon"]],
-    ["event-subtype-lunar-apsis", ["sun", "moon"]],
-    ["event-subtype-solar-year", ["sun"]],
+    ["event-type-lunar", ["sun", "moon"]],
+    ["lunar-apsides", ["sun", "moon"]],
+    ["lunar-phase-full", ["sun", "moon"]],
+    ["event-type-solar", ["sun"]],
     ["year-event-beltane", ["sun"]],
-    ["event-subtype-solar-day", []],
-    ["event-subtype-lunar-day", []],
+    ["event-type-terrestrial", []],
     ["lunar-day-moonrise", []],
   ])("seeds the bodies a filter on %s names", (key, expected) => {
     const { bodies, wheel } = scanSkyfieldCalendarEvents([], NOON, {
@@ -581,7 +577,8 @@ describe(useSkyfieldAlmanac, () => {
       [
         makeEvent("station", "Mars Stations Retrograde", [
           "body-mars",
-          "station-stations-retrograde",
+          "direction-retrograde",
+          "temporality-boundary",
         ]),
       ],
       NOON,
@@ -618,7 +615,7 @@ describe(useSkyfieldAlmanac, () => {
         "body-mars",
         "simple-aspect-square",
       ]),
-      makeEvent("phase", "Full Moon", ["moon-phase-full"]),
+      makeEvent("phase", "Full Moon", ["lunar-phase-full"]),
       makeEvent("season", "Spring", ["season-spring", "sign-x"]),
     ];
     const { aspects, bodies, bodyEvents, signs, wheel } =
@@ -639,8 +636,8 @@ describe(useSkyfieldAlmanac, () => {
   it("draws one eclipse for an event carrying an attribute twice, and one chord for a two body pattern", () => {
     const events = [
       makeEvent("eclipse", "Solar Eclipse", [
-        "eclipse-solar-eclipse",
-        "eclipse-total",
+        "eclipse-type-total-solar",
+        "eclipse-type-total-solar",
       ]),
       makeEvent("pattern", "Venus Mars Stellium", [
         "body-venus",

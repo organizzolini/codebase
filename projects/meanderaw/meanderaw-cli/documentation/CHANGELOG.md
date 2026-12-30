@@ -1,3 +1,35 @@
+## 0.0.18 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.37
+
+## 0.0.17 (2026-12-29)
+
+### 🚀 Features
+
+- **meanderaw:** ✨ sort meanders into specific, well named patterns ([#4293](https://github.com/organizzolini/codebase/pull/4293), [#4284](https://github.com/organizzolini/codebase/issues/4284))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.36
+
+## 0.0.16 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.35
+
+## 0.0.15 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.34
+
 ## 0.0.14 (2026-12-27)
 
 ### 💅 Refactors

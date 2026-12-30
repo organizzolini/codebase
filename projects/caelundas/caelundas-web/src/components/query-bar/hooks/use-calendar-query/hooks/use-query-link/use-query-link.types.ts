@@ -3,6 +3,7 @@ import type { MetricCatalog } from "../../../../../layouts/components/layout-dat
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
+import type { ViewLink } from "../use-calendar-catalog/use-calendar-catalog.types";
 import type { QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -14,6 +15,8 @@ export interface QueryLinkContext {
   fields: readonly EventGroupField[];
   layout: LayoutName;
   metricCatalog: Readonly<MetricCatalog>;
+  /** The preset views the data has something for. */
+  views: readonly ViewLink[];
 }
 
 /**

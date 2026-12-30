@@ -94,6 +94,19 @@ describe(useAttributeGlyph, () => {
     expect(file("Year Event", "year-event")).toBeUndefined();
   });
 
+  it.each([
+    ["Hour", "hours-icon.svg"],
+    ["Day", "days-icon.svg"],
+    ["Week", "weeks-icon.svg"],
+    ["Month", "months-icon.svg"],
+    ["Year", "years-icon.svg"],
+    ["Decade", "decades-icon.svg"],
+    ["Century", "centuries-icon.svg"],
+  ])("draws the period %s as its length of time", (period, iconFile) => {
+    expect(file(period)).toBe(iconFile);
+    expect(file(`Start / ${period}`)).toBe(iconFile);
+  });
+
   it("gives the Wheel spans and the light halves their own icons", () => {
     expect(file("Yule to Imbolc", "year-event-yule-to-imbolc")).toBe(
       "yule-to-imbolc-icon.svg",
@@ -112,20 +125,20 @@ describe(useAttributeGlyph, () => {
   });
 
   it("tells same-named attributes apart by their field", () => {
-    expect(file("Moon Phase", "moon-phase")).toBe("lunar-phase-icon.svg");
-    expect(file("Lunar Phase", "event-subtype-lunar-phase")).toBe(
-      "lunar-phase-icon.svg",
+    expect(file("Eclipse", "event-type-eclipse")).toBe(
+      "total-solar-eclipse-icon.svg",
     );
+    expect(file("Lunar Phase", "lunar-phase")).toBe("lunar-phase-icon.svg");
     expect(file("Sign Polarity", "sign-polarity")).toBe("polarity-icon.svg");
     expect(file("Body Polarity", "body-polarity")).toBeUndefined();
   });
 
   it("draws an eclipse's type and stage by their field", () => {
-    expect(file("Total", "eclipse-type-total")).toBe(
+    expect(file("Total Solar", "eclipse-type-total-solar")).toBe(
       "total-solar-eclipse-icon.svg",
     );
-    expect(file("Partial", "eclipse-type-partial")).toBe(
-      "partial-solar-eclipse-icon.svg",
+    expect(file("Total Lunar", "eclipse-type-total-lunar")).toBe(
+      "total-lunar-eclipse-icon.svg",
     );
     expect(file("Maximum", "eclipse-stage-maximum")).toBe(
       "eclipse-maximum-icon.svg",
@@ -201,30 +214,28 @@ describe(useAttributeGlyph, () => {
   });
 
   it("tells a whole transit of a sign from a full moon", () => {
-    expect(glyph("Full", "moon-phase-full")).toBe("🌕");
+    expect(glyph("Full", "lunar-phase-full")).toBe("🌕");
     expect(glyph("Whole", "sign-portion-whole")).toBe("→");
   });
 
-  it("tells the Sun's day and eclipses from the Moon's", () => {
+  it("tells the Sun's day from the Moon's", () => {
     expect(glyph("Sunrise", "solar-day-sunrise")).toBe("☀️🔼");
     expect(glyph("Moonrise", "lunar-day-moonrise")).toBe("🌙🔼");
-    expect(glyph("Solar Eclipse", "eclipse-solar-eclipse")).toBe("☀️🐉");
-    expect(glyph("Lunar Eclipse", "eclipse-lunar-eclipse")).toBe("🌙🐉");
     expect(glyph("Lunar Day", "lunar-day")).toBe("🌙");
   });
 
   it("tells the Earth's apsis class of body from the Sun's apsis events", () => {
     expect(glyph("Earth Apsis", "body-class-earth-apsis")).toBe("🌍🔥❄️");
-    expect(glyph("Solar Apsis", "solar-apsis")).toBe("☀️🔥❄️");
-    expect(glyph("Solar Apsis", "event-subtype-solar-apsis")).toBe("☀️🔥❄️");
+    expect(glyph("Solar Apsides", "solar-apsides")).toBe("☀️🔥❄️");
   });
 
-  it("gives a synodic stage of rising and setting both arrows", () => {
-    expect(glyph("Rise and Set", "synodic-stage-rise-and-set")).toBe("↥↧");
+  it("tells a rising from a setting by its arrow", () => {
+    expect(glyph("Morning Rise", "synodic-phase-morning-rise")).toBe("🌄↥");
+    expect(glyph("Morning Set", "synodic-phase-morning-set")).toBe("🌄↧");
   });
 
   it("reads an attribute's key before its label", () => {
-    expect(glyph("Advancing", "lunar-apsis-advancing")).toBe("🌝");
+    expect(glyph("Advancing", "lunar-apsides-advancing")).toBe("🌝");
   });
 
   it("reads the label where the id names no symbol or there is no id", () => {
@@ -262,15 +273,14 @@ describe(useAttributeGlyph, () => {
     expect(glyph("Sign Polarity / Positive")).toBe(glyph("Positive"));
   });
 
-  it("gives the planets' cycles their symbols", () => {
-    expect(glyph("Martian")).toBe("♂");
+  it("gives the planets' directions their symbols", () => {
     expect(glyph("Direction / Retrograde")).toBe("↩️");
     expect(glyph("Prograde")).toBe("↪️");
   });
 
   it("tells the Moon's advancing from the Sun's by their field", () => {
-    expect(glyph("Advancing", "lunar-apsis-advancing")).toBe("🌝");
-    expect(glyph("Advancing", "solar-apsis-advancing")).toBe("☀️🔥");
+    expect(glyph("Advancing", "lunar-apsides-advancing")).toBe("🌝");
+    expect(glyph("Advancing", "solar-apsides-advancing")).toBe("☀️🔥");
   });
 
   it("gives nothing for an attribute with no known symbol", () => {

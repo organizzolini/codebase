@@ -160,11 +160,4 @@ export class FormsService {
       );
     }
   }
-
-  /**
-   * Sets transient word strings for a Form, used during ingestion to link forms to Word rows but never persisted on the Form.
-   */
-  setTransientWords(form: Form, words: string[]): void {
-    this.transientWordsService.setTransientWords(form, words);
-  }
 }

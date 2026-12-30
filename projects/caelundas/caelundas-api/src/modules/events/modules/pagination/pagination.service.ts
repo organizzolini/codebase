@@ -1,10 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import {
-  DEFAULT_PAGE_SIZE,
-  MAXIMUM_PAGE_SIZE,
-  pageSchema,
-} from "./pagination.constants";
+import { DEFAULT_PAGE_SIZE, pageSchema } from "./pagination.constants";
 
 import type { Page, PageInput } from "./pagination.types";
 
@@ -48,16 +44,16 @@ export class PaginationService {
    * The page a query asked for: the first, of the default size, for any it
    * leaves out. A place or size out of range is rejected.
    */
-  public sanitize(input: null | PageInput | undefined): Page {
+  public sanitize(input: null | PageInput | undefined, maximum: number): Page {
     const result = pageSchema.safeParse({
       ...input,
       page: input?.page ?? 1,
       size: input?.size ?? DEFAULT_PAGE_SIZE,
     });
 
-    if (!result.success) {
+    if (!result.success || result.data.size > maximum) {
       throw new BadRequestException(
-        `A page starts at 1 and holds 1 to ${String(MAXIMUM_PAGE_SIZE)} rows.`,
+        `A page starts at 1 and holds 1 to ${String(maximum)} rows.`,
       );
     }
 

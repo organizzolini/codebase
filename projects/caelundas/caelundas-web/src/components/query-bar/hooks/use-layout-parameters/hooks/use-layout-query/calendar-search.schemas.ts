@@ -1,13 +1,20 @@
 import { z } from "zod";
 
-import { isRelativePeriod, RELATIVE_PERIODS } from "@codebase/presentation";
+import {
+  DATE_FIELD,
+  findCountFailure,
+  findOrderFailure,
+  isRelativePeriod,
+  readDates,
+  RELATIVE_PERIODS,
+  toStatedRules,
+} from "@codebase/presentation";
 
 import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/use-open-query.constants";
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
-  DATE_FIELD,
   displaySchema,
   groupingSchema,
   MAXIMUM_DAYS,
@@ -18,8 +25,7 @@ import {
 import { findUnofferedPeriod } from "../../../use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
 import { layoutNameSchema } from "../../layout-names.constants";
-import { isYearBounded } from "../../layout-names.utilities";
-import { readDates } from "../use-layout/date-rules.utilities";
+import { isDatabaseLayout } from "../../layout-names.utilities";
 
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import type { LayoutName } from "../../layout-names.types";
@@ -92,15 +98,7 @@ const rulesSchema = z
     }
   })
   // A rule that is not negated says nothing about it.
-  .transform((rules) => {
-    const read: z.infer<typeof filterRuleSchema>[] = [];
-
-    for (const { negated, ...rule } of rules) {
-      read.push(negated === true ? { ...rule, negated } : rule);
-    }
-
-    return read;
-  });
+  .transform((rules) => toStatedRules(rules));
 
 /** The link's `filtering`, as the shared strips hold it. */
 export const filteringSchema = z.strictObject({ rules: rulesSchema });
@@ -199,23 +197,6 @@ export const calendarSearchSchema = z
 
 // 🔏 Private Functions
 
-/** Why the number of a rule's values is wrong, or nothing: a number or date takes its operator's, unless unfinished. */
-function findCountFault(
-  rule: z.infer<typeof filterRuleSchema>,
-): string | undefined {
-  const { field, operator, values } = rule;
-
-  if (field === "text") {
-    return values.length > 1 ? "text takes one value." : undefined;
-  }
-
-  const count = operator === "BETWEEN" ? 2 : 1;
-
-  return !isCounted(rule) || values.length === count
-    ? undefined
-    : `${operator} takes ${String(count)}.`;
-}
-
 /** Why the days are no plain rule of their own, or nothing. */
 function findDateRuleFault({
   either,
@@ -238,9 +219,15 @@ function findDaysFault(
   const isWord =
     field === "date" && values.some((value) => isRelativePeriod(value));
 
-  if (!isWord) return findCountFault(rule);
+  if (isWord) {
+    return values.length === 1 ? undefined : "A period stands alone.";
+  }
 
-  return values.length === 1 ? undefined : "A period stands alone.";
+  if (field === "text") {
+    return values.length > 1 ? "text takes one value." : undefined;
+  }
+
+  return isCounted(rule) ? findCountFailure(rule) : undefined;
 }
 
 /** What the link holds that its layout cannot draw. */
@@ -280,24 +267,6 @@ function findLayoutFaults({
   return faults;
 }
 
-/** Why a rule's two ends are the wrong way round, or nothing. */
-function findOrderFault({
-  field,
-  operator,
-  values,
-}: z.infer<typeof filterRuleSchema>): string | undefined {
-  const [first = "", last = first] = values;
-  const isReversed =
-    field === "date"
-      ? first > last
-      : operator === "BETWEEN" &&
-        first !== "" &&
-        last !== "" &&
-        Number(first) > Number(last);
-
-  return isReversed ? `${field} runs backwards.` : undefined;
-}
-
 /** Why a rule is none the strips can draw, or nothing. */
 function findRuleFault(
   rule: z.infer<typeof filterRuleSchema>,
@@ -310,7 +279,7 @@ function findRuleFault(
 
   const fault = findDateRuleFault(rule) ?? findValueFault(rule);
 
-  return fault ?? findDaysFault(rule) ?? findOrderFault(rule);
+  return fault ?? findDaysFault(rule) ?? findOrderFailure(rule);
 }
 
 /** Why a rule's values are none its field takes, or nothing. */
@@ -351,7 +320,7 @@ function isDrawnSpan(
   const dates = readDates(rules);
 
   return (
-    !isYearBounded(layout) ||
+    !isDatabaseLayout(layout) ||
     dates === undefined ||
     addCalendarDays(dates[0], MAXIMUM_DAYS) > dates[1]
   );

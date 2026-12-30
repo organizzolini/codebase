@@ -22,16 +22,20 @@ export function useEventColors(): UseEventColorsResult {
    */
   const getEventKind = useCallback(
     (event: CalendarEventRecord): EventColorRule | null => {
-      const ids = new Set<string>();
+      const ids = new Set<string | undefined>();
 
       for (const attribute of event.attributes) {
         ids.add(attribute.id);
+        ids.add(attribute.path.split("_", 1)[0]);
       }
 
       let kind: EventColorRule | null = null;
 
       for (const rule of EVENT_COLOR_RULES) {
-        if (ids.has(rule.path)) {
+        if (
+          ids.has(rule.path) &&
+          (rule.without === undefined || !ids.has(rule.without))
+        ) {
           kind = rule;
         }
       }

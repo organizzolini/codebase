@@ -52,7 +52,6 @@ export const DURATION_KEY = "duration";
 /** The attributes each event holds at most one value of. */
 export const SINGLE_VALUED_KEYS: ReadonlySet<string> = new Set([
   DURATION_KEY,
-  "event-subtype",
   "event-type",
   "temporality",
 ]);

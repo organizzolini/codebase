@@ -297,7 +297,7 @@ fact about the document rather than about the run.
 Under `--check reports` a stale section fails and names every file that drifted,
 rather than stopping at the first. This repository does not run that on a pull
 request: `nx run configuration:callidescope:write` writes the sections on the
-default branch, and the release commits them.
+default branch, and a reporting workflow commits them.
 
 Narrowing with `--directories` is the difference between a whole-workspace
 analysis and a check that finishes in seconds, because each project needs its

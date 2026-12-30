@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { DATE_FIELD } from "@codebase/presentation";
+
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { setViewportWidth } from "../../../../../../../testing/browser/viewport";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
@@ -10,7 +12,6 @@ import {
 import { dateRule } from "../../../../../../../testing/event-filters";
 import { findFacets } from "../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { DATE_FIELD } from "../../../../query-string.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
@@ -33,22 +34,22 @@ const KEY_PARAMETERS: readonly {
   {
     change: { display: [] },
     name: "colors",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { selecting: { attributes: ["start"] } },
     name: "select",
-    reads: ["table", ...METRIC_LAYOUTS],
+    reads: ["table", "list", ...METRIC_LAYOUTS],
   },
   {
     change: { pagination: { page: 2, size: 100 } },
     name: "page",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { pagination: { page: 1, size: 250 } },
     name: "size",
-    reads: ["table"],
+    reads: ["table", "list"],
   },
   {
     change: { display: ["colors", "compare"] },
@@ -287,7 +288,7 @@ describe("calendar search", () => {
 
       it("offers each attribute field with its heading and values, then the derived fields", () => {
         expect(fields.map(({ id }) => id)).toStrictEqual([
-          "event-subtype",
+          "event-type",
           "body",
           "body-type",
           "body-polarity",
@@ -318,7 +319,7 @@ describe("calendar search", () => {
           isDefault: false,
           section: "Body",
         });
-        expect(fieldOf("event-subtype").isDefault).toBe(true);
+        expect(fieldOf("event-type").isDefault).toBe(true);
         expect(fieldOf("body").values.map((value) => value.id)).toStrictEqual([
           "body-sun",
           "body-mercury",
@@ -333,9 +334,9 @@ describe("calendar search", () => {
     });
 
     describe("derived fields", () => {
-      it("gives a date group its period's icon, as the answer names none", () => {
+      it("leads a date group with its period's glyph, and its icon to fall back on", () => {
         expect(fieldOf("month").icon).toMatchObject({
-          props: { name: "calendar-days" },
+          props: { icon: "calendar-days", label: "Start / Month" },
         });
       });
 

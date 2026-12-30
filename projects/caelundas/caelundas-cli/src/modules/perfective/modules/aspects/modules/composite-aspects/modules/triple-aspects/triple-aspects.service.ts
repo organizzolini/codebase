@@ -8,8 +8,7 @@ import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/
 import { TRIPLE_SHAPES } from "./triple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
-import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
-import type { Aspect, AspectBodies } from "../../../../aspects.types";
+import type { AspectBodies } from "../../../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -31,43 +30,6 @@ export class TripleAspectsService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /**
-   * Backward-compatible static utility retained for existing unit tests.
-   */
-  static findBodiesWithAspectTo(
-    body: Body,
-    aspectType: Aspect,
-    edges: AspectBodies[],
-  ): Body[] {
-    return edges
-      .filter(
-        (edge) =>
-          edge.aspect === aspectType &&
-          (edge.bodies[0] === body || edge.bodies[1] === body),
-      )
-      .map((edge) =>
-        edge.bodies[0] === body ? edge.bodies[1] : edge.bodies[0],
-      );
-  }
-
-  /**
-   * Backward-compatible static utility retained for existing unit tests.
-   */
-  static haveAspect(args: {
-    aspectType: Aspect;
-    body1: Body;
-    body2: Body;
-    edges: AspectBodies[];
-  }): boolean {
-    const { aspectType, body1, body2, edges } = args;
-    return edges.some(
-      (edge) =>
-        edge.aspect === aspectType &&
-        ((edge.bodies[0] === body1 && edge.bodies[1] === body2) ||
-          (edge.bodies[0] === body2 && edge.bodies[1] === body1)),
-    );
-  }
 
   /**
    * Detects all triple-aspect boundary events for the minute across supported patterns.

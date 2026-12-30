@@ -1,3 +1,25 @@
+## 0.0.35 (2026-12-30)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.34 (2026-12-30)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.33 (2026-12-29)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ share one query bar and its controls across every site ([#4303](https://github.com/organizzolini/codebase/pull/4303), [#4286](https://github.com/organizzolini/codebase/issues/4286))
+
+## 0.0.32 (2026-12-29)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.31 (2026-12-29)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.30 (2026-12-27)
 
 ### 💅 Refactors

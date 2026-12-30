@@ -64,8 +64,8 @@ A word many projects use with one meaning, such as `breadth` or `sandbox`, is a
 home word: `HOME_WORDS` in that file names the one project whose glossary
 defines it, and every other project excludes it. A word that only looks
 plural, such as `pisces`, goes in `unfoldedWords` so it is listed as written.
-No hook or pull request judges a glossary: the release workflow writes every
-glossary on the default branch, adding new words and removing stale ones, the
+No hook or pull request judges a glossary: 🧝 Continuous Reporting writes
+every glossary on the default branch, adding new words and removing stale ones, the
 way it writes the callidescope, codependix, and codometer reports. To see a
 project's words sooner, run `nx run <project>:coinagerie-check:write`.
 
@@ -117,6 +117,6 @@ tool configs import it. Keep that: it is true, and `nx affected` uses it.
 | Caller                       | Targets                                                                                                                                                                                                                                            |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `continuous-integration.yml` | `lint-code`, `format-code`, `deprecate-code`, `secure-code`, `codometer-measure`, and the leaves of `guard-code` (a leg each for `callidescope-restrict`, `codependix-bound` and `conformetry-validate`, the rest in Guard), through `nx affected` |
-| `continuous-deployment.yml`  | `callidescope:write`, `codependix:write`, `codometer-measure:write`                                                                                                                                                                                |
+| `continuous-reporting.yml`   | `callidescope:write`, `codependix:write`, `codometer-measure:write`                                                                                                                                                                                |
 | `lint-staged.config.ts`      | `sherif`, `syncpack` through `nx run-many`, the rest through `nx affected`                                                                                                                                                                         |
 | `.husky/*`                   | `commitlint`, `validate-branch-name`, `lint-staged`, invoked directly                                                                                                                                                                              |

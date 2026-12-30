@@ -61,12 +61,13 @@ src/
       modules/postgresql-refresh/   # Refreshes the target schema's materialized views after a sync, those read first
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
     graph-repository/               # GraphRepository, a TypeORM Repository with general graph methods over a node entity and its edges, and GraphRepositoryModule.forFeature
-    postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
+    postgresql-utilities/           # pg_dump, pg_restore, psql, truncate, and the table listing behind one service
       modules/postgresql-credentials/
       modules/postgresql-dump/
       modules/postgresql-export/    # The postgresql-export command: options, plan, dry run, atomic write
       modules/postgresql-import/    # The postgresql-import command: options, plan, --clean (no prompt), dry run
       modules/postgresql-tables/
+      modules/postgresql-views/     # Finds the views that read a table, which a replace drops and puts back
     query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
       modules/query-sql-filter/       # QuerySqlFilterService: a filter tree as one never-null condition
       modules/query-sql-level/        # QuerySqlLevelService: a page of one grouping level's headings, counts and metrics

@@ -193,7 +193,7 @@ export type QuerySqlStorage =
       /** The link table's column of the record's id. */
       readonly item: string;
       readonly kind: "link";
-      /** The link table. */
+      /** The link table, holding a record's id of a value once. */
       readonly table: string;
       /** The type of `value`. */
       readonly type: QuerySqlType;

@@ -49,6 +49,25 @@ describe(ViewStrip, () => {
     ).toBeNull();
   });
 
+  it("asks for the links only as the menu opens, so they are never stale", async () => {
+    const toHref = vi.fn<(next: QueryState) => string>(() => "?now");
+    render(
+      <ViewStrip
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        toHref={toHref}
+        value={EMPTY_QUERY}
+      />,
+    );
+
+    expect(toHref).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    const row = await screen.findByRole("treeitem", { name: "Detail" });
+
+    expect(row.querySelector("a")?.getAttribute("href")).toBe("?now");
+  });
+
   it("picks on a plain click, without following the link", async () => {
     const { link, onChange } = await openLink("Detail");
     const isFollowed = fireEvent.click(link ?? document.body);

@@ -1,6 +1,7 @@
 import type {
   LAYOUT_NAMES,
   METRIC_LAYOUTS,
+  PAGED_LAYOUTS,
   TIMELINE_SCALES,
 } from "./layout-names.constants";
 
@@ -11,7 +12,7 @@ import type {
  */
 export type GridLayoutName = Exclude<
   LayoutName,
-  "skyfield" | "table" | "timeline" | MetricLayoutName
+  "skyfield" | "timeline" | MetricLayoutName | PagedLayoutName
 >;
 
 /**
@@ -31,6 +32,11 @@ export interface LayoutPick {
  * A layout of metrics about the events, not the events.
  */
 export type MetricLayoutName = (typeof METRIC_LAYOUTS)[number];
+
+/**
+ * A layout listing the events a page at a time.
+ */
+export type PagedLayoutName = (typeof PAGED_LAYOUTS)[number];
 
 /**
  * A span the timeline shows at once, as the link names it.

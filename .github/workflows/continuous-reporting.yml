@@ -1,0 +1,91 @@
+name: 🧝 Continuous Reporting
+
+# Writes the reports people read about the code, apart from 🦸 Continuous
+# Deployment, since no release needs them and they may be a few merges behind.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  NX_SHARED_CACHE_REMOTE_ACCESS_KEY_ID: ${{ secrets.NX_CACHE_READ_WRITE_ACCESS_KEY_ID }}
+  NX_SHARED_CACHE_REMOTE_BUCKET: ${{ vars.NX_CACHE_BUCKET }}
+  NX_SHARED_CACHE_REMOTE_ENDPOINT: ${{ vars.NX_CACHE_ENDPOINT }}
+  NX_SHARED_CACHE_REMOTE_REGION: ${{ vars.NX_CACHE_REGION }}
+  NX_SHARED_CACHE_REMOTE_SECRET_ACCESS_KEY: ${{ secrets.NX_CACHE_READ_WRITE_SECRET_ACCESS_KEY }}
+  NX_SHARED_CACHE_REMOTE_WRITABLE: true
+
+# GitHub keeps only the newest waiting run, which reports on every merge before it.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  reports:
+    name: 🧝 Reports
+    runs-on: ubuntu-latest
+    # Writing takes about 8 minutes, and 🛬 Land Reports waits for at most an hour.
+    timeout-minutes: 80
+
+    steps:
+      # The newest `main`, not this push's commit, so a run that waited or was
+      # started again reports on the code as it is now.
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: main
+
+      - name: 🕋 Setup Codebase
+        uses: ./.github/actions/setup-codebase
+        with:
+          nx-cache: "false"
+          nx-shas: "false"
+          python-dependencies: "false"
+
+      - name: 📈 Write Reports
+        run: |
+          pnpm exec nx run-many --configuration=write \
+            --target=agent-instructions \
+            --target=callidescope \
+            --target=codependix \
+            --target=coinagerie-check \
+            --target=conventional-config \
+            --target=devcontainer-configuration \
+            --target=erd \
+            --target=pull-request-template \
+            --target=skill-exclusions
+
+      # Runs last, since it also counts the lines of the reports above. It reads
+      # Python files through uv, and counts none of them without it.
+      - name: 📊 Measure Code
+        run: |
+          pnpm exec nx run-many --target=codometer-measure-build --configuration=write \
+            --exclude=configuration
+          pnpm exec nx run configuration:codometer-measure:write
+
+      - name: 🔐 Import GPG Key
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+          git_user_signingkey: true
+          git_commit_gpgsign: true
+
+      - name: 🔎 Check Commit Signing Configuration
+        run: bash scripts/git/check-commit-signing-configuration.sh
+
+      # A commit on `main` restarts queued merge groups and stops a running release,
+      # so this waits for both. Its message starts no workflow.
+      - name: 🛬 Land Reports
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          gh auth setup-git
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts land-commit

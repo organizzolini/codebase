@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readDates, readRules } from "@codebase/presentation";
+
 import {
   facet,
   facetValue,
@@ -18,10 +20,7 @@ import {
 } from "../../../../query-string.utilities";
 import { calendarSearchSchema } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readRules,
-} from "../../../use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { listKnownViews } from "../../use-calendar-query.utilities";
 import { VIEWS } from "../use-calendar-catalog/calendar-views.constants";
 
 import { useQueryLink } from "./use-query-link";
@@ -54,6 +53,7 @@ const CONTEXT = {
   attributes: [],
   fields: FIELDS,
   metricCatalog: CATALOG,
+  views: listKnownViews(FIELDS),
 };
 
 const { toCalendarQuery, toColumnsSearch, toQueryString } = renderHook(() =>
@@ -99,6 +99,7 @@ function viewOf(search: Readonly<ViewSearch>): string | undefined {
     ...CONTEXT,
     fields: VIEW_FIELDS,
     layout: "table",
+    views: listKnownViews(VIEW_FIELDS),
   }).viewing?.view;
 }
 
@@ -355,6 +356,7 @@ describe(useQueryLink, () => {
       fields: groups,
       layout: "table" as const,
       metricCatalog: CATALOG,
+      views: listKnownViews(groups),
     };
     it("reads the levels as the link holds them", () => {
       const grouping = {
@@ -645,7 +647,7 @@ describe(useQueryLink, () => {
 
     it("takes an attribute field's sort away with its column", () => {
       expect(sortsLeft(["body"], ["name"])).toBeUndefined();
-      expect(sortsLeft(["event-subtype"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["event-type"], ["name"])).toBeUndefined();
       expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 

@@ -94,6 +94,17 @@ describe(DictionaryPage, () => {
     await settleGraphqlMockServer();
   });
 
+  it("draws each strip's icon", () => {
+    serveDictionaryApi();
+    renderPage();
+
+    for (const drawn of screen.getAllByTestId("query-strip")) {
+      expect(
+        within(drawn).getAllByRole("button")[0]?.querySelector("svg"),
+      ).not.toBeNull();
+    }
+  });
+
   it("draws a table of the selected parts, as the card says them", async () => {
     const api = serveDictionaryApi();
     renderPage();
@@ -265,7 +276,7 @@ describe(DictionaryPage, () => {
       });
     });
     expect(
-      within(strip("Filter")).getByRole("button", { name: "or Any text" }),
+      within(strip("Filter")).getByRole("button", { name: "Any text" }),
     ).toBeDefined();
     expect(
       within(strip("Sort")).getByRole("button", {
@@ -315,7 +326,6 @@ describe(DictionaryPage, () => {
     fireEvent.click(
       within(strip("Select")).getByRole("button", { name: "Select" }),
     );
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Text/u }));
     fireEvent.click(
       await screen.findByRole("treeitem", { name: /^Etymology/u }),
     );
@@ -443,7 +453,7 @@ describe(DictionaryPage, () => {
     });
     expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("rosa");
     expect(
-      within(strip("Filter")).getByRole("button", { name: "or Any text" }),
+      within(strip("Filter")).getByRole("button", { name: "Any text" }),
     ).toBeDefined();
     await settleGraphqlMockServer();
   });

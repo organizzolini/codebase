@@ -11,7 +11,6 @@ import {
   SENSE_COUNT_SATURATION,
 } from "./score-coinages.constants";
 
-import type { ScoreComponents } from "./score-coinages.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -31,11 +30,6 @@ export class ScoreCoinagesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The value held within zero and one. */
-  private clamp(value: number): number {
-    return Math.min(1, Math.max(0, value));
-  }
 
   // 🌎 Public Methods
 
@@ -68,22 +62,5 @@ export class ScoreCoinagesService {
     ]);
 
     return updated;
-  }
-
-  /** A count as a share of its saturation: zero for none, one at the saturation and above, rising by log between. */
-  saturating(count: number, saturation: number): number {
-    return this.clamp(
-      Math.log(1 + Math.max(0, count)) / Math.log(1 + saturation),
-    );
-  }
-
-  /** The weighted sum of the components, from zero to one. */
-  weightedScore(components: ScoreComponents): number {
-    return this.clamp(
-      SCORE_WEIGHTS.familiarity * components.familiarity +
-        SCORE_WEIGHTS.judge * components.judge +
-        SCORE_WEIGHTS.productivity * components.productivity +
-        SCORE_WEIGHTS.typicality * components.typicality,
-    );
   }
 }

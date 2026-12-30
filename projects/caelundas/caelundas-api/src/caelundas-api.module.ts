@@ -33,6 +33,8 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
+      // The site sends the reads it starts together as one request.
+      allowBatchedHttpRequests: true,
       autoSchemaFile: true,
       driver: ApolloDriver,
       playground: false,

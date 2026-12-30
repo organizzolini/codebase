@@ -12,12 +12,10 @@ import {
   renderCard,
   renderCells,
   serveReads,
-  withClient,
-} from "../../query-results.fixtures";
-import {
   toLevelOptions,
   toRowsOptions,
-} from "../use-query-read/use-query-read.utilities";
+  withClient,
+} from "../../query-results.fixtures";
 
 import { useResults } from "./use-results";
 
@@ -49,7 +47,7 @@ function drawHeadings(paths: readonly string[]): void {
   );
 }
 
-/** Reads into a client what a query shows, by the options a loader uses. */
+/** Reads into a client what a query shows, as the drawn results read it. */
 async function fill(client: QueryClient, value: QueryState): Promise<void> {
   const { readLevel, readRows } = serveReads();
   const settings = { noun: "items", readLevel, readRows, value };

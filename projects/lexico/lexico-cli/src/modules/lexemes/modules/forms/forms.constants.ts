@@ -9,7 +9,6 @@ import {
   formTenseValues,
   formVoiceValues,
   type PartOfSpeech,
-  partOfSpeechEnumValues,
 } from "@codebase/lexico-db";
 
 // 🔐 Private Constants
@@ -72,6 +71,3 @@ export const formTenseValueList: readonly string[] =
   normalizeStringArray(formTenseValues);
 export const formVoiceValueList: readonly string[] =
   normalizeStringArray(formVoiceValues);
-export const partOfSpeechValueList: readonly string[] = normalizeStringArray(
-  partOfSpeechEnumValues,
-);

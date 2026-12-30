@@ -130,6 +130,9 @@ type CaelundasAttributes {
 
   """The metrics a query may ask for, in menu order."""
   metrics: [AttributeMetric!]!
+
+  """The IANA time zone every answer is in: always America/New_York."""
+  timezone: String!
 }
 
 type CalendarEvent {

@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -8,7 +7,7 @@ import type { ReactNode } from "react";
  */
 export interface TimeLabelOptionProperties {
   className?: string;
-  Icon: LucideIcon;
+  icon: ReactNode;
   /**
    * Names the level it opens, such as "Open week".
    */
@@ -23,7 +22,7 @@ export interface TimeLabelOptionProperties {
 export function TimeLabelOption(
   properties: Readonly<TimeLabelOptionProperties>,
 ): ReactNode {
-  const { className, Icon, label } = properties;
+  const { className, icon, label } = properties;
 
   // 🪝 Hooks
 
@@ -41,7 +40,7 @@ export function TimeLabelOption(
       className={className}
       data-testid="time-label-option"
     >
-      <Icon aria-hidden="true" />
+      {icon}
       {label}
     </div>
   );

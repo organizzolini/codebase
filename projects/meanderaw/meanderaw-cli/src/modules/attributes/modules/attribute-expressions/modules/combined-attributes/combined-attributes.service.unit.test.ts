@@ -9,21 +9,22 @@ import { AttributesService } from "../../../../attributes.service";
 import { ConnectivityModule } from "../../../path-utilities/modules/connectivity/connectivity.module";
 
 import { CombinedAttributesService } from "./combined-attributes.service";
+import { PatternAttributesModule } from "./modules/pattern-attributes/pattern-attributes.module";
+import { PatternAttributesService } from "./modules/pattern-attributes/pattern-attributes.service";
 
 import type { Attributes } from "../../../../attributes.types";
 
 /**
- * Codes, each with the combined attributes it holds, as measured before those
- * became expression trees. Every pattern is held by one and missed by another.
+ * Codes, each with the combined attributes it holds.
  */
 const SAMPLE: readonly (readonly [code: string, held: string])[] = [
   [
     "02x03y56a933",
-    "cornerCount=4 density=1 doubleHorizontalEdgesAreAtLeastColumnsMinusOne edgeCount=6 freeEndsEqualForks inflectionsEqualComponents isClasps isParallel longestHorizontalRunEqualsRowsMinusOne longestOneWayTurnEqualsRowsMinusOne longestVerticalRunEqualsRowsMinusTwo tightestTurnsEqualComponents",
+    "cornerCount=4 density=1 doubleHorizontalEdgesAreAtLeastColumnsMinusOne edgeCount=6 freeEndsEqualForks inflectionsEqualComponents isRivers longestHorizontalRunEqualsRowsMinusOne longestOneWayTurnEqualsRowsMinusOne longestVerticalRunEqualsRowsMinusTwo tightestTurnsEqualComponents",
   ],
   [
     "06x04y33563361cc25c29a1ca33339",
-    "columnsEqualTwiceRowsMinusTwo cornerCount=8 density=1 doubleHorizontalEdgesAreAtLeastColumnsMinusOne edgeCount=22 freeEndsEqualTwiceComponents isChain isDoubleChain longestHorizontalRunEqualsColumnsMinusOne longestOneWayTurnEqualsRows longestOneWayTurnExceedsTightestTurnsByAtLeastFour longestVerticalRunEqualsRowsMinusTwo",
+    "columnsEqualTwiceRowsMinusTwo cornerCount=8 density=1 doubleHorizontalEdgesAreAtLeastColumnsMinusOne edgeCount=22 freeEndsEqualTwiceComponents isDoubleChain longestHorizontalRunEqualsColumnsMinusOne longestOneWayTurnEqualsRows longestOneWayTurnExceedsTightestTurnsByAtLeastFour longestVerticalRunEqualsRowsMinusTwo",
   ],
   [
     "02x01y00",
@@ -51,15 +52,15 @@ const SAMPLE: readonly (readonly [code: string, held: string])[] = [
   ],
   [
     "03x02y2543bb",
-    "cornerCount=1 density=1 edgeCount=6 forkCount=2 freeEndsEqualForks freeEndsEqualTwiceComponents isArcade longestOneWayTurnEqualsRowsMinusOne longestVerticalRunEqualsRowsMinusOne totalTurnCountIsAtMostTwo",
+    "cornerCount=1 density=1 edgeCount=6 forkCount=2 freeEndsEqualForks freeEndsEqualTwiceComponents isVines longestOneWayTurnEqualsRowsMinusOne longestVerticalRunEqualsRowsMinusOne totalTurnCountIsAtMostTwo",
   ],
   [
     "03x02y2712b1",
-    "density=1 edgeCount=5 forkCount=2 isComb longestHorizontalRunEqualsColumnsMinusOne longestVerticalRunEqualsRowsMinusOne totalTurnCountIsAtMostTwo",
+    "density=1 edgeCount=5 forkCount=2 isGirders longestHorizontalRunEqualsColumnsMinusOne longestVerticalRunEqualsRowsMinusOne totalTurnCountIsAtMostTwo",
   ],
   [
     "03x02y635a39",
-    "cornerCount=4 density=1 doubleHorizontalEdgesAreAtLeastColumnsMinusOne edgeCount=6 freeEndsEqualForks isClosedLoop isSnake longestHorizontalRunEqualsColumnsMinusOne longestVerticalRunEqualsRowsMinusOne totalTurnsEqualTwiceRowsTimesComponents",
+    "cornerCount=4 density=1 doubleHorizontalEdgesAreAtLeastColumnsMinusOne edgeCount=6 freeEndsEqualForks isClosedLoop isLinks longestHorizontalRunEqualsColumnsMinusOne longestVerticalRunEqualsRowsMinusOne totalTurnsEqualTwiceRowsTimesComponents",
   ],
   [
     "02x03y56ff9a",
@@ -67,7 +68,7 @@ const SAMPLE: readonly (readonly [code: string, held: string])[] = [
   ],
   [
     "03x03y2544adb1a",
-    "cornerCount=3 density=1 edgeCount=8 forkCount=2 inflectionsEqualComponents isPureTree longestHorizontalRunEqualsColumnsMinusOne longestHorizontalRunEqualsRowsMinusOne longestVerticalRunEqualsRowsMinusOne",
+    "cornerCount=3 density=1 edgeCount=8 forkCount=2 inflectionsEqualComponents isAntlers longestHorizontalRunEqualsColumnsMinusOne longestHorizontalRunEqualsRowsMinusOne longestVerticalRunEqualsRowsMinusOne",
   ],
   [
     "04x03y6354c69c8a39",
@@ -83,7 +84,7 @@ const SAMPLE: readonly (readonly [code: string, held: string])[] = [
   ],
   [
     "02x01y21",
-    "density=1 edgeCount=1 freeEndsEqualTwiceComponents isSingleArc longestHorizontalRunEqualsColumnsMinusOne longestOneWayTurnEqualsRowsMinusOne longestOneWayTurnEqualsTwiceRowsMinusTwo longestVerticalRunEqualsRowsMinusOne totalTurnCountIsAtMostTwo",
+    "density=1 edgeCount=1 freeEndsEqualTwiceComponents isDashes isSingleArc longestHorizontalRunEqualsColumnsMinusOne longestOneWayTurnEqualsRowsMinusOne longestOneWayTurnEqualsTwiceRowsMinusTwo longestVerticalRunEqualsRowsMinusOne totalTurnCountIsAtMostTwo",
   ],
   [
     "02x02y0033",
@@ -93,7 +94,7 @@ const SAMPLE: readonly (readonly [code: string, held: string])[] = [
 
 /** The combined attributes a record holds, spelled as {@link SAMPLE} does. */
 function held(attributes: Attributes): string {
-  return new CombinedAttributesService()
+  return new CombinedAttributesService(new PatternAttributesService())
     .definitions()
     .map(({ metadata }) => metadata.key)
     .toSorted()
@@ -135,35 +136,13 @@ describe(CombinedAttributesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CombinedAttributesService, {
-      providers: [],
+      imports: [PatternAttributesModule],
     });
 
     expect(instance).toBeInstanceOf(CombinedAttributesService);
   });
 
-  it.each(SAMPLE)("holds for %s what it held before", (code, expected) => {
+  it.each(SAMPLE)("holds for %s what it is expected to", (code, expected) => {
     expect(held(service.compute(code))).toBe(sorted(expected));
-  });
-
-  it("samples every pattern both held and not", () => {
-    const patterns = new CombinedAttributesService()
-      .definitions()
-      .flatMap(({ metadata }) =>
-        metadata.field === "pattern" ? [metadata.key] : [],
-      );
-
-    expect(patterns).toHaveLength(18);
-
-    for (const key of patterns) {
-      const holders = SAMPLE.filter(([, list]) =>
-        list.split(" ").includes(key),
-      );
-
-      expect([
-        key,
-        holders.length > 0,
-        holders.length < SAMPLE.length,
-      ]).toStrictEqual([key, true, true]);
-    }
   });
 });

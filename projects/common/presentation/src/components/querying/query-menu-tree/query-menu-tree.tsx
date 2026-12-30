@@ -34,6 +34,8 @@ export interface QueryMenuTreeProperties {
    * Disables the leaves that would pass a cap.
    */
   limit?: QueryMenuLimit | undefined;
+  /** The list of rows; it scrolls itself unless told otherwise. */
+  listClassName?: string | undefined;
   /**
    * Whether several leaves can be picked, else one.
    */
@@ -65,6 +67,7 @@ export function QueryMenuTree(
     items,
     label = "Search",
     limit,
+    listClassName = "max-h-[min(40rem,75vh)] overflow-y-auto p-1",
     multiple,
     onValueChange,
     placeholder,
@@ -160,7 +163,7 @@ export function QueryMenuTree(
       <div
         ref={treeReference}
         aria-multiselectable={multiple || undefined}
-        className="max-h-[min(40rem,75vh)] overflow-y-auto p-1"
+        className={listClassName}
         id={tree.idPrefix}
         role="tree"
         tabIndex={-1}

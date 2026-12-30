@@ -279,7 +279,10 @@ last. In `down`, unschedule it last.
 that are not migrations:
 
 ```ts
-await analyticalIngestService.install(queryRunner, schema, ["event", "event_tag"]);
+await analyticalIngestService.install(queryRunner, schema, [
+  "event",
+  "event_tag",
+]);
 // … CREATE TABLE <schema>_analytical.event (…) USING ducklake, and the rest
 await analyticalIngestService.uninstall(queryRunner, schema); // keeps the tables
 ```
@@ -682,12 +685,12 @@ comparison and always matches its `not`. The `map` says where the records are
 (`items`), what breaks sorting's ties (`ties`), and how each attribute is
 stored (`read`):
 
-| `kind`   | Stored as                               | Operators                                                   |
-| -------- | --------------------------------------- | ----------------------------------------------------------- |
-| `column` | One column of a `type`                  | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
-| `link`   | A link table of each record's value ids | `is`, `all-of`, `any`                                       |
-| `flags`  | A boolean column per value              | `is`, `all-of`, `any`                                       |
-| `custom` | The project's own `filter`              | Whatever `filter` takes                                     |
+| `kind`   | Stored as                                          | Operators                                                   |
+| -------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| `column` | One column of a `type`                             | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
+| `link`   | A link table of each record's value ids, each once | `is`, `all-of`, `any`                                       |
+| `flags`  | A boolean column per value                         | `is`, `all-of`, `any`                                       |
+| `custom` | The project's own `filter`                         | Whatever `filter` takes                                     |
 
 The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
 `other`: holding none of the values. An unknown field, an operator the storage
@@ -699,7 +702,11 @@ condition of one opened heading.
 
 ```ts
 const binder = new QuerySqlBinder();
-const condition = await querySqlFilterService.compileFilter(filtering?.root, map, binder);
+const condition = await querySqlFilterService.compileFilter(
+  filtering?.root,
+  map,
+  binder,
+);
 ```
 
 `QuerySqlLevelService.compileLevel(query, map, binder)` is a page of the headings of `query.field`
@@ -728,8 +735,18 @@ const statement = await querySqlLevelService.compileLevel(
   map,
   binder,
 );
-const rows = await analyticalIngestService.query(dataSource, statement, binder.parameters);
+const rows = await analyticalIngestService.query(
+  dataSource,
+  statement,
+  binder.parameters,
+);
 ```
+
+`QuerySqlLevelService.compileHeadingJoin(field, { alias, binder, map })` is the headings of `field` beside
+each of the map's `items`, for a statement that groups by several levels or its
+own measures: `join` follows the records' `from`, and `slug` and `rank` are the
+terms to group and order by. A record has a row for each heading, or one of
+nulls. A `flags` attribute is refused, as it is grouped by `compileLevel` alone.
 
 `QuerySqlPageService.compilePage(query, map, binder)` is a page of the records `filter` and `path`
 keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,
@@ -853,7 +870,8 @@ target.
 in a terminal or out of one. Run `postgresql-import --dry-run` with the same options
 before `postgresql-import --clean` to see the tables, database, and host it would clear:
 
-- With `--ddl`, `pg_restore --clean --if-exists` drops and recreates them.
+- With `--ddl`, `pg_restore --clean --if-exists` drops and recreates them, and
+  the views that read them, as [`replace`](#syncing-with-the-cluster) does.
 - With `--data` alone, a `TRUNCATE` on exactly the selected tables empties
   them, without `CASCADE`. When a table outside the selection references one,
   the import refuses and lists the `--table` options to add.
@@ -898,8 +916,9 @@ keep `--ddl` and leave out `--clean`.
 
 ### Requirements
 
-Both commands need the PostgreSQL 18 client tools, `pg_dump` for export and
-`pg_restore` for import, and check their version before any database work. A
+Both commands need the PostgreSQL 18 client tools, `pg_dump` for export,
+`pg_restore` for import, and all three with `psql` for an import with `--ddl`,
+and check their version before any database work. A
 missing tool or another major version fails with the setup script to run:
 `scripts/local/software/persistence.sh` installs them with Homebrew, and the
 devcontainer installs them too.
@@ -1104,25 +1123,25 @@ harmless: a counter ahead of its rows only skips numbers. `--dry-run` runs the m
 reporting rows inserted and updated per table.
 
 `replace` drops the tables and creates them again from the source's
-definitions and rows, through `pg_dump` and `pg_restore`, so the target ends
+definitions and rows, through `pg_dump`, `pg_restore` and `psql`, so the target ends
 as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
 tools, and the tables the selection leaves out must not reference the ones it
-drops. Postgres will not drop a table that a view or materialized view reads,
-so `replace` fails for such a table, with the target unchanged; use `merge`
-for it. It also fails for a table the target lacks, since every database has
+drops. Views and materialized views in the target that read the tables are
+dropped with them and put back as they were, in the same transaction, with
+materialized views refreshed. When one no longer fits the source's columns, the
+whole replace rolls back and the error names the column. A replace fails for a table the target lacks, since every database has
 DuckLake; migrate the target first. The restore creates each table's triggers
-after its rows, so `replace` then deletes no row from each table, which fires
+after its rows, so `replace` then deletes no row from each table, in the same transaction, which fires
 them: that marks the change the [analytical copies](#ingesting-analytical-data)
 refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the source only to list tables when `--table`
 is not given, and, with `--refresh-views`, the target's catalog to name the
-views. It cannot see views or other objects that depend on the replaced
-tables.
+views. It does not say which views the replace would put back.
 
 Some limits to know before a first real run:
 
-- **Materialized views are derived data and are not refreshed**, by either
-  mode, without `--refresh-views`.
+- **Materialized views are derived data and are not refreshed** without
+  `--refresh-views`, but for those a replace puts back.
 - **A loop of self-references that cannot be deferred** (inside the natural
   key, NOT NULL, or read by a check constraint) has no row to write first, and
   neither does a row that is its own parent. Both are refused with an error naming the child, the key, and the

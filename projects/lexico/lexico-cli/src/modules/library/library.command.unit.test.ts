@@ -407,6 +407,18 @@ describe(LibraryCommand, () => {
       );
     }
 
+    it("runs everything under --all in a terminal without prompting", async () => {
+      setStandardInputTerminal(true);
+
+      await runLibrary("--all");
+
+      expect(promptsMock).not.toHaveBeenCalled();
+      expect(libraryTexts.listPaths).not.toHaveBeenCalled();
+      expect(ingestCalls()).toStrictEqual(
+        Object.fromEntries(providers.map(({ name }) => [name, [{}]])),
+      );
+    });
+
     it("runs only --provider with the given --author and --text without prompting", async () => {
       await runLibrary(
         "--provider=perseus",

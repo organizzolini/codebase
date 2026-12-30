@@ -22,11 +22,11 @@ export interface RowFactsProperties {
 // 🧩 Component
 
 /**
- * Renders a row's count, what is picked beneath and its place in the order.
+ * Renders a row's count and its place in the order.
  */
 export function RowFacts(properties: Readonly<RowFactsProperties>): ReactNode {
   const { className, id, row } = properties;
-  const { attribute, beneath, place } = row;
+  const { attribute, place } = row;
 
   // 🪝 Hooks
 
@@ -50,7 +50,6 @@ export function RowFacts(properties: Readonly<RowFactsProperties>): ReactNode {
           {COUNT_FORMAT.format(attribute.count)}
         </span>
       ) : null}
-      {beneath === undefined ? null : <span className={BADGE}>{beneath}</span>}
       {place === undefined ? null : (
         <span className={BADGE}>
           <span className="sr-only">Place </span>

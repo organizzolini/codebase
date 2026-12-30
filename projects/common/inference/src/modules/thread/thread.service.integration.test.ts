@@ -135,41 +135,19 @@ describe(ThreadService, () => {
     ).resolves.toHaveLength(3);
   });
 
-  it("renders a thread as JSON that parses back to the thread", async () => {
+  it("reads a whole thread: its state and every step's messages", async () => {
     expect.hasAssertions();
 
     const threadId = await runThread({ application: "demo" }, "complete");
-    const text = await threads.renderThread(threadId, {
-      format: "json",
-      messagesChannel: "messages",
-    });
-
-    expect(JSON.parse(text)).toMatchObject({
+    await expect(
+      threads.getWholeThread(threadId, { messagesChannel: "messages" }),
+    ).resolves.toMatchObject({
       metadata: { application: "demo" },
       status: "completed",
       steps: [{ nodes: ["__start__"] }, { messages: ["first"] }, {}],
       threadId,
       values: { messages: ["first", "second", "third"], total: 3 },
     });
-  });
-
-  it("renders a thread as markdown: header, metadata, state and steps", async () => {
-    expect.hasAssertions();
-
-    const threadId = await runThread({ application: "demo" }, "fail");
-    const text = await threads.renderThread(threadId, {
-      format: "markdown",
-      messagesChannel: "messages",
-    });
-
-    expect(text).toContain(`# Thread ${threadId}`);
-    expect(text).toContain("- **Status:** failed");
-    expect(text).toContain("- **Error:** the second step broke");
-    expect(text).toContain("## Metadata");
-    expect(text).toContain("### messages");
-    expect(text).toContain("## Steps");
-    expect(text).toContain("### Step 1 (one)");
-    expect(text).toContain("first");
   });
 
   it("names the id of a thread that is not there", async () => {

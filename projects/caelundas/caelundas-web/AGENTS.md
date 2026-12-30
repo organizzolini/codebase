@@ -100,11 +100,12 @@ src/
                                  # primitives (event-glyphs, event-menu, attribute-icon, attribute-lead), and layout-error/
     layouts/                     # The routed layout switcher and toolbar; its components/ hold
                                  # calendar-toolbar, layout-calendar, layout-database-metrics,
-                                 # layout-sections (layout-database-table, layout-timeline, calendar-reads),
+                                 # layout-sections (layout-database-list, layout-database-table,
+                                 # layout-timeline, calendar-reads),
                                  # event-card, event-row-list, pill, and attribute-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
     page-not-found/
-    query-bar/                   # The query bar: presentation's strips on the calendar's catalog
+    query-bar/                   # The query bar: presentation's over the calendar's catalog, the sky's strips
                                  # (components/) and the link's hooks (hooks/)
   graphql/
     operations/                  # One .graphql document per query
@@ -220,20 +221,26 @@ leaves, each day row never under 6rem, so only a window or phone too short for
 that scrolls the page) under a toolbar of two
 rows: today, previous and next and the
 period's title at the right; then the query bar, whose strips are Layout, Display, View,
-Page, Select, Group, Sort and Filter, each a labelled row of facets (the
+Select, Group, Sort, Filter and Page, each a labelled row of facets (the
 Layout strip lists the layouts). A phone, or Compact query controls, has the sheet
 instead (see **The bar and the sheet** below). Times render in the zone the dataset's events carry.
 
-- The layouts are year, month, week, day, timeline, table, charts and totals, listed in
+- The layouts are year, month, week, day, timeline, table, list, charts and totals, listed in
   `src/components/query-bar/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. A map keyed by layout then fails to compile until it has the new one, but a
   list or a comparison (`layout === "calendar-month"`) misses it in silence, so search for a similar layout's
   name and decide each place. The `layout` search parameter holds the one picked.
+  Their icons and the menu's rows are in the catalog's `calendar-layouts.constants.ts`: Year, Month, Week
+  and Day draw their period's artwork, in the Layout strip and the date labels' menu alike.
   The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
+- The List (`LayoutDatabaseList`) draws the table's rows (`useTableRows`) as cards nested by depth, group cards
+  being presentation's `HeadingItem` and an event's card showing the Select strip's columns, so it reads, pages,
+  sorts and opens groups exactly as the table does. `isPagedLayout` is true for the two: what this file says the
+  table reads, selects, pages or offers holds for the List as well.
 - Charts and Totals measure the events of the table's days (the date rule's,
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one level of their groups (`CalendarGroup`), the only level a read sends, so the same grouping gives the labels the tree has, and a
@@ -273,13 +280,16 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **Group and Filter are unlinked.** Grouping writes `grouping` alone and
   filtering writes `filtering` alone; an event with no value at a level shows
   under Other. A view names in its own filter what it narrows to.
-- **The strips are presentation's.** The query bar keeps no strip, facet or
-  menu tree of its own: it composes the exported strips of
+- **The bar is presentation's.** `QueryBar` is the shared one of
   [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
   calendar's catalog (`useCalendarCatalog`) and query state (`useCalendarQuery`).
-  Rows, boxes, search keys and facets behave as that file says;
-  `query-string.constants.ts` sets each strip's `menus`. What a strip lacks is
-  added there, not here.
+  Strip order, icons, menus, search keys and facets are as that file says. Here
+  are only what the site adds, through the shared bar's properties: the days, the sky's rows,
+  the symbols facet, the layout's locked levels, the strips a layout has no use for
+  (`useHiddenStrips`) and `SkyfieldStrips`. What a strip lacks is added there, not here.
+- **History.** Through the bar, a new layout, view, selection, filter, grouping, sort, page or range of
+  days is a history entry, and `display` is written in place. The View menu's links are built as it opens
+  (`toHref`), so the bar never subscribes to the sky's keys.
 - **The Display strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
@@ -290,7 +300,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   of an attribute whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji
   it is drawn under the emojis setting too. Any other attribute (Dignity, Duration) keeps a plain icon, and no lucide icon leads two attributes. A point that belongs to a body joins
   the two symbols, as in ♂☊ for Mars's north node. Both maps key by name, or by `Field / Value`
-  where a name alone is ambiguous (`Lunar Apsis / Advancing`). `useAttributeGlyph` reads the
+  where a name alone is ambiguous (`Lunar Apsides / Advancing`). `useAttributeGlyph` reads the
   attribute's key before its label.
 - **Shared event symbols.** Events that share a symbol are told apart by name:
   `FILE_BY_EVENT_NAME` draws a one-symbol event (Winter, Post-Beltane), and
@@ -305,13 +315,14 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   anything reads levels or sorts, so the API never sees a root there, and sends at most 8 sorts. The event
   menu, column headers and chart sort buttons instead change the link's own levels (`GroupingWrite`,
   `SortWrite`), writing out only a root that holds the pick (`useAttributeIndex`'s `splitLevels`). Filter sends a root as it is.
-- Unselecting a table column also drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes the page
+- Unselecting a table column also drops the sorts that need it (presentation's `useStatedQuery`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
-  `compact`), `CompactBar` draws presentation's `ArrangementSheet`: Group, Filter and Sort, with the date range
+  `compact`), the shared bar draws its sheet: Group, Filter and Sort, with the date range
   first in Filter, and the layout, Display's rows, View, Select, Page and the skyfield's controls behind the
   fourth button. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
-  keeps only Filter.
+  keeps only Filter. The closing button reads "Show N results" on every layout: `findTotal` counts the
+  groups of the load's top level, or its events when it read no groups.
 - **Deviations from the query spec (#2755).** `selecting` and `metrics` are sent only for the table layout (`toQueries`), since month, week and timeline need
   names, times and attributes whatever the Select strip says. A metric sort is applied
   only on the metric layouts: `dropMetricSorts` leaves metric sorts out of the
@@ -325,6 +336,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   other controls. On a phone the week also scrolls sideways with a sticky
   hour column (the time grid in page scroll mode inside a scrolling content
   area), and the query bar ends the page, below the layout.
+  A phone's layout has only a minimum height (`PHONE_LAYOUT_CLASS_NAME`), so a
+  child's percentage height, such as `size-full`, resolves to 0 there: give it
+  a box of its own, and measure it in a browser, since jsdom has no layout.
 - One toolbar sits above every view and is never remounted by a change of
   view, so the focus on its view selector survives it: each view reports how
   it moves (`onNavigationChange`), because only a child of the vendored
@@ -355,7 +369,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   open everywhere, reads a group's events for the whole year. The vendored calendar has no year view,
   so `useYearNavigation` titles it and steps it.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
-  Every layout groups its events consistently: the table, timeline and
+  Every layout groups its events consistently: the table, list, timeline and
   metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the page load read (see
   below), while an hour-grid block
   groups the events it holds on the client with `readGroupKeys`
@@ -473,10 +487,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
   (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
-  kept by what it sends. The table, Charts and Totals show the date rule's days,
+  kept by what it sends. The table, List, Charts and Totals show the date rule's days,
   else the month holding today, up to 366 days; the arrows step a whole month, or
   a range by its own length.
-- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`pagination`, a page from 1 and a size, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's page size.
+- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`pagination`, a page from 1 and a size, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (last, in the table and the List only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's page size.
 - **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
   the query each layout's tree is read by, and none for an ungrouped load: the
   year's, month's, week's and day's are read every page (`toCalendarInputQuery`), the year's and month's with their
@@ -523,7 +537,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   another day). The key is the link's calendar search with `layout` as the layout the page opens
   on, without what that layout's load does not read. Never in it: `display`
   and `open` (a load reads the open groups, but a change to `open` alone loads
-  nothing; `useGroupLevels` reads those). Only on the table: whether `display` has `colors`, the columns in `selecting`,
+  nothing; `useGroupLevels` reads those). Only on the table and the List: whether `display` has `colors`, the columns in `selecting`,
   and `pagination`. Only on Charts and Totals:
   whether `display` has `compare`, and the metrics in `selecting`. With no window to measure, the link reads as the month.
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
@@ -555,10 +569,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **Date groups.** `toFacets` makes one date group of each grouping step of a `DATE` row whose slug
   `PERIODS_BY_SLUG` can key (Century, Decade, Year, Month, Week, Day, Weekday and Hour), and skips any
   other. How they are drawn (`DERIVED_PERIOD_ICONS`, `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`,
-  `DERIVED_KEY_FORMATS`) is keyed by slug or period. A decade or century is named by its first year, and
+  `DERIVED_KEY_FORMATS`) is keyed by slug or period. The Group strip leads each with its artwork from
+  `FILE_BY_ATTRIBUTE_NAME`, and Weekday, which has none, with its lucide icon. A decade or century is named by its first year, and
   weeks run Sunday to Saturday, keyed by their Sunday. A layout offers only some (`isOfferedGroup`): no date
   group in Year, Month, Week or Day, which already divide by date, only Start and End Weekday and Hour in
-  the timeline, and every one in Table, Charts and Totals. A level the layout does not offer is left out of
+  the timeline, and every one in Table, List, Charts and Totals. A level the layout does not offer is left out of
   its reads. The Group strip also draws, locked, the levels a layout sets itself (`useGroupCapabilities`,
   from `LOCKED_CALENDAR_GROUPS` and `LOCKED_TIMELINE_GROUPS`): a calendar's come before the user's groups,
   the timeline's after; none reaches the link or a query. While the grouping has a Century, Decade, Year,
@@ -602,7 +617,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Group, Sort and Filter strips are presentation's `AttributeQueryStrip` over `useCalendarCatalog`, with
+- The Group, Sort and Filter strips are the shared bar's over `useCalendarCatalog`, with
   the date range first in Filter. A rule with no value yet is kept in the link and not sent. Hour, Weekday
   and Text are rows of `attributes` only Filter takes.
 - The View strip's views (`calendar-views.constants.ts`: Aspects,
@@ -613,9 +628,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   (`listKnownViews`). Every view but All Events also omits
   `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
   transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects
-  holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Event Subtype, then
-  Body, each kind naming its aspects in a field of its own; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
-  by, but Aspects by Event Subtype alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
+  holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Aspect Type, then
+  Body; Synodic by Synodic Phase, then Body; Solar by Year Division and Lunar by Lunar Phase, their apsides under Other. Each sorts by the fields it groups
+  by, but Aspects by Aspect Type alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad`, after
   reading the attributes (`readOpeningView`); an omitted `filtering` when `grouping` or
@@ -657,19 +672,19 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **The period is a filter.** The link's one `date` rule names the days shown: there
   is no other date key. With none, the layout's period holding today is shown and no
   rule is written. Calendar layouts snap the rule to their period when the layout
-  changes or the days are edited (`useCalendarDays`' `snapDates`); the table, Charts, Totals, timeline and
-  skyfield keep the range. The table, Charts and Totals take at most 366 days
-  (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
-  link. No click may write a link the schema refuses, so every control writes through the
-  strips' one `onChange`, never a writer of its own. The timeline's
+  changes or the days are edited (`useCalendarDays`' `snapDates`); the table, List, Charts, Totals, timeline and
+  skyfield keep the range. The table, List, Charts and Totals take at most 366 days
+  (`isDatabaseLayout`): `snapDates` caps what a control writes, and the schema refuses a longer
+  link. No click may write a link the schema refuses, so no control writes days without that
+  cap. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows: presentation's `useDateFacet`. `calendarEvents` and `attributes` receive the visible
+  strip, holds the picker and the arrows: the shared bar's, from `date`. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` condition first in `filtering`.
   The date rule's `values` may instead be one word (`this-week`, `this-month`,
-  `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the
+  `this-year`). `readDates` (presentation) turns it into days around the
   reader's local day (never the dataset's zone), so layouts, the loader, query keys and
   the API only see days; read the link's days through it. A writer that leaves the days
-  alone keeps the word (`useDateRules`' `readLinkDays`, `useCalendarDays`' `snapLinkDays`): strips, the event menu, views,
+  alone keeps the word (presentation's `useDateRules`, `useCalendarDays`' `snapLinkDays`): strips, the event menu, views,
   and a layout that draws the same period. A calendar layout that does not draw the word
   (week draws `this-week`, month `this-month`, year `this-year`, day none) writes fixed days.
 - The `filtering` search parameter holds the shared query's rules, validated
@@ -684,18 +699,18 @@ keys (`filtering`, `grouping`, `sorting`, `selecting`,
 `pagination`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names an attribute, it
 uses the field's or value's key (such as `sign`, `sign-aries` or
-`synodic-stage-conjunction`), never a
+`synodic-phase-morning-rise`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
 (`toMetricSort`, while `dropMetricSorts` omits it from API calls). The link's `sorting.levels` are the API's own
 `{ field, order }` levels (`group` is the attribute order, an attribute key sorts by that attribute), written by the shared Sort strip
 through `useQueryLink`'s `toCalendarQuery` and `toQueryString` and offered by `useCalendarCatalog`; any other spelling is a bad link.
 
-`selecting` serves the table and the metric layouts: `attributes` holds column names
+`selecting` serves the table, the List and the metric layouts: `attributes` holds column names
 and attribute keys, `metrics` metric slugs, each in the order shown. A layout reads
 only its own kind and shows its defaults when the link names none. **The metrics table alone says what
 is a metric**: `isMetricName` asks the catalog the API reads from it, and nothing
-guesses by the shape of a name, as attribute keys such as `event-subtype` are hyphenated
+guesses by the shape of a name, as attribute keys such as `event-type` are hyphenated
 too. The duration metric is written `total-duration`, since `duration` is the
 column.
 
@@ -720,6 +735,7 @@ is never taller than the room beside its button, a phone on its side included; i
 | Week     | Works; the grid scrolls sideways, hours fixed  | Works        | Works          |
 | Day      | Works                                          | Works        | Works          |
 | Table    | Works; it is the default                       | Works        | Works          |
+| List     | Works; one card across                         | Works        | Works          |
 | Timeline | Works, tight: about three days beside the rows | Works        | Works          |
 
 No view is withheld at any width. One that stops working at some width is

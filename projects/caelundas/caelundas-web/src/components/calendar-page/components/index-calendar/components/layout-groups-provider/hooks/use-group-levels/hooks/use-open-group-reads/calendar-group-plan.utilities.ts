@@ -1,8 +1,10 @@
+import { DATE_FIELD } from "@codebase/presentation";
+
 import {
   COUNT_PAGE_SIZE,
   PERIOD_READ_LEVELS,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
-import { DATE_FIELD } from "../../../../../../../../../query-bar/query-string.constants";
+import { isPagedLayout } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   toCalendarInputQuery,
   toMetricInputQuery,
@@ -215,7 +217,7 @@ export function planGroupTree(
     };
   }
 
-  if (layout === "table") {
+  if (isPagedLayout(layout)) {
     return {
       options: { isEveryPage: false, open },
       query: toTableQuery({
