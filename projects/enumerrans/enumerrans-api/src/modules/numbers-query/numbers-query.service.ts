@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import {
   QuerySqlBinder,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
 } from "@codebase/persistence";
 
 import { RequestsService } from "../requests/requests.service";
@@ -26,8 +26,8 @@ export class NumbersQueryService {
     private readonly numbersCheckService: NumbersCheckService,
     private readonly numbersMapService: NumbersMapService,
     private readonly requestsService: RequestsService,
-    private readonly querySqlLevelService: QuerySqlLevelService,
-    private readonly querySqlPageService: QuerySqlPageService,
+    private readonly querySqlGroupingService: QuerySqlGroupingService,
+    private readonly querySqlPaginationService: QuerySqlPaginationService,
   ) {}
 
   // 🔐 Private Fields
@@ -67,7 +67,7 @@ export class NumbersQueryService {
     if (level === undefined) return this.emptyLevel(request);
     const map = this.numbersMapService.mapOf(relation, level);
     const binder = new QuerySqlBinder();
-    const statement = await this.querySqlLevelService.compileLevel(
+    const statement = await this.querySqlGroupingService.compileLevel(
       {
         field: level,
         filter,
@@ -96,7 +96,7 @@ export class NumbersQueryService {
     const { number } = this.numbersCheckService.check(request);
     const { filter, page, path = [] } = request;
     const binder = new QuerySqlBinder();
-    const statement = await this.querySqlPageService.compilePage(
+    const statement = await this.querySqlPaginationService.compilePage(
       {
         filter,
         page,

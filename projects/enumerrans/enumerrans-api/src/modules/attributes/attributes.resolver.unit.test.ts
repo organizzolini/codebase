@@ -14,9 +14,11 @@ import { BucketsService } from "@codebase/enumerrans-core";
 import { GRAPHQL_SERVER_OPTIONS, QueryRootsService } from "@codebase/interface";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -71,9 +73,11 @@ describe(AttributesResolver, () => {
         NumbersCheckService,
         NumbersPagingService,
         AnalyticalIngestService,
-        QuerySqlFilterService,
-        QuerySqlLevelService,
-        QuerySqlPageService,
+        QuerySqlFilteringService,
+        QuerySqlGroupingService,
+        QuerySqlPaginationService,
+        QuerySqlSelectingService,
+        QuerySqlSortingService,
         QueryRootsService,
       ],
     });

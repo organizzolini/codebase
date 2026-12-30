@@ -22,9 +22,11 @@ import {
 } from "@codebase/interface";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -63,9 +65,11 @@ const PROVIDERS = [
   NumbersPagingService,
   NumbersQueryService,
   RequestsService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
   QueryRootsService,
 ];
 
@@ -435,9 +439,11 @@ describe(AttributesService, () => {
         NumbersCheckService,
         NumbersPagingService,
         AnalyticalIngestService,
-        QuerySqlFilterService,
-        QuerySqlLevelService,
-        QuerySqlPageService,
+        QuerySqlFilteringService,
+        QuerySqlGroupingService,
+        QuerySqlPaginationService,
+        QuerySqlSelectingService,
+        QuerySqlSortingService,
         QueryRootsService,
       ],
     });
