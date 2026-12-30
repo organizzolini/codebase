@@ -168,7 +168,7 @@ export class RectangleUtilitiesService implements AttributeEvaluatorGroup<number
   // 🌎 Public Methods
 
   /**
-   * Counts the isolated rectangles of a matrix whose size `isCounted` accepts. Assumes every arm is reciprocated, as `TileService.assertWellFormed` checks.
+   * Counts the isolated rectangles of a matrix whose size `isCounted` accepts. Assumes every arm is reciprocated, as `TileService.build` makes it.
    */
   public countIsolatedRectangles(
     matrix: Matrix,

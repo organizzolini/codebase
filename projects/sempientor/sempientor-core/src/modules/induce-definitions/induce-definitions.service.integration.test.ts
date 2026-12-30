@@ -20,7 +20,10 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { splitWordsByAffix } from "../../../testing/affix-splits";
+import {
+  clusterAffixSenses,
+  splitWordsByAffix,
+} from "../../../testing/affixes";
 import {
   directionOf,
   vectorOf,
@@ -337,9 +340,10 @@ describe(InduceDefinitionsService, () => {
         EMBEDDING_MODEL,
       ],
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: EMBEDDING_MODEL, form: "un" });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: EMBEDDING_MODEL,
+      form: "un",
+    });
 
     evidence = {
       negative: await evidenceFor(NEGATIVE_WORDS),

@@ -42,11 +42,6 @@ export type CoordinateEphemeris = Record<
   { latitude: number; longitude: number }
 >;
 
-/**
- * Bodies with coordinate ephemerides: planets, asteroids, comets, calculated points.
- */
-export type CoordinateEphemerisBody = Body;
-
 /** [longitude, latitude] in degrees on the celestial sphere. */
 export type Coordinates = [Longitude, Latitude];
 

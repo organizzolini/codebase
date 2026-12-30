@@ -265,36 +265,6 @@ describe(PostgresqlErdRenderService, () => {
     });
   });
 
-  describe("isPostgresqlErdMarkdownCurrent", () => {
-    const model: PostgresqlErdModel = {
-      entities: [{ name: "ErdExample" }],
-    };
-    const freshMarkdown = [
-      "<!-- postgresql-erd:start -->",
-      "",
-      "```mermaid",
-      "erDiagram",
-      "  direction LR",
-      "  ErdExample",
-      "```",
-      "",
-      "<!-- postgresql-erd:end -->",
-      "",
-    ].join("\n");
-
-    it("distinguishes fresh and stale markdown content", () => {
-      expect(
-        renderService.isPostgresqlErdMarkdownCurrent(freshMarkdown, model),
-      ).toBe(true);
-      expect(
-        renderService.isPostgresqlErdMarkdownCurrent(
-          freshMarkdown.replace("  ErdExample", "  ErdStale"),
-          model,
-        ),
-      ).toBe(false);
-    });
-  });
-
   it("draws a derived table with its foreign keys to the entity's name", async () => {
     const rendered = renderService.renderPostgresqlErdModel(
       await readPostgresqlErdModel([

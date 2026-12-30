@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ClusterAffixSensesInput } from "@codebase/sempientor-core";
+import type { InduceDefinitionsInput } from "@codebase/sempientor-core";
 
 /** The parsed `induce` options; each is optional. */
 export interface InduceCommandOptions {
@@ -14,7 +14,7 @@ export interface InduceCommandOptions {
   readonly form?: string;
 
   /** Only affixes of this kind. */
-  readonly kind?: ClusterAffixSensesInput["kind"];
+  readonly kind?: InduceDefinitionsInput["kind"];
 
   /** The language of the affixes. */
   readonly language?: string;

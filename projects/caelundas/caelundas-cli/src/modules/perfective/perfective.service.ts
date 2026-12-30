@@ -210,19 +210,6 @@ export class PerfectiveService {
   // 🌎 Public Methods
 
   /**
-   * Detects all perfective (instantaneous) astronomical events within the given date range.
-   *
-   * Detects all events at the input's minutes; `options.families` limits which
-   * detector families run.
-   */
-  detect(
-    input: Input,
-    options: PerfectiveOptions = {},
-  ): DetectedCalendarEvent[] {
-    return [...this.detectByDay(input, options)].flat();
-  }
-
-  /**
    * Detects the perfective events one local day at a time, so a caller can
    * store each day's events before the next day is computed.
    */

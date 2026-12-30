@@ -17,6 +17,7 @@ import type { Mocked } from "vitest";
 
 describe(FormsService, () => {
   let service: FormsService;
+  let transientWords: FormsTransientWordsService;
   let formRepository: DeepMocked<Repository<Form>>;
   let wordFormRepository: DeepMocked<Repository<WordForm>>;
   let wordsService: Mocked<WordsService>;
@@ -52,6 +53,7 @@ describe(FormsService, () => {
     });
 
     service = built.instance;
+    transientWords = built.module.get(FormsTransientWordsService);
     formRepository = built.module.get(getRepositoryToken(Form));
     wordFormRepository = built.module.get(getRepositoryToken(WordForm));
     wordsService = built.module.get(WordsService);
@@ -72,7 +74,7 @@ describe(FormsService, () => {
 
       const existingForm = new Form();
       const newForm = new NominalForm();
-      service.setTransientWords(newForm, ["amō"]);
+      transientWords.setTransientWords(newForm, ["amō"]);
 
       formRepository.find.mockResolvedValue([existingForm]);
       formRepository.remove.mockResolvedValue(undefined as unknown as Form);
@@ -99,10 +101,10 @@ describe(FormsService, () => {
       lexeme.id = "lexeme-id";
 
       const form = new NominalForm();
-      service.setTransientWords(form, ["amō"]);
+      transientWords.setTransientWords(form, ["amō"]);
 
       const savedForm = new NominalForm();
-      service.setTransientWords(savedForm, ["amō"]);
+      transientWords.setTransientWords(savedForm, ["amō"]);
 
       formRepository.find.mockResolvedValue([]);
       formRepository.save.mockResolvedValue([savedForm] as unknown as Form);
@@ -123,7 +125,7 @@ describe(FormsService, () => {
       lexeme.id = "lexeme-id";
 
       const form = new NominalForm();
-      service.setTransientWords(form, ["123"]);
+      transientWords.setTransientWords(form, ["123"]);
 
       formRepository.find.mockResolvedValue([]);
       formRepository.save.mockResolvedValue([form] as unknown as Form);
@@ -143,7 +145,7 @@ describe(FormsService, () => {
       existingForm.updatedAt = new Date("2024-01-02");
 
       const newForm = new NominalForm();
-      service.setTransientWords(newForm, ["amō"]);
+      transientWords.setTransientWords(newForm, ["amō"]);
 
       formRepository.find.mockResolvedValue([existingForm]);
       formRepository.save.mockImplementation(
@@ -164,8 +166,8 @@ describe(FormsService, () => {
 
       const firstForm = new NominalForm();
       const secondForm = new NominalForm();
-      service.setTransientWords(firstForm, [" amō ", "-amo", "123"]);
-      service.setTransientWords(secondForm, ["amo"]);
+      transientWords.setTransientWords(firstForm, [" amō ", "-amo", "123"]);
+      transientWords.setTransientWords(secondForm, ["amo"]);
 
       formRepository.find.mockResolvedValue([]);
       formRepository.save.mockResolvedValue([
