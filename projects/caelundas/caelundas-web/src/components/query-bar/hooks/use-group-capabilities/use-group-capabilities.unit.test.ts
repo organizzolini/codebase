@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DERIVED_FACETS } from "../../../../../testing/calendar/calendar-builders";
+import { DERIVED_ATTRIBUTES } from "../../../../../testing/calendar/calendar-builders";
 import {
   dateRule,
   filterRule,
@@ -33,7 +33,7 @@ async function renderCapabilities(
 ): Promise<UseGroupCapabilitiesResult> {
   const { wrapper } = await createSearchWrapper(search);
   const { result } = renderHook(
-    () => useGroupCapabilities(layout, DERIVED_FACETS),
+    () => useGroupCapabilities(layout, DERIVED_ATTRIBUTES),
     {
       wrapper,
     },
@@ -50,7 +50,7 @@ describe(useGroupCapabilities, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
-      () => useGroupCapabilities("table", DERIVED_FACETS),
+      () => useGroupCapabilities("table", DERIVED_ATTRIBUTES),
       {
         wrapper,
       },
@@ -157,7 +157,7 @@ describe(useGroupCapabilities, () => {
     await expect(renderCapabilities(layout)).resolves.toMatchObject({ hint });
   });
 
-  it("opens and closes the one level asked about", async () => {
+  it("opens and closes the one facet asked about", async () => {
     const groups = {
       canCollapse: vi.fn().mockReturnValue(true),
       canExpand: vi.fn().mockReturnValue(false),
@@ -166,7 +166,7 @@ describe(useGroupCapabilities, () => {
     };
     const { wrapper: Search } = await createSearchWrapper();
     const { result } = renderHook(
-      () => useGroupCapabilities("table", DERIVED_FACETS),
+      () => useGroupCapabilities("table", DERIVED_ATTRIBUTES),
       {
         wrapper: ({ children }) =>
           createElement(

@@ -14,14 +14,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **filterable**: In `isFilterable` on the API's `Attribute`, one a query's filtering may name.
 - **fire**: In Testing Library's `fireEvent`, to dispatch a DOM event in a test.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
-- **groupable**: In `isGroupable` on the API's `Attribute`, one a query's grouping may use as a level.
+- **groupable**: In `isGroupable` on the API's `Attribute`, one a query's grouping may use as a facet.
 - **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
 - **large**: One of the two example headings the web tests group by size.
 - **magnitude**: How large a number is: one of six ranges ending at powers of ten up to 1,000,000.
 - **multivalued**: In `isMultivalued` on the API's `Attribute`, one a number may hold several values of, which "all of" needs.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
 - **pager**: Presentation's [pager](../../../common/presentation/documentation/coinagerie.md), as drawn under an opened heading.
-- **parity**: Even or odd: the example group the web tests use for a level and its filters.
+- **parity**: Even or odd: the example group the web tests use for a facet and its filters.
 - **partner**: Another member of a number's aliquot cycle, listed and linked on its page.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28.
 - **perfection**: How close a number is to being perfect, the `perfection` group the Perfect family view reads.

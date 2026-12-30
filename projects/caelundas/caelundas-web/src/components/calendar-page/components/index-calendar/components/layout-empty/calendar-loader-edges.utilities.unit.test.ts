@@ -144,7 +144,7 @@ describe(loadCalendar, () => {
           ...BUSY,
           filtering: { rules: [dateRule("2026-03-12")] },
           layout: "calendar-day",
-          sorting: { levels: [{ field: "start", order: "ASCENDING" }] },
+          sorting: { facets: [{ field: "start", order: "ASCENDING" }] },
         });
 
         expect(
@@ -156,7 +156,7 @@ describe(loadCalendar, () => {
 
       it("reads every page though the first shows no event in the days, and names the days empty beyond the data", async () => {
         // The bulk ends at the midnight the day opens on: the API sends it, and the day shows none of it.
-        // Ungrouped, so the day's own read is the events' pages, not a tree's top level, which would count the bulk.
+        // Ungrouped, so the day's own read is the events' pages, not a tree's top facet, which would count the bulk.
         const api = serveCalendarApi({
           attributes: [],
           events: [

@@ -64,9 +64,9 @@ The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`
 `query-inputs.constants.ts`: a filter tree nests 8 levels and holds 256 nodes, each
 condition value counting as one more (a `BETWEEN` counts one in all), which is also
 what bounds a condition's list of values, grouping
-and sorting hold 8 levels, a level query asks
+and sorting hold 8 facets, a facet query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
-A grouping names only its levels: it says how results nest, and `filtering` alone
+A grouping names only its facets: it says how results nest, and `filtering` alone
 narrows them.
 `queryInputSchema(limits)` builds the schema once per application, with those caps as
 defaults: an application may set its own for grouping, sorting, selecting, the path and
@@ -86,12 +86,24 @@ heading:
   "filtering": {
     "root": {
       "and": [
-        { "condition": { "field": "abundance", "operator": "IS", "values": ["perfect"] } },
-        { "condition": { "field": "divisor-sum", "operator": "BETWEEN", "values": ["", "100"] } }
+        {
+          "condition": {
+            "field": "abundance",
+            "operator": "IS",
+            "values": ["perfect"]
+          }
+        },
+        {
+          "condition": {
+            "field": "divisor-sum",
+            "operator": "BETWEEN",
+            "values": ["", "100"]
+          }
+        }
       ]
     }
   },
-  "grouping": { "levels": ["primality"] },
+  "grouping": { "facets": ["primality"] },
   "path": ["primality/composite"],
   "selecting": { "attributes": ["divisor-sum", "perfect"] },
   "pagination": { "page": 1, "size": 10 }
@@ -101,7 +113,7 @@ heading:
 ## query-outputs
 
 The object types every query API answers with: `Heading`, `HeadingMetric`,
-`LevelPage` and `LevelPageInfo` for a level of a grouping, and `CatalogAttribute`
+`FacetPage` and `FacetPageInfo` for a facet of a grouping, and `CatalogAttribute`
 and `CatalogLimits` for a catalog.
 
 From `@codebase/interface/attributes`, `Attributes` answers everything a query
@@ -131,9 +143,9 @@ The catalog behind the query above holds, among others:
   ],
   "limits": {
     "filterNodes": 64,
-    "groupingLevels": 8,
+    "groupingFacets": 8,
     "selectingAttributes": 128,
-    "sortingLevels": 8
+    "sortingFacets": 8
   }
 }
 ```
@@ -141,7 +153,7 @@ The catalog behind the query above holds, among others:
 ## query-roots
 
 `QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
-parents, and named in others') in grouping or sorting levels with its attributes.
+parents, and named in others') in grouping or sorting facets with its attributes.
 Beside it, `expandRootFilters` rewrites a filter tree so that no `ANY` names a
 root: it becomes an `or` of `ANY` on each of the root's filterable attributes
 that list values, and an exception is hidden with a `not` of `IS` under each

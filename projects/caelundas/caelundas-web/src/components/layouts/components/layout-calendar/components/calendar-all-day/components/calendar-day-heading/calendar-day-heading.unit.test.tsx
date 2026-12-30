@@ -30,7 +30,7 @@ function renderHeading(
 ): HTMLElement {
   render(
     <CalendarGroupsHarness
-      grouping={{ levels: ["id"] }}
+      grouping={{ facets: ["id"] }}
       groups={[createLoadedGroup("Aspect", { spanCounts: [2, 1, 1] })]}
       spans={SPANS}
     >

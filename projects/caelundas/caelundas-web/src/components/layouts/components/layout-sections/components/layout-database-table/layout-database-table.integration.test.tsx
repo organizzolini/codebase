@@ -16,7 +16,7 @@ import {
 } from "../../../../../../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
-  findLevelName,
+  findFacetName,
   openAttributeRow,
   openStripMenu,
   queryTableRows,
@@ -29,7 +29,7 @@ import {
   selectingParameter,
   sortingParameter,
 } from "../../../../../../../testing/event-filters";
-import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
+import { createFacetsLink } from "../../../../../../../testing/metrics/calendar-links";
 import {
   readOpenLink,
   renderCalendarRoute,
@@ -62,7 +62,7 @@ function tableLink(
   sort: readonly object[],
   columns = ["name", "duration"],
 ): string {
-  const group = encodeURIComponent(JSON.stringify({ levels: ["year"] }));
+  const group = encodeURIComponent(JSON.stringify({ facets: ["year"] }));
 
   return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${group}&${selectingParameter(columns)}&${sortingParameter(sort)}`;
 }
@@ -137,11 +137,11 @@ describe("table layout", () => {
     ).toHaveLength(1);
   });
 
-  describe("table reads its groups one level at a time", () => {
+  describe("table reads its groups one facet at a time", () => {
     const year = "/0:year-2026";
 
-    it("shows the first level closed on load, with no events and no deeper level read", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+    it("shows the first facet closed on load, with no events and no deeper facet read", async () => {
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
       const header = await within(table).findByRole("button", {
@@ -162,8 +162,8 @@ describe("table layout", () => {
       expect(layoutCalls[0]?.selection).toContainEqual("name");
     });
 
-    it("sends no grouped event read of its own, and takes the strip's totals from the top level", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+    it("sends no grouped event read of its own, and takes the strip's totals from the top facet", async () => {
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const strip = await screen.findByRole("group", { name: "Page" });
 
@@ -179,17 +179,17 @@ describe("table layout", () => {
           isCalendarEventsEventPageCall,
         ),
       ).toHaveLength(0);
-      // The one year group is the top level's whole total.
+      // The one year group is the top facet's whole total.
       expect(strip.textContent).toBe("Page‹1 to 1 of 1›");
     });
 
-    it("reads every level beneath the top at once on Expand all, and opens the groups it brings in, in the link too", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+    it("reads every facet beneath the top at once on Expand all, and opens the groups it brings in, in the link too", async () => {
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
       await within(table).findByRole("button", { name: /2026/u });
-      fireEvent.click(await findLevelName("Start"));
+      fireEvent.click(await findFacetName("Start"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -201,7 +201,7 @@ describe("table layout", () => {
         ),
       ).toBe(true);
 
-      fireEvent.click(await findLevelName("Start", 1));
+      fireEvent.click(await findFacetName("Start", 1));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -221,12 +221,12 @@ describe("table layout", () => {
     });
 
     it("writes Expand all and then Collapse all to the link's open groups", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
       await within(table).findByRole("button", { name: /2026/u });
-      fireEvent.click(await findLevelName("Start"));
+      fireEvent.click(await findFacetName("Start"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -234,7 +234,7 @@ describe("table layout", () => {
 
       expect(readOpenLink()).toStrictEqual([year]);
 
-      fireEvent.click(await findLevelName("Start"));
+      fireEvent.click(await findFacetName("Start"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Collapse all" }),
       );
@@ -244,8 +244,8 @@ describe("table layout", () => {
       });
     });
 
-    it("keeps a group opened on one page of the top level open in the link when the strip moves to another page", async () => {
-      const days = encodeURIComponent(JSON.stringify({ levels: ["day"] }));
+    it("keeps a group opened on one page of the top facet open in the link when the strip moves to another page", async () => {
+      const days = encodeURIComponent(JSON.stringify({ facets: ["day"] }));
 
       await renderCalendarRoute(
         `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&grouping=${days}`,
@@ -273,8 +273,8 @@ describe("table layout", () => {
       expect(readOpenLink()).toStrictEqual(opened);
     });
 
-    it("keeps the strip on the last totals while the next page's top level is read, then shows the new ones", async () => {
-      const days = encodeURIComponent(JSON.stringify({ levels: ["day"] }));
+    it("keeps the strip on the last totals while the next page's top facet is read, then shows the new ones", async () => {
+      const days = encodeURIComponent(JSON.stringify({ facets: ["day"] }));
 
       await renderCalendarRoute(
         `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&grouping=${days}`,
@@ -292,7 +292,7 @@ describe("table layout", () => {
       );
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
 
-      // The next top level is still pending: the strip stays, with the last totals.
+      // The next top facet is still pending: the strip stays, with the last totals.
       expect(screen.getByRole("group", { name: "Page" }).textContent).toBe(
         before,
       );
@@ -305,7 +305,7 @@ describe("table layout", () => {
       });
     });
 
-    it("names no empty days from a stale total of none once the filters are cleared, while the next top level is read", async () => {
+    it("names no empty days from a stale total of none once the filters are cleared, while the next top facet is read", async () => {
       await renderCalendarRoute(
         `${filterLink([filterRule("body", "IS", ["body-mercury"]), monthRule("2026-04-01")])}&layout=table`,
         { api: { delay: 400 } },
@@ -315,7 +315,7 @@ describe("table layout", () => {
         await screen.findByRole("button", { name: "Clear filters" }),
       );
 
-      // The cleared load's top level is pending: its notice may not come from the old total.
+      // The cleared load's top facet is pending: its notice may not come from the old total.
       await waitFor(() => {
         expect(screen.queryByText("No events match the filters")).toBeNull();
       });
@@ -332,7 +332,7 @@ describe("table layout", () => {
     });
 
     it("reads the children of a group when it opens", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -360,7 +360,7 @@ describe("table layout", () => {
     });
 
     it("offers a Retry when a group's children could not be read, and Retry reads them", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+      await renderCalendarRoute(createFacetsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
       const header = await within(table).findByRole("button", {
@@ -388,7 +388,7 @@ describe("table layout", () => {
         ],
       });
       await renderCalendarRoute(
-        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${encodeURIComponent(JSON.stringify({ levels: ["year"] }))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${encodeURIComponent(JSON.stringify({ facets: ["year"] }))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
         { api: readServedApi() },
       );
 
@@ -416,7 +416,7 @@ describe("table layout", () => {
 
     it("keeps every attribute on an open group's events with colors on, so names tint", async () => {
       await renderCalendarRoute(
-        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${encodeURIComponent(JSON.stringify({ levels: ["year"] }))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${encodeURIComponent(JSON.stringify({ facets: ["year"] }))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
       );
       await screen.findAllByTestId("event-database");
 
@@ -433,8 +433,8 @@ describe("table layout", () => {
       ).toBe(true);
     });
 
-    it("shows the groups a link holds open, read once the first level shows", async () => {
-      await renderCalendarRoute(createLevelsLink("table", { open: [year] }));
+    it("shows the groups a link holds open, read once the first facet shows", async () => {
+      await renderCalendarRoute(createFacetsLink("table", { open: [year] }));
 
       const table = await screen.findByTestId("layout-database-table");
 

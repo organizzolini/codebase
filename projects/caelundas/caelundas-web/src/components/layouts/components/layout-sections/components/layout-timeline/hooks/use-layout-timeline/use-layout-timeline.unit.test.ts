@@ -22,7 +22,7 @@ const ROWS_OPTIONS = {
   events: EVENTS,
   expanded: new Set<string>(),
   failed: new Set<string>(),
-  grouping: { levels: [] },
+  grouping: { facets: [] },
   groups: null,
 };
 const OPTIONS: Omit<UseLayoutTimelineOptions, "timelineRows"> = {

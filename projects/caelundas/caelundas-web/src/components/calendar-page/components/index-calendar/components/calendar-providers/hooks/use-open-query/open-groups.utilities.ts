@@ -26,7 +26,7 @@ export function capOpenGroups(ids: readonly string[]): string[] {
 }
 
 /**
- * The ids whose parent is open in the same place, the top level always; what a place closes stays.
+ * The ids whose parent is open in the same place, the top facet always; what a place closes stays.
  */
 export function keepOpenGroups(ids: readonly string[]): string[] {
   const open = new Set(ids);
@@ -48,7 +48,7 @@ export function keepOpenGroups(ids: readonly string[]): string[] {
 
 // Assumes no key holds "/<n>:": derived period keys never do, and attribute ids were not checked for it.
 /**
- * The id of a group's parent, without its last level; the empty id at the top level.
+ * The id of a group's parent, without its last facet; the empty id at the top facet.
  */
 export function parentOfGroupId(id: string): string {
   const match = /^(.*)\/\d+:/u.exec(id);

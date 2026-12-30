@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
@@ -41,17 +41,19 @@ describe(useEventQueryMenu, () => {
 
     it("lists values in rank order, whatever order the event names them in, and skips fields it carries nothing of", () => {
       const fields = createEventGroupFields([
-        facet({
+        valuedAttribute({
           id: "element",
           name: "Element",
-          values: [facetValue({ count: 1, id: "element-fire", name: "Fire" })],
+          values: [
+            attributeValue({ count: 1, id: "element-fire", name: "Fire" }),
+          ],
         }),
-        facet({
+        valuedAttribute({
           id: "body",
           name: "Body",
           values: [
-            facetValue({ count: 1, id: "body-sun", name: "Sun" }),
-            facetValue({ count: 1, id: "body-mars", name: "Mars" }),
+            attributeValue({ count: 1, id: "body-sun", name: "Sun" }),
+            attributeValue({ count: 1, id: "body-mars", name: "Mars" }),
           ],
         }),
       ]);

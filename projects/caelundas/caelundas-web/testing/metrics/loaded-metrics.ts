@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 
-import { useGroupLevels } from "../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useGroupFacets } from "../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useLayoutMetricGroups } from "../../src/components/layouts/components/layout-database-metrics/hooks/use-layout-metric-groups/use-layout-metric-groups";
 import { readMetricTree } from "../calendar/calendar-api/calendar-group-tree";
 
-import type { GroupTree } from "../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { UseLayoutDatabaseTotalsData } from "../../src/components/layouts/components/layout-database-metrics/components/layout-database-totals/hooks/use-layout-database-totals/use-layout-database-totals.types";
 import type { LoadedMetrics } from "../../src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
@@ -61,7 +61,7 @@ export function createMetricLayout(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: { levels: ["year", "month"] },
+    grouping: { facets: ["year", "month"] },
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -90,11 +90,11 @@ export function useMetricLayoutData(
 ): UseLayoutDatabaseTotalsData {
   const { loadedMetrics, sort, tree } = options;
   const open = useLayoutOpen();
-  const levels = useGroupLevels(tree, open.read, open.prune);
+  const facets = useGroupFacets(tree, open.read, open.prune);
 
-  useLayoutSync({ levels, open, query: tree.query });
+  useLayoutSync({ facets, open, query: tree.query });
 
-  const grouped = useLayoutMetricGroups(levels, { open, sort });
+  const grouped = useLayoutMetricGroups(facets, { open, sort });
 
-  return { grouped, levels, read: loadedMetrics };
+  return { facets, grouped, read: loadedMetrics };
 }

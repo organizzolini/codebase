@@ -1,5 +1,5 @@
 import type {
-  SortLevelInput,
+  SortingFacetInput,
   SortOrder,
 } from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
@@ -19,9 +19,9 @@ export interface UseSortColumnsResult {
    * The sorts without the column's.
    */
   clearColumnSort: (
-    sort: readonly SortLevelInput[],
+    sort: readonly SortingFacetInput[],
     column: TableColumn,
-  ) => SortLevelInput[] | undefined;
+  ) => SortingFacetInput[] | undefined;
   /**
    * The column's sort actions, each left out when it cannot apply.
    */
@@ -36,13 +36,13 @@ export interface UseSortColumnsResult {
   /**
    * Whether a sort orders by the target.
    */
-  isSameTarget: (sort: SortLevelInput, target: SortTarget) => boolean;
+  isSameTarget: (sort: SortingFacetInput, target: SortTarget) => boolean;
   /**
    * The sorts with the column's put first in a direction.
    */
   setColumnSort: (
-    sort: readonly SortLevelInput[],
+    sort: readonly SortingFacetInput[],
     column: TableColumn,
     direction: SortOrder,
-  ) => SortLevelInput[];
+  ) => SortingFacetInput[];
 }

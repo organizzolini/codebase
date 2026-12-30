@@ -1,11 +1,11 @@
 import type {
-  SortLevelInput,
+  SortingFacetInput,
   SortOrder,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  FacetValueFieldsFragment,
+  AttributeValue,
+  FacetsGrouping,
   GroupingWrite,
-  LevelsGrouping,
   SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -27,7 +27,7 @@ export interface EventQueryAttribute {
   /**
    * The value itself; none for a field's row.
    */
-  value?: FacetValueFieldsFragment | undefined;
+  value?: AttributeValue | undefined;
 }
 
 /**
@@ -85,7 +85,7 @@ export interface EventQuerySections {
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
   filter: readonly QueryFilterRule[];
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
    * Whether the link names no grouping, which means the default grouping.
    */
@@ -97,7 +97,7 @@ export interface EventQueryValue {
   onFilterChange: (filter: QueryFilterRule[]) => void;
   onGroupingChange: GroupingWrite;
   onSortChange: SortWrite;
-  sort: readonly SortLevelInput[] | undefined;
+  sort: readonly SortingFacetInput[] | undefined;
 }
 
 /**
@@ -105,6 +105,6 @@ export interface EventQueryValue {
  */
 export interface SortChoice {
   select: (token: string) => () => void;
-  sorts: readonly SortLevelInput[];
+  sorts: readonly SortingFacetInput[];
   tokens: readonly string[];
 }

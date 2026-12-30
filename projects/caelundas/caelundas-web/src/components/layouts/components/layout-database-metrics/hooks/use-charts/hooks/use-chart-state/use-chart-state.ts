@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import type {
-  SortLevelInput,
+  SortingFacetInput,
   SortOrder,
 } from "../../../../../../../../graphql/generated/operations";
 import type { UseChartStateResult } from "./use-chart-state.types";
@@ -17,14 +17,14 @@ export function useChartState(): UseChartStateResult {
   // 🏗 Setup
   // Whether a sort orders the groups by a metric.
   const isMetricSort = useCallback(
-    (sort: SortLevelInput, metric: string): boolean => sort.field === metric,
+    (sort: SortingFacetInput, metric: string): boolean => sort.field === metric,
     [],
   );
 
   // The way a metric's sort orders the groups; none when no sort is by it.
   const findMetricSortDirection = useCallback(
     (
-      sorts: readonly SortLevelInput[] | undefined,
+      sorts: readonly SortingFacetInput[] | undefined,
       metric: string,
     ): SortOrder | undefined => {
       const found = sorts?.find((sort) => isMetricSort(sort, metric));
@@ -37,9 +37,9 @@ export function useChartState(): UseChartStateResult {
   // The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
   const cycleMetricSort = useCallback(
     (
-      sorts: readonly SortLevelInput[] | undefined,
+      sorts: readonly SortingFacetInput[] | undefined,
       metric: string,
-    ): SortLevelInput[] | undefined => {
+    ): SortingFacetInput[] | undefined => {
       const current = sorts ?? [];
       const direction = findMetricSortDirection(sorts, metric);
 

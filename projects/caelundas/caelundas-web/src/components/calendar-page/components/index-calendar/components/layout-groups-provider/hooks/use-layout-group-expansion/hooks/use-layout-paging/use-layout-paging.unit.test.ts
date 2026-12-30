@@ -51,7 +51,25 @@ function pagedGroup(
   };
 }
 
-/** Reads on the events alone, as the hook does with no level's pages known. */
+/** Reads on the facets alone, as the hook does when no group is loaded. */
+function readOnFacets(
+  reads: Readonly<{
+    failed: ReadonlySet<string>;
+    loadMore: (parent: string) => void;
+    open: ReadonlySet<string>;
+    pages: UseLayoutPagingProperties["pages"];
+  }>,
+): void {
+  renderHook(() => {
+    useLayoutPaging({
+      ...reads,
+      groups: null,
+      loadMoreEvents: vi.fn<(parent: string) => void>(),
+    });
+  });
+}
+
+/** Reads on the events alone, as the hook does with no facet's pages known. */
 function readOnLeaves(
   reads: Readonly<{
     failed: ReadonlySet<string>;
@@ -65,24 +83,6 @@ function readOnLeaves(
       ...reads,
       loadMore: vi.fn<(parent: string) => void>(),
       pages: new Map(),
-    });
-  });
-}
-
-/** Reads on the levels alone, as the hook does when no group is loaded. */
-function readOnLevels(
-  reads: Readonly<{
-    failed: ReadonlySet<string>;
-    loadMore: (parent: string) => void;
-    open: ReadonlySet<string>;
-    pages: UseLayoutPagingProperties["pages"];
-  }>,
-): void {
-  renderHook(() => {
-    useLayoutPaging({
-      ...reads,
-      groups: null,
-      loadMoreEvents: vi.fn<(parent: string) => void>(),
     });
   });
 }
@@ -103,7 +103,7 @@ describe(useLayoutPaging, () => {
     expect(result.current).toStrictEqual({});
   });
 
-  it("reads the next page of a level with pages left, and of a leaf's events", () => {
+  it("reads the next page of a facet with pages left, and of a leaf's events", () => {
     const loadMore = vi.fn<(parent: string) => void>();
     const loadMoreEvents = vi.fn<(parent: string) => void>();
     const parent: LoadedGroup = {
@@ -149,7 +149,7 @@ describe(useLayoutPaging, () => {
     expect(loadMoreEvents).not.toHaveBeenCalled();
   });
 
-  it("reads nothing for a leaf, or a level, that is closed, however many pages it has kept", () => {
+  it("reads nothing for a leaf, or a facet, that is closed, however many pages it has kept", () => {
     const loadMore = vi.fn<(parent: string) => void>();
     const loadMoreEvents = vi.fn<(parent: string) => void>();
     const parent: LoadedGroup = {
@@ -176,21 +176,21 @@ describe(useLayoutPaging, () => {
     expect(loadMoreEvents).toHaveBeenCalledExactlyOnceWith("/0:b");
   });
 
-  describe("readOnLevels", () => {
-    const level = { count: 2, page: 1, size: 1, total: 2 };
+  describe("readOnFacets", () => {
+    const facet = { count: 2, page: 1, size: 1, total: 2 };
 
-    it("reads on the top level and each open level with pages left", () => {
+    it("reads on the top facet and each open facet with pages left", () => {
       const loadMore = vi.fn<(parent: string) => void>();
 
-      readOnLevels({
+      readOnFacets({
         failed: new Set<string>(),
         loadMore,
         open: new Set(["a"]),
         pages: new Map([
-          ["", level],
-          ["a", level],
-          ["b", level],
-          ["c", { ...level, page: 2 }],
+          ["", facet],
+          ["a", facet],
+          ["b", facet],
+          ["c", { ...facet, page: 2 }],
         ]),
       });
 
@@ -203,15 +203,15 @@ describe(useLayoutPaging, () => {
       const loadMore = vi.fn<(parent: string) => void>();
       const loadMoreEvents = vi.fn<(parent: string) => void>();
       const failed = new Set(["", "a"]);
-      const level = { count: 2, page: 1, size: 1, total: 2 };
+      const facet = { count: 2, page: 1, size: 1, total: 2 };
 
-      readOnLevels({
+      readOnFacets({
         failed,
         loadMore,
         open: new Set(["a"]),
         pages: new Map([
-          ["", level],
-          ["a", level],
+          ["", facet],
+          ["a", facet],
         ]),
       });
       readOnLeaves({
@@ -259,19 +259,19 @@ describe(useLayoutPaging, () => {
   });
 
   describe("a group open in places that read their own events", () => {
-    const level = { count: 2, page: 1, size: 1, total: 2 };
+    const facet = { count: 2, page: 1, size: 1, total: 2 };
 
-    it("reads on its level, and the events of the open places alone", () => {
+    it("reads on its facet, and the events of the open places alone", () => {
       const loadMore = vi.fn<(parent: string) => void>();
       const loadMoreEvents = vi.fn<(parent: string) => void>();
-      const read = { events: [], page: level };
+      const read = { events: [], page: facet };
       const open = new Set(["2026-03/0:a", "2026-03/0:a/1:x"]);
 
-      readOnLevels({
+      readOnFacets({
         failed: new Set<string>(),
         loadMore,
         open,
-        pages: new Map([["/0:a", level]]),
+        pages: new Map([["/0:a", facet]]),
       });
       readOnLeaves({
         failed: new Set<string>(),

@@ -7,7 +7,7 @@ import { GraphqlSchemaService } from "../graphql-schema/graphql-schema.service";
 import {
   CatalogAttribute,
   CatalogLimits,
-  LevelPage,
+  FacetPage,
 } from "./query-outputs.entities";
 
 /** Answers with the shared outputs, so NestJS prints them. */
@@ -18,8 +18,8 @@ class QueryResolver {
     throw new Error("Only printed, never run.");
   }
 
-  @Query(() => LevelPage)
-  public level(): LevelPage {
+  @Query(() => FacetPage)
+  public facet(): FacetPage {
     throw new Error("Only printed, never run.");
   }
 
@@ -45,8 +45,8 @@ describe("query outputs schema", () => {
         "note: String\n",
       ],
     ],
-    ["LevelPageInfo", ["page: Int!", "size: Int!", "total: Int!"]],
-    ["LevelPage", ["headings: [Heading!]!", "pageInfo: LevelPageInfo!"]],
+    ["FacetPageInfo", ["page: Int!", "size: Int!", "total: Int!"]],
+    ["FacetPage", ["headings: [Heading!]!", "pageInfo: FacetPageInfo!"]],
     [
       "CatalogAttribute",
       [
@@ -60,10 +60,10 @@ describe("query outputs schema", () => {
       "CatalogLimits",
       [
         "filterNodes: Int!",
-        "groupingLevels: Int!",
+        "groupingFacets: Int!",
         "selectingAttributes: Int!",
         "sortingAttributes: Int\n",
-        "sortingLevels: Int!",
+        "sortingFacets: Int!",
       ],
     ],
   ])("prints %s", async (name, fields) => {

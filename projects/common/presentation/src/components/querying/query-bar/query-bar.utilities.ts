@@ -10,7 +10,7 @@ import type {
   QueryFilterNode,
   QueryFilterRule,
   QueryInputShape,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "./query-bar.types";
 
@@ -40,15 +40,15 @@ export function hasScoredRule(value: QueryState): boolean {
   return false;
 }
 
-/** The sort levels, less relevance while nothing is scored. */
-export function listSortLevels(
-  levels: readonly QuerySortLevel[],
+/** The sort facets, less relevance while nothing is scored. */
+export function listSortFacets(
+  facets: readonly QuerySortFacet[],
   isScored: boolean,
-): QuerySortLevel[] {
-  const listed: QuerySortLevel[] = [];
+): QuerySortFacet[] {
+  const listed: QuerySortFacet[] = [];
 
-  for (const level of levels) {
-    if (isScored || level.field !== RELEVANCE_SORT) listed.push(level);
+  for (const facet of facets) {
+    if (isScored || facet.field !== RELEVANCE_SORT) listed.push(facet);
   }
 
   return listed;
@@ -70,7 +70,7 @@ export function toQueryInput(
   pageSizes?: readonly number[],
 ): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
-  const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
+  const facets = listSortFacets(sorting?.facets ?? [], hasScoredRule(state));
   const sent: { clause: QueryFilterNode; either: string | undefined }[] = [];
 
   // Its callees call nothing, so that a component's call stack has room for it.
@@ -95,7 +95,7 @@ export function toQueryInput(
     ...(grouping === undefined
       ? {}
       : {
-          grouping: { levels: [...grouping.levels] },
+          grouping: { facets: [...grouping.facets] },
         }),
     pagination: state.pagination ?? {
       page: 1,
@@ -110,9 +110,9 @@ export function toQueryInput(
         }),
     // Sorting emptied of relevance is left out.
     ...(sorting === undefined ||
-    (levels.length === 0 && sorting.levels.length > 0)
+    (facets.length === 0 && sorting.facets.length > 0)
       ? {}
-      : { sorting: { levels } }),
+      : { sorting: { facets } }),
     ...(viewing === undefined ? {} : { viewing }),
   };
 }

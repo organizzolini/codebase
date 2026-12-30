@@ -25,7 +25,7 @@ function createProperties(
   return {
     ...createMetricLayout(),
     className: "metric-layout",
-    grouping: { levels: ["body"] },
+    grouping: { facets: ["body"] },
     layout,
     ...change,
   };
@@ -80,7 +80,7 @@ describe(LayoutDatabaseMetrics, () => {
     });
     const tree = await readMetricTree({
       compare: false,
-      grouping: { levels: ["body"] },
+      grouping: { facets: ["body"] },
       loadedMetrics,
     });
     const callsBeforeRender = readServedApi().requests.calendarEvents.length;

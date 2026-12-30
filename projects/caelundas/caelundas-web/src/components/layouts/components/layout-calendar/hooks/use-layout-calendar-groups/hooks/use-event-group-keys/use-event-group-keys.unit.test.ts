@@ -1,8 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { facetValue } from "../../../../../../../../../testing/calendar/calendar-builders";
-import { findFixtureFacets } from "../../../../../../../../../testing/calendar/calendar-facets";
+import { findFixtureAttributes } from "../../../../../../../../../testing/calendar/calendar-attributes";
+import { attributeValue } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import {
   OPEN_END,
@@ -47,7 +47,7 @@ function makeAttributeField(
       isSortable: true,
     },
     options: [],
-    values: values.map((value) => facetValue({ count: 1, ...value })),
+    values: values.map((value) => attributeValue({ count: 1, ...value })),
   };
 }
 
@@ -79,19 +79,19 @@ function makeEvent(
   });
 }
 
-/** An event's keys at several levels, in their order. */
-function readLevels(
+/** An event's keys at several facets, in their order. */
+function readFacets(
   event: CalendarEventRecord,
-  levels: readonly string[],
+  facets: readonly string[],
   attributes: AttributeIndex,
 ): string[] {
-  return levels.flatMap((level) => readGroupKeys(event, level, attributes));
+  return facets.flatMap((facet) => readGroupKeys(event, facet, attributes));
 }
 
 describe(useEventGroupKeys, () => {
   beforeAll(async () => {
     ATTRIBUTES = createAttributeIndex(
-      createEventGroupFields(await findFixtureFacets()),
+      createEventGroupFields(await findFixtureAttributes()),
     );
   });
 
@@ -105,7 +105,7 @@ describe(useEventGroupKeys, () => {
   });
 
   describe("readGroupKeys", () => {
-    describe("attribute levels", () => {
+    describe("attribute facets", () => {
       it("answers every value of a field an event carries, in rank order", () => {
         const conjunction = makeEvent({
           attributeIds: ["simple-aspect-conjunct", "body-mars", "body-venus"],
@@ -137,7 +137,7 @@ describe(useEventGroupKeys, () => {
       });
     });
 
-    describe("time levels on every edge", () => {
+    describe("time facets on every edge", () => {
       it("emits start-edge period keys using the event's local day, hour, and duration", () => {
         // 2026-03-04 is a Wednesday (weekday 3); Sunday of that week is 2026-03-01.
         const event = makeEvent({
@@ -150,7 +150,7 @@ describe(useEventGroupKeys, () => {
         });
 
         expect(
-          readLevels(
+          readFacets(
             event,
             ["year", "month", "week", "day", "weekday", "hour"],
             ATTRIBUTES,
@@ -173,7 +173,7 @@ describe(useEventGroupKeys, () => {
         });
 
         expect(
-          readLevels(event, ["day", "hour", "end-day", "end-hour"], ATTRIBUTES),
+          readFacets(event, ["day", "hour", "end-day", "end-hour"], ATTRIBUTES),
         ).toStrictEqual([
           "day-2026-03-01",
           "hour-07",
@@ -191,7 +191,7 @@ describe(useEventGroupKeys, () => {
         });
 
         expect(
-          readLevels(event, ["day", "hour", "end-day", "end-hour"], ATTRIBUTES),
+          readFacets(event, ["day", "hour", "end-day", "end-hour"], ATTRIBUTES),
         ).toStrictEqual([
           "day-2026-03-04",
           "hour-21",
@@ -209,7 +209,7 @@ describe(useEventGroupKeys, () => {
         });
 
         expect(
-          readLevels(
+          readFacets(
             event,
             [
               "end-year",
@@ -239,8 +239,8 @@ describe(useEventGroupKeys, () => {
         });
 
         expect(
-          ["decade", "end-decade", "century", "end-century"].flatMap((level) =>
-            readGroupKeys(turn, level, ATTRIBUTES),
+          ["decade", "end-decade", "century", "end-century"].flatMap((facet) =>
+            readGroupKeys(turn, facet, ATTRIBUTES),
           ),
         ).toStrictEqual([
           "decade-1990",
@@ -280,7 +280,7 @@ describe(useEventGroupKeys, () => {
     });
 
     describe("unmatched events", () => {
-      it("returns an empty list when an event matches none of the level entries", () => {
+      it("returns an empty list when an event matches none of the facet entries", () => {
         const unattributed = makeEvent({ attributeIds: [] });
 
         expect(readGroupKeys(unattributed, "body", ATTRIBUTES)).toStrictEqual(
@@ -293,8 +293,8 @@ describe(useEventGroupKeys, () => {
     });
   });
 
-  describe("a level", () => {
-    it("groups by every value of the level's field", () => {
+  describe("a facet", () => {
+    it("groups by every value of the facet's field", () => {
       const conjunction = makeEvent({
         attributeIds: ["body-mars", "body-venus", "body-type-planet"],
       });
@@ -340,7 +340,7 @@ describe(useEventGroupKeys, () => {
       });
 
       expect(
-        readLevels(
+        readFacets(
           event,
           ["day", "end-month", "decade", "end-century"],
           NO_ATTRIBUTES,
@@ -392,7 +392,7 @@ describe(useEventGroupKeys, () => {
     it("reads the week and the year of an event without a cached local day", () => {
       const event = makeEvent();
 
-      expect(readLevels(event, ["week", "year"], NO_ATTRIBUTES)).toStrictEqual([
+      expect(readFacets(event, ["week", "year"], NO_ATTRIBUTES)).toStrictEqual([
         "week-2026-03-01",
         "year-2026",
       ]);

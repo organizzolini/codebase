@@ -15,12 +15,12 @@ const { indexAttributes } = renderHook(() => useAttributeIndex()).result
 const {
   joinWithOr,
   keepOnly: keepOnlyWith,
-  moveLevel: moveLevelWith,
+  moveFacet: moveFacetWith,
   removeFacet: removeFacetWith,
-  reverseLevel,
+  reverseFacet,
   tidyFilters,
 } = renderHook(() => useFacetEdits()).result.current;
-const { keepRequired, toLevels } = renderHook(() => useAttributePicks()).result
+const { keepRequired, toFacets } = renderHook(() => useAttributePicks()).result
   .current;
 
 const removeFacet = (
@@ -28,23 +28,23 @@ const removeFacet = (
   query: Parameters<typeof removeFacetWith>[1],
   place: Omit<
     Parameters<typeof removeFacetWith>[2],
-    "keepRequired" | "toLevels"
+    "keepRequired" | "toFacets"
   >,
 ): ReturnType<typeof removeFacetWith> =>
-  removeFacetWith(index, query, { ...place, keepRequired, toLevels });
+  removeFacetWith(index, query, { ...place, keepRequired, toFacets });
 
-const moveLevel = (
-  query: Parameters<typeof moveLevelWith>[0],
-  move: Omit<Parameters<typeof moveLevelWith>[1], "toLevels">,
-): ReturnType<typeof moveLevelWith> =>
-  moveLevelWith(query, { ...move, toLevels });
+const moveFacet = (
+  query: Parameters<typeof moveFacetWith>[0],
+  move: Omit<Parameters<typeof moveFacetWith>[1], "toFacets">,
+): ReturnType<typeof moveFacetWith> =>
+  moveFacetWith(query, { ...move, toFacets });
 
 const keepOnly = (
   index: Parameters<typeof keepOnlyWith>[0],
   query: Parameters<typeof keepOnlyWith>[1],
-  place: Omit<Parameters<typeof keepOnlyWith>[2], "toLevels">,
+  place: Omit<Parameters<typeof keepOnlyWith>[2], "toFacets">,
 ): ReturnType<typeof keepOnlyWith> =>
-  keepOnlyWith(index, query, { ...place, toLevels });
+  keepOnlyWith(index, query, { ...place, toFacets });
 
 const index = indexAttributes(SAMPLE_ATTRIBUTES);
 const EMPTY: QueryState = { display: [], layout: "table" };
@@ -68,20 +68,20 @@ const filtered = (...rules: QueryFilterRule[]): QueryState => ({
   ...EMPTY,
   filtering: { rules },
 });
-const grouped = (...levels: string[]): QueryState => ({
+const grouped = (...facets: string[]): QueryState => ({
   ...EMPTY,
-  grouping: { levels },
+  grouping: { facets },
 });
 const sorted = (...fields: string[]): QueryState => ({
   ...EMPTY,
-  sorting: { levels: fields.map((field) => ({ field, order: "ASCENDING" })) },
+  sorting: { facets: fields.map((field) => ({ field, order: "ASCENDING" })) },
 });
 
 describe("facet actions", () => {
-  describe("moveLevel", () => {
-    it("swaps a group level with its neighbor", () => {
+  describe("moveFacet", () => {
+    it("swaps a group facet with its neighbor", () => {
       expect(
-        moveLevel(grouped("color", "shape"), {
+        moveFacet(grouped("color", "shape"), {
           at: 0,
           step: 1,
           strip: "group",
@@ -89,23 +89,23 @@ describe("facet actions", () => {
       ).toStrictEqual(grouped("shape", "color"));
     });
 
-    it("swaps a sort level, keeping each order", () => {
+    it("swaps a sort facet, keeping each order", () => {
       expect(
-        moveLevel(sorted("color", "shape"), { at: 1, step: -1, strip: "sort" }),
+        moveFacet(sorted("color", "shape"), { at: 1, step: -1, strip: "sort" }),
       ).toStrictEqual(sorted("shape", "color"));
     });
 
     it("gives the query itself with nowhere to go", () => {
       const query = grouped("color", "shape");
 
-      expect(moveLevel(query, { at: 0, step: -1, strip: "group" })).toBe(query);
-      expect(moveLevel(query, { at: 1, step: 1, strip: "group" })).toBe(query);
-      expect(moveLevel(query, { at: 5, step: -1, strip: "group" })).toBe(query);
+      expect(moveFacet(query, { at: 0, step: -1, strip: "group" })).toBe(query);
+      expect(moveFacet(query, { at: 1, step: 1, strip: "group" })).toBe(query);
+      expect(moveFacet(query, { at: 5, step: -1, strip: "group" })).toBe(query);
     });
   });
 
   describe("keepOnly", () => {
-    it("keeps one group level and the required ones", () => {
+    it("keeps one group facet and the required ones", () => {
       expect(
         keepOnly(index, grouped("color", "kind", "shape"), {
           at: 2,
@@ -114,13 +114,13 @@ describe("facet actions", () => {
       ).toStrictEqual(grouped("kind", "shape"));
     });
 
-    it("keeps a root holding a required level", () => {
+    it("keeps a root holding a required facet", () => {
       expect(
         keepOnly(index, grouped("record", "color"), { at: 1, strip: "group" }),
       ).toStrictEqual(grouped("record", "color"));
     });
 
-    it("keeps one sort level", () => {
+    it("keeps one sort facet", () => {
       expect(
         keepOnly(index, sorted("color", "shape"), { at: 1, strip: "sort" }),
       ).toStrictEqual(sorted("shape"));
@@ -158,7 +158,7 @@ describe("facet actions", () => {
   });
 
   describe("removeFacet", () => {
-    it("removes a level, and the grouping or sorting left empty", () => {
+    it("removes a facet, and the grouping or sorting left empty", () => {
       expect(
         removeFacet(index, grouped("color"), { at: 0, strip: "group" })
           .grouping,
@@ -168,13 +168,13 @@ describe("facet actions", () => {
       ).toStrictEqual(sorted("shape"));
     });
 
-    it("never removes a required level or filter", () => {
-      const levels = grouped("kind");
+    it("never removes a required facet or filter", () => {
+      const facets = grouped("kind");
       const root = grouped("record");
       const rules = filtered(OPEN);
 
-      expect(removeFacet(index, levels, { at: 0, strip: "group" })).toBe(
-        levels,
+      expect(removeFacet(index, facets, { at: 0, strip: "group" })).toBe(
+        facets,
       );
       expect(removeFacet(index, root, { at: 0, strip: "group" })).toBe(root);
       expect(removeFacet(index, rules, { at: 0, strip: "filter" })).toBe(rules);
@@ -200,15 +200,15 @@ describe("facet actions", () => {
     });
   });
 
-  describe(reverseLevel, () => {
-    it("turns one sort level about", () => {
-      const reversed = reverseLevel(sorted("color", "shape"), 1);
+  describe(reverseFacet, () => {
+    it("turns one sort facet about", () => {
+      const reversed = reverseFacet(sorted("color", "shape"), 1);
 
-      expect(reversed.sorting?.levels).toStrictEqual([
+      expect(reversed.sorting?.facets).toStrictEqual([
         { field: "color", order: "ASCENDING" },
         { field: "shape", order: "DESCENDING" },
       ]);
-      expect(reverseLevel(reversed, 1)).toStrictEqual(sorted("color", "shape"));
+      expect(reverseFacet(reversed, 1)).toStrictEqual(sorted("color", "shape"));
     });
   });
 
@@ -273,7 +273,7 @@ describe("facet actions", () => {
 
       expect(keepOnly(index, EMPTY, place)).toBe(EMPTY);
       expect(removeFacet(index, EMPTY, place)).toBe(EMPTY);
-      expect(reverseLevel(EMPTY, 3)).toBe(EMPTY);
+      expect(reverseFacet(EMPTY, 3)).toBe(EMPTY);
       expect(tidyFilters(EMPTY)).toBe(EMPTY);
       expect(joinWithOr(EMPTY, 3)).toStrictEqual({
         either: "or-1",
@@ -281,7 +281,7 @@ describe("facet actions", () => {
       });
     });
 
-    it("removes a level naming what is not loaded", () => {
+    it("removes a facet naming what is not loaded", () => {
       const place = { at: 0, strip: "group" } as const;
 
       expect(

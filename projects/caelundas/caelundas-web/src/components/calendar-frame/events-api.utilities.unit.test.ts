@@ -9,9 +9,9 @@ import { AttributesDocument } from "../../graphql/generated/operations";
 import { DEFAULT_CAELUNDAS_API_URL, queryApi } from "./events-api.constants";
 import {
   findEventPage,
-  findFacets,
+  findValuedAttributes,
   readCalendarEvents,
-  toFacets,
+  toValuedAttributes,
 } from "./events-api.utilities";
 
 import type { CalendarEventsCall } from "./events-api.types";
@@ -169,7 +169,7 @@ describe("events api", () => {
     });
   });
 
-  describe(toFacets, () => {
+  describe(toValuedAttributes, () => {
     const row = {
       count: null,
       groupingSteps: [],
@@ -245,7 +245,7 @@ describe("events api", () => {
     it("lists each attribute with its values, under its own names and counts", () => {
       expect.hasAssertions();
 
-      const [eventType] = toFacets(rows);
+      const [eventType] = toValuedAttributes(rows);
 
       expect(eventType).toStrictEqual({
         icon: null,
@@ -280,9 +280,9 @@ describe("events api", () => {
     it("lists start's and end's steps as date groups, in the answer's order, and no root", () => {
       expect.hasAssertions();
 
-      const facets = toFacets(rows);
+      const valuedAttributes = toValuedAttributes(rows);
 
-      expect(facets.map(({ id, name }) => [id, name])).toStrictEqual([
+      expect(valuedAttributes.map(({ id, name }) => [id, name])).toStrictEqual([
         ["event-type", "Event Type"],
         ["decade", "Start / Decade"],
         ["year", "Start / Year"],
@@ -290,7 +290,7 @@ describe("events api", () => {
         ["end-century", "End / Century"],
         ["end-weekday", "End / Weekday"],
       ]);
-      expect(facets[1]).toStrictEqual({
+      expect(valuedAttributes[1]).toStrictEqual({
         eventField: {
           icon: null,
           isSelectable: true,
@@ -319,7 +319,7 @@ describe("events api", () => {
     it("names a date group as the answer does, leaving out a period it cannot key", () => {
       expect.hasAssertions();
 
-      const facets = toFacets([
+      const valuedAttributes = toValuedAttributes([
         { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
@@ -336,7 +336,7 @@ describe("events api", () => {
       ]);
 
       expect(
-        facets.map(({ icon, isFilterable, name, note }) => [
+        valuedAttributes.map(({ icon, isFilterable, name, note }) => [
           name,
           icon,
           note,
@@ -355,7 +355,7 @@ describe("events api", () => {
     it("leaves out a row only a filter takes", () => {
       expect.hasAssertions();
 
-      const facets = toFacets([
+      const valuedAttributes = toValuedAttributes([
         { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
@@ -370,13 +370,13 @@ describe("events api", () => {
         },
       ]);
 
-      expect(facets).toStrictEqual([]);
+      expect(valuedAttributes).toStrictEqual([]);
     });
 
     it("keeps a stepped attribute out of the menus its column is in", () => {
       expect.hasAssertions();
 
-      const [duration] = toFacets([
+      const [duration] = toValuedAttributes([
         { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
@@ -471,7 +471,7 @@ describe("events api", () => {
     it("aborts the fetch of a read nothing else waits on", async () => {
       const signals = stubHanging();
       const controller = new AbortController();
-      const read = findFacets(client, undefined, controller.signal);
+      const read = findValuedAttributes(client, undefined, controller.signal);
 
       controller.abort(new Error("superseded"));
 
@@ -482,9 +482,9 @@ describe("events api", () => {
     it("keeps the fetch another read waits on", async () => {
       const signals = stubHanging();
       const controller = new AbortController();
-      const read = findFacets(client, undefined, controller.signal);
+      const read = findValuedAttributes(client, undefined, controller.signal);
 
-      void findFacets(client).catch(() => {});
+      void findValuedAttributes(client).catch(() => {});
       controller.abort(new Error("superseded"));
 
       expect(signals.map((signal) => signal.aborted)).toStrictEqual([false]);
@@ -499,7 +499,7 @@ describe("events api", () => {
       const signals = stubHanging();
 
       await expect(
-        findFacets(client, undefined, AbortSignal.abort()),
+        findValuedAttributes(client, undefined, AbortSignal.abort()),
       ).rejects.toThrow("aborted");
       expect(signals).toStrictEqual([]);
     });

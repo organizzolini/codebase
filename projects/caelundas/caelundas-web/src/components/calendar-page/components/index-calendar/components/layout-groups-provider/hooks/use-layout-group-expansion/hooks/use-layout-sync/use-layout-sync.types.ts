@@ -1,24 +1,24 @@
-import type { GroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupFacetsQuery } from "../../../use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type {
   RegisteredGroup,
-  UseGroupLevelsResult,
-} from "../../../use-group-levels/use-group-levels.types";
+  UseGroupFacetsResult,
+} from "../../../use-group-facets/use-group-facets.types";
 import type { UseLayoutOpenResult } from "../use-layout-open/use-layout-open.types";
 
 // 🏷️ Types
 
 /**
- * What syncs a layout's open groups and page strip with its levels.
+ * What syncs a layout's open groups and page strip with its facets.
  */
 export interface UseLayoutSyncProperties {
-  /** The groups drawn, and what reads every level of them. */
-  levels: Pick<UseGroupLevelsResult, "expandAll"> & {
+  /** The groups drawn, and what reads every facet of them. */
+  facets: Pick<UseGroupFacetsResult, "expandAll"> & {
     groups: null | readonly RegisteredGroup[];
   };
   /** The open groups. */
   open: Pick<UseLayoutOpenResult, "dispatch" | "open" | "state">;
   /** What the tree was read by; none while a layout has no tree. */
-  query?: GroupLevelsQuery | undefined;
+  query?: GroupFacetsQuery | undefined;
 }
 
 /**

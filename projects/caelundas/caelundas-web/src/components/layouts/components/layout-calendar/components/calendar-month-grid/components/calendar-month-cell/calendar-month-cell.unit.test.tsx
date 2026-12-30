@@ -10,7 +10,7 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import { CalendarMonthCell } from "./calendar-month-cell";
 
 import type {
-  LevelsGrouping,
+  FacetsGrouping,
   LoadedGroup,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../../layout-calendar.types";
@@ -40,7 +40,7 @@ function GroupsWrapper({
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
-    grouping?: LevelsGrouping;
+    grouping?: FacetsGrouping;
     groups?: null | readonly LoadedGroup[];
     icons?: boolean;
     onOpenDay?: DayOpener | undefined;
@@ -49,7 +49,7 @@ function renderCell(
 ): void {
   render(
     <CalendarGroupsHarness
-      grouping={properties.grouping ?? { levels: [] }}
+      grouping={properties.grouping ?? { facets: [] }}
       groups={properties.groups === undefined ? GROUPS : properties.groups}
       icons={properties.icons ?? false}
       open={properties.open ?? []}
@@ -104,7 +104,7 @@ describe(CalendarMonthCell, () => {
   });
 
   it("draws placeholders under its number while the groups load", () => {
-    renderCell({ grouping: { levels: ["body"] }, groups: null });
+    renderCell({ grouping: { facets: ["body"] }, groups: null });
 
     expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
     expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);

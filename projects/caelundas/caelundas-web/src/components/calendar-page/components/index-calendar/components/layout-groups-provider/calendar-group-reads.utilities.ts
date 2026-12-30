@@ -1,33 +1,33 @@
-import { readLevel } from "./group-pages-api.utilities";
+import { readFacet } from "./group-pages-api.utilities";
 import {
   applyPages,
   emptyStore,
-} from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
-import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+} from "./hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
+import { TOP_FACET } from "./hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 
 import type { GroupPageRead } from "../../../../../calendar-frame/events-api.types";
 import type {
-  GroupLevelsQuery,
+  GroupFacetsQuery,
   GroupTree,
   GroupTreeOptions,
-} from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+} from "./hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
 /**
- * Reads the top level's page, and when asked every page after it; what is open beneath is read once drawn.
+ * Reads the top facet's page, and when asked every page after it; what is open beneath is read once drawn.
  */
 export async function readGroupTree(
   client: QueryClient,
-  query: GroupLevelsQuery,
+  query: GroupFacetsQuery,
   { isEveryPage, signal }: Readonly<GroupTreeOptions>,
 ): Promise<GroupTree> {
   const key = JSON.stringify(query);
   const page = query.page ?? 1;
-  const first = await readLevel(client, query, {
+  const first = await readFacet(client, query, {
     page,
-    parent: TOP_LEVEL,
+    parent: TOP_FACET,
     signal,
   });
   const last = isEveryPage ? first.page.count : page;
@@ -35,7 +35,7 @@ export async function readGroupTree(
 
   for (let next = page + 1; next <= last; next += 1) {
     later.push(
-      readLevel(client, query, { page: next, parent: TOP_LEVEL, signal }),
+      readFacet(client, query, { page: next, parent: TOP_FACET, signal }),
     );
   }
 

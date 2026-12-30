@@ -72,7 +72,7 @@ describe(TableAttributeCell, () => {
     ).toStrictEqual(["☀️Sun", "♀Planet / Venus", "Other"]);
   });
 
-  it("draws the icon the facets gave an attribute, beside its name", () => {
+  it("draws the icon the catalog gave an attribute, beside its name", () => {
     render(
       <AttributeIconsContext value={new Map([["other", "globe"]])}>
         <TableAttributeCell

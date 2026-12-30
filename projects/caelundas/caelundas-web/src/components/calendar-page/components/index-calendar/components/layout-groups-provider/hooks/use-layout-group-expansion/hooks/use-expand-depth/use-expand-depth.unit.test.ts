@@ -15,7 +15,7 @@ describe(useExpandDepth, () => {
   });
 
   describe("expandDepth", () => {
-    it("counts the levels beneath the parent, and one more", () => {
+    it("counts the facets beneath the parent, and one more", () => {
       expect(expandDepth(3, "")).toBe(4);
       expect(expandDepth(3, "/0:a")).toBe(3);
       expect(expandDepth(3, "/0:a/1:x")).toBe(2);

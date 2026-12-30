@@ -3,8 +3,8 @@ import { createElement, useCallback, useMemo } from "react";
 import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { EventGroupTimeline } from "../../../../components/event-group-timeline/event-group-timeline";
 
-import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { UseLevelIconsResult } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons.types";
+import type { FacetsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { UseFacetIconsResult } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-facet-icons/use-facet-icons.types";
 import type {
   TimelineGroup,
   TimelineRows,
@@ -20,18 +20,18 @@ import type { ReactNode } from "react";
  */
 export function useRowLabels(
   rows: Pick<TimelineRows, "groups" | "placeholders">,
-  grouping: LevelsGrouping,
+  grouping: FacetsGrouping,
   controls: Readonly<{
-    getLevelIcons: UseLevelIconsResult["getLevelIcons"];
+    getFacetIcons: UseFacetIconsResult["getFacetIcons"];
     onToggle: (id: string) => void;
   }>,
 ): UseRowLabelsResult {
-  const { getLevelIcons, onToggle } = controls;
+  const { getFacetIcons, onToggle } = controls;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const fieldsKey = grouping.levels.join("|");
+  const fieldsKey = grouping.facets.join("|");
 
   // 💪 Handlers
   /**
@@ -40,7 +40,7 @@ export function useRowLabels(
   const createRowLabelRenderer = useCallback(
     (
       rowGroups: ReadonlyMap<string, TimelineGroup>,
-      levelIcons: readonly (string | undefined)[],
+      facetIcons: readonly (string | undefined)[],
       toggle: (id: string) => void,
     ): ((properties: {
       collapsed: boolean;
@@ -55,7 +55,7 @@ export function useRowLabels(
           collapsed,
           color: group?.color,
           fallback: group?.fallback,
-          icon: group === undefined ? undefined : levelIcons[group.level],
+          icon: group === undefined ? undefined : facetIcons[group.level],
           onToggle:
             isGroup && group !== undefined
               ? () => toggle(resource.id)
@@ -70,7 +70,7 @@ export function useRowLabels(
   const renderLabel = useMemo(() => {
     const drawRow = createRowLabelRenderer(
       rows.groups,
-      getLevelIcons(fieldsKey),
+      getFacetIcons(fieldsKey),
       onToggle,
     );
 
@@ -87,7 +87,7 @@ export function useRowLabels(
   }, [
     createRowLabelRenderer,
     fieldsKey,
-    getLevelIcons,
+    getFacetIcons,
     onToggle,
     rows.groups,
     rows.placeholders,

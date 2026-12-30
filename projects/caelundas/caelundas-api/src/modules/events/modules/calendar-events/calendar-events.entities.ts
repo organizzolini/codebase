@@ -10,21 +10,21 @@ import { TIMEZONE_DESCRIPTION } from "./calendar-events.constants";
 // 🧬 Entities
 
 /**
- * A group's key at one grouping level.
+ * A group's key at one grouping facet.
  */
-@ObjectType("CalendarGroupLevel", {
-  description: "A group's key and label at one grouping level.",
+@ObjectType("CalendarGroupFacet", {
+  description: "A group's key and label at one grouping facet.",
 })
-export class CalendarGroupLevelEntity {
+export class CalendarGroupFacetEntity {
   @Field(() => String, {
     description:
-      "The level's attribute or time key; null for the Other group of unmatched events.",
+      "The facet's attribute or time key; null for the Other group of unmatched events.",
     nullable: true,
   })
   key!: null | string;
 
   @Field(() => String, {
-    description: "The level's display label, or Other for unmatched events.",
+    description: "The facet's display label, or Other for unmatched events.",
   })
   label!: string;
 }
@@ -34,14 +34,14 @@ export class CalendarGroupLevelEntity {
  */
 @ObjectType("CalendarGroup", {
   description:
-    "One combination of a key per grouping level, with its measured values.",
+    "One combination of a key per grouping facet, with its measured values.",
 })
 export class CalendarGroupEntity {
-  @Field(() => [CalendarGroupLevelEntity], {
+  @Field(() => [CalendarGroupFacetEntity], {
     description:
-      "A key and label per grouping level, in order; empty for the whole filtered set.",
+      "A key and label per grouping facet, in order; empty for the whole filtered set.",
   })
-  levels!: CalendarGroupLevelEntity[];
+  facets!: CalendarGroupFacetEntity[];
 
   @Field(() => [MetricValueEntity], {
     description:

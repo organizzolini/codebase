@@ -22,7 +22,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
   const {
     getCollapseActions,
     keepPickedGroups,
-    setLevelsExpanded,
+    setFacetsExpanded,
     toggleExpanded,
   } = useExpandedGroupChanges();
   const { openGroups, placeGroups, pruneGroups, toggleGroup } = useGroupOpening(
@@ -37,7 +37,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
       action: LayoutGroupsAction,
     ): LayoutGroupsState => {
       if (action.type === "collapse-all" || action.type === "expand-all") {
-        return setLevelsExpanded(state, action);
+        return setFacetsExpanded(state, action);
       }
 
       if (action.type === "open") {
@@ -48,7 +48,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
         return placeGroups(state, action);
       }
 
-      // The open ids a loaded level still holds are all that stay open, which the link then follows.
+      // The open ids a loaded facet still holds are all that stay open, which the link then follows.
       if (action.type === "prune") {
         return pruneGroups(state, action);
       }
@@ -70,7 +70,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
       pruneGroups,
       registerLayoutGroups,
       resetLayoutGroups,
-      setLevelsExpanded,
+      setFacetsExpanded,
       toggleGroup,
     ],
   );
