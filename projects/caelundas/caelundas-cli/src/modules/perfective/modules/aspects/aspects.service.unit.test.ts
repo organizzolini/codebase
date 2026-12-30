@@ -411,61 +411,6 @@ describe(AspectsService, () => {
   });
 
   describe("detect", () => {
-    it("emits a compound aspect once when detectors repeat it", () => {
-      const minute = moment.utc("2026-10-20T12:00:00Z");
-      const kite = (order: string[]): DetectedCalendarEvent => ({
-        description: "Jupiter, Mars, Moon, Venus kite forming (Venus focal)",
-        end: minute,
-        start: minute,
-        summary: ` 🪁 ${order.join("-")} kite forming`,
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Compound Aspect",
-          "Quadruple Aspect",
-          "Kite",
-          "Forming",
-          ...order,
-          "Venus Focal",
-        ],
-      });
-      const repeatingDetector = {
-        detect: vi
-          .fn<CompositeAspectDetector["detect"]>()
-          .mockReturnValue([
-            kite(["Moon", "Mars", "Jupiter", "Venus"]),
-            kite(["Moon", "Jupiter", "Mars", "Venus"]),
-          ]),
-      };
-      // A compound only changes with a leg, so one forms this minute.
-      const forming: DetectedCalendarEvent = {
-        description: "Moon forming conjunct Sun",
-        end: minute,
-        start: minute,
-        summary: "Moon conjunct Sun",
-        tags: ["Simple Aspect", "Moon", "Sun", "Conjunct", "Forming"],
-      };
-      const delegatedService = new AspectsService(
-        simpleAspects({ detect: () => [forming] }),
-        compositeAspects([repeatingDetector, repeatingDetector]),
-        createMock<AspectEdgesService>(),
-        new LoggerService(),
-        new AspectsUtilitiesService(new MathService()),
-        oneDuePair,
-      );
-
-      const { events } = delegatedService.detect({
-        coordinateEphemerisByBody: {},
-        minute,
-        previousAspectBodies: [],
-      });
-
-      expect(events).toStrictEqual([
-        forming,
-        kite(["Moon", "Mars", "Jupiter", "Venus"]),
-      ]);
-    });
-
     it("keeps the registry and looks for no compound when no aspect changes", () => {
       const compositeDetector = {
         detect: vi.fn<CompositeAspectDetector["detect"]>(),

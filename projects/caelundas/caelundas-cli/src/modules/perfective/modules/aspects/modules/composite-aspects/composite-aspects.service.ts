@@ -42,14 +42,6 @@ export class CompositeAspectsService {
 
   // 🔏 Private Methods
 
-  /**
-   * Keys a compound event by minute and sorted tags, ignoring the body order
-   * its title used.
-   */
-  private compoundEventKey(event: DetectedCalendarEvent): string {
-    return [event.start.valueOf(), ...event.tags.toSorted()].join("\u001F");
-  }
-
   /** Whether two snapshots hold the very same aspects. */
   private isUnchanged(
     currentAspectBodies: AspectBodies[],
@@ -91,16 +83,10 @@ export class CompositeAspectsService {
       currentAspectBodies,
       previousAspectBodies,
     };
-    const eventsByKey = new Map<string, DetectedCalendarEvent>();
-    for (const compositeAspectDetector of this.compositeAspectDetectors) {
-      for (const event of compositeAspectDetector.detect(detectorArguments)) {
-        const key = this.compoundEventKey(event);
-        if (!eventsByKey.has(key)) {
-          eventsByKey.set(key, event);
-        }
-      }
-    }
-    return [...eventsByKey.values()];
+
+    return this.compositeAspectDetectors.flatMap((detector) =>
+      detector.detect(detectorArguments),
+    );
   }
 
   /** Pairs each compound's forming and dissolving into a span. */

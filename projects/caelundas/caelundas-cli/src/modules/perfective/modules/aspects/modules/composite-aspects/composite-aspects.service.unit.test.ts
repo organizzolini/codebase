@@ -66,43 +66,6 @@ describe(CompositeAspectsService, () => {
     expect(detect).not.toHaveBeenCalled();
   });
 
-  it("deduplicates compound events emitted under different body orderings", async () => {
-    const minute = moment.utc("2026-10-20T12:00:00Z");
-    const kite = (order: string[]): DetectedCalendarEvent => ({
-      description: "Jupiter, Mars, Moon, Venus kite forming (Venus focal)",
-      end: minute,
-      start: minute,
-      summary: ` 🪁 ${order.join("-")} kite forming`,
-      tags: [
-        "Astronomy",
-        "Astrology",
-        "Compound Aspect",
-        "Quadruple Aspect",
-        "Kite",
-        "Forming",
-        ...order,
-        "Venus Focal",
-      ],
-    });
-    const detector: CompositeAspectDetector = {
-      detect: vi
-        .fn<CompositeAspectDetector["detect"]>()
-        .mockReturnValue([
-          kite(["Moon", "Mars", "Jupiter", "Venus"]),
-          kite(["Moon", "Jupiter", "Mars", "Venus"]),
-        ]),
-    };
-    const { instance: service } = await build([detector, detector]);
-
-    expect(
-      service.detect({
-        currentAspectBodies: [{ aspect: "trine", bodies: ["moon", "sun"] }],
-        minute,
-        previousAspectBodies: [],
-      }),
-    ).toStrictEqual([kite(["Moon", "Mars", "Jupiter", "Venus"])]);
-  });
-
   it("hands the detectors only the compound bodies' aspects", async () => {
     const minute = moment.utc("2026-10-20T12:00:00Z");
     const detect = vi
@@ -137,7 +100,7 @@ describe(CompositeAspectsService, () => {
   });
 
   describe("detectProgressive", () => {
-    /** Each boundary as its compound, its phase and the hour it falls on. */
+    /** A boundary's compound, phase and hour. */
     type Boundary = readonly [
       compound: string,
       phase: "dissolving" | "forming",

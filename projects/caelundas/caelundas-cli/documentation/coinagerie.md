@@ -16,7 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **annular**: Eclipse phase of a solar eclipse in which the Moon is too distant to cover the Sun, leaving a bright ring.
 - **antisolar**: The point opposite the Sun, through which the axis of Earth's shadow passes in the eclipse geometry service.
 - **ap**: Stray two-letter fragment with no project meaning; it appears only as a glossary headword and in no caelundas code.
-- **apex**: The single body at the vertex of a yod or T-square pattern, which the triple-aspects composer treats as the focal point.
+- **apex**: The single body at the vertex of a yod or T-square pattern, its focal body.
 - **aphelion**: The point where Earth is farthest from the Sun, one of the annual solar cycle events the module builds as a calendar entry.
 - **apogee**: The farthest point of the Moon's orbit from Earth, tracked as a lunar apsis and built into apogee and perigee calendar events.
 - **apside**: Extreme point of a body's orbit, mapped in the ephemeris constants to its Swiss Ephemeris integer for the node or apogee.
@@ -34,11 +34,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **band**: Latitude band index used by the skyfield projection code to bin star vertices and find their neighbors.
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the simple-aspects module.
-- **boomerang**: Quadruple pattern in QUADRUPLE_SHAPES: a yod with a fourth body opposite its apex, which is focal.
+- **boomerang**: Quadruple pattern in COMPOUND_PATTERNS: a yod with a fourth body opposite its apex, which is focal.
 - **border**: A polyline on the line between two constellations, as d3-celestial's borders file draws it, stored as one `ConstellationBoundary` row per polyline and numbered by `sequence` within its pair; `ConstellationBoundary` is in `skyfield.entities.ts` in `caelundas-db`. `SkyfieldService.parseConstellationBoundaries` in `skyfield.service.ts` reads them.
 - **brightness**: Apparent magnitude of a planet, used in phase calculations, and the weight of a symbol that grows with the planets involved.
 - **brilliancy**: Greatest brilliancy, the magnitude minimum of a planet, which the phase calculation service detects for Venus and Mars.
-- **butterfly**: This codebase's own quadruple pattern in QUADRUPLE_SHAPES: two squares bridged by a trine and a sextile.
+- **butterfly**: This codebase's own quadruple pattern in COMPOUND_PATTERNS: two squares bridged by a trine and a sextile.
 - **cancer**: Zodiac sign Cancer, used as a sign name in ingress seed rows such as event-sun-ingress-cancer.
 - **capricorn**: Zodiac sign Capricorn, the sign name the ingresses service returns for longitude 270 degrees in the end-to-end test.
 - **celestial**: From d3-celestial, the project whose constellation names, figures and borders the skyfield command downloads.
@@ -52,7 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **contraparallel**: Two bodies whose declinations are equal and opposite within 1°, one north of the equator and one south; acts like an opposition.
 - **coordinate**: A longitude, latitude, or azimuth pair for a body or observer, validated as the LATITUDE and LONGITUDE inputs.
 - **crab**: The Crab Nebula, M1, tracked as a deep-sky point in the ephemeris and the attribute tree.
-- **cradle**: Quadruple pattern in QUADRUPLE_SHAPES: three sextiles in a row whose ends oppose, spanned by two trines.
+- **cradle**: Quadruple pattern in COMPOUND_PATTERNS: three sextiles in a row whose ends oppose, spanned by two trines.
 - **crescent**: Moon phase span of 45 degrees of elongation from new Moon toward first quarter, one of the eight phases the caelundas times.
 - **culmination**: The moment a body reaches its highest altitude in the sky, used for lunar zenith events and the rise and set detection.
 - **danjon**: Limit named for Danjon in eclipse geometry comments, the angular threshold where the Moon's limb touches the shadow boundary.
@@ -105,17 +105,17 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **great**: First word of Great Attractor, the deep-sky point where the Local Group is pulled.
 - **greenwich**:
 - **groupable**:
-- **hammer**: Triple pattern in TRIPLE_SHAPES, Thor's hammer: two bodies in square, each sesquiquadrate the focal third.
+- **hammer**: Triple pattern in COMPOUND_PATTERNS, Thor's hammer: two bodies in square, each sesquiquadrate the focal third.
 - **harmonic**: Aspect defined by a multiple of the 360-degree circle, such as the 5th or 12th harmonic, beyond the classic major aspects.
 - **haumea**: The trans-Neptunian dwarf planet Haumea, tracked as a body in the ephemeris and the attribute tree.
 - **hebe**: The main-belt minor planet Hebe, tracked as a body with its own symbol.
 - **hexadecan**: One of sixteen equal solar longitude thresholds in the annual solar cycle, each producing its own named calendar event.
-- **hexagram**: Six-body Star of David pattern of six trines and six sextiles, declared as a polygram shape.
+- **hexagram**: Six-body Star of David pattern of six trines and six sextiles, declared in COMPOUND_PATTERNS.
 - **hipparco**: Stem of Hipparcos, the star survey whose catalog number keys the stars table as hipparcos_number and ends each constellation edge.
 - **hor**: Constellation abbreviation for Horologium in the skyfield seed data, one of its non-zodiac constellations.
 - **horizon**: The observer's visible boundary of sky, where altitude zero sits, used to define rise, set, and twilight thresholds.
 - **horizontal**: Coordinate frame of azimuth and elevation measured from the observer's horizon, the frame Sun and Moon altitudes are reported in.
-- **hourglass**: Quadruple pattern in QUADRUPLE_SHAPES: two oppositions joined by semisquare and sesquiquadrate aspects.
+- **hourglass**: Quadruple pattern in COMPOUND_PATTERNS: two oppositions joined by semisquare and sesquiquadrate aspects.
 - **hygiea**: The main-belt minor planet Hygiea, tracked as a body in the ephemeris and the attribute tree.
 - **illumination**: Fraction of a body's disc that is lit, computed as an ephemeris series but deliberately not used to time Moon phases.
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
@@ -157,7 +157,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **moon**: Earth's natural satellite, the body whose phases, rise and set, and apsides this calendar detects.
 - **moonrise**: Daily-cycle event for the instant the Moon's upper limb appears above the horizon, detected for each day.
 - **moonset**: Daily-cycle event for the instant the Moon's upper limb dips below the horizon, detected for each day.
-- **mystic**: First word of the mystic rectangle in QUADRUPLE_SHAPES: two oppositions linked by sextiles and trines.
+- **mystic**: First word of the mystic rectangle in COMPOUND_PATTERNS: two oppositions linked by sextiles and trines.
 - **nadir**: Lowest altitude a body reaches each day, timed as the lunar or solar nadir daily-cycle event.
 - **nautical**: Twilight stage between civil and astronomical, detected as dawn and dusk boundary events for each day.
 - **nebula**: A cloud of gas in the sky, as in the Orion and Crab nebula deep-sky points.
@@ -213,7 +213,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ra**: Right ascension column in the skyfield star catalog, the equatorial coordinate that positions each star.
 - **radial**: Describes motion along the line from Earth to a body, whose sign change marks each lunar or solar apsis.
 - **radius**: Apparent angular size of the Sun or Moon's disc, which the daily-cycle timing accounts for at rise and set.
-- **rectangle**: Second word of the mystic rectangle in QUADRUPLE_SHAPES, whose four bodies form a rectangle.
+- **rectangle**: Second word of the mystic rectangle in COMPOUND_PATTERNS, whose four bodies form a rectangle.
 - **reentry**: A retrograde body crossing back into the sign it left, which starts a new stay in that sign.
 - **refraction**: Atmospheric bending of light near the horizon, a 34 arcminute correction applied to rise and set times.
 - **repeller**: The Dipole Repeller, the void that large-scale flows move away from, a deep-sky point.
@@ -294,7 +294,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **westward**: Direction a planet crosses the Sun when its signed elongation falls through zero, marking an inferior or a Mars solar conjunction.
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.
-- **yod**: Three-body aspect pattern of a sextile base with two quincunxes meeting at an apex, detected by the triple-aspects service.
+- **yod**: Three-body aspect pattern of a sextile base with two quincunxes meeting at an apex, declared in COMPOUND_PATTERNS.
 - **zenith**: Highest altitude a body reaches each day, which daily cycles turn into solar noon and lunar culmination calendar events.
 - **zodiac**: Twelve tropical signs of 30 degrees each, the ecliptic segments that ingresses, decans, and sign mapping use here.
 

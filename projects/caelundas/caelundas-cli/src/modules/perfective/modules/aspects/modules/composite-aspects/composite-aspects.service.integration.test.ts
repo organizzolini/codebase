@@ -1,4 +1,5 @@
 import { Test } from "@nestjs/testing";
+import _ from "lodash";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -105,9 +106,21 @@ describe("compositeAspectsService integration", () => {
         "Forming",
         "Dissolving",
       ]);
-      expect(spans).toHaveLength(1);
-      expect(spans[0]?.description).toContain(`Moon`);
-      expect(spans[0]?.description).toContain(name);
+      const [forming, dissolving] = events;
+      const names = ["moon", ...SLOW_BODIES.slice(0, longitudes.length)]
+        .map((body) => _.startCase(body))
+        .toSorted();
+
+      expect(spans).toStrictEqual([
+        {
+          description: `${names.join(", ")} ${name}`,
+          end: dissolving?.start,
+          start: forming?.start,
+          summary: forming?.summary,
+          tags: forming?.tags.filter((tag) => tag !== "Forming"),
+        },
+      ]);
+      expect(spans[0]?.summary).not.toMatch(/forming|dissolving/u);
       expect(spans[0]?.start.isBefore(start)).toBe(true);
       expect(spans[0]?.end.isAfter(start)).toBe(true);
     },
