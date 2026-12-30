@@ -318,10 +318,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - Unselecting a table column also drops the sorts that need it (presentation's `useStatedQuery`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
-  `compact`), the shared bar draws its sheet: Group, Filter and Sort, with the date range
-  first in Filter, and the layout, Display's rows, View, Select, Page and the skyfield's controls behind the
-  fourth button. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
-  keeps only Filter. The closing button reads "Show N results" on every layout: `findTotal` counts the
+  `compact`), the shared bar draws its sheet, with the date range
+  first in Filter and every strip listed behind the ellipsis. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
+  has no Group or Sort. Its own controls are `SkyfieldPanel` there and `SkyfieldStrips` on a wide desktop, both from
+  `useSkyfieldStrips`. The panel stays short enough to leave the sky's center in view, and its sliders move the
+  sky live and write the link once they rest, as a drag does (`useSkyfieldDials`). The closing button reads "Show N results" on every layout: `findTotal` counts the
   groups of the load's top level, or its events when it read no groups.
 - **Deviations from the query spec (#2755).** `selecting` and `metrics` are sent only for the table layout (`toQueries`), since month, week and timeline need
   names, times and attributes whatever the Select strip says. A metric sort is applied

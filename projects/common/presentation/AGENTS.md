@@ -289,6 +289,14 @@ ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
+**The sheet's order.** `STRIP_ORDER` is a desktop's order and a phone reverses it,
+in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
+there. The ellipsis lists every strip, those with a button included. A phone's
+buttons show an icon in place of the name, or the name with `icons={false}`, and
+share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
+no room for more. An entry with `keepsPage` leaves the page in view and in use
+beside it, with a Close button in its corner.
+
 **Values and ranges under the inputs.** A typed attribute that lists values of
 its own (its children in the index) has them ticked under its inputs, headed
 Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`

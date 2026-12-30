@@ -78,7 +78,7 @@ appears, and is ticked, under each. Each value shows its count of numbers; one n
 holds is greyed and cannot be picked. A number cites its OEIS sequences as links.
 
 On a phone, or with Compact query controls picked under Display, one sheet holds the
-strips.
+strips. A phone's bar names Filter, Sort, Group, View and Layout, and its ellipsis lists them all.
 
 ## Select menu
 
