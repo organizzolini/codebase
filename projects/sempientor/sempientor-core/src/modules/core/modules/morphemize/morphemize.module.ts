@@ -1,20 +1,21 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "@codebase/inference";
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+
+import { FileImportModule } from "../file-import/file-import.module";
 
 import { ReadDecompositionsModule } from "./modules/read-decompositions/read-decompositions.module";
 import { MorphemizeService } from "./morphemize.service";
 
 /**
  * Registers the morphemize service, which reads the lexicon through the
- * graph runs module.
+ * file import module.
  */
 @Module({
   controllers: [],
   exports: [MorphemizeService],
   imports: [
-    GraphRunsModule,
+    FileImportModule,
     SempientorDatabaseModule,
     ReadDecompositionsModule,
   ],

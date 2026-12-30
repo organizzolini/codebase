@@ -1,13 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
-import { GraphRunsService } from "@codebase/inference";
-import {
-  DataSource,
-  Morpheme,
-  Word,
-  WordMorpheme,
-} from "@codebase/sempientor-db";
+import { Morpheme, Word, WordMorpheme } from "@codebase/sempientor-db";
+
+import { FileImportService } from "../file-import/file-import.service";
 
 import { ReadDecompositionsService } from "./modules/read-decompositions/read-decompositions.service";
 import { EMPTY_MORPHEMIZE_SUMMARY } from "./morphemize.constants";
@@ -34,8 +30,7 @@ export class MorphemizeService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly dataSource: DataSource,
-    private readonly graphRuns: GraphRunsService,
+    private readonly fileImport: FileImportService,
     private readonly readDecompositionsService: ReadDecompositionsService,
   ) {}
 
@@ -44,25 +39,6 @@ export class MorphemizeService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The two runs' counts added; the resume point stays the first's. */
-  private addMorphemizeSummaries(
-    first: MorphemizeSummary,
-    second: MorphemizeSummary,
-  ): MorphemizeSummary {
-    return {
-      decomposed: first.decomposed + second.decomposed,
-      entriesRead: first.entriesRead + second.entriesRead,
-      linesRead: first.linesRead + second.linesRead,
-      malformed: first.malformed + second.malformed,
-      otherLanguage: first.otherLanguage + second.otherLanguage,
-      partsWritten: first.partsWritten + second.partsWritten,
-      resumedFrom: first.resumedFrom,
-      splitsWritten: first.splitsWritten + second.splitsWritten,
-      unmatched: first.unmatched + second.unmatched,
-      unmorphemized: first.unmorphemized + second.unmorphemized,
-    };
-  }
 
   /** Writes one batch, then returns what it did. */
   private async commitBatch(
@@ -285,19 +261,12 @@ export class MorphemizeService {
     file: string,
     { batchSize }: MorphemizeOptions = {},
   ): Promise<MorphemizeSummary> {
-    const { results, resumedFrom } = await this.graphRuns.runFile({
+    return this.fileImport.importFile({
       batchSize,
       command: "morphemize",
-      commit: async (lines) =>
-        this.dataSource.transaction(async (manager) =>
-          this.commitBatch(lines, manager),
-        ),
+      commit: async (lines, manager) => this.commitBatch(lines, manager),
+      empty: EMPTY_MORPHEMIZE_SUMMARY,
       file,
     });
-
-    return results.reduce(
-      (total, batch) => this.addMorphemizeSummaries(total, batch),
-      { ...EMPTY_MORPHEMIZE_SUMMARY, resumedFrom },
-    );
   }
 }

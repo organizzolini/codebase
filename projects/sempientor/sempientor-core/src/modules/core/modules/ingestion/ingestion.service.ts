@@ -1,14 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
-import { GraphRunsService } from "@codebase/inference";
 import {
-  DataSource,
   Pronunciation,
   pronunciationSource,
   Sense,
   Word,
 } from "@codebase/sempientor-db";
+
+import { FileImportService } from "../file-import/file-import.service";
 
 import {
   EMPTY_SUMMARY,
@@ -37,34 +37,13 @@ import type { EntityManager } from "typeorm";
 export class IngestionService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly dataSource: DataSource,
-    private readonly graphRuns: GraphRunsService,
-  ) {}
+  constructor(private readonly fileImport: FileImportService) {}
 
   // 🔐 Private Fields
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The two runs' counts added; the resume point stays the first's. */
-  private addSummaries(
-    first: IngestionSummary,
-    second: IngestionSummary,
-  ): IngestionSummary {
-    return {
-      entriesRead: first.entriesRead + second.entriesRead,
-      linesRead: first.linesRead + second.linesRead,
-      malformed: first.malformed + second.malformed,
-      otherLanguage: first.otherLanguage + second.otherLanguage,
-      pronunciationsWritten:
-        first.pronunciationsWritten + second.pronunciationsWritten,
-      resumedFrom: first.resumedFrom,
-      sensesWritten: first.sensesWritten + second.sensesWritten,
-      wordsWritten: first.wordsWritten + second.wordsWritten,
-    };
-  }
 
   /** Writes one batch, then returns what it wrote. */
   private async commitBatch(
@@ -255,19 +234,12 @@ export class IngestionService {
     file: string,
     { batchSize }: IngestionOptions = {},
   ): Promise<IngestionSummary> {
-    const { results, resumedFrom } = await this.graphRuns.runFile({
+    return this.fileImport.importFile({
       batchSize,
       command: "ingest",
-      commit: async (lines) =>
-        this.dataSource.transaction(async (manager) =>
-          this.commitBatch(lines, manager),
-        ),
+      commit: async (lines, manager) => this.commitBatch(lines, manager),
+      empty: EMPTY_SUMMARY,
       file,
-    });
-
-    return results.reduce((total, batch) => this.addSummaries(total, batch), {
-      ...EMPTY_SUMMARY,
-      resumedFrom,
     });
   }
 
