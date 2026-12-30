@@ -96,6 +96,7 @@ export function AttributeQueryStrip(
       attributes={attributes}
       either={edited?.either}
       failedAttributes={properties.failedAttributes}
+      isLoading={catalog.isLoading}
       limits={catalog.limits}
       onChange={handleChange}
       onClose={close}

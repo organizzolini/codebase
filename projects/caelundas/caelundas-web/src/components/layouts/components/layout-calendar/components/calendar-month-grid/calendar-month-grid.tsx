@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useSpanGroups } from "../../hooks/use-span-groups/use-span-groups";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { MONTH_CLASS_NAME } from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
@@ -56,11 +57,14 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getWeekNumber } = useWeekNumber();
   const grid = useMemo(() => getMonthGrid(anchor), [anchor]);
-  const month = useMemo(() => toGridSpan(grid), [grid]);
-  const weeks = useMemo(
-    () => grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
+  const { month, weeks } = useMemo(
+    () => ({
+      month: toGridSpan(grid),
+      weeks: grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
+    }),
     [grid],
   );
+  const { isUnread } = useSpanGroups({ groupColors, timeZone });
   const { places } = useBarPlaces(month, weeks);
   const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
 
@@ -82,6 +86,7 @@ export function CalendarMonthGrid(
   // 🎨 Markup
   return (
     <div
+      aria-busy={isUnread([month])}
       aria-label={title}
       className={className}
       data-slot="event-calendar-month-view"

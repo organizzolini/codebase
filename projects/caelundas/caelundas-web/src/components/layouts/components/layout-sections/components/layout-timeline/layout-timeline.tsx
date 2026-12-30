@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+
 import {
   type DateRangeNavigation,
   Gantt,
@@ -9,6 +11,7 @@ import { useGroupLevels } from "../../../../../calendar-page/components/index-ca
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { LayoutTimelineSkeleton } from "../../../../../layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton";
 
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
@@ -109,6 +112,14 @@ export function LayoutTimeline(
   } = properties;
 
   // 🪝 Hooks
+  const days = useMemo(
+    () => ({
+      anchor,
+      scale,
+      today: formatCalendarDate(new Date(), timeZone),
+    }),
+    [anchor, scale, timeZone],
+  );
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
   const open = useLayoutOpen();
   const levels = useGroupLevels(tree, open.read, open.prune);
@@ -138,7 +149,7 @@ export function LayoutTimeline(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // A grouped layout is loading until the load's tree lands.
+  // A grouped layout is loading, its days known, until the load's tree lands.
   if (grouping.levels.length > 0 && tree === null) {
     return (
       <div
@@ -146,7 +157,7 @@ export function LayoutTimeline(
         className={className}
         data-testid="layout-timeline"
       >
-        <LayoutTimelineSkeleton />
+        <LayoutTimelineSkeleton days={days} />
       </div>
     );
   }

@@ -11,6 +11,10 @@ export interface UseCalendarQueryProperties {
   /** The attributes query's rows. */
   attributes: readonly AttributeFieldsFragment[];
   facets: readonly FacetFieldsFragment[];
+  /**
+   * Whether the attributes and metrics are still to be read.
+   */
+  isUnread?: boolean | undefined;
   /** The layout drawn, which may lag the link's. */
   layout: LayoutName;
 }

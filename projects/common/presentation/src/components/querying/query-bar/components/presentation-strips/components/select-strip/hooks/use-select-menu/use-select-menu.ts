@@ -1,7 +1,9 @@
+import { QUERY_MENU_LOADING_REASON } from "../../../../../../../query-menu-tree/query-menu-tree.constants";
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "../../select-strip.constants";
 
 import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseMenuNodesResult } from "../../../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.types";
+import type { QueryMenuNode } from "../../../../../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryBarStripProperties,
   QueryCatalog,
@@ -67,6 +69,33 @@ function addChoice(
     children: nested,
     ...(isSelectable ? { node } : { picksLeaves: true }),
   });
+}
+
+/** The menu's rows below the attributes: the metrics, and that the rest is loading. */
+function toLastNodes(
+  { isLoading, metrics = [] }: QueryCatalog,
+  toNodes: UseMenuNodesResult["toNodes"],
+): QueryMenuNode[] {
+  const nodes: QueryMenuNode[] = [];
+
+  if (metrics.length > 0) {
+    nodes.push({
+      children: toNodes(metrics, METRIC_PREFIX),
+      label: "Metrics",
+      note: "Worked out for each group.",
+      value: "metrics",
+    });
+  }
+
+  if (isLoading === true) {
+    nodes.push({
+      disabled: true,
+      label: QUERY_MENU_LOADING_REASON,
+      value: "loading",
+    });
+  }
+
+  return nodes;
 }
 
 /**
@@ -167,7 +196,10 @@ function toSelectMenu(
     };
   }
 
-  const items = toNodes(rows, ATTRIBUTE_PREFIX);
+  const items = [
+    ...toNodes(rows, ATTRIBUTE_PREFIX),
+    ...toLastNodes(catalog, toNodes),
+  ];
   const { ranks, sections } = toSections(choices, attributes);
   const {
     limits: { selectingAttributes: maximum } = {},
@@ -180,15 +212,6 @@ function toSelectMenu(
       `${METRIC_PREFIX}${slug}`,
       findOption(options, slug) ?? { name: slug },
     );
-  }
-
-  if (options.length > 0) {
-    items.push({
-      children: toNodes(options, METRIC_PREFIX),
-      label: "Metrics",
-      note: "Worked out for each group.",
-      value: "metrics",
-    });
   }
 
   const chosen = [...sections.values(), measured];

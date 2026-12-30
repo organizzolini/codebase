@@ -90,7 +90,8 @@ function readPlaceholders(): (number | undefined)[] {
     ),
   ].map(
     (cell) =>
-      within(cell).queryByTestId("layout-group-placeholder")?.children.length,
+      within(cell).queryByTestId(/^(skeleton-pills|layout-group-placeholder)$/u)
+        ?.children.length,
   );
 }
 
@@ -247,6 +248,7 @@ describe(CalendarAllDay, () => {
     render(ui({ days: [new Date("2026-03-05T00:00:00Z")], mode: "grouped" }));
 
     expect(readPlaceholders()).toStrictEqual([3]);
+    expect(screen.getByTestId("calendar-all-day").ariaBusy).toBe("true");
   });
 
   it("draws nothing to wait for with no grouping", () => {
@@ -469,7 +471,7 @@ describe(CalendarAllDay, () => {
 
       expect(
         within(screen.getByRole("group", { name: "All week" })).getByTestId(
-          "layout-group-placeholder",
+          "skeleton-pills",
         ).children,
       ).toHaveLength(3);
     });

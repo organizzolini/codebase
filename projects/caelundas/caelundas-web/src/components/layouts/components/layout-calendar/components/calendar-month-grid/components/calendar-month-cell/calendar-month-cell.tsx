@@ -1,4 +1,4 @@
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 
 import {
   Popover,
@@ -6,17 +6,17 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
-import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { usePlacedGroups } from "../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
+  TODAY_PILL_CLASS_NAME,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
-import { useGridViews } from "../../hooks/use-grid-views/use-grid-views";
+
+import { CalendarDayName } from "./components/calendar-day-name/calendar-day-name";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
@@ -44,7 +44,7 @@ export interface CalendarMonthCellProperties {
 // 🧩 Component
 
 /**
- * Renders a day cell: its number, which alone opens its week, and its events as groups that open in place.
+ * Renders a day cell: its number, which alone opens its week, and its events as groups that open in place, placeholders until counted.
  */
 export function CalendarMonthCell(
   properties: Readonly<CalendarMonthCellProperties>,
@@ -61,54 +61,24 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useEventFormat();
-  const {
-    colorOf,
-    expanded,
-    failed,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
-  const { toCellView } = useGridViews();
-  const { toPlacedGroups } = usePlacedGroups();
-  const groups = useMemo(
-    () =>
-      toPlacedGroups(
-        loaded ?? [],
-        toCellView(day, {
-          colorOf,
-          colors: groupColors,
-          expanded,
-          failed,
-          leftOut: week,
-          spans,
-          timeZone,
-        }),
-      ),
-    [
-      colorOf,
-      day,
-      expanded,
-      failed,
-      groupColors,
-      loaded,
-      spans,
-      timeZone,
-      week,
-      toCellView,
-      toPlacedGroups,
-    ],
-  );
+  const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
+  const { hidden, shown } = useMemo(() => {
+    const groups = toCellGroups(day, week);
+
+    return {
+      hidden: groups?.slice(MONTH_GROUP_CAP) ?? [],
+      shown: groups?.slice(0, MONTH_GROUP_CAP) ?? null,
+    };
+  }, [day, week, toCellGroups]);
 
   // 🏗 Setup
-  const hidden = groups.length - MONTH_GROUP_CAP;
   const number = (
-    <span
-      className={`${DAY_PILL_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
+    <div
+      className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
       data-slot="event-calendar-month-day-number"
     >
-      {formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC")}
-    </span>
+      <CalendarDayName day={day} />
+    </div>
   );
 
   // 💪 Handlers
@@ -142,11 +112,11 @@ export function CalendarMonthCell(
         )}
       </div>
       <CalendarOpenGroups
-        groups={groups.slice(0, MONTH_GROUP_CAP)}
+        groups={shown}
         place={day}
         timeZone={timeZone}
       />
-      {hidden > 0 ? (
+      {hidden.length > 0 ? (
         <Popover>
           <PopoverTrigger
             render={
@@ -156,14 +126,14 @@ export function CalendarMonthCell(
               />
             }
           >
-            +{hidden} more groups
+            +{hidden.length} more groups
           </PopoverTrigger>
           <PopoverContent
             align="start"
             className="max-h-(--available-height) w-80 overflow-y-auto"
           >
             <CalendarOpenGroups
-              groups={groups.slice(MONTH_GROUP_CAP)}
+              groups={hidden}
               place={day}
               timeZone={timeZone}
             />

@@ -247,7 +247,9 @@ describe("index", () => {
     press(filters, "Dot Count");
     fireEvent.change(
       within(filters).getByRole("combobox", { name: "Comparison" }),
-      { target: { value: "AT_LEAST" } },
+      {
+        target: { value: "AT_LEAST" },
+      },
     );
     const input = within(filters).getByRole("spinbutton", { name: "Value" });
     fireEvent.change(input, { target: { value: "2" } });
@@ -442,14 +444,13 @@ describe("index", () => {
   it("offers to try again when the attributes cannot be read", async () => {
     expect.hasAssertions();
 
-    serveMeandersPageApi();
-    const router = getRouter();
-    vi.spyOn(router.options.context.queryClient, "query").mockRejectedValueOnce(
-      new Error("Down."),
-    );
-    await renderRoute(router, "/");
+    const api = serveMeandersPageApi();
+    api.failure = "Down.";
+    await renderRoute(getRouter(), "/");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    api.failure = undefined;
+    fireEvent.click(retry);
 
     await expect(
       screen.findByRole("button", { name: /^Arcade /u }),
@@ -551,5 +552,55 @@ describe("index", () => {
         .getByRole("treeitem", { name: /^Unseen/u })
         .getAttribute("aria-disabled"),
     ).toBe("true");
+  });
+
+  it("shows a link's query while the attributes are read, its view named", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    const release = api.hold();
+    await renderRoute(
+      getRouter(),
+      pathOf({
+        grouping: { levels: ["pattern"] },
+        viewing: { view: "arcade" },
+      }),
+    );
+
+    const view = await screen.findByRole("group", { name: "View" });
+    expect(within(view).getByText("Arcade")).toBeDefined();
+    expect(
+      within(screen.getByRole("group", { name: "Group" })).getByText("Pattern"),
+    ).toBeDefined();
+    expect(api.levels).toHaveLength(0);
+
+    release();
+
+    await screen.findByRole("button", { name: /^Arcade /u });
+    expect(screen.getByRole("group", { name: "View" })).toBe(view);
+  });
+
+  it("leaves the default sort in place after a change made while the attributes are read", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    const release = api.hold();
+    const router = getRouter();
+    await renderRoute(router, "/");
+    await screen.findByRole("group", { name: "Layout" });
+    const layouts = await openMenu("Layout");
+    press(layouts, "Table");
+
+    await waitFor(() => {
+      expect(router.state.location.search).toHaveProperty("layout", "table");
+    });
+    expect(router.state.location.search).not.toHaveProperty("sorting");
+    expect(router.state.location.search).not.toHaveProperty("grouping");
+    expect(router.state.location.search).not.toHaveProperty("selecting");
+
+    release();
+
+    await screen.findByRole("table");
+    expect(router.state.location.search).not.toHaveProperty("sorting");
   });
 });

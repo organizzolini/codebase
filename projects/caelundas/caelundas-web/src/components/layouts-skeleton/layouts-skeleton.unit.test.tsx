@@ -98,6 +98,35 @@ describe(LayoutsSkeleton, () => {
     expect(screen.getByRole("status").dataset["view"]).toBe("table");
   });
 
+  it.each([
+    ["calendar-year", "March"],
+    ["calendar-month", "Tue 10"],
+    ["calendar-week", "Tue 10"],
+    ["calendar-day", "Sun 8"],
+    ["timeline", "Tue 10"],
+  ] as const)("writes the link's dates in the %s", (layout, date) => {
+    render(
+      <LayoutsSkeleton
+        layout={layout}
+        rules={[
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-08", "2026-03-14"],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("status").textContent).toContain(date);
+  });
+
+  it("writes no date in the shell the build draws, whose day is not the reader's", () => {
+    expect(renderToString(<LayoutsSkeleton />)).not.toMatch(
+      /(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d|Week \d/u,
+    );
+  });
+
   it("is a busy status with a hidden label and nothing to press", () => {
     render(<LayoutsSkeleton layout="table" />);
 
