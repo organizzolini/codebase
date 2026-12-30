@@ -59,17 +59,23 @@ export {
   createQueryClient,
   isPassingFailure,
 } from "./components/querying/query-client/query-client.utilities";
+export * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules";
+export type * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules.types";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
 export * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog";
 export type * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog.types";
 export * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices";
 export type * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices.types";
+export * from "./components/querying/query-link/hooks/use-stated-query/use-stated-query";
+export type * from "./components/querying/query-link/hooks/use-stated-query/use-stated-query.types";
+export { DATE_FIELD } from "./components/querying/query-link/query-link.constants";
 export type * from "./components/querying/query-link/query-link.types";
 export {
   readQuery,
   toPathKey,
 } from "./components/querying/query-link/query-link.utilities";
+export * from "./components/querying/query-link/query-rules.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
   QueryMenuInput,
@@ -81,15 +87,6 @@ export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.cons
 export * from "./components/querying/query-results/components/heading-level/components/heading-item/heading-item";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
-export type {
-  QueryPageRead,
-  QueryReadKey,
-  QueryReadSettings,
-} from "./components/querying/query-results/hooks/use-query-read/use-query-read.types";
-export {
-  toLevelOptions,
-  toRowsOptions,
-} from "./components/querying/query-results/hooks/use-query-read/use-query-read.utilities";
 export * from "./components/querying/query-results/hooks/use-result-format/use-result-format";
 export type * from "./components/querying/query-results/hooks/use-result-format/use-result-format.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";

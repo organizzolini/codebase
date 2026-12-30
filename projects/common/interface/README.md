@@ -23,12 +23,12 @@ From `@codebase/interface`, for an API built on `@nestjs/graphql`:
 | `GRAPHQL_SERVER_OPTIONS`                                                                                     | Options every API shares; a request may list ten queries at most  |
 | `PageInfo`                                                                                                   | Relay page info object type                                       |
 | `Paginated`, `createEdgeType`                                                                                | Mixins that build a node's Relay connection and edge object types |
-| `NumberedPageInfo`, `NumberedPageInput`                                                                      | Numbered page info object type, and the abstract page input       |
+| `NumberedPageInfo`                                                                                           | Numbered page info object type                                    |
 | `Numbered`                                                                                                   | Mixin that builds a node's numbered page object type              |
 | `GraphqlServerService` (`GraphqlServerModule`)                                                               | Injectable: connections, cursors, and relation mapping below      |
 | `createConnection`, `createEdge`, `mapConnection`                                                            | Service methods: build and map Relay connections                  |
-| `toCursor`, `fromCursor`, `fromCursorSafe`, `encodeOffsetCursor`, `decodeOffsetCursor`                       | Service methods: opaque and offset cursors                        |
-| `mapRelation`, `mapRelations`, `mapRelationConnection`, `mapNullable*`                                       | Map an entity's relations, keeping `null` and unjoined relations  |
+| `toCursor`, `fromCursor`, `fromCursorSafe`, `encodeOffsetCursor`                                             | Service methods: opaque and offset cursors                        |
+| `mapRelation`, `mapRelationConnection`, `mapNullable*`                                                       | Map an entity's relations, keeping `null` and unjoined relations  |
 | `Connection`, `Edge`, `NumberedPage`, `GraphQLFields`, `GraphQLObjectOf`, `MappedFields`, `RelationKey`, ... | Types, including the entity-to-GraphQL-object contract            |
 
 ## graphql-client

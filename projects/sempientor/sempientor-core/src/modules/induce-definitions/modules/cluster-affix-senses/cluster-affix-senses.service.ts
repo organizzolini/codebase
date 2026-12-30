@@ -7,14 +7,12 @@ import { EMBEDDING_COLUMN_WIDTH } from "../../../embed-senses/embed-senses.const
 import {
   CENTROIDS_SQL,
   CLEAR_POSITIONS_SQL,
-  clusterAffixSensesInputSchema,
-  EMBEDDINGS_SQL,
   KEPT_DEFINITIONS_SQL,
   KEPT_PARTS_SQL,
-  MORPHEMES_SQL,
   MOVE_TO_SQL,
   NEW_MEMBERS_SQL,
   NEW_SENSES_SQL,
+  NEXT_MORPHEME_SQL,
   OCCURRENCES_SQL,
   REFRESH_WORD_SENSES_SQL,
   SENSES_SQL,
@@ -27,8 +25,6 @@ import type {
   AffixClustering,
   Assignment,
   CheckedClusterAffixSensesInput as Checked,
-  ClusterAffixSensesInput,
-  ClusterAffixSensesSummary,
   DefinedCluster,
   EmbeddedSense,
   MorphemeOccurrence,
@@ -65,21 +61,21 @@ export class ClusterAffixSensesService {
   /** The summary of a morpheme that was left alone. */
   private emptyStats(
     morpheme: MorphemeReference,
-    embedding: { model: null | string; reason: AffixClustering["skipReason"] },
+    embeddingModel: string,
   ): AffixClustering {
     return {
       assignedWords: 0,
       clusters: 0,
       droppedForAssignment: 0,
       droppedForWords: 0,
-      embeddingModel: embedding.model,
+      embeddingModel,
       form: morpheme.form,
       kind: morpheme.kind,
       morphemeId: morpheme.id,
       outlierSenses: 0,
       sensesClustered: 0,
       skipped: true,
-      skipReason: embedding.reason ?? "no-embedded-senses",
+      skipReason: "no-embedded-senses",
       unassignedWords: 0,
       unchangedClusters: 0,
     };
@@ -204,24 +200,6 @@ export class ClusterAffixSensesService {
     };
   }
 
-  /** The one model embedding the senses of the morpheme's words; none, or a mixed state, is a reason to skip. */
-  private async soleEmbedding(morphemeId: string): Promise<{
-    model: null | string;
-    reason: "mixed-embeddings" | "no-embedded-senses" | null;
-  }> {
-    const rows = await this.dataSource.query<{ model: string }[]>(
-      EMBEDDINGS_SQL,
-      [morphemeId],
-    );
-    const [only] = rows;
-
-    if (rows.length > 1) {
-      return { model: null, reason: "mixed-embeddings" };
-    }
-
-    return { model: only?.model ?? null, reason: null };
-  }
-
   /** The senses a morpheme has, each with its word morphemes in ascending order. */
   private async storedSenses(
     manager: Pick<EntityManager, "query">,
@@ -341,36 +319,6 @@ export class ClusterAffixSensesService {
 
   // 🌎 Public Methods
 
-  /** Clusters the named morpheme, or the `limit` with most words after skipping `offset`, a transaction each. */
-  async clusterAffixSenses(
-    input: ClusterAffixSensesInput = {},
-  ): Promise<ClusterAffixSensesSummary> {
-    const checked = clusterAffixSensesInputSchema.parse(input);
-    const morphemes = await this.dataSource.query<MorphemeReference[]>(
-      MORPHEMES_SQL,
-      [
-        checked.language,
-        checked.form ?? null,
-        checked.kind ?? null,
-        checked.limit,
-        checked.offset,
-        null,
-        null,
-      ],
-    );
-    const results: AffixClustering[] = [];
-
-    for (const morpheme of morphemes) {
-      const { clustering } = await this.writePlan(
-        await this.planMorpheme(morpheme, checked),
-      );
-
-      results.push(clustering);
-    }
-
-    return { affixes: results };
-  }
-
   /** The morpheme after the one with `wordCount` words and `id`, the next in order of most words first. */
   async nextMorpheme(
     scope: {
@@ -381,13 +329,11 @@ export class ClusterAffixSensesService {
     after: undefined | { id: string; wordCount: number },
   ): Promise<MorphemeReference | undefined> {
     const [morpheme] = await this.dataSource.query<MorphemeReference[]>(
-      MORPHEMES_SQL,
+      NEXT_MORPHEME_SQL,
       [
         scope.language,
         scope.form ?? null,
         scope.kind ?? null,
-        1,
-        0,
         after?.wordCount ?? null,
         after?.id ?? null,
       ],
@@ -401,18 +347,11 @@ export class ClusterAffixSensesService {
     morpheme: MorphemeReference,
     input: Checked,
   ): Promise<MorphemePlan> {
-    const embedding =
-      input.embeddingModel === undefined
-        ? await this.soleEmbedding(morpheme.id)
-        : { model: input.embeddingModel, reason: null };
-    const senses =
-      embedding.model === null
-        ? []
-        : await this.readSenses(morpheme.id, {
-            maximumSenses: input.maximumSenses,
-            model: embedding.model,
-          });
-    const skipped = this.emptyStats(morpheme, embedding);
+    const senses = await this.readSenses(morpheme.id, {
+      maximumSenses: input.maximumSenses,
+      model: input.embeddingModel,
+    });
+    const skipped = this.emptyStats(morpheme, input.embeddingModel);
 
     if (senses.length === 0) {
       return { morpheme, occurrences: [], planned: [], stats: skipped };
@@ -442,7 +381,6 @@ export class ClusterAffixSensesService {
         clusters: induced.clusters.length,
         droppedForAssignment: induced.droppedForAssignment,
         droppedForWords: induced.droppedForWords,
-        embeddingModel: embedding.model,
         outlierSenses: induced.outlierSenses,
         sensesClustered: senses.length - induced.outlierSenses,
         skipped: false,

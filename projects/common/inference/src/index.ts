@@ -41,7 +41,6 @@ export { ThreadService } from "./modules/thread/thread.service";
 export type {
   ListThreadsOptions,
   ReadThreadOptions,
-  RenderThreadOptions,
   ThreadDetails,
   ThreadFormat,
   ThreadStatus,

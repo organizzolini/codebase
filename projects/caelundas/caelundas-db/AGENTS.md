@@ -55,7 +55,7 @@ src/
   index.ts                               # Public exports
   modules/database/                      # The database module
     database.module.ts                   # CaelundasDatabaseModule
-    database.service.ts                  # isConnected, refreshViews
+    database.service.ts                  # refreshViews
     database.constants.ts                # The project key
     data-source.constants.ts             # Entities, migrations, databaseDataSource
     modules/                             # *.entities.ts per module, several tables or views each

@@ -193,15 +193,4 @@ export class CompoundShapesService {
       }),
     );
   }
-
-  /**
-   * Every placement of `shape` in `edges`, by position, once per body set and
-   * focal body however many symmetries the shape has.
-   */
-  matchShape(
-    shape: CompoundShape<string>,
-    edges: readonly AspectBodies[],
-  ): Body[][] {
-    return this.placementsOf(shape, this.buildAdjacency(edges));
-  }
 }

@@ -54,7 +54,7 @@ export class TagCodebaseService {
       return 0;
     }
 
-    if (this.mainTipService.hasMovedFrom(base)) {
+    if (this.mainTipService.fetchTip() !== base) {
       this.mainTipService.stepAsideFrom(base);
 
       return 0;
