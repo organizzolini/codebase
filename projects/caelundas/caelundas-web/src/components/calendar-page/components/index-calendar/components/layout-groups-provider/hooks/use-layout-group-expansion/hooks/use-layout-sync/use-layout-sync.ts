@@ -9,23 +9,23 @@ import type {
 // 🧩 Hook
 
 /**
- * Keeps a layout's shared state in step with its levels: registers the groups it draws and answers Expand all.
+ * Keeps a layout's shared state in step with its facets: registers the groups it draws and answers Expand all.
  */
 export function useLayoutSync(
   properties: Readonly<UseLayoutSyncProperties>,
 ): UseLayoutSyncResult {
-  const { levels, open, query } = properties;
+  const { facets, open, query } = properties;
 
   // 🪝 Hooks
   useGroupRegistration({
     dispatch: open.dispatch,
-    groups: levels.groups ?? [],
+    groups: facets.groups ?? [],
     query,
   });
   useExpandAllAnswer({
-    expandAll: levels.expandAll,
+    expandAll: facets.expandAll,
     expansion: open.state.expansion,
-    levelCount: query?.grouping?.levels.length ?? 0,
+    facetCount: query?.grouping?.facets.length ?? 0,
     open: open.open,
   });
 

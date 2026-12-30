@@ -4,14 +4,15 @@ import type {
   CoordinateEphemeris,
   DistanceEphemeris,
 } from "../../../../../ephemeris/ephemeris.types";
+import type { SOLAR_YEAR_POINTS } from "./annual-solar-cycle.constants";
 import type { Moment } from "moment-timezone";
 
 /** Arguments used to build a single annual solar cycle event. */
 export interface BuildSolarCycleEventArguments {
   date: Moment;
   description: string;
-  summary: string;
-  tags: readonly string[];
+  symbol: string;
+  tag: string;
 }
 
 /** Arguments required to detect all annual solar cycle events at a minute. */
@@ -46,6 +47,9 @@ export interface SolarDistanceSample {
   current: number;
   previous: number;
 }
+
+/** One of the sixteen points of the solar year. */
+export type SolarYearPoint = (typeof SOLAR_YEAR_POINTS)[number];
 
 /** A span of the Sun's year between two of its points. */
 export interface SolarYearSpan {

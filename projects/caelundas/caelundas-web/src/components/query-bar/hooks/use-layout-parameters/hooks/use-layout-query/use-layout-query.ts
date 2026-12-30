@@ -21,9 +21,8 @@ import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
-import { useDisplayLink } from "../use-displaying/hooks/use-display-link/use-display-link";
 
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName, TimelineScale } from "../../layout-names.types";
@@ -48,7 +47,6 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const { toFirstPage } = useQueryCatalog();
   const { readLinkDays, toDatesSearch } = useDateRules();
   const { periodDates, snapLinkDays } = useCalendarDays();
-  const { toAllDayDisplay } = useDisplayLink();
   const value = useSearch({
     from: "/",
     select: ({ display, filtering, layout }) =>
@@ -64,20 +62,17 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 
     void navigate({
       replace,
+      resetScroll: !replace,
       search: (previous) => ({
-        ...(scale === undefined
+        ...(scale === undefined || day !== undefined
           ? toDaysSearch(
               previous,
-              { dates, day, layout: change.layout },
+              { dates, day, layout: change.layout, scale },
               { periodDates, readLinkDays, snapLinkDays, toDatesSearch },
             )
           : toScaleSearch(previous, scale, { periodDates, toDatesSearch })),
         pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
-        // A layout opens with its all-day rows as they come.
-        ...("layout" in change
-          ? { display: toAllDayDisplay(previous.display, "grouped") }
-          : {}),
-        // And without what it cannot draw: periods and metric sorts.
+        // A layout opens without what it cannot draw: periods and metric sorts.
         ...(change.layout === undefined
           ? {}
           : toLayoutDrawing(previous, change.layout, catalog)),
@@ -107,6 +102,7 @@ function toDaysSearch(
     dates: LinkDays | undefined;
     day: string | undefined;
     layout: LayoutName | undefined;
+    scale: TimelineScale | undefined;
   }>,
   {
     periodDates,
@@ -118,7 +114,7 @@ function toDaysSearch(
       Pick<UseDateRulesResult, "readLinkDays" | "toDatesSearch">
   >,
 ): CalendarSearch {
-  const { dates, day, layout } = change;
+  const { dates, day, layout, scale } = change;
   const linked = readLinkDays(previous.filtering?.rules);
 
   if (dates !== undefined) return toDatesSearch(previous, dates);
@@ -127,6 +123,7 @@ function toDaysSearch(
     return toPeriodSearch(previous, day, {
       layout,
       periodDates,
+      scale,
       toDatesSearch,
     });
   }
@@ -146,15 +143,15 @@ function toLayoutDrawing(
   layout: LayoutName,
   catalog: Readonly<MetricCatalog>,
 ): Pick<QueryParameters, "grouping" | "sorting"> {
-  const levels =
+  const facets =
     sorting === undefined || isMetricLayout(layout)
-      ? sorting?.levels
-      : dropMetricSorts(catalog, sorting.levels);
+      ? sorting?.facets
+      : dropMetricSorts(catalog, sorting.facets);
 
   // A key the link never named is not written.
   return {
     ...(grouping && { grouping: toOfferedGrouping(grouping, layout) }),
-    ...(levels && { sorting: levels.length === 0 ? undefined : { levels } }),
+    ...(facets && { sorting: facets.length === 0 ? undefined : { facets } }),
   };
 }
 
@@ -175,41 +172,43 @@ function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
 
 /** The grouping without the date groups a layout cannot draw; none when nothing is left. */
 function toOfferedGrouping(
-  { levels }: LevelsGrouping,
+  { facets }: FacetsGrouping,
   layout: LayoutName,
-): LevelsGrouping | undefined {
+): FacetsGrouping | undefined {
   const offered: string[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
-  for (const slug of levels) {
+  for (const slug of facets) {
     if (isOfferedGroup(slug, layout)) offered.push(slug);
   }
 
-  return offered.length === 0 ? undefined : { levels: offered };
+  return offered.length === 0 ? undefined : { facets: offered };
 }
 
-/** The link showing the period of a day that the layout, else the one shown, takes. */
+/** The link showing a day's period in the layout given, else the one shown, at a timeline scale when given. */
 function toPeriodSearch(
   previous: CalendarSearch,
   day: string,
   {
     layout,
     periodDates,
+    scale,
     toDatesSearch,
   }: Readonly<
     Pick<UseCalendarDaysResult, "periodDates"> &
       Pick<UseDateRulesResult, "toDatesSearch"> & {
         layout: LayoutName | undefined;
+        scale: TimelineScale | undefined;
       }
   >,
 ): CalendarSearch {
   const shown = layout ?? readOpeningLayout(previous.layout);
   const linked = readDates(previous.filtering?.rules);
-  const scale = linked === undefined ? undefined : fitScale(linked);
+  const shownScale = linked === undefined ? undefined : fitScale(linked);
 
   return toDatesSearch(
     previous,
-    periodDates(shown ?? "calendar-month", day, scale),
+    periodDates(shown ?? "calendar-month", day, scale ?? shownScale),
   );
 }
 

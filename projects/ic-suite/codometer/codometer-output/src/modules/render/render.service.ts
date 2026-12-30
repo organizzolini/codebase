@@ -5,7 +5,7 @@ import { ChangeTableService } from "./modules/change-table/change-table.service"
 import { MetricTablesService } from "./modules/metric-tables/metric-tables.service";
 import { SectionFitService } from "./modules/section-fit/section-fit.service";
 
-import type { RenderChangesArguments } from "./render.types";
+import type { RenderChangesArguments, RenderedChanges } from "./render.types";
 
 /** Renders what a branch changed as the body of codometer's report. */
 @Injectable()
@@ -38,7 +38,7 @@ export class RenderService {
     pullRequestUrl,
     report,
     types,
-  }: RenderChangesArguments): string {
+  }: RenderChangesArguments): RenderedChanges {
     const { items, metrics, sizes, unlisted, unreadTypes } = report;
     const { table, unnamedTable } = this.table.renderTable({
       items,
@@ -46,18 +46,30 @@ export class RenderService {
       types,
     });
 
-    return this.sectionFit.fit({
-      maximumCharacters,
-      parts: {
-        fold: this.metricTables.renderFold(metrics),
-        problems: this.problems.renderProblems(report),
-        sizes: this.metricTables.renderSizes({ baselineUrl, sizes }),
-        table,
-        unchanged: this.table.renderUnchanged({ items, types, unreadTypes }),
-        unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
-      },
-      unlistedCount: unlisted.length,
-      unnamedTable,
-    });
+    const parts = {
+      fold: this.metricTables.renderFold(metrics),
+      problems: this.problems.renderProblems(report),
+      sizes: this.metricTables.renderSizes({ baselineUrl, sizes }),
+      table,
+      unchanged: this.table.renderUnchanged({ items, types, unreadTypes }),
+      unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
+    };
+
+    return {
+      body: this.sectionFit.fit({
+        maximumCharacters,
+        parts,
+        unlistedCount: unlisted.length,
+        unnamedTable,
+      }),
+      // The table and the fold of unchanged types say nothing without items.
+      isUnchanged:
+        items.length +
+          parts.fold.length +
+          parts.problems.length +
+          parts.sizes.length +
+          parts.unlisted.length ===
+        0,
+    };
   }
 }

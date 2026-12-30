@@ -5,8 +5,8 @@
 **Type**: NestJS library package (`@codebase/interface`)
 
 **Purpose**: The one place a GraphQL API and its clients keep shared symbols
-and logic, as `@codebase/persistence` is for Postgres. Four modules: `cors` works out the CORS options an API's
-bootstrap enables; `graphql-server`
+and logic, as `@codebase/persistence` is for Postgres. Four modules: `api-bootstrap` starts an
+API with its CORS options and health probes; `graphql-server`
 holds the Relay connection, edge, and page info types, offset cursor and
 relation-mapping helpers, and the type contract that ties a GraphQL object to
 its TypeORM entity; `query-roots` reads a root in a grouping or sorting as its
@@ -17,8 +17,8 @@ See the [README](README.md) for the exports.
 
 The `.`, `./attributes` and `./client` entries import no workspace package, so any API can
 depend on them without inheriting an edge. `./testing` imports
-`@codebase/testing` to register its mock server, and the command line
-(`src/interface.main.ts`, run by path) uses `@codebase/observability`. It never
+`@codebase/testing` to register its mock server, while `./bootstrap` and the command
+line (`src/interface.main.ts`, run by path) use `@codebase/observability`. It never
 imports an application.
 
 ## Architecture Overview
@@ -34,7 +34,10 @@ imports an application.
 src/
   index.ts                          # Public API, the server modules only
   modules/
-    cors/                           # CorsService: the CORS options an API's bootstrap enables
+    api-bootstrap/
+      api-bootstrap.constants.ts    # corsOriginsSchema: an API's allowed origins, from its environment
+      api-bootstrap.utilities.ts    # bootstrapApi, the @codebase/interface/bootstrap entry
+      api-bootstrap.service.ts      # ApiBootstrapService: the CORS options it enables
     graphql-server/
       graphql-server.constants.ts   # GRAPHQL_SERVER_OPTIONS: how every API serves GraphQL
       graphql-server.entities.ts    # PageInfo
@@ -42,7 +45,7 @@ src/
       graphql-server.utilities.ts   # Paginated, createEdgeType: run at class definition
       graphql-server.service.ts     # Cursors, connections, mapRelation* helpers, injectable
     query-inputs/                   # The QueryInput shape and its Zod schema
-    query-outputs/                  # Heading, level page and catalog object types; attributes (./attributes entry)
+    query-outputs/                  # Heading, facet page and catalog object types; attributes (./attributes entry)
     query-roots/                    # QueryRootsService: a root in a grouping or sorting as its attributes
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths

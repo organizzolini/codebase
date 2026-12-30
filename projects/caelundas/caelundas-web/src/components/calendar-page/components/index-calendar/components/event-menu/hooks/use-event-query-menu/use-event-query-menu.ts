@@ -10,8 +10,8 @@ import { AttributeLead } from "../../../attribute-lead/attribute-lead";
 import { PERIOD_FORMATTERS } from "../../event-menu.constants";
 
 import type {
+  AttributeValue,
   CalendarEventRecord,
-  FacetValueFieldsFragment,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   DerivedPeriodId,
@@ -129,7 +129,7 @@ function readLocalHour(date: Date, timeZone: string): number {
  */
 function toQueryAttribute(
   field: EventGroupField,
-  value: FacetValueFieldsFragment,
+  value: AttributeValue,
 ): EventQueryAttribute {
   return {
     field,

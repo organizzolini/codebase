@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { findFixtureAttributes } from "../../../../../../../../../../../testing/calendar/calendar-attributes";
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
-import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { defaultGroup } from "../../../../../../../../../query-bar/query-string.utilities";
@@ -28,16 +28,16 @@ describe(useKeyedGroups, () => {
 
   describe("toKeyedGroups", () => {
     const SUBTYPES = createEventGroupFields([
-      facet({
+      valuedAttribute({
         id: "event-type",
         name: "Event Type",
         values: [
-          facetValue({
+          attributeValue({
             count: 1,
             id: "event-type-planetary",
             name: "Planetary",
           }),
-          facetValue({
+          attributeValue({
             count: 1,
             id: "event-type-eclipse",
             name: "Eclipse",
@@ -50,7 +50,7 @@ describe(useKeyedGroups, () => {
       colors: undefined,
       fields: SUBTYPES,
       grouping: {
-        levels: ["event-type"],
+        facets: ["event-type"],
       },
     };
 
@@ -101,7 +101,7 @@ describe(useKeyedGroups, () => {
       ]);
     });
 
-    it("nests the next level from each event's own attributes", () => {
+    it("nests the next facet from each event's own attributes", () => {
       const base = createRecord("fire", "2026-03-10T10:00:00Z", undefined, [
         "Planetary",
       ]);
@@ -115,7 +115,7 @@ describe(useKeyedGroups, () => {
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         grouping: {
-          levels: ["event-type", "fire"],
+          facets: ["event-type", "fire"],
         },
       });
 
@@ -157,7 +157,7 @@ describe(useKeyedGroups, () => {
         ...VIEW_KEYED,
         colors: new Map([["event-type-planetary", "blue"]]),
         grouping: {
-          levels: ["event-type", "fire"],
+          facets: ["event-type", "fire"],
         },
       });
 
@@ -196,8 +196,8 @@ describe(useKeyedGroups, () => {
         {
           colorOf: undefined,
           colors: undefined,
-          fields: createEventGroupFields(await findFixtureFacets()),
-          grouping: { levels: ["body"] },
+          fields: createEventGroupFields(await findFixtureAttributes()),
+          grouping: { facets: ["body"] },
         },
       );
 
@@ -209,7 +209,7 @@ describe(useKeyedGroups, () => {
     });
 
     it("groups by Event Type by default, then nests another field's values beneath", async () => {
-      const fields = createEventGroupFields(await findFixtureFacets());
+      const fields = createEventGroupFields(await findFixtureAttributes());
       const tree = toKeyedGroups(
         [
           attributed("square", [
@@ -222,7 +222,7 @@ describe(useKeyedGroups, () => {
           colorOf: undefined,
           colors: undefined,
           fields,
-          grouping: { levels: [...defaultGroup(fields).levels, "body"] },
+          grouping: { facets: [...defaultGroup(fields).facets, "body"] },
         },
       );
 

@@ -70,7 +70,7 @@ export function PickedFacet(
     listComparisons,
     strip,
   });
-  const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
+  const isAscending = query.sorting?.facets[at]?.order === "ASCENDING";
   const Arrow = isAscending ? ArrowUp : ArrowDown;
   const isGroup = strip === "group";
   const attribute = index.attributes.get(

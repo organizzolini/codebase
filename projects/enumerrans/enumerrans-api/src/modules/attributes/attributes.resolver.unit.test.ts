@@ -14,13 +14,15 @@ import { BucketsService } from "@codebase/enumerrans-core";
 import { GRAPHQL_SERVER_OPTIONS, QueryRootsService } from "@codebase/interface";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { LevelsService } from "../levels/levels.service";
+import { FacetsService } from "../facets/facets.service";
 import { NumbersCheckService } from "../numbers-query/modules/numbers-check/numbers-check.service";
 import { FractionService } from "../numbers-query/modules/numbers-map/modules/fraction/fraction.service";
 import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
@@ -62,7 +64,7 @@ describe(AttributesResolver, () => {
             query,
           },
         },
-        LevelsService,
+        FacetsService,
         BucketsService,
         RequestsService,
         NumbersMapService,
@@ -71,9 +73,11 @@ describe(AttributesResolver, () => {
         NumbersCheckService,
         NumbersPagingService,
         AnalyticalIngestService,
-        QuerySqlFilterService,
-        QuerySqlLevelService,
-        QuerySqlPageService,
+        QuerySqlFilteringService,
+        QuerySqlGroupingService,
+        QuerySqlPaginationService,
+        QuerySqlSelectingService,
+        QuerySqlSortingService,
         QueryRootsService,
       ],
     });
@@ -113,7 +117,7 @@ describe(AttributesResolver, () => {
   it("answers the constants with no database call at all", async () => {
     const answer = await ask(`
       attributes { slug name note oeis valueType operators isFilterable parents { slug order } implies }
-      limits { filterNodes groupingLevels }
+      limits { filterNodes groupingFacets }
       measures { slug }
       metrics { slug }
       oeis { id }

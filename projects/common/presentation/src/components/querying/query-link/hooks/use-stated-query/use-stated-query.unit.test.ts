@@ -43,16 +43,16 @@ describe(useStatedQuery, () => {
     it("keeps a shown column's sort, and one that needs no column", () => {
       const previous = {
         pagination: { page: 3, size: 25 },
-        sorting: { levels: [BY_NAME, BY_SIZE, COUNT] },
+        sorting: { facets: [BY_NAME, BY_SIZE, COUNT] },
       };
 
       expect(toColumnsQuery(previous, ["size"], defaults)).toStrictEqual({
         pagination: { page: 1, size: 25 },
         selecting: { attributes: ["size"] },
-        sorting: { levels: [BY_SIZE, COUNT] },
+        sorting: { facets: [BY_SIZE, COUNT] },
       });
       expect(toColumnsQuery(previous, [], defaults).sorting).toStrictEqual({
-        levels: [BY_NAME, COUNT],
+        facets: [BY_NAME, COUNT],
       });
     });
 
@@ -100,8 +100,8 @@ describe(useStatedQuery, () => {
           previous,
           {
             filtering: FILTERING,
-            grouping: { levels: ["type"] },
-            sorting: { levels: [BY_NAME] },
+            grouping: { facets: ["type"] },
+            sorting: { facets: [BY_NAME] },
           },
           DEFAULTS,
         ),
@@ -115,8 +115,8 @@ describe(useStatedQuery, () => {
 
     it.each([
       ["filter", { filtering: { rules: [] } }],
-      ["grouping", { filtering: FILTERING, grouping: { levels: ["sign"] } }],
-      ["sort", { filtering: FILTERING, sorting: { levels: [BY_SIZE] } }],
+      ["grouping", { filtering: FILTERING, grouping: { facets: ["sign"] } }],
+      ["sort", { filtering: FILTERING, sorting: { facets: [BY_SIZE] } }],
     ])("returns to the first page on a new %s", (_name, next) => {
       expect(
         toStatedQuery(previous, next, DEFAULTS).pagination,
@@ -125,28 +125,14 @@ describe(useStatedQuery, () => {
   });
 
   describe("toTickedDisplay", () => {
-    const exclusive = new Set(["cards", "icons"]);
-
     it("keeps what the layout hides", () => {
       expect(
         toTickedDisplay({
-          exclusive,
           linked: ["compare", "colors"],
           shown: ["colors"],
           ticked: ["emojis"],
         }),
       ).toStrictEqual(["compare", "emojis"]);
-    });
-
-    it("clears the other of an exclusive set as one is ticked", () => {
-      expect(
-        toTickedDisplay({
-          exclusive,
-          linked: ["icons", "colors"],
-          shown: ["icons", "colors"],
-          ticked: ["icons", "colors", "cards"],
-        }),
-      ).toStrictEqual(["colors", "cards"]);
     });
   });
 });

@@ -2,10 +2,11 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
-import { useGroupLevels } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import { useGroupFacets } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useTableColumns } from "../use-table-columns/use-table-columns";
 import { useTableRows } from "../use-table-rows/use-table-rows";
@@ -26,8 +27,8 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-const { LEVELS } = vi.hoisted(() => ({
-  LEVELS: {
+const { FACETS } = vi.hoisted(() => ({
+  FACETS: {
     error: null,
     expandAll: vi.fn(),
     failed: new Set<string>(),
@@ -40,9 +41,9 @@ const { LEVELS } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels"),
+  import("../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets"),
   () => ({
-    useGroupLevels: vi.fn(() => LEVELS),
+    useGroupFacets: vi.fn(() => FACETS),
   }),
 );
 
@@ -68,30 +69,21 @@ function useTableParts(
 ): UseLayoutDatabaseTableData {
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
-  const levels = useGroupLevels(properties.tree, open.read, open.prune);
+  const facets = useGroupFacets(properties.tree, open.read, open.prune);
 
-  return { columns, tableRows: useTableRows(properties, { levels, open }) };
+  return { columns, tableRows: useTableRows(properties, { facets, open }) };
 }
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
-  groups: [],
-  id,
-  name: `Event ${id}`,
-  note: "",
-  start: AT,
-  timezone: "UTC",
-}));
-const FACETS = [
-  facet({
+const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) =>
+  createEventRecord({ id, name: `Event ${id}`, start: AT }),
+);
+const VALUED_ATTRIBUTES = [
+  valuedAttribute({
     id: "type",
     name: "Type",
     values: [
-      facetValue({
+      attributeValue({
         count: 2,
         id: "aspect",
         name: "Aspect",
@@ -107,11 +99,11 @@ function renderTable(
     useTable({
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
-      facets: FACETS,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: null,
+      valuedAttributes: VALUED_ATTRIBUTES,
       ...properties,
     }),
   );
@@ -122,11 +114,11 @@ describe(useLayoutDatabaseTable, () => {
     const options = {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
-      facets: FACETS,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: null,
+      valuedAttributes: VALUED_ATTRIBUTES,
     };
     const { result } = renderHook(() =>
       useLayoutDatabaseTable(options, useTableParts(options)),
@@ -144,18 +136,18 @@ describe(useLayoutDatabaseTable, () => {
   it("keeps its colors and toolbar navigation across a rerender", () => {
     const onNavigationChange = vi.fn();
     const groupColors = new Map([["a", "#ff0000"]]);
-    const grouping = { levels: ["type"] };
+    const grouping = { facets: ["type"] };
     const anchor = new Date("2026-03-01T12:00:00.000Z");
     const { rerender, result } = renderHook(() =>
       useTable({
         anchor,
         events: EVENTS,
-        facets: FACETS,
         groupColors,
         grouping,
         onNavigationChange,
         timeZone: "UTC",
         tree: null,
+        valuedAttributes: VALUED_ATTRIBUTES,
       }),
     );
     const first = result.current;
@@ -182,12 +174,12 @@ describe(useLayoutDatabaseTable, () => {
       level: children === null ? 1 : 0,
     });
 
-    LEVELS.groups = [loaded("Aspect", [loaded("Sun", null)])] as never;
+    FACETS.groups = [loaded("Aspect", [loaded("Sun", null)])] as never;
 
     try {
       const { result } = renderTable({
         groupColors: new Map([["Aspect", "#ff0000"]]),
-        grouping: { levels: ["type", "body"] },
+        grouping: { facets: ["type", "body"] },
       });
 
       expect(result.current.nodeColors?.get("Aspect")).toBe("#ff0000");
@@ -195,7 +187,7 @@ describe(useLayoutDatabaseTable, () => {
         expect.any(String),
       );
     } finally {
-      LEVELS.groups = [] as never;
+      FACETS.groups = [] as never;
     }
   });
 
@@ -208,7 +200,7 @@ describe(useLayoutDatabaseTable, () => {
 
   it("leads a grouped table with the group column", () => {
     const { result } = renderTable({
-      grouping: { levels: ["type"] },
+      grouping: { facets: ["type"] },
     });
 
     expect(result.current.columns[0]?.kind).toBe("group");

@@ -1,27 +1,17 @@
-import { Test } from "@nestjs/testing";
-import { CommandRunnerModule, CommandRunnerService } from "nest-commander";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_MODEL,
-  SempientorDeterministicModelService,
-} from "@codebase/sempientor-core";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
+import { SempientorDeterministicModelService } from "@codebase/sempientor-core";
 
-import { captureStandardOutput } from "../../../../../testing/standard-output";
+import {
+  runCommand,
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorCli,
+} from "../../../../../testing/run-command";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { SempientorModelResult } from "@codebase/sempientor-core";
 import type { Type } from "@nestjs/common";
 import type { z } from "zod";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** Synthetic dictionary: lemma, part of speech, glosses. */
 const ENTRIES: [string, string, string[]][] = [
@@ -78,17 +68,8 @@ class RepliedModel extends SempientorDeterministicModelService {
 }
 
 /** The application module, imported after the environment is set. */
-let SempientorCliModule: Type<unknown>;
+let applicationModule: Type<unknown>;
 let database: DatabaseTestingModule;
-
-/** What one command run printed and what its service error handler received. */
-interface CommandResult {
-  /** What nest-commander handed its service error handler, which `main` turns into exit code 1. */
-  readonly failures: readonly Error[];
-
-  /** Everything the command wrote to standard output. */
-  readonly output: string;
-}
 
 /** The one value of an insert that returns `id`. */
 async function one(sql: string, parameters: unknown[]): Promise<string> {
@@ -98,48 +79,6 @@ async function one(sql: string, parameters: unknown[]): Promise<string> {
   );
 
   return rows[0]?.id ?? "";
-}
-
-/**
- * Runs a command through the real application module and runner, capturing its
- * output; the model, if given, replaces the one bound to OpenRouter.
- */
-async function runCommand(
-  argumentsList: readonly string[],
-  model?: RepliedModel,
-): Promise<CommandResult> {
-  const failures: Error[] = [];
-  const builder = Test.createTestingModule({
-    imports: [
-      CommandRunnerModule.forModule(SempientorCliModule, {
-        abortOnError: false,
-        errorHandler: (error: Error) => {
-          failures.push(error);
-        },
-        serviceErrorHandler: (error: Error) => {
-          failures.push(error);
-        },
-      }),
-    ],
-  });
-  const compiled = await (
-    model === undefined
-      ? builder
-      : builder.overrideProvider(SEMPIENTOR_MODEL).useValue(model)
-  ).compile();
-  const application = await compiled.init();
-
-  try {
-    const output = await captureStandardOutput(async () =>
-      application
-        .get(CommandRunnerService)
-        .run(["node", "sempientor-cli", ...argumentsList]),
-    );
-
-    return { failures, output };
-  } finally {
-    await application.close();
-  }
 }
 
 /** Builds the lexicon, the affixes with their senses, and `unhappy` stated as `un+happy`. */
@@ -200,22 +139,14 @@ async function semant(
   argumentsList: string[],
   model: RepliedModel = new RepliedModel(),
 ): ReturnType<typeof runCommand> {
-  return runCommand(["semant", ...argumentsList], model);
+  return runCommand(applicationModule, ["semant", ...argumentsList], model);
 }
 
 describe("sempientor-cli semant", () => {
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    ({ applicationModule, database } = await startSempientorCli());
     await seed();
-    ({ SempientorCliModule } =
-      await import("../../../../sempientor-cli.module"));
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
     await database.close();
@@ -375,7 +306,10 @@ describe("sempientor-cli semant", () => {
     vi.stubEnv("OPENROUTER_MODEL", undefined);
 
     try {
-      const { failures, output } = await runCommand(["semant", "unhappiness"]);
+      const { failures, output } = await runCommand(applicationModule, [
+        "semant",
+        "unhappiness",
+      ]);
 
       expect(failures.map((error) => error.message)).toStrictEqual([
         expect.stringContaining("set OPENROUTER_API_KEY and OPENROUTER_MODEL"),
@@ -391,7 +325,10 @@ describe("sempientor-cli semant", () => {
     vi.stubEnv("OPENROUTER_MODEL", undefined);
 
     try {
-      const { failures, output } = await runCommand(["semant", "happy"]);
+      const { failures, output } = await runCommand(applicationModule, [
+        "semant",
+        "happy",
+      ]);
 
       expect(failures).toStrictEqual([]);
       expect(output).toContain("## Dictionary");

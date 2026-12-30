@@ -3,8 +3,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { restoreRowLookups } from "../../../../../../../testing/row-lookups";
-import { statingColumns } from "../../../../../../../testing/stating-columns";
+import {
+  restoreRowLookups,
+  statingColumns,
+} from "../../../../../../../testing/subject-seeding";
 import { DatabaseSeedingService } from "../../../../../database/modules/database-seeding/database-seeding.service";
 import { SubjectService } from "../../../../subject.service";
 

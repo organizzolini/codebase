@@ -1,5 +1,5 @@
 import type { ExpressionTree } from "../../../attribute-expressions/attribute-expressions.types";
-import type { AttributeLevel } from "@codebase/meanderaw-db";
+import type { AttributeKind } from "@codebase/meanderaw-db";
 
 // 🏷️ Types
 
@@ -11,7 +11,7 @@ export interface AttributeDefinition extends AttributeFlags {
   readonly expression: ExpressionTree | null;
   /** The attribute key or `rows` or `columns`; null for a root, a field over flags, and a number's value. */
   readonly key: null | string;
-  readonly level: AttributeLevel;
+  readonly kind: AttributeKind;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;

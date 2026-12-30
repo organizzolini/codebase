@@ -47,7 +47,7 @@ interface EventAnswer {
 
 /** One group returned by calendarEvents. */
 interface GroupAnswer {
-  levels: { key: null | string; label: string }[];
+  facets: { key: null | string; label: string }[];
   values: ValueAnswer[];
 }
 
@@ -70,7 +70,7 @@ const CALENDAR_EVENTS_FIELDS = `
     totalCount
     pageInfo { count size page }
     nodes {
-      levels { key label }
+      facets { key label }
       values { field value }
     }
   }
@@ -233,7 +233,7 @@ describe(
       ]);
 
       expect(whole.eventPage).toBeNull();
-      expect(whole.groupPage?.nodes[0]?.levels).toStrictEqual([]);
+      expect(whole.groupPage?.nodes[0]?.facets).toStrictEqual([]);
       expect(unified.groupPage).toBeNull();
       expect(unified.timezone).toBe("America/New_York");
       expect(whole.groupPage?.nodes[0]?.values).toStrictEqual([
@@ -263,8 +263,8 @@ describe(
       expect.hasAssertions();
 
       const answer = await read({
+        facets: ["body"],
         filtering: [MARCH_RULE],
-        levels: ["body"],
         metrics: ["events"],
         sorting: [
           { field: "events", order: "DESCENDING" },
@@ -276,19 +276,19 @@ describe(
       expect(answer.groupPage?.totalCount).toBe(4);
       expect(answer.groupPage?.nodes).toStrictEqual([
         {
-          levels: [{ key: "body-mars", label: "Mars" }],
+          facets: [{ key: "body-mars", label: "Mars" }],
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: null, label: "Other" }],
+          facets: [{ key: null, label: "Other" }],
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: "body-venus", label: "Venus" }],
+          facets: [{ key: "body-venus", label: "Venus" }],
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: "body-moon", label: "Moon" }],
+          facets: [{ key: "body-moon", label: "Moon" }],
           values: [{ field: "events", value: 1 }],
         },
       ]);
@@ -305,7 +305,7 @@ describe(
       expect(answer.groupPage).toStrictEqual({
         nodes: [
           {
-            levels: [],
+            facets: [],
             values: [
               { field: "events", value: 0 },
               { field: "median-duration", value: null },
@@ -450,7 +450,7 @@ describe(
           query: { filtering: { root: ${dates} }, pagination: { page: 1, size: 2 } }
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c1: calendarEvents(
-          query: { filtering: { root: ${dates} }, grouping: { levels: ["body"] }, pagination: { page: 1, size: 100 } }
+          query: { filtering: { root: ${dates} }, grouping: { facets: ["body"] }, pagination: { page: 1, size: 100 } }
           metrics: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c2: calendarEvents(
@@ -468,8 +468,8 @@ describe(
           size: 2,
         }),
         read({
+          facets: ["body"],
           filtering: [MARCH_RULE],
-          levels: ["body"],
           metrics: ["events"],
         }),
         read({
@@ -532,15 +532,15 @@ describe(
 
       const [badGroupSecond, badSort, badSelect, withCounts] =
         await Promise.all([
-          ask({ levels: ["body", blockedAttribute.slug] }),
+          ask({ facets: ["body", blockedAttribute.slug] }),
           ask({
             sorting: [{ field: unsortableAttribute.slug, order: "ASCENDING" }],
           }),
           ask({ attributes: [unselectableAttribute.slug] }),
           read({
             attributes: ["name", "duration", "body"],
+            facets: ["body"],
             filtering: [MARCH_RULE],
-            levels: ["body"],
             metrics: ["events"],
           }),
         ]);
@@ -550,7 +550,7 @@ describe(
       expect(badSelect.errors?.[0]?.message).toMatch(/isSelectable/u);
 
       const mars = withCounts.groupPage?.nodes.find(
-        ({ levels }) => levels[0]?.key === "body-mars",
+        ({ facets }) => facets[0]?.key === "body-mars",
       );
 
       expect(mars?.values).toStrictEqual([
@@ -586,8 +586,8 @@ describe(
         const [byBody, openMars, openVenus, openOther, whole, otherWhole] =
           await Promise.all([
             read({
+              facets: ["body"],
               filtering: [dateRule],
-              levels: ["body"],
               metrics: ["events"],
               sorting: [{ field: "name", order: "ASCENDING" }],
             }),
@@ -618,15 +618,15 @@ describe(
         ]);
         expect(byBody.groupPage?.nodes).toStrictEqual([
           {
-            levels: [{ key: "body-jupiter", label: "Jupiter" }],
+            facets: [{ key: "body-jupiter", label: "Jupiter" }],
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body-mars", label: "Mars" }],
+            facets: [{ key: "body-mars", label: "Mars" }],
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body-venus", label: "Venus" }],
+            facets: [{ key: "body-venus", label: "Venus" }],
             values: [{ field: "events", value: 1 }],
           },
         ]);
@@ -696,8 +696,8 @@ describe(
       async function groups(asked: Asked): Promise<unknown[]> {
         const { groupPage } = await read({ filtering: [DATES], ...asked });
 
-        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
-          levels[0]?.key,
+        return (groupPage?.nodes ?? []).map(({ facets, values }) => [
+          facets[0]?.key,
           values[0]?.value,
         ]);
       }
@@ -748,14 +748,14 @@ describe(
         expect.hasAssertions();
 
         await expect(
-          groups({ levels: ["hour"], metrics: ["events"] }),
+          groups({ facets: ["hour"], metrics: ["events"] }),
         ).resolves.toStrictEqual([
           ["hour-12", 1],
           [null, 1],
         ]);
         await expect(
           groups({
-            levels: ["end-day"],
+            facets: ["end-day"],
             metrics: ["events"],
           }),
         ).resolves.toStrictEqual([
@@ -764,7 +764,7 @@ describe(
         ]);
         await expect(
           groups({
-            levels: ["hour"],
+            facets: ["hour"],
             metrics: ["total-duration"],
           }),
         ).resolves.toStrictEqual([
@@ -773,7 +773,7 @@ describe(
         ]);
         await expect(
           groups({
-            levels: ["hour"],
+            facets: ["hour"],
             metrics: ["events"],
             sorting: [{ field: "start", order: "ASCENDING" }],
           }),
@@ -784,7 +784,7 @@ describe(
         await expect(
           groups({
             attributes: ["start", "end", "duration"],
-            levels: ["hour"],
+            facets: ["hour"],
           }),
         ).resolves.toStrictEqual([
           ["hour-12", 1],
@@ -934,14 +934,14 @@ describe(
         await refreshAttributeViews(application.database);
 
         const answer = await read({
+          facets: ["day"],
           filtering: [on("date", "BETWEEN", "2026-12-15", "2026-12-15")],
-          levels: ["day"],
           metrics: ["events"],
         });
 
         expect(answer.groupPage?.nodes).toStrictEqual([
           {
-            levels: [
+            facets: [
               {
                 key: "day-2026-12-15",
                 label: "Tuesday, December 15, 2026",
@@ -1003,19 +1003,19 @@ describe(
 
         const [weekly, inner] = await Promise.all([
           read({
+            facets: ["body"],
             filtering: week,
-            levels: ["body"],
             metrics: ["events"],
           }),
           read({
+            facets: ["body"],
             filtering: within,
-            levels: ["body"],
             metrics: ["events"],
           }),
         ]);
         const counts = (answer: CalendarEventsResponse): unknown[] =>
-          (answer.groupPage?.nodes ?? []).map(({ levels, values }) => [
-            levels[0]?.key,
+          (answer.groupPage?.nodes ?? []).map(({ facets, values }) => [
+            facets[0]?.key,
             values[0]?.value,
           ]);
 
@@ -1036,17 +1036,17 @@ describe(
 
       const inserted: CalendarEvent[] = [];
       const dates = on("date", "BETWEEN", "1999-12-31", "2000-01-01");
-      const keys = async (level: string): Promise<unknown[]> => {
+      const keys = async (facet: string): Promise<unknown[]> => {
         const { groupPage } = await read({
+          facets: [facet],
           filtering: [dates],
-          levels: [level],
           metrics: ["events"],
           sorting: [{ field: "name", order: "ASCENDING" }],
         });
 
-        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
-          levels[0]?.key,
-          levels[0]?.label,
+        return (groupPage?.nodes ?? []).map(({ facets, values }) => [
+          facets[0]?.key,
+          facets[0]?.label,
           values[0]?.value,
         ]);
       };
@@ -1168,8 +1168,8 @@ describe(
           ...asked,
         });
 
-        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
-          ...levels.map(({ key }) => key),
+        return (groupPage?.nodes ?? []).map(({ facets, values }) => [
+          ...facets.map(({ key }) => key),
           values[0]?.value,
         ]);
       }
@@ -1220,11 +1220,11 @@ describe(
         });
       });
 
-      it("groups two levels, the events with no value under Other", async () => {
+      it("groups two facets, the events with no value under Other", async () => {
         expect.hasAssertions();
 
         await expect(
-          counted({ levels: [venus.field, "month"] }),
+          counted({ facets: [venus.field, "month"] }),
         ).resolves.toStrictEqual([
           ["body-jupiter", "month-2027-08", 1],
           ["body-venus", "month-2027-08", 1],
@@ -1235,7 +1235,7 @@ describe(
       it("lists the events of a path to a leaf", async () => {
         expect.hasAssertions();
 
-        const grouping = { levels: ["body", "month"] };
+        const grouping = { facets: ["body", "month"] };
 
         await expect(
           names({ ...grouping, path: [venus.key, "month/month-2027-08"] }),
@@ -1273,11 +1273,11 @@ describe(
             [null, 1],
           ],
         ],
-      ])("counts by %s as the last level", async (level, expected) => {
+      ])("counts by %s as the last facet", async (facet, expected) => {
         expect.hasAssertions();
 
         const groups = await counted({
-          levels: ["body", level],
+          facets: ["body", facet],
         });
         const totals = new Map<null | string, number>();
 
@@ -1305,8 +1305,8 @@ describe(
       async (edge, steps) => {
         expect.hasAssertions();
 
-        for (const levels of [[edge], ["body", edge]]) {
-          const body = await ask({ levels });
+        for (const facets of [[edge], ["body", edge]]) {
+          const body = await ask({ facets });
 
           expect(body.errors?.[0]?.message).toBe(
             `"${edge}" groups by one of its steps: ${steps}.`,

@@ -440,7 +440,14 @@ describe("metric layouts", () => {
       },
     );
 
-    await expect(screen.findByRole("status")).resolves.toBeDefined();
-    expect(screen.getByRole("status").dataset["layout"]).toBe("bars");
+    const loading = await screen.findByTestId("layout-loading");
+
+    expect(
+      within(loading).getAllByTestId("skeleton-chart-card").length,
+    ).toBeGreaterThan(0);
+    // The metrics the link leaves to the layout are named in the bar meanwhile.
+    expect(screen.getByRole("group", { name: "Select" }).textContent).toContain(
+      "Events",
+    );
   });
 });

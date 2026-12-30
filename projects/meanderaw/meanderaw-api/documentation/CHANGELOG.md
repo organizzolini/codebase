@@ -1,3 +1,25 @@
+## 0.0.17 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **interface:** ♻️ start every api from one shared bootstrap ([#4436](https://github.com/organizzolini/codebase/pull/4436), [#4432](https://github.com/organizzolini/codebase/issues/4432))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **persistence:** ♻️ give each part of a query its own service ([#4374](https://github.com/organizzolini/codebase/pull/4374), [#4373](https://github.com/organizzolini/codebase/issues/4373))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.40
+
+## 0.0.16 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.39
+
 ## 0.0.15 (2026-12-30)
 
 ### 🚀 Features

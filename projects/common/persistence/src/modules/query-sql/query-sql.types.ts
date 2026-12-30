@@ -15,18 +15,9 @@ export interface QuerySqlCondition {
   readonly values: readonly string[];
 }
 
-/** One heading of an opened path. */
-export interface QuerySqlHeading {
-  /** The level's attribute. */
-  readonly field: string;
-
-  /** The heading's slug. */
-  readonly value: string;
-}
-
-/** One level of headings to compile. */
-export interface QuerySqlLevelQuery {
-  /** The level's attribute. */
+/** One facet of headings to compile. */
+export interface QuerySqlGroupingQuery {
+  /** The facet's attribute. */
   readonly field: string;
 
   /** What the records must match. */
@@ -43,6 +34,15 @@ export interface QuerySqlLevelQuery {
 
   /** The headings already opened. */
   readonly path?: readonly QuerySqlHeading[] | undefined;
+}
+
+/** One heading of an opened path. */
+export interface QuerySqlHeading {
+  /** The facet's attribute. */
+  readonly field: string;
+
+  /** The heading's slug. */
+  readonly value: string;
 }
 
 /** One column of a pass over a link table. */
@@ -146,7 +146,7 @@ export type QuerySqlOperator =
   | "starts-with";
 
 /** One page of records to compile. */
-export interface QuerySqlPageQuery {
+export interface QuerySqlPaginationQuery {
   /** Terms over a record, by column name, built after the filter. */
   readonly columns?:
     | Readonly<Record<string, (binder: QuerySqlBinder) => string>>
@@ -161,7 +161,7 @@ export interface QuerySqlPageQuery {
   /** The headings already opened. */
   readonly path?: readonly QuerySqlHeading[] | undefined;
 
-  /** What orders the records, the first level first. */
+  /** What orders the records, the first facet first. */
   readonly sorting?: readonly QuerySqlSorting[] | undefined;
 }
 
@@ -188,7 +188,7 @@ export interface QuerySqlPagingRequest {
   readonly source: string;
 }
 
-/** One level of a sorting. */
+/** One facet of a sorting. */
 export interface QuerySqlSorting {
   /** The attribute's slug. */
   readonly field: string;
@@ -206,6 +206,12 @@ export interface QuerySqlSortKey {
 
   /** The column's quoted name. */
   readonly name: string;
+}
+
+/** One term the records are ordered by, before it is a column. */
+export interface QuerySqlSortTerm extends Omit<QuerySqlSortKey, "name"> {
+  /** What is ordered by, as SQL. */
+  readonly term: string;
 }
 
 /** How one attribute is stored. */

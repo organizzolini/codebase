@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
-import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
+import { ApiBootstrapModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./{{nameKebabCase}}.constants";
@@ -21,7 +21,7 @@ import type { ApolloDriverConfig } from "@nestjs/apollo";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({ ...GRAPHQL_SERVER_OPTIONS }),
-    CorsModule,
+    ApiBootstrapModule,
     LoggerModule,
   ],
 })

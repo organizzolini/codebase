@@ -5,16 +5,16 @@ import {
   CONDITION_OPERATORS,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "./query-inputs.constants";
 
 // 🧬 Entities
 
-/** Which way a sort level orders. */
+/** Which way a sort facet orders. */
 export const SortOrder = {
   ASCENDING: "ascending",
   DESCENDING: "descending",
@@ -24,7 +24,7 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder];
 
 registerEnumType(SortOrder, {
-  description: "Which way a sort level orders.",
+  description: "Which way a sort facet orders.",
   name: "SortOrder",
 });
 
@@ -102,14 +102,14 @@ export class FilteringInput {
 }
 
 /**
- * The ordered group levels a query nests its results by.
+ * The ordered group facets a query nests its results by.
  */
 @InputType("GroupingInput")
 export class GroupingInput {
   @Field(() => [String], {
-    description: `Group slugs, outermost first; at most ${GROUPING_MAXIMUM_LEVELS}.`,
+    description: `Group slugs, outermost first; at most ${GROUPING_MAXIMUM_FACETS}.`,
   })
-  levels!: string[];
+  facets!: string[];
 }
 
 /**
@@ -138,10 +138,10 @@ export class SelectingInput {
 }
 
 /**
- * One level of a sort: the slug it orders by, and which way.
+ * One facet of a sort: the slug it orders by, and which way.
  */
-@InputType("SortLevelInput")
-export class SortLevelInput {
+@InputType("SortingFacetInput")
+export class SortingFacetInput {
   @Field(() => String, { description: "The slug to order by." })
   field!: string;
 
@@ -152,14 +152,14 @@ export class SortLevelInput {
 // 📤 Outputs
 
 /**
- * The ordered levels a query sorts by.
+ * The ordered facets a query sorts by.
  */
 @InputType("SortingInput")
 export class SortingInput {
-  @Field(() => [SortLevelInput], {
-    description: `Sort levels, most significant first; at most ${SORTING_MAXIMUM_LEVELS}.`,
+  @Field(() => [SortingFacetInput], {
+    description: `Sort facets, most significant first; at most ${SORTING_MAXIMUM_FACETS}.`,
   })
-  levels!: SortLevelInput[];
+  facets!: SortingFacetInput[];
 }
 
 /**
@@ -186,7 +186,7 @@ export class QueryInput {
   pagination!: PaginationInput;
 
   @Field(() => [String], {
-    description: `Filter slugs of the opened heading, from the top down; at most ${PATH_MAXIMUM_LENGTH}, and no more than the grouping levels.`,
+    description: `Filter slugs of the opened heading, from the top down; at most ${PATH_MAXIMUM_LENGTH}, and no more than the grouping facets.`,
     nullable: true,
   })
   path?: null | string[];

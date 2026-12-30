@@ -4,27 +4,27 @@ import { describe, expect, it } from "vitest";
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { useAttributeIndex } from "../../components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useLevelToggle } from "../use-level-toggle/use-level-toggle";
+import { useFacetToggle } from "../use-facet-toggle/use-facet-toggle";
 
 import { useAttributePicks } from "./use-attribute-picks";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../attribute-menu.types";
 
-const { pickedSlugs, toggleFilter, toLevels } = renderHook(() =>
+const { pickedSlugs, toFacets, toggleFilter } = renderHook(() =>
   useAttributePicks(),
 ).result.current;
-const { toggleLevel: toggleLevelWith } = renderHook(() => useLevelToggle())
+const { toggleFacet: toggleFacetWith } = renderHook(() => useFacetToggle())
   .result.current;
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
 
-const toggleLevel = (
-  index: Parameters<typeof toggleLevelWith>[0],
-  query: Parameters<typeof toggleLevelWith>[1],
-  at: Omit<Parameters<typeof toggleLevelWith>[2], "toLevels">,
-): ReturnType<typeof toggleLevelWith> =>
-  toggleLevelWith(index, query, { ...at, toLevels });
+const toggleFacet = (
+  index: Parameters<typeof toggleFacetWith>[0],
+  query: Parameters<typeof toggleFacetWith>[1],
+  at: Omit<Parameters<typeof toggleFacetWith>[2], "toFacets">,
+): ReturnType<typeof toggleFacetWith> =>
+  toggleFacetWith(index, query, { ...at, toFacets });
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 
@@ -46,9 +46,9 @@ const filtered = (...rules: readonly QueryFilterRule[]): QueryState => ({
   filtering: { rules },
 });
 
-const grouped = (...levels: readonly string[]): QueryState => ({
+const grouped = (...facets: readonly string[]): QueryState => ({
   ...EMPTY,
-  grouping: { levels },
+  grouping: { facets },
 });
 
 /** Ticks or clears each slash-joined path in turn. */
@@ -106,15 +106,15 @@ describe("attribute menu", () => {
       );
     });
 
-    it("keeps a level of it, which stands for itself", () => {
+    it("keeps a facet of it, which stands for itself", () => {
       const query = grouped("tone");
 
       expect([...pickedSlugs(INDEX, query, { strip: "group" })]).toStrictEqual([
         "tone",
       ]);
       expect(
-        toggleLevel(INDEX, query, { path: ["look", "color"], strip: "group" })
-          .grouping?.levels,
+        toggleFacet(INDEX, query, { path: ["look", "color"], strip: "group" })
+          .grouping?.facets,
       ).toStrictEqual(["tone", "color"]);
     });
 
@@ -122,7 +122,7 @@ describe("attribute menu", () => {
       const query = grouped("color");
 
       expect(toggleFilter(INDEX, query, { path: [] })).toBe(query);
-      expect(toggleLevel(INDEX, query, { path: [], strip: "group" })).toBe(
+      expect(toggleFacet(INDEX, query, { path: [], strip: "group" })).toBe(
         query,
       );
     });
@@ -421,7 +421,7 @@ describe("attribute menu", () => {
   describe("every node of every menu", () => {
     const start: QueryState = {
       ...filtered(rule("status", "IS", ["open"])),
-      grouping: { levels: ["kind"] },
+      grouping: { facets: ["kind"] },
     };
     // What has no box, is disabled, or would remove a required filter or group.
     const fixed: Record<AttributeStrip, readonly string[]> = {
@@ -452,7 +452,7 @@ describe("attribute menu", () => {
         ): QueryState =>
           strip === "filter"
             ? toggleFilter(INDEX, query, { path })
-            : toggleLevel(INDEX, query, { path, strip });
+            : toggleFacet(INDEX, query, { path, strip });
         const kept: string[] = [];
         const stuck: string[] = [];
 

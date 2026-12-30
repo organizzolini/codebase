@@ -5,14 +5,14 @@ import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
-  LevelPainter,
+  FacetPainter,
 } from "../../../../calendar-color-schemes.types";
 import type { UsePaintAttributesResult } from "./use-paint-attributes.types";
 
 // 🧩 Hook
 
 /**
- * Gives each value a level groups by a palette color.
+ * Gives each value a facet groups by a palette color.
  */
 export function usePaintAttributes(): UsePaintAttributesResult {
   // 🪝 Hooks
@@ -24,7 +24,7 @@ export function usePaintAttributes(): UsePaintAttributesResult {
    * Gives each value of a field the next palette color.
    */
   const paintAttributes = useCallback(
-    (field: EventGroupField, offset: number): LevelPainter => {
+    (field: EventGroupField, offset: number): FacetPainter => {
       const colors = new Map<string, string>();
       const legend: ColorLegendEntry[] = [];
 

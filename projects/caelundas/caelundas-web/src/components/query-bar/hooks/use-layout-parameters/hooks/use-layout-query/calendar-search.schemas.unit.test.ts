@@ -54,13 +54,13 @@ describe("calendar search schemas", () => {
 
     it("reads again what it read, so a written link round trips", () => {
       const search = {
-        display: ["compare", "emojis", "all-day-expanded"],
+        display: ["compare", "emojis", "icons"],
         filtering: { rules: [dateRule("2026-03-01", "2026-04-30")] },
-        grouping: { levels: ["type"] },
+        grouping: { facets: ["type"] },
         layout: "table",
         pagination: { page: 2, size: 250 },
         selecting: { attributes: ["name"], metrics: ["events"] },
-        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
         ...SKY,
       };
       const first = read(search);
@@ -129,13 +129,13 @@ describe("calendar search schemas", () => {
     });
 
     it("reads the sorts spelled as the API takes them, and refuses any other", () => {
-      const sorting = { levels: [{ field: "name", order: "ASCENDING" }] };
+      const sorting = { facets: [{ field: "name", order: "ASCENDING" }] };
 
       expect(read({ sorting })["sorting"]).toStrictEqual(sorting);
       expect(() =>
-        read({ sorting: { levels: [{ direction: "asc", key: "name" }] } }),
+        read({ sorting: { facets: [{ direction: "asc", key: "name" }] } }),
       ).toThrow("field");
-      expect(() => read({ sorting: { levels: "name" } })).toThrow("array");
+      expect(() => read({ sorting: { facets: "name" } })).toThrow("array");
     });
 
     it("reads the open groups as a list of at most 256 ids, and refuses any other", () => {
@@ -169,40 +169,40 @@ describe("calendar search schemas", () => {
 
     it.each([
       { grouping: [["type"]] },
-      { grouping: { levels: [] } },
-      { grouping: { levels: [1] } },
-      { grouping: { levels: "type" } },
-      { grouping: { levels: ["type"], lists: [] } },
+      { grouping: { facets: [] } },
+      { grouping: { facets: [1] } },
+      { grouping: { facets: "type" } },
+      { grouping: { facets: ["type"], lists: [] } },
       {
         grouping: {
-          levels: Array.from({ length: 17 }, (_, index) => String(index)),
+          facets: Array.from({ length: 17 }, (_, index) => String(index)),
         },
       },
     ])("refuses the grouping $grouping", (search) => {
       expect(calendarSearchSchema.safeParse(search).success).toBe(false);
     });
 
-    it("reads one slug a level, sixteen levels at most", () => {
-      const grouping = { levels: ["sign", "body"] };
+    it("reads one slug a facet, sixteen facets at most", () => {
+      const grouping = { facets: ["sign", "body"] };
 
       expect(read({ grouping })["grouping"]).toStrictEqual(grouping);
       expect(
         isRead({
           grouping: {
-            levels: Array.from({ length: 16 }, (_, index) => String(index)),
+            facets: Array.from({ length: 16 }, (_, index) => String(index)),
           },
         }),
       ).toBe(true);
     });
 
-    it("refuses a level named twice", () => {
-      expect(() => read({ grouping: { levels: ["body", "body"] } })).toThrow(
-        "Each group level names one attribute of its own.",
+    it("refuses a facet named twice", () => {
+      expect(() => read({ grouping: { facets: ["body", "body"] } })).toThrow(
+        "Each group facet names one attribute of its own.",
       );
     });
 
     it("refuses a period its layout does not offer", () => {
-      const grouping = { levels: ["end-day"] };
+      const grouping = { facets: ["end-day"] };
 
       expect(
         calendarSearchSchema.safeParse({ grouping, layout: "calendar-month" })
@@ -236,19 +236,17 @@ describe("calendar search schemas", () => {
 
     it("reads the display's names, an empty list turning everything off", () => {
       expect(read({ display: [] })["display"]).toStrictEqual([]);
-      expect(
-        read({ display: ["emojis", "all-day-contracted"] })["display"],
-      ).toStrictEqual(["emojis", "all-day-contracted"]);
+      expect(read({ display: ["emojis", "icons"] })["display"]).toStrictEqual([
+        "emojis",
+        "icons",
+      ]);
     });
 
     it.each([
       { display: "colors", name: "a lone name" },
       { display: ["glyphs"], name: "an unknown name" },
       { display: ["colors", "colors"], name: "a name twice" },
-      {
-        display: ["all-day-contracted", "all-day-expanded"],
-        name: "both all-day states",
-      },
+      { display: ["all-day-expanded"], name: "an all-day state" },
     ])("rejects a display holding $name", ({ display }) => {
       expect(() => read({ display })).toThrow(/display/u);
     });

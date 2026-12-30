@@ -2,6 +2,8 @@ import { render, renderHook } from "@testing-library/react";
 import { createElement, Fragment } from "react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useEventGroupTimeline } from "./use-event-group-timeline";
 
 const { createRowCaret, getRowPill } = renderHook(() => useEventGroupTimeline())
@@ -18,13 +20,7 @@ describe(useEventGroupTimeline, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useEventGroupTimeline());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.createRowCaret).toBe(first.createRowCaret);
-    expect(result.current.getRowPill).toBe(first.getRowPill);
+    expect(readChangedMembers(() => useEventGroupTimeline())).toStrictEqual([]);
   });
 
   it("draws a caret, right when closed and down when open", () => {

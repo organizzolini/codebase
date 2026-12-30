@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef as useReference } from "react";
 
-import type { RegisteredGroup } from "../../../use-group-levels/use-group-levels.types";
+import type { RegisteredGroup } from "../../../use-group-facets/use-group-facets.types";
 import type {
   UseGroupRegistrationProperties,
   UseGroupRegistrationResult,

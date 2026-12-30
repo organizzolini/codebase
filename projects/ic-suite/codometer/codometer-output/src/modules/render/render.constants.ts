@@ -3,8 +3,7 @@
 // 🔑 Public Constants
 
 /** Why a part of the section is missing. */
-export const TOO_LONG =
-  "because this description would be too long for GitHub.";
+export const TOO_LONG = "because this report would be too long.";
 
 /** Heading the rendered section is filed under. */
 export const HEADING = "## ⏲️ Codometer";

@@ -1,42 +1,29 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
 import {
   seedMorpheme,
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../testing/coinages";
+} from "../../../../../testing/database/coinages";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
 
 import { RenderSummariesModule } from "./render-summaries.module";
 import { RenderSummariesService } from "./render-summaries.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
 describe(RenderSummariesService, () => {
   let database: DatabaseTestingModule;
   let service: RenderSummariesService;
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [RenderSummariesModule],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(RenderSummariesModule);
     service = database.module.get(RenderSummariesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -46,7 +33,7 @@ describe(RenderSummariesService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("counts a survey's readings by flag, judgment and decision", async () => {
     expect.hasAssertions();

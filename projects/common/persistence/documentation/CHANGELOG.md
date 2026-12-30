@@ -1,3 +1,18 @@
+## 0.0.40 (2026-12-30)
+
+### 💅 Refactors
+
+- **testing:** ♻️ share the command-line main tests and terminal stand-in ([#4446](https://github.com/organizzolini/codebase/pull/4446), [#4444](https://github.com/organizzolini/codebase/issues/4444))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **persistence:** ♻️ share render, sync and import test setup ([#4413](https://github.com/organizzolini/codebase/pull/4413), [#4412](https://github.com/organizzolini/codebase/issues/4412))
+- **persistence:** ♻️ give each part of a query its own service ([#4374](https://github.com/organizzolini/codebase/pull/4374), [#4373](https://github.com/organizzolini/codebase/issues/4373))
+
+## 0.0.39 (2026-12-30)
+
+### 💅 Refactors
+
+- **persistence:** ♻️ share the condition of a query's filter and path ([#4369](https://github.com/organizzolini/codebase/pull/4369), [#4366](https://github.com/organizzolini/codebase/issues/4366))
+
 ## 0.0.38 (2026-12-30)
 
 ### 🚀 Features

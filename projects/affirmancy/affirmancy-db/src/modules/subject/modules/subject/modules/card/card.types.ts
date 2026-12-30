@@ -58,20 +58,13 @@ export interface CardSuitSeed extends LookupSeed {
 }
 
 /** A Lenormand card, as seeded; links are row names. */
-export interface LenormandCardSeed extends SubjectSeed {
+export interface LenormandCardSeed extends SharedCardSeed {
   readonly asteroid: null | string;
   /** The rank of the playing card the Lenormand card carries. */
   readonly cardRank: string;
-  readonly chakra: string;
-  readonly element: string;
-  readonly latinName: string;
-  readonly modality: string;
-  readonly planet: null | string;
   /** The suit of the playing card the Lenormand card carries. */
   readonly playingCardSuit: string;
-  readonly polarity: string;
   readonly sefirah: string;
-  readonly sign: null | string;
 }
 
 /** A playing-card suit, as seeded; `tarotSuit` names its tarot suit. */
@@ -80,19 +73,23 @@ export interface PlayingCardSuitSeed extends LookupSeed {
   readonly tarotSuit: string;
 }
 
-/** A tarot card, as seeded; links are row names. */
-export interface TarotCardSeed extends SubjectSeed {
-  /** The name of the sign decan of a pip card, else null. */
-  readonly astrologySignDecan: null | string;
-  /** Null for a major arcana. */
-  readonly cardRank: null | string;
+/** What every card is seeded with; links are row names. */
+export interface SharedCardSeed extends SubjectSeed {
   readonly chakra: string;
   readonly element: string;
-  readonly hebrewLetter: null | string;
   readonly latinName: string;
   readonly modality: string;
   readonly planet: null | string;
   readonly polarity: string;
   readonly sign: null | string;
+}
+
+/** A tarot card, as seeded; links are row names. */
+export interface TarotCardSeed extends SharedCardSeed {
+  /** The name of the sign decan of a pip card, else null. */
+  readonly astrologySignDecan: null | string;
+  /** Null for a major arcana. */
+  readonly cardRank: null | string;
+  readonly hebrewLetter: null | string;
   readonly suit: string;
 }

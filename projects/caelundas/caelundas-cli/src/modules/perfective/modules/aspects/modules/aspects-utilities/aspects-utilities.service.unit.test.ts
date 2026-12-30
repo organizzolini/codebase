@@ -136,23 +136,25 @@ describe(AspectsUtilitiesService, () => {
     });
 
     it("samples the minute before and after the one it is given", () => {
-      const sampled: string[] = [];
+      const sampled = new Set<string>();
 
       service.getActiveAspectBodies({
         aspects: ["opposite"],
-        bodies: ["mars"],
+        bodies: ["mars", "sun"],
         getLongitudesWindow: (window) => {
-          sampled.push(
-            window.previousMinute.toISOString(),
-            window.minute.toISOString(),
-            window.nextMinute.toISOString(),
-          );
+          for (const sample of [
+            window.previousMinute,
+            window.minute,
+            window.nextMinute,
+          ]) {
+            sampled.add(sample.toISOString());
+          }
           return steady(0);
         },
         minute,
       });
 
-      expect(sampled).toStrictEqual([
+      expect([...sampled]).toStrictEqual([
         "2026-10-01T03:59:00.000Z",
         "2026-10-01T04:00:00.000Z",
         "2026-10-01T04:01:00.000Z",

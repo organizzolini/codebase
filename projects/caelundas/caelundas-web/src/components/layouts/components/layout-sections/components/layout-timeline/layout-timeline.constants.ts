@@ -10,11 +10,22 @@ import {
   TIMELINE_UNIT_WIDTHS,
 } from "./hooks/use-layout-timeline-clusters/hooks/use-bar-clustering/use-bar-clustering.constants";
 
+import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
+
+const QUIET_LABELS = "[&_[data-slot=gantt-bar-label]]:hidden";
+
+const DAY_VIEW_CLASS = "min-h-0 flex-1 border-t";
+
+// A scale coarser than a day has no bar titles, and stacks the rows of
+// `TimelinePeriodRow` over the Gantt's own two in its header.
+const QUIET_VIEW_CLASS = `${DAY_VIEW_CLASS} ${QUIET_LABELS} [&_[data-slot=gantt-timeline-header]]:flex [&_[data-slot=gantt-timeline-header]]:flex-col`;
+
+const THREE_ROW_VIEW_CLASS = `${QUIET_VIEW_CLASS} [&_[data-slot=gantt-tree-header]]:h-24 [&_[data-slot=gantt-timeline-pane]_[data-slot=scroll-area]>[data-orientation=vertical]]:top-[97px]!`;
 
 // 🔑 Public Constants
 
@@ -32,17 +43,15 @@ export const ZOOM = { max: 3, min: 0.5, step: 0.25 };
 export const LANE_ROWS =
   "[&_[data-slot=gantt-row-group]:has(+[data-gantt-row-id*='#'])]:border-b-transparent";
 
-export const QUIET_LABELS = "[&_[data-slot=gantt-bar-label]]:hidden";
-
 /**
- * The timeline body's classes at a scale of a day.
+ * The timeline body's classes at each scale.
  */
-export const DAY_VIEW_CLASS = "min-h-0 flex-1 border-t";
-
-/**
- * The timeline body's classes at a coarser scale, with no bar titles.
- */
-export const QUIET_VIEW_CLASS = `${DAY_VIEW_CLASS} ${QUIET_LABELS}`;
+export const VIEW_CLASSES: Readonly<Record<TimelineScale, string>> = {
+  day: DAY_VIEW_CLASS,
+  month: THREE_ROW_VIEW_CLASS,
+  week: THREE_ROW_VIEW_CLASS,
+  year: `${QUIET_VIEW_CLASS} [&_[data-slot=gantt-tree-header]]:h-32 [&_[data-slot=gantt-timeline-pane]_[data-slot=scroll-area]>[data-orientation=vertical]]:top-[129px]!`,
+};
 
 // The column widths the clusters are sized by, handed to the Gantt rather
 // than left to its defaults, so the two always agree.

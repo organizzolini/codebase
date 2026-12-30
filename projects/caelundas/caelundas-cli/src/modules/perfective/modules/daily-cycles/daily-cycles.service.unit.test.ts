@@ -9,6 +9,7 @@ import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { CalendarService } from "../calendar/calendar.service";
 
 import { DailyCyclesBuilderService } from "./daily-cycles-builder.service";
+import { DAILY_CYCLE_POINTS } from "./daily-cycles.constants";
 import { DailyCyclesService } from "./daily-cycles.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
@@ -18,37 +19,21 @@ import type {
 } from "../../../ephemeris/ephemeris.types";
 import type { LogData } from "@codebase/observability";
 
-/** A horizon sample whose true elevation matches its apparent one unless given. */
-function horizon(
-  azimuth: number,
-  elevation: number,
-  trueElevation = elevation,
-): HorizonPosition {
-  return {
-    azimuth,
-    eclipticLatitude: 0,
-    eclipticLongitude: 0,
-    elevation,
-    semidiameter: 0.27,
-    trueElevation,
-  };
-}
-
-/** Three consecutive minutes of true elevation around `minute`, as an ephemeris. */
-function riseSetEphemeris(args: {
+/** Three consecutive minutes of elevation around `minute`, as an ephemeris. */
+function elevationEphemeris(args: {
+  elevations: readonly [previous: number, current: number, next: number];
   minute: Moment;
   semidiameter?: number;
-  trueElevations: [previous: number, current: number, next: number];
 }): AzimuthElevationEphemeris {
-  const { minute, semidiameter = 0.27, trueElevations } = args;
-  const [previous, current, next] = trueElevations;
-  const sample = (trueElevation: number): HorizonPosition => ({
+  const { elevations, minute, semidiameter = 0.27 } = args;
+  const [previous, current, next] = elevations;
+  const sample = (elevation: number): HorizonPosition => ({
     azimuth: 90,
     eclipticLatitude: 0,
     eclipticLongitude: 0,
-    elevation: trueElevation,
+    elevation,
     semidiameter,
-    trueElevation,
+    trueElevation: elevation,
   });
   return {
     [minute.clone().add(1, "minute").toISOString()]: sample(next),
@@ -107,138 +92,6 @@ describe(DailyCyclesService, () => {
     builder = await module.resolve(DailyCyclesBuilderService);
   });
 
-  describe("dailySolarCycle.events", () => {
-    describe("detect", () => {
-      it("detects solar zenith when sun reaches maximum elevation", () => {
-        const currentMinute = moment.utc("2024-03-21T12:00:00.000Z");
-        const previousMinute = currentMinute.clone().subtract(1, "minute");
-        const nextMinute = currentMinute.clone().add(1, "minute");
-
-        // Sun at local maximum elevation
-        const sunAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-          [currentMinute.toISOString()]: horizon(180, 45),
-          [nextMinute.toISOString()]: horizon(182, 44.9),
-          [previousMinute.toISOString()]: horizon(178, 44.9),
-        };
-
-        const events = service.getDailySolarCycleEvents({
-          minute: currentMinute,
-          sunAzimuthElevationEphemeris,
-        });
-
-        expect(events).toHaveLength(1);
-        expect(events[0]?.summary).toContain("Solar Zenith");
-        expect(events[0]?.tags).toContain("Daily Solar Cycle");
-      });
-
-      it("detects solar nadir when sun reaches minimum elevation", () => {
-        const currentMinute = moment.utc("2024-03-22T00:00:00.000Z");
-        const previousMinute = currentMinute.clone().subtract(1, "minute");
-        const nextMinute = currentMinute.clone().add(1, "minute");
-
-        // Sun at local minimum elevation (below horizon at night)
-        const sunAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-          [currentMinute.toISOString()]: horizon(0, -45),
-          [nextMinute.toISOString()]: horizon(2, -44.9),
-          [previousMinute.toISOString()]: horizon(358, -44.9),
-        };
-
-        const events = service.getDailySolarCycleEvents({
-          minute: currentMinute,
-          sunAzimuthElevationEphemeris,
-        });
-
-        expect(events).toHaveLength(1);
-        expect(events[0]?.summary).toContain("Solar Nadir");
-        expect(events[0]?.tags).toContain("Daily Solar Cycle");
-      });
-
-      it("returns empty array when no events occur", () => {
-        const currentMinute = moment.utc("2024-03-21T10:00:00.000Z");
-        const previousMinute = currentMinute.clone().subtract(1, "minute");
-        const nextMinute = currentMinute.clone().add(1, "minute");
-
-        // Sun in middle of sky, not at any threshold
-        const sunAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-          [currentMinute.toISOString()]: horizon(151, 30),
-          [nextMinute.toISOString()]: horizon(152, 31),
-          [previousMinute.toISOString()]: horizon(150, 29),
-        };
-
-        const events = service.getDailySolarCycleEvents({
-          minute: currentMinute,
-          sunAzimuthElevationEphemeris,
-        });
-
-        expect(events).toHaveLength(0);
-      });
-    });
-
-    describe("getSunriseEvent", () => {
-      it("creates a sunrise event with correct structure", () => {
-        const date = moment.utc("2024-03-21T06:30:00.000Z");
-
-        const event = builder.buildSunriseEvent(date);
-
-        expect(event.summary).toBe("☀️🔼 Sunrise");
-        expect(event.description).toBe("Sunrise");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Solar Cycle");
-        expect(event.tags).toContain("Solar");
-      });
-    });
-
-    describe("getSolarZenithEvent", () => {
-      it("creates a solar zenith event with correct structure", () => {
-        const date = moment.utc("2024-03-21T12:00:00.000Z");
-
-        const event = builder.buildSolarZenithEvent(date);
-
-        expect(event.summary).toBe("☀️⏫ Solar Zenith");
-        expect(event.description).toBe("Solar Zenith");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Solar Cycle");
-        expect(event.tags).toContain("Solar");
-      });
-    });
-
-    describe("getSunsetEvent", () => {
-      it("creates a sunset event with correct structure", () => {
-        const date = moment.utc("2024-03-21T18:30:00.000Z");
-
-        const event = builder.buildSunsetEvent(date);
-
-        expect(event.summary).toBe("☀️🔽 Sunset");
-        expect(event.description).toBe("Sunset");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Solar Cycle");
-        expect(event.tags).toContain("Solar");
-      });
-    });
-
-    describe("getSolarNadirEvent", () => {
-      it("creates a solar nadir event with correct structure", () => {
-        const date = moment.utc("2024-03-22T00:00:00.000Z");
-
-        const event = builder.buildSolarNadirEvent(date);
-
-        expect(event.summary).toBe("☀️⏬ Solar Nadir");
-        expect(event.description).toBe("Solar Nadir");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Solar Cycle");
-        expect(event.tags).toContain("Solar");
-      });
-    });
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       DailyCyclesService,
@@ -248,138 +101,68 @@ describe(DailyCyclesService, () => {
     expect(instance).toBeInstanceOf(DailyCyclesService);
   });
 
-  describe("dailyLunarCycle.events", () => {
-    describe("detect", () => {
-      it("detects lunar zenith when moon reaches maximum elevation", () => {
-        const currentMinute = moment.utc("2024-03-22T01:00:00.000Z");
-        const previousMinute = currentMinute.clone().subtract(1, "minute");
-        const nextMinute = currentMinute.clone().add(1, "minute");
+  describe("getBodyEvents", () => {
+    const minute = moment.utc("2024-03-21T12:00:00.000Z");
+    const solarTags = [
+      "Astronomy",
+      "Astrology",
+      "Daily Solar Cycle",
+      "Solar",
+      "Sun",
+    ];
+    const lunarTags = [
+      "Astronomy",
+      "Astrology",
+      "Daily Lunar Cycle",
+      "Lunar",
+      "Moon",
+    ];
 
-        // Moon at local maximum elevation
-        const moonAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-          [currentMinute.toISOString()]: horizon(180, 40),
-          [nextMinute.toISOString()]: horizon(182, 39.9),
-          [previousMinute.toISOString()]: horizon(178, 39.9),
-        };
+    it.each([
+      ["sun", "☀️🔼", "Sunrise", [-1.5, -0.8, 0.5], solarTags],
+      ["sun", "☀️⏫", "Solar Zenith", [44.9, 45, 44.9], solarTags],
+      ["sun", "☀️🔽", "Sunset", [0.5, -0.9, -1.5], solarTags],
+      ["sun", "☀️⏬", "Solar Nadir", [-44.9, -45, -44.9], solarTags],
+      ["moon", "🌙🔼", "Moonrise", [-1.5, -0.8, 0.5], lunarTags],
+      ["moon", "🌙⏫", "Lunar Zenith", [39.9, 40, 39.9], lunarTags],
+      ["moon", "🌙🔽", "Moonset", [0.5, -0.9, -1.5], lunarTags],
+      ["moon", "🌙⏬", "Lunar Nadir", [-39.9, -40, -39.9], lunarTags],
+    ] as const)(
+      "detects, for the %s, only %s %s",
+      (body, symbol, name, elevations, tags) => {
+        expect(
+          service.getBodyEvents({
+            body,
+            ephemeris: elevationEphemeris({ elevations, minute }),
+            minute,
+          }),
+        ).toStrictEqual([
+          {
+            description: name,
+            end: minute,
+            start: minute,
+            summary: `${symbol} ${name}`,
+            tags: [...tags, name],
+          },
+        ]);
+      },
+    );
 
-        const events = service.getDailyLunarCycleEvents({
-          minute: currentMinute,
-          moonAzimuthElevationEphemeris,
-        });
-
-        expect(events).toHaveLength(1);
-        expect(events[0]).toBeDefined();
-        expect(events[0]?.summary).toContain("Lunar Zenith");
-        expect(events[0]?.tags).toContain("Daily Lunar Cycle");
-      });
-
-      it("detects lunar nadir when moon reaches minimum elevation", () => {
-        const currentMinute = moment.utc("2024-03-21T13:00:00.000Z");
-        const previousMinute = currentMinute.clone().subtract(1, "minute");
-        const nextMinute = currentMinute.clone().add(1, "minute");
-
-        // Moon at local minimum elevation (below horizon during day)
-        const moonAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-          [currentMinute.toISOString()]: horizon(0, -40),
-          [nextMinute.toISOString()]: horizon(2, -39.9),
-          [previousMinute.toISOString()]: horizon(358, -39.9),
-        };
-
-        const events = service.getDailyLunarCycleEvents({
-          minute: currentMinute,
-          moonAzimuthElevationEphemeris,
-        });
-
-        expect(events).toHaveLength(1);
-        expect(events[0]).toBeDefined();
-        expect(events[0]?.summary).toContain("Lunar Nadir");
-        expect(events[0]?.tags).toContain("Daily Lunar Cycle");
-      });
-
-      it("returns empty array when no events occur", () => {
-        const currentMinute = moment.utc("2024-03-21T22:00:00.000Z");
-        const previousMinute = currentMinute.clone().subtract(1, "minute");
-        const nextMinute = currentMinute.clone().add(1, "minute");
-
-        // Moon in middle of sky, not at any threshold
-        const moonAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-          [currentMinute.toISOString()]: horizon(151, 30),
-          [nextMinute.toISOString()]: horizon(152, 31),
-          [previousMinute.toISOString()]: horizon(150, 29),
-        };
-
-        const events = service.getDailyLunarCycleEvents({
-          minute: currentMinute,
-          moonAzimuthElevationEphemeris,
-        });
-
-        expect(events).toHaveLength(0);
-      });
-    });
-
-    describe("getMoonriseEvent", () => {
-      it("creates a moonrise event with correct structure", () => {
-        const date = moment.utc("2024-03-21T20:30:00.000Z");
-
-        const event = builder.buildMoonriseEvent(date);
-
-        expect(event.summary).toBe("🌙🔼 Moonrise");
-        expect(event.description).toBe("Moonrise");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Lunar Cycle");
-        expect(event.tags).toContain("Lunar");
-      });
-    });
-
-    describe("getLunarZenithEvent", () => {
-      it("creates a lunar zenith event with correct structure", () => {
-        const date = moment.utc("2024-03-22T01:00:00.000Z");
-
-        const event = builder.buildLunarZenithEvent(date);
-
-        expect(event.summary).toBe("🌙⏫ Lunar Zenith");
-        expect(event.description).toBe("Lunar Zenith");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Lunar Cycle");
-        expect(event.tags).toContain("Lunar");
-      });
-    });
-
-    describe("getMoonsetEvent", () => {
-      it("creates a moonset event with correct structure", () => {
-        const date = moment.utc("2024-03-22T06:30:00.000Z");
-
-        const event = builder.buildMoonsetEvent(date);
-
-        expect(event.summary).toBe("🌙🔽 Moonset");
-        expect(event.description).toBe("Moonset");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Lunar Cycle");
-        expect(event.tags).toContain("Lunar");
-      });
-    });
-
-    describe("getLunarNadirEvent", () => {
-      it("creates a lunar nadir event with correct structure", () => {
-        const date = moment.utc("2024-03-21T13:00:00.000Z");
-
-        const event = builder.buildLunarNadirEvent(date);
-
-        expect(event.summary).toBe("🌙⏬ Lunar Nadir");
-        expect(event.description).toBe("Lunar Nadir");
-        expect(event.start).toStrictEqual(date);
-        expect(event.end).toStrictEqual(date);
-        expect(event.tags).toContain("Astronomy");
-        expect(event.tags).toContain("Daily Lunar Cycle");
-        expect(event.tags).toContain("Lunar");
-      });
-    });
+    it.each(["moon", "sun"] as const)(
+      "finds nothing while the %s climbs above the horizon",
+      (body) => {
+        expect(
+          service.getBodyEvents({
+            body,
+            ephemeris: elevationEphemeris({
+              elevations: [29, 30, 31],
+              minute,
+            }),
+            minute,
+          }),
+        ).toStrictEqual([]);
+      },
+    );
   });
 
   describe("rise and set", () => {
@@ -389,28 +172,25 @@ describe(DailyCyclesService, () => {
     const moonriseSummary = "🌙🔼 Moonrise";
     const moonsetSummary = "🌙🔽 Moonset";
 
-    function solarSummaries(
-      trueElevations: [number, number, number],
-    ): string[] {
+    function solarSummaries(elevations: [number, number, number]): string[] {
       return service
-        .getDailySolarCycleEvents({
+        .getBodyEvents({
+          body: "sun",
+          ephemeris: elevationEphemeris({ elevations, minute }),
           minute,
-          sunAzimuthElevationEphemeris: riseSetEphemeris({
-            minute,
-            trueElevations,
-          }),
         })
         .map((event) => event.summary);
     }
 
     function lunarSummaries(args: {
+      elevations: [number, number, number];
       semidiameter: number;
-      trueElevations: [number, number, number];
     }): string[] {
       return service
-        .getDailyLunarCycleEvents({
+        .getBodyEvents({
+          body: "moon",
+          ephemeris: elevationEphemeris({ minute, ...args }),
           minute,
-          moonAzimuthElevationEphemeris: riseSetEphemeris({ minute, ...args }),
         })
         .map((event) => event.summary);
     }
@@ -447,15 +227,15 @@ describe(DailyCyclesService, () => {
       // Threshold -(34 arcminutes + 0.3 degrees) = -0.8667 degrees.
       expect(
         lunarSummaries({
+          elevations: [-0.9, -0.86, -0.82],
           semidiameter: 0.3,
-          trueElevations: [-0.9, -0.86, -0.82],
         }),
       ).toContain(moonriseSummary);
       // Threshold -(34 arcminutes + 0.2 degrees) = -0.7667 degrees: not yet risen.
       expect(
         lunarSummaries({
+          elevations: [-0.9, -0.86, -0.82],
           semidiameter: 0.2,
-          trueElevations: [-0.9, -0.86, -0.82],
         }),
       ).not.toContain(moonriseSummary);
     });
@@ -463,14 +243,14 @@ describe(DailyCyclesService, () => {
     it("sets the Moon when its upper limb drops below refraction and its own semidiameter", () => {
       expect(
         lunarSummaries({
+          elevations: [-0.82, -0.86, -0.9],
           semidiameter: 0.3,
-          trueElevations: [-0.82, -0.86, -0.9],
         }),
       ).toContain(moonsetSummary);
       expect(
         lunarSummaries({
+          elevations: [-0.82, -0.86, -0.9],
           semidiameter: 0.2,
-          trueElevations: [-0.82, -0.86, -0.9],
         }),
       ).not.toContain(moonsetSummary);
     });
@@ -492,74 +272,38 @@ describe(DailyCyclesService, () => {
       ],
     });
 
-    it("spans each moonrise to the moonset after it as the Moon being up", () => {
-      const spans = service.detectProgressive([
-        crossing("2026-03-05T13:30:00Z", "Moonset"),
+    it("spans the Moon up from each moonrise to the moonset after it, and down from there to the next moonrise", () => {
+      const lunarTags = [
+        "Astronomy",
+        "Astrology",
+        "Daily Lunar Cycle",
+        "Lunar",
+        "Moon",
+      ];
+      const [rise, set, nextRise, nextSet] = [
         crossing("2026-03-04T23:50:00Z", "Moonrise"),
-        crossing("2026-03-05T23:50:00Z", "Moonrise"),
-        crossing("2026-03-06T14:10:00Z", "Moonset"),
-      ]);
-
-      expect(
-        spans.map((span) => [
-          span.summary,
-          span.start.toISOString(),
-          span.end.toISOString(),
-        ]),
-      ).toStrictEqual([
-        ["🌙 Moon Up", "2026-03-04T23:50:00.000Z", "2026-03-05T13:30:00.000Z"],
-        [
-          "🌑 Moon Down",
-          "2026-03-05T13:30:00.000Z",
-          "2026-03-05T23:50:00.000Z",
-        ],
-        ["🌙 Moon Up", "2026-03-05T23:50:00.000Z", "2026-03-06T14:10:00.000Z"],
-      ]);
-      expect(spans[0]?.tags).toStrictEqual([
-        "Astronomy",
-        "Astrology",
-        "Daily Lunar Cycle",
-        "Lunar",
-        "Moon",
-        "Moon Up",
-      ]);
-    });
-
-    it("spans each moonset to the moonrise after it as the Moon being down", () => {
-      const spans = service.detectProgressive([
-        crossing("2026-03-05T23:50:00Z", "Moonrise"),
         crossing("2026-03-05T13:30:00Z", "Moonset"),
+        crossing("2026-03-05T23:50:00Z", "Moonrise"),
         crossing("2026-03-06T14:10:00Z", "Moonset"),
-      ]);
+      ] as const;
+      const up = {
+        description: "Moon Up (Moonrise to Moonset)",
+        summary: "🌙 Moon Up",
+        tags: [...lunarTags, "Moon Up"],
+      };
 
       expect(
-        spans.map((span) => [
-          span.summary,
-          span.description,
-          span.start.toISOString(),
-          span.end.toISOString(),
-        ]),
+        service.detectProgressive([set, rise, nextSet, nextRise]),
       ).toStrictEqual([
-        [
-          "🌑 Moon Down",
-          "Moon Down (Moonset to Moonrise)",
-          "2026-03-05T13:30:00.000Z",
-          "2026-03-05T23:50:00.000Z",
-        ],
-        [
-          "🌙 Moon Up",
-          "Moon Up (Moonrise to Moonset)",
-          "2026-03-05T23:50:00.000Z",
-          "2026-03-06T14:10:00.000Z",
-        ],
-      ]);
-      expect(spans[0]?.tags).toStrictEqual([
-        "Astronomy",
-        "Astrology",
-        "Daily Lunar Cycle",
-        "Lunar",
-        "Moon",
-        "Moon Down",
+        { ...up, end: set.start, start: rise.start },
+        {
+          description: "Moon Down (Moonset to Moonrise)",
+          end: nextRise.start,
+          start: set.start,
+          summary: "🌑 Moon Down",
+          tags: [...lunarTags, "Moon Down"],
+        },
+        { ...up, end: nextSet.start, start: nextRise.start },
       ]);
     });
 
@@ -595,29 +339,30 @@ describe(DailyCyclesService, () => {
   });
 
   describe("bodies", () => {
-    const at = (hour: number): Moment => moment.utc({ hour });
+    /** Every point of a body's day, six hours apart from its rise. */
+    const dayOf = (body: "moon" | "sun"): DetectedCalendarEvent[] =>
+      DAILY_CYCLE_POINTS.filter((point) => point.body === body).map(
+        (point, index) =>
+          builder.buildPointEvent(point, moment.utc({ hour: index * 6 })),
+      );
 
     it("puts the Sun, and only the Sun, on every instant of the solar day", () => {
-      const events = [
-        builder.buildSolarNadirEvent(at(0)),
-        builder.buildSunriseEvent(at(6)),
-        builder.buildSolarZenithEvent(at(12)),
-        builder.buildSunsetEvent(at(18)),
-      ];
+      const events = dayOf("sun");
 
-      expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Sun"]),
-      );
+      expect(events.map((event) => bodiesOf(event))).toStrictEqual([
+        ["Sun"],
+        ["Sun"],
+        ["Sun"],
+        ["Sun"],
+      ]);
     });
 
     it("puts the Moon, and only the Moon, on the lunar day's instants and the spans paired from them", () => {
-      const instants = [
-        builder.buildLunarNadirEvent(at(0)),
-        builder.buildMoonriseEvent(at(6)),
-        builder.buildLunarZenithEvent(at(12)),
-        builder.buildMoonsetEvent(at(18)),
-        builder.buildMoonriseEvent(at(23)),
-      ];
+      const [rise, ...others] = dayOf("moon");
+      const nextRise = { ...rise, start: moment.utc({ hour: 23 }) };
+      const instants = [rise, ...others, nextRise].filter(
+        (event): event is DetectedCalendarEvent => event !== undefined,
+      );
       const spans = service.detectProgressive(instants);
 
       expect(spans.map((span) => span.summary)).toStrictEqual([

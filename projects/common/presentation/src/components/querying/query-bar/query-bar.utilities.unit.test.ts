@@ -29,12 +29,12 @@ interface InterfaceFilterNodeInput {
 
 interface InterfaceQueryInput {
   filtering?: null | { root: InterfaceFilterNodeInput };
-  grouping?: null | { levels: string[] };
+  grouping?: null | { facets: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
   selecting?: null | { attributes: string[] };
   sorting?: null | {
-    levels: { field: string; order: "ASCENDING" | "DESCENDING" }[];
+    facets: { field: string; order: "ASCENDING" | "DESCENDING" }[];
   };
   viewing?: null | { view: string };
 }
@@ -143,12 +143,12 @@ describe("query-bar utilities", () => {
       const grouped = {
         ...EMPTY_QUERY,
         filtering: { rules: [matches] },
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
       };
 
       expect(toQueryInput(grouped)).toMatchObject({
         filtering: { root: { and: [{ condition: { operator: "MATCHES" } }] } },
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
       });
       expect(toQueryInput(grouped)).not.toHaveProperty("sorting");
     });
@@ -245,10 +245,10 @@ describe("query-bar utilities", () => {
             ],
           },
         },
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         pagination: { page: 3, size: 25 },
         selecting: { attributes: ["digits", "prime"] },
-        sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
       });
     });
@@ -314,14 +314,14 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("filtering");
     });
 
-    it("sends the group levels, and never the opened headings", () => {
+    it("sends the group facets, and never the opened headings", () => {
       const input = toQueryInput({
         ...EMPTY_QUERY,
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         open: { even: 2 },
       });
 
-      expect(input.grouping).toStrictEqual({ levels: ["parity"] });
+      expect(input.grouping).toStrictEqual({ facets: ["parity"] });
       expect(input).not.toHaveProperty("open");
     });
 

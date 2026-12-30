@@ -14,7 +14,7 @@ import {
   LOCKED_TIMELINE_GROUPS,
 } from "./use-group-capabilities.constants";
 
-import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
+import type { ValuedAttribute } from "../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../use-group-query/event-groups.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseGroupCapabilitiesResult } from "./use-group-capabilities.types";
@@ -23,11 +23,11 @@ import type { QueryFacetModel } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives what the shared Group strip cannot know: which levels open and close, the hint, and the layout's own facets.
+ * Gives what the shared Group strip cannot know: which facets open and close, the hint, and the layout's own facets.
  */
 export function useGroupCapabilities(
   layout: LayoutName,
-  facets: readonly FacetFieldsFragment[],
+  valuedAttributes: readonly ValuedAttribute[],
 ): UseGroupCapabilitiesResult {
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
@@ -40,12 +40,12 @@ export function useGroupCapabilities(
   const locked = useMemo(() => {
     // The answer names each period.
     const names = new Map(
-      facets.map(({ period, periodName }) => [period, periodName]),
+      valuedAttributes.map(({ period, periodName }) => [period, periodName]),
     );
     const reason = `Set by the ${LAYOUT_LABELS[layout]} layout`;
     const toFacets = (periods: readonly DerivedPeriodId[]): QueryFacetModel[] =>
       periods.map((period) => {
-        const label = names.get(period) ?? period;
+        const label = names.get(period) ?? toWord(period);
 
         return {
           icon: createElement(AttributeLead, {
@@ -61,7 +61,7 @@ export function useGroupCapabilities(
     return layout === "timeline"
       ? { after: toFacets(LOCKED_TIMELINE_GROUPS[scale]), before: [] }
       : { after: [], before: toFacets(LOCKED_CALENDAR_GROUPS[layout] ?? []) };
-  }, [facets, layout, scale]);
+  }, [valuedAttributes, layout, scale]);
   // Month, week and day have no rows to section: the first group only colors.
   const hasRows = isDatabaseLayout(layout) || layout === "timeline";
 
@@ -98,4 +98,11 @@ export function useGroupCapabilities(
     onCollapseAll,
     onExpandAll,
   };
+}
+
+// 🔏 Private Functions
+
+/** A period's slug as a word, for while the answer that names it is unread. */
+function toWord(slug: string): string {
+  return `${slug.charAt(0).toUpperCase()}${slug.slice(1)}`;
 }

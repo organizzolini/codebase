@@ -24,4 +24,10 @@ describe(useHiddenStrips, () => {
 
     expect(result.current.hidden).toStrictEqual(left);
   });
+
+  it("keeps the table's Page strip while its page loads", () => {
+    const { result } = renderHook(() => useHiddenStrips("table", null, true));
+
+    expect(result.current.hidden).not.toContain("page");
+  });
 });

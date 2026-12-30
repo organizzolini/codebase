@@ -9,7 +9,7 @@ import { ROOT_SLUG } from "../calendar-builders";
 
 import type {
   CalendarEventsResultFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
 import type { MockCall, MockRule } from "./calendar-request";
@@ -56,8 +56,8 @@ interface ParsedSelection {
   metrics: string[];
 }
 
-/** The levels a group's days or months are counted by. */
-const PERIOD_LEVELS = [
+/** The facets a group's days or months are counted by. */
+const PERIOD_FACETS = [
   ["day", "end-day"],
   ["month", "end-month"],
 ] as const;
@@ -92,7 +92,7 @@ const CATALOG_SLUGS = new Set(
 );
 
 const VIEW_GROUP_KEYS: ReadonlySet<string> = new Set(
-  VIEWS.flatMap(({ search }) => search.grouping?.levels ?? []),
+  VIEWS.flatMap(({ search }) => search.grouping?.facets ?? []),
 );
 const COLUMN_NAMES: ReadonlySet<string> = new Set([
   "duration",
@@ -150,7 +150,7 @@ export function answerCalendarEvents(
     return {
       eventPage: null,
       groupPage: {
-        nodes: [{ levels: [], values }],
+        nodes: [{ facets: [], values }],
         pageInfo: { count: 1, page: 1, size },
         totalCount: 1,
       },
@@ -269,7 +269,7 @@ export function toFlags(attribute: FixtureAttribute): {
  */
 function buildEdgeBuckets(
   events: readonly FixtureEvent[],
-  field: (typeof PERIOD_LEVELS)[number][number],
+  field: (typeof PERIOD_FACETS)[number][number],
 ): GroupBucket[] {
   const open = events.filter((event) =>
     field.startsWith("end-") ? event.isEndOpen : event.isStartOpen,
@@ -285,7 +285,7 @@ function buildEdgeBuckets(
 }
 
 /**
- * Builds first-level group buckets from one grouping level's entries.
+ * Builds first-facet group buckets from one grouping facet's entries.
  */
 function buildGroupBuckets(
   events: readonly FixtureEvent[],
@@ -330,7 +330,7 @@ function buildGroupBuckets(
 }
 
 /**
- * The groups of one level, split by its events' start and end days or months when those follow it, and by no other level.
+ * The groups of one facet, split by its events' start and end days or months when those follow it, and by no other facet.
  */
 function buildGroupNodes(
   events: readonly FixtureEvent[],
@@ -338,33 +338,33 @@ function buildGroupNodes(
     attributes: CalendarApiAttributes;
     grouping: readonly (readonly string[])[];
     selection: ParsedSelection;
-    sorting: readonly SortLevelInput[];
+    sorting: readonly SortingFacetInput[];
     timezone: string;
   }>,
 ): CalendarGroupNode[] {
   const { attributes, grouping, selection, sorting, timezone } = context;
-  const [firstLevel = [], ...deeper] = grouping;
-  const edges = PERIOD_LEVELS.find(
-    (levels) => deeper.flat().join(",") === levels.join(","),
+  const [firstFacet = [], ...deeper] = grouping;
+  const edges = PERIOD_FACETS.find(
+    (facets) => deeper.flat().join(",") === facets.join(","),
   );
 
   if (deeper.length > 0 && edges === undefined) {
-    throw new Error("The web asks for one level, or one and its periods.");
+    throw new Error("The web asks for one facet, or one and its periods.");
   }
 
   const ordered = sortGroupBuckets(
-    buildGroupBuckets(events, attributes, firstLevel),
+    buildGroupBuckets(events, attributes, firstFacet),
     sorting,
     attributes,
   );
 
   return ordered.flatMap((bucket) => {
-    const level = { key: bucket.key, label: bucket.label };
+    const facet = { key: bucket.key, label: bucket.label };
 
     if (edges === undefined) {
       return [
         {
-          levels: [level],
+          facets: [facet],
           values: measureGroupBucket(bucket, selection, attributes, timezone),
         },
       ];
@@ -374,8 +374,8 @@ function buildGroupNodes(
 
     return buildEdgeBuckets(bucket.events, start).flatMap((started) =>
       buildEdgeBuckets(started.events, end).map((ended) => ({
-        levels: [
-          level,
+        facets: [
+          facet,
           { key: started.key, label: started.label },
           { key: ended.key, label: ended.label },
         ],
@@ -980,11 +980,11 @@ function measureMetric(
 }
 
 /**
- * Orders ungrouped events by `sorting` levels in declared priority order.
+ * Orders ungrouped events by `sorting` facets in declared priority order.
  */
 function orderUngroupedEvents(
   events: readonly FixtureEvent[],
-  sorting: readonly SortLevelInput[],
+  sorting: readonly SortingFacetInput[],
   attributes: CalendarApiAttributes,
 ): FixtureEvent[] {
   if (sorting.length === 0) {
@@ -1285,11 +1285,11 @@ function shapeEvent(
 }
 
 /**
- * Sorts group buckets by `SortLevelInput[]`.
+ * Sorts group buckets by `SortingFacetInput[]`.
  */
 function sortGroupBuckets(
   buckets: readonly GroupBucket[],
-  sorting: readonly SortLevelInput[],
+  sorting: readonly SortingFacetInput[],
   attributes: CalendarApiAttributes,
 ): GroupBucket[] {
   if (sorting.length === 0) {
@@ -1430,20 +1430,20 @@ function validateFilterItem(
 }
 
 /**
- * Validates every level in `grouping` against prefixes, existence, and `isGroupable`.
+ * Validates every facet in `grouping` against prefixes, existence, and `isGroupable`.
  */
 function validateGrouping(
   grouping: readonly (readonly string[])[],
   attributes: CalendarApiAttributes,
 ): void {
-  for (const level of grouping) {
-    if (level.length === 0) {
+  for (const facet of grouping) {
+    if (facet.length === 0) {
       throw new Error(
-        "A grouping level must contain at least one attribute or time key.",
+        "A grouping facet must contain at least one attribute or time key.",
       );
     }
 
-    for (const entry of level) {
+    for (const entry of facet) {
       if (entry.startsWith("attribute:")) {
         throw new Error(
           `Attribute keys must not use the "attribute:" prefix: "${entry}".`,
@@ -1463,7 +1463,7 @@ function validateGrouping(
         throw new Error(`Unknown grouping entry "${entry}".`);
       }
 
-      // A value is kept by its field's level, which its flag decides.
+      // A value is kept by its field's facet, which its flag decides.
       const field = attributes.byId.get(attribute.parentId ?? entry);
 
       if (!toFlags(field ?? attribute).isGroupable) {
@@ -1476,10 +1476,10 @@ function validateGrouping(
 }
 
 /**
- * Validates every sort level's field against prefixes, existence, and `isSortable`.
+ * Validates every sort facet's field against prefixes, existence, and `isSortable`.
  */
 function validateSorting(
-  sorting: readonly SortLevelInput[],
+  sorting: readonly SortingFacetInput[],
   attributes: CalendarApiAttributes,
 ): void {
   for (const { field } of sorting) {

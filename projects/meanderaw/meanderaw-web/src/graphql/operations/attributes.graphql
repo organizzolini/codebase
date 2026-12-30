@@ -29,10 +29,10 @@ query Attributes {
     }
     limits {
       filterNodes
-      groupingLevels
+      groupingFacets
       selectingAttributes
       sortingAttributes
-      sortingLevels
+      sortingFacets
     }
   }
 }

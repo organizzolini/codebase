@@ -96,21 +96,11 @@ export class NumbersIngestService {
     };
   }
 
-  /** The entry at index of a table that every caller keeps in range. */
-  private valueAt(table: ArrayLike<number>, index: number): number {
-    const entry = table[index];
-    if (entry === undefined) {
-      throw new RangeError(`index ${index} is outside the table`);
-    }
-
-    return entry;
-  }
-
   // 🌎 Public Methods
 
   /** The next term of each sequence kind, unless it is 0 or less. */
   public aliquotEdgesOf(value: number, range: RangeContext): EdgeRow[] {
-    const aliquot = this.valueAt(range.sigma, value) - value;
+    const aliquot = this.sievesService.valueAt(range.sigma, value) - value;
     const targets: [string, number][] = [
       ["aliquot", aliquot],
       ["quasi-aliquot", aliquot - 1],
@@ -148,8 +138,8 @@ export class NumbersIngestService {
   public ingestedNumber(value: number, source: NumberSource): IngestedNumber {
     const { fates, range } = source;
     const n = BigInt(value);
-    const sigma = this.valueAt(range.sigma, value);
-    const unitary = this.valueAt(range.unitarySigma, value);
+    const sigma = this.sievesService.valueAt(range.sigma, value);
+    const unitary = this.sievesService.valueAt(range.unitarySigma, value);
     const common = this.gcd(sigma, value);
     const aliquotFate = this.sequencesService.sequenceFateOf(
       fates,
@@ -169,16 +159,14 @@ export class NumbersIngestService {
         abundancyNumerator: (sigma / common).toString(),
         aliquotLength: aliquotFate.length,
         aliquotSum: (sigma - value).toString(),
-        biUnitaryDivisorSum: this.valueAt(
-          range.biUnitarySigma,
-          value,
-        ).toString(),
-        divisorCount: this.valueAt(range.divisorCount, value),
+        biUnitaryDivisorSum: this.sievesService
+          .valueAt(range.biUnitarySigma, value)
+          .toString(),
+        divisorCount: this.sievesService.valueAt(range.divisorCount, value),
         divisorSum: sigma.toString(),
-        infinitaryDivisorSum: this.valueAt(
-          range.infinitarySigma,
-          value,
-        ).toString(),
+        infinitaryDivisorSum: this.sievesService
+          .valueAt(range.infinitarySigma, value)
+          .toString(),
         quasiAliquotLength: quasiFate.length,
         quasiAliquotSum: (sigma - value - 1).toString(),
         unitaryAliquotSum: (unitary - value).toString(),

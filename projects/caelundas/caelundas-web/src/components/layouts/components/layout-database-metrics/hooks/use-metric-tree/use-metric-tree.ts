@@ -5,7 +5,7 @@ import { useMetricValues } from "../use-metric-values/use-metric-values";
 import { useEventGroupOrder } from "./hooks/use-event-group-order/use-event-group-order";
 import { useMetricCompare } from "./hooks/use-metric-compare/use-metric-compare";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
@@ -70,12 +70,12 @@ export function useMetricTree(): UseMetricTreeResult {
   );
 
   /**
-   * The tree with each level sorted, first sort first; unchanged with none.
+   * The tree with each facet sorted, first sort first; unchanged with none.
    */
   const sortMetricGroups = useCallback(
     (
       groups: readonly MetricGroup[],
-      sorts: readonly SortLevelInput[] | undefined,
+      sorts: readonly SortingFacetInput[] | undefined,
     ): readonly MetricGroup[] => {
       if (sorts === undefined || sorts.length === 0) {
         return groups;

@@ -1,22 +1,19 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
+
 import { useTableCellText } from "./use-table-cell-text";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 
-const EVENT: CalendarEventRecord = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
+const EVENT: CalendarEventRecord = createEventRecord({
   end: new Date("2026-03-01T01:00:00Z"),
   id: "a",
   name: "Event a",
-  note: "",
   start: new Date("2026-03-01T00:00:00Z"),
-  timezone: "UTC",
-};
+});
 const START: TableColumn = { id: "start", kind: "start", label: "Start" };
 const ATTRIBUTE: TableColumn = {
   id: "venus",

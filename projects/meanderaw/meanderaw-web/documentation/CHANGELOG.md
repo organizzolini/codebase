@@ -1,3 +1,19 @@
+## 0.0.17 (2026-12-30)
+
+### 🩹 Fixes
+
+- **meanderaw,enumerrans:** 🐛 hydrate the shell the build drew before drawing the page ([#4422](https://github.com/organizzolini/codebase/pull/4422), [#4421](https://github.com/organizzolini/codebase/issues/4421))
+
+### 💅 Refactors
+
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+
+## 0.0.16 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+
 ## 0.0.15 (2026-12-30)
 
 ### 🚀 Features

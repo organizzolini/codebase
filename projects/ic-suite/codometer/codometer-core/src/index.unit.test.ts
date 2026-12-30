@@ -9,6 +9,8 @@ describe("codometer-core index", () => {
         "BlockCommentsService",
         "ChangesModule",
         "ChangesService",
+        "ComparisonModule",
+        "ComparisonService",
         "CommentsModule",
         "CommentsService",
         "CONFIGURATION_FORMATS",

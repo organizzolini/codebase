@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useEventOutline } from "./use-event-outline";
 
 const { getEventOutline } = renderHook(() => useEventOutline()).result.current;
@@ -15,12 +17,7 @@ describe(useEventOutline, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useEventOutline());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getEventOutline).toBe(first.getEventOutline);
+    expect(readChangedMembers(() => useEventOutline())).toStrictEqual([]);
   });
 
   describe(getEventOutline, () => {

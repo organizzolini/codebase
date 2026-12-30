@@ -9,10 +9,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   attributeRow,
+  attributeValue,
   DERIVED_ATTRIBUTE_ROWS,
-  facet,
-  facetValue,
   ROOT_ROW,
+  valuedAttribute,
 } from "../../../testing/calendar/calendar-builders";
 import { findLayoutRow } from "../../../testing/calendar/calendar-page";
 import { periodRule } from "../../../testing/event-filters";
@@ -39,12 +39,12 @@ const ATTRIBUTES = [
   ...DERIVED_ATTRIBUTE_ROWS,
 ];
 
-const FACETS = [
-  facet({
+const VALUED_ATTRIBUTES = [
+  valuedAttribute({
     id: "type",
     name: "Type",
     values: [
-      facetValue({
+      attributeValue({
         count: 1,
         id: "aspect",
         name: "Aspect",
@@ -85,8 +85,8 @@ async function renderBar(
   return renderWithSearch(
     <QueryBar
       attributes={ATTRIBUTES}
-      facets={FACETS}
       layout="timeline"
+      valuedAttributes={VALUED_ATTRIBUTES}
       {...properties}
     />,
     search,
@@ -110,8 +110,8 @@ describe(QueryBar, () => {
       <QueryBar
         attributes={ATTRIBUTES}
         className="query-bar"
-        facets={FACETS}
         layout="timeline"
+        valuedAttributes={VALUED_ATTRIBUTES}
       />,
       {
         wrapper,
@@ -208,6 +208,30 @@ describe(QueryBar, () => {
         metrics: ["events"],
       });
     });
+  });
+
+  it("takes a valuedAttribute away before the attributes are read", async () => {
+    const { getSearch } = await renderBar(
+      {
+        attributes: [],
+        isLoading: true,
+        layout: "table",
+        valuedAttributes: [],
+      },
+      {
+        grouping: { facets: ["sign", "body"] },
+        sorting: { facets: [{ field: "start", order: "DESCENDING" }] },
+      },
+    );
+
+    // Named by the link until the attributes name them.
+    fireEvent.click(screen.getByRole("button", { name: "Sign" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(getSearch().grouping).toStrictEqual({ facets: ["body"] });
+    });
+    expect(listGroups()).toContain("Page");
   });
 
   it("draws Page last, in the table only", async () => {
@@ -422,14 +446,13 @@ describe(QueryBar, () => {
       });
     });
 
-    it("lists Emojis, Colors and Skyfield, then the all-day states on a calendar", async () => {
+    it("lists Emojis, Colors and Skyfield, then Icons on a calendar", async () => {
       await renderBar({ layout: "calendar-week" });
       await openDisplay();
 
       expect(row(/^Emojis/u)).toBeDefined();
       expect(row(/^Colors/u)).toBeDefined();
-      expect(row(/^All-day icons/u)).toBeDefined();
-      expect(row(/^All-day cards/u)).toBeDefined();
+      expect(row(/^Icons/u)).toBeDefined();
       expect(row(/^Skyfield/u)).toBeDefined();
       expect(
         screen.queryByRole("treeitem", { name: /Compare to previous/u }),
@@ -491,7 +514,7 @@ describe(QueryBar, () => {
     it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
       await renderBar(
         { layout: "charts" },
-        { grouping: { levels: ["month"] }, layout: "charts" },
+        { grouping: { facets: ["month"] }, layout: "charts" },
       );
       await openDisplay();
 
@@ -506,7 +529,7 @@ describe(QueryBar, () => {
     it("offers the comparison while grouped by weekday and hour", async () => {
       await renderBar(
         { layout: "charts" },
-        { grouping: { levels: ["weekday", "hour"] }, layout: "charts" },
+        { grouping: { facets: ["weekday", "hour"] }, layout: "charts" },
       );
       await openDisplay();
 

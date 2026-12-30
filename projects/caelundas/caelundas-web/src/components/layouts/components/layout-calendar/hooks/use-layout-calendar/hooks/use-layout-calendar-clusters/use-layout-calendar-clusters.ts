@@ -85,8 +85,8 @@ export function useLayoutCalendarClusters(
   const { expanded, handleEventClick, shown } = useOpenBlocks({
     events: clustered.events,
     groups: clustered.groups,
-    // Each level a link names past the first nests a header inside the block.
-    levels: Math.max(grouping.levels.length - 1, 0),
+    // Each facet a link names past the first nests a header inside the block.
+    facets: Math.max(grouping.facets.length - 1, 0),
     members: clustered.members,
     opening,
     placeSpans,

@@ -44,14 +44,12 @@ export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
  */
 export type UseLayoutCalendarProperties = Pick<
   CalendarLayoutProperties,
-  | "allDayMode"
   | "anchor"
   | "compact"
   | "events"
   | "groupColors"
   | "grouping"
   | "layout"
-  | "onAllDayModeChange"
   | "onOpenDay"
   | "timeZone"
 > & {

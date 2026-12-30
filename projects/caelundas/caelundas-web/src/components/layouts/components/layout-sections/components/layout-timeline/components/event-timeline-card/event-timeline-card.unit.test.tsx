@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { EventTimelineCard } from "./event-timeline-card";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -21,17 +23,7 @@ function occurrence(
 function record(id: string): CalendarEventRecord {
   const at = new Date("2026-03-04T10:00:00Z");
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
-    id,
-    name: `Event ${id}`,
-    note: "",
-    start: at,
-    timezone: "UTC",
-  };
+  return createEventRecord({ id, name: `Event ${id}`, start: at });
 }
 
 describe(EventTimelineCard, () => {

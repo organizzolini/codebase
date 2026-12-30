@@ -237,6 +237,23 @@ describe(ExecutionService, () => {
       expect(result.status).toBe(1);
       expect(result.failure?.code).toBe("ENOBUFS");
     });
+
+    it("fails a process that exits 0 before the cap stops it", async () => {
+      expect.hasAssertions();
+
+      // The process has already gone when the cap is passed, so nothing stops it.
+      vi.spyOn(ChildProcess.prototype, "kill").mockReturnValue(false);
+      const results: ExecutionResult[] = [];
+
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        results.push(await run(["echo", "x".repeat(5000)], { maxBuffer: 100 }));
+      }
+      vi.restoreAllMocks();
+
+      expect(new Set(results.map(({ status }) => status))).toStrictEqual(
+        new Set([1]),
+      );
+    });
   });
 
   describe("executeAsync tee", () => {

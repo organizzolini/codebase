@@ -1,14 +1,11 @@
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabase } from "../../../../../testing/mocks";
 import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
 import { RenderMermaidModule } from "../render-mermaid/render-mermaid.module";
@@ -18,7 +15,6 @@ import { RenderOptionsService } from "../render-options/render-options.service";
 import { RenderEdgesLinksModule } from "./modules/render-edges-links/render-edges-links.module";
 import { RenderEdgesService } from "./render-edges.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { GraphEdgesOptions } from "./render-edges.types";
 
 /** The task edge entity, which reads the `task_links` table. */
@@ -39,7 +35,7 @@ const ROWS = [
 ];
 
 describe("graph edges service, read in batches", () => {
-  let source: FixtureDatabase;
+  const source = useFixtureDatabase([...DDL, ...ROWS]);
   let renderEntities: RenderEntitiesService;
   let renderOptions: RenderOptionsService;
   let renderEdges: RenderEdgesService;
@@ -56,8 +52,7 @@ describe("graph edges service, read in batches", () => {
     renderEdges = instance;
     renderEntities = module.get(RenderEntitiesService, { strict: false });
     renderOptions = module.get(RenderOptionsService, { strict: false });
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
+  });
 
   /** Reads the directed acyclic graph the task entity describes from the fixture database with `options`. */
   async function loadEdges(
@@ -94,16 +89,6 @@ describe("graph edges service, read in batches", () => {
       await dataSource.destroy();
     }
   }
-
-  beforeEach(async () => {
-    for (const statement of [...DDL, ...ROWS]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(
     "reads the edges one row per batch exactly as one batch",

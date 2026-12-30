@@ -1,8 +1,8 @@
 import type {
   AttributeMenuFlag,
+  AttributeValue,
   CalendarEventRecord,
   EventFieldFragment,
-  FacetValueFieldsFragment,
   PendingContents,
 } from "../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
@@ -118,11 +118,11 @@ export interface EventGroupField {
   /**
    * For an attribute field, its values in rank order; empty for a derived field.
    */
-  values: readonly FacetValueFieldsFragment[];
+  values: readonly AttributeValue[];
 }
 
 /**
- * One group of events at a level, with its child groups.
+ * One group of events at a facet, with its child groups.
  */
 export interface EventGroupNode {
   children: EventGroupNode[];
@@ -145,7 +145,7 @@ export interface EventGroupNode {
    */
   id: string;
   /**
-   * The group's own key, or null for the events with no value at its level.
+   * The group's own key, or null for the events with no value at its facet.
    */
   key: null | string;
   label: string;

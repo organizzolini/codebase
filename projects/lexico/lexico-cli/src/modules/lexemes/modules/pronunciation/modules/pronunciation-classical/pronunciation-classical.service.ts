@@ -46,11 +46,11 @@ export class PronunciationClassicalService {
   private classifyClassicalI(
     args: PronunciationClassicalCharacterContext,
   ): void {
-    const { ch, index, isVowel, phonemes } = args;
+    const { index, isVowel, phonemes } = args;
     if (isVowel(index + 1) && (index === 0 || isVowel(index - 1))) {
       phonemes.push("J");
     } else {
-      phonemes.push(classicalPhonemes[ch] ?? "");
+      phonemes.push("I");
     }
   }
 
@@ -60,14 +60,14 @@ export class PronunciationClassicalService {
   private classifyClassicalJ(
     args: PronunciationClassicalCharacterContext,
   ): void {
-    const { ch, index, isVowel, phonemes, word } = args;
+    const { index, isVowel, phonemes, word } = args;
     if (
       !isVowel(index - 1) &&
       ["l", "m", "n", "q", "t"].includes(word[index - 1] ?? "")
     ) {
       phonemes.push("I");
     } else {
-      phonemes.push(classicalPhonemes[ch] ?? "");
+      phonemes.push("J");
     }
   }
 
@@ -77,32 +77,14 @@ export class PronunciationClassicalService {
   private classifyClassicalN(
     args: PronunciationClassicalCharacterContext,
   ): void {
-    const { ch, index, isVowel, phonemes, word } = args;
+    const { index, isVowel, phonemes, word } = args;
     if (
       !isVowel(index + 1) &&
       ["c", "g", "q", "x"].includes(word[index + 1] ?? "")
     ) {
       phonemes.push("NG");
     } else {
-      phonemes.push(classicalPhonemes[ch] ?? "");
-    }
-  }
-
-  /**
-   * Looks up the classical devocalized phoneme when the next character requires it.
-   */
-  private lookupClassicalDevocalizeCharacter(
-    args: PronunciationCharacterContext,
-  ): void {
-    const { ch, index, phonemes, word } = args;
-    const nextCharacter = word[index + 1] ?? "";
-    if (
-      index + 1 < word.length &&
-      ["c", "f", "k", "p", "q", "s", "t"].includes(nextCharacter)
-    ) {
-      phonemes.push(classicalDevocalize[ch] ?? "");
-    } else {
-      phonemes.push(classicalPhonemes[ch] ?? "");
+      phonemes.push("N");
     }
   }
 
@@ -113,15 +95,8 @@ export class PronunciationClassicalService {
     args: PronunciationCharacterContext,
   ): number {
     const { ch, index, phonemes, word } = args;
-    const twoAheadKey = ch + word.slice(index + 1, index + 3).join("");
     const oneAheadKey = ch + (word[index + 1] ?? "");
-    const twoCharacterPhoneme = classicalPhonemes[twoAheadKey];
     const oneCharacterPhoneme = classicalPhonemes[oneAheadKey];
-
-    if (index + 2 < word.length && twoCharacterPhoneme !== undefined) {
-      phonemes.push(twoCharacterPhoneme);
-      return index + 2;
-    }
 
     if (index + 1 < word.length && oneCharacterPhoneme !== undefined) {
       phonemes.push(oneCharacterPhoneme);
@@ -160,13 +135,12 @@ export class PronunciationClassicalService {
         return index;
       }
       default: {
-        if (Object.hasOwn(classicalDevocalize, ch)) {
-          this.lookupClassicalDevocalizeCharacter({
-            ch,
-            index,
-            phonemes,
-            word,
-          });
+        const unvoiced = classicalDevocalize[ch];
+        if (
+          unvoiced !== undefined &&
+          ["c", "f", "k", "p", "q", "s", "t"].includes(word[index + 1] ?? "")
+        ) {
+          phonemes.push(unvoiced);
           return index;
         }
 

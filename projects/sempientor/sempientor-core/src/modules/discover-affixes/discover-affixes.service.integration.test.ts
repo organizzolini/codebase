@@ -1,21 +1,17 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import { seedReading, seedSurvey } from "../../../testing/database/coinages";
+import { ingestLines } from "../../../testing/database/lexicon";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
-import { seedReading, seedSurvey } from "../../../testing/coinages";
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
 
@@ -24,11 +20,6 @@ import { DiscoverAffixesService } from "./discover-affixes.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine fixture entries the lexicon is built from. */
-const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
 const FIXTURE_FILES = [
   "wiktionary/english-lexicon.jsonl",
   "wiktionary/morphemization-lexicon.jsonl",
@@ -64,20 +55,7 @@ interface AffixRow {
 describe(DiscoverAffixesService, () => {
   let database: DatabaseTestingModule;
   let discover: DiscoverAffixesService;
-  let lexicon: IngestionService;
   let morphemize: MorphemizeService;
-
-  /** The lines of a fixture file. */
-  async function readLines(file: string): Promise<string[]> {
-    const text = await readFile(path.join(FIXTURES, file), "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
-
-  /** A stream of `lines`. */
-  function streamOf(lines: string[]): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
 
   /** Inserts one word row per lemma, as plain nouns. */
   async function addWords(lemmas: string[], language = "en"): Promise<void> {
@@ -91,9 +69,8 @@ describe(DiscoverAffixesService, () => {
   /** Runs morphemize over the stated-splits fixture. */
   async function morphemizeStated(): Promise<void> {
     await morphemize.morphemizeFile(
-      await writeStreamFile(
-        streamOf(await readLines("wiktionary/morphemization-lexicon.jsonl")),
-        "jsonl",
+      await writeLinesFile(
+        await readFixtureLines("wiktionary/morphemization-lexicon.jsonl"),
       ),
     );
   }
@@ -172,41 +149,32 @@ describe(DiscoverAffixesService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      IngestionModule,
+      MorphemizeModule,
+      DiscoverAffixesModule,
+    );
     discover = database.module.get(DiscoverAffixesService);
-    lexicon = database.module.get(IngestionService);
     morphemize = database.module.get(MorphemizeService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     const files = await Promise.all(
-      FIXTURE_FILES.map(async (file) => readLines(file)),
+      FIXTURE_FILES.map(async (file) => readFixtureLines(file)),
     );
     const lines = files.flat();
 
     await database.dataSource.query(
       "truncate table surveys, morphemes, senses, pronunciations, words cascade",
     );
-    await lexicon.ingestFile(await writeStreamFile(streamOf(lines), "jsonl"));
+    await ingestLines(database, lines);
     await addWords(ADDED_WORDS);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("writes identical rows, ids and timestamps included, when it runs twice", async () => {
     expect.hasAssertions();
@@ -465,7 +433,9 @@ describe(DiscoverAffixesService, () => {
   it("keeps a declared affix below the minimum, so the next morphemize run finds its id", async () => {
     expect.hasAssertions();
 
-    const lines = await readLines("wiktionary/morphemization-lexicon.jsonl");
+    const lines = await readFixtureLines(
+      "wiktionary/morphemization-lexicon.jsonl",
+    );
 
     await morphemizeStated();
 
@@ -478,9 +448,7 @@ describe(DiscoverAffixesService, () => {
       id: stated?.id,
     });
     await expect(
-      morphemize.morphemizeFile(
-        await writeStreamFile(streamOf(lines), "jsonl"),
-      ),
+      morphemize.morphemizeFile(await writeLinesFile(lines)),
     ).resolves.toMatchObject({ decomposed: expect.any(Number) as number });
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       id: stated?.id,

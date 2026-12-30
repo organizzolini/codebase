@@ -41,7 +41,7 @@ export function NumbersPage(
 
   // 🪝 Hooks
   const { describeFailure } = useNumbersFailure();
-  const { readLevel, readRows } = useNumbersReads();
+  const { readFacet, readRows } = useNumbersReads();
   const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup
@@ -85,8 +85,8 @@ export function NumbersPage(
             noun="numbers"
             onChange={handleChange}
             onTotal={query.onTotal}
-            readLevel={async (read, path, options) =>
-              readLevel(catalog.views, { path, query: read }, options)
+            readFacet={async (read, path, options) =>
+              readFacet(catalog.views, { path, query: read }, options)
             }
             readRows={async (read, path, options) =>
               readRows(catalog.views, { path, query: read }, options)

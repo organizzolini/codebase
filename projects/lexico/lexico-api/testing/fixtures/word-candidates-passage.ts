@@ -1,13 +1,15 @@
 /* cspell:words canō */
 
 import {
-  FiniteVerbForm,
+  type FiniteVerbForm,
   Lexeme,
-  NominalForm,
+  type NominalForm,
   Translation,
   Word,
   WordForm,
 } from "@codebase/lexico-db";
+
+import { createNominalForm, createPresentSingular } from "./forms";
 
 import type { DataSource } from "typeorm";
 
@@ -25,7 +27,7 @@ export async function seedWordCandidates(
     partOfSpeech: "noun",
   });
   const cano = await seedLexeme(dataSource, {
-    forms: [createFirstPersonSingular()],
+    forms: [createPresentSingular("first")],
     lemma: "canō",
     meaning: "to sing",
     partOfSpeech: "verb",
@@ -33,28 +35,6 @@ export async function seedWordCandidates(
 
   await linkWord(dataSource, "arma", arma);
   await linkWord(dataSource, "cano", cano);
-}
-
-/** Builds the first-person singular present indicative active form. */
-function createFirstPersonSingular(): FiniteVerbForm {
-  const form = new FiniteVerbForm();
-  form.mood = "indicative";
-  form.number = "singular";
-  form.person = "first";
-  form.tense = "present";
-  form.voice = "active";
-  return form;
-}
-
-/** Builds a nominal form for the given case and number. */
-function createNominalForm(
-  case_: NominalForm["case"],
-  number: NominalForm["number"],
-): NominalForm {
-  const form = new NominalForm();
-  form.case = case_;
-  form.number = number;
-  return form;
 }
 
 /** Links a passage word to each form of a lexeme. */

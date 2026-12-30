@@ -240,7 +240,7 @@ export class ItemsService {
         subject: filePath,
       });
       for (const { label } of types) {
-        unreadTypes.add(label);
+        unreadTypes.push({ label, path: filePath });
       }
 
       return undefined;
@@ -269,7 +269,7 @@ export class ItemsService {
       touched: new Set(
         changedPaths.flatMap((each) => [".", ...this.ancestorsOf(each)]),
       ),
-      unreadTypes: new Set(),
+      unreadTypes: [],
     };
   }
 
@@ -289,7 +289,7 @@ export class ItemsService {
     return {
       failures: state.failures,
       items,
-      unreadTypes: [...state.unreadTypes],
+      unreadTypes: state.unreadTypes,
     };
   }
 
