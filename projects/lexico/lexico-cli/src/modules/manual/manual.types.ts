@@ -34,7 +34,7 @@ export type ManualFormWords = Record<
   readonly [string, ...string[]]
 >;
 
-/** What a manual lexeme is built from; its principal parts are name and text pairs. */
+/** What a manual lexeme is built from. */
 export interface ManualLexemeParts extends Pick<
   Lexeme,
   "inflection" | "lemma" | "partOfSpeech"

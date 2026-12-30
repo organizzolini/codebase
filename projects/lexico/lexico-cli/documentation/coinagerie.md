@@ -122,7 +122,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **salvian**:
 - **scrape**:
 - **severus**:
-- **sibilant**:
+- **sibilant**: A hissing letter, s or x, whose ecclesiastical sound softens or gains voice by its neighbors.
 - **sidonius**:
 - **slaby**: Name part of Epigraphik-Datenbank Clauss-Slaby, the EDCS source whose command and chunk schema live in this project.
 - **spot**:
@@ -140,7 +140,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **translation**: Gloss entity for one meaning of a lexeme, saved per lexeme and parsed from the Wiktionary translations list.
 - **twin**: Lowercase Wiktionary page that shares its lemma with a capitalized page, such as ambrosius and Ambrosius, so the capitalized page numbers its lexemes above it.
 - **undated**:
-- **unvoiced**:
+- **unvoiced**: The voiceless sound, such as p for b, that classical pronunciation gives a voiced letter before a voiceless one.
 - **valerius**: Name part shared by the Catullus, Martial, and Valerius Flaccus literature slugs, which each expand to a full Valerius name.
 - **varro**: Literature constants slug for Varro, expanded to marcus terentius varro, whose Res rusticae the library ingests.
 - **vellius**: Literature constants slug expanded to gaius velleius patereculus, the historian whose name the constants supply.
