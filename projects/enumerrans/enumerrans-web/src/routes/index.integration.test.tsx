@@ -99,7 +99,9 @@ describe("index", () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Layout" })).getByRole(
         "button",
-        { name: /Layout/u },
+        {
+          name: /Layout/u,
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
@@ -434,7 +436,9 @@ describe("index", () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Layout" })).getByRole(
         "button",
-        { name: /Layout/u },
+        {
+          name: /Layout/u,
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
@@ -568,7 +572,7 @@ describe("index", () => {
     fireEvent.click(within(group).getByRole("button", { name: "Parity" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: /Remove/u }));
     await waitFor(() => {
-      expect(router.state.location.search).not.toHaveProperty("grouping");
+      expect(router.state.location.search.grouping?.levels).toStrictEqual([]);
     });
     expect(api.levelRequests).toHaveLength(0);
     expect(api.numbersRequests).toHaveLength(0);
