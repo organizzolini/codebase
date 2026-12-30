@@ -11,7 +11,7 @@ import type {
 // 🏷️ Types
 
 /**
- * What the cylindrical maps and the ellipses, those not about a pole, each do their own way.
+ * What cylindrical and ellipse maps each do their own way.
  */
 export type FlatMap = Pick<
   UseSkyfieldProjectionResult,

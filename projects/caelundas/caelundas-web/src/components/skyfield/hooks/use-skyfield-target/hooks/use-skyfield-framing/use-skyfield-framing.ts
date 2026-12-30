@@ -60,7 +60,7 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
 
   // 🏗 Setup
   // Inline closures: a factory call here would pass the call depth limit.
-  const framing = useMemo(() => {
+  const { frameSkyfieldTarget, locateSkyfieldTarget } = useMemo(() => {
     const projection = {
       centerPlaneFrame,
       clampNumber,
@@ -98,7 +98,7 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return framing;
+  return { frameSkyfieldTarget, locateSkyfieldTarget };
 }
 
 // 🔏 Private Functions
