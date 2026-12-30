@@ -77,7 +77,8 @@ export async function serveGraphql(
       expect(body.errors).toBeUndefined();
 
       if (!body.data) throw new Error("GraphQL returned no data");
-      return body.data as Data;
+      // 🧾 The schema decides the shape, and each test asserts what it reads.
+      return z.custom<Data>().parse(body.data);
     },
   };
 }
