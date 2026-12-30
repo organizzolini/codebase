@@ -125,14 +125,58 @@ export function AttributeRow(
       role="treeitem"
       tabIndex={tabIndex}
     >
-      {/* The icon over the box, whose column ticks at any height, for a finger. */}
-      <span
-        className={cn(
-          "flex shrink-0 flex-col items-center justify-center gap-1 empty:hidden",
-          box !== undefined && "-m-2 cursor-pointer self-stretch p-2",
-        )}
-        data-slot={box === undefined ? undefined : "attribute-box"}
-      >
+      {box === undefined ? null : (
+        // The padding widens what a finger can hit.
+        <span
+          className="-m-2 flex shrink-0 cursor-pointer self-stretch p-2"
+          data-slot="attribute-box"
+        >
+          <QueryOptionBox
+            checked={box === "partial" ? "mixed" : box === "on"}
+            className="self-center"
+            disabled={isOff}
+          />
+        </span>
+      )}
+      {toText(row, { baseId, icon, tabIndex }, toReferences)}
+      {end ? (
+        // Its button's own padding is the gap on both sides.
+        <span
+          className="-ms-2 shrink-0 has-[button]:-me-3"
+          data-slot="attribute-end"
+        >
+          {end}
+        </span>
+      ) : null}
+      {opens ? (
+        <ChevronRight
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+        />
+      ) : null}
+    </div>
+  );
+}
+
+// 🔏 Private Functions
+
+/** A row's icon, name and facts, path and note, why it is blocked and its link. */
+function toText(
+  row: AttributeRowModel,
+  {
+    baseId,
+    icon,
+    tabIndex,
+  }: Readonly<{ baseId: string; icon: ReactNode; tabIndex: number }>,
+  toReferences: UseAttributeIndexResult["toReferences"],
+): ReactNode {
+  const { attribute, blocked, trail } = row;
+  const { name, note } = attribute;
+
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      {/* All on the name's line, which leaves the note its width. */}
+      <span className="flex items-center gap-1.5">
         {icon === undefined ? null : (
           <span
             aria-hidden="true"
@@ -141,65 +185,19 @@ export function AttributeRow(
             {icon}
           </span>
         )}
-        {box === undefined ? null : (
-          <QueryOptionBox
-            checked={box === "partial" ? "mixed" : box === "on"}
-            disabled={isOff}
-          />
-        )}
-      </span>
-      {toText(row, { baseId, tabIndex }, toReferences)}
-      {end ? (
-        // Its button's own padding is the gap.
         <span
-          className="-ms-2 shrink-0"
-          data-slot="attribute-end"
-        >
-          {end}
-        </span>
-      ) : null}
-      {opens ? (
-        // Over the arrow, which leads to what is picked.
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          <PickedCount
-            beneath={row.beneath}
-            id={`${baseId}-picked`}
-          />
-          <ChevronRight
-            aria-hidden="true"
-            className="text-muted-foreground size-4 shrink-0"
-          />
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-// 🔏 Private Functions
-
-/** A row's name and facts, path and note, why it is blocked and its link. */
-function toText(
-  row: AttributeRowModel,
-  { baseId, tabIndex }: Readonly<{ baseId: string; tabIndex: number }>,
-  toReferences: UseAttributeIndexResult["toReferences"],
-): ReactNode {
-  const { attribute, blocked, trail } = row;
-  const { name, note } = attribute;
-
-  return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      {/* The facts share the name's line, which leaves the note its width. */}
-      <span className="flex flex-wrap items-center gap-x-1">
-        <span
-          className="min-w-0 break-words"
+          className="min-w-0 flex-1 break-words"
           id={`${baseId}-name`}
         >
           {name}
         </span>
         <RowFacts
-          className="ms-auto"
           id={`${baseId}-facts`}
           row={row}
+        />
+        <PickedCount
+          beneath={row.beneath}
+          id={`${baseId}-picked`}
         />
       </span>
       <span

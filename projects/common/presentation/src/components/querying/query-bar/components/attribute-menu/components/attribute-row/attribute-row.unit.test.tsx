@@ -93,7 +93,7 @@ describe(AttributeRow, () => {
     );
   });
 
-  it("stacks its icon on its box, and what is picked beneath on its arrow", () => {
+  it("draws its icon, name and what is picked beneath on one line, apart from its box", () => {
     render(
       createElement(AttributeRow, {
         icon: "Icon",
@@ -107,14 +107,13 @@ describe(AttributeRow, () => {
     const count = screen.getByTestId("picked-count");
     const item = screen.getByRole("treeitem", { name: "Shape" });
 
-    expect(count.parentElement).toBe(item.lastElementChild);
-    expect(count.nextElementSibling?.tagName).toBe("svg");
-    expect(item.firstElementChild?.firstElementChild?.textContent).toBe("Icon");
-    expect(
-      item.firstElementChild?.contains(
-        screen.getByTestId("query-option-check"),
-      ),
-    ).toBe(true);
+    const line = screen.getByText("Shape").parentElement;
+
+    expect(line?.firstElementChild?.textContent).toBe("Icon");
+    expect(line?.lastElementChild).toBe(count);
+    expect(line?.contains(screen.getByTestId("query-option-check"))).toBe(
+      false,
+    );
     expect(item.getAttribute("aria-describedby")).toContain(count.id);
   });
 
