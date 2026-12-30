@@ -35,7 +35,7 @@ Keep the dates of a `date` rule, or of top-level time keys, as a plain condition
 
 ## Analytical SQL
 
-An `attributes` read is one statement over `caelundas_analytical`: the counts. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `AnalyticalIngestService.query` from `@codebase/persistence`. An events page then reads its records from Postgres. `calendarEventsByPath` reads 1 to 32 different paths, several times the page's size at most 3,200 rows, in that same one statement, every row carrying its path's place as `path`; one path is the list of one. A page of events is the shared builder's; every other `calendarEvents` statement is a CTE an input, leaving out any whose input asks nothing:
+An `attributes` read is one statement over `caelundas_analytical`: the counts. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `AnalyticalIngestService.query` from `@codebase/persistence`. An events page then reads its records from Postgres. `calendarEventsByPath` reads 1 to 32 different paths, several times the page's size at most 25,000 groups or 3,200 events (`MAXIMUM_PATHS_EVENTS`, each read by its id), in that same one statement, every row carrying its path's place as `path`; one path is the list of one. A page of events is the shared builder's; every other `calendarEvents` statement is a CTE an input, leaving out any whose input asks nothing:
 
 ```sql
 with events as (select … from calendar_events e where <the days>),

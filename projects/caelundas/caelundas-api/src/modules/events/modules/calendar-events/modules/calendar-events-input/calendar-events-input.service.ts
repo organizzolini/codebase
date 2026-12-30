@@ -14,6 +14,7 @@ import { GroupingService } from "../../../grouping/grouping.service";
 import {
   MAXIMUM_GROUP_PAGE_SIZE,
   MAXIMUM_PAGE_SIZE,
+  MAXIMUM_PATHS_EVENTS,
 } from "../../../pagination/pagination.constants";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { EVENT_COLUMNS } from "../../../selection/selection.constants";
@@ -233,9 +234,13 @@ export class CalendarEventsInputService {
       grouped: grouped || selection.metrics.length > 0,
       index,
     });
+    const mostEvents = Math.min(
+      MAXIMUM_PAGE_SIZE,
+      Math.floor(MAXIMUM_PATHS_EVENTS / paths.length),
+    );
     const page = this.paginationService.sanitize(
       query.pagination,
-      grouped ? MAXIMUM_GROUP_PAGE_SIZE : MAXIMUM_PAGE_SIZE,
+      grouped ? MAXIMUM_GROUP_PAGE_SIZE : mostEvents,
     );
 
     return {
