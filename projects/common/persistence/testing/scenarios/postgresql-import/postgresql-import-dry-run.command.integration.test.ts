@@ -1,19 +1,17 @@
 import path from "node:path";
 
-import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startPostgresContainer } from "@codebase/persistence/testing";
 import { useTemporaryDirectory } from "@codebase/testing";
 
-import { runCliCommandLine } from "../../command-line-runner";
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  postgresUri,
 } from "../../fixtures/fixture-persistence";
 
-import type { StartedPostgresContainer } from "@codebase/persistence/testing";
+import { startImportTarget, tableOptions } from "./import-target";
+
+import type { ImportTarget } from "./import-target";
 
 const PASSWORD = "hunter2-secret";
 
@@ -21,91 +19,37 @@ const PASSWORD = "hunter2-secret";
 const UNREACHABLE_TARGET_URI = `postgresql://fixture_username:${PASSWORD}@127.0.0.1:1/fixture_development`;
 
 describe("postgresql-import --dry-run", () => {
-  let source: StartedPostgresContainer;
-  let target: StartedPostgresContainer;
-  let targetDataSource: DataSource;
   const directory = useTemporaryDirectory("import-dry-run");
   let dump: string;
+  let target: ImportTarget;
 
-  /** Rows of `sql` run against the target. */
-  async function rows(sql: string): Promise<unknown[]> {
-    const result: unknown[] = await targetDataSource.query(sql);
-    return result;
-  }
-
-  /** `postgresql-import --dry-run` of `archive.notes` into `targetUri`, plus `extra`. */
+  /** `postgresql-import --dry-run` of `archive.notes` with `argv`, into `targetUri`. */
   async function runDryRun(
-    targetUri: string,
-    ...extra: readonly string[]
-  ): ReturnType<typeof runCliCommandLine> {
-    return runCliCommandLine({
-      argv: [
-        "postgresql-import",
-        "--target-uri",
-        targetUri,
-        "--table",
-        "archive.notes",
-        "--file",
-        dump,
-        "--dry-run",
-        ...extra,
-      ],
-    });
+    argv: readonly string[],
+    targetUri?: string,
+  ): ReturnType<ImportTarget["runImport"]> {
+    return target.runImport(
+      [...tableOptions(["archive.notes"]), "--dry-run", ...argv],
+      targetUri,
+    );
   }
 
   beforeAll(async () => {
-    [source, target] = await Promise.all([
-      startPostgresContainer({ migrations: [], project: "fixture" }),
-      startPostgresContainer({ migrations: [], project: "fixture" }),
-    ]);
-    const sourceDataSource = new DataSource({
-      database: source.connection.database,
-      host: source.connection.host,
-      password: source.connection.password,
-      port: source.connection.port,
-      type: "postgres",
-      username: source.connection.username,
+    dump = path.join(directory(), "notes.dump");
+    target = await startImportTarget({
+      content: ["--data"],
+      dump,
+      sourceSql:
+        "CREATE SCHEMA archive; CREATE TABLE archive.notes (id serial PRIMARY KEY, body text NOT NULL); INSERT INTO archive.notes (body) VALUES ('first'), ('second')",
+      tables: ["archive.notes"],
     });
-    targetDataSource = new DataSource({
-      database: target.connection.database,
-      host: target.connection.host,
-      password: target.connection.password,
-      port: target.connection.port,
-      type: "postgres",
-      username: target.connection.username,
-    });
-    await Promise.all([
-      sourceDataSource.initialize(),
-      targetDataSource.initialize(),
-    ]);
-
-    await sourceDataSource.query(
-      "CREATE SCHEMA archive; CREATE TABLE archive.notes (id serial PRIMARY KEY, body text NOT NULL); INSERT INTO archive.notes (body) VALUES ('first'), ('second')",
-    );
-    await targetDataSource.query(
+    await target.rows(
       "CREATE SCHEMA archive; CREATE TABLE archive.notes (id serial PRIMARY KEY, body text NOT NULL); INSERT INTO archive.notes (body) VALUES ('old')",
     );
-    await sourceDataSource.destroy();
-
-    dump = path.join(directory(), "notes.dump");
-    const exported = await runCliCommandLine({
-      argv: [
-        "postgresql-export",
-        "--source-uri",
-        postgresUri(source.connection),
-        "--table",
-        "archive.notes",
-        "--data",
-        "--file",
-        dump,
-      ],
-    });
-    if (exported.exitCode !== 0) throw new Error(exported.stderr);
   }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
-    await targetDataSource.destroy();
-    await Promise.all([source.stop(), target.stop()]);
+    await target.close();
   }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(
@@ -113,11 +57,7 @@ describe("postgresql-import --dry-run", () => {
     async () => {
       expect.hasAssertions();
 
-      const result = await runDryRun(
-        postgresUri(target.connection),
-        "--data",
-        "--clean",
-      );
+      const result = await runDryRun(["--data", "--clean"]);
 
       const output = result.logs.join("\n");
 
@@ -126,9 +66,9 @@ describe("postgresql-import --dry-run", () => {
       expect(output).toContain(
         "Planning to truncate archive.notes for --clean with --data",
       );
-      expect(output).not.toContain(target.connection.password);
+      expect(output).not.toContain(target.password);
       await expect(
-        rows("SELECT body FROM archive.notes ORDER BY id"),
+        target.rows("SELECT body FROM archive.notes ORDER BY id"),
       ).resolves.toStrictEqual([{ body: "old" }]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
@@ -137,7 +77,7 @@ describe("postgresql-import --dry-run", () => {
   it(
     "prints the plan for an unreachable target, connecting to nothing",
     async () => {
-      const result = await runDryRun(UNREACHABLE_TARGET_URI, "--data");
+      const result = await runDryRun(["--data"], UNREACHABLE_TARGET_URI);
 
       const output = result.logs.join("\n");
 
@@ -152,7 +92,7 @@ describe("postgresql-import --dry-run", () => {
   it(
     "fails a selection missing from the dump",
     async () => {
-      const result = await runDryRun(UNREACHABLE_TARGET_URI, "--ddl");
+      const result = await runDryRun(["--ddl"], UNREACHABLE_TARGET_URI);
 
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain(

@@ -18,6 +18,7 @@ import { useTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
 import {
+  connectDataSource,
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   postgresUri,
@@ -94,15 +95,7 @@ describe("postgresql-import", () => {
       startPostgresContainer({ migrations: [], project: "fixture" }),
     ]);
     emptyUri = postgresUri(empty.connection);
-    emptyDataSource = new DataSource({
-      database: empty.connection.database,
-      host: empty.connection.host,
-      password: empty.connection.password,
-      port: empty.connection.port,
-      type: "postgres",
-      username: empty.connection.username,
-    });
-    await emptyDataSource.initialize();
+    emptyDataSource = await connectDataSource(empty.connection);
 
     const [sprocket] = await source.query<{ id: string }>(
       "INSERT INTO widgets (display_name) VALUES ('sprocket'), ('lever') RETURNING id",

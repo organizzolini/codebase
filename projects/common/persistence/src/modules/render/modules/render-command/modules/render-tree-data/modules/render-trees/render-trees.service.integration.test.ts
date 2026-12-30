@@ -1,14 +1,11 @@
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabase } from "../../../../../../../../../testing/mocks";
 import { RenderEntitiesModule } from "../../../../../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../../../../../render-entities/render-entities.service";
 import { RenderMermaidModule } from "../../../../../render-mermaid/render-mermaid.module";
@@ -19,7 +16,6 @@ import { RenderTreesBatchesModule } from "./modules/render-trees-batches/render-
 import { RenderTreesGraphModule } from "./modules/render-trees-graph/render-trees-graph.module";
 import { RenderTreesService } from "./render-trees.service";
 
-import type { FixtureDatabase } from "../../../../../../../../../testing/fixtures/fixture-persistence";
 import type { GraphTreeOptions } from "./render-trees.types";
 
 /** The entity files, one per storage type, each in its own glob. */
@@ -54,7 +50,7 @@ const TREE_ROWS = [
 ];
 
 describe("graph tree service, read in batches", () => {
-  let source: FixtureDatabase;
+  const source = useFixtureDatabase([...TREE_DDL, ...TREE_ROWS]);
   let renderEntities: RenderEntitiesService;
   let renderOptions: RenderOptionsService;
   let renderTreeData: RenderTreesService;
@@ -72,8 +68,7 @@ describe("graph tree service, read in batches", () => {
     renderTreeData = instance;
     renderEntities = module.get(RenderEntitiesService, { strict: false });
     renderOptions = module.get(RenderOptionsService, { strict: false });
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
+  });
 
   /** Reads the tree `glob` picks from the fixture database with `options`. */
   async function loadTree(
@@ -108,16 +103,6 @@ describe("graph tree service, read in batches", () => {
       await dataSource.destroy();
     }
   }
-
-  beforeEach(async () => {
-    for (const statement of [...TREE_DDL, ...TREE_ROWS]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it.each(STORAGES)(
     "reads the %s tree one row per batch exactly as one batch",

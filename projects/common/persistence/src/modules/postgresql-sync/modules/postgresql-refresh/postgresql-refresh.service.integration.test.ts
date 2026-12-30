@@ -1,25 +1,22 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
 } from "../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabase } from "../../../../../testing/mocks";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import { PostgresqlRefreshService } from "./postgresql-refresh.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
-
 describe(PostgresqlRefreshService, () => {
-  let database: FixtureDatabase;
+  const database = useFixtureDatabase();
   let service: PostgresqlRefreshService;
 
   beforeAll(async () => {
-    database = await startFixtureDatabase();
     const built = await buildTestingModule(PostgresqlRefreshService, {
       providers: [PostgresqlCredentialsService, PostgresqlTablesService],
     });
@@ -40,10 +37,6 @@ describe(PostgresqlRefreshService, () => {
     await database.query(
       "INSERT INTO fixture.widgets (display_name) VALUES ('one'), ('two')",
     );
-  });
-
-  afterAll(async () => {
-    await database.close();
   });
 
   /** Refreshes the fixture database's `schema` as its owner. */
