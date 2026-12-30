@@ -253,6 +253,10 @@ describe("calendar search schemas", () => {
   });
 
   describe("the backdrop's keys", () => {
+    it("reads the widest view a map of the whole sky takes", () => {
+      expect(isRead({ "skyfield.vFov": 750 })).toBe(true);
+    });
+
     it("reads each sky key as the type it has", () => {
       expect(read({ ...SKY })).toStrictEqual(SKY);
     });
@@ -262,6 +266,7 @@ describe("calendar search schemas", () => {
       { "skyfield.lat": "51.5" },
       { "skyfield.lat": 91 },
       { "skyfield.maxMag": "dim" },
+      { "skyfield.vFov": 751 },
       { "skyfield.lines": "false" },
       { "skyfield.top": "blue" },
       { "skyfield.focus": "mars" },

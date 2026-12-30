@@ -204,6 +204,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
 - **midpoint**: Center ecliptic longitude (`midpointLongitude`) of each zodiac sign in `ZODIAC_SIGNS` used when focusing a sign.
 - **modality**: How a sign acts, one of cardinal, fixed or mutable, and the value and icon that group the three.
+- **mollweide**: The ellipse projection that keeps areas true, its parallels straight and spaced by an angle found with Newton's method.
 - **monochrome**:
 - **moon**: Attribute value naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
 - **moonrise**: The Moon crossing the horizon upward, a value of Lunar Day.
@@ -314,6 +315,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **social**:
 - **solar**:
 - **solstice**: The moment the Sun reaches its farthest north or south of the equator, a summer or winter event in the Yearly cycle values.
+- **solve**: Finding by Newton's method the angle that spaces a Mollweide map's parallels.
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.

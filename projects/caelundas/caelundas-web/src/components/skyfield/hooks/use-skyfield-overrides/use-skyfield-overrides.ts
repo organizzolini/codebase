@@ -9,6 +9,7 @@ import {
   LINE_OPACITY_RANGE,
   LINE_WIDTH_RANGE,
   OPACITY_RANGE,
+  WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../use-skyfield/skyfield.constants";
 
 import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
@@ -106,7 +107,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
     ),
     verticalFieldOfViewDegrees: readNumber(
       search["skyfield.vFov"],
-      z.number().positive().max(450),
+      z.number().positive().max(WHOLE_MAP_FIELD_OF_VIEW_DEGREES),
       DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
     ),
   });

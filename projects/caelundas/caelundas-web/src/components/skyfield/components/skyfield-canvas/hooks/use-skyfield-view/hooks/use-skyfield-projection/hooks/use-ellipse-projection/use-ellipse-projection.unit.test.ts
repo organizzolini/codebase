@@ -1,0 +1,283 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { createSkyfieldFrame } from "../../../../../../../../../../../testing/browser/skyfield-scene";
+
+import { useEllipseProjection } from "./use-ellipse-projection";
+
+import type { SkyfieldFrame } from "../../../../use-skyfield-view.types";
+
+const {
+  computeEllipse,
+  computeEllipseBackdrop,
+  computeEllipseView,
+  crossesEllipse,
+  projectOntoEllipse,
+  unprojectFromEllipse,
+} = renderHook(() => useEllipseProjection()).result.current;
+
+const ELLIPSES = ["mollweide", "hammer"] as const;
+
+/** Right ascension 6h in the middle, a pixel a radian. */
+const PLANE: SkyfieldFrame = createSkyfieldFrame({
+  origin: { x: 0, y: 0 },
+  rotationDegrees: 90,
+  scale: 2,
+});
+
+/** Where a longitude and a latitude fall, in radians: x to the left, y up. */
+function place(
+  projection: (typeof ELLIPSES)[number],
+  longitude: number,
+  latitude: number,
+): readonly [number, number] {
+  const [x = Number.NaN, y = Number.NaN] = projectOntoEllipse(
+    { ...PLANE, projection },
+    Float64Array.of(6 + longitude / 15, latitude),
+  );
+
+  return [-x, -y];
+}
+
+describe(useEllipseProjection, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useEllipseProjection());
+
+    expect(result.current).toStrictEqual({
+      computeEllipse: expect.any(Function) as unknown,
+      computeEllipseBackdrop: expect.any(Function) as unknown,
+      computeEllipseView: expect.any(Function) as unknown,
+      crossesEllipse: expect.any(Function) as unknown,
+      projectOntoEllipse: expect.any(Function) as unknown,
+      unprojectFromEllipse: expect.any(Function) as unknown,
+    });
+  });
+
+  describe(projectOntoEllipse, () => {
+    // Worked out apart from this code, for a sphere of radius 1.
+    it.each([
+      ["mollweide", 0, 0, 0, 0],
+      ["mollweide", 90, 0, Math.SQRT2, 0],
+      ["mollweide", -90, 0, -Math.SQRT2, 0],
+      ["mollweide", 180, 0, 2 * Math.SQRT2, 0],
+      ["mollweide", 0, 30, 0, 0.571_304],
+      ["mollweide", 0, -60, 0, -1.078_177],
+      ["mollweide", 90, 60, 0.915_169, 1.078_177],
+      ["hammer", 0, 0, 0, 0],
+      ["hammer", 90, 0, 1.530_734, 0],
+      ["hammer", -90, 0, -1.530_734, 0],
+      ["hammer", 180, 0, 2 * Math.SQRT2, 0],
+      ["hammer", 0, 30, 0, 0.517_638],
+      ["hammer", 0, -60, 0, -1],
+      ["hammer", 90, 60, 0.859_533, 1.052_708],
+    ] as const)(
+      "puts a %s map's longitude %d, latitude %d at %d, %d",
+      (projection, longitude, latitude, x, y) => {
+        const placed = place(projection, longitude, latitude);
+
+        expect(placed[0]).toBeCloseTo(x, 5);
+        expect(placed[1]).toBeCloseTo(y, 5);
+      },
+    );
+
+    it.each(ELLIPSES)(
+      "brings both poles of a %s map to a point, whatever the longitude",
+      (projection) => {
+        for (const longitude of [-170, 0, 65, 180]) {
+          for (const sign of [1, -1]) {
+            const [x, y] = place(projection, longitude, sign * 90);
+
+            expect(x).toBeCloseTo(0, 7);
+            expect(y).toBeCloseTo(sign * Math.SQRT2, 12);
+          }
+        }
+      },
+    );
+
+    it("solves the Mollweide equation at every latitude", () => {
+      const latitudes = [
+        ...Array.from({ length: 1801 }, (_, index) => index / 10 - 90),
+        ...Array.from({ length: 13 }, (_, index) => 90 - 10 ** -(index + 1)),
+        ...Array.from({ length: 13 }, (_, index) => 10 ** -(index + 1) - 90),
+      ];
+
+      for (const latitude of latitudes) {
+        const [x, y] = place("mollweide", 90, latitude);
+        // The two together give the angle without either losing digits.
+        const angle = Math.atan2(y, x);
+
+        expect(
+          Math.abs(
+            2 * angle +
+              Math.sin(2 * angle) -
+              Math.PI * Math.sin((latitude * Math.PI) / 180),
+          ),
+        ).toBeLessThan(1e-12);
+      }
+    });
+  });
+
+  describe(unprojectFromEllipse, () => {
+    it.each(ELLIPSES)("returns every point of a %s map", (projection) => {
+      const frame = createSkyfieldFrame({
+        projection,
+        rotationDegrees: -211.5,
+      });
+
+      for (let index = 0; index <= 200; index += 1) {
+        const hours = (index * 5.3) % 24;
+        const degrees = 89 - index * 0.89;
+        const [x = 0, y = 0] = projectOntoEllipse(
+          frame,
+          Float64Array.of(hours, degrees),
+        );
+        const found = unprojectFromEllipse(frame, { x, y });
+
+        expect((((found?.[0] ?? 0) - hours + 36) % 24) - 12).toBeCloseTo(0, 7);
+        expect(found?.[1]).toBeCloseTo(degrees, 7);
+      }
+    });
+
+    it.each(ELLIPSES)(
+      "finds the %s sky up to the ellipse and none past it",
+      (projection) => {
+        const frame = createSkyfieldFrame({ projection });
+        const { halfHeight, halfWidth } = computeEllipse(frame);
+
+        for (let step = 0; step < 16; step += 1) {
+          const angle = (step * Math.PI) / 8;
+          const at = (share: number): readonly number[] | undefined =>
+            unprojectFromEllipse(frame, {
+              x: 400 + share * halfWidth * Math.cos(angle),
+              y: 300 + share * halfHeight * Math.sin(angle),
+            });
+
+          expect(at(1)?.every((value) => Number.isFinite(value))).toBe(true);
+          expect(at(1.001)).toBeUndefined();
+        }
+
+        // Its corners are off the map, though a rectangle would hold them.
+        expect(
+          unprojectFromEllipse(frame, {
+            x: 400 + halfWidth * 0.9,
+            y: 300 + halfHeight * 0.9,
+          }),
+        ).toBeUndefined();
+      },
+    );
+  });
+
+  describe(crossesEllipse, () => {
+    it.each(ELLIPSES)(
+      "splits a %s line at the edge, at every height",
+      (projection) => {
+        const frame = { ...PLANE, projection, scale: 800 };
+        const crosses = (
+          from: readonly [number, number],
+          to: readonly [number, number],
+        ): boolean => {
+          const [startX = 0, startY = 0, endX = 0, endY = 0] =
+            projectOntoEllipse(
+              frame,
+              Float64Array.of(6 + from[0] / 15, from[1], 6 + to[0] / 15, to[1]),
+            );
+
+          return crossesEllipse(
+            frame,
+            { x: startX, y: startY },
+            { x: endX, y: endY },
+          );
+        };
+
+        for (const latitude of [0, -40, 75, 88]) {
+          expect(crosses([175, latitude], [-175, latitude])).toBe(true);
+          expect(crosses([-175, latitude], [175, latitude + 1])).toBe(true);
+          expect(crosses([-60, latitude], [60, latitude])).toBe(false);
+          expect(crosses([20, latitude], [170, latitude])).toBe(false);
+        }
+
+        // A line down from a pole stays on its own side.
+        expect(crosses([170, 90], [170, 80])).toBe(false);
+        expect(crosses([0, 90], [-170, 70])).toBe(false);
+      },
+    );
+  });
+
+  describe(computeEllipse, () => {
+    it.each(ELLIPSES)("is twice as wide as high on a %s map", (projection) => {
+      expect(computeEllipse(createSkyfieldFrame({ projection }))).toStrictEqual(
+        {
+          halfHeight: expect.closeTo(50 * Math.SQRT2, 9) as number,
+          halfWidth: expect.closeTo(100 * Math.SQRT2, 9) as number,
+          isRectangle: false,
+        },
+      );
+    });
+  });
+
+  describe(computeEllipseView, () => {
+    it("turns with the longitude and ignores the altitude", () => {
+      const viewport = { height: 800, width: 1200 };
+      const settings = {
+        pole: "north",
+        projection: "hammer",
+        siderealDegrees: 120,
+        standardParallelDegrees: 0,
+      } as const;
+      const view = computeEllipseView(
+        { altitudeDegrees: 0, longitudeDegrees: -64, zoom: 2 },
+        viewport,
+        settings,
+      );
+
+      expect(view).toMatchObject({
+        centerDeclinationDegrees: 0,
+        origin: { x: 600, y: 400 },
+        rotationDegrees: -130,
+        zoom: 2,
+      });
+      expect(
+        computeEllipseView(
+          { altitudeDegrees: 70, longitudeDegrees: -64, zoom: 2 },
+          viewport,
+          settings,
+        ),
+      ).toStrictEqual(view);
+    });
+  });
+
+  describe(computeEllipseBackdrop, () => {
+    it.each([
+      { height: 800, width: 1200 },
+      { height: 844, width: 390 },
+      { height: 300, width: 3000 },
+    ])(
+      "fits the whole ellipse in a window of $width by $height",
+      (viewport) => {
+        const frame = computeEllipseBackdrop(
+          {
+            pole: "north",
+            projection: "mollweide",
+            siderealDegrees: 30,
+            standardParallelDegrees: 0,
+          },
+          viewport,
+        );
+        const { halfHeight, halfWidth } = computeEllipse(frame);
+        const filled = Math.max(
+          (2 * halfWidth) / viewport.width,
+          (2 * halfHeight) / viewport.height,
+        );
+
+        // As large as fits with a small margin.
+        expect(filled).toBeLessThan(0.98);
+        expect(filled).toBeGreaterThan(0.85);
+        expect(frame).toMatchObject({
+          origin: { x: viewport.width / 2, y: viewport.height / 2 },
+          rotationDegrees: -30,
+          zoom: 1,
+        });
+      },
+    );
+  });
+});

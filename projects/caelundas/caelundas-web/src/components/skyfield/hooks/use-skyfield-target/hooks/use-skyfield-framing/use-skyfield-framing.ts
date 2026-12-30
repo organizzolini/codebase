@@ -10,12 +10,13 @@ import { normalizeSlug } from "../../../use-skyfield-overrides/skyfield-geometry
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
+  WIDEST_FIELDS_OF_VIEW,
   ZODIAC_SIGNS,
 } from "../../../use-skyfield/skyfield.constants";
 import {
   SKYFIELD_APSIDES,
   SKYFIELD_DIVISIONS,
-  SKYFIELD_FITTED_FIELD_OF_VIEW,
+  SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW,
   SKYFIELD_TARGET_FIELDS_OF_VIEW,
 } from "../../use-skyfield-target.constants";
 
@@ -144,7 +145,11 @@ function frameTarget(
     // Wrapped but not rounded: a view that follows would step visibly.
     longitudeDegrees: ((((longitude + 180) % 360) + 360) % 360) - 180,
     zoom: zoomFor(target, {
-      center,
+      // An ellipse keeps its equator across the middle.
+      center:
+        SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "ellipse"
+          ? { ...center, y: plane.origin.y }
+          : center,
       plane,
       points,
       projection,
@@ -271,7 +276,7 @@ function middle(values: readonly number[]): number {
   return (Math.min(...values) + Math.max(...values)) / 2;
 }
 
-/** The target's set zoom, or the one fitting its farthest point or a whole cylindrical map with a margin. */
+/** The zoom fitting a target's farthest point, or a whole map, with a margin; a set zoom goes no closer than that. */
 function zoomFor(
   target: SkyfieldTarget,
   {
@@ -288,15 +293,9 @@ function zoomFor(
 ): number {
   const full = DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
   const { height, width } = plane.viewport;
-  const isWholeMap =
-    target.kind === "sky" &&
-    SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "cylindrical";
+  const family = SKYFIELD_PROJECTION_FAMILIES[plane.projection];
+  const isWholeMap = target.kind === "sky" && family !== "polar";
   const fixed = SKYFIELD_TARGET_FIELDS_OF_VIEW[target.kind];
-
-  if (fixed !== undefined && !isWholeMap) {
-    return full / fixed;
-  }
-
   const radius = Math.max(
     ...points.map((point) =>
       Math.hypot(point.x - center.x, point.y - center.y),
@@ -306,9 +305,13 @@ function zoomFor(
     ? projection.computeMapEdge(plane)
     : { halfHeight: radius, halfWidth: radius };
 
-  return projection.clampNumber(
+  const fitted = projection.clampNumber(
     Math.min(width / halfWidth, height / halfHeight) / (2 * 1.2),
-    full / SKYFIELD_FITTED_FIELD_OF_VIEW.maximum,
-    full / SKYFIELD_FITTED_FIELD_OF_VIEW.minimum,
+    full / WIDEST_FIELDS_OF_VIEW[family],
+    full / SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW,
   );
+
+  return fixed === undefined || isWholeMap
+    ? fitted
+    : Math.min(full / fixed, fitted);
 }

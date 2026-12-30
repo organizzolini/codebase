@@ -87,6 +87,7 @@ meeus
 mercurian
 Merope
 midheaven
+Mollweide
 moseph
 moshier
 multibody

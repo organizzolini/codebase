@@ -1,12 +1,15 @@
 import { useSkyfieldGesturePreview } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview";
 import { useSkyfieldPendingWrite } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write";
-import { SKYFIELD_ALTITUDES } from "../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import {
   DEFAULT_OPTIONS,
-  MAXIMUM_FIELD_OF_VIEW_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
+  WIDEST_FIELDS_OF_VIEW,
 } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import type { SkyfieldViewPosition } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/use-skyfield-explorer.types";
@@ -75,7 +78,9 @@ export function useSkyfieldDials(
     // Each doubling takes the same distance.
     {
       maximum: toZoomPlace(MINIMUM_FIELD_OF_VIEW_DEGREES),
-      minimum: toZoomPlace(MAXIMUM_FIELD_OF_VIEW_DEGREES),
+      minimum: toZoomPlace(
+        WIDEST_FIELDS_OF_VIEW[SKYFIELD_PROJECTION_FAMILIES[viewed.projection]],
+      ),
       onValueChange: (value) => {
         preview.previewZoom(toFieldOfView(value), {
           state: stateReference.current,

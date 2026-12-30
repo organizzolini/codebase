@@ -15,7 +15,10 @@ import {
 import { createElement } from "react";
 
 import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
-import { SKYFIELD_ALTITUDES } from "../../../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import {
   ALTITUDE_STEP_FRACTION,
@@ -26,6 +29,7 @@ import {
   SKYFIELD_PLAYBACK_SPEEDS,
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
+  WIDEST_FIELDS_OF_VIEW,
   ZOOM_STEP_FACTOR,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { ANGLE_SLIDERS } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
@@ -327,11 +331,13 @@ function buildStepperStrip(
 /** Builds the Zoom stepper strip and whole-ecliptic/default preset menu. */
 function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
   const { change, clampNumber, controls, roundAngle, settings } = context;
+  const widest =
+    WIDEST_FIELDS_OF_VIEW[SKYFIELD_PROJECTION_FAMILIES[settings.projection]];
   const stepZoom = (factor: number): void => {
     const next = clampNumber(
       roundAngle(settings.verticalFieldOfViewDegrees * factor),
       MINIMUM_FIELD_OF_VIEW_DEGREES,
-      MAXIMUM_FIELD_OF_VIEW_DEGREES,
+      widest,
     );
 
     change(controls.toSkyParameterChange("skyfield.vFov", next));
@@ -401,7 +407,7 @@ function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
             stepZoom(ZOOM_STEP_FACTOR);
           },
     onPrevious:
-      settings.verticalFieldOfViewDegrees >= MAXIMUM_FIELD_OF_VIEW_DEGREES
+      settings.verticalFieldOfViewDegrees >= widest
         ? undefined
         : () => {
             stepZoom(1 / ZOOM_STEP_FACTOR);

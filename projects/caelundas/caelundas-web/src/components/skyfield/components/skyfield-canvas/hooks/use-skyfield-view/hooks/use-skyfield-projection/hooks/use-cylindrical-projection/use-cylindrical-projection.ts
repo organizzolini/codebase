@@ -14,9 +14,9 @@ import type {
   SkyPoint,
   Viewport,
 } from "../../../../use-skyfield-view.types";
+import type { SkyfieldMapSettings } from "../../use-skyfield-projection.types";
 import type {
   CylindricalBackdropSettings,
-  CylindricalSettings,
   UseCylindricalProjectionResult,
 } from "./use-cylindrical-projection.types";
 
@@ -99,7 +99,7 @@ function computeCylindricalBackdrop(
 function computeCylindricalView(
   camera: Readonly<SkyfieldCameraPose>,
   viewport: Viewport,
-  settings: CylindricalSettings,
+  settings: SkyfieldMapSettings,
 ): SkyfieldFrame {
   const center = { x: viewport.width / 2, y: viewport.height / 2 };
 

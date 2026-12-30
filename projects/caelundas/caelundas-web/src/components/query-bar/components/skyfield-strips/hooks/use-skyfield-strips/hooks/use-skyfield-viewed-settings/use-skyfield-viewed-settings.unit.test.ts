@@ -89,6 +89,23 @@ describe(useSkyfieldViewedSettings, () => {
     expect(result.current.viewed.bottomAltitudeDegrees).toBe(-45);
   });
 
+  it.each([
+    ["stereographic", 450],
+    ["mercator", 750],
+  ] as const)(
+    "shows the widest view a %s map has, %d°, not a wider one of the link",
+    (projection, widest) => {
+      const { result } = renderHook(() =>
+        useSkyfieldViewedSettings(
+          { ...SETTINGS, projection, verticalFieldOfViewDegrees: 750 },
+          false,
+        ),
+      );
+
+      expect(result.current.viewed.verticalFieldOfViewDegrees).toBe(widest);
+    },
+  );
+
   it("redraws a moving camera once at the start and once at the end of 100 ms", () => {
     vi.useFakeTimers();
     let renders = 0;

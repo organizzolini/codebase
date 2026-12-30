@@ -14,6 +14,7 @@ import type {
   SkyfieldPlaybackKeyframe,
   SkyfieldPlaybackSpeed,
   SkyfieldPlaybackState,
+  SkyfieldProjectionFamily,
   ZodiacSignListing,
 } from "./skyfield.types";
 
@@ -60,8 +61,20 @@ export const DEFAULT_OBSERVER = {
 /** Minimum vertical field of view (12× zoom). */
 export const MINIMUM_FIELD_OF_VIEW_DEGREES = 7.5;
 
-/** Maximum vertical field of view (0.2× zoom). */
+/** Maximum vertical field of view about a pole (0.2× zoom). */
 export const MAXIMUM_FIELD_OF_VIEW_DEGREES = 450;
+
+/** Maximum vertical field of view elsewhere (0.12× zoom), fitting phones. */
+export const WHOLE_MAP_FIELD_OF_VIEW_DEGREES = 750;
+
+/** Each family's maximum vertical field of view. */
+export const WIDEST_FIELDS_OF_VIEW: Readonly<
+  Record<SkyfieldProjectionFamily, number>
+> = {
+  cylindrical: WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
+  ellipse: WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
+  polar: MAXIMUM_FIELD_OF_VIEW_DEGREES,
+};
 
 /** Multiplier applied per zoom button step. */
 export const ZOOM_STEP_FACTOR = 0.88;

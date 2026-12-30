@@ -268,13 +268,15 @@ export type SkyfieldPolarProjectionName =
 /** The celestial pole a sky is drawn about. */
 export type SkyfieldPole = "north" | "south";
 
-/** A disc about a pole, or an unrolled cylinder. */
-export type SkyfieldProjectionFamily = "cylindrical" | "polar";
+/** A disc about a pole, an unrolled cylinder, or an ellipse. */
+export type SkyfieldProjectionFamily = "cylindrical" | "ellipse" | "polar";
 
 /** The map projections a sky is drawn in. */
 export type SkyfieldProjectionName =
   | "equirectangular"
+  | "hammer"
   | "mercator"
+  | "mollweide"
   | SkyfieldPolarProjectionName;
 
 /** How one synodic stage looks and reads. */

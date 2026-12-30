@@ -13,7 +13,10 @@ import {
 import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/use-open-query.constants";
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
-import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
+import {
+  COLOR_DIGITS_PATTERN,
+  WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
   displaySchema,
   groupingSchema,
@@ -162,7 +165,7 @@ const SKYFIELD_SHAPE = {
   "skyfield.stars": z.boolean(),
   "skyfield.starScale": upTo(10),
   "skyfield.top": colorSchema,
-  "skyfield.vFov": upTo(450),
+  "skyfield.vFov": upTo(WHOLE_MAP_FIELD_OF_VIEW_DEGREES),
 } satisfies Record<(typeof SKYFIELD_KEYS)[number], z.ZodType>;
 
 const pageShape = {

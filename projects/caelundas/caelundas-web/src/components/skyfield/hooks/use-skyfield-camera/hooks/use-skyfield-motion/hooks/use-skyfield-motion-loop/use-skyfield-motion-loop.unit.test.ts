@@ -160,6 +160,118 @@ describe(useSkyfieldMotionLoop, () => {
     expect(motion.targetCamera.altitudeDegrees).toBeCloseTo(altitude, 6);
   });
 
+  it.each([
+    ["orthographic", -60, 0],
+    ["mollweide", 60, 0],
+    ["equirectangular", 120, 90],
+    ["stereographic", 100, 100],
+  ] as const)(
+    "holds the view on the %s map, within its altitudes, while the target is off it",
+    (projection, held, altitudeDegrees) => {
+      const motion = createMotionState({ interactive: true, projection });
+      const frames: FrameRequestCallback[] = [];
+
+      // As another map left it; no such body is on the sky.
+      motion.camera = { ...motion.camera, altitudeDegrees: held };
+      motion.focus = { kind: "body", slug: "mars" };
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+        (frame) => frames.push(frame),
+      );
+      startMotionLoop(motion);
+      frames[0]?.(performance.now() + 16);
+
+      expect(motion.targetCamera).toMatchObject({
+        altitudeDegrees,
+        longitudeDegrees: -74,
+      });
+    },
+  );
+
+  it.each([
+    ["polar", "stereographic", 0.2],
+    ["cylindrical", "mercator", 0.15],
+  ] as const)(
+    "holds the zoom within a %s map's widest while the target is off it",
+    (_case, projection, zoom) => {
+      const motion = createMotionState({ interactive: true, projection });
+      const frames: FrameRequestCallback[] = [];
+
+      motion.camera = { ...motion.camera, zoom: 0.15 };
+      motion.focus = { kind: "body", slug: "mars" };
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+        (frame) => frames.push(frame),
+      );
+      startMotionLoop(motion);
+      frames[0]?.(performance.now() + 16);
+
+      expect(motion.targetCamera.zoom).toBe(zoom);
+    },
+  );
+
+  describe("behind the page on an ellipse", () => {
+    /** Counts the frames the loop asks for, run 16 ms apart. */
+    const run = (motion: SkyfieldMotionState): number => {
+      const frames: FrameRequestCallback[] = [];
+      let count = 0;
+      let now = performance.now();
+
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+        (frame) => frames.push(frame),
+      );
+      startMotionLoop(motion);
+
+      for (
+        let frame = frames.shift();
+        frame && count < 500;
+        frame = frames.shift()
+      ) {
+        count += 1;
+        now += 16;
+        frame(now);
+      }
+
+      return count;
+    };
+
+    it.each(["mollweide", "hammer"] as const)(
+      "asks for no frame of a %s map at rest",
+      (projection) => {
+        const motion = createMotionState({ projection });
+
+        expect(run(motion)).toBe(0);
+        expect(motion.frameId).toBe(0);
+        // The other maps drift for as long as they are watched.
+        expect(run(createMotionState({ projection: "mercator" }))).toBe(500);
+      },
+    );
+
+    it("glides in from the Skyfield layout, then rests at once however slow the drift", () => {
+      const layout = createMotionState({
+        interactive: true,
+        projection: "hammer",
+      });
+      const from = draw(layout)?.frame;
+      const motion = createMotionState({
+        pixelsPerSecond: 0.01,
+        projection: "hammer",
+      });
+
+      motion.transition = from && {
+        from,
+        progress: 0,
+        startedAt: undefined,
+        turnDegrees: 0,
+      };
+
+      // 1400 ms of 16 ms frames, with one to start from.
+      expect(run(motion)).toBe(89);
+      expect(motion.frameId).toBe(0);
+      expect(getSkyfieldDrawing()?.frame).toStrictEqual(
+        draw(createMotionState({ projection: "hammer" }))?.frame,
+      );
+    });
+  });
+
   it("holds the drawing while the sky is not yet the layout's own", () => {
     const backdrop = createMotionState({});
     const drawing = draw(backdrop);

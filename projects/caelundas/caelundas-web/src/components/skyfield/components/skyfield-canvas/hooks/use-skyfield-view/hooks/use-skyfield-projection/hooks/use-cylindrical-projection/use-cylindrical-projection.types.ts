@@ -6,26 +6,18 @@ import type {
   SkyPoint,
   Viewport,
 } from "../../../../use-skyfield-view.types";
+import type { SkyfieldMapSettings } from "../../use-skyfield-projection.types";
 
 // 🏷️ Types
 
 /**
  * What a cylindrical backdrop is worked out from.
  */
-export type CylindricalBackdropSettings = CylindricalSettings &
-  Readonly<{
-    bottomAltitudeDegrees: number;
-    verticalFieldOfViewDegrees: number;
-  }>;
-
-/**
- * What turns and shapes a cylindrical map.
- */
-export type CylindricalSettings = Pick<
-  SkyfieldFrame,
-  "pole" | "projection" | "standardParallelDegrees"
-> &
-  Readonly<{ siderealDegrees: number }>;
+export type CylindricalBackdropSettings = Readonly<{
+  bottomAltitudeDegrees: number;
+  verticalFieldOfViewDegrees: number;
+}> &
+  SkyfieldMapSettings;
 
 /**
  * What useCylindricalProjection returns.
@@ -44,7 +36,7 @@ export interface UseCylindricalProjectionResult {
   computeCylindricalView: (
     camera: Readonly<SkyfieldCameraPose>,
     viewport: Viewport,
-    settings: CylindricalSettings,
+    settings: SkyfieldMapSettings,
   ) => SkyfieldFrame;
   /**
    * Where the map ends about its middle.

@@ -118,11 +118,97 @@ describe(useSkyfieldGesturePreview, () => {
     publishSkyfieldProjection();
   });
 
+  it("leaves an ellipse alone in an upright drag, and turns it in a level one", () => {
+    const toCameraPose = vi.fn<() => SkyfieldCameraPose>(() => ({
+      altitudeDegrees: 0,
+      longitudeDegrees: 0,
+      zoom: 1,
+    }));
+    const { preview } = renderHook(() =>
+      useSkyfieldGesturePreview(toCameraPose, "hammer"),
+    ).result.current;
+    const { publishSkyfieldCameraPose } = renderHook(() => useSkyfieldStore())
+      .result.current;
+    const state = SKYFIELD_GESTURE.current;
+    const drag = (deltaX: number, deltaY: number): void => {
+      preview.schedulePreview(
+        preview.computePanPosition(
+          preview.readGestureStart(state),
+          { clientY: 0, deltaX, deltaY },
+          null,
+        ),
+        { panned: true, state, writeViewPosition: vi.fn<() => void>() },
+      );
+    };
+
+    publishSkyfieldCameraPose({
+      altitudeDegrees: 0,
+      longitudeDegrees: 0,
+      projection: "hammer",
+      zoom: 1,
+    });
+    drag(0, 90);
+
+    // Nothing previewed, so nothing to write and no focus let go.
+    expect(toCameraPose).not.toHaveBeenCalled();
+    expect(state.commitTimer).toBeUndefined();
+
+    drag(80, 90);
+
+    expect(toCameraPose).toHaveBeenCalledExactlyOnceWith({
+      bottomAltitudeDegrees: 0,
+      longitudeDegrees: 9,
+      verticalFieldOfViewDegrees: 90,
+    });
+
+    // A zoom while that waits is not taken for a still drag.
+    preview.previewZoom(45, {
+      state,
+      writeViewPosition: vi.fn<() => void>(),
+    });
+
+    expect(toCameraPose).toHaveBeenCalledTimes(2);
+
+    clearTimeout(state.commitTimer);
+    state.commitTimer = undefined;
+    state.panned = false;
+    publishSkyfieldCameraPose();
+  });
+
+  it.each([
+    ["stereographic", 450],
+    ["orthographic", 450],
+    ["equirectangular", 750],
+    ["mercator", 750],
+    ["mollweide", 750],
+    ["hammer", 750],
+  ] as const)("zooms a %s map out to %d° at most", (projection, widest) => {
+    const toCameraPose = vi.fn<(position: SkyfieldViewPosition) => never>();
+    const { preview } = renderHook(() =>
+      useSkyfieldGesturePreview(toCameraPose, projection),
+    ).result.current;
+    const state = SKYFIELD_GESTURE.current;
+
+    state.pending = { ...state.pending, verticalFieldOfViewDegrees: 90 };
+    preview.previewZoom(9999, {
+      state,
+      writeViewPosition: vi.fn<() => void>(),
+    });
+
+    expect(toCameraPose.mock.calls[0]?.[0]).toMatchObject({
+      verticalFieldOfViewDegrees: widest,
+    });
+
+    clearTimeout(state.commitTimer);
+    state.commitTimer = undefined;
+  });
+
   it.each([
     ["stereographic", -90, 90],
     ["orthographic", -45, 90],
     ["gnomonic", -40, 90],
     ["mercator", -90, 90],
+    ["mollweide", 0, 0],
   ] as const)(
     "stops a %s drag between altitudes %d and %d, from the link and the screen alike",
     (projection, lowest, highest) => {

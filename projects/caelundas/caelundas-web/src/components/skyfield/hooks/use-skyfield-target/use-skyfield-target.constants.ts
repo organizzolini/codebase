@@ -4,7 +4,6 @@ import { SKYFIELD_ASPECT_STYLES } from "../../components/layout-skyfield/layout-
 import { normalizeSlug } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   CONSTELLATIONS,
-  MAXIMUM_FIELD_OF_VIEW_DEGREES,
   SKYFIELD_BODIES,
   ZODIAC_SIGNS,
 } from "../use-skyfield/skyfield.constants";
@@ -63,11 +62,8 @@ export const SKYFIELD_TARGET_FIELDS_OF_VIEW: Readonly<
   Partial<Record<SkyfieldTarget["kind"], number>>
 > = { apsis: 50, body: 50, division: 50, sign: 65, sky: 225, star: 35 };
 
-/** The narrowest and widest a fitted view gets. */
-export const SKYFIELD_FITTED_FIELD_OF_VIEW = {
-  maximum: MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  minimum: 20,
-};
+/** The narrowest a fitted view gets. */
+export const SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW = 20;
 
 /** Earth's perihelion and aphelion, with their ecliptic longitudes. */
 export const SKYFIELD_APSIDES = {

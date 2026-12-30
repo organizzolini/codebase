@@ -266,6 +266,26 @@ describe(useSkyfieldShapes, () => {
     });
   });
 
+  it("rings no interactive tuning view, whose own rings bound it", () => {
+    const frame = createSkyfieldFrame();
+    const tuned = createSkyfieldFrame({
+      tuning: { backdrop: frame, inner: 0, outer: 200 },
+    });
+    const options = createSkyfieldOptions({
+      debug: true,
+      ecliptic: false,
+      interactive: true,
+    });
+    const countArcs = (at: typeof frame): number =>
+      paintShapes(
+        shapeGround(createSkyfieldView(createSkyfieldScene(), at), options),
+      ).named("arc").length;
+
+    expect(countArcs(tuned)).toBe(0);
+    // A map with no tuning view keeps its edge.
+    expect(countArcs(frame)).toBe(1);
+  });
+
   describe("shapeFigures", () => {
     const view = createSkyfieldView(
       createSkyfieldScene({

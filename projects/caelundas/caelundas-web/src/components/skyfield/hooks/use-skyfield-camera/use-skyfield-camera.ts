@@ -1,6 +1,9 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { SKYFIELD_ALTITUDES } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
@@ -9,7 +12,7 @@ import { useSkyfieldCameraFollow } from "./hooks/use-skyfield-camera-follow/use-
 import { useSkyfieldCameraRedraw } from "./hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw";
 import { useSkyfieldMotionLoop } from "./hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop";
 import { useSkyfieldMotion } from "./hooks/use-skyfield-motion/use-skyfield-motion";
-import { MAXIMUM_ZOOM, MINIMUM_ZOOM } from "./use-skyfield-camera.constants";
+import { MAXIMUM_ZOOM, MINIMUM_ZOOMS } from "./use-skyfield-camera.constants";
 
 import type { CalendarSymbols } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { UseSkyfieldGeometryResult } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
@@ -99,7 +102,7 @@ function readTargetCamera(
   const zoom = clampNumber(
     DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
       overrides.verticalFieldOfViewDegrees,
-    MINIMUM_ZOOM,
+    MINIMUM_ZOOMS[SKYFIELD_PROJECTION_FAMILIES[overrides.projection]],
     MAXIMUM_ZOOM,
   );
 

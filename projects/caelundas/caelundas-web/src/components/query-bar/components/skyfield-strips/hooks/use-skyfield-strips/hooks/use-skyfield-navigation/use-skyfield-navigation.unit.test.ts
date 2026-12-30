@@ -137,6 +137,37 @@ describe(useSkyfieldNavigation, () => {
     expect(stepDown(lowest)).toBeUndefined();
   });
 
+  it.each([
+    ["stereographic", 440, 450],
+    ["equirectangular", 740, 750],
+    ["hammer", 740, 750],
+  ] as const)("zooms a %s map out from %d° to %d°", (projection, from, to) => {
+    const change = vi.fn<(next: Record<string, unknown>) => void>();
+    const zoomOut = (
+      verticalFieldOfViewDegrees: number,
+    ): (() => void) | undefined =>
+      renderHook(() =>
+        useSkyfieldNavigation({
+          centerAltitude: 0,
+          change,
+          controls: {
+            toSkyParameterChange: (key, value) => ({ [key]: value }),
+          },
+          playback: BASE_PLAYBACK,
+          settings: {
+            ...BASE_SETTINGS,
+            projection,
+            verticalFieldOfViewDegrees,
+          },
+        }),
+      ).result.current.strips.at(-1)?.facets[0]?.onPress;
+
+    zoomOut(from)?.();
+
+    expect(change).toHaveBeenCalledExactlyOnceWith({ "skyfield.vFov": to });
+    expect(zoomOut(to)).toBeUndefined();
+  });
+
   it("steps altitude, longitude, zoom, and playback speed, loop, and reset controls", () => {
     const change = vi.fn<(next: Record<string, unknown>) => void>();
     const wideSettings = { ...BASE_SETTINGS, verticalFieldOfViewDegrees: 225 };

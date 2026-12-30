@@ -7,6 +7,7 @@ import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-s
 import { useSkyfieldFraming } from "./use-skyfield-framing";
 
 import type {
+  ScreenPoint,
   SkyfieldFrame,
   SkyPoint,
 } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
@@ -32,6 +33,8 @@ const {
 } = renderHook(() => useSkyfieldProjection()).result.current;
 
 const VIEWPORT = { height: 800, width: 1280 };
+
+const PHONE = { height: 844, width: 390 };
 
 function atLongitude(longitude: number): { x: number; y: number } {
   return onPlane(eclipticToEquatorial(longitude));
@@ -549,6 +552,71 @@ describe(useSkyfieldFraming, () => {
         expect(Math.max(halfWidth / 640, halfHeight / 400)).toBeGreaterThan(
           0.8,
         );
+      },
+    );
+
+    it.each([
+      ["equirectangular", VIEWPORT],
+      ["mercator", VIEWPORT],
+      ["mollweide", VIEWPORT],
+      ["hammer", VIEWPORT],
+      ["equirectangular", PHONE],
+      ["mercator", PHONE],
+      ["mollweide", PHONE],
+      ["hammer", PHONE],
+    ] as const)(
+      "fits the whole %s map with its margin in %o",
+      (projection, viewport) => {
+        const context = makeContext({
+          plane: createPlaneFrame(viewport, { projection }),
+          viewport,
+        });
+        const pose = frame({ kind: "sky", slug: "whole" }, context);
+        const { halfHeight, halfWidth } = computeMapEdge(viewOf(pose, context));
+
+        expect(pose.altitudeDegrees).toBeCloseTo(0, 9);
+        expect(
+          Math.max(
+            (2 * halfWidth) / viewport.width,
+            (2 * halfHeight) / viewport.height,
+          ),
+        ).toBeCloseTo(1 / 1.2, 9);
+      },
+    );
+
+    it.each(["mollweide", "hammer"] as const)(
+      "turns the %s map to a target, zoomed no closer than keeps it in view",
+      (projection) => {
+        const at = (point: SkyPoint): [SkyfieldCameraPose, ScreenPoint] => {
+          const [rightAscensionHours, declinationDegrees] = point;
+          const context = makeContext({
+            findStar: () => ({ declinationDegrees, rightAscensionHours }),
+            plane: createPlaneFrame(VIEWPORT, { projection }),
+          });
+          const pose = frame({ hipparcosNumber: 1, kind: "star" }, context);
+          const [drawn = { x: Number.NaN, y: Number.NaN }] = drawPoints(
+            pose,
+            [point],
+            context,
+          );
+
+          return [pose, drawn];
+        };
+        const [near, nearPlace] = at([23.5, 5]);
+        const [far, farPlace] = at([2.5, -80]);
+
+        // A star's own zoom, unless the star would be off the window.
+        expect(near.zoom).toBeCloseTo(90 / 35, 9);
+        expect(far.zoom).toBeLessThan(1);
+
+        for (const pose of [near, far]) {
+          expect(pose.altitudeDegrees).toBe(0);
+        }
+
+        for (const { x, y } of [nearPlace, farPlace]) {
+          expect(x).toBeCloseTo(640, 6);
+          expect(Math.abs(y - 400)).toBeLessThanOrEqual(400 / 1.2 + 1e-6);
+        }
       },
     );
 

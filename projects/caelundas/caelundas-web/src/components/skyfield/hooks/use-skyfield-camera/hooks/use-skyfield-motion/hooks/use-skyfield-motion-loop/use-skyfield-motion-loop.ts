@@ -2,14 +2,21 @@ import { useMemo } from "react";
 
 import { useSkyfieldPlayback } from "../../../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { useSkyfieldProjection } from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../use-skyfield-store/use-skyfield-store";
 import { useSkyfieldFraming } from "../../../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
-import { SKYFIELD_DETAILS_STORE } from "../../../../../use-skyfield/skyfield.constants";
+import {
+  DEFAULT_OPTIONS,
+  SKYFIELD_DETAILS_STORE,
+} from "../../../../../use-skyfield/skyfield.constants";
 import {
   DRIFT_STEP_PIXELS,
   MAXIMUM_ZOOM,
-  MINIMUM_ZOOM,
+  MINIMUM_ZOOMS,
 } from "../../../../use-skyfield-camera.constants";
 import { useSkyfieldEasing } from "../use-skyfield-easing/use-skyfield-easing";
 import { useSkyfieldMotionTargets } from "../use-skyfield-motion-targets/use-skyfield-motion-targets";
@@ -19,7 +26,10 @@ import type {
   SkyfieldFramingContext,
   SkyfieldTarget,
 } from "../../../../../use-skyfield-target/use-skyfield-target.types";
-import type { SkyfieldCameraPose } from "../../../../../use-skyfield/skyfield.types";
+import type {
+  SkyfieldCameraPose,
+  SkyfieldProjectionName,
+} from "../../../../../use-skyfield/skyfield.types";
 import type {
   SkyfieldCommitted,
   SkyfieldOptions,
@@ -143,12 +153,10 @@ function applyFramedPose(
   motion: SkyfieldMotionState,
   framed: SkyfieldCameraPose | undefined,
 ): void {
+  const { projection } = motion.options ?? DEFAULT_OPTIONS;
+
   if (framed === undefined) {
-    // The position holds, and the zoom stays the user's to change.
-    motion.targetCamera = {
-      ...motion.camera,
-      zoom: motion.focusZoom ?? motion.camera.zoom,
-    };
+    motion.targetCamera = holdCamera(steps, motion, projection);
     motion.followPose = undefined;
 
     if (steps.prefersReducedMotion()) {
@@ -163,7 +171,11 @@ function applyFramedPose(
     active: true,
     zoom:
       motion.focusZoom ??
-      steps.clampNumber(framed.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM),
+      steps.clampNumber(
+        framed.zoom,
+        MINIMUM_ZOOMS[SKYFIELD_PROJECTION_FAMILIES[projection]],
+        MAXIMUM_ZOOM,
+      ),
   };
 
   if (steps.prefersReducedMotion()) {
@@ -291,7 +303,7 @@ function createLoopStarter(
   renderMotionFrame: UseSkyfieldMotionLoopResult["renderMotionFrame"],
 ): UseSkyfieldMotionLoopResult["startMotionLoop"] {
   return (motion): void => {
-    if (motion.frameId !== 0) {
+    if (motion.frameId !== 0 || rests(motion)) {
       return;
     }
 
@@ -335,6 +347,25 @@ function createLoopStarter(
     };
 
     motion.frameId = requestAnimationFrame(step);
+  };
+}
+
+/** The camera where it is, brought onto this map if another left it off, its zoom the user's to change. */
+function holdCamera(
+  { clampNumber }: Readonly<LoopSteps>,
+  { camera, focusZoom }: Readonly<SkyfieldMotionState>,
+  projection: SkyfieldProjectionName,
+): SkyfieldCameraState {
+  const { maximum, minimum } = SKYFIELD_ALTITUDES[projection];
+
+  return {
+    ...camera,
+    altitudeDegrees: clampNumber(camera.altitudeDegrees, minimum, maximum),
+    zoom: clampNumber(
+      focusZoom ?? camera.zoom,
+      MINIMUM_ZOOMS[SKYFIELD_PROJECTION_FAMILIES[projection]],
+      MAXIMUM_ZOOM,
+    ),
   };
 }
 
@@ -415,6 +446,18 @@ function readFollowed(
   };
 }
 
+/** Whether an ellipse stands behind the page, which only a glide moves. */
+function rests({
+  options,
+  transition,
+}: Readonly<SkyfieldMotionState>): boolean {
+  return (
+    options?.interactive === false &&
+    transition === undefined &&
+    SKYFIELD_PROJECTION_FAMILIES[options.projection] === "ellipse"
+  );
+}
+
 /** Moves the camera by as much as the followed pose moved, keeping what is left to ease. */
 function shiftCamera(
   {
@@ -447,6 +490,7 @@ function skipsFrame(
 ): boolean {
   return drift
     ? motion.transition === undefined &&
+        !rests(motion) &&
         elapsed * drift.pixelsPerSecond < DRIFT_STEP_PIXELS
     : SKYFIELD_DETAILS_STORE.playbackDrawing;
 }

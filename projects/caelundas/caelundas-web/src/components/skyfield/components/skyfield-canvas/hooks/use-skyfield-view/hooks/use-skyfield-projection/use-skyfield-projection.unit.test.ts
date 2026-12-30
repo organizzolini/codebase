@@ -74,6 +74,8 @@ const CYLINDER: SkyfieldFrame = {
   scale: 200,
 };
 
+const ELLIPSES = ["mollweide", "hammer"] as const;
+
 const CYLINDERS = [
   { maximum: 90, projection: "equirectangular" },
   { maximum: 89, projection: "mercator" },
@@ -354,7 +356,11 @@ describe(useSkyfieldProjection, () => {
       computeCameraView(
         { altitudeDegrees, longitudeDegrees: -74, zoom: 1 },
         VIEWPORT,
-        { ...settings, siderealDegrees: 0, standardParallelDegrees: 0 },
+        {
+          ...settings,
+          siderealDegrees: 0,
+          standardParallelDegrees: 0,
+        },
       );
 
     it.each(PROJECTIONS)(
@@ -755,6 +761,81 @@ describe(useSkyfieldProjection, () => {
     );
   });
 
+  describe("on an ellipse", () => {
+    const settings = {
+      pole: "north",
+      siderealDegrees: 120,
+      standardParallelDegrees: 0,
+    } as const;
+
+    it.each(ELLIPSES)(
+      "keeps the %s sky in the middle, whatever the altitude",
+      (projection) => {
+        const camera = { altitudeDegrees: 50, longitudeDegrees: -64, zoom: 2 };
+        const frame = computeCameraView(camera, VIEWPORT, {
+          ...settings,
+          projection,
+        });
+        const polar = computeCameraView(camera, VIEWPORT, {
+          ...settings,
+          projection: "stereographic",
+        });
+        const [hours, declination] = unproject(frame, frame.center);
+
+        // One turn and one scale for every map.
+        expect(frame.rotationDegrees).toBe(polar.rotationDegrees);
+        expect(frame.scale).toBe(polar.scale);
+        expect(hours * 15).toBeCloseTo(310, 9);
+        expect(declination).toBeCloseTo(0, 9);
+        // North is up, and right ascension grows to the left.
+        expect(project(frame, [310 / 15, 20]).y).toBeLessThan(400);
+        expect(project(frame, [22, 0]).x).toBeLessThan(600);
+      },
+    );
+
+    it.each(ELLIPSES)(
+      "ends the %s map at its ellipse, where lines are split",
+      (projection) => {
+        const frame = { ...CYLINDER, projection };
+        const { halfHeight, halfWidth, isRectangle } = computeMapEdge(frame);
+        const at = (hours: number): ScreenPoint => project(frame, [hours, 60]);
+
+        expect(isRectangle).toBe(false);
+        expect(project(frame, [6, 90]).y).toBeCloseTo(400 - halfHeight, 9);
+        expect(project(frame, [18, 0]).x).toBeCloseTo(600 - halfWidth, 6);
+        expect(crossesSeam(frame, at(17.5), at(18.5))).toBe(true);
+        expect(crossesSeam(frame, at(5), at(7))).toBe(false);
+      },
+    );
+
+    it.each(ELLIPSES)(
+      "draws the %s backdrop whole, whatever band the link asks for",
+      (projection) => {
+        const frame = computeBackdropView(
+          { ...BACKDROP_SETTINGS, projection },
+          VIEWPORT,
+        );
+        const { halfHeight, halfWidth } = computeMapEdge(frame);
+
+        expect(halfWidth).toBeLessThan(600);
+        expect(halfHeight).toBeLessThan(400);
+        expect(
+          computeBackdropView(
+            {
+              ...BACKDROP_SETTINGS,
+              bottomAltitudeDegrees: 30,
+              latitudeDegrees: 0,
+              projection,
+              verticalFieldOfViewDegrees: 20,
+            },
+            VIEWPORT,
+          ),
+        ).toStrictEqual(frame);
+        expect(measureTurn(frame)).toBe(0);
+      },
+    );
+  });
+
   describe(computeMapEdge, () => {
     it.each(PROJECTIONS)(
       "is a circle about the pole of a $projection map",
@@ -825,12 +906,20 @@ describe(useSkyfieldProjection, () => {
   });
 
   describe(centerPlaneFrame, () => {
-    it("brings a sky point to the middle of a cylindrical plane alone", () => {
+    it("brings a sky point to the middle of a plane as far as its map turns", () => {
       const plane = createPlaneFrame(VIEWPORT, { projection: "mercator" });
       const { x, y } = project(centerPlaneFrame(plane, [23, 89.5]), [23, 89.5]);
 
       expect(x).toBeCloseTo(0, 6);
       expect(y).toBeCloseTo(0, 6);
+
+      const ellipse = createPlaneFrame(VIEWPORT, { projection: "hammer" });
+
+      // An ellipse turns to it alone.
+      expect(centerPlaneFrame(ellipse, [23, 60])).toStrictEqual({
+        ...ellipse,
+        rotationDegrees: 180 - 23 * 15,
+      });
 
       const polar = createPlaneFrame(VIEWPORT);
 

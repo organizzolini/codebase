@@ -128,6 +128,27 @@ describe(useSkyfieldDials, () => {
     },
   );
 
+  it("holds an ellipse's altitude at 0", async () => {
+    chosen.overrides = { projection: "mollweide" };
+
+    const { getDials } = await draw();
+
+    expect(getDials()[0]).toMatchObject({ maximum: 0, minimum: 0, value: 0 });
+  });
+
+  it.each([
+    ["stereographic", "0.2×"],
+    ["mercator", "0.12×"],
+    ["hammer", "0.12×"],
+  ] as const)("zooms a %s map out to %s", async (projection, widest) => {
+    chosen.overrides = { projection };
+
+    const { getDials } = await draw();
+    const zoom = getDials().at(-1);
+
+    expect(zoom?.toText(zoom.minimum)).toBe(widest);
+  });
+
   it("runs each slider the way its buttons step", async () => {
     const { getDials } = await draw();
 

@@ -52,7 +52,7 @@ export interface SkyfieldFrame {
   center: ScreenPoint;
   /** Declination of a cylindrical map's center line, 0 on others. */
   centerDeclinationDegrees: number;
-  /** Where the chosen pole, or the middle of a cylindrical map, falls. */
+  /** Where the chosen pole, or the middle of any other map, falls. */
   origin: ScreenPoint;
   /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;

@@ -1,9 +1,5 @@
 import type { SkyfieldTransition } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
-import type {
-  SkyfieldCameraPose,
-  SkyfieldPole,
-  SkyfieldProjectionName,
-} from "../../../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldCameraPose } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   ScreenPoint,
   SkyfieldFrame,
@@ -13,6 +9,29 @@ import type {
 } from "../../use-skyfield-view.types";
 
 // 🏷️ Types
+
+/**
+ * What each family of maps does its own way.
+ */
+export type FlatMap = Pick<
+  UseSkyfieldProjectionResult,
+  | "computeBackdropView"
+  | "computeCameraView"
+  | "computeMapEdge"
+  | "crossesSeam"
+  | "measureTurn"
+  | "projectCoordinates"
+  | "unprojectScreenPoint"
+>;
+
+/**
+ * What turns and shapes a map.
+ */
+export type SkyfieldMapSettings = Pick<
+  SkyfieldFrame,
+  "pole" | "projection" | "standardParallelDegrees"
+> &
+  Readonly<{ siderealDegrees: number }>;
 
 /**
  * What useSkyfieldProjection returns.
@@ -26,7 +45,7 @@ export interface UseSkyfieldProjectionResult {
     to: SkyfieldFrame,
   ) => SkyfieldFrame;
   /**
-   * A plane with a sky point in its middle; a polar one stays about its pole.
+   * A plane turned to a sky point; a polar one stays about its pole.
    */
   centerPlaneFrame: (plane: SkyfieldFrame, point: SkyPoint) => SkyfieldFrame;
   /**
@@ -36,12 +55,9 @@ export interface UseSkyfieldProjectionResult {
     settings: Readonly<{
       bottomAltitudeDegrees: number;
       latitudeDegrees: number;
-      pole: SkyfieldPole;
-      projection: SkyfieldProjectionName;
-      siderealDegrees: number;
-      standardParallelDegrees: number;
       verticalFieldOfViewDegrees: number;
-    }>,
+    }> &
+      SkyfieldMapSettings,
     viewport: Viewport,
   ) => SkyfieldFrame;
   /**
@@ -50,12 +66,7 @@ export interface UseSkyfieldProjectionResult {
   computeCameraView: (
     camera: Readonly<SkyfieldCameraPose>,
     viewport: Viewport,
-    settings: Readonly<{
-      pole: SkyfieldPole;
-      projection: SkyfieldProjectionName;
-      siderealDegrees: number;
-      standardParallelDegrees: number;
-    }>,
+    settings: SkyfieldMapSettings,
   ) => SkyfieldFrame;
   /**
    * A sky point's ecliptic longitude in degrees.
@@ -100,7 +111,7 @@ export interface UseSkyfieldProjectionResult {
     reach: number,
   ) => boolean;
   /**
-   * Pixels the window's middle moves as the sky turns a radian.
+   * Pixels the window's middle drifts as the sky turns a radian, 0 on an ellipse, which stands still.
    */
   measureTurn: (frame: SkyfieldFrame) => number;
   /**

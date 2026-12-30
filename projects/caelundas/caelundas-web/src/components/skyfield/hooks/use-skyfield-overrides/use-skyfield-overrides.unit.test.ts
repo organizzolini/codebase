@@ -106,6 +106,15 @@ describe(useSkyfieldOverrides, () => {
     });
   });
 
+  it("reads a field of view up to a whole map's widest, 750°", () => {
+    expect(readSkyfieldOverrides({ "skyfield.vFov": 750 })).toMatchObject({
+      verticalFieldOfViewDegrees: 750,
+    });
+    expect(readSkyfieldOverrides({ "skyfield.vFov": 751 })).toMatchObject({
+      verticalFieldOfViewDegrees: 90,
+    });
+  });
+
   describe("the figures' line style", () => {
     it("defaults to faint, thin, pale blue lines", () => {
       expect(readSkyfieldOverrides({})).toMatchObject({

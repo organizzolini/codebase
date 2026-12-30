@@ -119,8 +119,9 @@ which cannot be told from the color it was meant to be, so a number is refused.
 - `skyfield=off` removes the backdrop.
 - `skyfield.lat` and `skyfield.lon` move the observer, the north pole (90) and New
   York's longitude by default; the pole stands as many degrees high as the
-  latitude is from 0, and a latitude of 0 draws nothing. The view faces north,
-  and at the pole altitude is declination.
+  latitude is from 0, and a latitude of 0 draws nothing. That holds for the maps
+  drawn about a pole only: the latitude changes no other map. The view faces
+  north, and at the pole altitude is declination.
 - `skyfield.vFov` sets the degrees of altitude shown, 90 by default, and
   `skyfield.altBottom` the altitude at the bottom edge, from -45 to 89 and 0 by
   default, so the default view, the whole sky above the horizon from the

@@ -19,12 +19,12 @@ import {
 } from "../../skyfield-projection.constants";
 
 import { useCylindricalProjection } from "./hooks/use-cylindrical-projection/use-cylindrical-projection";
+import { useEllipseProjection } from "./hooks/use-ellipse-projection/use-ellipse-projection";
 
 import type { SkyfieldTransition } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldCameraPose,
   SkyfieldPolarProjectionName,
-  SkyfieldPole,
   SkyfieldProjectionName,
 } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
@@ -35,7 +35,11 @@ import type {
   SkyPoint,
   Viewport,
 } from "../../use-skyfield-view.types";
-import type { UseSkyfieldProjectionResult } from "./use-skyfield-projection.types";
+import type {
+  FlatMap,
+  SkyfieldMapSettings,
+  UseSkyfieldProjectionResult,
+} from "./use-skyfield-projection.types";
 
 // 🧩 Hook
 
@@ -52,7 +56,37 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
     projectOntoCylinder,
     unprojectFromCylinder,
   } = useCylindricalProjection();
+  const {
+    computeEllipse,
+    computeEllipseBackdrop,
+    computeEllipseView,
+    crossesEllipse,
+    projectOntoEllipse,
+    unprojectFromEllipse,
+  } = useEllipseProjection();
   const projection = useMemo(() => {
+    const cylinder: FlatMap = {
+      computeBackdropView: computeCylindricalBackdrop,
+      computeCameraView: computeCylindricalView,
+      computeMapEdge: computeRectangle,
+      // More than half the map's width: the other way round is shorter.
+      crossesSeam: (frame, from, to) =>
+        Math.abs(from.x - to.x) > Math.PI * measureRadian(frame),
+      measureTurn: measureRadian,
+      projectCoordinates: projectOntoCylinder,
+      unprojectScreenPoint: unprojectFromCylinder,
+    };
+    const ellipse: FlatMap = {
+      computeBackdropView: computeEllipseBackdrop,
+      computeCameraView: computeEllipseView,
+      computeMapEdge: computeEllipse,
+      crossesSeam: crossesEllipse,
+      measureTurn: () => 0,
+      projectCoordinates: projectOntoEllipse,
+      unprojectScreenPoint: unprojectFromEllipse,
+    };
+    const mapOf = (name: SkyfieldProjectionName): FlatMap =>
+      SKYFIELD_PROJECTION_FAMILIES[name] === "ellipse" ? ellipse : cylinder;
     const projectCoordinates: UseSkyfieldProjectionResult["projectCoordinates"] =
       (frame, coordinates) =>
         isPolar(frame.projection)
@@ -61,35 +95,35 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
               POLAR_PROJECTIONS[frame.projection],
               coordinates,
             )
-          : projectOntoCylinder(frame, coordinates);
+          : mapOf(frame.projection).projectCoordinates(frame, coordinates);
 
     return {
       computeBackdropView: (settings, viewport) =>
         isPolar(settings.projection)
-          ? computePolarBackdrop(
-              { ...settings, projection: settings.projection },
-              viewport,
-            )
-          : computeCylindricalBackdrop(settings, viewport),
+          ? computePolarBackdrop(settings, settings.projection, viewport)
+          : mapOf(settings.projection).computeBackdropView(settings, viewport),
       computeCameraView: (camera, viewport, settings) =>
         isPolar(settings.projection)
           ? computePolarView(camera, viewport, {
               ...settings,
               projection: settings.projection,
             })
-          : computeCylindricalView(camera, viewport, settings),
+          : mapOf(settings.projection).computeCameraView(
+              camera,
+              viewport,
+              settings,
+            ),
       computeMapEdge: (frame) =>
         isPolar(frame.projection)
           ? computeCircle(frame, POLAR_PROJECTIONS[frame.projection])
-          : computeRectangle(frame),
-      // More than half the map's width: the other way round is shorter.
+          : mapOf(frame.projection).computeMapEdge(frame),
       crossesSeam: (frame, from, to) =>
         !isPolar(frame.projection) &&
-        Math.abs(from.x - to.x) > Math.PI * measureRadian(frame),
+        mapOf(frame.projection).crossesSeam(frame, from, to),
       measureTurn: (frame) =>
         isPolar(frame.projection)
           ? frame.center.y - frame.origin.y
-          : measureRadian(frame),
+          : mapOf(frame.projection).measureTurn(frame),
       projectCoordinates,
       projectSkyPoint: (frame, [rightAscensionHours, declinationDegrees]) => {
         const [x = Number.NaN, y = Number.NaN] = projectCoordinates(
@@ -106,15 +140,21 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
               POLAR_PROJECTIONS[frame.projection],
               point,
             )
-          : unprojectFromCylinder(frame, point),
+          : mapOf(frame.projection).unprojectScreenPoint(frame, point),
     } satisfies Partial<UseSkyfieldProjectionResult>;
   }, [
     computeCylindricalBackdrop,
     computeCylindricalView,
+    computeEllipse,
+    computeEllipseBackdrop,
+    computeEllipseView,
     computeRectangle,
+    crossesEllipse,
     measureRadian,
     projectOntoCylinder,
+    projectOntoEllipse,
     unprojectFromCylinder,
+    unprojectFromEllipse,
   ]);
 
   // 🏗 Setup
@@ -178,7 +218,7 @@ function blendFrames(
   };
 }
 
-/** A plane with a sky point in its middle; a polar one stays about its pole. */
+/** A plane turned to a sky point, and centered on it if cylindrical; a polar one stays about its pole. */
 function centerPlaneFrame(
   plane: SkyfieldFrame,
   [rightAscensionHours, declinationDegrees]: SkyPoint,
@@ -187,7 +227,10 @@ function centerPlaneFrame(
     ? plane
     : {
         ...plane,
-        centerDeclinationDegrees: declinationDegrees,
+        centerDeclinationDegrees:
+          SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "cylindrical"
+            ? declinationDegrees
+            : 0,
         rotationDegrees: 180 - rightAscensionHours * 15,
       };
 }
@@ -229,12 +272,10 @@ function computePolarBackdrop(
   settings: Readonly<{
     bottomAltitudeDegrees: number;
     latitudeDegrees: number;
-    pole: SkyfieldPole;
-    projection: SkyfieldPolarProjectionName;
-    siderealDegrees: number;
-    standardParallelDegrees: number;
     verticalFieldOfViewDegrees: number;
-  }>,
+  }> &
+    SkyfieldMapSettings,
+  projection: SkyfieldPolarProjectionName,
   viewport: Viewport,
 ): SkyfieldFrame {
   // No helpers below: the camera loop is at the call depth limit.
@@ -243,7 +284,7 @@ function computePolarBackdrop(
     Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, settings.bottomAltitudeDegrees),
   );
   const { angleShare, maximumPolarDegrees, toRadius } =
-    POLAR_PROJECTIONS[settings.projection];
+    POLAR_PROJECTIONS[projection];
   // Both edges stay on the map, on either side of the pole.
   const bottomPolar = Math.max(
     2 - maximumPolarDegrees,
@@ -270,7 +311,7 @@ function computePolarBackdrop(
     origin: { x: viewport.width / 2, y: -scale * top },
     outerPolarDegrees: maximumPolarDegrees,
     pole: settings.pole,
-    projection: settings.projection,
+    projection,
     rotationDegrees: -settings.siderealDegrees,
     scale,
     standardParallelDegrees: settings.standardParallelDegrees,
@@ -283,12 +324,8 @@ function computePolarBackdrop(
 function computePolarView(
   camera: Readonly<SkyfieldCameraPose>,
   viewport: Viewport,
-  settings: Readonly<{
-    pole: SkyfieldPole;
-    projection: SkyfieldPolarProjectionName;
-    siderealDegrees: number;
-    standardParallelDegrees: number;
-  }>,
+  settings: Readonly<{ projection: SkyfieldPolarProjectionName }> &
+    SkyfieldMapSettings,
 ): SkyfieldFrame {
   const scale = (camera.zoom * viewport.height) / REFERENCE_SPAN;
   // No helpers below: the camera loop is at the call depth limit.

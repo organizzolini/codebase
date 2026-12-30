@@ -15,7 +15,10 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
-import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldOptions,
+} from "../use-skyfield/use-skyfield.types";
 
 const {
   advanceSkyfieldPlayback,
@@ -163,12 +166,16 @@ function controlFrames(): (limit?: number) => number {
 }
 
 /** Mounts the camera over a sky; `draw` swaps in another. */
-function mountCamera(initial: SkyfieldCommitted | undefined): {
+function mountCamera(
+  initial: SkyfieldCommitted | undefined,
+  map: Partial<SkyfieldOptions> = {},
+): {
   draw: (next?: SkyfieldCommitted) => void;
   unmount: () => void;
 } {
   let sky = initial;
   const options = createSkyfieldOptions({
+    ...map,
     interactive: initial?.interactive ?? true,
   });
   const { rerender, unmount } = renderHook(() =>
@@ -283,6 +290,7 @@ describe(useSkyfieldCamera, () => {
     ["gnomonic", -90, 5],
     ["equirectangular", 0, 0],
     ["mercator", -90, -90],
+    ["hammer", 45, 0],
   ] as const)(
     "reads the link's altitude for a %s map: %d is %d",
     (projection, linked, altitudeDegrees) => {
@@ -299,6 +307,89 @@ describe(useSkyfieldCamera, () => {
       );
     },
   );
+
+  it.each([
+    ["stereographic", 450],
+    ["orthographic", 450],
+    ["mercator", 750],
+    ["hammer", 750],
+  ] as const)(
+    "stops a %s map at its widest, %d°, in the link and a preview alike",
+    (projection, widest) => {
+      const run = controlFrames();
+      const zoom = 90 / widest;
+
+      chosen.overrides = { projection };
+      router.search = { layout: "skyfield", "skyfield.vFov": 750 };
+      const { unmount } = mountCamera(buildSky({}), { projection });
+
+      run();
+
+      expect(getSkyfieldCameraPose()?.zoom).toBeCloseTo(zoom, 9);
+
+      unmount();
+      router.search = { layout: "skyfield", "skyfield.focus": "sky:whole" };
+      mountCamera(buildSky({}), { projection });
+      run();
+      act(() => {
+        publishLiveSkyfieldCamera(
+          { altitudeDegrees: 0, longitudeDegrees: 0, zoom: 0.01 },
+          "zoom",
+        );
+      });
+      run();
+
+      expect(getSkyfieldCameraPose()?.zoom).toBeCloseTo(zoom, 9);
+    },
+  );
+
+  it("redraws an ellipse backdrop once for a new longitude or date, with no frame waiting", () => {
+    const run = controlFrames();
+    const backdrop = (lst: number): SkyfieldCommitted => ({
+      ...buildSky({}, { lst }),
+      interactive: false,
+    });
+
+    chosen.overrides = { projection: "mollweide" };
+    router.search = { layout: "calendar-month" };
+    const { draw } = mountCamera(backdrop(120), { projection: "mollweide" });
+
+    expect(run(0)).toBe(0);
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
+
+    const redraw = vi.fn<() => void>();
+    const unsubscribe = subscribeSkyfieldDrawing(redraw);
+
+    // A longitude in the link comes with the sky it turns to.
+    router.search = { layout: "calendar-month", "skyfield.lon": -34 };
+    draw(backdrop(160));
+
+    expect(run()).toBe(0);
+    expect(redraw).toHaveBeenCalledTimes(1);
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-160);
+
+    unsubscribe();
+  });
+
+  it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {
+    const run = controlFrames();
+
+    chosen.overrides = { projection: "hammer" };
+    router.search = { layout: "skyfield" };
+    const { draw } = mountCamera(buildSky({}), { projection: "hammer" });
+
+    run();
+    draw(buildSky({}, { lst: 160 }));
+    run(1);
+
+    const turned = getSkyfieldDrawing()?.frame.rotationDegrees ?? 0;
+
+    expect(turned).toBeLessThan(-120);
+    expect(turned).toBeGreaterThan(-160);
+
+    expect(run()).toBe(0);
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-160);
+  });
 
   it("frames the dome, eases bodies and the turn across skies, and takes live previews", () => {
     const run = controlFrames();

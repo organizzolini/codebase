@@ -131,7 +131,8 @@ function groundShapes(
     width: options.eclipticWidth,
   } as const;
 
-  if (options.interactive) {
+  // The tuning view's rings end it before the map does.
+  if (options.interactive && view.frame.tuning === undefined) {
     shapes.push({
       ...outlineMap(view),
       kind: "path",

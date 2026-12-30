@@ -4,8 +4,8 @@ import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overri
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import {
   DEFAULT_OPTIONS,
-  MAXIMUM_FIELD_OF_VIEW_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
+  WIDEST_FIELDS_OF_VIEW,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import {
   SKYFIELD_ALTITUDES,
@@ -106,13 +106,13 @@ export function useSkyfieldGesturePreview(
 
 /** A field of view rounded for the link and kept within the zoom limits. */
 function clampFieldOfView(
-  { clampNumber, roundAngle }: Readonly<PreviewCamera>,
+  { clampNumber, projection, roundAngle }: Readonly<PreviewCamera>,
   degrees: number,
 ): number {
   return clampNumber(
     roundAngle(degrees),
     MINIMUM_FIELD_OF_VIEW_DEGREES,
-    MAXIMUM_FIELD_OF_VIEW_DEGREES,
+    WIDEST_FIELDS_OF_VIEW[SKYFIELD_PROJECTION_FAMILIES[projection]],
   );
 }
 
@@ -196,13 +196,25 @@ function panPosition(
   };
 }
 
-/** Publishes a 60fps live camera preview and schedules a debounced URL commit. */
+/** Publishes a 60fps live camera preview and schedules a debounced URL commit; an ellipse an upright drag leaves as it was needs neither. */
 function startPreview(
-  { publishLiveSkyfieldCamera, toCameraPose }: Readonly<PreviewCamera>,
+  camera: Readonly<PreviewCamera>,
   position: Readonly<SkyfieldViewPosition>,
   context: Readonly<PreviewContext>,
 ): void {
+  const { projection, publishLiveSkyfieldCamera, toCameraPose } = camera;
   const { panned, state, writeViewPosition } = context;
+
+  if (SKYFIELD_PROJECTION_FAMILIES[projection] === "ellipse") {
+    const start = gestureStart(camera, state);
+
+    if (
+      position.longitudeDegrees === start.longitudeDegrees &&
+      position.verticalFieldOfViewDegrees === start.verticalFieldOfViewDegrees
+    ) {
+      return;
+    }
+  }
 
   state.panned = panned;
   state.pending = position;

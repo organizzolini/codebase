@@ -81,7 +81,8 @@ describe(useSkyfieldEasing, () => {
 
         const to = placeStar();
 
-        expect(Math.abs(to.x - from.x)).toBeCloseTo(6, 9);
+        // The sky turns west, which is to the right with north up.
+        expect(to.x - from.x).toBeCloseTo(6, 9);
         expect(to.y).toBe(from.y);
       },
     );
@@ -92,7 +93,9 @@ describe(useSkyfieldEasing, () => {
         "about a pole below the window's middle",
         { bottomAltitudeDegrees: 45, latitudeDegrees: 40 },
       ],
-    ])("stays still %s", (_case, options) => {
+      ["on a Mollweide map", { projection: "mollweide" }],
+      ["on a Hammer map", { projection: "hammer" }],
+    ] as const)("stays still %s", (_case, options) => {
       const motion = createMotionState(options);
 
       expect(driftSidereal(motion, 1)).toBe(true);
