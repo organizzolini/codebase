@@ -7,33 +7,33 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "callidescope-measure": {
+      "computedHash": "63ec55b71885799e33d0bdf1c910a1dfaea58a828b6030d284c3b6e4c3b37832",
+      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure",
+      "sourceType": "local"
+    },
     "callidescope-review": {
-      "computedHash": "d33931b9d4647796cf3c227ee4ed6057f95f50be7b03b599cbfc93f4d888865b",
+      "computedHash": "39d6cde0af9f56496c75edfaf1e16dfb463e6fb7f41702c7568dd6ac47370975",
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local"
     },
-    "callidescope-trace": {
-      "computedHash": "7c42d4905ddc22b07d2f853f88d63a3392fa66bc48cebd028dad020b2d8d3cfc",
-      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
-      "sourceType": "local"
-    },
-    "codependix-map": {
-      "computedHash": "c790c3f6fa3db043105a1d2695d92b7839c0516ab55397aa136292e9c59d5664",
-      "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
+    "codependix-measure": {
+      "computedHash": "c386dcad1cb0e5682bc9a5a9f38de12bd823a579a6cba74f1741814fb981c8b1",
+      "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-measure",
       "sourceType": "local"
     },
     "codependix-review": {
-      "computedHash": "82b980cae7c28c08bd7d86a52d0d42d39e1f286d5c9e23973841cc64e99f6d01",
+      "computedHash": "838e7b9be69c7eabc7ed5dcfbe913d64881949b3bd2aaa13a895a97c6d4e98b6",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-review",
       "sourceType": "local"
     },
     "codometer-measure": {
-      "computedHash": "b3893829229b096e18ddd03c07105d859edfeaee2eba3a33664635c4eaf80b20",
+      "computedHash": "6b2de394b1dfd7ad26925e30ce994bbc8d68aa90e1b112275af5a2db26b0251a",
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local"
     },
     "codometer-review": {
-      "computedHash": "e4df0a2c122985a351143eead33544444effe2c60541a0ff597e81ee55339d63",
+      "computedHash": "f41495c12a8e982aac9f718e5f3b2dd021b5bfca1a6d3ae22a665c8cf46f34d9",
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
       "sourceType": "local"
     },

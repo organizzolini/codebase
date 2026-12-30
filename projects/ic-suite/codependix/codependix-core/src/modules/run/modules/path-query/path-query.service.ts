@@ -1,19 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../module-graph/module-graph.service";
-import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../python/python.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
-import { FileImportsWorkspaceGraphService } from "../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { NestjsModulesWorkspaceGraphService } from "../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { MeasurementService } from "../measurement/measurement.service";
 
-import type { GraphRunContext } from "../run-context/run-context.types";
 import type { PathQueryArguments } from "./path-query.types";
-import type {
-  CombinedPathResults,
-  NestjsModuleGraph,
-} from "@codependix/interface";
+import type { CombinedPathResults } from "@codependix/interface";
 
 /**
  * Searches for connecting paths between two nodes in codependix graphs.
@@ -22,15 +12,7 @@ import type {
 export class PathQueryService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly fileImportsWorkspaceGraphService: FileImportsWorkspaceGraphService,
-    private readonly moduleGraphService: ModuleGraphService,
-    private readonly nestjsModulesWorkspaceGraphService: NestjsModulesWorkspaceGraphService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly pythonService: PythonService,
-    private readonly typescriptService: TypescriptService,
-    private readonly workspaceGraphService: WorkspaceGraphService,
-  ) {}
+  constructor(private readonly measurementService: MeasurementService) {}
 
   // 🔐 Private Fields
 
@@ -57,28 +39,6 @@ export class PathQueryService {
     return adjacency;
   }
 
-  /**
-   * Explores and builds every discovered NestJS project's module graph.
-   */
-  private async buildNestjsModuleGraphs(
-    selectedProjects: GraphRunContext["selectedProjects"],
-    rootModules: GraphRunContext["configuration"]["nestjsRootModules"],
-  ): Promise<NestjsModuleGraph[]> {
-    const nestjsProjects = this.nestjsProjectService.discoverProjects(
-      selectedProjects,
-      rootModules,
-    );
-    const moduleGraphs: NestjsModuleGraph[] = [];
-
-    for (const project of nestjsProjects) {
-      const tree = await this.nestjsProjectService.exploreProject(project);
-
-      moduleGraphs.push(this.moduleGraphService.buildGraph(tree, project.name));
-    }
-
-    return moduleGraphs;
-  }
-
   /** Checks whether a node is present in the graph's node list or edges. */
   private isKnownNode(
     node: string,
@@ -94,23 +54,10 @@ export class PathQueryService {
 
   /** Queries the file-imports workspace graph for a path between two files. */
   private queryFileImports(args: PathQueryArguments): null | string[] {
-    const pythonGraphs = this.pythonService
-      .discoverProjects(args.context.selectedProjects)
-      .map((project) => this.pythonService.buildGraph(project));
-    const typescriptGraphs = this.typescriptService
-      .discoverProjects(
-        args.context.selectedProjects,
-        args.context.configuration.projectTsconfigPath,
-      )
-      .map((project) =>
-        this.typescriptService.buildGraph(
-          this.typescriptService.buildProgram(project),
-        ),
-      );
-    const graph = this.fileImportsWorkspaceGraphService.buildWorkspaceGraph({
-      pythonGraphs,
-      typescriptGraphs,
-    });
+    const graph = this.measurementService.measureFileImports(
+      args.context,
+      args.context.selectedProjects,
+    );
 
     return this.findShortestPath({
       edges: graph.edges,
@@ -124,12 +71,10 @@ export class PathQueryService {
   private async queryNestjsModules(
     args: PathQueryArguments,
   ): Promise<null | string[]> {
-    const moduleGraphs = await this.buildNestjsModuleGraphs(
+    const graph = await this.measurementService.measureNestjsModules(
+      args.context,
       args.context.selectedProjects,
-      args.context.configuration.nestjsRootModules,
     );
-    const graph =
-      this.nestjsModulesWorkspaceGraphService.buildWorkspaceGraph(moduleGraphs);
 
     return this.findShortestPath({
       edges: graph.edges,
@@ -141,8 +86,8 @@ export class PathQueryService {
 
   /** Queries the Nx project graph for a path between two projects. */
   private queryNxProjects(args: PathQueryArguments): null | string[] {
-    const workspaceGraph = this.workspaceGraphService.buildWorkspaceGraph(
-      args.context.graph,
+    const workspaceGraph = this.measurementService.measureNxProjects(
+      args.context,
       args.context.selectedProjects,
     );
 

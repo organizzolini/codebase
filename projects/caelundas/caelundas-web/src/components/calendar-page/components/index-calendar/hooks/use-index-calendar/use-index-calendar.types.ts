@@ -1,12 +1,12 @@
 import type {
   AttributeFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  FacetFieldsFragment,
   GroupingWrite,
   PageData,
   SortWrite,
+  ValuedAttribute,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -17,16 +17,16 @@ import type { QueryFilterRule } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * Search parameters, facets, and page data for `useIndexCalendar`.
+ * Search parameters, attributes, and page data for `useIndexCalendar`.
  */
 export interface UseIndexCalendarOptions {
   /** The attributes query's rows, which write out the link's roots. */
   attributes?: readonly AttributeFieldsFragment[] | undefined;
-  facets?: readonly FacetFieldsFragment[] | undefined;
   page?: null | PageData | undefined;
   /** The link's query, which the handlers write through. */
   query: Pick<UseCalendarQueryResult, "onChange" | "value">;
   search?: CalendarSearch | undefined;
+  valuedAttributes?: readonly ValuedAttribute[] | undefined;
 }
 
 /**
@@ -44,6 +44,6 @@ export interface UseIndexCalendarResult {
   handleGroupingChange: GroupingWrite;
   handleSortChange: SortWrite;
   icons: boolean;
-  sort: readonly SortLevelInput[] | undefined;
+  sort: readonly SortingFacetInput[] | undefined;
   symbols: CalendarSymbols;
 }

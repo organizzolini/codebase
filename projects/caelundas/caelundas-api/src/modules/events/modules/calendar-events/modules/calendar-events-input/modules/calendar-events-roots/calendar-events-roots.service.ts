@@ -2,12 +2,12 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { QueryRootsService } from "@codebase/interface";
 
-import { MAXIMUM_GROUP_LEVELS } from "../../../../../grouping/grouping.constants";
+import { MAXIMUM_GROUP_FACETS } from "../../../../../grouping/grouping.constants";
 
 import type {
   GraphQLData,
   QueryInputValue,
-  SortLevelInput,
+  SortingFacetInput,
 } from "@codebase/interface";
 import type { Attribute } from "@codebase/interface/attributes";
 
@@ -53,8 +53,8 @@ export class CalendarEventsRootsService {
   }
 
   /**
-   * A grouping with each root written as its groupable attributes, each a level,
-   * a stepped one by its first step. The site expands its levels alike.
+   * A grouping with each root written as its groupable attributes, each a facet,
+   * a stepped one by its first step. The site expands its facets alike.
    */
   public expandGrouping(
     grouping: QueryInputValue["grouping"],
@@ -68,25 +68,25 @@ export class CalendarEventsRootsService {
     const steps = new Map(
       rows.map(({ groupingSteps, slug }) => [slug, groupingSteps[0]?.slug]),
     );
-    const levels = [
+    const facets = [
       ...new Set(
-        grouping.levels.flatMap((level) => {
-          const expanded = this.queryRootsService.expandRoots([level], offered);
+        grouping.facets.flatMap((facet) => {
+          const expanded = this.queryRootsService.expandRoots([facet], offered);
 
-          return expanded[0] === level
+          return expanded[0] === facet
             ? expanded
             : expanded.map((slug) => steps.get(slug) ?? slug);
         }),
       ),
     ];
 
-    if (levels.length > MAXIMUM_GROUP_LEVELS) {
+    if (facets.length > MAXIMUM_GROUP_FACETS) {
       throw new BadRequestException(
-        `A grouping takes at most ${String(MAXIMUM_GROUP_LEVELS)} levels, and its roots stand for ${String(levels.length)}.`,
+        `A grouping takes at most ${String(MAXIMUM_GROUP_FACETS)} facets, and its roots stand for ${String(facets.length)}.`,
       );
     }
 
-    return { ...grouping, levels };
+    return { ...grouping, facets };
   }
 
   /**
@@ -102,22 +102,22 @@ export class CalendarEventsRootsService {
       filtering: this.expandFiltering(query.filtering, rows),
       grouping: this.expandGrouping(query.grouping, rows),
       sorting: query.sorting && {
-        levels: this.expandSorting(query.sorting.levels, rows),
+        facets: this.expandSorting(query.sorting.facets, rows),
       },
     };
   }
 
-  /** Sort levels with each root written as its sortable attributes, each once. */
+  /** Sort facets with each root written as its sortable attributes, each once. */
   public expandSorting(
-    levels: readonly GraphQLData<SortLevelInput>[],
+    facets: readonly GraphQLData<SortingFacetInput>[],
     rows: readonly GraphQLData<Attribute>[],
-  ): GraphQLData<SortLevelInput>[] {
+  ): GraphQLData<SortingFacetInput>[] {
     const offered = rows.filter(
       ({ isSortable, parents }) => isSortable || parents.length === 0,
     );
-    const expanded = new Map<string, GraphQLData<SortLevelInput>>();
+    const expanded = new Map<string, GraphQLData<SortingFacetInput>>();
 
-    for (const { field, order } of levels) {
+    for (const { field, order } of facets) {
       for (const member of this.queryRootsService.expandRoots(
         [field],
         offered,

@@ -105,7 +105,7 @@ describe(EventPageService, () => {
     expect(sql).not.toContain("calendar_event_attributes");
   });
 
-  it("orders by each sort level first, an open-ended duration as infinite", async () => {
+  it("orders by each sort facet first, an open-ended duration as infinite", async () => {
     expect.hasAssertions();
 
     const service = await create();

@@ -19,19 +19,19 @@ import {
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type {
-  EventGroupLevel,
+  EventGroupFacet,
   GroupHeading,
 } from "../../../grouping/grouping.types";
-import type { OrderKey, SortLevel } from "../../../sorting/sorting.types";
+import type { OrderKey, SortFacet } from "../../../sorting/sorting.types";
 import type {
+  FacetHeadings,
   GroupOrder,
   GroupOrderOptions,
-  LevelHeadings,
 } from "./group-order.types";
 
 /**
  * Compiles the order of a read's groups over their keys `k0`, `k1`: by each
- * sort level, then by the groups' own order and key, level by level.
+ * sort facet, then by the groups' own order and key, facet by facet.
  */
 @Injectable()
 export class GroupOrderService {
@@ -48,11 +48,53 @@ export class GroupOrderService {
 
   // 🔏 Private Methods
 
+  /** The values one sort facet orders by, none for an attribute that places no event. */
+  private compileFacet(
+    facet: SortFacet,
+    headings: readonly FacetHeadings[],
+    places: ReadonlyMap<string, string>,
+  ): string[] {
+    if (facet.kind === "metric") {
+      return [`"${facet.metric.slug}"`];
+    }
+
+    if (facet.kind === "name") {
+      return headings.flatMap((heading, at) => this.compileLabel(heading, at));
+    }
+
+    if (facet.kind === "group") {
+      return headings.flatMap((heading, at) => {
+        const key = `k${String(at)}`;
+        const own = this.toHeading(heading, key, "own");
+
+        return [
+          `coalesce(${own}, case when ${key} = '' then ${String(OTHER_PLACE)} else ${String(NO_ATTRIBUTE_PLACE)} end)`,
+          key,
+        ];
+      });
+    }
+
+    if (facet.kind === "attribute") {
+      const column = places.get(facet.attribute);
+
+      return column === undefined
+        ? []
+        : [`coalesce(${column}, ${String(NO_PLACE)})`];
+    }
+
+    // A group's duration is a metric, so only these three read a column.
+    return [
+      facet.kind === "count" || facet.kind === "duration"
+        ? "size"
+        : `first_${facet.kind}`,
+    ];
+  }
+
   /**
    * A label's sort keys: its first word's place, then, for a time key, the
    * month's and the numbers it shows.
    */
-  private compileLabel(headings: LevelHeadings, at: number): string[] {
+  private compileLabel(headings: FacetHeadings, at: number): string[] {
     const { months, words } = headings;
     const key = `k${String(at)}`;
     const body = `body${String(at)}`;
@@ -104,59 +146,17 @@ export class GroupOrderService {
     ];
   }
 
-  /** The values one sort level orders by, none for an attribute that places no event. */
-  private compileLevel(
-    level: SortLevel,
-    headings: readonly LevelHeadings[],
-    places: ReadonlyMap<string, string>,
-  ): string[] {
-    if (level.kind === "metric") {
-      return [`"${level.metric.slug}"`];
-    }
-
-    if (level.kind === "name") {
-      return headings.flatMap((heading, at) => this.compileLabel(heading, at));
-    }
-
-    if (level.kind === "group") {
-      return headings.flatMap((heading, at) => {
-        const key = `k${String(at)}`;
-        const own = this.toHeading(heading, key, "own");
-
-        return [
-          `coalesce(${own}, case when ${key} = '' then ${String(OTHER_PLACE)} else ${String(NO_ATTRIBUTE_PLACE)} end)`,
-          key,
-        ];
-      });
-    }
-
-    if (level.kind === "attribute") {
-      const column = places.get(level.attribute);
-
-      return column === undefined
-        ? []
-        : [`coalesce(${column}, ${String(NO_PLACE)})`];
-    }
-
-    // A group's duration is a metric, so only these three read a column.
-    return [
-      level.kind === "count" || level.kind === "duration"
-        ? "size"
-        : `first_${level.kind}`,
-    ];
-  }
-
-  /** The level's heading of each attribute it picks, by the attribute's key. */
+  /** The facet's heading of each attribute it picks, by the attribute's key. */
   private listHeadings(
-    level: EventGroupLevel,
+    facet: EventGroupFacet,
     index: AttributeIndex,
   ): (GroupHeading & { key: string })[] {
-    return level.attributes.flatMap((id) => {
+    return facet.attributes.flatMap((id) => {
       const key = index.keyById.get(id);
 
       return key === undefined
         ? []
-        : [{ ...this.groupingService.describe(level, key, index), key }];
+        : [{ ...this.groupingService.describe(facet, key, index), key }];
     });
   }
 
@@ -170,12 +170,12 @@ export class GroupOrderService {
     });
   }
 
-  /** The level's attribute groups, placed, and every word a label can begin with. */
+  /** The facet's attribute groups, placed, and every word a label can begin with. */
   private placeHeadings(
-    level: EventGroupLevel,
+    facet: EventGroupFacet,
     index: AttributeIndex,
-  ): LevelHeadings {
-    const headings = this.listHeadings(level, index);
+  ): FacetHeadings {
+    const headings = this.listHeadings(facet, index);
     const ranks = this.toPlaces(headings.map(({ rank }) => rank));
     const months = this.listMonths();
     const words = this.toPlaces([
@@ -200,7 +200,7 @@ export class GroupOrderService {
    * A `case`, never a join: that costs memory.
    */
   private toHeading(
-    { attributes }: LevelHeadings,
+    { attributes }: FacetHeadings,
     key: string,
     name: "own" | "word",
   ): string {
@@ -243,19 +243,19 @@ export class GroupOrderService {
 
   // 🌎 Public Methods
 
-  /** The groups' order keys, ending in their own order, level by level. */
+  /** The groups' order keys, ending in their own order, facet by facet. */
   public compile(options: GroupOrderOptions): GroupOrder {
     const { grouping, index, places, sort } = options;
-    const headings = grouping.map((level) => this.placeHeadings(level, index));
-    const own: SortLevel = { direction: "asc", kind: "group" };
-    const keys: OrderKey[] = [...sort, own].flatMap((level) =>
-      this.compileLevel(level, headings, places).map((expression) => ({
-        direction: level.direction,
+    const headings = grouping.map((facet) => this.placeHeadings(facet, index));
+    const own: SortFacet = { direction: "asc", kind: "group" };
+    const keys: OrderKey[] = [...sort, own].flatMap((facet) =>
+      this.compileFacet(facet, headings, places).map((expression) => ({
+        direction: facet.direction,
         expression,
       })),
     );
     // A label reads its key's body often, so it is written once.
-    const labelled = sort.some((level) => level.kind === "name")
+    const labelled = sort.some((facet) => facet.kind === "name")
       ? grouping.map(
           (_, at) => `${toBodySql(`k${String(at)}`)} as body${String(at)}`,
         )

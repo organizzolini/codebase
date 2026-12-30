@@ -91,7 +91,7 @@ export class Tag extends CatalogEntity {
   @Column("boolean", { default: true })
   isFilterable!: boolean;
 
-  /** Whether the Group menu offers it as a level. */
+  /** Whether the Group menu offers it as a facet. */
   @Column("boolean", { default: true })
   isGroupable!: boolean;
 

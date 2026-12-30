@@ -101,9 +101,9 @@ describe("executors.json", () => {
     expect.hasAssertions();
     expect(Object.keys(executors).toSorted()).toStrictEqual([
       "breadth",
+      "compare",
       "depth",
-      "gate",
-      "trace",
+      "measure",
     ]);
   });
 

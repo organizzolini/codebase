@@ -109,7 +109,7 @@ type AttributeGroupingStep {
   """What it is called."""
   name: String!
 
-  """The grouping level it is."""
+  """The grouping facet it is."""
   slug: String!
 }
 
@@ -220,8 +220,8 @@ type CatalogLimits {
   """
   filterNodes: Int!
 
-  """Levels in a grouping."""
-  groupingLevels: Int!
+  """Facets in a grouping."""
+  groupingFacets: Int!
 
   """Attributes a selection returns."""
   selectingAttributes: Int!
@@ -231,8 +231,8 @@ type CatalogLimits {
   """
   sortingAttributes: Int
 
-  """Levels in a sorting."""
-  sortingLevels: Int!
+  """Facets in a sorting."""
+  sortingFacets: Int!
 }
 
 """How a filter condition compares its field with its values."""
@@ -362,7 +362,7 @@ type DictionaryLemma {
 
 type DictionaryLemmaPage {
   lemmas: [DictionaryLemma!]!
-  pageInfo: LevelPageInfo!
+  pageInfo: FacetPageInfo!
 }
 
 type DictionaryMatch {
@@ -372,6 +372,19 @@ type DictionaryMatch {
   """The enclitic split from the text to match."""
   enclitic: String
   source: SearchMatchSource!
+}
+
+type FacetPage {
+  headings: [Heading!]!
+  pageInfo: FacetPageInfo!
+}
+
+type FacetPageInfo {
+  page: Int!
+  size: Int!
+
+  """How many headings the facet holds."""
+  total: Int!
 }
 
 input FilterConditionInput {
@@ -447,7 +460,7 @@ type GerundForm implements Form {
 
 input GroupingInput {
   """Group slugs, outermost first; at most 8."""
-  levels: [String!]!
+  facets: [String!]!
 }
 
 type Heading {
@@ -479,19 +492,6 @@ type InfinitiveForm implements Form {
 
 interface Inflection {
   id: ID!
-}
-
-type LevelPage {
-  headings: [Heading!]!
-  pageInfo: LevelPageInfo!
-}
-
-type LevelPageInfo {
-  page: Int!
-  size: Int!
-
-  """How many headings the level holds."""
-  total: Int!
 }
 
 type Lexeme {
@@ -875,14 +875,14 @@ type Query {
   ): AuthorConnection!
 
   """
+  One page of headings: the options of the facet the path opens, with how many lemmas each holds.
+  """
+  dictionaryFacet(query: QueryInput!): FacetPage!
+
+  """
   One page of the lemmas at the query's path, in the order of its sorts, with the parts selected.
   """
   dictionaryLemmas(query: QueryInput!): DictionaryLemmaPage!
-
-  """
-  One page of headings: the options of the level the path opens, with how many lemmas each holds.
-  """
-  dictionaryLevel(query: QueryInput!): LevelPage!
 
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
@@ -1080,7 +1080,7 @@ input QueryInput {
   pagination: PaginationInput!
 
   """
-  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping facets.
   """
   path: [String!]
   selecting: SelectingInput
@@ -1107,7 +1107,13 @@ input SelectingInput {
   attributes: [String!]!
 }
 
-input SortLevelInput {
+"""Which way a sort facet orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
+}
+
+input SortingFacetInput {
   """The slug to order by."""
   field: String!
 
@@ -1115,15 +1121,9 @@ input SortLevelInput {
   order: SortOrder!
 }
 
-"""Which way a sort level orders."""
-enum SortOrder {
-  ASCENDING
-  DESCENDING
-}
-
 input SortingInput {
-  """Sort levels, most significant first; at most 8."""
-  levels: [SortLevelInput!]!
+  """Sort facets, most significant first; at most 8."""
+  facets: [SortingFacetInput!]!
 }
 
 type SupineForm implements Form {

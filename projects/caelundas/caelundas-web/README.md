@@ -4,7 +4,7 @@
 nx run caelundas-web:start
 ```
 
-The app holds no data of its own: every event, facet, filter collection,
+The app holds no data of its own: every event, attribute, filter collection,
 calendar window and skyfield star comes from the `caelundas-api` GraphQL
 API, which reads the Caelundas Postgres. Bring those up first, then the app:
 
@@ -100,10 +100,10 @@ zone (weeks start on Sunday). The date picker's This week, This month and This y
 write the word where the layout draws that whole period, else two days, as an arrow
 or any other pick does. A rule with empty `values` is unfinished and not sent. A link
 with a value that fails these shows the error screen, as does a filter of more than
-45 rules and values, or a `grouping` level naming an attribute another level does.
-`grouping` is `{"levels":["sign","body"]}`: one field or time step a level, which
+45 rules and values, or a `grouping` facet naming an attribute another facet does.
+`grouping` is `{"facets":["sign","body"]}`: one field or time step a facet, which
 only says how events nest; `filtering` alone narrows them. `sorting` is
-`{"levels":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
+`{"facets":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
 ## Skyfield link parameters
 
@@ -150,8 +150,8 @@ which cannot be told from the color it was meant to be, so a number is refused.
   default. A number out of range is clamped, and a value that does not parse
   falls back to the default with one console warning.
 - `skyfield.lines=false` hides the constellation lines, drawn by default, and
-  the link writes `false` when they are hidden. `skyfield.boundaries=true` draws the
-  IAU constellation borders beneath the stars, hidden by default.
+  the link writes `false` when they are hidden. `skyfield.boundaries=false` does
+  the same for the IAU constellation borders, drawn beneath the stars.
   `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
   stroke them like the figures' keys, `ffffff`, `0.24` and `0.8` by default.
 - The ecliptic, the Sun's yearly path and the line the zodiac lies along, is
@@ -162,7 +162,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
   that far south; the default band holds its northern half.
 - In the Skyfield layout the nine named Pleiades stars are tinted and outlined.
   Those fainter than `skyfield.maxMag` are not drawn, nor any with `skyfield.stars=false`;
-  `skyfield.starCards=true` names a star under the pointer.
+  hovering any star shows its card, unless `skyfield.starCards=false`.
 - `skyfield.focus` names what the Skyfield layout's view centers on:
   `body:mars`, `sign:leo`, `constellation:ursa_major`, `star:32349` (a Hipparcos
   number), `aspect:trine:mars:venus` or a compound pattern such as

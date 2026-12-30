@@ -18,7 +18,7 @@ import { useQueryCatalog } from "./use-query-catalog";
 import type {
   QueryFilterRule,
   QueryOperator,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../query-bar/query-bar.types";
 
@@ -155,9 +155,9 @@ describe("query-bar utilities", () => {
 
     it.each([
       [[relevance], undefined],
-      [[digits, relevance], { levels: [digits] }],
-    ])("leaves %j with the last scored rule", (levels, sorting) => {
-      const next = toRankedQuery({ ...EMPTY_QUERY, sorting: { levels } });
+      [[digits, relevance], { facets: [digits] }],
+    ])("leaves %j with the last scored rule", (facets, sorting) => {
+      const next = toRankedQuery({ ...EMPTY_QUERY, sorting: { facets } });
 
       expect(next.sorting).toStrictEqual(sorting);
     });
@@ -166,16 +166,16 @@ describe("query-bar utilities", () => {
       const scored = {
         ...EMPTY_QUERY,
         filtering: { rules: [matches] },
-        sorting: { levels: [relevance] },
+        sorting: { facets: [relevance] },
       };
 
       expect(toRankedQuery(scored)).toBe(scored);
 
       expect(toQueryInput(scored).sorting).toStrictEqual({
-        levels: [relevance],
+        facets: [relevance],
       });
       expect(
-        toQueryInput({ ...EMPTY_QUERY, sorting: { levels: [relevance] } }),
+        toQueryInput({ ...EMPTY_QUERY, sorting: { facets: [relevance] } }),
       ).not.toHaveProperty("sorting");
     });
   });
@@ -313,10 +313,10 @@ describe("query-bar utilities", () => {
 
   describe("toChosenBeside", () => {
     const toChosenBeside = (
-      levels: readonly QuerySortLevel[],
-      fallback: QuerySortLevel,
+      facets: readonly QuerySortFacet[],
+      fallback: QuerySortFacet,
       sets: readonly (readonly string[])[],
-    ): readonly QuerySortLevel[] | undefined => {
+    ): readonly QuerySortFacet[] | undefined => {
       const { chosen, standing: kept } = toDrawing(
         {
           ...CATALOG,
@@ -324,7 +324,7 @@ describe("query-bar utilities", () => {
           defaultSort: fallback,
           exclusiveSorts: sets,
         },
-        { ...EMPTY_QUERY, sorting: { levels } },
+        { ...EMPTY_QUERY, sorting: { facets } },
       );
 
       return kept && chosen;
@@ -360,14 +360,14 @@ describe("query-bar utilities", () => {
       .current;
     const index = indexAttributes(SAMPLE_ATTRIBUTES);
     const EMPTY: QueryState = { display: [], layout: "table" };
-    const GROUPED: QueryState = { ...EMPTY, grouping: { levels: ["place"] } };
+    const GROUPED: QueryState = { ...EMPTY, grouping: { facets: ["place"] } };
 
     it("counts a sort's reach as the API does: once each, disabled too", () => {
       const sort = { index, query: EMPTY, strip: "sort" as const };
       const sorted = (...fields: string[]): QueryState => ({
         ...EMPTY,
         sorting: {
-          levels: fields.map((field) => ({ field, order: "ASCENDING" })),
+          facets: fields.map((field) => ({ field, order: "ASCENDING" })),
         },
       });
 
@@ -399,7 +399,7 @@ describe("query-bar utilities", () => {
       expect(toOverReason(filter, EMPTY, [3, 3])).toBeUndefined();
       expect(toOverReason(group, GROUPED, [0, 0])).toBeUndefined();
       expect(toOverReason({ ...group, query: EMPTY }, GROUPED, [0, 0])).toBe(
-        "Grouping limit reached: levels 0.",
+        "Grouping limit reached: facets 0.",
       );
     });
   });
@@ -418,20 +418,20 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe("toStatedLevels", () => {
-    const { toStatedLevels } = renderHook(() => useQueryCatalog()).result
+  describe("toStatedFacets", () => {
+    const { toStatedFacets } = renderHook(() => useQueryCatalog()).result
       .current;
 
-    it("states none for no level, or for the default's", () => {
-      expect(toStatedLevels()).toBeUndefined();
-      expect(toStatedLevels([])).toBeUndefined();
-      expect(toStatedLevels(["kind"], ["kind"])).toBeUndefined();
+    it("states none for no facet, or for the default's", () => {
+      expect(toStatedFacets()).toBeUndefined();
+      expect(toStatedFacets([])).toBeUndefined();
+      expect(toStatedFacets(["kind"], ["kind"])).toBeUndefined();
     });
 
     it("states any others", () => {
       expect(
-        toStatedLevels(["kind", "color"], ["color", "kind"]),
-      ).toStrictEqual({ levels: ["kind", "color"] });
+        toStatedFacets(["kind", "color"], ["color", "kind"]),
+      ).toStrictEqual({ facets: ["kind", "color"] });
     });
   });
 });

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { CallablePathsService } from "../../../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
 import { SignaturesService } from "../../../signatures/signatures.service";
+import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
 
 import { MINIMUM_STACK_FRAMES } from "./report-builder.constants";
 

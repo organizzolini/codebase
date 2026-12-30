@@ -2,8 +2,8 @@ import { RunService } from "@codependix/core";
 import { NestFactory } from "@nestjs/core";
 import { vi } from "vitest";
 
-import type { MapRun } from "@codependix/core";
-import type { MapCommandOptions } from "@codependix/interface";
+import type { MeasureRun } from "@codependix/core";
+import type { MeasureCommandOptions } from "@codependix/interface";
 import type { BoundaryViolation } from "@codependix/output";
 import type { INestApplicationContext } from "@nestjs/common";
 import type { MockInstance } from "vitest";
@@ -11,18 +11,18 @@ import type { MockInstance } from "vitest";
 /** The real boot, kept before any spy replaces it. */
 const create = NestFactory.createApplicationContext.bind(NestFactory);
 
-/** The run's `mapWorkspace`, spied on, and its contexts' counts. */
+/** The run's `measureWorkspace`, spied on, and its contexts' counts. */
 export interface RunSpies {
   /** How many contexts were closed. */
   readonly closed: () => number;
-  /** Every call the run's `mapWorkspace` received. */
-  readonly mapWorkspace: MockInstance<RunService["mapWorkspace"]>;
+  /** Every call the run's `measureWorkspace` received. */
+  readonly measureWorkspace: MockInstance<RunService["measureWorkspace"]>;
   /** How many contexts were booted. */
   readonly opened: () => number;
 }
 
 /** A run that judged `projects` and found nothing. */
-export function cleanRun(projects: readonly string[]): MapRun {
+export function cleanRun(projects: readonly string[]): MeasureRun {
   return {
     boundaryOutcome: { failures: [], violations: [] },
     exportRun: undefined,
@@ -34,10 +34,9 @@ export function cleanRun(projects: readonly string[]): MapRun {
 }
 
 /**
- * Judges `--projects` names: `bad` is charged a violation, `crash` throws, `reject`
- * is refused, `silent` gets no boundary pass, and any other passes.
+ * Judges `--projects` names: `bad` is charged or fails writing, `silent` makes no pass.
  */
-export function judge(options: MapCommandOptions): MapRun {
+export function judge(options: MeasureCommandOptions): MeasureRun {
   const projects = (options.projects ?? "").split(",");
   const run = cleanRun(projects);
 
@@ -51,6 +50,22 @@ export function judge(options: MapCommandOptions): MapRun {
       rejection: {
         kind: "command-line",
         reasons: ["the command line was refused"],
+      },
+    };
+  }
+
+  if (options.write === true && !options.projects?.includes("silent")) {
+    return {
+      ...run,
+      boundaryOutcome: undefined,
+      exportRun: {
+        combinedGraphs: {},
+        outcome: {
+          failures: projects
+            .filter((project) => project.includes("bad"))
+            .map((projectName) => ({ error: "no anchor", projectName })),
+          results: [],
+        },
       },
     };
   }
@@ -71,7 +86,7 @@ export function judge(options: MapCommandOptions): MapRun {
 }
 
 /**
- * Stands in for the run's `mapWorkspace` with `judge` and counts the contexts the
+ * Stands in for the run's `measureWorkspace` with `judge` and counts the contexts the
  * code under test opens and closes around it.
  */
 export function spyOnRun(): RunSpies {
@@ -93,15 +108,15 @@ export function spyOnRun(): RunSpies {
     },
   );
 
-  const mapWorkspace = vi
-    .spyOn(RunService.prototype, "mapWorkspace")
+  const measureWorkspace = vi
+    .spyOn(RunService.prototype, "measureWorkspace")
     .mockImplementation(
       async (options) => await Promise.resolve(judge(options)),
     );
 
   return {
     closed: () => closes.mock.calls.length,
-    mapWorkspace,
+    measureWorkspace,
     opened: () => contexts.length,
   };
 }

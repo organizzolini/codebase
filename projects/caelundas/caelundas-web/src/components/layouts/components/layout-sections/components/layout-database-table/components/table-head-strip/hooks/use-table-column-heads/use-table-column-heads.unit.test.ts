@@ -5,7 +5,7 @@ import { readChangedMembers } from "@codebase/testing/react";
 
 import { useTableColumnHeads } from "./use-table-column-heads";
 
-import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
 
 const {
@@ -25,7 +25,7 @@ const VENUS: TableColumn = {
   prefix: "venus",
 };
 const NUMBER: TableColumn = { id: "number", kind: "number", label: "#" };
-const SORTS: SortLevelInput[] = [
+const SORTS: SortingFacetInput[] = [
   { field: "group", order: "ASCENDING" },
   { field: "name", order: "DESCENDING" },
 ];
@@ -177,7 +177,7 @@ describe(useTableColumnHeads, () => {
       expect(
         onSortChange.mock.calls.map(([field, write]) => [
           field,
-          (write as (levels: typeof held) => unknown)(held),
+          (write as (facets: typeof held) => unknown)(held),
         ]),
       ).toStrictEqual([
         ["name", [{ field: "name", order: "DESCENDING" }]],

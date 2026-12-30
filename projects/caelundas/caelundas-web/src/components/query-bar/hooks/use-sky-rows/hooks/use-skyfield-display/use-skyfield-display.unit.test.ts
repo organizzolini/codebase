@@ -116,8 +116,7 @@ describe(useSkyfieldDisplay, () => {
     };
 
     expect(result.current.picked).toContain("branch:constellations-zodiac");
-    // Boundaries are off, so not everything beneath the top box is ticked.
-    expect(result.current.picked).not.toContain("branch:lines-constellations");
+    expect(result.current.picked).toContain("branch:lines-constellations");
 
     await pick("branch:constellations-other");
 
@@ -149,6 +148,7 @@ describe(useSkyfieldDisplay, () => {
   it("turns the boundaries on from the top box once every figure is drawn, then clears the figures first", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       layout: "skyfield",
+      "skyfield.boundaries": false,
     });
     const { result } = renderHook(
       () => useSkyfieldDisplay({ sky: useDisplaySky() }),
@@ -163,7 +163,7 @@ describe(useSkyfieldDisplay, () => {
 
     await pick("branch:lines-constellations");
 
-    expect(getSearch()["skyfield.boundaries"]).toBe(true);
+    expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
     expect(result.current.picked).toContain("branch:lines-constellations");
 
     await pick("branch:lines-constellations");

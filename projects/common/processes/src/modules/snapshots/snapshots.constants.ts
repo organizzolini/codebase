@@ -5,11 +5,30 @@ const STORED_LINE_ENDINGS = ["-c", "core.autocrlf=false", "-c", "core.eol=lf"];
 
 // 🔑 Public Constants
 
+/** Makes a snapshot its own repository, listing every file it holds. */
+export const INDEX_COMMANDS: readonly (readonly string[])[] = [
+  ["init", "--quiet"],
+  // Records the paths alone, hashing nothing.
+  ["add", "--all", "--force", "--intent-to-add"],
+];
+
 /** Arguments of `checkout-index`, ahead of its `--prefix`. */
 export const CHECKOUT_ARGUMENTS = [
   ...STORED_LINE_ENDINGS,
   "checkout-index",
   "--all",
+];
+
+/** `diff` arguments that list deleted files under the folder, before the refs. */
+export const DELETION_ARGUMENTS = [
+  "diff",
+  "--name-only",
+  "--diff-filter=D",
+  "--no-renames",
+  "--relative",
+  "--ignore-submodules=none",
+  "--no-ext-diff",
+  "-z",
 ];
 
 /** `diff-tree` arguments, before the trees; user settings change nothing. */
@@ -57,30 +76,21 @@ export const GIT_SETTINGS = [
   "core.splitIndex=false",
 ];
 
-/** The age past which a temporary folder is left behind. */
-export const LEFTOVER_AGE_MILLISECONDS = 24 * 60 * 60 * 1000;
-
 /** Room for the listing of a very large repository. */
 export const MAXIMUM_OUTPUT_BYTES = 1024 * 1024 * 1024;
-
-/** Either platform's, which no folder prefix may hold. */
-export const PATH_SEPARATOR = /[/\\]/;
-
-/** The characters `mkdtemp` adds after a prefix. */
-export const SCRATCH_SUFFIX_LENGTH = 6;
 
 /** A submodule's mode: a commit, not a file. */
 export const SUBMODULE_MODE = "160000";
 
 // 🚨 Errors
 
-/** Raised when a prefix cannot name a folder of the temporary directory. */
-export class InvalidPrefixError extends Error {
-  constructor(prefix: string) {
+/** Raised for a head whose projects the checked-out files may not list. */
+export class HeadNotCheckedOutError extends Error {
+  constructor(head: string) {
     super(
-      `"${prefix}" cannot name a temporary folder: a prefix is not empty and holds no path separator.`,
+      `--head ${head} is not the checked-out commit. A workspace comparison takes its projects from the checked-out files, so it could miss one. Check ${head} out and run it again, or compare one project with that project's own compare target.`,
     );
-    this.name = "InvalidPrefixError";
+    this.name = "HeadNotCheckedOutError";
   }
 }
 

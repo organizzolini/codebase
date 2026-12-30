@@ -1,3 +1,22 @@
+## 0.0.42 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+## 0.0.41 (2026-12-30)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
+## 0.0.40 (2026-12-30)
+
+### 💅 Refactors
+
+- **testing:** ♻️ share the command-line main tests and terminal stand-in ([#4446](https://github.com/organizzolini/codebase/pull/4446), [#4444](https://github.com/organizzolini/codebase/issues/4444))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **persistence:** ♻️ share render, sync and import test setup ([#4413](https://github.com/organizzolini/codebase/pull/4413), [#4412](https://github.com/organizzolini/codebase/issues/4412))
+- **persistence:** ♻️ give each part of a query its own service ([#4374](https://github.com/organizzolini/codebase/pull/4374), [#4373](https://github.com/organizzolini/codebase/issues/4373))
+
 ## 0.0.39 (2026-12-30)
 
 ### 💅 Refactors

@@ -4,44 +4,42 @@ import {
   cpSync,
   existsSync,
   fstatSync,
-  lstatSync,
   mkdirSync,
-  mkdtempSync,
   openSync,
-  readdirSync,
   readFileSync,
   readlinkSync,
-  realpathSync,
   rmSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
+import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
+  DELETION_ARGUMENTS,
   DIFF_ARGUMENTS,
   GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
-  InvalidPrefixError,
-  LEFTOVER_AGE_MILLISECONDS,
+  HeadNotCheckedOutError,
+  INDEX_COMMANDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
   NotARepositoryError,
-  PATH_SEPARATOR,
-  SCRATCH_SUFFIX_LENGTH,
   SUBMODULE_MODE,
   UnknownRevisionError,
 } from "./snapshots.constants";
 
 import type { ExecutionResult } from "../execution/execution.types";
+import type { LinkArguments } from "./modules/links/links.types";
 import type {
   Branch,
   ChangedFile,
   CompareArguments,
+  Deletions,
   GitArguments,
   Snapshot,
 } from "./snapshots.types";
@@ -55,7 +53,11 @@ import type {
 export class SnapshotsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly execution: ExecutionService) {}
+  constructor(
+    private readonly execution: ExecutionService,
+    private readonly linksService: LinksService,
+    private readonly scratchService: ScratchService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -98,19 +100,6 @@ export class SnapshotsService {
 
       position += name ? 1 : 3;
     }
-  }
-
-  /** Makes a temporary folder named from `prefix`, after clearing leftovers. */
-  private createScratch(prefix: string): string {
-    // An empty one would take other people's folders for leftovers.
-    if (prefix === "" || PATH_SEPARATOR.test(prefix)) {
-      throw new InvalidPrefixError(prefix);
-    }
-
-    const temporary = realpathSync(tmpdir());
-    this.removeLeftovers(temporary, prefix);
-
-    return mkdtempSync(path.join(temporary, prefix));
   }
 
   /** The files two trees differ in. */
@@ -203,43 +192,6 @@ export class SnapshotsService {
     }
   }
 
-  /** Removes a leftover folder. A link or a younger one stays. */
-  private removeLeftover(folder: string): void {
-    try {
-      const found = lstatSync(folder);
-
-      if (
-        found.isDirectory() &&
-        Date.now() - found.mtimeMs > LEFTOVER_AGE_MILLISECONDS
-      ) {
-        rmSync(folder, { force: true, recursive: true });
-      }
-    } catch {
-      // Another person's, or gone already: no reason to fail this run.
-    }
-  }
-
-  /** Removes what interrupted runs left: Ctrl-C ends a run before its `finally`. */
-  private removeLeftovers(temporary: string, prefix: string): void {
-    let names: string[] = [];
-
-    try {
-      names = readdirSync(temporary);
-    } catch {
-      // A folder that can be written to but not listed still serves.
-    }
-
-    for (const name of names) {
-      // The length too, so `tool-` leaves `tool-diff-` folders alone.
-      if (
-        name.startsWith(prefix) &&
-        name.length === prefix.length + SCRATCH_SUFFIX_LENGTH
-      ) {
-        this.removeLeftover(path.join(temporary, name));
-      }
-    }
-  }
-
   /** The commit a ref names. A leading `-` would read as an option. */
   private resolveCommit(root: string, reference: string): string {
     if (reference.startsWith("-")) {
@@ -258,11 +210,11 @@ export class SnapshotsService {
     return this.execution.requireSuccess(result, "git rev-parse").trim();
   }
 
-  /** The head commit, and where it left the base. */
+  /** The head commit, the base's name, and where the head left it. */
   private resolveSides(
     root: string,
-    { base, head = "HEAD" }: CompareArguments,
-  ): { headCommit: string; mergeBase: string } {
+    { base, head = "HEAD" }: Omit<CompareArguments, "prefix">,
+  ): { baseName: string; headCommit: string; mergeBase: string } {
     const baseName =
       base ?? (this.hasBranch(root, "main") ? "main" : "origin/main");
     const baseCommit = this.resolveCommit(root, baseName);
@@ -272,15 +224,13 @@ export class SnapshotsService {
       head: [head, headCommit],
     });
 
-    return { headCommit, mergeBase };
+    return { baseName, headCommit, mergeBase };
   }
 
   /** Runs git with an argument list, never a shell. Never throws. */
   private run({ args, directory, index }: GitArguments): ExecutionResult {
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-      ),
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
     );
 
     return this.execution.execute(
@@ -361,13 +311,42 @@ export class SnapshotsService {
   // 🌎 Public Methods
 
   /**
+   * The base ref and files deleted since the branch left it, renamed ones included. Refuses a head that is not checked out.
+   */
+  listDeletions(args: Omit<CompareArguments, "prefix">): Deletions {
+    const root = this.findRoot(args.workingDirectory);
+    const { baseName, headCommit, mergeBase } = this.resolveSides(root, args);
+
+    // A caller takes its projects from the checked-out files, so it could miss one.
+    if (
+      args.head !== undefined &&
+      headCommit !== this.resolveCommit(root, "HEAD")
+    ) {
+      throw new HeadNotCheckedOutError(args.head);
+    }
+
+    const deleted = this.git({
+      args: [
+        ...DELETION_ARGUMENTS,
+        mergeBase,
+        ...(args.head === undefined ? [] : [headCommit]),
+      ],
+      directory: args.workingDirectory,
+    })
+      .split("\0")
+      .filter((file) => file !== "");
+
+    return { base: baseName, deleted };
+  }
+
+  /**
    * Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller gives back to `remove`.
    */
   open(args: CompareArguments): Branch {
     const root = this.findRoot(args.workingDirectory);
     const { headCommit, mergeBase } = this.resolveSides(root, args);
     // Resolved first, so no failure can leave a folder behind.
-    const scratch = this.createScratch(args.prefix);
+    const scratch = this.scratchService.create(args.prefix);
 
     try {
       const tree =
@@ -398,6 +377,28 @@ export class SnapshotsService {
 
       throw error;
     }
+  }
+
+  /**
+   * Makes a side ready to run: a repository of its own, so its tools ignore the checkout around it, then the installed links.
+   */
+  prepare({ directory, root }: LinkArguments): void {
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
+    );
+
+    for (const command of INDEX_COMMANDS) {
+      this.execution.requireSuccess(
+        this.execution.execute(["git", "-C", directory, ...command], {
+          env: environment,
+          replaceEnvironment: true,
+        }),
+        `git ${command.join(" ")}`,
+      );
+    }
+
+    // Linked last, so no link is among the repository's files.
+    this.linksService.link({ directory, root });
   }
 
   /**

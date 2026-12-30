@@ -52,22 +52,32 @@ jobs:
         run: |
           pnpm exec nx run-many --configuration=write \
             --target=agent-instructions \
-            --target=callidescope \
-            --target=codependix \
-            --target=coinagerie-check \
             --target=conventional-config \
             --target=devcontainer-configuration \
             --target=erd \
             --target=pull-request-template \
             --target=skill-exclusions
 
+      # Only the workspace's own target, which reports on every project at once.
+      # The whole workspace peaks above Node's smaller default heaps.
+      - name: 🔬 Callidescope Measure
+        env:
+          NODE_OPTIONS: --max-old-space-size=7168
+        run: pnpm exec nx run configuration:callidescope-measure:write
+
+      - name: 🕸️ Codependix Measure
+        run: pnpm exec nx run configuration:codependix-measure:write
+
+      - name: 🪙 Coinagerie Measure
+        run: pnpm exec nx run-many --target=coinagerie-check --configuration=write
+
       # Runs last, since it also counts the lines of the reports above. It reads
       # Python files through uv, and counts none of them without it.
-      - name: 📊 Measure Code
+      - name: ⏲️ Codometer Measure
         run: |
-          pnpm exec nx run-many --target=codometer-weigh --configuration=write \
+          pnpm exec nx run-many --target=codometer-measure-build --configuration=write \
             --exclude=configuration
-          pnpm exec nx run configuration:codometer:write
+          pnpm exec nx run configuration:codometer-measure:write
 
       - name: 🔐 Import GPG Key
         uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { EventGroupLevel } from "./grouping.types";
+import type { EventGroupFacet } from "./grouping.types";
 
 // 🔐 Private Constants
 
@@ -9,7 +9,7 @@ import type { EventGroupLevel } from "./grouping.types";
 /** Prefix of an attribute root's field id. */
 export const ATTRIBUTE_PREFIX = "attribute:";
 
-/** The group of events matching no group at a level. */
+/** The group of events matching no group at a facet. */
 export const OTHER_GROUP_LABEL = "Other";
 
 /** The prefix that makes a derived field read an event's end, not its start. */
@@ -40,13 +40,13 @@ export const DATE_HEADINGS = {
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 
-/** Where events with no value at a level sort: last. */
+/** Where events with no value at a facet sort: last. */
 export const NO_GROUP_RANK = "￿";
 
-/** Most levels a grouping nests. */
-export const MAXIMUM_GROUP_LEVELS = 16;
+/** Most facets a grouping nests. */
+export const MAXIMUM_GROUP_FACETS = 16;
 
-/** Most attributes one level may pick; keeps queries bounded. */
+/** Most attributes one facet may pick; keeps queries bounded. */
 export const MAXIMUM_GROUP_ATTRIBUTES = 256;
 
 /** Longest allowed field id, after its attribute prefix. */
@@ -85,8 +85,8 @@ export const EDGE_STEPS: ReadonlyMap<string, string> = new Map(
   ]),
 );
 
-/** Validates one grouping level from GraphQL, with optional nulls. */
-export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
+/** Validates one grouping facet from GraphQL, with optional nulls. */
+export const eventGroupFacetSchema: z.ZodType<EventGroupFacet> = z.object({
   attributes: z
     .array(z.string())
     .max(MAXIMUM_GROUP_ATTRIBUTES)
@@ -95,11 +95,11 @@ export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
   field: z.string().max(MAXIMUM_GROUP_FIELD_LENGTH),
 });
 
-/** Validates a grouping from GraphQL, with at most the maximum levels. */
+/** Validates a grouping from GraphQL, with at most the maximum facets. */
 export const eventGroupingSchema = z.object({
-  levels: eventGroupLevelSchema
+  facets: eventGroupFacetSchema
     .array()
-    .max(MAXIMUM_GROUP_LEVELS)
+    .max(MAXIMUM_GROUP_FACETS)
     .nullish()
-    .transform((levels) => levels ?? []),
+    .transform((facets) => facets ?? []),
 });

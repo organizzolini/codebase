@@ -10,13 +10,14 @@ import type { UnmatchedSelection } from "./reporting.types";
 import type {
   BoundaryVerdict,
   GraphRunOutcome,
+  MeasureCommandOptions,
   RunRejection,
 } from "@codependix/interface";
 
 /**
- * Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run.
+ * Logs what `MeasureCommand`'s passes found, and decides whether each pass should fail the run.
  *
- * Split out of `MapCommand` to keep that file under the per-file line limit.
+ * Split out of `MeasureCommand` to keep that file under the per-file line limit.
  * Command-line parsing and pass orchestration stay there.
  */
 @Injectable()
@@ -108,14 +109,20 @@ export class ReportingService {
   }
 
   /**
-   * Warns when no project is selected. `include` defaults to nothing, so the run would write
-   * nothing and still exit zero.
+   * Warns when no project is exported, which would otherwise exit zero in silence. `--projects`
+   * and `--tags` ignore `include`.
    */
-  reportEmptySelection(projectCount: number): void {
+  reportEmptySelection(
+    projectCount: number,
+    selection: Pick<MeasureCommandOptions, "projects" | "tags">,
+  ): void {
     if (projectCount > 0) return;
 
     this.logger.warn("🕸️ Selected no project to export", undefined, {
-      hint: "name the projects that participate in the configuration's include list",
+      hint:
+        selection.projects || selection.tags
+          ? "the selected projects have no export configured or are excluded; the workspace's files are written only without --projects or --tags"
+          : "name the projects that participate in the configuration's include list",
     });
   }
 

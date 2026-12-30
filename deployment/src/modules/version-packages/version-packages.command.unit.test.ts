@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { ExecutionService } from "@codebase/processes";
-import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import {
+  buildProcessesTestingModule,
+  nxCommandLine,
+} from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
@@ -63,8 +66,8 @@ describe(VersionPackagesCommand, () => {
     "git rev-parse FETCH_HEAD": succeeded(`${tip}\n`),
     "git rev-parse HEAD": succeeded("base\n"),
     "git tag --list bumped@*": succeeded("bumped@0.9.0\n"),
-    "pnpm exec nx graph *": succeeded(),
-    "pnpm exec nx show projects --projects projects/ic-suite/*/* --json":
+    [nxCommandLine("graph *")]: succeeded(),
+    [nxCommandLine("show projects --projects projects/ic-suite/*/* --json")]:
       succeeded('["bumped"]'),
     [SET_URL]: succeeded(),
   });
@@ -88,7 +91,7 @@ describe(VersionPackagesCommand, () => {
       },
     );
     const calls = scriptCommands(fake, answers, {
-      "pnpm exec nx graph *": (command): void => {
+      [nxCommandLine("graph *")]: (command): void => {
         fs.writeFileSync(
           String(command.at(-1)).replace("--file=", ""),
           JSON.stringify({

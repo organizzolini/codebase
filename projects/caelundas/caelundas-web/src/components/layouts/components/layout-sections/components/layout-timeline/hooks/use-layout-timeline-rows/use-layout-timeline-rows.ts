@@ -21,10 +21,10 @@ export function useLayoutTimelineRows(
     options;
 
   // 🪝 Hooks
-  // The groups last read stay drawn while a changed query reads its top level again, so the Gantt keeps its place.
+  // The groups last read stay drawn while a changed query reads its top facet again, so the Gantt keeps its place.
   const { groups: shown } = useKeptGroups(groups);
   const { toCountColumns, toTimelineRows } = useRowLayout();
-  const isGrouped = grouping.levels.length > 0;
+  const isGrouped = grouping.facets.length > 0;
   const { columns, rows } = useMemo(() => {
     const laid = toTimelineRows(
       { events, expanded, failed, groups: shown, isGrouped },

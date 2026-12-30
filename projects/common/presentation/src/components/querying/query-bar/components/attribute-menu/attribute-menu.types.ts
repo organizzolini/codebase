@@ -2,7 +2,7 @@ import type {
   QueryCatalogLimits,
   QueryCatalogLink,
   QueryFilterRule,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -17,7 +17,7 @@ export interface Attribute {
     | null
     | Pick<QueryFilterRule, "operator" | "values">
     | undefined;
-  /** The sizes it is grouped by, each slug a level of its own. */
+  /** The sizes it is grouped by, each slug a facet of its own. */
   groupingSteps?: readonly AttributeStep[] | undefined;
   icon?: null | string | undefined;
   isDisabled: boolean;
@@ -74,6 +74,12 @@ export interface AttributeComparison {
   value: string;
 }
 
+/** A facet and the attributes it stands for. */
+export interface AttributeFacet {
+  facet: QuerySortFacet;
+  members: readonly { field: string; slug: string }[];
+}
+
 /** The attributes looked up once, for every row a menu draws. */
 export interface AttributeIndex {
   attributes: ReadonlyMap<string, MenuAttribute>;
@@ -103,12 +109,6 @@ export interface AttributeJoin {
   either: string | undefined;
   field: string;
   targets: ReadonlySet<string>;
-}
-
-/** A level and the attributes it stands for. */
-export interface AttributeLevel {
-  level: QuerySortLevel;
-  members: readonly { field: string; slug: string }[];
 }
 
 /** A ticked box's place: its root, then its attribute, then its value. */
@@ -145,7 +145,7 @@ export interface AttributeRowModel {
   isExpanded: boolean | undefined;
   /** The slugs from its root to itself. */
   path: readonly string[];
-  /** Its level's place in the grouping or sorting order. */
+  /** Its facet's place in the grouping or sorting order. */
   place: number | undefined;
   /** The names above it, among search results. */
   trail: string | undefined;
@@ -172,7 +172,7 @@ export interface AttributeView {
   limits: QueryCatalogLimits | undefined;
   loading: ReadonlySet<string>;
   picked: ReadonlySet<string>;
-  /** Each picked attribute's and level's place in the order. */
+  /** Each picked attribute's and facet's place in the order. */
   places: ReadonlyMap<string, number>;
   query: QueryState;
   strip: AttributeStrip;
@@ -183,7 +183,7 @@ export type BoxState = "off" | "on" | "partial";
 
 /** An attribute with what the bar works out about sorting by it. */
 export interface MenuAttribute extends Attribute {
-  /** The default grouping's one level while it stands, which has no Remove. */
+  /** The default grouping's one facet while it stands, which has no Remove. */
   isLoneDefault?: boolean | undefined;
   /** A root Sort gives no box: its attributes are picked one at a time. */
   isSortHeading?: boolean | undefined;

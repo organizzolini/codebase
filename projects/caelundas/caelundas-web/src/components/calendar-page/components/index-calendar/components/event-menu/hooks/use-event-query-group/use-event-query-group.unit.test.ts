@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
@@ -60,10 +60,10 @@ describe(useEventQueryGroup, () => {
 
   it("ticks the field the default groups by", () => {
     const fields = createEventGroupFields([
-      facet({
+      valuedAttribute({
         id: "body",
         name: "Body",
-        values: [facetValue({ count: 1, id: "body-mars", name: "Mars" })],
+        values: [attributeValue({ count: 1, id: "body-mars", name: "Mars" })],
       }),
     ]);
     const { attributes } = buildGroupSections(
@@ -77,24 +77,24 @@ describe(useEventQueryGroup, () => {
   });
 
   it.each([
-    ["appends a period as the innermost level", ["body"], "end-month"],
+    ["appends a period as the innermost facet", ["body"], "end-month"],
     ["moves a period already grouped to the end", ["month", "body"], "month"],
     ["groups by a whole field from its row", ["end-day"], "body"],
-  ])("%s", (_case, levels, picked) => {
+  ])("%s", (_case, facets, picked) => {
     const query = createQueryValue({
-      grouping: { levels },
+      grouping: { facets },
       isDefaultGrouping: false,
     });
     const { attributes, timings } = buildGroupSections(QUERY_EVENT, query);
     const item = [...attributes, ...timings].find(({ id }) => id === picked);
 
-    expect(item?.checked).toBe(levels.includes(picked));
+    expect(item?.checked).toBe(facets.includes(picked));
 
     item?.onSelect();
 
-    expect(lastWritten(query.onGroupingChange, { levels })).toStrictEqual([
+    expect(lastWritten(query.onGroupingChange, { facets })).toStrictEqual([
       picked,
-      { levels: [...levels.filter((level) => level !== picked), picked] },
+      { facets: [...facets.filter((facet) => facet !== picked), picked] },
     ]);
   });
 

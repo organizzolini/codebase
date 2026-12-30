@@ -40,7 +40,7 @@ export interface RowLayout {
 export interface TimelineGroup {
   color?: string | undefined;
   /**
-   * Whether the group holds the events with no value at its level.
+   * Whether the group holds the events with no value at its facet.
    */
   fallback: boolean;
   /**

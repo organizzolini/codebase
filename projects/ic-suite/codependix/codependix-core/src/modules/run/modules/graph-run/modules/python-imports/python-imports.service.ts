@@ -9,7 +9,7 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { PythonService } from "../../../../../python/python.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
 import { FILE_IMPORTS_GRAPH_TYPE } from "../../graph-run.constants";
 
 import type { PythonProject } from "../../../../../python/python.types";
@@ -22,6 +22,7 @@ import type {
   MarkdownSectionArguments,
   ProjectRunFailure,
   ProjectRunResult,
+  PythonImportGraph,
 } from "@codependix/interface";
 
 /**
@@ -37,8 +38,8 @@ export class PythonImportsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
+    private readonly measurementService: MeasurementService,
     private readonly mermaidService: MermaidService,
-    private readonly pythonService: PythonService,
   ) {}
 
   // 🔐 Private Fields
@@ -68,13 +69,14 @@ export class PythonImportsService {
 
   /** Builds, renders, and delivers one project's Python import graph. */
   private exportProject(args: {
+    graph: PythonImportGraph;
     mode: CodependixRunMode;
     project: PythonProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): ProjectRunResult {
     const { mode, project, resolvedOutput } = args;
-    const pythonImportGraph = this.pythonService.buildGraph(project);
-    const jsonExport: PythonImportGraphExport = pythonImportGraph;
+
+    const jsonExport: PythonImportGraphExport = args.graph;
 
     return this.deliveryService.deliverGraphOutput({
       jsonContent:
@@ -84,7 +86,7 @@ export class PythonImportsService {
       markdownContent:
         resolvedOutput.markdown === undefined
           ? undefined
-          : this.mermaidService.renderPythonImportGraph(pythonImportGraph),
+          : this.mermaidService.renderPythonImportGraph(args.graph),
       markdownSection: this.buildMarkdownSection(),
       mode,
       project,
@@ -123,7 +125,8 @@ export class PythonImportsService {
    * participate; a project that raises is recorded as a failure, not an abort.
    */
   exportGraphs(context: GraphRunContext): GraphRunOutcome {
-    const pythonProjects = this.pythonService.discoverProjects(
+    const pythonProjects = this.measurementService.listPythonProjects(
+      context,
       context.projects,
     );
     const results: GraphRunOutcome["results"] = [];
@@ -138,7 +141,12 @@ export class PythonImportsService {
 
       try {
         results.push(
-          this.exportProject({ mode: context.mode, project, resolvedOutput }),
+          this.exportProject({
+            graph: project.read(),
+            mode: context.mode,
+            project,
+            resolvedOutput,
+          }),
         );
       } catch (error) {
         failures.push(this.collectProjectFailure(project.name, error));

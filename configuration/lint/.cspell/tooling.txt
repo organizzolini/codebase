@@ -38,6 +38,7 @@ codometerignore
 codegen
 commitlint
 conformetry
+conftest
 context7
 cssmodule
 ctest

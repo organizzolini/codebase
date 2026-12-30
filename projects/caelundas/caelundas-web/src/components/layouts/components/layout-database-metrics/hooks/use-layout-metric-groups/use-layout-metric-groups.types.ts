@@ -1,4 +1,4 @@
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
@@ -15,7 +15,7 @@ export interface UseLayoutMetricGroupsOptions {
    * The open groups, shared with the other layouts.
    */
   open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
-  sort: readonly SortLevelInput[] | undefined;
+  sort: readonly SortingFacetInput[] | undefined;
 }
 
 /**
@@ -27,7 +27,7 @@ export interface UseLayoutMetricGroupsResult {
    */
   expanded: ReadonlySet<string>;
   /**
-   * The groups loaded, every level sorted, which colors are shaped from.
+   * The groups loaded, every facet sorted, which colors are shaped from.
    */
   groups: readonly MetricGroup[];
   /**

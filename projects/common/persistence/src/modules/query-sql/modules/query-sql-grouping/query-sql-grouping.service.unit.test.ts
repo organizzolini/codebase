@@ -27,7 +27,7 @@ const UNGROUPED: QuerySqlStorage = {
 };
 
 /** The fixture's map, `words` having no headings. */
-function levelMap(): QuerySqlMap {
+function facetMap(): QuerySqlMap {
   const map = querySqlFixtureMap("postgres");
 
   return {
@@ -64,7 +64,7 @@ describe(QuerySqlGroupingService, () => {
         service.compileHeadingJoin(field, {
           alias: `"g"`,
           binder: new QuerySqlBinder(),
-          map: levelMap(),
+          map: facetMap(),
         }),
       ).toThrow(new RangeError(message));
     });
@@ -74,7 +74,7 @@ describe(QuerySqlGroupingService, () => {
         service.compileHeadingJoin("name", {
           alias: `"g"`,
           binder: new QuerySqlBinder(),
-          map: levelMap(),
+          map: facetMap(),
         }),
       ).toStrictEqual({
         join: "",
@@ -95,7 +95,7 @@ describe(QuerySqlGroupingService, () => {
       return service.compileHeadingJoin("material", {
         alias: `"g"`,
         binder: new QuerySqlBinder(),
-        map: { ...levelMap(), read: () => storage },
+        map: { ...facetMap(), read: () => storage },
       });
     };
 
@@ -113,17 +113,17 @@ describe(QuerySqlGroupingService, () => {
     });
   });
 
-  describe("compileLevel", () => {
+  describe("compileFacet", () => {
     it.each([
       ["weight", "Unknown field weight."],
       ["words", "words cannot be grouped by."],
-    ])("refuses a level of %s", async (field, message) => {
+    ])("refuses a facet of %s", async (field, message) => {
       expect.hasAssertions();
 
       await expect(
-        service.compileLevel(
+        service.compileFacet(
           { field, page: { limit: 1, offset: 0 } },
-          levelMap(),
+          facetMap(),
           new QuerySqlBinder(),
         ),
       ).rejects.toThrow(new RangeError(message));
@@ -148,9 +148,9 @@ describe(QuerySqlGroupingService, () => {
         ];
 
         await expect(
-          service.compileLevel(
+          service.compileFacet(
             { field: "rank", metrics, page: { limit: 1, offset: 0 } },
-            levelMap(),
+            facetMap(),
             new QuerySqlBinder(),
           ),
         ).rejects.toThrow("Two measures are named part.");

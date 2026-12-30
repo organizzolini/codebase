@@ -30,8 +30,8 @@ describe("codependix example graphs", () => {
 
       const neighborhood = buildNeighborhood(ATLAS_CHAIN, SUBJECT_PROJECT_NAME);
 
-      expect(neighborhood?.dependencies).toStrictEqual(["atlas-core"]);
-      expect(neighborhood?.dependents).toStrictEqual(["atlas-application"]);
+      expect(neighborhood.dependencies).toStrictEqual(["atlas-core"]);
+      expect(neighborhood.dependents).toStrictEqual(["atlas-application"]);
     });
 
     it("highlights the project the diagram is centered on", () => {

@@ -1,11 +1,11 @@
 import type {
   CalendarEventRecord,
   EventSpan,
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
   LoadedGroup,
+  ValuedAttribute,
 } from "../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { EventGroupField } from "../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   GridLayoutName,
@@ -45,11 +45,11 @@ export interface CalendarGroupsValue {
    */
   groupColors: ReadonlyMap<string, string> | undefined;
   /**
-   * The levels the groups nest by.
+   * The facets the groups nest by.
    */
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
-   * The top level with the levels loaded beneath it; none before the first read, or without a grouping.
+   * The top facet with the facets loaded beneath it; none before the first read, or without a grouping.
    */
   groups: null | readonly LoadedGroup[];
   /**
@@ -84,15 +84,11 @@ export interface CalendarLayoutProperties {
    * The events the week and day draw in their hour grid, every timed event of the days shown; the month reads none.
    */
   events: readonly CalendarEventRecord[];
-  /**
-   * The attribute fields and derived fields the grouping may name; none when absent.
-   */
-  facets?: readonly FacetFieldsFragment[] | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * The levels the groups nest by, whose first colors the hour grid's blocks.
+   * The facets the groups nest by, whose first colors the hour grid's blocks.
    */
-  grouping?: LevelsGrouping;
+  grouping?: FacetsGrouping;
   /**
    * Whether closed cards show as icons; as names when absent.
    */
@@ -109,6 +105,10 @@ export interface CalendarLayoutProperties {
    * The groups the load read for the grouped calendar; none before it lands.
    */
   tree: GroupTree | null;
+  /**
+   * The attribute fields and derived fields the grouping may name; none when absent.
+   */
+  valuedAttributes?: readonly ValuedAttribute[] | undefined;
 }
 
 /**

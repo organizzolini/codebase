@@ -68,18 +68,18 @@ export class QueryRootsService {
 
   /** The attributes of a root, in its order; none for anything else. */
   private childrenOfRoot(
-    level: string,
+    facet: string,
     attributes: readonly GraphQLData<Pick<Attribute, "parents" | "slug">>[],
   ): string[] {
     const isRoot = attributes.some(
-      ({ parents, slug }) => slug === level && parents.length === 0,
+      ({ parents, slug }) => slug === facet && parents.length === 0,
     );
     if (!isRoot) return [];
 
     return attributes
       .flatMap(({ parents, slug }) =>
         parents
-          .filter((parent) => parent.slug === level)
+          .filter((parent) => parent.slug === facet)
           .map(({ order }) => ({ order, slug })),
       )
       .toSorted((left, right) => left.order - right.order)
@@ -93,29 +93,34 @@ export class QueryRootsService {
     node: FilterNodeValue,
     attributes: readonly FilterRow[],
   ): FilterNodeValue {
-    const expand = (child: FilterNodeValue): FilterNodeValue =>
-      this.expandRootFilters(child, attributes);
-
-    if (node.and) return { and: node.and.map((child) => expand(child)) };
-    if (node.or) return { or: node.or.map((child) => expand(child)) };
-    if (node.not) return { not: expand(node.not) };
+    if (node.and) {
+      return {
+        and: node.and.map((child) => this.expandRootFilters(child, attributes)),
+      };
+    }
+    if (node.or) {
+      return {
+        or: node.or.map((child) => this.expandRootFilters(child, attributes)),
+      };
+    }
+    if (node.not) return { not: this.expandRootFilters(node.not, attributes) };
     if (node.condition?.operator !== ConditionOperator.ANY) return node;
 
     return this.anyOfRoot(node.condition, attributes) ?? node;
   }
 
   /**
-   * Replaces each root in the levels with its attributes, once each.
+   * Replaces each root in the facets with its attributes, once each.
    * A root has no parents and is named in others'.
    */
   public expandRoots(
-    levels: readonly string[],
+    facets: readonly string[],
     attributes: readonly GraphQLData<Pick<Attribute, "parents" | "slug">>[],
   ): string[] {
-    const expanded = levels.flatMap((level) => {
-      const children = this.childrenOfRoot(level, attributes);
+    const expanded = facets.flatMap((facet) => {
+      const children = this.childrenOfRoot(facet, attributes);
 
-      return children.length > 0 ? children : [level];
+      return children.length > 0 ? children : [facet];
     });
 
     return [...new Set(expanded)];

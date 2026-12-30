@@ -18,7 +18,7 @@ export interface OpenEntry {
    */
   isClosed: boolean;
   /**
-   * Whether it speaks for every group of the place, or of one level there.
+   * Whether it speaks for every group of the place, or of one facet there.
    */
   isEveryGroup: boolean;
   /**

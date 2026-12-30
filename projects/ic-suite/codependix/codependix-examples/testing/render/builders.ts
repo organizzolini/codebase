@@ -6,6 +6,7 @@ import {
   BoundaryGraphService,
   BoundarySelectorService,
   FileImportsWorkspaceGraphService,
+  MeasurementService,
   ModuleGraphService,
   NeighborhoodService,
   NestjsModulesWorkspaceGraphService,
@@ -144,18 +145,6 @@ export const boundaryOutcomeReportService = new BoundaryOutcomeReportService(
   boundaryReportService,
 );
 
-/** Judges every level against its rules, charging findings to projects. */
-export const boundaryCheckService = new BoundaryCheckService(
-  boundariesService,
-  new BoundaryFailureService(neighborhoodService),
-  new BoundaryGraphService(),
-  moduleGraphService,
-  nestjsProjectService,
-  pythonService,
-  typescriptService,
-  workspaceGraphService,
-);
-
 /** Combines project-level file imports into a workspace graph. */
 export const fileImportsWorkspaceGraphService =
   new FileImportsWorkspaceGraphService();
@@ -164,6 +153,26 @@ export const fileImportsWorkspaceGraphService =
 export const nestjsModulesWorkspaceGraphService =
   new NestjsModulesWorkspaceGraphService();
 
+/** Measures each graph once, for every pass. */
+export const measurementService = new MeasurementService(
+  fileImportsWorkspaceGraphService,
+  moduleGraphService,
+  neighborhoodService,
+  nestjsModulesWorkspaceGraphService,
+  nestjsProjectService,
+  pythonService,
+  typescriptService,
+  workspaceGraphService,
+);
+
+/** Judges every level against its rules, charging findings to projects. */
+export const boundaryCheckService = new BoundaryCheckService(
+  boundariesService,
+  new BoundaryFailureService(neighborhoodService),
+  new BoundaryGraphService(),
+  measurementService,
+);
+
 /** Renders every built graph as a mermaid diagram. */
 export const mermaidService = new MermaidService();
 
@@ -171,12 +180,4 @@ export const mermaidService = new MermaidService();
 export const pathReportService = new PathReportService();
 
 /** Finds shortest paths across codependix graph levels. */
-export const pathQueryService = new PathQueryService(
-  fileImportsWorkspaceGraphService,
-  moduleGraphService,
-  nestjsModulesWorkspaceGraphService,
-  nestjsProjectService,
-  pythonService,
-  typescriptService,
-  workspaceGraphService,
-);
+export const pathQueryService = new PathQueryService(measurementService);

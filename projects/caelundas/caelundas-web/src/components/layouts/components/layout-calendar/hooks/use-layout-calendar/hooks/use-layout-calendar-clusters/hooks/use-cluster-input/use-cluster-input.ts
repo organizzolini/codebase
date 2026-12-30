@@ -40,7 +40,7 @@ export function useClusterInput(
   const { formatTimeKey } = useEventGroupTime();
 
   // 🏗 Setup
-  const [level] = grouping.levels;
+  const [facet] = grouping.facets;
   const edges = useMemo(
     () =>
       enabled
@@ -68,16 +68,16 @@ export function useClusterInput(
   const groupOf = useMemo(
     () =>
       (event: CalendarEventRecord): CalendarGroupReference =>
-        level === undefined
+        facet === undefined
           ? NO_GROUP
           : readFirstGroup(event, {
               attributes,
+              facet,
               formatTimeKey,
-              level,
               ranks,
               readGroupKeys,
             }),
-    [level, ranks, attributes, formatTimeKey, readGroupKeys],
+    [facet, ranks, attributes, formatTimeKey, readGroupKeys],
   );
 
   // 💪 Handlers
@@ -119,20 +119,20 @@ function readFirstGroup(
   event: CalendarEventRecord,
   context: Readonly<{
     attributes: AttributeIndex;
+    facet: string;
     formatTimeKey: UseEventGroupTimeResult["formatTimeKey"];
-    level: string;
     ranks: ReadonlyMap<null | string, number>;
     readGroupKeys: UseEventGroupKeysResult["readGroupKeys"];
   }>,
 ): CalendarGroupReference {
-  const { attributes, formatTimeKey, level, ranks, readGroupKeys } = context;
+  const { attributes, facet, formatTimeKey, ranks, readGroupKeys } = context;
   const attributeNames = new Map<string, string>();
 
   for (const attribute of event.attributes) {
     attributeNames.set(attribute.id, attribute.name);
   }
 
-  const first = pickFirstKey(readGroupKeys(event, level, attributes), ranks);
+  const first = pickFirstKey(readGroupKeys(event, facet, attributes), ranks);
 
   return first === undefined
     ? { id: "/0:", key: null, label: NO_GROUP.label }

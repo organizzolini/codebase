@@ -1,4 +1,4 @@
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { SkyfieldParameters } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 import type { QueryState } from "@codebase/presentation";
@@ -20,9 +20,9 @@ export interface QueryParameters extends Pick<
   "filtering" | "pagination" | "selecting" | "sorting"
 > {
   /**
-   * The levels events group by, outermost first; each layout's default when absent.
+   * The facets events group by, outermost first; each layout's default when absent.
    */
-  grouping?: LevelsGrouping | undefined;
+  grouping?: FacetsGrouping | undefined;
   /**
    * The ids of the groups that are open, each under an open parent; none open when absent.
    */

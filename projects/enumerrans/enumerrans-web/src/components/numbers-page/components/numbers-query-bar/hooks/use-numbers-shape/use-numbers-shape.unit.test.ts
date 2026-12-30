@@ -89,8 +89,8 @@ describe(useNumbersShape, () => {
 
   it("counts a root's attributes, and a step alone, in the depth", () => {
     const value = { display: [], layout: "list" };
-    const toDepth = (levels: string[]): number =>
-      toQueryDefaults(CATALOG, { ...value, grouping: { levels } }).depth;
+    const toDepth = (facets: string[]): number =>
+      toQueryDefaults(CATALOG, { ...value, grouping: { facets } }).depth;
 
     expect(toDepth(["perfection"])).toBe(2);
     expect(toDepth(["perfection", "parity"])).toBe(3);
@@ -112,7 +112,7 @@ describe(useNumbersShape, () => {
   describe("toShown", () => {
     it("fills the defaults in where the reader chose nothing", () => {
       const sorting = {
-        levels: [{ field: "count", order: "DESCENDING" as const }],
+        facets: [{ field: "count", order: "DESCENDING" as const }],
       };
       const views = [{ grouping: [], name: "V", slug: "v", sorting }];
       const value = { display: [], layout: "list", viewing: { view: "v" } };
@@ -203,7 +203,7 @@ describe(useNumbersShape, () => {
       expect(
         toUnknownError(CATALOG, {
           display: [],
-          grouping: { levels: ["number-tens"] },
+          grouping: { facets: ["number-tens"] },
           layout: "list",
         }),
       ).toStrictEqual(
@@ -244,7 +244,7 @@ describe(useNumbersShape, () => {
           display: [],
           layout: "list",
           sorting: {
-            levels: [{ field: "relevance", order: "DESCENDING" }],
+            facets: [{ field: "relevance", order: "DESCENDING" }],
           },
         }),
       ).toStrictEqual(

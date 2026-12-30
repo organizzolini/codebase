@@ -2,8 +2,8 @@ import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { Pill } from "../../../../../../../layouts/components/pill/pill";
 import { usePill } from "../../../../../../../layouts/hooks/use-pill/use-pill";
@@ -18,7 +18,7 @@ describe(AttributeIconsProvider, () => {
     render(
       <AttributeIconsProvider
         className="attribute-icons-provider"
-        facets={[]}
+        valuedAttributes={[]}
       />,
     );
 
@@ -30,8 +30,13 @@ describe(AttributeIconsProvider, () => {
   it("gives a root's own icon to the pill that names the root", async () => {
     render(
       <AttributeIconsProvider
-        facets={[
-          facet({ icon: "orbit", id: "root", name: "Root", values: [] }),
+        valuedAttributes={[
+          valuedAttribute({
+            icon: "orbit",
+            id: "root",
+            name: "Root",
+            values: [],
+          }),
         ]}
       >
         <Pill {...getAttributePillProperties("root", "Root")} />
@@ -47,15 +52,15 @@ describe(AttributeIconsProvider, () => {
     });
   });
 
-  it("gives the pills beneath it the icons of the facets' attributes", () => {
+  it("gives the pills beneath it the icons of the attributes and their values", () => {
     render(
       <AttributeIconsProvider
-        facets={[
-          facet({
+        valuedAttributes={[
+          valuedAttribute({
             id: "body",
             name: "Body",
             values: [
-              facetValue({
+              attributeValue({
                 count: 1,
                 icon: "shapes",
                 id: "aspect",

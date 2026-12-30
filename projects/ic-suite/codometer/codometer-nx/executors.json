@@ -1,6 +1,11 @@
 {
   "$schema": "../../../../node_modules/nx/schemas/executors.json",
   "executors": {
+    "compare": {
+      "description": "Report what a branch changed since a base ref, of one project or the whole repository.",
+      "implementation": "@codometer/nx/src/executors/compare/executor",
+      "schema": "./src/executors/compare/schema.json"
+    },
     "measure": {
       "batchImplementation": "@codometer/nx/src/executors/measure/batch-executor",
       "description": "Measure a project with codometer and gate its limits, from one process for every project Nx batches.",

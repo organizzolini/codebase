@@ -4,13 +4,13 @@ import { createTestQueryClient } from "../../../../../../../testing/api/query-cl
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
 import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
-import { emptyStore } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
-import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { emptyStore } from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
+import { TOP_FACET } from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 
 import { describeLoad } from "./calendar-emptiness.utilities";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 
 const SETTLE = {
   filter: null,
@@ -41,11 +41,11 @@ const INSIDE: CalendarEventRecord = createEventRecord({
   start: new Date("2026-03-12T14:00:00.000Z"),
 });
 
-/** A tree whose top level holds as many groups as the total says. */
+/** A tree whose top facet holds as many groups as the total says. */
 function createTree(total: number): GroupTree {
   const store = {
     ...emptyStore("tree"),
-    levels: new Map([[TOP_LEVEL, { nodes: [], page: { ...PAGE, total } }]]),
+    facets: new Map([[TOP_FACET, { nodes: [], page: { ...PAGE, total } }]]),
   };
 
   return {
@@ -61,7 +61,7 @@ describe(describeLoad, () => {
     client.clear();
   });
 
-  it("names nothing for a tree whose top level holds groups, whatever the events", async () => {
+  it("names nothing for a tree whose top facet holds groups, whatever the events", async () => {
     serveCalendarApi();
 
     await expect(
@@ -77,7 +77,7 @@ describe(describeLoad, () => {
     ).resolves.toBeNull();
   });
 
-  it("names a match when the tree's top level holds none and no filter is to blame", async () => {
+  it("names a match when the tree's top facet holds none and no filter is to blame", async () => {
     serveCalendarApi();
 
     await expect(

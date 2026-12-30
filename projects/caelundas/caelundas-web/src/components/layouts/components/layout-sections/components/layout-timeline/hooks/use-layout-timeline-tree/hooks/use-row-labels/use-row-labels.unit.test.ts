@@ -16,27 +16,27 @@ const ROWS: Pick<TimelineRows, "groups" | "placeholders"> = {
   placeholders: new Set(["/0:a:placeholder"]),
 };
 
-const getLevelIcons = (): (string | undefined)[] => [];
+const getFacetIcons = (): (string | undefined)[] => [];
 
 describe(useRowLabels, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { facets: [] }, { getFacetIcons, onToggle: vi.fn() }),
     );
 
     expect(result.current).toStrictEqual({ renderLabel: expect.any(Function) });
   });
 
   it("returns the same renderer across a rerender", () => {
-    const controls = { getLevelIcons, onToggle: vi.fn() };
+    const controls = { getFacetIcons, onToggle: vi.fn() };
     expect(
-      readChangedMembers(() => useRowLabels(ROWS, { levels: [] }, controls)),
+      readChangedMembers(() => useRowLabels(ROWS, { facets: [] }, controls)),
     ).toStrictEqual([]);
   });
 
   it("draws a row's name as an element", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { facets: [] }, { getFacetIcons, onToggle: vi.fn() }),
     );
 
     expect(
@@ -52,7 +52,7 @@ describe(useRowLabels, () => {
 
   it("draws a placeholder row's label as a placeholder, never as a group's name", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { facets: [] }, { getFacetIcons, onToggle: vi.fn() }),
     );
     const label = result.current.renderLabel({
       collapsed: false,
@@ -68,7 +68,7 @@ describe(useRowLabels, () => {
 
   it("stretches a placeholder row's label across its cell, which is a flex row", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { facets: [] }, { getFacetIcons, onToggle: vi.fn() }),
     );
     const label = result.current.renderLabel({
       collapsed: false,

@@ -137,7 +137,7 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
       change(controls.toResetChange());
     },
     "sky:starCards": () => {
-      change({ "skyfield.starCards": settings.starCards ? undefined : true });
+      change({ "skyfield.starCards": settings.starCards ? false : undefined });
     },
     "sky:visible": () => {
       change(controls.toVisibilityChange(settings.off));
