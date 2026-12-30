@@ -33,6 +33,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **autumnal**: Names the September equinox in the Yearly cycle values, when the Sun crosses the celestial equator southward.
 - **average**: The mean over a group's events, as in the Average Duration metric.
 - **away**:
+- **azimuthal**: Part of azimuthal equidistant, the sky map drawn about a pole on which every degree from it is as wide as the last.
 - **band**: The bar above the month, or above each of its weeks, that lists as groups the events running through every day of its span, so no day cell repeats them.
 - **belt**: Part of Main Belt, the asteroids orbiting between Mars and Jupiter, a value with its own icon.
 - **beltane**: Cross-quarter festival date, which the calendar marks with a flower glyph and its own icon image.
@@ -113,6 +114,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **elongation**: Angular distance of a planet from the Sun, its stage shown by east or west arrow glyphs on the calendar.
 - **epoch**:
 - **equatorial**: Right ascension and declination coordinates converted from ecliptic longitude by `eclipticToEquatorial`.
+- **equidistant**: Part of azimuthal equidistant, the sky map whose distances from the pole are true to scale.
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle values.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
@@ -134,6 +136,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
 - **glide**: Eased move of the sky view between the calendar backdrop and the Skyfield layout when the layout changes.
+- **gnomonic**: The sky map seen from the middle of the sphere, which stretches fast away from the pole and stops at `GNOMONIC_OUTER_DEGREES`, short of the equator.
 - **gonggong**: The event glyph for the trans-Neptunian dwarf planet Gonggong, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **grand**: Part of a three-or-more-body aspect pattern name, like grand trine or grand cross, in the collections and icon table.
 - **great**: Part of the Great Attractor's name, the deep-sky point nearby galaxies stream toward.
@@ -166,6 +169,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **keyless**:
 - **kite**: An aspect pattern shape named in the focal body filter, whose emoji 🪁 maps to kite-icon.svg.
 - **lack**:
+- **lambert**: Part of Lambert equal-area, the sky map drawn about a pole on which equal patches of sky cover equal areas of screen.
 - **lammas**: The cross-quarter festival of early August, mapped to its SVG icon in the event glyph table.
 - **latitude**: The observer's north-south angle, read from skyfield.lat to place the night sky, and a column of each calendar event.
 - **lay**:
@@ -220,6 +224,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own SVG icon in the glyph set.
 - **orcus**: The event glyph for the trans-Neptunian object Orcus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
+- **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its rim.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
@@ -246,7 +251,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: Dwarf-planet body whose glyph maps to its own SVG icon and appears in event names.
 - **polar**:
 - **polarity**:
-- **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
+- **pole**: The celestial pole, north or south, that a sky map is drawn about (`SkyfieldPole`); the north one by default, where altitude equals declination.
 - **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
 - **pose**: Where the camera stands, as altitude, longitude and zoom, published by `useSkyfieldCamera` for the controls.
 - **predicate**:
@@ -307,6 +312,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **star**: Celestial point in the night sky, as in the morning-star and evening-star icons and the sky backdrop.
 - **station**: The moment a planet stands still before it turns, drawn as an S ahead of the direction it turns to.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
+- **stereographic**: The default sky map, drawn about a pole and keeping the shape of small figures; bodies always ease across it. Its radius is in `POLAR_PROJECTIONS`.
 - **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
 - **subtotal**:

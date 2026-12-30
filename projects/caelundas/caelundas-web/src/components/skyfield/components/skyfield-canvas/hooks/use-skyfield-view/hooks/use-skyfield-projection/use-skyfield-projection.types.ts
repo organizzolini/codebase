@@ -1,5 +1,9 @@
 import type { SkyfieldTransition } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
+  SkyfieldPole,
+  SkyfieldProjectionName,
+} from "../../../../../../hooks/use-skyfield/skyfield.types";
+import type {
   ScreenPoint,
   SkyfieldFrame,
   SkyPoint,
@@ -26,6 +30,8 @@ export interface UseSkyfieldProjectionResult {
     settings: Readonly<{
       bottomAltitudeDegrees: number;
       latitudeDegrees: number;
+      pole: SkyfieldPole;
+      projection: SkyfieldProjectionName;
       siderealDegrees: number;
       verticalFieldOfViewDegrees: number;
     }>,
@@ -45,7 +51,11 @@ export interface UseSkyfieldProjectionResult {
       zoom: number;
     }>,
     viewport: Viewport,
-    settings: Readonly<{ siderealDegrees: number }>,
+    settings: Readonly<{
+      pole: SkyfieldPole;
+      projection: SkyfieldProjectionName;
+      siderealDegrees: number;
+    }>,
   ) => SkyfieldFrame;
   /**
    * The backdrop zoomed out to its ring.
@@ -57,7 +67,10 @@ export interface UseSkyfieldProjectionResult {
   /**
    * The plane targets are framed on.
    */
-  createPlaneFrame: (viewport: Viewport) => SkyfieldFrame;
+  createPlaneFrame: (
+    viewport: Viewport,
+    map?: Readonly<Partial<Pick<SkyfieldFrame, "pole" | "projection">>>,
+  ) => SkyfieldFrame;
   /**
    * Whether a place's reach meets the canvas.
    */

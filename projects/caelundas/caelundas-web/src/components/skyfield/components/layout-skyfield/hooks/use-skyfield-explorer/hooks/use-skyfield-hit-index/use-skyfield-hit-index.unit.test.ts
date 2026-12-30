@@ -93,6 +93,31 @@ describe(useSkyfieldHitIndex, () => {
     });
   });
 
+  it("leaves out a body off a half-sky map", () => {
+    const { result } = renderHook(() => useSkyfieldHitIndex());
+    const body = { color: "#ffffff", radius: 7 };
+    const { items } = result.current.readHitIndex({
+      constellations: [],
+      lines: false,
+      view: createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            bodies: [
+              { ...body, name: "Mars", point: [6, 20], slug: "mars" },
+              { ...body, name: "Venus", point: [6, -20], slug: "venus" },
+            ],
+          },
+        ),
+        createSkyfieldFrame({ projection: "orthographic" }),
+      ),
+      wheelShapes: [],
+    });
+
+    expect(items).toHaveLength(1);
+    expect(JSON.stringify(items)).toContain("mars");
+  });
+
   it("keeps one index a frame, and gives a new frame a new one", () => {
     const { rerender, result } = renderHook(() => useSkyfieldHitIndex());
     const view = {

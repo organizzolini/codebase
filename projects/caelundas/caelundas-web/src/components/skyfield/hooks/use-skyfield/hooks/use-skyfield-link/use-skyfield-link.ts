@@ -89,7 +89,7 @@ function describeSkyfieldProblems(
   ];
   const limit = Math.max(
     2,
-    options.latitudeDegrees -
+    Math.abs(options.latitudeDegrees) -
       Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, options.bottomAltitudeDegrees) -
       POLE_MARGIN_DEGREES,
   );
@@ -98,7 +98,7 @@ function describeSkyfieldProblems(
   if (
     !options.interactive &&
     !options.off &&
-    options.latitudeDegrees > 0 &&
+    options.latitudeDegrees !== 0 &&
     Math.min(90, options.verticalFieldOfViewDegrees) - limit >
       POLE_MARGIN_DEGREES
   ) {

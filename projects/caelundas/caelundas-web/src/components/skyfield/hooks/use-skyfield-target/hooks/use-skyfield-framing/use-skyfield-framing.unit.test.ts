@@ -149,7 +149,14 @@ function toScreen(
   const sky = unprojectScreenPoint(context.plane, point);
   const screen =
     sky &&
-    projectSkyPoint(computePolarView(pose, context.viewport, context), sky);
+    projectSkyPoint(
+      computePolarView(pose, context.viewport, {
+        pole: context.plane.pole,
+        projection: context.plane.projection,
+        siderealDegrees: context.siderealDegrees,
+      }),
+      sky,
+    );
 
   return screen ?? { x: Number.NaN, y: Number.NaN };
 }
@@ -337,6 +344,88 @@ describe(useSkyfieldFraming, () => {
       expect(
         frame({ hipparcosNumber: 1, kind: "star" }, context).altitudeDegrees,
       ).toBe(-45);
+    });
+
+    it("centers a southern target on the south pole's map", () => {
+      const star = { declinationDegrees: -60, rightAscensionHours: 6 };
+      const context = makeContext({
+        findStar: () => star,
+        plane: createPlaneFrame(VIEWPORT, {
+          pole: "south",
+          projection: "lambertEqualArea",
+        }),
+      });
+      const target: SkyfieldTarget = { hipparcosNumber: 1, kind: "star" };
+      const [point = { x: Number.NaN, y: Number.NaN }] =
+        locateSkyfieldTarget(target, context) ?? [];
+      const pose = frame(target, context);
+
+      expect(pose.altitudeDegrees).toBeCloseTo(60, 6);
+      expectCentered(pose, point, context);
+    });
+
+    it("holds the altitude at -45° for a target far north of the south pole", () => {
+      const context = makeContext({
+        findStar: () => ({ declinationDegrees: 70, rightAscensionHours: 2 }),
+        plane: createPlaneFrame(VIEWPORT, {
+          pole: "south",
+          projection: "stereographic",
+        }),
+      });
+
+      expect(
+        frame({ hipparcosNumber: 1, kind: "star" }, context).altitudeDegrees,
+      ).toBe(-45);
+    });
+
+    it("frames the whole sky about the chosen pole", () => {
+      const context = makeContext({
+        plane: createPlaneFrame(VIEWPORT, {
+          pole: "south",
+          projection: "orthographic",
+        }),
+      });
+      const pose = frame({ kind: "sky", slug: "whole" }, context);
+
+      expect(pose.altitudeDegrees).toBe(90);
+      expectCentered(pose, { x: 0, y: 0 }, context);
+    });
+
+    it.each([
+      "stereographic",
+      "azimuthalEquidistant",
+      "lambertEqualArea",
+      "orthographic",
+      "gnomonic",
+    ] as const)("fits a pair with a margin on the %s map", (projection) => {
+      const context = makeContext({
+        bodies: makeBodies({
+          mars: { declinationDegrees: -20, rightAscensionHours: 4 },
+          venus: { declinationDegrees: -50, rightAscensionHours: 9 },
+        }),
+        plane: createPlaneFrame(VIEWPORT, { pole: "south", projection }),
+      });
+      const pose = frame(PAIR, context);
+
+      for (const point of locateSkyfieldTarget(PAIR, context) ?? []) {
+        const { x, y } = toScreen(pose, point, context);
+
+        expect(Math.hypot(x - 640, y - 400)).toBeCloseTo(400 / 1.2, 6);
+      }
+    });
+
+    it("frames nothing for a target off a half-sky map", () => {
+      const context = makeContext({
+        findStar: () => ({ declinationDegrees: 10, rightAscensionHours: 2 }),
+        plane: createPlaneFrame(VIEWPORT, {
+          pole: "south",
+          projection: "orthographic",
+        }),
+      });
+
+      expect(
+        frameSkyfieldTarget({ hipparcosNumber: 1, kind: "star" }, context),
+      ).toBeUndefined();
     });
 
     it("wraps the longitude without rounding it", () => {

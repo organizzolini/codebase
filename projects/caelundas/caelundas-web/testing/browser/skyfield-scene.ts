@@ -72,8 +72,10 @@ export function createSkyfieldFrame(
 ): SkyfieldFrame {
   return {
     center: { x: 400, y: 300 },
+    origin: { x: 400, y: 300 },
     outerPolarDegrees: 135,
-    pole: { x: 400, y: 300 },
+    pole: "north",
+    projection: "stereographic",
     rotationDegrees: 0,
     scale: 100,
     viewport: { height: 600, width: 800 },

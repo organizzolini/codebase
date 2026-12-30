@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createMotionState } from "../../../../../../../../../testing/browser/skyfield-motion";
 import { createSkyfieldOptions } from "../../../../../../../../../testing/browser/skyfield-scene";
@@ -13,8 +13,9 @@ import type {
   SkyfieldMotionState,
 } from "../../../../use-skyfield-camera.types";
 
-const { renderMotionFrame } = renderHook(() => useSkyfieldMotionLoop()).result
-  .current;
+const { renderMotionFrame, startMotionLoop } = renderHook(() =>
+  useSkyfieldMotionLoop(),
+).result.current;
 const {
   clearSkyfieldPlaybackKeyframes,
   resetSkyfieldPlayback,
@@ -40,6 +41,7 @@ describe(useSkyfieldMotionLoop, () => {
     clearSkyfieldPlaybackKeyframes();
     publishSkyfieldDrawing();
     publishSkyfieldCameraPose();
+    vi.restoreAllMocks();
   });
 
   it("returns its result", () => {
@@ -92,6 +94,38 @@ describe(useSkyfieldMotionLoop, () => {
         bodies: [{ name: "Sun", point: [2, 10], slug: "sun" }],
       },
     });
+  });
+
+  it.each([true, false])(
+    "draws the chosen projection and pole, interactive or not: %s",
+    (interactive) => {
+      const map = { pole: "south", projection: "lambertEqualArea" } as const;
+
+      expect(
+        draw(createMotionState({ interactive, ...map }))?.frame,
+      ).toMatchObject(map);
+    },
+  );
+
+  it.each([
+    ["the Sun on the south pole's own map", "stereographic", -10],
+    ["nothing off a half-sky map, holding the view", "orthographic", 90],
+  ] as const)("follows %s", (_case, projection, altitude) => {
+    const motion = createMotionState({
+      interactive: true,
+      pole: "south",
+      projection,
+    });
+    const frames: FrameRequestCallback[] = [];
+
+    motion.focus = { kind: "body", slug: "sun" };
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((frame) =>
+      frames.push(frame),
+    );
+    startMotionLoop(motion);
+    frames[0]?.(performance.now() + 16);
+
+    expect(motion.targetCamera.altitudeDegrees).toBeCloseTo(altitude, 6);
   });
 
   it("holds the drawing while the sky is not yet the layout's own", () => {

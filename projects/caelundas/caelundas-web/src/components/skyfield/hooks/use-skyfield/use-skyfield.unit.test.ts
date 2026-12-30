@@ -110,6 +110,14 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield).toHaveLength(0);
   });
 
+  it("draws the sky for a southern latitude", async () => {
+    serveCalendarApi();
+
+    await expect(
+      renderSky({ "skyfield.lat": -40, "skyfield.vFov": 30 }),
+    ).resolves.toMatchObject({ interactive: false });
+  });
+
   it("asks the API for the sky the link describes, and answers the options with it", async () => {
     const api = serveCalendarApi();
 
@@ -222,6 +230,11 @@ describe(useSkyfield, () => {
     [
       "a pole on screen",
       { "skyfield.lat": 40, "skyfield.vFov": 90 },
+      "The skyfield's field of view was reduced to 39.0 degrees to keep the pole off screen",
+    ],
+    [
+      "a pole on screen from a southern latitude",
+      { "skyfield.lat": -40, "skyfield.vFov": 90 },
       "The skyfield's field of view was reduced to 39.0 degrees to keep the pole off screen",
     ],
     [

@@ -42,6 +42,8 @@ export const DEFAULT_OPTIONS = {
   lines: true,
   lineWidth: 0.8,
   pixelsPerSecond: 3,
+  pole: "north",
+  projection: "stereographic",
   skyOpacity: 0.25,
   starScale: 1,
   verticalFieldOfViewDegrees: 90,

@@ -157,12 +157,12 @@ function driftBackdrop(
     return true;
   }
 
-  const { center, pole } = computeBackdropView(
+  const { center, origin } = computeBackdropView(
     { ...options, siderealDegrees: 0 },
     viewport,
   );
   // The speed is at the window's middle, which a pole below it has no turn for.
-  const distance = center.y - pole.y;
+  const distance = center.y - origin.y;
 
   if (distance <= 0) {
     return true;

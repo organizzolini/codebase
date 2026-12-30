@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 
 import { useSkyfieldProjection } from "./hooks/use-skyfield-projection/use-skyfield-projection";
-import { SKY_COORDINATES } from "./skyfield-projection.constants";
+import {
+  POLAR_VIEW_OUTER_DEGREES,
+  SKY_COORDINATES,
+} from "./skyfield-projection.constants";
 
 import type {
   SkyfieldScene,
@@ -221,7 +224,12 @@ function projectSkyfield(
 ): SkyfieldView {
   const { computeEclipticLongitude, projectCoordinates } = projection;
   const plane = { frame, projectCoordinates };
-  const edge = projection.projectSkyPoint(frame, [0, -45]);
+  // A glide from the backdrop draws farther than the map it arrives at.
+  const edgePolar = Math.min(frame.outerPolarDegrees, POLAR_VIEW_OUTER_DEGREES);
+  const edge = projection.projectSkyPoint(frame, [
+    0,
+    frame.pole === "north" ? 90 - edgePolar : edgePolar - 90,
+  ]);
   const placed = projectMarks(plane, bodies, "point");
   const arc = sky.activeSeasonArc;
 
@@ -245,7 +253,7 @@ function projectSkyfield(
     frame,
     hexadecans: projectCurves(plane, wrapCurves(sky.hexadecans)),
     mapEdgeRadius:
-      edge && Math.hypot(edge.x - frame.pole.x, edge.y - frame.pole.y),
+      edge && Math.hypot(edge.x - frame.origin.x, edge.y - frame.origin.y),
     moonPhaseDegrees: computeMoonPhase(computeEclipticLongitude, bodies),
     seasonArc: projectCurves(plane, arc ? [arc] : []),
     seasonLabels: projectMarks(plane, sky.seasonLabels, "point"),

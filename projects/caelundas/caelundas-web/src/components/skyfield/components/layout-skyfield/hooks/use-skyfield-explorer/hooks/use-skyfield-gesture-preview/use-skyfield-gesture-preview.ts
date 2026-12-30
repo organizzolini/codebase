@@ -141,7 +141,7 @@ function hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean {
   return state.commitTimer !== undefined && state.panned;
 }
 
-/** Computes a panned skyfield camera position from pixel deltas, reversing rotation above Polaris. */
+/** Computes a panned skyfield camera position from pixel deltas, reversing rotation beyond the pole and about the south one. */
 function panPosition(
   {
     clampNumber,
@@ -161,11 +161,13 @@ function panPosition(
   const poleY =
     projection &&
     projection.canvas.getBoundingClientRect().top +
-      projection.view.frame.pole.y;
+      projection.view.frame.origin.y;
+  const poleSign = projection?.view.frame.pole === "south" ? -1 : 1;
   const horizontalDirection =
     poleY === undefined
       ? 1
-      : clampNumber((delta.clientY - poleY) / POLE_FLIP_BLEND_PIXELS, -1, 1);
+      : poleSign *
+        clampNumber((delta.clientY - poleY) / POLE_FLIP_BLEND_PIXELS, -1, 1);
 
   return {
     bottomAltitudeDegrees: clampNumber(

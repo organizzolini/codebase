@@ -175,7 +175,7 @@ function finger(
 /** Publishes a drawn sky with one body under a point of the page. */
 function publishBody(slug: string, x: number, y: number, poleY = 300): void {
   const frame = createSkyfieldFrame({
-    pole: { x: 400, y: poleY },
+    origin: { x: 400, y: poleY },
     scale: 400,
   });
 

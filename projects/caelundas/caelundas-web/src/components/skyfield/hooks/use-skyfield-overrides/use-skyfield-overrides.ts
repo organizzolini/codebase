@@ -88,6 +88,8 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().positive().max(1000),
       DEFAULT_OPTIONS.pixelsPerSecond,
     ),
+    pole: DEFAULT_OPTIONS.pole,
+    projection: DEFAULT_OPTIONS.projection,
     signPie: z.boolean().catch(false).parse(search["skyfield.signPie"]),
     skyOpacity: clampNumber(
       search["skyfield.opacity"],

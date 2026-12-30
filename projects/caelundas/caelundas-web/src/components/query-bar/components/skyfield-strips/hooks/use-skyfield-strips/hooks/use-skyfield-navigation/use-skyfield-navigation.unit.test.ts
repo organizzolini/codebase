@@ -51,6 +51,8 @@ const BASE_SETTINGS = {
   longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
   off: false,
   pixelsPerSecond: DEFAULT_OPTIONS.pixelsPerSecond,
+  pole: DEFAULT_OPTIONS.pole,
+  projection: DEFAULT_OPTIONS.projection,
   rejectedKeys: [],
   signPie: false,
   signs: undefined,

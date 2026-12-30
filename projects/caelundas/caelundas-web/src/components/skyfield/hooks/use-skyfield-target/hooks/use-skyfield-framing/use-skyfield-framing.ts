@@ -116,8 +116,9 @@ function frameTarget(
     context.siderealDegrees;
 
   return {
+    // Counted from the horizon up to the pole in the middle of the map.
     altitudeDegrees: projection.clampNumber(
-      declinationDegrees,
+      context.plane.pole === "north" ? declinationDegrees : -declinationDegrees,
       MINIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
       MAXIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
     ),

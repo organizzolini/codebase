@@ -2,6 +2,8 @@ import type { SkyfieldSkyFieldsFragment } from "../../../../../../graphql/genera
 import type {
   SkyfieldAlmanacAspect,
   SkyfieldAlmanacEclipse,
+  SkyfieldPole,
+  SkyfieldProjectionName,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldScene,
@@ -10,6 +12,17 @@ import type {
 import type { UseSkyfieldProjectionResult } from "./hooks/use-skyfield-projection/use-skyfield-projection.types";
 
 // 🏷️ Types
+
+/** A polar map's radius: `toRadius(angleShare * polar) / (2 * angleShare)`. */
+export interface PolarProjection {
+  /** The part of the polar angle the radius is worked out from. */
+  angleShare: number;
+  /** Farthest from the pole it can draw. */
+  maximumPolarDegrees: number;
+  /** Undoes `toRadius`. */
+  toAngle: (radius: number) => number;
+  toRadius: (radians: number) => number;
+}
 
 /** A place on the screen, in CSS pixels. */
 export interface ScreenPoint {
@@ -37,9 +50,12 @@ export interface SkyfieldCurve<Row> {
 /** How one frame maps the sky to the screen. */
 export interface SkyfieldFrame {
   center: ScreenPoint;
-  /** Farthest polar distance drawn. */
+  /** Where the chosen pole falls. */
+  origin: ScreenPoint;
+  /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;
-  pole: ScreenPoint;
+  pole: SkyfieldPole;
+  projection: SkyfieldProjectionName;
   /** Screen turn of right ascension 0h, which points up at zero. */
   rotationDegrees: number;
   /** Pixels at 90° from the pole. */
@@ -79,7 +95,7 @@ export interface SkyfieldView {
   /** The frame it was projected on. */
   frame: SkyfieldFrame;
   hexadecans: readonly SkyfieldCurve<unknown>[];
-  /** Radius of the circle about the pole through the catalog's -45°. */
+  /** Radius about the pole of the map edge. */
   mapEdgeRadius: number | undefined;
   /** The Moon's angle east of the Sun, if both show. */
   moonPhaseDegrees: number | undefined;

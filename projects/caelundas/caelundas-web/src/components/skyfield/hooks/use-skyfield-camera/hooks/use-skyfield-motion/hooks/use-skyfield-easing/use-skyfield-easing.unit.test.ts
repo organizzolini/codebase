@@ -43,11 +43,11 @@ describe(useSkyfieldEasing, () => {
   describe("driftSidereal", () => {
     it("turns the middle of the window at the link's speed", () => {
       const motion = createMotionState({ pixelsPerSecond: 3 });
-      const { pole } = draw(motion)?.frame ?? { pole: { y: Number.NaN } };
+      const { origin } = draw(motion)?.frame ?? { origin: { y: Number.NaN } };
 
       expect(driftSidereal(motion, 2)).toBe(false);
       expect(motion.currentSidereal).toBeCloseTo(
-        120 + ((2 * 3) / (300 - pole.y)) * (180 / Math.PI),
+        120 + ((2 * 3) / (300 - origin.y)) * (180 / Math.PI),
         9,
       );
     });

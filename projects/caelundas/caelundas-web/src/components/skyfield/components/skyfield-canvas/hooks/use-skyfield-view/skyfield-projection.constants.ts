@@ -1,13 +1,55 @@
 import { POLE_MARGIN_DEGREES } from "../../../../hooks/use-skyfield/skyfield.constants";
 
+import type { SkyfieldProjectionName } from "../../../../hooks/use-skyfield/skyfield.types";
+import type { PolarProjection } from "./use-skyfield-view.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
+/** A gnomonic map's farthest polar distance: at 90° its radius is endless. */
+export const GNOMONIC_OUTER_DEGREES = 85;
+
 /** Farthest polar distance elsewhere, just short of the antipode. */
 export const OUTER_DEGREES = 179;
 
-/** Farthest polar distance of the camera's view: the catalog's -45°. */
+/** Each polar map's radius. `Number` leaves an angle as it is. */
+export const POLAR_PROJECTIONS: Readonly<
+  Record<SkyfieldProjectionName, PolarProjection>
+> = {
+  azimuthalEquidistant: {
+    angleShare: 0.5,
+    maximumPolarDegrees: OUTER_DEGREES,
+    toAngle: Number,
+    toRadius: Number,
+  },
+  gnomonic: {
+    angleShare: 1,
+    maximumPolarDegrees: GNOMONIC_OUTER_DEGREES,
+    toAngle: Math.atan,
+    toRadius: Math.tan,
+  },
+  lambertEqualArea: {
+    angleShare: 0.5,
+    maximumPolarDegrees: OUTER_DEGREES,
+    toAngle: Math.asin,
+    toRadius: Math.sin,
+  },
+  orthographic: {
+    angleShare: 1,
+    maximumPolarDegrees: 90,
+    toAngle: Math.asin,
+    toRadius: Math.sin,
+  },
+  stereographic: {
+    angleShare: 0.5,
+    maximumPolarDegrees: OUTER_DEGREES,
+    toAngle: Math.atan,
+    toRadius: Math.tan,
+  },
+};
+
+/** Farthest polar distance of the camera's view, 45° past the equator. */
 export const POLAR_VIEW_OUTER_DEGREES = 135;
 
 /** The camera's height at zoom 1, in half-angle tangents. */

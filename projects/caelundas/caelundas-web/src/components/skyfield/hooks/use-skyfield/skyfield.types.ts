@@ -252,6 +252,17 @@ export interface SkyfieldPlaybackState {
   speed: SkyfieldPlaybackSpeed;
 }
 
+/** The celestial pole a sky is drawn about. */
+export type SkyfieldPole = "north" | "south";
+
+/** The map projections a sky is drawn in. */
+export type SkyfieldProjectionName =
+  | "azimuthalEquidistant"
+  | "gnomonic"
+  | "lambertEqualArea"
+  | "orthographic"
+  | "stereographic";
+
 /** How one synodic stage looks and reads. */
 export interface SkyfieldSynodicStyle {
   name: string;

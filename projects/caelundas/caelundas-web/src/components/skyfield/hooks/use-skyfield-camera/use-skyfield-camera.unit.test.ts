@@ -106,7 +106,7 @@ function buildSky(
 function cameraOf(): undefined | { poleY: number; zoom: number } {
   const frame = getSkyfieldDrawing()?.frame;
 
-  return frame && { poleY: frame.pole.y, zoom: frame.zoom };
+  return frame && { poleY: frame.origin.y, zoom: frame.zoom };
 }
 
 /** Queues animation frames so a test runs them itself. */
@@ -267,7 +267,7 @@ describe(useSkyfieldCamera, () => {
     );
 
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      pole: { x: 500, y: 400 },
+      origin: { x: 500, y: 400 },
       rotationDegrees: -120,
       zoom: 0.4,
     });
@@ -319,7 +319,7 @@ describe(useSkyfieldCamera, () => {
     const frame = (): undefined | { poleY: number; scale: number } => {
       const drawn = getSkyfieldDrawing()?.frame;
 
-      return drawn && { poleY: drawn.pole.y, scale: drawn.scale };
+      return drawn && { poleY: drawn.origin.y, scale: drawn.scale };
     };
     let sky: SkyfieldCommitted = backdrop;
     let options = createSkyfieldOptions({ interactive: false });
@@ -366,7 +366,7 @@ describe(useSkyfieldCamera, () => {
     const run = controlFrames();
     const backdrop = { ...buildSky({}), interactive: false };
     const poleY = (): number =>
-      getSkyfieldDrawing()?.frame.pole.y ?? Number.NaN;
+      getSkyfieldDrawing()?.frame.origin.y ?? Number.NaN;
     let sky: SkyfieldCommitted = backdrop;
     let options = createSkyfieldOptions({ interactive: false });
 
@@ -421,7 +421,7 @@ describe(useSkyfieldCamera, () => {
     run(1);
 
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      pole: { x: 500, y: 400 },
+      origin: { x: 500, y: 400 },
       zoom: 0.4,
     });
   });

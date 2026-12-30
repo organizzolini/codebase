@@ -106,8 +106,59 @@ describe(useSkyfieldView, () => {
       expect(curve?.runs.map((run) => run.length)).toStrictEqual([2, 2]);
     });
 
+    it("splits a curve where a half-sky map stops", () => {
+      const curve = runsOf(
+        [
+          [0, 40],
+          [0, 0],
+          [0, -10],
+          [12, -10],
+          [12, 0],
+          [12, 20],
+          [12, 40],
+        ],
+        createSkyfieldFrame({ projection: "orthographic" }),
+      );
+
+      expect(curve?.runs.map((run) => run.length)).toStrictEqual([2, 3]);
+      // The rim is half the scale from the origin.
+      expect(curve?.runs[0]?.[1]?.y).toBeCloseTo(250, 9);
+      expect(curve?.runs[1]?.[0]?.y).toBeCloseTo(350, 9);
+    });
+
+    it.each([
+      ["the farthest sky drawn", {}, 100 * Math.tan((3 * Math.PI) / 8)],
+      [
+        "the same about the south pole",
+        { pole: "south" },
+        100 * Math.tan((3 * Math.PI) / 8),
+      ],
+      [
+        "no farther on the way in from the backdrop",
+        { outerPolarDegrees: 179 },
+        100 * Math.tan((3 * Math.PI) / 8),
+      ],
+      [
+        "the rim of a half-sky map",
+        { outerPolarDegrees: 90, projection: "orthographic" },
+        50,
+      ],
+      [
+        "the rim about the south pole",
+        { outerPolarDegrees: 90, pole: "south", projection: "orthographic" },
+        50,
+      ],
+    ] as const)("rings the map at %s", (_case, frame, radius) => {
+      const view = projectSkyfield(
+        createSkyfieldScene(),
+        createSkyfieldFrame(frame),
+      );
+
+      expect(view.mapEdgeRadius).toBeCloseTo(radius, 9);
+    });
+
     it("shows nothing of a lone point or a curve off the canvas", () => {
-      const off = createSkyfieldFrame({ pole: { x: 5000, y: 5000 } });
+      const off = createSkyfieldFrame({ origin: { x: 5000, y: 5000 } });
 
       expect(runsOf([[0, 0]])).toMatchObject({ runs: [], visible: false });
       expect(runsOf(POINTS, off)?.visible).toBe(false);

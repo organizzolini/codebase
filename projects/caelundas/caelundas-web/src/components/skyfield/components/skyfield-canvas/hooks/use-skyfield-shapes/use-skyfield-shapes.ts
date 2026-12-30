@@ -134,7 +134,7 @@ function groundShapes(
 
   if (options.interactive && edge !== undefined) {
     shapes.push({
-      arcs: [{ ...view.frame.pole, radius: edge }],
+      arcs: [{ ...view.frame.origin, radius: edge }],
       kind: "path",
       stroke: scaleStroke(
         { ...ecliptic, alpha: Math.max(options.eclipticOpacity, 0.25) },

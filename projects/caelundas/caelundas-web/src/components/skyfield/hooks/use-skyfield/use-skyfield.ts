@@ -39,7 +39,7 @@ export function useSkyfield(): UseSkyfieldResult {
   );
   const [lastSky, commitSky] = useReducer(keepSkyfield, null);
   const hidden =
-    !options.interactive && (options.off || options.latitudeDegrees <= 0);
+    !options.interactive && (options.off || options.latitudeDegrees === 0);
   const { almanac, baseInput, resolveSkyfieldTimeMs } = useSkyfieldRequestInput(
     { currentTimeMs: playback.currentTimeMs, hidden, options },
   );

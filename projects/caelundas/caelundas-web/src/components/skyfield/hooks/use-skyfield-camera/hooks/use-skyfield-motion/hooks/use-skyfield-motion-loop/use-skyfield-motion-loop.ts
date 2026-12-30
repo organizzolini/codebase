@@ -206,7 +206,10 @@ function createFrameRenderer(
     const siderealDegrees =
       motion.currentSidereal ?? sky.sky.localSiderealDegrees;
     const view = options.interactive
-      ? steps.computePolarView(motion.camera, viewport, { siderealDegrees })
+      ? steps.computePolarView(motion.camera, viewport, {
+          ...options,
+          siderealDegrees,
+        })
       : steps.computeBackdropView({ ...options, siderealDegrees }, viewport);
     const { background, frame } = options.debug
       ? steps.computeTuningView(view, gradient)
@@ -387,10 +390,11 @@ function readFollowed(
   motion: Readonly<SkyfieldMotionState>,
 ): undefined | { context: SkyfieldFramingContext; focus: SkyfieldTarget } {
   const focus = steps.followedTarget(motion);
-  const { sky, viewport } = motion;
+  const { options, sky, viewport } = motion;
 
   if (
     focus === undefined ||
+    options === undefined ||
     viewport === undefined ||
     sky?.interactive !== true
   ) {
@@ -402,7 +406,7 @@ function readFollowed(
       bodies: motion.currentBodies,
       constellations: steps.getSkyfieldDetails().constellations,
       findStar: steps.findSkyfieldStar,
-      plane: steps.createPlaneFrame(viewport),
+      plane: steps.createPlaneFrame(viewport, options),
       siderealDegrees: motion.currentSidereal ?? sky.sky.localSiderealDegrees,
       viewport,
     },
