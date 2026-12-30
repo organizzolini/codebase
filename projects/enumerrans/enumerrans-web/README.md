@@ -85,7 +85,7 @@ strips. A phone's bar names Filter, Sort, Group, View and Layout, and its ellips
 The select menu offers, under each root, its numbers and its attributes' values, then the
 metrics, which each heading shows for the numbers under it. Ticking an attribute
 picks all its values. Metrics show nothing in a query without groups, and are sent as the
-`numbers` query's `metrics` argument.
+`numbersByPath` query's `metrics` argument.
 
 ## Group menu
 

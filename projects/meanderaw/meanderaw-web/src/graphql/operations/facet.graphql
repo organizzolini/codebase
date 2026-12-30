@@ -1,5 +1,5 @@
-query Facet($query: QueryInput!) {
-  meanders(query: $query) {
+query Facet($paths: [[String!]!]!, $query: QueryInput!) {
+  meandersByPath(paths: $paths, query: $query) {
     groups {
       headings {
         count
