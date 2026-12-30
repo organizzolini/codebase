@@ -103,7 +103,7 @@ src/
                                  # layout-sections (layout-database-list, layout-database-table,
                                  # layout-timeline, calendar-reads),
                                  # event-card, event-row-list, pill, and attribute-pills
-    layouts-skeleton/            # The skeleton each layout shows while it loads
+    layouts-skeleton/            # The skeleton each layout shows while it loads, and layout-loading, which draws it under the toolbar
     page-not-found/
     query-bar/                   # The query bar: presentation's over the calendar's catalog, the sky's strips
                                  # (components/) and the link's hooks (hooks/)
@@ -199,6 +199,10 @@ resets the view's keys: `sky:whole` on the way in, none on the way out.
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
+
+It waits for the first load unless passed `waitForLoad: false`. A test that opens a facet's menu there must
+send no event after picking from it: the document is drawn inside a `<div>` in its own `<body>`, in which React's
+event walk never ends once a menu has drawn in the body.
 
 A test never sleeps. It calls `installPageClock` from `testing/browser/page-clock.ts`
 before it renders, then `runPageClock(milliseconds)` where it would have waited: that
@@ -543,8 +547,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
 - `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
   `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
-  already read shows at once. The loader only awaits it,
-  for the router's skeleton on the first load; except on a preload,
+  already read shows at once. The loader starts it and awaits nothing, so the page and its controls
+  show at once; except on a preload,
   `beforeLoad` starts it (`primeCalendarPage`), as the router runs no loader for a link that arrives
   during the first load, and cancels the page loads nothing shows (`dropHiddenPages`). The page
   query never retries (each read does), and a failed page on screen is read again only by Retry.
@@ -632,8 +636,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   Body; Synodic by Synodic Phase, then Body; Solar by Year Division and Lunar by Lunar Phase, their apsides under Other. Each sorts by the fields it groups
   by, but Aspects by Aspect Type alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filtering`, `grouping` and
-  `sorting` redirects in place to Signs inside the route's `beforeLoad`, after
-  reading the attributes (`readOpeningView`); an omitted `filtering` when `grouping` or
+  `sorting` redirects in place to Signs inside the route's `beforeLoad` (`readOpeningView`),
+  which waits for no read: while the attributes are unread the link takes the whole view, the loader reads what
+  the database has of it (`toKnownView`), and `useKnownView` then rewrites the link in place. An omitted `filtering` when `grouping` or
   `sorting` is set means unfiltered.
 - A link holds keys, a root's, an attribute's or a value's, everywhere (filter fields and
   values, `grouping`, `sorting` `field`, `selecting` and `open` group ids), and display
@@ -656,8 +661,15 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   it because an open edge is on no day to group or filter by. "Ongoing" is another thing: a list row that
   began before the first day shown.
 
-- While the API answers, `LayoutsSkeleton` stands in for the page in the shape of the layout the link
-  names. It knows no events but does know the dates, so the year, month, week, day and timeline write
+- **The controls never wait for the events.** Until the first load lands, `useShownPage` gives the page
+  a stand-in of the link alone, with the attributes and metrics once both are read, so the toolbar and
+  the query bar are the loaded page's own, never remounted, and an edit changes the query being loaded. Until the
+  attributes are read, the bar names the link's facets by presentation's `toLoadingCatalog`, offers
+  every view, and Charts and Totals select `UNREAD_CATALOG`'s defaults; a pager with no count reads "Page 1".
+- `LayoutLoading` draws the layout's skeleton under that toolbar, and mounts the layout's own navigation empty
+  and hidden, so the title and arrows work meanwhile. The skyfield draws itself and has no skeleton.
+  `LayoutsSkeleton` stands in for the whole page only while the route's code loads, and in the build's shell.
+  Neither knows the events, but both know the dates, so the year, month, week, day and timeline write
   theirs (`useSkeletonDays` reads the link's date rule) and draw blocks only for events. The build's
   shell names no dates, as its day is not the reader's: they appear once the page hydrates.
   `LayoutTimelineSkeleton` also stands in a loaded timeline whose tree is unread. It writes the Gantt's

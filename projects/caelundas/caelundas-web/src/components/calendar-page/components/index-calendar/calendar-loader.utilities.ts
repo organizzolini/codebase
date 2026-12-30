@@ -27,7 +27,10 @@ import {
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { toLayoutAttributes } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
-import { listAttributeKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
+import {
+  listAttributeKeys,
+  toKnownView,
+} from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   isMetricLayout,
@@ -239,7 +242,11 @@ async function readBasics(
   ]);
 
   // Past here nothing sees a root: its attributes stand in its place.
-  const search = expandSearch(linked, attributes);
+  // A view linked before the attributes were read is read as what is known of it.
+  const search = expandSearch(
+    { ...linked, ...toKnownView(linked, facets) },
+    attributes,
+  );
 
   refuseBrokenLink(search, facets, catalog);
 

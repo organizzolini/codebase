@@ -210,6 +210,25 @@ describe(QueryBar, () => {
     });
   });
 
+  it("takes a facet away before the attributes are read", async () => {
+    const { getSearch } = await renderBar(
+      { attributes: [], facets: [], isLoading: true, layout: "table" },
+      {
+        grouping: { levels: ["sign", "body"] },
+        sorting: { levels: [{ field: "start", order: "DESCENDING" }] },
+      },
+    );
+
+    // Named by the link until the attributes name them.
+    fireEvent.click(screen.getByRole("button", { name: "Sign" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(getSearch().grouping).toStrictEqual({ levels: ["body"] });
+    });
+    expect(listGroups()).toContain("Page");
+  });
+
   it("draws Page last, in the table only", async () => {
     await renderBar({
       layout: "table",

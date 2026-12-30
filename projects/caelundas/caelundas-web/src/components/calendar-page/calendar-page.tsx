@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 export interface CalendarPageProperties {
   className?: string;
   isFetching?: boolean;
+  isLoading?: boolean;
   isWide?: boolean;
   loaded: CalendarData;
 }
@@ -27,7 +28,13 @@ export interface CalendarPageProperties {
 export function CalendarPage(
   properties: Readonly<CalendarPageProperties>,
 ): ReactNode {
-  const { className, isFetching = false, isWide = true, loaded } = properties;
+  const {
+    className,
+    isFetching = false,
+    isLoading = false,
+    isWide = true,
+    loaded,
+  } = properties;
 
   // 🪝 Hooks
   const { getDefaultLayout, readTimeZone } = useIndexParts();
@@ -51,6 +58,7 @@ export function CalendarPage(
       <IndexCalendar
         className="contents"
         isFetching={isFetching}
+        isLoading={isLoading}
         isWide={isWide}
         layout={layout}
         layoutHandlers={layoutHandlers}

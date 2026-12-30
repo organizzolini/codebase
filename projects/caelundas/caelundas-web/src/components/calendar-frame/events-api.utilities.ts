@@ -57,6 +57,40 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
 
+/** The attributes, counted over `days` or across all events. */
+export function attributesOptions(
+  days?: readonly [string, string],
+): ReadOptions<AttributeAnswer> {
+  return {
+    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
+      const { attributes }: AttributesQuery = await queryApi(
+        AttributesDocument,
+        days === undefined
+          ? {}
+          : {
+              filtering: {
+                root: {
+                  condition: {
+                    field: DATE_FIELD,
+                    operator: "BETWEEN",
+                    values: [...days],
+                  },
+                },
+              },
+            },
+        { signal },
+      );
+
+      // Folded once a read, and kept with the rows.
+      return {
+        attributes: attributes.attributes,
+        facets: toFacets(attributes.attributes),
+      };
+    },
+    queryKey: ["attributes", days],
+  };
+}
+
 /** One `calendarEvents` call, keyed by what it sends. */
 export function calendarEventsOptions(
   call: CalendarEventsCall,
@@ -133,7 +167,7 @@ export async function findAttributes(
   days?: readonly [string, string],
   signal?: AbortSignal,
 ): Promise<AttributeAnswer> {
-  return readShared(client, facetsOptions(days), signal);
+  return readShared(client, attributesOptions(days), signal);
 }
 
 /** Reads one page of events through `calendarEvents`. */
@@ -324,40 +358,6 @@ export function toFacets(
 }
 
 // 🔏 Private Functions
-
-/** The attributes, counted over `days` or across all events. */
-function facetsOptions(
-  days?: readonly [string, string],
-): ReadOptions<AttributeAnswer> {
-  return {
-    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
-      const { attributes }: AttributesQuery = await queryApi(
-        AttributesDocument,
-        days === undefined
-          ? {}
-          : {
-              filtering: {
-                root: {
-                  condition: {
-                    field: DATE_FIELD,
-                    operator: "BETWEEN",
-                    values: [...days],
-                  },
-                },
-              },
-            },
-        { signal },
-      );
-
-      // Folded once a read, and kept with the rows.
-      return {
-        attributes: attributes.attributes,
-        facets: toFacets(attributes.attributes),
-      };
-    },
-    queryKey: ["attributes", days],
-  };
-}
 
 /** Whether a row is an attribute of an event: one only a filter takes, such as Text, is not. */
 function isEventAttribute(row: AttributeFieldsFragment): boolean {
