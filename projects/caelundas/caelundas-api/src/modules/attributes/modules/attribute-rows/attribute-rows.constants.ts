@@ -56,6 +56,20 @@ export const SINGLE_VALUED_KEYS: ReadonlySet<string> = new Set([
   "temporality",
 ]);
 
+/** The bodies the required Body filter starts on: the luminaries and planets, but the Earth. */
+export const DEFAULT_BODY_KEYS: ReadonlySet<string> = new Set([
+  "body-jupiter",
+  "body-mars",
+  "body-mercury",
+  "body-moon",
+  "body-neptune",
+  "body-pluto",
+  "body-saturn",
+  "body-sun",
+  "body-uranus",
+  "body-venus",
+]);
+
 /** The operators a filter on an attribute's values may use. */
 export const CATEGORY_OPERATORS: readonly ConditionOperator[] = [
   ConditionOperator.IS,

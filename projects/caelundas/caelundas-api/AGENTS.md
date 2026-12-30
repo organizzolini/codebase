@@ -130,6 +130,7 @@ A group is `{ levels: [{ key, label }], values: [{ field, value }] }`, a level p
 - **The `Other` group**: events fitting no key of a level have `key: null`, ranked last, and open with the path slug `<level>/other`.
 - **Keys**: attributes are named by bare slug (a field's `sign`, a value's `sign-aries`), never prefixed. Only a field or a step is a level or a sort and only a value is filtered by, so `attributes` answers `isGroupable` false for every value.
 - **Flags**: `isGroupable`, `isSortable` and `isSelectable` reject an attribute they keep out. `isFilterable` only shapes the Filter menu.
+- **The required filter**: `body` answers `isFilteringRequired` and a `defaultFilter` of the luminaries and planets stored (`DEFAULT_BODY_KEYS`), which leaves the Earth out. It tells the page what to send: a query without bodies is still answered, over every event.
 
 A TypeScript `enum` is banned by lint: use an `as const` object with a union type of the same name, and `registerEnumType` for GraphQL.
 

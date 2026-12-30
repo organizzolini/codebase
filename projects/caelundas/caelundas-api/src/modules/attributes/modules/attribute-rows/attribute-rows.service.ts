@@ -1,12 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
+import { ConditionOperator } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 
-import { TRAILING_NUMBER_PATTERN } from "../../attributes.constants";
+import { BODY_KEY, TRAILING_NUMBER_PATTERN } from "../../attributes.constants";
 
 import {
   CATEGORY_OPERATORS,
   COMPARISON_OPERATORS,
+  DEFAULT_BODY_KEYS,
   DERIVED_ROOT_KEY,
   DERIVED_ROWS,
   DURATION_FACTS,
@@ -25,7 +27,7 @@ import type {
   DerivedRow,
   EventTimeRow,
 } from "./attribute-rows.types";
-import type { ConditionOperator, GraphQLData } from "@codebase/interface";
+import type { GraphQLData } from "@codebase/interface";
 import type { Attribute } from "@codebase/interface/attributes";
 
 /**
@@ -124,6 +126,7 @@ export class AttributeRowsService {
         operators: this.toOperators(node, index),
         valueType: AttributeValueType.CATEGORY,
         ...(isDuration && DURATION_FACTS),
+        ...(node.key === BODY_KEY && this.toRequiredFacts(node, index)),
       });
     });
   }
@@ -155,6 +158,26 @@ export class AttributeRowsService {
       named.some(({ name }) => TRAILING_NUMBER_PATTERN.test(name));
 
     return [...CATEGORY_OPERATORS, ...(isNumbered ? COMPARISON_OPERATORS : [])];
+  }
+
+  /**
+   * What makes the filter on the bodies required: it starts on the default
+   * ones stored, and a database with none of them requires nothing.
+   */
+  private toRequiredFacts(
+    node: AttributeNode,
+    index: AttributeRowsOptions["index"],
+  ): Partial<GraphQLData<Attribute>> {
+    const values = this.toNodes(index, index.children.get(node.id) ?? [])
+      .map(({ key }) => key)
+      .filter((key) => DEFAULT_BODY_KEYS.has(key));
+
+    return values.length === 0
+      ? {}
+      : {
+          defaultFilter: { operator: ConditionOperator.IS, values },
+          isFilteringRequired: true,
+        };
   }
 
   /** What a node says of itself, over what every row holds. */
