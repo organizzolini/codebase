@@ -20,7 +20,7 @@ export interface SkeletonToolbarProperties {
 // 🧩 Component
 
 /**
- * Draws the toolbar's facets, wrapped into the rows it holds: three or four on a tablet or wider by layout, none on a phone.
+ * Draws the toolbar's valuedAttributes, wrapped into the rows its width and layout give it, none on a phone.
  */
 export function SkeletonToolbar(
   properties: Readonly<SkeletonToolbarProperties>,
@@ -31,7 +31,7 @@ export function SkeletonToolbar(
   } = properties;
 
   // 🪝 Hooks
-  const { keys } = useListKeys("facet", TOOLBAR_FACETS.length);
+  const { keys } = useListKeys("valuedAttribute", TOOLBAR_FACETS.length);
 
   // 🏗 Setup
 

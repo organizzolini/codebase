@@ -17,7 +17,7 @@ import type {
   LexemeResult,
   ResultNode,
 } from "../../../lexeme-card/lexeme-card.types";
-import type { ApiLemma, DictionaryCatalog } from "../../dictionary-page.types";
+import type { ApiLemma } from "../../dictionary-page.types";
 import type { UseDictionaryReadsResult } from "./use-dictionary-reads.types";
 import type {
   QueryFacetAnswer,
@@ -53,28 +53,24 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
     },
     [toLexemeResult],
   );
-  const toRowsReader = useCallback(
-    (
-      catalog: Pick<DictionaryCatalog, "search">,
-    ): ((
+  const readRows = useCallback(
+    async (
       query: QueryState,
       path: readonly string[],
-      read?: Readonly<{ signal?: AbortSignal }>,
-    ) => Promise<QueryRowsAnswer<LexemeResult>>) => {
-      return async (query, path, read = {}) => {
-        const { dictionaryLemmas } = await readApi(
-          DictionaryLemmasDocument,
-          { query: toApiQuery(query, path) },
-          { signal: read.signal, timeLimit: READ_TIME_LIMIT },
-        );
-        const search = findSearch(catalog, query).toLowerCase();
+      read: Readonly<{ signal?: AbortSignal }> = {},
+    ): Promise<QueryRowsAnswer<LexemeResult>> => {
+      const { dictionaryLemmas } = await readApi(
+        DictionaryLemmasDocument,
+        { query: toApiQuery(query, path) },
+        { signal: read.signal, timeLimit: READ_TIME_LIMIT },
+      );
+      const search = findSearch(query).toLowerCase();
 
-        return {
-          rows: dictionaryLemmas.lemmas.map((lemma) =>
-            toLemmaResult(lemma, search),
-          ),
-          total: dictionaryLemmas.pageInfo.total,
-        };
+      return {
+        rows: dictionaryLemmas.lemmas.map((lemma) =>
+          toLemmaResult(lemma, search),
+        ),
+        total: dictionaryLemmas.pageInfo.total,
       };
     },
     [toLemmaResult],
@@ -83,7 +79,7 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readFacet, toRowsReader };
+  return { readFacet, readRows };
 }
 
 // 🔏 Private Functions

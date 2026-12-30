@@ -45,6 +45,10 @@ export interface UseCalendarCatalogProperties {
   attributes: readonly AttributeFieldsFragment[];
   /** The grouping as drawn, its roots not written out. */
   grouping?: QueryState["grouping"];
+  /**
+   * Whether the attributes and metrics are still to be read.
+   */
+  isUnread?: boolean | undefined;
   layout: LayoutName;
   /** What is selected, which narrows the table's sorts. */
   selecting?: QueryState["selecting"];

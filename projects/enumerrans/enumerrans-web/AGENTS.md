@@ -13,6 +13,7 @@
 - Views are only this app's: `VIEWS` in `numbers-page.constants.ts`. `toApiQuery` turns a link's `viewing` into what the view sets, and never sends it.
 - The query client also keeps each facet of headings and page of rows, by its query, path and page, so reopening a heading asks nothing.
 - The menus read the API's attributes as they are: `numbers-query-bar/numbers-catalog.utilities.ts` only adds each OEIS sequence as a link, and the menus check a link against the same catalog. Add to the `attributes` document what a menu comes to need, never map it here.
+- The route loader starts that read and waits for nothing: until it answers, `useCatalogQuery` names in the bar what the link picked. Never hide the bar while something loads.
 - A root as a grouping facet is several in the results: count depth with `expandFacets`.
 - A selected slug is a tag column unless it is a number attribute.
 - Menu headings are the API's root names and the default selection its `isSelectingDefault` rows; the site names no attribute but in its views.

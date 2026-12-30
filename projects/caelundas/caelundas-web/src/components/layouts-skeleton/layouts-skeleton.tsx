@@ -6,31 +6,40 @@ import { SkeletonBody } from "./components/skeleton-body/skeleton-body";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { useLayoutNames } from "./hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useWideViewport } from "./hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport";
+import { useSkeletonDays } from "./hooks/use-skeleton-days/use-skeleton-days";
 import { useSkeletonWidth } from "./hooks/use-skeleton-width/use-skeleton-width";
 import { LAYOUTS } from "./layouts-skeleton.constants";
 
 import type { LayoutName } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The layout it stands in for; the default layout when absent.
+ * What the link says of the page the skeleton stands in for.
  */
 export interface LayoutsSkeletonProperties {
   className?: string;
+  /**
+   * The layout it stands in for; the default layout when absent.
+   */
   layout?: LayoutName | undefined;
+  /**
+   * The link's filter, whose date rule names the days written; today's when absent.
+   */
+  rules?: readonly QueryFilterRule[] | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the shape of the layout the page opens on, shown while the events load.
+ * Renders the shape of the layout the page opens on, shown while the events load, with the dates the link already names.
  */
 export function LayoutsSkeleton(
   properties: Readonly<LayoutsSkeletonProperties>,
 ): ReactNode {
-  const { className, layout } = properties;
+  const { className, layout, rules } = properties;
 
   // 🪝 Hooks
   const { isWideViewport, subscribeToViewport } = useWideViewport();
@@ -47,8 +56,11 @@ export function LayoutsSkeleton(
 
   const { getDefaultLayout } = useLayoutNames();
 
-  // 🏗 Setup
   const shown = (isHydrated ? layout : undefined) ?? getDefaultLayout(isWide);
+  // The build's day is not the reader's, so dates wait for the shell too.
+  const days = useSkeletonDays({ isHydrated, layout: shown, rules });
+
+  // 🏗 Setup
 
   // 💪 Handlers
 
@@ -72,7 +84,10 @@ export function LayoutsSkeleton(
       >
         <span className="sr-only">Loading events</span>
         <SkeletonToolbar layout={shown} />
-        <SkeletonBody layout={shown} />
+        <SkeletonBody
+          days={days}
+          layout={shown}
+        />
       </div>
     </div>
   );

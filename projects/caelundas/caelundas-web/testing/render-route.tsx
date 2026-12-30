@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
@@ -38,6 +38,9 @@ export interface RenderRouteOptions {
    */
   waitForLoad?: boolean;
 }
+
+// The time a first page may take on a slow continuous integration runner.
+const LOAD_WAIT = { timeout: 10_000 };
 
 // Every route reads the mocked API's fixture unless a test serves another,
 // which `readServedApi` hands back for what it was asked.
@@ -112,4 +115,10 @@ export async function renderCalendarRoute(
   }
 
   await renderRoute(router, path);
+  // The router settles as the page's controls show; its events land after.
+  await waitFor(() => {
+    if (screen.queryByTestId("layout-loading") !== null) {
+      throw new Error("The first page is still loading");
+    }
+  }, LOAD_WAIT);
 }

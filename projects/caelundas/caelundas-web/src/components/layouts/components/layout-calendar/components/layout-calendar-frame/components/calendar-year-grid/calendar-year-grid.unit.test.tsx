@@ -61,6 +61,31 @@ describe(CalendarYearGrid, () => {
     );
   });
 
+  it("is busy until its year is counted", () => {
+    const grid = (
+      <CalendarYearGrid
+        anchor={ANCHOR}
+        groupColors={undefined}
+        timeZone="UTC"
+      />
+    );
+    const { unmount } = render(grid, { wrapper: GroupsWrapper });
+
+    expect(screen.getByRole("grid").ariaBusy).toBe("false");
+
+    unmount();
+    render(
+      <CalendarGroupsHarness
+        grouping={{ facets: ["id-Aspect"] }}
+        groups={null}
+      >
+        {grid}
+      </CalendarGroupsHarness>,
+    );
+
+    expect(screen.getByRole("grid").ariaBusy).toBe("true");
+  });
+
   it("draws the twelve months in four rows of three", () => {
     render(
       <CalendarYearGrid

@@ -6,6 +6,7 @@ import {
   toQueryInput,
 } from "../query-bar/query-bar.utilities";
 
+import { FacetSkeleton } from "./components/facet-skeleton/facet-skeleton";
 import { HeadingFacet } from "./components/heading-facet/heading-facet";
 import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
@@ -22,7 +23,7 @@ import type { ReactNode } from "react";
 
 /** The catalog and query, and how their results are read and drawn. */
 export interface QueryResultsProperties<TRow> extends QueryResultsShared<TRow> {
-  /** Only its page sizes and metrics are read. */
+  /** Only its page sizes and metrics are read, and nothing at all while it loads. */
   catalog: QueryCatalog;
   className?: string | undefined;
   /** Told the total once read, from `useResults`, for the Page strip. */
@@ -47,17 +48,29 @@ export function QueryResults<TRow>(
   });
 
   // 🏗 Setup
-  const isReading = reads > 0;
+  const isWaiting = catalog.isLoading === true;
+  const isReading = isWaiting || reads > 0;
   const isGrouped = shared.depth > 0;
+  const hasDetail = shared.detail !== undefined;
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
+    columnCount: shared.columns.length + (hasDetail ? 1 : 0),
     defaultPageSize: toDefaultPageSize(catalog.pageSizes),
     layout: shared.value.layout === "table" ? "table" : "list",
     metrics: catalog.metrics ?? [],
     pageSizes: catalog.pageSizes,
     request: toRequest(toQueryInput(shared.value)),
   };
-  const content = isGrouped ? (
+  const content = isWaiting ? (
+    <FacetSkeleton
+      cardMinimumWidth={settings.cardMinimumWidth}
+      columnCount={settings.columns.length}
+      depth={0}
+      holds={isGrouped ? "headings" : "rows"}
+      layout={settings.layout}
+      size={shared.value.pagination?.size ?? settings.defaultPageSize}
+    />
+  ) : isGrouped ? (
     <HeadingFacet
       onTotal={onTotal}
       path={[]}
@@ -92,7 +105,8 @@ export function QueryResults<TRow>(
       >
         {settings.layout === "table" ? (
           <ResultsTable
-            columns={settings.columns}
+            columns={shared.columns}
+            hasDetail={hasDetail}
             isGrouped={isGrouped}
           >
             {content}

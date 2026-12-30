@@ -1,5 +1,5 @@
 import type { MatchedForm } from "./components/lexeme-matched-forms/lexeme-matched-forms.types";
-import type { LexemePronunciation } from "./components/lexeme-pronunciations/lexeme-pronunciations.types";
+import type { LexemePronunciation } from "./components/lexeme-sections/components/lexeme-pronunciations/lexeme-pronunciations.types";
 
 // 🏷️ Types
 

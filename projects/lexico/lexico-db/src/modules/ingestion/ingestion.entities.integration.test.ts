@@ -4,6 +4,7 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { undoMigrations } from "../../../testing/undo-migrations";
 import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
@@ -96,7 +97,7 @@ describe("ingestion tables", { timeout: 60_000 }, () => {
                 to_regclass('lexico.library_texts') IS NOT NULL AS texts`,
       );
 
-    await owner.undoLastMigration();
+    await undoMigrations(container, owner, 1);
 
     await expect(exist()).resolves.toStrictEqual([
       { pages: false, sources: false, texts: false },

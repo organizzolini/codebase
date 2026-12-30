@@ -10,6 +10,10 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 export interface UseCalendarQueryProperties {
   /** The attributes query's rows. */
   attributes: readonly AttributeFieldsFragment[];
+  /**
+   * Whether the attributes and metrics are still to be read.
+   */
+  isUnread?: boolean | undefined;
   /** The layout drawn, which may lag the link's. */
   layout: LayoutName;
   valuedAttributes: readonly ValuedAttribute[];

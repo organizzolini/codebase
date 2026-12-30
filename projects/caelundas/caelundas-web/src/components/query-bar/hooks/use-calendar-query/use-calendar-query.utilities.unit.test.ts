@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { filterRule } from "../../../../../testing/event-filters";
+import { dateRule, filterRule } from "../../../../../testing/event-filters";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
-import { listKnownViews } from "./use-calendar-query.utilities";
+import { listKnownViews, toKnownView } from "./use-calendar-query.utilities";
 
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 
@@ -83,6 +83,54 @@ describe("calendar query rules", () => {
           search,
         ]),
       ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
+    });
+  });
+
+  describe(toKnownView, () => {
+    const signs = VIEWS.find(({ id }) => id === "signs")?.search ?? {};
+
+    it("leaves a link that is no view, and a view the database has whole", () => {
+      const everything = new Set<string>();
+
+      for (const { field, values } of signs.filtering?.rules ?? []) {
+        everything.add(field);
+        for (const value of values) everything.add(value);
+      }
+
+      for (const facet of signs.grouping?.facets ?? []) everything.add(facet);
+
+      expect(
+        toKnownView(signs, toValuedAttributes(everything)),
+      ).toBeUndefined();
+      expect(
+        toKnownView({ grouping: { facets: ["sign"] } }, toValuedAttributes([])),
+      ).toBeUndefined();
+    });
+
+    it("keeps of a view what the database has, and the link's days", () => {
+      const days = dateRule("2026-03-01");
+
+      expect(
+        toKnownView(
+          {
+            ...signs,
+            filtering: { rules: [days, ...(signs.filtering?.rules ?? [])] },
+          },
+          toValuedAttributes(["body", "event-type", "event-type-sign"]),
+        ),
+      ).toStrictEqual({
+        filtering: { rules: [days] },
+        grouping: undefined,
+        sorting: undefined,
+      });
+    });
+
+    it("keeps no key of a view the database has nothing of", () => {
+      expect(toKnownView(signs, toValuedAttributes([]))).toStrictEqual({
+        filtering: undefined,
+        grouping: undefined,
+        sorting: undefined,
+      });
     });
   });
 });

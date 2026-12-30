@@ -2,7 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
+import {
+  QUERY_MENU_CUT_REASON,
+  QUERY_MENU_LOADING_REASON,
+} from "../../../query-menu-tree/query-menu-tree.constants";
 import { BARE_ATTRIBUTE } from "../../query-bar.constants";
 
 import { AttributeMenu } from "./attribute-menu";
@@ -70,6 +73,16 @@ function open(options: Options = {}): {
     },
   };
 }
+
+/** A filterable category as a query names it, before it is read. */
+const named = (slug: string, parent?: string): Attribute => ({
+  ...BARE_ATTRIBUTE,
+  isFilterable: true,
+  name: slug,
+  parents: parent === undefined ? [] : [{ order: 0, slug: parent }],
+  slug,
+  valueType: parent === undefined ? null : "CATEGORY",
+});
 
 const row = (name: string): HTMLElement =>
   screen.getByRole("treeitem", { name });
@@ -625,5 +638,39 @@ describe(AttributeMenu, () => {
     search("tone");
 
     expect(screen.getByText(QUERY_MENU_CUT_REASON)).toBeDefined();
+  });
+
+  it("says the rest is loading, then opens where it would have, its search kept", () => {
+    const { rerender } = open({ attributes: [], isLoading: true });
+
+    expect(screen.getByText(QUERY_MENU_LOADING_REASON)).toBeDefined();
+    expect(screen.queryAllByRole("treeitem")).toHaveLength(0);
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "color" },
+    });
+    expect(screen.queryByText("No attributes match.")).toBeNull();
+
+    rerender({ attributes: ATTRIBUTES });
+
+    expect(screen.queryByText(QUERY_MENU_LOADING_REASON)).toBeNull();
+    expect(screen.getAllByRole("treeitem").length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "" },
+    });
+    expect(document.querySelectorAll("[data-level]")).toHaveLength(3);
+  });
+
+  it("keeps the attribute it was open on as the rest are read", () => {
+    const { rerender } = open({
+      attributes: [named("root-named"), named("color", "root-named")],
+      isLoading: true,
+      opensOn: "color",
+    });
+
+    rerender({ attributes: ATTRIBUTES });
+
+    expect(row("color").getAttribute("aria-expanded")).toBe("true");
   });
 });

@@ -42,6 +42,41 @@ import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
+/** The attributes, counted over `days` or across all events. */
+export function attributesOptions(
+  days?: readonly [string, string],
+): ReadOptions<AttributeAnswer> {
+  return {
+    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
+      const { attributes }: AttributesQuery = await queryApi(
+        AttributesDocument,
+        days === undefined
+          ? {}
+          : {
+              filtering: {
+                root: {
+                  condition: {
+                    field: DATE_FIELD,
+                    operator: "BETWEEN",
+                    values: [...days],
+                  },
+                },
+              },
+            },
+        { signal },
+      );
+
+      // Folded once a read, and kept with the rows.
+      return {
+        attributes: attributes.attributes,
+        timezone: attributes.timezone,
+        valuedAttributes: toValuedAttributes(attributes.attributes),
+      };
+    },
+    queryKey: ["attributes", days],
+  };
+}
+
 /** One `calendarEvents` call, keyed by what it sends, in one request with those made beside it. */
 export function calendarEventsOptions(
   call: CalendarEventsCall,
@@ -66,7 +101,7 @@ export async function findAttributes(
   days?: readonly [string, string],
   signal?: AbortSignal,
 ): Promise<AttributeAnswer> {
-  return readShared(client, valuedAttributesOptions(days), signal);
+  return readShared(client, attributesOptions(days), signal);
 }
 
 /** Reads one page of events through `calendarEvents`. */
@@ -311,39 +346,4 @@ function toValuedAttribute(
         isSortable: false,
       }
     : valuedAttribute;
-}
-
-/** The attributes, counted over `days` or across all events. */
-function valuedAttributesOptions(
-  days?: readonly [string, string],
-): ReadOptions<AttributeAnswer> {
-  return {
-    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
-      const { attributes }: AttributesQuery = await queryApi(
-        AttributesDocument,
-        days === undefined
-          ? {}
-          : {
-              filtering: {
-                root: {
-                  condition: {
-                    field: DATE_FIELD,
-                    operator: "BETWEEN",
-                    values: [...days],
-                  },
-                },
-              },
-            },
-        { signal },
-      );
-
-      // Folded once a read, and kept with the rows.
-      return {
-        attributes: attributes.attributes,
-        timezone: attributes.timezone,
-        valuedAttributes: toValuedAttributes(attributes.attributes),
-      };
-    },
-    queryKey: ["attributes", days],
-  };
 }

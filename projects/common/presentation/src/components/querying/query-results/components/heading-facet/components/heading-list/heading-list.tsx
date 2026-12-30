@@ -49,7 +49,7 @@ export function HeadingList<TRow>(
     settings,
     title,
   } = properties;
-  const { columns, layout, metrics, onChange, results, value } = settings;
+  const { columnCount, layout, metrics, onChange, results, value } = settings;
   const { data, error, isLoading, retry, total } = reading;
   const { drawn } = results;
 
@@ -65,7 +65,7 @@ export function HeadingList<TRow>(
     key: entry.heading.filter,
     node: (
       <HeadingItem
-        columnCount={columns.length}
+        columnCount={columnCount}
         depth={path.length}
         heading={entry.heading}
         isOpen={entry.isOpen}

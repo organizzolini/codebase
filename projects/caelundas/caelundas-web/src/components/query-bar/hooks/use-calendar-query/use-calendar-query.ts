@@ -10,6 +10,7 @@ import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { isPagedLayout } from "../use-layout-parameters/layout-names.utilities";
 
+import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 import { useQueryLink } from "./hooks/use-query-link/use-query-link";
 import { listKnownViews } from "./use-calendar-query.utilities";
 
@@ -29,7 +30,7 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
 ): UseCalendarQueryResult {
-  const { attributes, layout, valuedAttributes } = properties;
+  const { attributes, isUnread = false, layout, valuedAttributes } = properties;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -56,9 +57,9 @@ export function useCalendarQuery(
       fields,
       layout,
       metricCatalog,
-      views: listKnownViews(fields),
+      views: isUnread ? VIEWS : listKnownViews(fields),
     };
-  }, [attributes, layout, metricCatalog, valuedAttributes]);
+  }, [attributes, isUnread, layout, metricCatalog, valuedAttributes]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
   const { readTimelineScale } = useCalendarDays();
   const { toLayoutOptionSlug } = useLayoutNames();

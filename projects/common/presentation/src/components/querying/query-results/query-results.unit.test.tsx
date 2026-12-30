@@ -32,6 +32,7 @@ import {
 import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
+import type { QueryResultsDetail } from "./query-results.types";
 import type { ReactNode } from "react";
 
 // A loaded CI runner can take over a second, the default, to draw a hundred headings; a wait that succeeds ends at once either way.
@@ -177,6 +178,28 @@ function renderPage(
   return reads;
 }
 
+/** Draws a table whose rows open, and returns what sorts it anew. */
+function renderSortable(state: Partial<QueryState>, reads: Reads): () => void {
+  const value: QueryState = { display: [], layout: "table", ...state };
+  const draw = (shown: QueryState): ReactNode => (
+    <Page
+      initial={value}
+      overrides={{ detail: DETAIL, value: shown }}
+      reads={reads}
+    />
+  );
+  const { rerender } = render(draw(value), { wrapper: withClient() });
+
+  return () => {
+    rerender(
+      draw({
+        ...value,
+        sorting: { facets: [{ field: "weight", order: "DESCENDING" }] },
+      }),
+    );
+  };
+}
+
 /** The text of each row, in order. */
 function rowTexts(): string[] {
   return screen.getAllByRole("row").map((row) => row.textContent.trim());
@@ -192,6 +215,15 @@ async function settle(): Promise<void> {
   );
 }
 
+const DETAIL: QueryResultsDetail<Item> = {
+  nameOf: ({ id }) => id,
+  render: ({ id }) => `About ${id}`,
+};
+const SORTED_ITEMS: Item[] = [
+  { id: "item-3", weight: 2 },
+  { id: "item-2", weight: 1 },
+  { id: "item-1", weight: 0 },
+];
 const NESTED = { grouping: { facets: ["color", "shape"] } };
 const GROUPED = { grouping: { facets: ["color"] } };
 
@@ -272,6 +304,109 @@ describe(QueryResults, () => {
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["Item", "Weight"]);
     expect(screen.getAllByRole("rowgroup")[0]?.className).toContain("sticky");
+  });
+
+  it("spans headings, skeletons, footers and details across the end column", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    renderPage(GROUPED, reads, { detail: DETAIL });
+    const heading = await findHeading("red");
+    const release = reads.hold();
+    fireEvent.click(heading);
+    const skeleton = document.querySelector('[data-skeleton="rows"]');
+
+    expect(skeleton?.children).toHaveLength(4);
+
+    release();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Details of item-1" }),
+    );
+    const pager = screen.getByRole("group", { name: "red pager" });
+
+    expect(rowTexts()[0]).toBe("OpenItemWeightDetails");
+    expect(
+      [
+        heading.closest("tr")?.querySelector("th"),
+        screen.getByText("About item-1").closest("td"),
+        pager.closest("td"),
+      ].map((cell) => cell?.colSpan),
+    ).toStrictEqual([3, 3, 3]);
+  });
+
+  it("keeps a row open with its item while a re-sort is read", async () => {
+    const reads = serveReads();
+    const sortAgain = renderSortable(
+      {},
+      {
+        ...reads,
+        readRows: async (query, path, read) => {
+          const answer = await reads.readRows(query, path, read);
+
+          return query.sorting ? { rows: SORTED_ITEMS, total: 3 } : answer;
+        },
+      },
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Details of item-1" }),
+    );
+    const release = reads.hold();
+    sortAgain();
+
+    expect(countSkeletons("rows")).toBeGreaterThan(0);
+    expect(screen.queryByText("About item-1")).toBeNull();
+
+    release();
+    await screen.findByText("About item-1");
+
+    expect(rowTexts()).toStrictEqual([
+      "ItemWeightDetails",
+      "item-32",
+      "item-21",
+      "item-10",
+      "About item-1",
+    ]);
+  });
+
+  it("opens a row under one heading alone, and keeps a closed one closed", async () => {
+    const reads = serveReads();
+    const sortAgain = renderSortable(
+      { ...GROUPED, open: { "color/blue": 1, "color/red": 1 } },
+      reads,
+    );
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("button", { name: /^Details of/u }),
+      ).toHaveLength(6);
+    });
+    const [red] = screen.getAllByRole("button", { name: "Details of item-1" });
+    const [closed] = screen.getAllByRole("button", {
+      name: "Details of item-2",
+    });
+    for (const caret of [red, closed, closed])
+      if (caret) fireEvent.click(caret);
+    const release = reads.hold();
+    sortAgain();
+    await waitFor(() => {
+      expect(countSkeletons()).toBeGreaterThan(0);
+    });
+    release();
+    await screen.findByText("About item-1");
+    await waitFor(() => {
+      expect(isBusy()).toBe(false);
+    });
+
+    expect(rowTexts()).toStrictEqual([
+      "OpenItemWeightDetails",
+      "red 2",
+      "item-10",
+      "About item-1",
+      "item-21",
+      "item-32",
+      "blue 2",
+      "item-10",
+      "item-21",
+      "item-32",
+    ]);
   });
 
   it("draws cards in a grid as wide at least as the application says", async () => {
@@ -947,4 +1082,22 @@ describe(QueryResults, () => {
       "color/red",
     ]);
   });
+
+  it.each([
+    ["rows", {}, "rows"],
+    ["headings", GROUPED, "headings"],
+    ["cards", { layout: "list" }, "cards"],
+  ])(
+    "holds the place of %s, reading nothing, until its catalog is read",
+    async (_, state, shape) => {
+      const catalog = { ...CATALOG, isLoading: true };
+      const reads = renderPage(state, serveReads(), { catalog });
+      await settle();
+
+      expect(countSkeletons(shape)).toBeGreaterThan(0);
+      expect(isBusy()).toBe(true);
+      expect(countAnnounced()).toBe(1);
+      expect([...reads.facetRequests, ...reads.rowRequests]).toHaveLength(0);
+    },
+  );
 });

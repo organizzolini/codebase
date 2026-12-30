@@ -295,6 +295,7 @@ describe("calendar search", () => {
           "sign",
           "element",
           "sign-portion",
+          "temporality",
           "simple-aspect",
           "direction",
           "duration",

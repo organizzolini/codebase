@@ -6,13 +6,13 @@ Call stacks traced through `projects/affirmancy/affirmancy-core`, deepest first.
 
 | Measure | Value |
 | --- | --- |
-| Callables | 221 |
-| Files | 52 |
-| Calls traced | 247 |
-| Call stacks | 4 |
-| Deepest stack | 13 |
+| Callables | 425 |
+| Files | 59 |
+| Calls traced | 469 |
+| Call stacks | 7 |
+| Deepest stack | 7 |
 | Stacks through recursion | 1 |
-| Unfollowable calls | 13 |
+| Unfollowable calls | 21 |
 
 ### Limits
 
@@ -21,68 +21,98 @@ What this project is judged against, as declared in its own `callidescope.config
 | Limit | Value |
 | --- | --- |
 | `maximumCallableDepth` | 17 |
-| `maximumCallableBreadth` | none |
+| `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 
-**1. `ReferenceDocumentService.run`** — depth ≥ 13 · orphan-root
+**1. `SourceExtractionService.serializer`** — depth 7 · orphan-root
 
 ```text
-🚀 ReferenceDocumentService.run(subjectReference: SubjectReference): Promise<ReferenceDocumentRun> [projects/affirmancy/affirmancy-core/src/modules/reference-document/reference-document.service.ts:76]
-   ↳ Writes the reference document as a new thread; a failure throws a `ThreadFailedError` carrying the thread id.
-  └─> ReferenceDocumentService.addNode(…)(…): Promise<UpdateType<{ modelCalls: BaseChannel<readonly ModelCall[], readonly ModelCall[] | OverwriteValue<readonly ModelCall[]>, unknown>; query: LastValue<string>; ... 5 more ...; tokenUsage: BaseChannel<...>; }>> [projects/affirmancy/affirmancy-core/src/modules/reference-document/reference-document.service.ts:86]
-    └─> ResearchGraphService.searchSources(state: ResearchState): Promise<ResearchUpdate> [projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:88]
-       ↳ Searches for the subject and returns the query and the rendered pages; fails with `NoSourcesError` if none could be…
-      └─> ResearchService.gatherSources(query: string): Promise<ResearchSource[]> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:160]
-         ↳ Returns the readable pages among the first twelve results, each cut to 32,000 characters; fails when none are left.
-        └─> ResearchService.map(…)(result: SearxngResult): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:163]
-          └─> ResearchService.extractResult(result: SearxngResult): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:48]
-             ↳ Downloads a result and extracts its text; `undefined` when either step gave nothing, the download having logged why.
-            └─> SourceDownloadService.download(url: string): Promise<string | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:314]
-               ↳ Returns the page's markup, or `undefined` after logging why the page was skipped.
-              └─> SourceDownloadService.fetchMarkup(url: string): Promise<string> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:133]
-                 ↳ Returns the page's markup, or throws the reason it is not worth keeping.
-                └─> SourceDownloadService.fetchPage(url: string, signal: AbortSignal): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:159]
-                   ↳ Requests the address and follows redirects by hand, checking each hop before requesting it; one timeout covers all.
-                  └─> SourceDownloadService.assertPublicAddress(address: string, signal: AbortSignal): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:48]
-                     ↳ Throws unless the address is a web address that resolves only to public IP addresses; the lookup honors the signal.
-                    └─> SourceDownloadService.raceAgainstSignal<Value>(pending: Promise<Value>, signal: AbortSignal): Promise<Value> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:377]
-                       ↳ Settles like `pending`, or rejects with the signal's reason once it aborts.
-                      └─> SourceDownloadService.anonymous(…): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:384]
-                        └─> SourceDownloadService.addEventListener(…)(): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:387]
+🚀 SourceExtractionService.serializer(node: Node): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:89]
+  └─> SourceExtractionService.renderNodeAsText(node: Node): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:174]
+     ↳ Renders a node as plain text, one line per block, so table cells, list items and headings stay apart.
+    └─> SourceExtractionService.writeNode(node: Node, separator: " " | "\n"): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:113]
+       ↳ What `separator` puts around a block: a newline in a page, a space in a cell.
+      └─> SourceExtractionService.writeRow(row: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:146]
+         ↳ A row's cells, each flattened to one line, between bars.
+        └─> SourceExtractionService.map(…)(cell: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:151]
+          └─> SourceExtractionService.map(…)(child: ChildNode): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:137]
+            └─> SourceExtractionService.isText(node: Node): node is Text [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:64]
+               ↳ Whether the node is a piece of text.
 ```
 
-**2. `renderNodeAsText`** — depth 6 · orphan-root
+**2. `GrammarBranchService.generate`** — depth ≥ 7 · orphan-root
 
 ```text
-🚀 renderNodeAsText(node: Node): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:20]
-   ↳ Renders a node as plain text, one line per block, so table cells, list items and headings stay apart.
-  └─> writeNode(node: Node, separator: " " | "\n"): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:59]
-     ↳ What `separator` puts around a block: a newline in a page, a space in a cell.
-    └─> writeRow(row: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:92]
-       ↳ A row's cells, each flattened to one line, between bars.
-      └─> map(…)(cell: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:97]
-        └─> map(…)(child: ChildNode): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:83]
-          └─> isText(node: Node): node is Text [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:43]
-             ↳ Whether the node is a piece of text.
+🚀 GrammarBranchService.generate(…): Promise<GeneratedCandidates> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:433]
+  └─> GrammarBranchService.generateRewrite(…): Promise<GeneratedCandidates> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:132]
+     ↳ Asks the creative tier to rewrite the clashing affirmation from its assigned facet; the candidate names the facet the…
+    └─> PromptService.affirmationsRewriteAffirmation(input: PromptRewriteAffirmationInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:254]
+       ↳ Asks for one clashing affirmation rewritten, with the facets, their usage and the wording to avoid.
+      └─> PromptService.grammarValues(grammar: PromptGrammar): Record<string, string> [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123]
+         ↳ The placeholders a grammar fills, as the Python prompts named them.
+        └─> PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+           ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+          └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+             ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+            └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
 ```
 
-**3. `transform(…)`** — depth 2 · orphan-root
+**3. `GrammarBranchService.generate`** — depth ≥ 7 · orphan-root
+
+```text
+🚀 GrammarBranchService.generate(…): Promise<GeneratedCandidates> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:478]
+  └─> GrammarBranchService.generateCandidates(…): Promise<GeneratedCandidates> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:88]
+     ↳ Asks the creative tier for one affirmation per pending facet and ties each answer to the facet it was requested for.
+    └─> PromptService.affirmationsGenerateAffirmations(input: PromptGenerateAffirmationsInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:212]
+       ↳ Asks for three affirmations in one grammar.
+      └─> PromptService.grammarValues(grammar: PromptGrammar): Record<string, string> [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123]
+         ↳ The placeholders a grammar fills, as the Python prompts named them.
+        └─> PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+           ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+          └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+             ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+            └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
+```
+
+<details>
+<summary>4 more call stacks</summary>
+
+**4. `AffirmationGraphService.swapFacet`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 AffirmationGraphService.swapFacet(stuckName: string): FacetSwap | undefined [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:135]
+  └─> FacetTurnService.swapFacet(…): FacetSwap | undefined [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:97]
+     ↳ Gives a running write the least-used facet that no write has and none got stuck on; none when there is no such facet.
+    └─> FacetAssignmentService.reserveFacets(…): (string | undefined)[] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:180]
+       ↳ One facet name per slot: each takes the least-used left that is not excluded, first in facet order, and counts as one…
+      └─> FacetAssignmentService.from(…)(): string | undefined [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:187]
+        └─> FacetAssignmentService.toSorted(…)(…): number [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:191]
+```
+
+**5. `reducer`** — depth 3 · orphan-root
+
+```text
+🚀 reducer(…): StoredAffirmation[] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.constants.ts:87]
+  └─> upsertStoredAffirmations(…): StoredAffirmation[] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.utilities.ts:8]
+     ↳ Replaces each stored affirmation whose id is in the update, in place, and appends the ids that are new.
+    └─> map(…)(entry: StoredAffirmation): [string, StoredAffirmation] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.utilities.ts:12]
+```
+
+**6. `GrammarBranchService.wanted`** — depth 3 · orphan-root
+
+```text
+🚀 GrammarBranchService.wanted(passed: readonly WrittenAffirmation[]): number [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:491]
+  └─> GrammarBranchService.pendingFacets(facets: readonly Facet[], kept: readonly WrittenAffirmation[]): PendingFacet[] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:173]
+     ↳ The facets no kept affirmation was written for yet, with their positions, in the grammar's facet order.
+    └─> GrammarBranchService.map(…)({ facetIndex }: WrittenAffirmation): number [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:177]
+```
+
+**7. `transform(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 transform(…)(texts: string[]): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.constants.ts:56]
   └─> map(…)(text: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.constants.ts:56]
-```
-
-<details>
-<summary>1 more call stacks</summary>
-
-**4. `sleep`** — depth 2 · orphan-root
-
-```text
-🚀 sleep(milliseconds: number): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:82]
-   ↳ Waits for real; the production `AFFIRMATION_RETRY_DELAY`.
-  └─> anonymous(resolve: (value: unknown) => void): void [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:83]
 ```
 
 </details>
@@ -91,67 +121,124 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `AffirmationGraphService.run` | 14 | `ResearchGraphService.beginThread`, `AffirmationGraphService.loadGrammars`, `AffirmationGraphService.addConditionalEdges(…)`, `AffirmationGraphService.addConditionalEdges(…)`, `AffirmationGraphService.addConditionalEdges(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.invokeThread(…)`, `invokeThread` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:385` |
-| `AffirmationGraphService.validateAffirmations` | 10 | `currentGrammar`, `AffirmationGraphService.reviewCandidate`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)`, `AffirmationGraphService.flatMap(…)`, `AffirmationGraphService.flatMap(…)`, `AffirmationGraphService.map(…)`, `sumTokenUsage`, `AffirmationGraphService.flatMap(…)`, `describeMissingAffirmations` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:471` |
-| `ThreadsService.viewThread` | 9 | `ThreadService.getWholeThread`, `ThreadService.getThread`, `parseThread`, `toThreadRow`, `ThreadNotFoundError.constructor`, `documentsOf`, `grammarsOf`, `threadViewExtrasOf`, `tokenUsageOf` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:140` |
+| `PromptService.affirmationsRewriteAffirmation` | 8 | `PromptService.messages`, `PromptService.subjectValues`, `PromptService.grammarValues`, `PromptService.map(…)`, `PromptService.map(…)`, `PromptService.facetDirection`, `PromptService.describeFacets`, `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:254` |
+| `GrammarBranchService.rewriteAffirmation` | 8 | `GrammarBranchService.writeUntilDone`, `GenerationService.updateText`, `GrammarBranchService.some(…)`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.sumTokenUsage`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:426` |
+| `FacetTurnService.swapFacet` | 7 | `FacetTurnService.map(…)`, `FacetAssignmentService.reserveFacets`, `FacetTurnService.map(…)`, `FacetTurnService.flatMap(…)`, `FacetTurnService.find(…)`, `FacetTurnService.map(…)`, `FacetTurnService.startWaiting` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:97` |
 
 <details>
-<summary>106 more callables</summary>
+<summary>202 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `formatThreadView` | 7 | `map(…)`, `formatHeader`, `section`, `fenced`, `flatMap(…)`, `map(…)`, `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:50` |
+| `GrammarBranchService.toBranchUpdate` | 7 | `GrammarBranchService.flatMap(…)`, `GrammarBranchService.pendingFacets`, `GrammarBranchService.reduce(…)`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.sumTokenUsage`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:309` |
+| `AffirmationGraphService.compileGraph` | 7 | `FacetTurnService.openTurns`, `AffirmationGraphService.addConditionalEdges(…)`, `AffirmationGraphService.addConditionalEdges(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addDocumentNodes` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:116` |
+| `AffirmationGraphService.run` | 7 | `ResearchGraphService.beginThread`, `AffirmationGraphService.loadGrammars`, `AffirmationGraphService.compileGraph`, `AffirmationGraphService.invokeThread(…)`, `ResearchGraphService.invokeThread`, `AffirmationGraphService.toKnownRepeats`, `AffirmationGraphService.outcomesInGrammarOrder` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:431` |
+| `ThreadsService.formatThreadView` | 7 | `ThreadsService.map(…)`, `ThreadsService.formatHeader`, `ThreadsService.section`, `ThreadService.fenced`, `ThreadsService.flatMap(…)`, `ThreadsService.map(…)`, `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:190` |
 | `SourceDownloadService.fetchMarkup` | 6 | `SourceDownloadService.fetchPage`, `SourceDownloadService.assertUsable`, `SourceDownloadService.decodeBody`, `SourceDownloadService.readBody`, `SourceDownloadSkip.constructor`, `SourceDownloadService.isBotChallenge` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:133` |
-| `writeNode` | 6 | `isText`, `isElement`, `writeRow`, `map(…)`, `breaksText`, `linePrefix` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:59` |
-| `AffirmationGraphService.generateAffirmations` | 6 | `currentGrammar`, `retryDelayMilliseconds`, `PromptService.affirmationsGenerateAffirmations`, `InferenceService.generateStructured`, `AffirmationGraphService.filter(…)`, `AffirmationGraphService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:321` |
-| `ResearchService.gatherSources` | 5 | `ResearchService.firstOfEachAddress`, `SearxngService.search`, `ResearchService.map(…)`, `ResearchService.selectSources`, `NoSourcesError.constructor` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:160` |
-| `ResearchGraphService.beginThread` | 5 | `ResearchService.requireSearxng`, `findSubject`, `CheckpointerService.startThread`, `CheckpointerService.saver`, `describeSubjectType` | `projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:51` |
-| `AffirmationGraphService.reviewCandidate` | 5 | `AffirmationGraphService.validate`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)`, `AffirmationGraphService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:139` |
-| `ReferenceDocumentService.run` | 5 | `ResearchGraphService.beginThread`, `ReferenceDocumentService.addNode(…)`, `ReferenceDocumentService.addNode(…)`, `ReferenceDocumentService.invokeThread(…)`, `invokeThread` | `projects/affirmancy/affirmancy-core/src/modules/reference-document/reference-document.service.ts:76` |
-| `describeGrammar` | 4 | `flatMap(…)`, `map(…)`, `grammarRules`, `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.utilities.ts:17` |
-| `AffirmationGraphService.loadGrammars` | 4 | `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:89` |
-| `ThreadsService.formatTable` | 4 | `ThreadsService.map(…)`, `ThreadsService.formatRow(…)`, `ThreadsService.formatRow`, `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:72` |
-| `grammarRules` | 3 | `filter(…)`, `map(…)`, `personRule` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.utilities.ts:61` |
-| `PromptService.affirmationsGenerateAffirmations` | 3 | `PromptService.messages`, `PromptService.subjectValues`, `PromptService.grammarValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:92` |
+| `SourceExtractionService.writeNode` | 6 | `SourceExtractionService.isText`, `SourceExtractionService.isElement`, `SourceExtractionService.writeRow`, `SourceExtractionService.map(…)`, `SourceExtractionService.breaksText`, `SourceExtractionService.linePrefix` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:113` |
+| `DistinctnessService.mergeClashGroups` | 6 | `DistinctnessService.map(…)`, `DistinctnessService.toSorted(…)`, `DistinctnessService.flatMap(…)`, `DistinctnessService.flatMap(…)`, `DistinctnessService.connectedIds`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:266` |
+| `GrammarBranchService.toAttempt` | 6 | `GrammarBranchService.flatMap(…)`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.filter(…)`, `GrammarBranchService.rejectedCandidates`, `GrammarBranchService.map(…)`, `GrammarBranchService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:291` |
+| `AffirmationGraphService.addDocumentNodes` | 6 | `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)`, `AffirmationGraphService.addNode(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:89` |
+| `ResearchService.gatherSources` | 5 | `ResearchService.firstOfEachAddress`, `SearxngService.search`, `ResearchService.map(…)`, `ResearchService.selectSources`, `NoSourcesError.constructor` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:184` |
+| `ResearchGraphService.beginThread` | 5 | `ResearchService.requireSearxng`, `SubjectService.findSubject`, `CheckpointerService.startThread`, `CheckpointerService.saver`, `PromptService.describeSubjectType` | `projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:54` |
+| `FacetAssignmentService.assignFacets` | 5 | `PromptService.affirmationsAssignFacets`, `InferenceService.generateStructured`, `FacetAssignmentService.fillMissing`, `FacetAssignmentService.keptFacets`, `FacetAssignmentService.assignRoundRobin` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:123` |
+| `DistinctnessService.map(…)` | 5 | `DistinctnessService.flatMap(…)`, `DistinctnessService.filter(…)`, `DistinctnessService.filter(…)`, `FacetAssignmentService.reserveFacets`, `DistinctnessService.find(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:68` |
+| `DistinctnessService.map(…)` | 5 | `DistinctnessService.filter(…)`, `DistinctnessService.filter(…)`, `DistinctnessService.map(…)`, `DistinctnessService.find(…)`, `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:239` |
+| `DistinctnessService.checkDistinctness` | 5 | `DistinctnessService.sortInGrammarOrder`, `DistinctnessService.findNearDuplicateGroups`, `DistinctnessService.tryJudgeDistinctness`, `DistinctnessService.mergeClashGroups`, `DistinctnessService.keepApprovals` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:399` |
+| `DistinctnessService.clashRewriteInputs` | 5 | `DistinctnessService.countFacetUsage`, `DistinctnessService.flatMap(…)`, `DistinctnessService.assignRewriteFacets`, `DistinctnessService.map(…)`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:434` |
+| `CandidateReviewService.reviewCandidate` | 5 | `CandidateReviewService.validate`, `CandidateReviewService.map(…)`, `CandidateReviewService.map(…)`, `CandidateReviewService.filter(…)`, `CandidateReviewService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/candidate-review/candidate-review.service.ts:81` |
+| `GrammarBranchService.writeAttempt` | 5 | `GrammarBranchService.flatMap(…)`, `GrammarBranchService.flatMap(…)`, `GrammarBranchService.reviewCandidates`, `GrammarBranchService.toAttempt`, `GrammarBranchService.describeShortfall` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:361` |
+| `ThreadsService.loadThread` | 5 | `ThreadService.getWholeThread`, `ThreadService.getThread`, `ThreadsService.parseThread`, `ThreadsService.toThreadRow`, `ThreadNotFoundError.constructor` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:250` |
+| `ThreadsService.viewThread` | 5 | `ThreadsService.loadThread`, `ThreadsService.documentsOf`, `ThreadsService.grammarsOf`, `ThreadsService.threadViewExtrasOf`, `ThreadsService.tokenUsageOf` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:383` |
+| `upsertStoredAffirmations` | 4 | `map(…)`, `map(…)`, `map(…)`, `filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.utilities.ts:8` |
+| `PromptService.affirmationsAssignFacets` | 4 | `PromptService.messages`, `PromptService.subjectValues`, `PromptService.describeFacets`, `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:196` |
+| `PromptService.affirmationsGenerateAffirmations` | 4 | `PromptService.messages`, `PromptService.subjectValues`, `PromptService.grammarValues`, `PromptService.describeFacets` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:212` |
+| `PromptService.describeGrammar` | 4 | `PromptService.flatMap(…)`, `PromptService.map(…)`, `PromptService.grammarRules`, `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312` |
+| `FacetAssignmentService.map(…)` | 4 | `FacetAssignmentService.reserveFacets`, `FacetAssignmentService.map(…)`, `FacetAssignmentService.find(…)`, `FacetAssignmentService.find(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:76` |
+| `DistinctnessService.findNearDuplicateGroups` | 4 | `DistinctnessService.map(…)`, `DistinctnessService.forEach(…)`, `DistinctnessService.flatMap(…)`, `DistinctnessService.connectedIds` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:133` |
+| `DistinctnessService.flatMap(…)` | 4 | `DistinctnessService.filter(…)`, `DistinctnessService.map(…)`, `DistinctnessService.groupOf`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:149` |
+| `DistinctnessService.keepApprovals` | 4 | `DistinctnessService.map(…)`, `DistinctnessService.map(…)`, `DistinctnessService.filter(…)`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:226` |
+| `FacetTurnService.takeTurn` | 4 | `FacetTurnService.waitForTurn`, `upsertStoredAffirmations`, `FacetTurnService.failWaiting`, `FacetTurnService.startWaiting` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:135` |
+| `GrammarBranchService.generateCandidates` | 4 | `PromptService.affirmationsGenerateAffirmations`, `GrammarBranchService.map(…)`, `InferenceService.generateStructured`, `GrammarBranchService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:88` |
+| `GrammarBranchService.storeKept` | 4 | `GrammarBranchService.toSorted(…)`, `GrammarBranchService.map(…)`, `GenerationService.addAffirmations`, `GrammarBranchService.toStoredAffirmations` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:230` |
+| `AffirmationGraphService.loadGrammars` | 4 | `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:219` |
+| `AffirmationGraphService.writeFacets` | 4 | `PromptService.affirmationsWriteFacets`, `InferenceService.generateStructured`, `AffirmationGraphService.refine(…)`, `AffirmationGraphService.distinctFacets` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:472` |
+| `ThreadsService.formatTable` | 4 | `ThreadsService.map(…)`, `ThreadsService.formatRow(…)`, `ThreadsService.formatRow`, `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:163` |
+| `PromptService.map(…)` | 3 | `PromptService.describeWritten`, `PromptService.describeRejected`, `PromptService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:59` |
+| `PromptService.facetDirection` | 3 | `PromptService.describeRejected`, `PromptService.describeWritten`, `PromptService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:89` |
+| `PromptService.grammarRules` | 3 | `PromptService.filter(…)`, `PromptService.map(…)`, `PromptService.personRule` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115` |
+| `PromptService.affirmationsJudgeDistinctness` | 3 | `PromptService.messages`, `PromptService.subjectValues`, `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:239` |
 | `SourceDownloadService.assertPublicAddress` | 3 | `SourceDownloadSkip.constructor`, `SourceDownloadService.raceAgainstSignal`, `SourceDownloadService.find(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:48` |
 | `SourceDownloadService.isBotChallenge` | 3 | `SourceDownloadService.replaceAll(…)`, `SourceDownloadService.titleOf`, `SourceDownloadService.visibleTextOf` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:333` |
-| `ResearchGraphService.searchSources` | 3 | `PromptService.searchSourcesQuery`, `ResearchService.gatherSources`, `ResearchService.renderSources` | `projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:88` |
-| `AffirmationGraphService.map(…)` | 3 | `toIdentifiedGrammar`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:128` |
-| `AffirmationGraphService.validate` | 3 | `PromptService.affirmationsValidateAffirmation`, `PromptService.affirmationsValidateAffirmationSubject`, `InferenceService.generateStructured` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:184` |
-| `grammarsOf` | 3 | `find(…)`, `filter(…)`, `describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:83` |
-| `PromptService.affirmationsAnalyzeDocument` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:76` |
-| `PromptService.affirmationsAnalyzeSources` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:84` |
-| `PromptService.affirmationsGenerateDocument` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:103` |
-| `PromptService.affirmationsGenerateDocumentFromSources` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:113` |
-| `PromptService.affirmationsValidateAffirmation` | 2 | `PromptService.messages`, `PromptService.grammarValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123` |
-| `PromptService.affirmationsValidateAffirmationSubject` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:133` |
-| `PromptService.searchSourcesQuery` | 2 | `renderTemplate`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:147` |
+| `ResearchGraphService.searchSources` | 3 | `PromptService.searchSourcesQuery`, `ResearchService.gatherSources`, `ResearchService.renderSources` | `projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:105` |
+| `FacetAssignmentService.assignRoundRobin` | 3 | `FacetAssignmentService.flatMap(…)`, `FacetAssignmentService.from(…)`, `FacetAssignmentService.from(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:33` |
+| `DistinctnessService.judgeDistinctness` | 3 | `PromptService.affirmationsJudgeDistinctness`, `InferenceService.generateStructured`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:189` |
+| `DistinctnessService.map(…)` | 3 | `DistinctnessService.filter(…)`, `DistinctnessService.map(…)`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:287` |
+| `FacetTurnService.shuffle` | 3 | `FacetTurnService.map(…)`, `FacetTurnService.toSorted(…)`, `FacetTurnService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:89` |
+| `CandidateReviewService.validate` | 3 | `PromptService.affirmationsValidateAffirmation`, `PromptService.affirmationsValidateAffirmationSubject`, `InferenceService.generateStructured` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/candidate-review/candidate-review.service.ts:42` |
+| `GrammarBranchService.generateRewrite` | 3 | `PromptService.affirmationsRewriteAffirmation`, `InferenceService.generateStructured`, `GrammarBranchService.cleanAffirmationText` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:132` |
+| `GrammarBranchService.writeGrammar` | 3 | `GrammarBranchService.writeUntilDone`, `GrammarBranchService.storeKept`, `GrammarBranchService.toBranchUpdate` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:473` |
+| `GrammarBranchService.generate` | 3 | `GrammarBranchService.swapStuckFacets`, `GrammarBranchService.pendingFacets`, `GrammarBranchService.generateCandidates` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:478` |
+| `AffirmationGraphService.addNode(…)` | 3 | `AffirmationGraphService.takeTurn(…)`, `FacetTurnService.takeTurn`, `AffirmationGraphService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:126` |
+| `AffirmationGraphService.map(…)` | 3 | `AffirmationGraphService.toIdentifiedGrammar`, `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:258` |
+| `ThreadsService.grammarsOf` | 3 | `ThreadsService.find(…)`, `ThreadsService.filter(…)`, `PromptService.describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:225` |
+| `PromptService.describeWritten` | 2 | `PromptService.map(…)`, `PromptService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:75` |
+| `PromptService.affirmationsAnalyzeDocument` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:180` |
+| `PromptService.affirmationsAnalyzeSources` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:188` |
+| `PromptService.affirmationsGenerateDocument` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:229` |
+| `PromptService.affirmationsValidateAffirmation` | 2 | `PromptService.messages`, `PromptService.grammarValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:275` |
+| `PromptService.affirmationsValidateAffirmationSubject` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:285` |
+| `PromptService.affirmationsWriteFacets` | 2 | `PromptService.messages`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:299` |
+| `PromptService.searchSourcesQuery` | 2 | `PromptService.renderTemplate`, `PromptService.subjectValues` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:354` |
 | `SearxngService.reach` | 2 | `SearxngTimeoutError.constructor`, `SearxngUnreachableError.constructor` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:35` |
 | `SearxngService.search` | 2 | `SearxngService.reach`, `SearxngService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:65` |
 | `SourceDownloadService.fetchPage` | 2 | `SourceDownloadService.assertPublicAddress`, `SourceDownloadSkip.constructor` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:159` |
 | `SourceDownloadService.download` | 2 | `SourceDownloadService.fetchMarkup`, `SourceDownloadService.describeFailure` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:314` |
-| `writeRow` | 2 | `filter(…)`, `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:92` |
+| `SourceExtractionService.writeRow` | 2 | `SourceExtractionService.filter(…)`, `SourceExtractionService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:146` |
 | `ResearchService.extractResult` | 2 | `SourceDownloadService.download`, `SourceExtractionService.extract` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:48` |
-| `ResearchService.selectSources` | 2 | `ResearchService.problemWith`, `ResearchService.truncate` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:107` |
-| `AffirmationGraphService.analyzeDocument` | 2 | `AffirmationGraphService.writeDocument`, `PromptService.affirmationsAnalyzeDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:245` |
-| `AffirmationGraphService.analyzeSources` | 2 | `AffirmationGraphService.writeDocument`, `PromptService.affirmationsAnalyzeSources` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:265` |
-| `AffirmationGraphService.finishGrammar` | 2 | `currentGrammar`, `GenerationService.addAffirmations` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:285` |
-| `AffirmationGraphService.generateDocument` | 2 | `AffirmationGraphService.writeDocument`, `PromptService.affirmationsGenerateDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:365` |
-| `ReferenceDocumentService.generateDocument` | 2 | `PromptService.affirmationsGenerateDocumentFromSources`, `InferenceService.generate` | `projects/affirmancy/affirmancy-core/src/modules/reference-document/reference-document.service.ts:49` |
-| `flatMap(…)` | 2 | `section`, `fenced` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:57` |
-| `threadViewExtrasOf` | 2 | `map(…)`, `filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:122` |
-| `formatModelCall` | 2 | `flatMap(…)`, `fenced` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:217` |
-| `ThreadsService.map(…)` | 2 | `ThreadsService.formatRow(…)`, `ThreadsService.formatRow` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:94` |
-| `ThreadsService.listThreads` | 2 | `ThreadService.listThreads`, `ThreadsService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:101` |
-| `ThreadsService.renderThread` | 2 | `ThreadsService.viewThread`, `formatThreadView` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:119` |
-| `ThreadsService.renderThreads` | 2 | `ThreadsService.listThreads`, `ThreadsService.formatTable` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:131` |
+| `ResearchService.selectSources` | 2 | `ResearchService.problemWith`, `ResearchService.truncate` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:131` |
+| `FacetAssignmentService.fillMissing` | 2 | `FacetAssignmentService.map(…)`, `FacetAssignmentService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:67` |
+| `FacetAssignmentService.from(…)` | 2 | `FacetAssignmentService.find(…)`, `FacetAssignmentService.facetsOfLabels` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:109` |
+| `FacetAssignmentService.reserveFacets` | 2 | `FacetAssignmentService.map(…)`, `FacetAssignmentService.from(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:180` |
+| `FacetAssignmentService.from(…)` | 2 | `FacetAssignmentService.toSorted(…)`, `FacetAssignmentService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:187` |
+| `DistinctnessService.assignRewriteFacets` | 2 | `DistinctnessService.map(…)`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:60` |
+| `DistinctnessService.connectedIds` | 2 | `DistinctnessService.rootOf`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:90` |
+| `DistinctnessService.map(…)` | 2 | `DistinctnessService.idOfLabel`, `DistinctnessService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:213` |
+| `DistinctnessService.flatMap(…)` | 2 | `DistinctnessService.filter(…)`, `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:282` |
+| `DistinctnessService.profileOf` | 2 | `DistinctnessService.filter(…)`, `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:298` |
+| `DistinctnessService.flatMap(…)` | 2 | `DistinctnessService.map(…)`, `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:444` |
+| `DistinctnessService.map(…)` | 2 | `DistinctnessService.find(…)`, `DistinctnessService.find(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:447` |
+| `DistinctnessService.map(…)` | 2 | `DistinctnessService.map(…)`, `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:468` |
+| `FacetTurnService.startWaiting` | 2 | `FacetTurnService.flatMap(…)`, `FacetTurnService.some(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:39` |
+| `GrammarBranchService.pendingFacets` | 2 | `GrammarBranchService.map(…)`, `GrammarBranchService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:173` |
+| `GrammarBranchService.flatMap(…)` | 2 | `GrammarBranchService.map(…)`, `GrammarBranchService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:189` |
+| `GrammarBranchService.writeUntilDone` | 2 | `RetryDelayService.wait`, `GrammarBranchService.writeAttempt` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:388` |
+| `AffirmationGraphService.addNode(…)` | 2 | `AffirmationGraphService.takeTurn(…)`, `FacetTurnService.takeTurn` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:149` |
+| `AffirmationGraphService.addConditionalEdges(…)` | 2 | `AffirmationGraphService.map(…)`, `DistinctnessService.clashRewriteInputs` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:177` |
+| `AffirmationGraphService.grammarSends` | 2 | `AffirmationGraphService.map(…)`, `FacetTurnService.shuffle` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:199` |
+| `AffirmationGraphService.outcomesInGrammarOrder` | 2 | `AffirmationGraphService.map(…)`, `AffirmationGraphService.toSorted(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:269` |
+| `AffirmationGraphService.flatMap(…)` | 2 | `AffirmationGraphService.map(…)`, `AffirmationGraphService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:319` |
+| `AffirmationGraphService.analyzeDocument` | 2 | `AffirmationGraphService.writeDocument`, `PromptService.affirmationsAnalyzeDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:351` |
+| `AffirmationGraphService.analyzeSources` | 2 | `AffirmationGraphService.writeDocument`, `PromptService.affirmationsAnalyzeSources` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:373` |
+| `AffirmationGraphService.generateDocument` | 2 | `AffirmationGraphService.writeDocument`, `PromptService.affirmationsGenerateDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:409` |
+| `ThreadsService.formatModelCall` | 2 | `ThreadsService.flatMap(…)`, `ThreadService.fenced` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:142` |
+| `ThreadsService.map(…)` | 2 | `ThreadsService.formatRow(…)`, `ThreadsService.formatRow` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:185` |
+| `ThreadsService.flatMap(…)` | 2 | `ThreadsService.section`, `ThreadService.fenced` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:199` |
+| `ThreadsService.threadViewExtrasOf` | 2 | `ThreadsService.map(…)`, `ThreadsService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:294` |
+| `ThreadsService.listThreads` | 2 | `ThreadService.listThreads`, `ThreadsService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:346` |
+| `ThreadsService.renderThread` | 2 | `ThreadsService.viewThread`, `ThreadsService.formatThreadView` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:362` |
+| `ThreadsService.renderThreads` | 2 | `ThreadsService.listThreads`, `ThreadsService.formatTable` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:374` |
+| `reducer` | 1 | `upsertStoredAffirmations` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.constants.ts:87` |
 | `transform(…)` | 1 | `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.constants.ts:56` |
-| `map(…)` | 1 | `toSpecifier` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.utilities.ts:30` |
-| `describeSubjectType` | 1 | `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.utilities.ts:35` |
-| `renderTemplate` | 1 | `replace(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.utilities.ts:43` |
-| `PromptService.grammarValues` | 1 | `describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:40` |
-| `PromptService.messages` | 1 | `renderTemplate` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:54` |
-| `SearxngUnreachableError.constructor` | 1 | `SearxngUnreachableError.describe` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:41` |
+| `PromptService.describeFacets` | 1 | `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:52` |
+| `PromptService.describeRejected` | 1 | `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:66` |
+| `PromptService.grammarValues` | 1 | `PromptService.describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123` |
+| `PromptService.messages` | 1 | `PromptService.renderTemplate` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137` |
+| `PromptService.map(…)` | 1 | `PromptService.describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:202` |
+| `PromptService.map(…)` | 1 | `PromptService.toSpecifier` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:325` |
+| `PromptService.describeSubjectType` | 1 | `PromptService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:330` |
+| `PromptService.renderTemplate` | 1 | `PromptService.replace(…)` | `projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338` |
+| `SearxngUnreachableError.constructor` | 1 | `SearxngUnreachableError.describe` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:49` |
 | `SearxngService.requireReachable` | 1 | `SearxngService.reach` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:58` |
 | `SourceDownloadService.find(…)` | 1 | `SourceDownloadService.isForbiddenAddress` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:64` |
 | `SourceDownloadService.assertUsable` | 1 | `SourceDownloadService.assertUsableHeaders` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:76` |
@@ -163,49 +250,88 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SourceDownloadService.visibleTextOf` | 1 | `SourceDownloadService.hiddenElementEnd` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:272` |
 | `SourceDownloadService.raceAgainstSignal` | 1 | `SourceDownloadService.anonymous` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:377` |
 | `SourceDownloadService.anonymous` | 1 | `SourceDownloadService.addEventListener(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:384` |
-| `renderNodeAsText` | 1 | `writeNode` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:20` |
-| `map(…)` | 1 | `writeNode` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:83` |
-| `map(…)` | 1 | `writeNode` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.utilities.ts:97` |
-| `SourceExtractionService.readOrWarn` | 1 | `SourceExtractionService.read` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:59` |
-| `SourceExtractionService.extract` | 1 | `SourceExtractionService.readOrWarn` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:74` |
-| `normalizeAddress` | 1 | `filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/research.utilities.ts:9` |
+| `SourceExtractionService.serializer` | 1 | `SourceExtractionService.renderNodeAsText` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:89` |
+| `SourceExtractionService.readOrWarn` | 1 | `SourceExtractionService.read` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:100` |
+| `SourceExtractionService.map(…)` | 1 | `SourceExtractionService.writeNode` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:137` |
+| `SourceExtractionService.map(…)` | 1 | `SourceExtractionService.writeNode` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:151` |
+| `SourceExtractionService.extract` | 1 | `SourceExtractionService.readOrWarn` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:162` |
+| `SourceExtractionService.renderNodeAsText` | 1 | `SourceExtractionService.writeNode` | `projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:174` |
 | `ResearchService.firstOfEachAddress` | 1 | `ResearchService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:67` |
-| `ResearchService.filter(…)` | 1 | `normalizeAddress` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:72` |
-| `ResearchService.map(…)` | 1 | `ResearchService.extractResult` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:163` |
-| `ResearchService.renderSources` | 1 | `ResearchService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:175` |
-| `ResearchService.requireSearxng` | 1 | `SearxngService.requireReachable` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:188` |
-| `invokeThread` | 1 | `ThreadFailedError.constructor` | `projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.utilities.ts:6` |
-| `describeMissingAffirmations` | 1 | `describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:42` |
-| `describeValidationFailure` | 1 | `describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:55` |
-| `sleep` | 1 | `anonymous` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:82` |
-| `sumTokenUsage` | 1 | `reduce(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:89` |
-| `toIdentifiedGrammar` | 1 | `toGrammarValue` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.utilities.ts:101` |
-| `AffirmationGraphService.map(…)` | 1 | `describeValidationFailure` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:162` |
-| `AffirmationGraphService.writeDocument` | 1 | `InferenceService.generate` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:223` |
-| `AffirmationGraphService.map(…)` | 1 | `cleanAffirmationText` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:344` |
-| `AffirmationGraphService.addNode(…)` | 1 | `ResearchGraphService.searchSources` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:402` |
-| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.analyzeSources` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:405` |
-| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.generateDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:408` |
-| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.analyzeDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:411` |
-| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.generateAffirmations` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:414` |
-| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.validateAffirmations` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:417` |
-| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.finishGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:420` |
-| `AffirmationGraphService.invokeThread(…)` | 1 | `recursionLimitFor` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:449` |
-| `ReferenceDocumentService.addNode(…)` | 1 | `ResearchGraphService.searchSources` | `projects/affirmancy/affirmancy-core/src/modules/reference-document/reference-document.service.ts:86` |
-| `ReferenceDocumentService.addNode(…)` | 1 | `ReferenceDocumentService.generateDocument` | `projects/affirmancy/affirmancy-core/src/modules/reference-document/reference-document.service.ts:89` |
-| `documentsOf` | 1 | `flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:31` |
-| `map(…)` | 1 | `formatGrammar` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:64` |
-| `map(…)` | 1 | `formatStep` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:77` |
-| `map(…)` | 1 | `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:137` |
-| `toThreadRow` | 1 | `parseThread` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:154` |
-| `formatGrammar` | 1 | `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:182` |
-| `map(…)` | 1 | `describeVerdict` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:193` |
-| `flatMap(…)` | 1 | `fenced` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:220` |
-| `formatStep` | 1 | `map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:230` |
-| `map(…)` | 1 | `formatModelCall` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.utilities.ts:233` |
-| `ThreadsService.map(…)` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:73` |
-| `ThreadsService.formatRow` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:80` |
-| `ThreadsService.flatMap(…)` | 1 | `toThreadRow` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:115` |
+| `ResearchService.filter(…)` | 1 | `ResearchService.normalizeAddress` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:72` |
+| `ResearchService.normalizeAddress` | 1 | `ResearchService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:94` |
+| `ResearchService.map(…)` | 1 | `ResearchService.extractResult` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:187` |
+| `ResearchService.renderSources` | 1 | `ResearchService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:199` |
+| `ResearchService.requireSearxng` | 1 | `SearxngService.requireReachable` | `projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:212` |
+| `ResearchGraphService.invokeThread` | 1 | `ThreadFailedError.constructor` | `projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:90` |
+| `FacetAssignmentService.facetsOfLabels` | 1 | `FacetAssignmentService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:55` |
+| `FacetAssignmentService.map(…)` | 1 | `FacetAssignmentService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:71` |
+| `FacetAssignmentService.keptFacets` | 1 | `FacetAssignmentService.from(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:104` |
+| `DistinctnessService.affirmationIndex` | 1 | `DistinctnessService.findIndex(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:48` |
+| `DistinctnessService.countFacetUsage` | 1 | `DistinctnessService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:122` |
+| `DistinctnessService.map(…)` | 1 | `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:126` |
+| `DistinctnessService.map(…)` | 1 | `DistinctnessService.profileOf` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:136` |
+| `DistinctnessService.forEach(…)` | 1 | `DistinctnessService.forEach(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:141` |
+| `DistinctnessService.forEach(…)` | 1 | `DistinctnessService.isNearDuplicate` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:142` |
+| `DistinctnessService.isNearDuplicate` | 1 | `DistinctnessService.sharedShare` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:177` |
+| `DistinctnessService.flatMap(…)` | 1 | `DistinctnessService.idOfLabel` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:216` |
+| `DistinctnessService.map(…)` | 1 | `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:246` |
+| `DistinctnessService.flatMap(…)` | 1 | `DistinctnessService.sanitizeGroup` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:273` |
+| `DistinctnessService.toSorted(…)` | 1 | `DistinctnessService.affirmationIndex` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:275` |
+| `DistinctnessService.sanitizeGroup` | 1 | `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:314` |
+| `DistinctnessService.sharedShare` | 1 | `DistinctnessService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:339` |
+| `DistinctnessService.sortInGrammarOrder` | 1 | `DistinctnessService.toSorted(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:350` |
+| `DistinctnessService.grammarPosition` | 1 | `DistinctnessService.findIndex(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:354` |
+| `DistinctnessService.toSorted(…)` | 1 | `DistinctnessService.grammarPosition` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:358` |
+| `DistinctnessService.tryJudgeDistinctness` | 1 | `DistinctnessService.judgeDistinctness` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:365` |
+| `DistinctnessService.textOf` | 1 | `DistinctnessService.find(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:437` |
+| `DistinctnessService.map(…)` | 1 | `DistinctnessService.textOf` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/distinctness/distinctness.service.ts:473` |
+| `FacetTurnService.waitForTurn` | 1 | `FacetTurnService.anonymous` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:57` |
+| `FacetTurnService.anonymous` | 1 | `FacetTurnService.startWaiting` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:61` |
+| `FacetTurnService.map(…)` | 1 | `FacetTurnService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-turn/facet-turn.service.ts:109` |
+| `CandidateReviewService.describeValidationFailure` | 1 | `PromptService.describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/candidate-review/candidate-review.service.ts:33` |
+| `CandidateReviewService.map(…)` | 1 | `CandidateReviewService.describeValidationFailure` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/candidate-review/candidate-review.service.ts:92` |
+| `RetryDelayService.wait` | 1 | `RetryDelayService.anonymous` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/retry-delay/retry-delay.service.ts:24` |
+| `GrammarBranchService.describeShortfall` | 1 | `PromptService.describeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:69` |
+| `GrammarBranchService.flatMap(…)` | 1 | `GrammarBranchService.cleanAffirmationText` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:108` |
+| `GrammarBranchService.rejectedCandidates` | 1 | `GrammarBranchService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:185` |
+| `GrammarBranchService.reviewCandidates` | 1 | `CandidateReviewService.reviewCandidate` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:206` |
+| `GrammarBranchService.sumTokenUsage` | 1 | `GrammarBranchService.reduce(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:253` |
+| `GrammarBranchService.swapStuckFacets` | 1 | `GrammarBranchService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:265` |
+| `GrammarBranchService.toStoredAffirmations` | 1 | `GrammarBranchService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:342` |
+| `GrammarBranchService.generate` | 1 | `GrammarBranchService.generateRewrite` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:433` |
+| `GrammarBranchService.wanted` | 1 | `GrammarBranchService.pendingFacets` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:491` |
+| `AffirmationGraphService.addNode(…)` | 1 | `ResearchGraphService.searchSources` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:95` |
+| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.analyzeSources` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:98` |
+| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.generateDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:101` |
+| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.analyzeDocument` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:104` |
+| `AffirmationGraphService.addNode(…)` | 1 | `AffirmationGraphService.writeFacets` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:107` |
+| `AffirmationGraphService.addNode(…)` | 1 | `FacetAssignmentService.assignFacets` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:110` |
+| `AffirmationGraphService.takeTurn(…)` | 1 | `GrammarBranchService.writeGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:130` |
+| `AffirmationGraphService.swapFacet` | 1 | `FacetTurnService.swapFacet` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:135` |
+| `AffirmationGraphService.addNode(…)` | 1 | `DistinctnessService.checkDistinctness` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:144` |
+| `AffirmationGraphService.takeTurn(…)` | 1 | `GrammarBranchService.rewriteAffirmation` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:155` |
+| `AffirmationGraphService.addConditionalEdges(…)` | 1 | `AffirmationGraphService.grammarSends` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:171` |
+| `AffirmationGraphService.distinctFacets` | 1 | `AffirmationGraphService.filter(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:191` |
+| `AffirmationGraphService.filter(…)` | 1 | `AffirmationGraphService.findIndex(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:193` |
+| `AffirmationGraphService.map(…)` | 1 | `AffirmationGraphService.facetsOfGrammar` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:201` |
+| `AffirmationGraphService.toIdentifiedGrammar` | 1 | `AffirmationGraphService.toGrammarValue` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:291` |
+| `AffirmationGraphService.toKnownRepeats` | 1 | `AffirmationGraphService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:314` |
+| `AffirmationGraphService.map(…)` | 1 | `AffirmationGraphService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:318` |
+| `AffirmationGraphService.writeDocument` | 1 | `InferenceService.generate` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:328` |
+| `AffirmationGraphService.refine(…)` | 1 | `AffirmationGraphService.distinctFacets` | `projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:492` |
+| `ThreadsService.documentsOf` | 1 | `ThreadsService.flatMap(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:94` |
+| `ThreadsService.formatGrammar` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:107` |
+| `ThreadsService.map(…)` | 1 | `ThreadsService.describeVerdict` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:118` |
+| `ThreadsService.flatMap(…)` | 1 | `ThreadService.fenced` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:145` |
+| `ThreadsService.formatStep` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:155` |
+| `ThreadsService.map(…)` | 1 | `ThreadsService.formatModelCall` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:158` |
+| `ThreadsService.map(…)` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:164` |
+| `ThreadsService.formatRow` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:171` |
+| `ThreadsService.map(…)` | 1 | `ThreadsService.formatGrammar` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:206` |
+| `ThreadsService.map(…)` | 1 | `ThreadsService.formatStep` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:219` |
+| `ThreadsService.map(…)` | 1 | `ThreadsService.map(…)` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:309` |
+| `ThreadsService.toThreadRow` | 1 | `ThreadsService.parseThread` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:326` |
+| `ThreadsService.flatMap(…)` | 1 | `ThreadsService.toThreadRow` | `projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:358` |
 
 </details>
 <!-- callidescope:end -->

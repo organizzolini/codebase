@@ -6,8 +6,8 @@ import {
 } from "../../../query-link/query-link.utilities";
 import { QueryPager } from "../../../query-pager/query-pager";
 import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
+import { FacetSkeleton } from "../facet-skeleton/facet-skeleton";
 
-import { FacetSkeleton } from "./components/facet-skeleton/facet-skeleton";
 import { FacetStatus } from "./components/facet-status/facet-status";
 import { useFacetEnd } from "./hooks/use-facet-end/use-facet-end";
 import { useKeptHeight } from "./hooks/use-kept-height/use-kept-height";
@@ -61,7 +61,7 @@ export function FacetFooter<TRow>(
     title,
     total,
   } = properties;
-  const { columns, defaultPageSize, layout, onChange, results, value } =
+  const { columnCount, defaultPageSize, layout, onChange, results, value } =
     settings;
 
   // 🪝 Hooks
@@ -98,7 +98,7 @@ export function FacetFooter<TRow>(
   const skeleton = isLoading ? (
     <FacetSkeleton
       cardMinimumWidth={settings.cardMinimumWidth}
-      columnCount={columns.length}
+      columnCount={columnCount}
       depth={path.length}
       height={height}
       holds={holds}
@@ -151,7 +151,7 @@ export function FacetFooter<TRow>(
             depth={path.length}
             end={end}
             isGrouped={isGrouped}
-            span={columns.length}
+            span={columnCount}
           >
             {content}
           </FooterRow>

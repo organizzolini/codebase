@@ -429,6 +429,68 @@ describe("query-link utilities", () => {
     });
   });
 
+  describe("toChosen before the defaults are read", () => {
+    const value: QueryState = { display: [], layout: "grid" };
+    const sorting = {
+      facets: [{ field: "weight", order: "ASCENDING" as const }],
+    };
+
+    it("never takes the lack of a slice for its removal", () => {
+      const next: QueryState = {
+        ...value,
+        grouping: { facets: [] },
+        layout: "rows",
+        selecting: { attributes: [] },
+        sorting: { facets: [] },
+      };
+
+      expect(toChosen(next, value, undefined)).toStrictEqual({
+        ...value,
+        layout: "rows",
+      });
+    });
+
+    it("keeps what the link names, a removal included", () => {
+      const named: QueryState = {
+        ...value,
+        grouping: { facets: ["kind"] },
+        selecting: { attributes: [], metrics: ["count"] },
+        sorting: { facets: [] },
+      };
+
+      expect(toChosen(named, named, undefined)).toStrictEqual(named);
+    });
+
+    it("writes the removal of what the link named, unless the view changes", () => {
+      const named: QueryState = {
+        ...value,
+        grouping: { facets: ["kind"] },
+        selecting: { attributes: ["weight"] },
+        sorting,
+      };
+
+      expect(toChosen(value, named, undefined)).toStrictEqual({
+        ...value,
+        grouping: { facets: [] },
+        selecting: { attributes: [] },
+        sorting: { facets: [] },
+      });
+
+      const viewed = { ...value, viewing: { view: "w" } };
+
+      expect(toChosen(viewed, named, undefined)).toStrictEqual(viewed);
+    });
+
+    it("lets the unread sort return once a relevance sort is cleared", () => {
+      const ranked: QueryState = {
+        ...value,
+        sorting: { facets: [{ field: "relevance", order: "DESCENDING" }] },
+      };
+
+      expect(toChosen(value, ranked, undefined)).toStrictEqual(value);
+    });
+  });
+
   describe("toChosen's grouping", () => {
     const grouping = { facets: ["kind"] };
     const defaults = { grouping, selecting: { attributes: ["weight"] } };

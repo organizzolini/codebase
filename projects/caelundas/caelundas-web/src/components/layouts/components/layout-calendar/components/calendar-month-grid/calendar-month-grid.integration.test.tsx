@@ -219,9 +219,7 @@ describe("the month's bars draw the groups the API counted", () => {
     await waitFor(() => {
       expect(
         [...readBars("month"), ...readBars("week")].map(
-          (bar) =>
-            within(bar).queryByTestId("layout-group-placeholder")?.children
-              .length,
+          (bar) => within(bar).queryByTestId("skeleton-pills")?.children.length,
         ),
       ).toStrictEqual([3, 3, 3, 3, 3, 3]);
     }, BUILDER_WAIT);
@@ -229,7 +227,7 @@ describe("the month's bars draw the groups the API counted", () => {
     held.release();
 
     await waitFor(() => {
-      expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+      expect(screen.queryByTestId("skeleton-pills")).toBeNull();
       expect(readBars("week")).toHaveLength(3);
     }, BUILDER_WAIT);
   });

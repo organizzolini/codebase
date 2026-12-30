@@ -24,8 +24,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { MockInstance } from "vitest";
 
 const { loadForms } = renderHook(() => useFormLoader()).result.current;
-const { readFacet, toRowsReader } = renderHook(() => useDictionaryReads())
-  .result.current;
+const { readFacet, readRows } = renderHook(() => useDictionaryReads()).result
+  .current;
 const { toShownQuery } = renderHook(() => useResultsShape()).result.current;
 
 /** Ends every read's time limit at once, returning the stand-in for `fetch`. */
@@ -67,13 +67,13 @@ describe("dictionary-page utilities", () => {
       { field: "text", operator: "MATCHES" as const, values: [" amo "] },
     ];
 
-    expect(findSearch(catalog, { filtering: { rules } })).toBe("amo");
+    expect(findSearch({ filtering: { rules } })).toBe("amo");
     expect(
-      findSearch(catalog, {
+      findSearch({
         filtering: { rules: [...rules, ...(filtering?.rules ?? [])] },
       }),
     ).toBe("rosa");
-    expect(findSearch(catalog, {})).toBe("");
+    expect(findSearch({})).toBe("");
   });
 
   it("reads no search from a pick that shares the search's either", () => {
@@ -87,11 +87,11 @@ describe("dictionary-page utilities", () => {
     };
 
     expect(
-      findSearch(catalog, {
+      findSearch({
         filtering: { rules: [picked, ...(filtering?.rules ?? [])] },
       }),
     ).toBe("rosa");
-    expect(findSearch(catalog, { filtering: { rules: [picked] } })).toBe("");
+    expect(findSearch({ filtering: { rules: [picked] } })).toBe("");
   });
 
   it("passes the attributes on as the API lists them", () => {
@@ -203,10 +203,7 @@ describe("dictionary-page utilities", () => {
       refusal,
     );
     await expect(
-      toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
-        { display: [], layout: "table" },
-        [],
-      ),
+      readRows({ display: [], layout: "table" }, []),
     ).rejects.toStrictEqual(refusal);
   });
 
@@ -232,10 +229,7 @@ describe("dictionary-page utilities", () => {
     const limit = vi.spyOn(AbortSignal, "timeout");
 
     await readCatalog(createQueryClient());
-    await toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
-      { display: [], layout: "table" },
-      [],
-    );
+    await readRows({ display: [], layout: "table" }, []);
     await readFacet(
       { display: [], grouping: { facets: ["gender"] }, layout: "table" },
       [],
@@ -262,7 +256,7 @@ describe("dictionary-page utilities", () => {
       async (client: QueryClient) =>
         client.query({
           queryFn: async ({ signal }) =>
-            toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(value, [], {
+            readRows(value, [], {
               signal,
             }),
           queryKey: ["lemmas", "rows"],

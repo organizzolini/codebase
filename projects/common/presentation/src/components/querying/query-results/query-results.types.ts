@@ -38,16 +38,30 @@ export interface QueryReadContext {
   signal: AbortSignal;
 }
 
+/** What a table's rows open into. */
+export interface QueryResultsDetail<TRow> {
+  /** What a row's caret calls it. */
+  nameOf: (row: TRow) => string;
+  /** What an open row shows, or undefined for one that does not open. */
+  render: (row: TRow) => ReactNode;
+  /** Drawn at the row's end, before the caret. */
+  renderEnd?: ((row: TRow) => ReactNode) | undefined;
+}
+
 /** What one page of results remembers. */
 export interface QueryResultsMemory {
   /** Drawn headings' path keys, by their facet's path key. */
   drawn: Map<string, readonly string[]>;
   /** A resized heading's path key, until it is back in view. */
   kept: Set<string>;
+  /** The rows open into a detail, by their path and `rowKey` as a path key. */
+  opened: Set<string>;
 }
 
 /** What every facet of the results is read and drawn with. */
 export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
+  /** How many columns a table has beside its carets', the end column included. */
+  columnCount: number;
   /** Rows per page while the query names none, from the catalog's sizes. */
   defaultPageSize: number;
   /** Whether results are table rows or cards. */
@@ -72,6 +86,8 @@ export interface QueryResultsShared<TRow> {
   describeFailure?:
     | ((error: Error) => QueryFailureDescription | undefined)
     | undefined;
+  /** What a table's rows open into; cards ignore it. */
+  detail?: QueryResultsDetail<TRow> | undefined;
   /** What is listed, in the plural, as in "The items could not be read". */
   noun: string;
   /**
@@ -100,7 +116,7 @@ export interface QueryResultsShared<TRow> {
   /** One row as a whole card. */
   renderCard: (row: TRow) => ReactNode;
   /** A cell for each column, the first a `th` with `scope="row"`. */
-  renderCells: (row: TRow) => ReactNode;
+  renderCells: (row: TRow, isOpen: boolean) => ReactNode;
   /** From `useResults`. */
   results: QueryResultsMemory;
   rowKey: (row: TRow) => string;

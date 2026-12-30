@@ -1,5 +1,4 @@
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
-import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type {
   QueryFacetAnswer,
   QueryRowsAnswer,
@@ -16,10 +15,8 @@ export interface UseDictionaryReadsResult {
     path: readonly string[],
     read?: Readonly<{ signal?: AbortSignal }>,
   ) => Promise<QueryFacetAnswer>;
-  /** Makes the rows reader. */
-  toRowsReader: (
-    catalog: Pick<DictionaryCatalog, "search">,
-  ) => (
+  /** Reads one page of lemmas. */
+  readRows: (
     query: QueryState,
     path: readonly string[],
     read?: Readonly<{ signal?: AbortSignal }>,

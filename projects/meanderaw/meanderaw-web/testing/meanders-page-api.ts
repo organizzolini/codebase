@@ -18,6 +18,10 @@ import type { QueryInput } from "../src/graphql/generated/operations";
 export interface MeandersPageApi {
   attributeReads: number;
   facets: QueryInput[];
+  /** What a read of the attributes fails with, if it does. */
+  failure: string | undefined;
+  /** Holds the attributes' answer until the function it returns is called. */
+  hold: () => () => void;
   /** Whether nothing matches. */
   isEmpty: boolean;
   rows: QueryInput[];
@@ -40,16 +44,31 @@ export const MEANDER: MeanderRow = {
 
 /** Serves the fixture attributes, one Arcade heading and one meander. */
 export function serveMeandersPageApi(): MeandersPageApi {
+  let held: Promise<void> = Promise.resolve();
   const api: MeandersPageApi = {
     attributeReads: 0,
     facets: [],
+    failure: undefined,
+    hold: () => {
+      let release = (): void => {};
+      held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      return release;
+    },
     isEmpty: false,
     rows: [],
   };
 
   serveGraphqlApi(
-    meanderawApi.query(AttributesDocument, () => {
+    meanderawApi.query(AttributesDocument, async () => {
       api.attributeReads += 1;
+      await held;
+
+      if (api.failure !== undefined) {
+        return HttpResponse.json({ errors: [{ message: api.failure }] });
+      }
 
       return HttpResponse.json({ data: { attributes: API_ATTRIBUTES } });
     }),

@@ -1,15 +1,14 @@
 import { QueryMenuReason } from "../../../../../../../query-menu-tree/components/query-menu-reason/query-menu-reason";
 import { QuerySearch } from "../../../../../../../query-menu-tree/components/query-search/query-search";
-import { QUERY_MENU_CUT_REASON } from "../../../../../../../query-menu-tree/query-menu-tree.constants";
 
 import type { QuerySearchProperties } from "../../../../../../../query-menu-tree/components/query-search/query-search";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The search box's props, and whether its matches were cut. */
+/** The search box's props, and why not every row is listed. */
 export interface SheetSearchProperties extends QuerySearchProperties {
-  isCut: boolean;
+  reason: string;
 }
 
 // 🧩 Component
@@ -20,7 +19,7 @@ export interface SheetSearchProperties extends QuerySearchProperties {
 export function SheetSearch(
   properties: Readonly<SheetSearchProperties>,
 ): ReactNode {
-  const { className = "shrink-0 px-2", isCut, ...search } = properties;
+  const { className = "shrink-0 px-2", reason, ...search } = properties;
   const { onChange, query } = search;
 
   // 🪝 Hooks
@@ -50,7 +49,7 @@ export function SheetSearch(
         {...search}
         className="p-1 [&_[data-slot=input-group]]:h-11 [&_input]:h-11"
       />
-      <QueryMenuReason reason={isCut ? QUERY_MENU_CUT_REASON : ""} />
+      <QueryMenuReason reason={reason} />
     </div>
   );
 }

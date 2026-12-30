@@ -97,7 +97,7 @@ export function listChartMetrics(
 }
 
 /**
- * The metrics a layout shows: the link's, else the layout's defaults; none until the catalog loads.
+ * The metrics a layout shows: the link's, else the layout's defaults.
  */
 export function resolveMetrics(
   catalog: Readonly<MetricCatalog>,
@@ -106,10 +106,7 @@ export function resolveMetrics(
 ): readonly string[] {
   const metricLayout = isMetricLayout(layout) ? layout : "charts";
   // The loader has refused a link naming a metric the catalog does not hold.
-  const chosen =
-    slugs?.length && catalog.bySlug.size > 0
-      ? slugs
-      : catalog.defaults[metricLayout];
+  const chosen = slugs?.length ? slugs : catalog.defaults[metricLayout];
 
   return layout === "charts" ? listChartMetrics(catalog, chosen) : chosen;
 }

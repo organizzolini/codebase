@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { createApiReader } from "@codebase/presentation";
 
-import type { NumbersCatalogView } from "./numbers-page.types";
+import type { ApiAttributes, NumbersCatalogView } from "./numbers-page.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🔐 Private Constants
@@ -66,3 +66,15 @@ export const queryApi = createApiReader({
     .catch(DEFAULT_ENUMERRANS_API_URL)
     .parse(environment["VITE_ENUMERRANS_API_URL"]),
 });
+
+/** What stands for the API's answer until it is read. */
+export const EMPTY_ATTRIBUTES: ApiAttributes = {
+  attributes: [],
+  limits: {
+    filterNodes: Number.POSITIVE_INFINITY,
+    groupingFacets: Number.POSITIVE_INFINITY,
+    selectingAttributes: Number.POSITIVE_INFINITY,
+    sortingFacets: Number.POSITIVE_INFINITY,
+  },
+  metrics: [],
+};

@@ -67,7 +67,7 @@ export function AttributeResults(
         toIcon={properties.toIcon}
         view={view}
       />
-      {rows.length === 0 ? (
+      {rows.length === 0 && view.isLoading !== true ? (
         <p className="text-muted-foreground px-3 py-1.5 text-sm">
           No attributes match.
         </p>

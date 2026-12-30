@@ -1,3 +1,4 @@
+import { LayoutLoading } from "../layouts-skeleton/components/layout-loading/layout-loading";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
@@ -88,13 +89,17 @@ export interface LayoutsProperties {
    */
   grouping: FacetsGrouping;
   /**
+   * Draws the layout's skeleton in its place; the skyfield has none.
+   */
+  isLoading?: boolean;
+  /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
   /**
    * The month when absent.
    */
-  layout?: LayoutName;
+  layout: LayoutName;
   /**
    * What the load read for the metric layout; none until it lands.
    */
@@ -153,8 +158,9 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     className,
     events: loadedEvents,
     grouping,
-    layout = "calendar-month",
+    layout,
     scale = DEFAULT_TIMELINE_SCALE,
+    sort,
     timeZone,
     tree,
     valuedAttributes,
@@ -177,12 +183,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   });
 
   // 🏗 Setup
-  const groups = {
-    groupColors,
-    grouping,
-    sort: properties.sort,
-    valuedAttributes,
-  };
+  const groups = { groupColors, grouping, sort, valuedAttributes };
   const shared = {
     anchor,
     className: layoutClassName,
@@ -218,7 +219,14 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         {above}
-        {layout === "skyfield" ? (
+        {properties.isLoading ? (
+          <LayoutLoading
+            {...shared}
+            {...range}
+            layout={layout}
+            scale={scale}
+          />
+        ) : layout === "skyfield" ? (
           <LayoutSkyfield
             {...shared}
             {...range}
@@ -234,11 +242,10 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
-            lastDay={properties.lastDay}
+            {...range}
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
-            onRangeChange={properties.onRangeChange}
             onSortChange={properties.onSortChange}
             scale={scale}
             tree={tree}
@@ -257,16 +264,14 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : (
           <LayoutCalendar
             {...listed}
+            {...groups}
             allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
-            groupColors={groupColors}
-            grouping={grouping}
             layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
             tree={tree}
-            valuedAttributes={valuedAttributes}
           />
         )}
         {/* A phone's query bar ends the page, leaving room for itself. */}

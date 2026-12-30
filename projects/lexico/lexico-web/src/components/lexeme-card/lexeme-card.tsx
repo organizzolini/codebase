@@ -1,11 +1,8 @@
 import { Card, CardContent } from "@codebase/presentation";
 
-import { LexemeEtymology } from "./components/lexeme-etymology/lexeme-etymology";
-import { LexemeForms } from "./components/lexeme-forms/lexeme-forms";
 import { LexemeHeader } from "./components/lexeme-header/lexeme-header";
 import { LexemeMatchedForms } from "./components/lexeme-matched-forms/lexeme-matched-forms";
-import { LexemePronunciations } from "./components/lexeme-pronunciations/lexeme-pronunciations";
-import { LexemeTranslations } from "./components/lexeme-translations/lexeme-translations";
+import { LexemeSections } from "./components/lexeme-sections/lexeme-sections";
 import { useLexemeWords } from "./hooks/use-lexeme-words/use-lexeme-words";
 import { DEFAULT_PARTS } from "./lexeme-card.constants";
 
@@ -75,22 +72,11 @@ export function LexemeCard(
               {describeFrequency(frequency)}
             </p>
           )}
-          {parts.has("translations") && (
-            <LexemeTranslations translations={result.translations} />
-          )}
-          {parts.has("inflected-forms") && (
-            <LexemeForms
-              lexemeId={result.id}
-              loadForms={loadForms}
-              partOfSpeech={result.partOfSpeech}
-            />
-          )}
-          {parts.has("pronunciation") && (
-            <LexemePronunciations pronunciations={result.pronunciations} />
-          )}
-          {parts.has("etymology") && (
-            <LexemeEtymology etymology={result.etymology} />
-          )}
+          <LexemeSections
+            loadForms={loadForms}
+            parts={parts}
+            result={result}
+          />
         </CardContent>
       </Card>
     </div>

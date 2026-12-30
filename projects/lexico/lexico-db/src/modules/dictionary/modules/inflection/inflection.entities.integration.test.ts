@@ -9,6 +9,7 @@ import {
 } from "@codebase/persistence/testing";
 
 import { Migration1798200000000 } from "../../../../../migrations/1798200000000-migration";
+import { ANALYTICAL_INGEST_JOB } from "../../../../../testing/undo-migrations";
 import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
@@ -17,9 +18,6 @@ import {
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 
 // 🔐 Private Constants
-
-/** The analytical ingest's job: its database, then its schema. */
-const JOB = "ingest_analytical_data/lexico_testing/lexico";
 
 /** Starting Postgres and running every migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -84,13 +82,13 @@ describe("analytical tables", { timeout: 60_000 }, () => {
 
   /** The tests run the job's command themselves, so the schedule must not. */
   async function deactivateJob(): Promise<void> {
-    await pauseCronJob(container.admin, JOB);
+    await pauseCronJob(container.admin, ANALYTICAL_INGEST_JOB);
   }
 
   async function jobs(): Promise<unknown[]> {
     return admin.query<unknown[]>(
       "SELECT database, username FROM cron.job WHERE jobname = $1",
-      [JOB],
+      [ANALYTICAL_INGEST_JOB],
     );
   }
 
@@ -98,7 +96,7 @@ describe("analytical tables", { timeout: 60_000 }, () => {
   async function runJob(): Promise<void> {
     const [job] = await admin.query<{ command: string }[]>(
       "SELECT command FROM cron.job WHERE jobname = $1",
-      [JOB],
+      [ANALYTICAL_INGEST_JOB],
     );
     await owner.query(job?.command ?? "missing job");
   }

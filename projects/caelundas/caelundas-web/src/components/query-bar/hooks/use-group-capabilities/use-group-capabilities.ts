@@ -45,7 +45,7 @@ export function useGroupCapabilities(
     const reason = `Set by the ${LAYOUT_LABELS[layout]} layout`;
     const toFacets = (periods: readonly DerivedPeriodId[]): QueryFacetModel[] =>
       periods.map((period) => {
-        const label = names.get(period) ?? period;
+        const label = names.get(period) ?? toWord(period);
 
         return {
           icon: createElement(AttributeLead, {
@@ -98,4 +98,11 @@ export function useGroupCapabilities(
     onCollapseAll,
     onExpandAll,
   };
+}
+
+// 🔏 Private Functions
+
+/** A period's slug as a word, for while the answer that names it is unread. */
+function toWord(slug: string): string {
+  return `${slug.charAt(0).toUpperCase()}${slug.slice(1)}`;
 }

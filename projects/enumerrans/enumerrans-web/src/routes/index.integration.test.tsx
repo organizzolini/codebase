@@ -99,7 +99,9 @@ describe("index", () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Layout" })).getByRole(
         "button",
-        { name: /Layout/u },
+        {
+          name: /Layout/u,
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
@@ -216,7 +218,7 @@ describe("index", () => {
       filtering: { rules },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "odd" }));
+    fireEvent.click(await screen.findByRole("button", { name: "odd" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: "odd" }));
 
     await waitFor(() => {
@@ -434,7 +436,9 @@ describe("index", () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Layout" })).getByRole(
         "button",
-        { name: /Layout/u },
+        {
+          name: /Layout/u,
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
@@ -533,5 +537,51 @@ describe("index", () => {
       screen.findByRole("heading", { name: "Not found" }),
     ).resolves.toBeDefined();
     expect(screen.getByText("This page does not exist.")).toBeDefined();
+  });
+
+  it("shows and changes a link's query while the attributes are read", async () => {
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { api, router } = await renderNumbersRoute(
+      link({
+        filtering: {
+          rules: [{ field: "parity", operator: "IS", values: ["even"] }],
+        },
+        grouping: { facets: ["parity"] },
+      }),
+      () => {
+        serveGraphqlApi(
+          enumerransApi.query(AttributesDocument, async () => {
+            await held;
+
+            return HttpResponse.json({
+              data: { attributes: FIXTURE_ATTRIBUTES },
+            });
+          }),
+        );
+      },
+    );
+
+    const filter = await screen.findByRole("group", { name: "Filter" });
+    expect(within(filter).getByText(/Even/u)).toBeDefined();
+    const group = screen.getByRole("group", { name: "Group" });
+
+    // Removed before anything is read, so that it is never asked for.
+    fireEvent.click(within(group).getByRole("button", { name: "Parity" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Remove/u }));
+    await waitFor(() => {
+      expect(router.state.location.search.grouping?.facets).toStrictEqual([]);
+    });
+    expect(api.facetRequests).toHaveLength(0);
+    expect(api.numbersRequests).toHaveLength(0);
+
+    release?.();
+
+    await screen.findByRole("link", { name: "4" });
+    expect(screen.getByRole("group", { name: "Filter" })).toBe(filter);
+    expect(api.facetRequests).toHaveLength(0);
+    expect(api.numbersRequests).toHaveLength(1);
   });
 });

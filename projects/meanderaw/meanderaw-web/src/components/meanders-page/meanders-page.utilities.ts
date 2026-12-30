@@ -9,21 +9,24 @@ import type {
   MeandersCatalog,
   MeandersDefaults,
 } from "./meanders-page.types";
-import type { QueryState } from "@codebase/presentation";
-import type { QueryClient } from "@tanstack/react-query";
+import type { CatalogQueryOptions, QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
-/** Every attribute and limit, which the client asks for once. */
-export async function readAttributes(
-  queryClient: QueryClient,
-): Promise<ApiAttributes> {
-  const { attributes } = await queryClient.query({
-    queryFn: async ({ signal }) => queryApi(AttributesDocument, {}, { signal }),
-    queryKey: ["attributes"],
-  });
+/** How the query bar's catalog is read, which the client asks for once. */
+export function toCatalogOptions(): CatalogQueryOptions<
+  ApiAttributes,
+  MeandersCatalog
+> {
+  return {
+    queryFn: async ({ signal }) => {
+      const { attributes } = await queryApi(AttributesDocument, {}, { signal });
 
-  return attributes;
+      return attributes;
+    },
+    queryKey: ["attributes"],
+    select: toQueryCatalog,
+  };
 }
 
 /**

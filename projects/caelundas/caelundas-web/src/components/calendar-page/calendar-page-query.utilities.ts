@@ -2,8 +2,11 @@ import { hashKey, noop } from "@tanstack/react-query";
 
 import { readDates } from "@codebase/presentation";
 
-import { findValuedAttributes } from "../calendar-frame/events-api.utilities";
-import { OPENING_VIEW_ID } from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
+import { attributesOptions } from "../calendar-frame/events-api.utilities";
+import {
+  OPENING_VIEW_ID,
+  VIEWS,
+} from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { listKnownViews } from "../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { getCalendarReloadKey } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { readDateView } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
@@ -16,7 +19,10 @@ import {
 } from "./components/index-calendar/calendar-loader.utilities";
 import { parseCalendarDate } from "./components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
-import type { ReadOptions } from "../calendar-frame/events-api.types";
+import type {
+  AttributeAnswer,
+  ReadOptions,
+} from "../calendar-frame/events-api.types";
 import type { ViewSearch } from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type { CalendarSearch } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./components/index-calendar/calendar-loader.types";
@@ -72,17 +78,16 @@ export async function primeCalendarPage(
 }
 
 /**
- * The opening view in the database's attributes, none where it has none of them. Its valued attributes are the page's own read.
+ * The opening view, in the attributes the database has: whole while they are unread, none where it has none.
  */
-export async function readOpeningView(
+export function readOpeningView(
   client: QueryClient,
   search: CalendarSearch,
-): Promise<undefined | ViewSearch> {
-  const valuedAttributes = await findValuedAttributes(
-    client,
-    readWindowDays(search),
-  );
-  const views = listKnownViews(valuedAttributes);
+): undefined | ViewSearch {
+  const { queryKey } = attributesOptions(readWindowDays(search));
+  const answer = client.getQueryData<AttributeAnswer>(queryKey);
+  const views =
+    answer === undefined ? VIEWS : listKnownViews(answer.valuedAttributes);
 
   return views.find(({ id }) => id === OPENING_VIEW_ID)?.search;
 }

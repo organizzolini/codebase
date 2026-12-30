@@ -32,9 +32,7 @@ describe(useDictionaryQuery, () => {
       handleChange: result.current.handleChange,
       headers: [
         { name: "Lemma", slug: "lemma" },
-        { name: "Principal parts", slug: "principal-parts" },
         { name: "Translations", slug: "translations" },
-        { name: "Inflection", slug: "inflection" },
       ],
       notice: undefined,
       onTotal: result.current.onTotal,

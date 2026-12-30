@@ -14,7 +14,7 @@ import { useDictionaryReads } from "./use-dictionary-reads";
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
 import type { ApiLemma } from "../../dictionary-page.types";
 
-const { toRowsReader } = renderHook(() => useDictionaryReads()).result.current;
+const { readRows } = renderHook(() => useDictionaryReads()).result.current;
 
 /** A lemma as a page of the search's results reads it. */
 const toLemmaResult = async (
@@ -23,10 +23,7 @@ const toLemmaResult = async (
 ): Promise<LexemeResult> => {
   const api = serveDictionaryApi();
   api.lemmas = [lemma];
-  const read = toRowsReader({
-    search: [{ field: "text", operator: "MATCHES" }],
-  });
-  const { rows } = await read(
+  const { rows } = await readRows(
     {
       display: [],
       filtering: {
@@ -94,7 +91,7 @@ describe(useDictionaryReads, () => {
 
     expect(result.current).toStrictEqual({
       readFacet: expect.any(Function) as unknown,
-      toRowsReader: expect.any(Function) as unknown,
+      readRows: expect.any(Function) as unknown,
     });
   });
 });
