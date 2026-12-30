@@ -17,7 +17,7 @@ export interface ImportTarget {
   /** Rows of `sql` run against the target. */
   readonly rows: (sql: string) => Promise<unknown[]>;
 
-  /** Runs `postgresql-import` of the dump with `argv`, into this target by default. */
+  /** Imports the dump with `argv`, into this target by default. */
   readonly runImport: (
     argv: readonly string[],
     targetUri?: string,
@@ -48,30 +48,38 @@ export async function startImportTarget({
   sourceSql,
   tables,
 }: ImportTargetOptions): Promise<ImportTarget> {
-  const [source, target] = await Promise.all([
-    startPostgresContainer({ migrations: [], project: "fixture" }),
-    startPostgresContainer({ migrations: [], project: "fixture" }),
-  ]);
-  const [sourceDataSource, targetDataSource] = await Promise.all([
-    connectDataSource(source.connection),
-    connectDataSource(target.connection),
-  ]);
-
-  await sourceDataSource.query(sourceSql);
-  const exported = await runCliCommandLine({
-    argv: [
-      "postgresql-export",
-      "--source-uri",
-      postgresUri(source.connection),
-      ...tableOptions(tables),
-      ...content,
-      "--file",
-      dump,
-    ],
+  const source = await startPostgresContainer({
+    migrations: [],
+    project: "fixture",
   });
-  if (exported.exitCode !== 0) throw new Error(exported.stderr);
-  await sourceDataSource.destroy();
-  await source.stop();
+  try {
+    const dataSource = await connectDataSource(source.connection);
+    try {
+      await dataSource.query(sourceSql);
+    } finally {
+      await dataSource.destroy();
+    }
+    const exported = await runCliCommandLine({
+      argv: [
+        "postgresql-export",
+        "--source-uri",
+        postgresUri(source.connection),
+        ...tableOptions(tables),
+        ...content,
+        "--file",
+        dump,
+      ],
+    });
+    if (exported.exitCode !== 0) throw new Error(exported.stderr);
+  } finally {
+    await source.stop();
+  }
+
+  const target = await startPostgresContainer({
+    migrations: [],
+    project: "fixture",
+  });
+  const targetDataSource = await connectDataSource(target.connection);
 
   return {
     close: async () => {

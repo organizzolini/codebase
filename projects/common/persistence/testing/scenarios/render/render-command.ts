@@ -195,10 +195,7 @@ export function drawModel(file: string, direction: Direction): string {
 
 /** Writes the diagrams expected of a flowchart that runs in `direction`. */
 export function expectedDiagrams(direction: Direction): {
-  /**
-   * The diagram of `lines` as stdout holds it: indented under its header and
-   * the styles of the classes the lines use.
-   */
+  /** The diagram of `lines`, with the styles they use, as stdout holds it. */
   readonly drawnDiagram: (lines: readonly string[]) => string;
 
   /** A `subgraph` block: its numbered id, title, direction and lines. */
