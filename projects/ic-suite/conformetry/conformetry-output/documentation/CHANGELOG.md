@@ -1,3 +1,19 @@
+## 0.0.166 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.161
+
+## 0.0.165 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.160
+
 ## 0.0.164 (2026-12-30)
 
 ### 🧱 Updated Dependencies

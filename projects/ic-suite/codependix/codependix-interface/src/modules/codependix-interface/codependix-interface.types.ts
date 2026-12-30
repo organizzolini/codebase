@@ -112,7 +112,7 @@ export interface CodependixConfiguration {
   projectTsconfigPath: string;
   /**
    * Export configuration for the Workspace Graph, exported once for the whole
-   * repository. Unaffected by `include`/`exclude`; `--projects`/`--tags` narrow its nodes.
+   * repository. Unaffected by `include`/`exclude`; a `--projects`/`--tags` run never writes or checks it.
    */
   workspace?: CodependixWorkspaceConfiguration | undefined;
 }
@@ -192,8 +192,18 @@ export interface GraphRunOutcome {
   results: ProjectRunResult[];
 }
 
+/** Section heading auto-created when an anchored destination is missing. */
+export interface MarkdownSectionArguments {
+  introLine: string;
+  /**
+   * The `### <subheading>` above the anchor block; `undefined` for the
+   * workspace README, whose anchor sits directly under its heading.
+   */
+  subheading: string | undefined;
+}
+
 /** Command-line options `codependix` accepts. */
-export interface MapCommandOptions {
+export interface MeasureCommandOptions {
   /**
    * The findings `--check` gates, unparsed. `true` (a bare flag) is refused,
    * not read as a shorthand; see `ConfigurationService.selectMode`.
@@ -235,25 +245,15 @@ export interface MapCommandOptions {
   /** Builds, checks, and writes the `nxProjects` graph type for this run. */
   nxProjects?: boolean | undefined;
   /**
-   * Projects to export for beyond what `include` already selects, unparsed.
+   * Projects to select instead of those `include` selects, unparsed.
    *
    * Comma-separated globs matched against a project's name or its
    * workspace-relative root.
    */
   projects?: string | undefined;
-  /** Nx tags to export for beyond what `include` selects, unparsed. */
+  /** Nx tags to select by instead of `include`, unparsed. */
   tags?: string | undefined;
   write?: boolean | undefined;
-}
-
-/** Section heading auto-created when an anchored destination is missing. */
-export interface MarkdownSectionArguments {
-  introLine: string;
-  /**
-   * The `### <subheading>` above the anchor block; `undefined` for the
-   * workspace README, whose anchor sits directly under its heading.
-   */
-  subheading: string | undefined;
 }
 
 /** Command-line options `codependix path` accepts. */

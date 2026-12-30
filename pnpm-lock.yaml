@@ -2760,6 +2760,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -2799,6 +2802,9 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/core':
+        specifier: catalog:ic-suite
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -2808,10 +2814,16 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -2989,10 +3001,16 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3121,6 +3139,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3178,10 +3199,16 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3264,9 +3291,6 @@ importers:
       jiti:
         specifier: 'catalog:'
         version: 2.7.0
-      prompts:
-        specifier: 'catalog:'
-        version: 2.4.2
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -3289,9 +3313,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      '@types/prompts':
-        specifier: 'catalog:'
-        version: 2.4.9
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -3365,7 +3386,13 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing

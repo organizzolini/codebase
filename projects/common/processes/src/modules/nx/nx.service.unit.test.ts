@@ -1,4 +1,12 @@
-import { existsSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -12,6 +20,15 @@ import { NxService } from "./nx.service";
 
 import type { FakeExecutionCall } from "../../../testing/fake-processes/fake-processes.types";
 import type { ExecutionResult } from "../execution/execution.types";
+
+/** How the installed Nx is started: by `node`, naming no package manager. */
+const NX = [
+  process.execPath,
+  path.join(
+    path.dirname(createRequire(import.meta.url).resolve("nx/package.json")),
+    "dist/bin/nx.js",
+  ),
+] as const;
 
 /** A service whose `nx affected` writes `graph` where it is told to. */
 async function buildAffected(
@@ -54,14 +71,33 @@ describe(NxService, () => {
     expect(instance).toBeInstanceOf(NxService);
   });
 
-  it("runs nx through pnpm exec", async () => {
+  it("runs the installed Nx with node", async () => {
     expect.hasAssertions();
 
     const { fake, instance } = await buildProcessesTestingModule(NxService);
 
     instance.run(["run", "app:build"], { output: "inherit" });
 
-    expect(fake.commands).toStrictEqual(["pnpm exec nx run app:build"]);
+    expect(fake.commands).toStrictEqual([`${NX.join(" ")} run app:build`]);
+  });
+
+  it("runs the Nx of the workspace it runs in", async () => {
+    expect.hasAssertions();
+
+    const workspace = mkdtempSync(path.join(tmpdir(), "nx-workspace-"));
+    const installed = path.join(workspace, "node_modules/nx");
+    mkdirSync(installed, { recursive: true });
+    writeFileSync(
+      path.join(installed, "package.json"),
+      JSON.stringify({ bin: { nx: "./bin/nx.js" }, name: "nx" }),
+    );
+    const { fake, instance } = await buildProcessesTestingModule(NxService);
+
+    instance.run(["graph"], { cwd: workspace });
+    rmSync(workspace, { force: true, recursive: true });
+
+    expect(fake.commands[0]).toMatch(/node_modules\/nx\/bin\/nx\.js graph$/);
+    expect(fake.commands[0]).toContain(path.basename(workspace));
   });
 
   it("writes the project graph to a file", async () => {
@@ -72,7 +108,7 @@ describe(NxService, () => {
     instance.graph("graph.json");
 
     expect(fake.commands).toStrictEqual([
-      "pnpm exec nx graph --file=graph.json",
+      `${NX.join(" ")} graph --file=graph.json`,
     ]);
   });
 
@@ -81,10 +117,9 @@ describe(NxService, () => {
 
     const { fake, instance } = await buildProcessesTestingModule(NxService);
 
-    fake.script(
-      ["pnpm", "exec", "nx", "show", "projects", "--projects", "a,b", "--json"],
-      { stdout: '["a","b"]' },
-    );
+    fake.script([...NX, "show", "projects", "--projects", "a,b", "--json"], {
+      stdout: '["a","b"]',
+    });
 
     expect(instance.showProjects("a,b")).toStrictEqual(["a", "b"]);
   });
@@ -94,14 +129,14 @@ describe(NxService, () => {
 
     const { fake, instance } = await buildProcessesTestingModule(NxService);
 
-    fake.script(["pnpm", "exec", "nx", "graph", "--file=graph.json"], {
+    fake.script([...NX, "graph", "--file=graph.json"], {
       status: 1,
       stderr: "boom",
     });
 
     expect(() => {
       instance.graph("graph.json");
-    }).toThrow("❌ pnpm exec nx graph exited 1: boom");
+    }).toThrow("❌ nx graph exited 1: boom");
   });
 
   it("lists each affected project once, sorted, for the requested target only", async () => {
@@ -159,7 +194,7 @@ describe(NxService, () => {
     instance.listAffected({ base: "main", head, target: "lint" });
 
     expect(commands).toStrictEqual([
-      `pnpm exec nx affected -t lint ${expected} --graph=${files[0] ?? ""}`,
+      `${NX.join(" ")} affected -t lint ${expected} --graph=${files[0] ?? ""}`,
     ]);
     expect(path.extname(files[0] ?? "")).toBe(".json");
     expect(calls.map((call) => call.options)).toStrictEqual([options]);
@@ -186,7 +221,7 @@ describe(NxService, () => {
 
     expect(() =>
       instance.listAffected({ base: "main", target: "lint" }),
-    ).toThrow("❌ pnpm exec nx affected exited 1: boom");
+    ).toThrow("❌ nx affected exited 1: boom");
     expect(existsSync(path.dirname(files[0] ?? ""))).toBe(false);
   });
 

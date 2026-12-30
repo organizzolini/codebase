@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { InputService } from "./input.service";
 
 /**
- * NestJS module that wires the shared CLI option parsing and prompting.
+ * NestJS module that wires the shared CLI option parsing.
  */
 @Module({
   controllers: [],

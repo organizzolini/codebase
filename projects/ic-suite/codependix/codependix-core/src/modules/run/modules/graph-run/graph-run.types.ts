@@ -24,7 +24,7 @@ export interface GraphTypePassOutcome extends GraphRunOutcome {
 }
 
 /** What `GraphRunService.exportGraphs` resolves: delivery outcome and combined-output data. */
-export interface MapRunResult {
+export interface MeasureRunResult {
   combinedGraphs: CombinedGraphExports;
   outcome: GraphRunOutcome;
 }

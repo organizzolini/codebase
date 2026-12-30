@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ToolInputsService } from "./tool-inputs.service";
 
-import type { InferredInput, ToolInputsLogger } from "../../plugin.types";
+import type { InferenceLogger, InferredInput } from "../../plugin.types";
 
 /** This repository's root, which holds `@codependix/core` as a workspace package. */
 const WORKSPACE_ROOT = path.resolve(
@@ -152,9 +152,9 @@ describe(ToolInputsService, () => {
   /** Resolves the inputs as a plugin installed at `root` would. */
   function resolveFrom(root: string): {
     inputs: InferredInput[];
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
   } {
-    const logger = createMock<ToolInputsLogger>();
+    const logger = createMock<InferenceLogger>();
     const inputs = service.resolveToolInputs({
       logger,
       resolveFrom: path.join(root, "index.js"),
@@ -249,7 +249,7 @@ describe(ToolInputsService, () => {
   it("names nothing rather than throwing when the workspace root cannot be read, and says so", () => {
     expect.hasAssertions();
 
-    const logger = createMock<ToolInputsLogger>();
+    const logger = createMock<InferenceLogger>();
 
     expect(
       service.resolveToolInputs({
@@ -268,7 +268,7 @@ describe(ToolInputsService, () => {
 
     expect(
       service.resolveToolInputs({
-        logger: createMock<ToolInputsLogger>(),
+        logger: createMock<InferenceLogger>(),
         workspaceRoot: WORKSPACE_ROOT,
       }),
     ).toContain(
@@ -280,7 +280,7 @@ describe(ToolInputsService, () => {
     expect.hasAssertions();
 
     const inputs = service.resolveToolInputs({
-      logger: createMock<ToolInputsLogger>(),
+      logger: createMock<InferenceLogger>(),
       workspaceRoot: WORKSPACE_ROOT,
     });
     const core = "projects/ic-suite/codependix/codependix-core/src/modules";
