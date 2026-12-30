@@ -1,7 +1,7 @@
 import { useHydrated, useRouterState } from "@tanstack/react-router";
 
-import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
+import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
 
 import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";
 
