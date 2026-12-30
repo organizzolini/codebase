@@ -43,7 +43,7 @@ function completeConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -241,6 +241,36 @@ describe(ProjectConfigurationService, () => {
         configurationService,
       ),
     ).rejects.toThrow(ProjectConfigurationMissingError);
+  });
+
+  it("reads a project's file from the root named first, where it has one", async () => {
+    const workspaceRoot = writeWorkspace({
+      "packages/a": { old: "format" },
+      "packages/b": completeConfiguration(),
+    });
+    const projectConfigurationRoot = writeWorkspace({
+      "packages/a": completeConfiguration(),
+    });
+
+    const loaded = await service.loadProjectConfigurations(
+      {
+        projectConfigurationPath: CONFIGURATION_FILE_NAME,
+        projectConfigurationRoot,
+        projects: ["packages/a", "packages/b"],
+        workspaceConfigurationPath: WORKSPACE_CONFIGURATION_PATH,
+        workspaceRoot,
+      },
+      configurationService,
+    );
+
+    expect(loaded.map(({ path: found }) => found)).toStrictEqual([
+      path.join(
+        projectConfigurationRoot,
+        "packages/a",
+        CONFIGURATION_FILE_NAME,
+      ),
+      path.join(workspaceRoot, "packages/b", CONFIGURATION_FILE_NAME),
+    ]);
   });
 
   it("names the file it looked for when a project has none", async () => {
@@ -579,7 +609,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: [],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },
@@ -613,7 +643,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: [],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },
@@ -733,7 +763,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: ["packages/allowed/src/index.ts#publicApi"],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },

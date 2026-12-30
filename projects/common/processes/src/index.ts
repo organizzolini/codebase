@@ -32,6 +32,13 @@ export type {
 export { NxModule } from "./modules/nx/nx.module";
 export { NxService } from "./modules/nx/nx.service";
 export type { AffectedArguments, AffectedProject } from "./modules/nx/nx.types";
+export { ComparisonDeliveryModule } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.module";
+export { ComparisonDeliveryService } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.service";
+export type {
+  ComparisonDestination,
+  DeliverReportArguments,
+  ReadDestinationArguments,
+} from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.types";
 export { NotInstalledError } from "./modules/snapshots/modules/links/links.constants";
 export { LinksModule } from "./modules/snapshots/modules/links/links.module";
 export { LinksService } from "./modules/snapshots/modules/links/links.service";
@@ -40,6 +47,7 @@ export { InvalidPrefixError } from "./modules/snapshots/modules/scratch/scratch.
 export { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
 export { ScratchService } from "./modules/snapshots/modules/scratch/scratch.service";
 export {
+  SIDE_NAMES,
   SideOutputError,
   SideRequestError,
   SidesFailedError,
@@ -53,6 +61,7 @@ export type {
 } from "./modules/snapshots/modules/sides/sides.types";
 export {
   GIT_LOCATION_VARIABLES,
+  HeadNotCheckedOutError,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,
@@ -63,6 +72,7 @@ export type {
   Branch,
   ChangedFile,
   CompareArguments,
+  Deletions,
   Snapshot,
 } from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";

@@ -1,3 +1,5 @@
+import type { Type } from "@nestjs/common";
+
 // 🏷️ Types
 
 /** A module in an explored NestJS container. */
@@ -7,8 +9,12 @@ export interface NestjsExploredModule {
    * root. Undefined for a module the project imports rather than declares.
    */
   readonly declaringFile?: string | undefined;
+  /** The classes behind `imports`, in the same order. */
+  readonly importedClasses?: readonly Type<unknown>[];
   /** Class names of the modules this one imports, in the container's order. */
   readonly imports: string[];
+  /** The class itself, telling same names apart. */
+  readonly moduleClass?: Type<unknown>;
   /** The module class name. */
   readonly name: string;
 }

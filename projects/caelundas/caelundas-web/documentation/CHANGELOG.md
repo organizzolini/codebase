@@ -1,3 +1,25 @@
+## 0.0.114 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+## 0.0.113 (2026-12-30)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.112 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ open a date's cards on a click and stack timeline periods ([#4340](https://github.com/organizzolini/codebase/pull/4340), [#4332](https://github.com/organizzolini/codebase/issues/4332))
+
+### 💅 Refactors
+
+- **interface:** ♻️ start every api from one shared bootstrap ([#4436](https://github.com/organizzolini/codebase/pull/4436), [#4432](https://github.com/organizzolini/codebase/issues/4432))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **caelundas,testing:** ♻️ share the website's event menu, date groups and test helpers ([#4403](https://github.com/organizzolini/codebase/pull/4403), [#4401](https://github.com/organizzolini/codebase/issues/4401))
+
 ## 0.0.111 (2026-12-30)
 
 ### 🚀 Features

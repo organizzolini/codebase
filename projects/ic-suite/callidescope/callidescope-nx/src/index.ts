@@ -10,42 +10,14 @@ import type {
   CreateNodesResultArray,
 } from "@nx/devkit";
 
-export { MainModule } from "./callidescope-nx.module";
-export { AddressModule } from "./modules/address/address.module";
-export { AddressService } from "./modules/address/address.service";
-export type {
-  LookupArguments,
-  LookupResult,
-} from "./modules/address/address.types";
-export {
-  CALLIDESCOPE_NX_PLUGIN_NAME,
-  DEFAULT_BREADTH_TARGET_NAME,
-  DEFAULT_DEPTH_TARGET_NAME,
-  DEFAULT_GATE_TARGET_NAME,
-  DEFAULT_TRACE_TARGET_NAME,
-} from "./modules/options/options.constants";
-export { OptionsModule } from "./modules/options/options.module";
-export { OptionsService } from "./modules/options/options.service";
 export type { CallidescopePluginOptions } from "./modules/options/options.types";
-export { PluginModule } from "./modules/plugin/plugin.module";
-export { PluginService } from "./modules/plugin/plugin.service";
-export type {
-  ResolvedTraceScope,
-  RunTraceResult,
-} from "./modules/plugin/plugin.types";
-export { ProjectsModule } from "./modules/projects/projects.module";
-export { ProjectsService } from "./modules/projects/projects.service";
+export type { ProjectsService } from "./modules/projects/projects.service";
 export type {
   NxProject,
   ResolvedProjectDirectories,
   ResolvedProjectSelection,
 } from "./modules/projects/projects.types";
-export {
-  resolveAddressService,
-  resolveOptionsService,
-  resolvePluginService,
-  resolveProjectsService,
-} from "./plugin-context.utilities";
+export { resolveProjectsService } from "./plugin-context.utilities";
 
 /** Infers targets onto each project with a tsconfig at `projectTsconfigPath`. */
 const createNodes: CreateNodes = [

@@ -1,18 +1,18 @@
 // 🏷️ Types
 
-import type { MapRunResult } from "./modules/graph-run/graph-run.types";
+import type { MeasureRunResult } from "./modules/graph-run/graph-run.types";
 import type { RunRejection } from "@codependix/interface";
 import type {
   BoundaryCheckOutcome,
   UnmatchedSelection,
 } from "@codependix/output";
 
-/** What `RunService.mapWorkspace` leaves for its host to log. */
-export interface MapRun {
+/** What `RunService.measureWorkspace` leaves for its host to log. */
+export interface MeasureRun {
   /** What the boundary pass found, when it ran. */
   boundaryOutcome: BoundaryCheckOutcome | undefined;
   /** What the export pass wrote or found stale, when it ran. */
-  exportRun: MapRunResult | undefined;
+  exportRun: MeasureRunResult | undefined;
   /** A tool fault that stopped the run. */
   failure: undefined | { readonly error: unknown };
   /** Why the run was refused; absent when it ran. */

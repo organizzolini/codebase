@@ -11,11 +11,10 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // @swc-node/register, @swc/core: the hooks that import a workspace's TypeScript, named by string.
-          // typescript: codependix-core's peer, declared so consumers install it.
-          // @golevelup/ts-vitest: a devDependency used only in test files.
-          // vitest: named in tsconfig "types"; this rule misreads it as a production dependency.
+          // processes is inlined, bringing zod. swc packages are named by string,
+          // typescript is core's peer, and the rest serve tests.
           ignoredDependencies: [
+            "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "@swc-node/register",
@@ -23,6 +22,7 @@ export default [
             "reflect-metadata",
             "typescript",
             "vitest",
+            "zod",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
         },

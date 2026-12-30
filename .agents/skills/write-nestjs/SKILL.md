@@ -104,18 +104,18 @@ Import the new module in the project's root module, beside `ConfigModule.forRoot
 export class MainModule {}
 ```
 
-A command-line project's `<name>.main.ts` only calls `CommandFactory.run`, and a server's only calls `NestFactory.create`: no logic lives there. A library has neither, and exports its public surface from `src/index.ts` only.
+A command-line project's `<name>.main.ts` only calls `CommandFactory.run`, and a server's only reads its environment and calls `bootstrapApi` from `@codebase/interface/bootstrap`: no logic lives there. A library has neither, and exports its public surface from `src/index.ts` only.
 
 ## Nesting a Module
 
-A module used by one other module sits in that module's `modules/`, and one used by several sits under their nearest shared owner. Read the callers from the [callidescope trace](../callidescope-trace/SKILL.md) or the imports, not from the subject the names share.
+A module used by one other module sits in that module's `modules/`, and one used by several sits under their nearest shared owner. Read the callers from the [callidescope call stacks](../callidescope-measure/SKILL.md) or the imports, not from the subject the names share.
 
 - **Correct placement outranks folder breadth.** Never park a module above its owner to free a slot, and never add a parent that only groups or re-exports. A parent has a service of its own that calls its children.
 - **Shrink a full folder in this order**: delete empty scaffolding; turn `*.utilities.ts` into service methods, porting each test case to the service's test; then move a secondary service or dataloader, with its tests, into a child module. Never combine the tests of different units.
 - **Ask before splitting a GraphQL module** only to lower its file count: one module with its resolver and service together is preferred.
 - **Name the folder for the service it holds**, and never after its parent, because conformetry derives the class names from it.
 - **Give a class a name that no package it imports uses.** `codependix` keys modules by class name, so an application's `AddressModule` and a core package's merge into one node, and the graph shows cycles that do not exist. No gate reports it. Search the imported packages for `class <Name>Module` first.
-- **Call each method of an interface from one place.** `callidescope` counts such a call once per class that implements it, so a service calling one method of a seven-class interface twice has 14 callees. It shows only when the implementing project is in the trace: run `callidescope-restrict` for both projects together.
+- **Call each method of an interface from one place.** `callidescope` counts such a call once per class that implements it, so a service calling one method of a seven-class interface twice has 14 callees. It shows only when the implementing project is in the trace: run `callidescope-measure` for both projects together.
 - **In a published package, a provider exported through a module has that module as its caller.** Split out, it becomes the module's direct child, and the module re-exports it so the public contract holds.
 
 After a move, search for the old path where no typecheck looks: `vi.mock` specifiers, `import.meta.glob` patterns, callidescope entry points, codependix rules, conformetry patterns, `project.json`, Dockerfiles, and `AGENTS.md`. Then boot the real container, since a missing provider passes the unit tests.

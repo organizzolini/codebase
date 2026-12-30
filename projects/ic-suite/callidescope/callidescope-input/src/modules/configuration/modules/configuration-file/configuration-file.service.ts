@@ -67,7 +67,10 @@ export class ConfigurationFileService {
       return this.loadJsonConfiguration(args);
     }
 
-    const jiti = createJiti(fileURLToPath(import.meta.url));
+    // The Nx daemon outlives an edit. This rereads TypeScript; native `.js` and imported JSON stay cached.
+    const jiti = createJiti(fileURLToPath(import.meta.url), {
+      moduleCache: false,
+    });
     const importedModule: unknown = await jiti.import(args.configurationPath, {
       default: true,
     });
@@ -117,7 +120,7 @@ export class ConfigurationFileService {
     return {
       addresses: authored.addresses ?? [],
       decorators: authored.decorators ?? [...DEFAULT_ENTRY_POINT_DECORATORS],
-      includeExportedFunctions: authored.includeExportedFunctions ?? true,
+      includeExports: authored.includeExports ?? true,
       includeOrphans: authored.includeOrphans ?? true,
       includeTests: authored.includeTests ?? false,
     };
