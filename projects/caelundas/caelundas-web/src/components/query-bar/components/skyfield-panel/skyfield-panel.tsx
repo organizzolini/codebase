@@ -1,0 +1,95 @@
+import { useState } from "react";
+
+import { QueryMenuTree } from "@codebase/presentation";
+
+import { useSkyfieldStrips } from "../skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips";
+
+import { SkyfieldDial } from "./components/skyfield-dial/skyfield-dial";
+import { SkyfieldFocusButton } from "./components/skyfield-focus-button/skyfield-focus-button";
+import { SkyfieldPlayer } from "./components/skyfield-player/skyfield-player";
+import { SkyfieldPresetSelect } from "./components/skyfield-preset-select/skyfield-preset-select";
+import { useSkyfieldDials } from "./hooks/use-skyfield-dials/use-skyfield-dials";
+
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** Where the panel sits. */
+export interface SkyfieldPanelProperties {
+  className?: string;
+}
+
+// 🧩 Component
+
+/**
+ * Renders the skyfield's controls in few enough rows to leave the sky in view above them.
+ */
+export function SkyfieldPanel(
+  properties: Readonly<SkyfieldPanelProperties>,
+): ReactNode {
+  const { className } = properties;
+
+  // 🪝 Hooks
+  const { camera, focus, formatZoom, playback, timestamp, viewed } =
+    useSkyfieldStrips();
+  const { dials } = useSkyfieldDials({ camera, formatZoom, viewed });
+  const [isChoosing, setIsChoosing] = useState(false);
+
+  // 🏗 Setup
+  const { menu } = focus;
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="skyfield-panel"
+    >
+      <div className="flex gap-1">
+        <SkyfieldFocusButton
+          className="flex min-w-0 flex-1"
+          focus={focus}
+          isChoosing={isChoosing}
+          onPress={() => {
+            setIsChoosing(!isChoosing);
+          }}
+        />
+        <SkyfieldPresetSelect
+          camera={camera}
+          className="w-28 shrink-0"
+        />
+      </div>
+      {isChoosing && menu ? (
+        <QueryMenuTree
+          {...menu}
+          label="Focus"
+          onValueChange={(next) => {
+            menu.onValueChange(next);
+            setIsChoosing(false);
+          }}
+          focusSearch
+        />
+      ) : (
+        <>
+          <SkyfieldPlayer
+            className="flex items-center gap-1"
+            playback={playback}
+            timestamp={timestamp}
+          />
+          {dials.map((dial) => (
+            <SkyfieldDial
+              key={dial.strip.title}
+              className="flex items-center"
+              dial={dial}
+            />
+          ))}
+        </>
+      )}
+    </div>
+  );
+}

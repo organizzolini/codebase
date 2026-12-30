@@ -11,7 +11,15 @@ describe(useSkyfieldStrips, () => {
     const { result } = renderHook(() => useSkyfieldStrips(), { wrapper });
 
     expect(result.current).toStrictEqual({
+      camera: result.current.strips.slice(0, 3),
+      focus: result.current.strips[3],
+      formatZoom: expect.any(Function) as unknown,
+      playback: expect.objectContaining({ playing: false }) as unknown,
       strips: expect.any(Array) as unknown,
+      timestamp: expect.any(String) as unknown,
+      viewed: expect.objectContaining({
+        longitudeDegrees: -74,
+      }) as unknown,
     });
     expect(result.current.strips.map((strip) => strip.title)).toStrictEqual([
       "Altitude",

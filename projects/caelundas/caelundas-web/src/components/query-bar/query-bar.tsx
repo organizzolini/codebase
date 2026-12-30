@@ -5,6 +5,7 @@ import { QueryBar as SharedQueryBar } from "@codebase/presentation";
 
 import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 
+import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
@@ -114,9 +115,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             ? [
                 {
                   icon: Orbit,
+                  keepsPage: true,
                   label: "Skyfield",
                   render: () => (
-                    <SkyfieldStrips className="flex flex-col items-start gap-2 [&_button]:min-h-11 [&_button]:min-w-11" />
+                    <SkyfieldPanel className="flex flex-col gap-1" />
                   ),
                   value: "View, focus and play",
                 },
