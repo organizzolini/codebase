@@ -70,7 +70,10 @@ describe(useSkyfieldAlmanac, () => {
           "ingress",
           "Venus Ingress Taurus",
           [...attributes, "dignity-domicile"],
-          { end: ingress, start: ingress },
+          {
+            end: ingress,
+            start: ingress,
+          },
         ),
         makeEvent(
           "taurus",
@@ -109,7 +112,7 @@ describe(useSkyfieldAlmanac, () => {
         "sign-leo",
         "dignity-domicile",
       ]),
-      makeEvent("moon-1", "Full Moon", ["lunar-phase-full"]),
+      makeEvent("moon-1", "Full Moon", ["lunar-phase-full-moon"]),
       makeEvent("apsis-1", "Lunar Perigee", ["lunar-apsides-perigee"]),
       makeEvent("helios-1", "Perihelion", ["solar-apsides-perihelion"]),
       makeEvent("eclipse-1", "Total Solar Eclipse", [
@@ -168,7 +171,7 @@ describe(useSkyfieldAlmanac, () => {
     const filter = [
       filterRule("sign", "IS", [
         "eclipse-type-total-lunar",
-        "lunar-phase-full",
+        "lunar-phase-full-moon",
         "year-division-sixteenths",
         "sign-aries",
         "body-mars",
@@ -186,6 +189,21 @@ describe(useSkyfieldAlmanac, () => {
     expect(result.wheel).toContain("eighths");
     expect(result.wheel).toContain("hexadecans");
     expect(result.wheel).toContain("intervals");
+  });
+
+  it.each(["conjunction", "opposition"])("draws a chord for a %s", (slug) => {
+    const { aspects } = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("aspect", "Sun Aspect Mars", [
+          "body-sun",
+          "body-mars",
+          `simple-aspect-${slug}`,
+        ]),
+      ],
+      NOON,
+    );
+
+    expect(aspects.map((aspect) => aspect.slug)).toStrictEqual([slug]);
   });
 
   it("takes no hint from a rule that excludes what it names", () => {
@@ -385,7 +403,7 @@ describe(useSkyfieldAlmanac, () => {
           "body-saturn",
           "simple-aspect-square",
         ]),
-        makeEvent("moon-full", "Full Moon", ["lunar-phase-full"]),
+        makeEvent("moon-full", "Full Moon", ["lunar-phase-full-moon"]),
         makeEvent("saturn-retro-1", "Saturn Retrograde", [
           "body-saturn",
           "direction-retrograde",
@@ -557,7 +575,7 @@ describe(useSkyfieldAlmanac, () => {
     ["body-polarity-benefic", ["venus", "jupiter"]],
     ["event-type-lunar", ["sun", "moon"]],
     ["lunar-apsides", ["sun", "moon"]],
-    ["lunar-phase-full", ["sun", "moon"]],
+    ["lunar-phase-full-moon", ["sun", "moon"]],
     ["event-type-solar", ["sun"]],
     ["year-event-beltane", ["sun"]],
     ["event-type-terrestrial", []],
@@ -614,7 +632,7 @@ describe(useSkyfieldAlmanac, () => {
         "body-mars",
         "simple-aspect-square",
       ]),
-      makeEvent("phase", "Full Moon", ["lunar-phase-full"]),
+      makeEvent("phase", "Full Moon", ["lunar-phase-full-moon"]),
       makeEvent("season", "Spring", ["season-spring", "sign-x"]),
     ];
     const { aspects, bodies, bodyEvents, signs, wheel } =

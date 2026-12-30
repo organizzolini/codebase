@@ -75,8 +75,8 @@ describe(EventRow, () => {
               depth: 1,
               id: "simple-aspect",
               name: "Simple Aspect",
-              names: ["Simple Aspect", "Conjunct"],
-              path: "simple-aspect_conjunct",
+              names: ["Simple Aspect", "Conjunction"],
+              path: "simple-aspect_conjunction",
             },
           ],
         }}
@@ -86,7 +86,7 @@ describe(EventRow, () => {
 
     expect(
       screen.getByText("Simple Aspect").closest("li")?.dataset["path"],
-    ).toBe("simple-aspect_conjunct");
+    ).toBe("simple-aspect_conjunction");
     expect(screen.getByText("Instant").textContent).toBe("Instant");
   });
 

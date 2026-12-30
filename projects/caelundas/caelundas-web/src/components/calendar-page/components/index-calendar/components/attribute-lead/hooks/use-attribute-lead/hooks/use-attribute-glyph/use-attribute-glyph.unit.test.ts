@@ -154,7 +154,7 @@ describe(useAttributeGlyph, () => {
   it("gives the symbol of a body, a sign, and an aspect", () => {
     expect(glyph("Venus")).toBe("♀");
     expect(glyph("Aries")).toBe("♈");
-    expect(glyph("Conjunct")).toBe("☌");
+    expect(glyph("Conjunction")).toBe("☌");
   });
 
   it("reads the last name of a label that is a path", () => {
@@ -172,7 +172,8 @@ describe(useAttributeGlyph, () => {
         body
           .split("-")
           .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
-          .join(" "),
+          .join(" ")
+          .replace("Cmb", "CMB"),
         `body-${body}`,
       ),
     );
@@ -214,8 +215,8 @@ describe(useAttributeGlyph, () => {
   });
 
   it("tells a whole transit of a sign from a full moon", () => {
-    expect(glyph("Full", "lunar-phase-full")).toBe("🌕");
-    expect(glyph("Whole", "sign-portion-whole")).toBe("→");
+    expect(glyph("Full Moon", "lunar-phase-full-moon")).toBe("🌕");
+    expect(glyph("Whole Sign", "sign-portion-whole-sign")).toBe("→");
   });
 
   it("tells the Sun's day from the Moon's", () => {

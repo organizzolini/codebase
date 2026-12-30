@@ -42,7 +42,7 @@ describe(useEventQueryFilter, () => {
         ["Body", false],
         ["Mars", false],
         ["Simple Aspect", false],
-        ["Conjunct", false],
+        ["Conjunction", false],
       ]);
       expect(timings.map((item) => [item.label, item.detail])).toStrictEqual([
         ["Start · Day", "2026-03-04"],

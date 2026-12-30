@@ -38,7 +38,7 @@ describe("calendar query rules", () => {
             "event-type-sign",
             "sign",
             "sign-portion",
-            "sign-portion-whole",
+            "sign-portion-whole-sign",
           ],
           "signs",
         ),
@@ -47,7 +47,7 @@ describe("calendar query rules", () => {
         filtering: {
           rules: [
             filterRule("event-type", "IS", ["event-type-sign"]),
-            filterRule("sign-portion", "IS", ["sign-portion-whole"]),
+            filterRule("sign-portion", "IS", ["sign-portion-whole-sign"]),
           ],
         },
         grouping: { facets: ["sign", "body"] },

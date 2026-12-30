@@ -103,11 +103,11 @@ describe(useAttributeLead, () => {
 
   it("has a symbol for each lunar phase and for the apsides", () => {
     for (const name of [
-      "New",
+      "New Moon",
       "Waxing Crescent",
       "First Quarter",
       "Waxing Gibbous",
-      "Full",
+      "Full Moon",
       "Waning Gibbous",
       "Last Quarter",
       "Waning Crescent",

@@ -104,7 +104,7 @@ describe("index", () => {
 
     expect(
       within(event).getByText(
-        "Body / Mars; Body / Venus; Body Polarity / Benefic; Body Polarity / Malefic; Body Type / Planet; Event Type / Aspect; Simple Aspect / Conjunct. Instant",
+        "Body / Mars; Body / Venus; Body Polarity / Benefic; Body Polarity / Malefic; Body Type / Planet; Event Type / Aspect; Simple Aspect / Conjunction. Instant",
       ),
     ).toBeDefined();
     expect(event.closest("li")?.textContent).toContain("10:20");

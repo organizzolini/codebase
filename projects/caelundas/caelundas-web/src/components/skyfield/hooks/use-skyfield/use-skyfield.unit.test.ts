@@ -256,7 +256,7 @@ describe(useSkyfield, () => {
     await renderSky({
       filtering: {
         rules: [
-          filterRule("sign-portion", "IS", ["sign-portion-whole"]),
+          filterRule("sign-portion", "IS", ["sign-portion-whole-sign"]),
           dateRule("2026-12-18"),
         ],
       },

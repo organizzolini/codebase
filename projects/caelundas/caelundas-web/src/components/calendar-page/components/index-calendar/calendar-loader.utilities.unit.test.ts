@@ -218,7 +218,7 @@ describe(loadCalendar, () => {
     const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
       data.valuedAttributes
         .flatMap((valuedAttribute) => valuedAttribute.values)
-        .find((value) => value.id === "simple-aspect-conjunct")?.count ?? -1;
+        .find((value) => value.id === "simple-aspect-conjunction")?.count ?? -1;
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
     const march = await loadCalendar(client, {
