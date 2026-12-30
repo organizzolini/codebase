@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
 import { useAttributeIndex } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { PickedCount } from "../../../../../../../attribute-menu/components/attribute-row/components/picked-count/picked-count";
 import { RowFacts } from "../../../../../../../attribute-menu/components/attribute-row/components/row-facts/row-facts";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
@@ -58,12 +59,18 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
     );
   const text = toText(row, baseId, kind === "heading");
   const facts = (
-    <RowFacts
-      id={`${baseId}-facts`}
-      row={row}
-    />
+    <>
+      <RowFacts
+        id={`${baseId}-facts`}
+        row={row}
+      />
+      <PickedCount
+        beneath={row.beneath}
+        id={`${baseId}-picked`}
+      />
+    </>
   );
-  const described = `${baseId}-note ${baseId}-blocked ${baseId}-facts`;
+  const described = `${baseId}-note ${baseId}-blocked ${baseId}-facts ${baseId}-picked`;
 
   // 💪 Handlers
 

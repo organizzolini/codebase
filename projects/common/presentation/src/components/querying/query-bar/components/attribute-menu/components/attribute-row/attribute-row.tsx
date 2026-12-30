@@ -5,6 +5,7 @@ import { useId } from "react";
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
 import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
+import { PickedCount } from "./components/picked-count/picked-count";
 import { RowFacts } from "./components/row-facts/row-facts";
 import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
 import { useBlockedRow } from "./hooks/use-blocked-row/use-blocked-row";
@@ -102,7 +103,7 @@ export function AttributeRow(
     <div
       ref={itemReference}
       aria-checked={box === "partial" ? "mixed" : box && box === "on"}
-      aria-describedby={`${baseId}-about ${baseId}-facts ${baseId}-blocked`}
+      aria-describedby={`${baseId}-about ${baseId}-facts ${baseId}-picked ${baseId}-blocked`}
       aria-disabled={isDisabled || (!opens && isOff) || undefined}
       aria-expanded={isExpanded}
       aria-labelledby={`${baseId}-name`}
@@ -147,6 +148,11 @@ export function AttributeRow(
       )}
       {toText(row, { baseId, tabIndex }, toReferences)}
       {end ? <span data-slot="attribute-end">{end}</span> : null}
+      {/* Beside the arrow, which leads to what is picked. */}
+      <PickedCount
+        beneath={row.beneath}
+        id={`${baseId}-picked`}
+      />
       {opens ? (
         <ChevronRight
           aria-hidden="true"

@@ -132,8 +132,8 @@ export interface AttributeRowActions {
 /** One row as drawn, in a column or among search results. */
 export interface AttributeRowModel {
   attribute: Attribute;
-  /** What is picked beneath a row that opens. */
-  beneath: string | undefined;
+  /** How many are picked beneath a row that opens, or that its input is set. */
+  beneath: "Set" | number | undefined;
   /** Why its box cannot be ticked, before any limit is tried. */
   blocked: string | undefined;
   /** Its box; none draws none. */

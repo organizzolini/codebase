@@ -14,7 +14,7 @@ const ROW: AttributeRowModel = {
     note: "Its outline",
     slug: "shape",
   },
-  beneath: "1 picked",
+  beneath: 1,
   blocked: undefined,
   box: "partial",
   isDisabled: false,
@@ -53,7 +53,7 @@ describe(SheetRow, () => {
     expect(onTick).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(box.getAttribute("aria-checked")).toBe("mixed");
-    expect(name.textContent).toContain("Its outline1 picked");
+    expect(name.textContent).toContain("Its outlinePlace 21 picked");
     expect([box.className, name.className].join(" ")).toContain("min-h-11");
     expect(screen.getByTestId("sheet-row").className).toContain("sheet-row");
   });

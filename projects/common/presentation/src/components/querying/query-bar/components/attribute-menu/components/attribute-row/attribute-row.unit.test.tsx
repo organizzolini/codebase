@@ -83,7 +83,7 @@ describe(AttributeRow, () => {
       createElement(AttributeRow, {
         onOpen: vi.fn<() => void>(),
         onTick: vi.fn<() => void>(),
-        row: { ...ROW, beneath: "3 picked", place: 1 },
+        row: { ...ROW, beneath: 3, place: 1 },
         view: VIEW,
       }),
     );
@@ -91,6 +91,25 @@ describe(AttributeRow, () => {
     expect(screen.getByTestId("row-facts").parentElement).toBe(
       screen.getByText("Shape").parentElement,
     );
+  });
+
+  it("draws what is picked beneath between its end and its arrow", () => {
+    render(
+      createElement(AttributeRow, {
+        end: "Actions",
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: { ...ROW, beneath: 3 },
+        view: VIEW,
+      }),
+    );
+
+    const count = screen.getByTestId("picked-count");
+    const item = screen.getByRole("treeitem", { name: "Shape" });
+
+    expect(count.previousElementSibling?.textContent).toBe("Actions");
+    expect(count.nextElementSibling).toBe(item.lastElementChild);
+    expect(item.getAttribute("aria-describedby")).toContain(count.id);
   });
 
   it.each([
