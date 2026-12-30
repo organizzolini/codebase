@@ -75,6 +75,10 @@ fragment SkyfieldSkyFields on SkyfieldSky {
     point
     sign
   }
+  signPortionLabels {
+    point
+    portion
+  }
   signSubdivisions
   solarApsides {
     color
