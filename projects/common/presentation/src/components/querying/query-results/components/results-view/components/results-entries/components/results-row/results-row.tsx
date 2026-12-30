@@ -33,7 +33,8 @@ export function ResultsRow<TRow>(
   properties: Readonly<ResultsRowProperties<TRow>>,
 ): ReactNode {
   const { path, row, settings } = properties;
-  const { columnCount, detail, renderCells, results, rowKey } = settings;
+  const { columnCount, columns, detail, renderCells, results, rowKey } =
+    settings;
 
   // 🪝 Hooks
   const { toIndent } = useResultFormat();
@@ -89,7 +90,7 @@ export function ResultsRow<TRow>(
         style={indent}
       >
         {headingCell}
-        {renderCells(row, isOpen)}
+        {renderCells(row, isOpen, columns)}
         {detail === undefined ? null : (
           <EndCell
             canOpen={canOpen}

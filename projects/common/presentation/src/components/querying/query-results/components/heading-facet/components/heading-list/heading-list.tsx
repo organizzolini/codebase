@@ -65,6 +65,7 @@ export function HeadingList<TRow>(
     key: entry.heading.filter,
     node: (
       <HeadingItem
+        attributes={settings.attributes}
         columnCount={columnCount}
         depth={path.length}
         heading={entry.heading}
@@ -76,6 +77,7 @@ export function HeadingList<TRow>(
         renderOpen={() =>
           renderOpen({ path: entry.path, title: entry.heading.name })
         }
+        renderProperties={settings.renderProperties}
       />
     ),
   }));

@@ -40,6 +40,8 @@ export interface Attribute {
   operators?: readonly string[] | undefined;
   /** Its place under each parent. */
   parents: readonly { order: number; slug: string }[];
+  /** The attributes each of its headings has one value of. */
+  properties?: null | readonly string[] | undefined;
   /** The heading a value is listed under. */
   section?: null | string | undefined;
   slug: string;

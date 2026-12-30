@@ -145,7 +145,9 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
           reads.readRows(query, path, read)
         }
         renderCard={(item) => renderCard(item)}
-        renderCells={(item) => renderCells(item)}
+        renderCells={(item, isOpen, columns) =>
+          renderCells(item, isOpen, columns)
+        }
         results={results}
         rowKey={(item) => item.id}
         value={value}
@@ -203,6 +205,28 @@ function renderSortable(state: Partial<QueryState>, reads: Reads): () => void {
 /** The text of each row, in order. */
 function rowTexts(): string[] {
   return screen.getAllByRole("row").map((row) => row.textContent.trim());
+}
+
+/** Reads whose headings weigh from 3 to 9, once their weight is selected. */
+function serveWeights(reads: Reads): Reads {
+  return {
+    ...reads,
+    readFacet: async (query, path, read) => {
+      const answer = await reads.readFacet(query, path, read);
+      const properties = (query.selecting?.attributes ?? []).map((slug) => ({
+        slug,
+        values: ["3", "9"],
+      }));
+
+      return {
+        ...answer,
+        headings: answer.headings.map((heading) => ({
+          ...heading,
+          properties,
+        })),
+      };
+    },
+  };
 }
 
 /** Lets every answered read be drawn. */
@@ -1100,4 +1124,144 @@ describe(QueryResults, () => {
       expect([...reads.facetRequests, ...reads.rowRequests]).toHaveLength(0);
     },
   );
+
+  describe("with groups that have properties", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      attributes: [
+        {
+          ...BARE_ATTRIBUTE,
+          name: "Color",
+          properties: ["weight"],
+          slug: "color",
+        },
+        {
+          ...BARE_ATTRIBUTE,
+          name: "Weight",
+          slug: "weight",
+          valueType: "NUMBER",
+        },
+      ],
+    };
+
+    it.each([
+      ["under a heading that shows it", GROUPED, ["Open", "Item"]],
+      ["under no heading", {}, ["Item", "Weight"]],
+    ] as const)(
+      "draws a property's column %s",
+      async (_where, group, heads) => {
+        renderPage(
+          {
+            ...group,
+            open: { "color/red": 1 },
+            selecting: { attributes: ["weight"] },
+          },
+          serveWeights(serveReads()),
+          { catalog },
+        );
+        const item = await screen.findByText("item-1");
+        const table = within(screen.getByRole("table"));
+
+        expect(
+          table
+            .getAllByRole("columnheader")
+            .slice(0, heads.length)
+            .map(({ textContent }) => textContent),
+        ).toStrictEqual(heads);
+        expect(item.closest("tr")?.children).toHaveLength(2);
+        expect(screen.queryAllByText("Weight")).toHaveLength(
+          heads.at(-1) === "Weight" ? 1 : 0,
+        );
+      },
+    );
+
+    it("spans headings and details across the columns left and the end column", async () => {
+      renderPage(
+        {
+          ...GROUPED,
+          open: { "color/red": 1 },
+          selecting: { attributes: ["weight"] },
+        },
+        serveWeights(serveReads()),
+        { catalog, detail: DETAIL },
+      );
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Details of item-1" }),
+      );
+      const heading = await findHeading("red");
+
+      expect(
+        [
+          heading.closest("tr")?.querySelector("th"),
+          screen.getByText("About item-1").closest("td"),
+        ].map((cell) => cell?.colSpan),
+      ).toStrictEqual([2, 2]);
+    });
+
+    it("tells a card which columns are left to it", async () => {
+      renderPage(
+        { ...GROUPED, layout: "list", open: { "color/red": 1 } },
+        serveReads(),
+        {
+          catalog,
+          renderCard: (item, columns) => (
+            <p>{`${item.id}: ${columns.map(({ slug }) => slug).join(",")}`}</p>
+          ),
+        },
+      );
+
+      await expect(screen.findByText("item-1: item")).resolves.toBeDefined();
+    });
+
+    it("reads a facet again once a property is selected, no heading left of the last", async () => {
+      const reads = serveReads();
+      const page = (attributes: readonly string[]): ReactNode => (
+        <Page
+          initial={{ display: [], layout: "list" }}
+          overrides={{
+            catalog,
+            value: {
+              ...GROUPED,
+              display: [],
+              layout: "list",
+              selecting: { attributes },
+            },
+          }}
+          reads={serveWeights(reads)}
+        />
+      );
+      const view = render(page([]), { wrapper: withClient() });
+      await findHeading("red");
+      const release = reads.hold();
+
+      view.rerender(page(["weight"]));
+
+      expect(screen.queryByText("red")).toBeNull();
+
+      release();
+
+      await expect(
+        screen.findByRole("button", { name: /^red Weight: 3 to 9 /u }),
+      ).resolves.toBeDefined();
+      expect(
+        reads.facetRequests.map(({ query }) => query.selecting?.attributes),
+      ).toStrictEqual([[], ["weight"]]);
+    });
+
+    it("draws properties as the application does, told their level", async () => {
+      renderPage(
+        { ...NESTED, open: { "color/red": 1 } },
+        serveWeights(serveReads()),
+        {
+          catalog,
+          renderProperties: ({ name }, level) => (
+            <span>{`${name} at ${level}`}</span>
+          ),
+        },
+      );
+
+      await expect(screen.findByText("red at 0")).resolves.toBeDefined();
+      await expect(screen.findByText("round at 1")).resolves.toBeDefined();
+    });
+  });
 });

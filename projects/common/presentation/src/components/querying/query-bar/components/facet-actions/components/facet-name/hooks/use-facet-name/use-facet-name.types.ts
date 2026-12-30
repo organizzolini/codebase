@@ -6,7 +6,7 @@ import type { FacetName, FacetPlace } from "../../../../facet-actions.types";
 
 // 🏷️ Types
 
-/** The maker of facet names. */
+/** The makers of facet names and of values in words. */
 export interface UseFacetNameResult {
   toFacetName: (
     index: AttributeIndex,
@@ -16,4 +16,9 @@ export interface UseFacetNameResult {
       listComparisons: UseValueComparisonsResult["listComparisons"];
     },
   ) => FacetName;
+  /** A value, or the two ends of a range, in words. */
+  toTyped: (
+    values: readonly string[],
+    valueType: null | string | undefined,
+  ) => string;
 }

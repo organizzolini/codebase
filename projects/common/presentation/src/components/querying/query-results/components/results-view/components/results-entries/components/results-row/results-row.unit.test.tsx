@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  COLUMNS,
   renderCells,
   serveReads,
   toSettings,
@@ -99,16 +100,16 @@ describe(ResultsRow, () => {
   });
 
   it("tells the application's cells whether the row is open", () => {
-    const drawCells = vi.fn<QueryResultsSettings<Item>["renderCells"]>((item) =>
-      renderCells(item),
+    const drawCells = vi.fn<QueryResultsSettings<Item>["renderCells"]>(
+      (...given) => renderCells(...given),
     );
     render(<ItemRow renderCells={drawCells} />);
 
-    expect(drawCells).toHaveBeenLastCalledWith(ITEM, false);
+    expect(drawCells).toHaveBeenLastCalledWith(ITEM, false, COLUMNS);
 
     fireEvent.click(getCaret());
 
-    expect(drawCells).toHaveBeenLastCalledWith(ITEM, true);
+    expect(drawCells).toHaveBeenLastCalledWith(ITEM, true, COLUMNS);
   });
 
   it("opens and closes by a press on a cell, but not on its detail", () => {
@@ -251,8 +252,8 @@ describe(ResultsRow, () => {
   });
 
   it("loses its detail and caret once there is nothing to show", () => {
-    const drawCells = vi.fn<QueryResultsSettings<Item>["renderCells"]>((item) =>
-      renderCells(item),
+    const drawCells = vi.fn<QueryResultsSettings<Item>["renderCells"]>(
+      (...given) => renderCells(...given),
     );
     const { rerender } = render(<ItemRow renderCells={drawCells} />);
     fireEvent.click(getCaret());
@@ -267,7 +268,7 @@ describe(ResultsRow, () => {
     expect(isOpen()).toBe(false);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getAllByRole("row")).toHaveLength(1);
-    expect(drawCells).toHaveBeenLastCalledWith(ITEM, false);
+    expect(drawCells).toHaveBeenLastCalledWith(ITEM, false, COLUMNS);
   });
 
   it("spans its detail across the columns, shaded with the row and unlined", () => {

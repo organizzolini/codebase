@@ -10,6 +10,7 @@ import { FacetSkeleton } from "./components/facet-skeleton/facet-skeleton";
 import { HeadingFacet } from "./components/heading-facet/heading-facet";
 import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
+import { useShownColumns } from "./hooks/use-shown-columns/use-shown-columns";
 import { toRequest } from "./query-results.utilities";
 
 import type { QueryCatalog } from "../query-bar/query-bar.types";
@@ -23,7 +24,10 @@ import type { ReactNode } from "react";
 
 /** The catalog and query, and how their results are read and drawn. */
 export interface QueryResultsProperties<TRow> extends QueryResultsShared<TRow> {
-  /** Only its page sizes and metrics are read, and nothing at all while it loads. */
+  /**
+   * Only its attributes, page sizes and metrics are read, and nothing at all
+   * while it loads.
+   */
   catalog: QueryCatalog;
   className?: string | undefined;
   /** Told the total once read, from `useResults`, for the Page strip. */
@@ -41,6 +45,7 @@ export function QueryResults<TRow>(
   const { catalog, className, onTotal, ...shared } = properties;
 
   // 🪝 Hooks
+  const { toShownColumns } = useShownColumns();
   // The facets and pages of rows being read, which this counts.
   const reads = useIsFetching({
     predicate: ({ queryKey: [noun, kind] }) =>
@@ -52,9 +57,16 @@ export function QueryResults<TRow>(
   const isReading = isWaiting || reads > 0;
   const isGrouped = shared.depth > 0;
   const hasDetail = shared.detail !== undefined;
+  const columns = toShownColumns(
+    shared.columns,
+    shared.value.grouping?.facets ?? [],
+    catalog.attributes,
+  );
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
-    columnCount: shared.columns.length + (hasDetail ? 1 : 0),
+    attributes: catalog.attributes,
+    columnCount: columns.length + (hasDetail ? 1 : 0),
+    columns,
     defaultPageSize: toDefaultPageSize(catalog.pageSizes),
     layout: shared.value.layout === "table" ? "table" : "list",
     metrics: catalog.metrics ?? [],
@@ -64,7 +76,7 @@ export function QueryResults<TRow>(
   const content = isWaiting ? (
     <FacetSkeleton
       cardMinimumWidth={settings.cardMinimumWidth}
-      columnCount={settings.columns.length}
+      columnCount={columns.length}
       depth={0}
       holds={isGrouped ? "headings" : "rows"}
       layout={settings.layout}
@@ -105,7 +117,7 @@ export function QueryResults<TRow>(
       >
         {settings.layout === "table" ? (
           <ResultsTable
-            columns={shared.columns}
+            columns={columns}
             hasDetail={hasDetail}
             isGrouped={isGrouped}
           >

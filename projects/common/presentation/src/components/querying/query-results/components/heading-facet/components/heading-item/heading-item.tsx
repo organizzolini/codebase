@@ -1,17 +1,21 @@
 import { ChevronRight } from "lucide-react";
-import { Fragment, useId } from "react";
+import { useId } from "react";
 
 import { Badge } from "../../../../../../ui/badge";
 import { Card, CardContent, CardHeader } from "../../../../../../ui/card";
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
 import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
 
+import { HeadingFacts } from "./components/heading-facts/heading-facts";
 import { BOX_CLASS_NAME } from "./heading-item.constants";
 
+import type { Attribute } from "../../../../../query-bar/components/attribute-menu/attribute-menu.types";
 import type { QueryCatalogOption } from "../../../../../query-bar/query-bar.types";
-import type { QueryHeading } from "../../../../query-results.types";
+import type {
+  QueryHeading,
+  QueryResultsShared,
+} from "../../../../query-results.types";
 import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type
@@ -20,6 +24,8 @@ import type { CSSProperties, ReactNode } from "react";
  * Properties for the HeadingItem component.
  */
 export interface HeadingItemProperties {
+  /** The attributes a property and its values are named by. */
+  attributes?: readonly Attribute[] | undefined;
   /** Styles a list's card, such as its tint. */
   cardStyle?: CSSProperties | undefined;
   className?: string;
@@ -39,6 +45,8 @@ export interface HeadingItemProperties {
   pathKey?: string;
   /** Draws what the heading holds; asked only while it is open. */
   renderOpen: () => ReactNode;
+  /** Draws its properties in place of the default. */
+  renderProperties?: QueryResultsShared<never>["renderProperties"];
 }
 
 // 🧩 Component
@@ -50,6 +58,7 @@ export function HeadingItem(
   properties: Readonly<HeadingItemProperties>,
 ): ReactNode {
   const {
+    attributes = [],
     cardStyle,
     className,
     columnCount,
@@ -62,11 +71,11 @@ export function HeadingItem(
     onOpenChange,
     pathKey,
     renderOpen,
+    renderProperties,
   } = properties;
 
   // 🪝 Hooks
-  const { formatValue, toIndent } = useResultFormat();
-  const { nameOf } = useQueryCatalog();
+  const { toIndent } = useResultFormat();
   const labelId = useId();
 
   // 🏗 Setup
@@ -77,14 +86,15 @@ export function HeadingItem(
       className={`size-4 transition-transform ${isOpen ? "rotate-90" : ""}`}
     />
   );
-  // The spaces keep the words apart in the button's name.
-  const badges = heading.metrics.map((metric) => (
-    <Fragment key={metric.slug}>
-      <Badge variant="outline">
-        {nameOf(metrics, metric.slug)}: {formatValue(metric.value)}
-      </Badge>{" "}
-    </Fragment>
-  ));
+  const facts = (
+    <HeadingFacts
+      attributes={attributes}
+      depth={depth}
+      heading={heading}
+      metrics={metrics}
+      renderProperties={renderProperties}
+    />
+  );
   const toggle = {
     "aria-expanded": isOpen,
     "data-heading-path": pathKey,
@@ -128,7 +138,7 @@ export function HeadingItem(
               id={labelId}
             >
               <span className="font-medium">{heading.name}</span>{" "}
-              <Badge variant="secondary">{count}</Badge> {badges}
+              <Badge variant="secondary">{count}</Badge> {facts}
             </span>
           </th>
         </TableRow>
@@ -158,7 +168,7 @@ export function HeadingItem(
             <span className={BOX_CLASS_NAME}>{caret}</span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               {icon}
-              <span className="font-medium">{heading.name}</span> {badges}
+              <span className="font-medium">{heading.name}</span> {facts}
             </span>{" "}
             <span className={BOX_CLASS_NAME}>{count}</span>
           </button>
