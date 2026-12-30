@@ -1,3 +1,4 @@
+import _ from "lodash";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -14,7 +15,7 @@ import { CompoundShapesService } from "./compound-shapes.service";
 
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../../../aspects.types";
-import type { CompoundShape } from "./compound-shapes.types";
+import type { CompoundShape, ShapeBoundary } from "./compound-shapes.types";
 
 /** Every declared shape, whichever family declares it. */
 const SHAPES: readonly CompoundShape<string>[] = [
@@ -91,6 +92,19 @@ describe(CompoundShapesService, () => {
     providers: [AspectGraphService, AspectCalculationSupportService],
   };
 
+  /** The shapes that form when `edges` appear at once. */
+  function formed(
+    shapes: readonly CompoundShape<string>[],
+    edges: AspectBodies[],
+  ): ShapeBoundary<string>[] {
+    return service.detect({
+      currentAspectBodies: edges,
+      minute: moment.utc("2026-10-20T12:00:00.000Z"),
+      previousAspectBodies: [],
+      shapes,
+    });
+  }
+
   beforeAll(async () => {
     const { instance } = await buildTestingModule(
       CompoundShapesService,
@@ -147,53 +161,48 @@ describe(CompoundShapesService, () => {
     it.each(SHAPES.map((shape) => [shape.name] as const))(
       "finds only the %s, and any shape it is built from, in its layout",
       (name) => {
-        const edges = exactEdges(LAYOUTS[name] ?? []);
-        const matched = SHAPES.filter(
-          (shape) => service.matchShape(shape, edges).length > 0,
-        ).map((shape) => shape.name);
+        const matched = _.uniq(
+          formed(SHAPES, exactEdges(LAYOUTS[name] ?? [])).map(
+            (shape) => shape.name,
+          ),
+        );
 
         expect(matched).toStrictEqual([...(CONTAINED[name] ?? []), name]);
       },
     );
   });
 
-  describe("matchShape", () => {
+  describe("placements", () => {
     it.each(SHAPES.map((shape) => [shape.name, shape] as const))(
       "finds a %s once, however many symmetries map it onto itself",
       (_name, shape) => {
-        expect(service.matchShape(shape, shapeEdges(shape))).toHaveLength(1);
+        expect(formed([shape], shapeEdges(shape))).toHaveLength(1);
       },
     );
 
     it("finds a shape whose edges list their bodies in either order", () => {
-      const [hammer] = TRIPLE_SHAPES;
       const edges: AspectBodies[] = [
         { aspect: "square", bodies: ["moon", "sun"] },
         { aspect: "sesquiquadrate", bodies: ["mars", "sun"] },
         { aspect: "sesquiquadrate", bodies: ["moon", "mars"] },
       ];
 
-      const placements = hammer ? service.matchShape(hammer, edges) : [];
-
-      expect(placements.map((placement) => placement.toSorted())).toStrictEqual(
-        [["mars", "moon", "sun"]],
-      );
-      expect(placements[0]?.[hammer?.focal ?? 0]).toBe("mars");
+      expect(formed(TRIPLE_SHAPES, edges)).toMatchObject([
+        { bodies: ["mars", "moon", "sun"], focalBody: "mars", name: "hammer" },
+      ]);
     });
 
     it("finds nothing when an aspect the shape needs is absent", () => {
-      const [hammer] = TRIPLE_SHAPES;
       const edges: AspectBodies[] = [
         { aspect: "square", bodies: ["sun", "moon"] },
         { aspect: "sesquiquadrate", bodies: ["sun", "mars"] },
         { aspect: "trine", bodies: ["moon", "mars"] },
       ];
 
-      expect(hammer && service.matchShape(hammer, edges)).toStrictEqual([]);
+      expect(formed(TRIPLE_SHAPES, edges)).toStrictEqual([]);
     });
 
     it("finds a shape that shares bodies with another once each", () => {
-      const [hammer] = TRIPLE_SHAPES;
       const edges: AspectBodies[] = [
         { aspect: "square", bodies: ["sun", "moon"] },
         { aspect: "sesquiquadrate", bodies: ["sun", "mars"] },
@@ -203,11 +212,7 @@ describe(CompoundShapesService, () => {
       ];
 
       expect(
-        hammer?.focal === undefined
-          ? []
-          : service
-              .matchShape(hammer, edges)
-              .map((placement) => placement[hammer.focal ?? 0]),
+        formed(TRIPLE_SHAPES, edges).map(({ focalBody }) => focalBody),
       ).toStrictEqual(["mars", "venus"]);
     });
   });

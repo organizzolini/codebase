@@ -14,7 +14,10 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { splitWordsByAffix } from "../../../../../testing/affix-splits";
+import {
+  clusterAffixSenses,
+  splitWordsByAffix,
+} from "../../../../../testing/affixes";
 import {
   removeLineFiles,
   writeStreamFile,
@@ -190,9 +193,9 @@ describe(DiffAffixSensesService, () => {
         MODEL,
       ],
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: MODEL });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: MODEL,
+    });
   });
 
   afterAll(async () => {

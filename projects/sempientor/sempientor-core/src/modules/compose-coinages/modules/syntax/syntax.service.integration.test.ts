@@ -21,6 +21,7 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { clusterAffixSenses } from "../../../../../testing/affixes";
 import {
   removeLineFiles,
   writeStreamFile,
@@ -520,9 +521,9 @@ describe(SyntaxService, () => {
         BASE_MODEL,
       ],
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: BASE_MODEL });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: BASE_MODEL,
+    });
     await learn(["un-", "new", "kind", "fair", "wrap", "singe"]);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

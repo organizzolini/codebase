@@ -274,7 +274,7 @@ The End to End IC Suite check runs the CLIs through a tarball sandbox and the pl
 
 Every Test leg also uploads its projects' coverage to [Codecov](https://app.codecov.io/gh/organizzolini/codebase), flagged by leg, on a push to `main` and on a pull request. It signs in with the `CODECOV_TOKEN` Actions secret, which an organization admin copies from Codecov, and a failed upload only warns. `.github/codecov.yml` holds its settings. Coverage appears under each project's `coverage/lcov.info` after `nx run <project>:vitest:coverage`.
 
-🚀 Continuous Deployment runs post-merge on `main` to release the workspace and to build and verify the dev container image. Builds are verified before merge, in the merge queue, and a pull request that changes the dev container builds and tests it there too.
+🦸 Continuous Deployment runs post-merge on `main` to release the workspace and to build and verify the dev container image. Builds are verified before merge, in the merge queue, and a pull request that changes the dev container builds and tests it there too. 🧝 Continuous Reporting also runs after each merge and commits the code reports, apart from the release, so they can be a few merges behind.
 
 ## Code Standards
 

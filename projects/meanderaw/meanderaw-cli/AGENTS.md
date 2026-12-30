@@ -75,6 +75,19 @@ repeating unit's width as `unitColumns`, a measured attribute of its own, since 
 none; `draw-run.service.integration.test.ts` records how many meanders each holds. Adding one means adding its tree and its key, never a motif service or a stored
 column. Links are written only by a draw, so a changed definition needs a redraw.
 
+**To add, change or remove a pattern**, edit its tree in the `*-pattern-attributes.constants.ts` file
+of `modules/pattern-attributes/` that fits its ink: strand, spiral, branching or web. A key also stands
+in `BOOLEAN_ATTRIBUTE_KEYS` and `testing/meanders.ts`. Then:
+
+- **Look at what it holds.** Draw the meanders a tree matches, the widest and the narrowest included,
+  since a tree reads as right long before its holders do. Name it for what the drawings look like.
+- **Keep patterns disjoint.** Count, over the whole edge budget, the meanders that hold two: a small
+  draw misses overlaps. A pattern that contains another excludes it with `negation`.
+- **Sample it** in `pattern-attributes.service.unit.test.ts`, with the lookalikes it must refuse, and
+  record its count in `draw-run.service.integration.test.ts`.
+- **Tell a line that runs on from a closed ring by `runningPieceCount`**, not
+  `tileCrossingCycleCount`, which also counts a ring that straddles the tile boundary.
+
 **Every attribute is a field under a root, or a value of one field.** `AttributeCatalogService.sync`
 writes the roots, fields and values into `attributes`, and each combined one's tree into
 `attribute_expressions`, from `modules/attributes/modules/attribute-catalog/`; `addValues` adds

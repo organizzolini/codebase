@@ -21,7 +21,6 @@ export type * from "./modules/svg/svg.types";
 export * from "./modules/symmetry/symmetry.module";
 export * from "./modules/symmetry/symmetry.service";
 export type * from "./modules/symmetry/symmetry.types";
-export * from "./modules/tile/tile.constants";
 export * from "./modules/tile/tile.module";
 export * from "./modules/tile/tile.service";
 export type * from "./modules/tile/tile.types";

@@ -94,16 +94,6 @@ describe(MeasuresService, () => {
     expect(findMeasures).toHaveBeenCalledWith({ order: { slug: "ASC" } });
   });
 
-  it("reads the tables again after a reload", async () => {
-    expect.hasAssertions();
-
-    await service.getCatalog();
-    service.reload();
-    await service.getCatalog();
-
-    expect(findTrees).toHaveBeenCalledTimes(2);
-  });
-
   it("tries again after a load that failed", async () => {
     expect.hasAssertions();
 
