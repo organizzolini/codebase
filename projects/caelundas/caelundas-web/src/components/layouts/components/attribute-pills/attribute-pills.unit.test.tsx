@@ -62,7 +62,7 @@ describe(AttributePills, () => {
     expect(aspect?.style.background).not.toBe(leo?.style.background);
   });
 
-  it("draws each attribute's icon, from the facets, beside its name", () => {
+  it("draws each attribute's icon, from the catalog, beside its name", () => {
     render(
       <AttributeIconsContext value={new Map([["a", "shapes"]])}>
         <AttributePills
@@ -151,7 +151,7 @@ describe(AttributePills, () => {
       );
     });
 
-    it("draws the attribute's icon beside its name when the facets gave one", () => {
+    it("draws the attribute's icon beside its name when the catalog gave one", () => {
       render(
         <AttributeIconsContext value={new Map([["r", "orbit"]])}>
           <AttributePill

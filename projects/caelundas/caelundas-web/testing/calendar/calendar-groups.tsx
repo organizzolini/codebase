@@ -7,7 +7,7 @@ import { CalendarGroupsContext } from "../../src/components/layouts/components/l
 import type {
   CalendarEventRecord,
   EventSpan,
-  LevelsGrouping,
+  FacetsGrouping,
   LoadedGroup,
 } from "../../src/components/calendar-frame/events-api.types";
 import type { EventGroupField } from "../../src/components/query-bar/hooks/use-group-query/event-groups.types";
@@ -15,15 +15,15 @@ import type { ReactNode } from "react";
 
 const NO_FAILED: ReadonlySet<string> = new Set();
 const NO_FIELDS: readonly EventGroupField[] = [];
-const NO_GROUPING: LevelsGrouping = { levels: [] };
+const NO_GROUPING: FacetsGrouping = { facets: [] };
 
 /** The open groups a harness starts with, and its pill keys. */
 export interface CalendarGroupsHarnessProperties {
   children: ReactNode;
   /** The fields that name the groups of loaded events. */
   fields?: readonly EventGroupField[];
-  /** The levels the groups are read by. */
-  grouping?: LevelsGrouping;
+  /** The facets the groups are read by. */
+  grouping?: FacetsGrouping;
   groups: null | readonly LoadedGroup[];
   /** Whether closed cards show as icons. */
   icons?: boolean;

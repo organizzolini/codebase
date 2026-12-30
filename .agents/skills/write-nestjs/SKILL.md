@@ -104,7 +104,7 @@ Import the new module in the project's root module, beside `ConfigModule.forRoot
 export class MainModule {}
 ```
 
-A command-line project's `<name>.main.ts` only calls `CommandFactory.run`, and a server's only calls `NestFactory.create`: no logic lives there. A library has neither, and exports its public surface from `src/index.ts` only.
+A command-line project's `<name>.main.ts` only calls `CommandFactory.run`, and a server's only reads its environment and calls `bootstrapApi` from `@codebase/interface/bootstrap`: no logic lives there. A library has neither, and exports its public surface from `src/index.ts` only.
 
 ## Nesting a Module
 

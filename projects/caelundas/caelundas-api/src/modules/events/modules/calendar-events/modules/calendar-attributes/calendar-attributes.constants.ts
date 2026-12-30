@@ -1,10 +1,10 @@
 import {
   FILTER_MAXIMUM_NODES,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 
-import { MAXIMUM_GROUP_LEVELS } from "../../../grouping/grouping.constants";
+import { MAXIMUM_GROUP_FACETS } from "../../../grouping/grouping.constants";
 
 import type { CatalogLimits, GraphQLData } from "@codebase/interface";
 
@@ -15,7 +15,7 @@ import type { CatalogLimits, GraphQLData } from "@codebase/interface";
 /** The most of each part a query may hold, as its schema takes it. */
 export const CALENDAR_LIMITS: GraphQLData<CatalogLimits> = {
   filterNodes: FILTER_MAXIMUM_NODES,
-  groupingLevels: MAXIMUM_GROUP_LEVELS,
+  groupingFacets: MAXIMUM_GROUP_FACETS,
   selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
-  sortingLevels: SORTING_MAXIMUM_LEVELS,
+  sortingFacets: SORTING_MAXIMUM_FACETS,
 };

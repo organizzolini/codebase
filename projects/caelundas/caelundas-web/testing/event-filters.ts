@@ -106,9 +106,9 @@ export function signsParameters(day: string): string {
     .join("&");
 }
 
-/** The `sorting=` search parameter holding some levels. */
-export function sortingParameter(levels: readonly object[]): string {
-  return `sorting=${encodeURIComponent(JSON.stringify({ levels }))}`;
+/** The `sorting=` search parameter holding some facets. */
+export function sortingParameter(facets: readonly object[]): string {
+  return `sorting=${encodeURIComponent(JSON.stringify({ facets }))}`;
 }
 
 /** The `filtering=` parameter of the week holding a day. */

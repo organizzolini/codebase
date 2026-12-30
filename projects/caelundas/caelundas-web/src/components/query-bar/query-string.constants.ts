@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { SortLevelInput } from "../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../graphql/generated/operations";
 import type { EventFieldLook } from "./hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
@@ -9,7 +9,7 @@ import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-param
 // 🔑 Public Constants
 
 /** The sort a link naming none stands for. */
-export const DEFAULT_SORT: readonly SortLevelInput[] = [
+export const DEFAULT_SORT: readonly SortingFacetInput[] = [
   { field: "group", order: "ASCENDING" },
 ];
 
@@ -116,18 +116,18 @@ export const FILTER_NODE_LIMIT = 233;
 /** The most days the table, Charts and Totals show at once. */
 export const MAXIMUM_DAYS = 366;
 
-/** The API's most entries in a level, filter or rule's values. */
+/** The API's most entries in a facet, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
 
 /** The link's `grouping`: slugs, outermost first. */
 export const groupingSchema = z
-  .strictObject({ levels: z.array(z.string().min(1)).min(1).max(16) })
+  .strictObject({ facets: z.array(z.string().min(1)).min(1).max(16) })
   .refine(
-    ({ levels }) => new Set(levels).size === levels.length,
-    "Each group level names one attribute of its own.",
+    ({ facets }) => new Set(facets).size === facets.length,
+    "Each group facet names one attribute of its own.",
   );
 
-/** The link's `sort` levels, spelled as the API takes them. */
+/** The link's `sort` facets, spelled as the API takes them. */
 export const sortSchema = z.array(
   z.strictObject({
     field: z.string().min(1),

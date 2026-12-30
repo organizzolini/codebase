@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { findFixtureFacets } from "../../../../../../../../../testing/calendar/calendar-facets";
+import { findFixtureAttributes } from "../../../../../../../../../testing/calendar/calendar-attributes";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useAttributeIndex } from "./use-attribute-index";
@@ -16,7 +16,7 @@ let ATTRIBUTES: AttributeIndex = { fieldByValue: new Map(), nodes: new Map() };
 describe(useAttributeIndex, () => {
   beforeAll(async () => {
     ATTRIBUTES = createAttributeIndex(
-      createEventGroupFields(await findFixtureFacets()),
+      createEventGroupFields(await findFixtureAttributes()),
     );
   });
 

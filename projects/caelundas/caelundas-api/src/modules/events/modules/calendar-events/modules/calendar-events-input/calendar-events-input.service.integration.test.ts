@@ -26,7 +26,7 @@ const EVENTS_QUERY = `
   query CalendarEvents($query: QueryInput!) {
     calendarEvents(query: $query) {
       eventPage { nodes { name } }
-      groupPage { nodes { levels { key label } } }
+      groupPage { nodes { facets { key label } } }
     }
   }
 `;
@@ -311,35 +311,35 @@ describe("calendar events input", { timeout: 120_000 }, () => {
     );
   });
 
-  it("groups a root as its attributes, each a level", async () => {
+  it("groups a root as its attributes, each a facet", async () => {
     expect.hasAssertions();
 
-    const grouped = await ask({ levels: ["root-test"] });
-    const events = await ask({ levels: ["root-event"] });
+    const grouped = await ask({ facets: ["root-test"] });
+    const events = await ask({ facets: ["root-event"] });
 
-    expect(grouped).toStrictEqual(await ask({ levels: TEST_ATTRIBUTES }));
+    expect(grouped).toStrictEqual(await ask({ facets: TEST_ATTRIBUTES }));
     expect(events).toStrictEqual(
       await ask({
-        levels: ["temporality", "century", "end-century", "duration"],
+        facets: ["temporality", "century", "end-century", "duration"],
       }),
     );
     expect(events).toMatchObject({ groupPage: {} });
     await expect(
-      ask({ levels: ["root-event"], path: ["temporality/other"] }),
+      ask({ facets: ["root-event"], path: ["temporality/other"] }),
     ).resolves.toStrictEqual(
       await ask({
-        levels: ["temporality", "century", "end-century", "duration"],
+        facets: ["temporality", "century", "end-century", "duration"],
         path: ["temporality/other"],
       }),
     );
   });
 
-  it("refuses roots standing for more levels than a grouping holds", async () => {
+  it("refuses roots standing for more facets than a grouping holds", async () => {
     expect.hasAssertions();
 
     await expect(
-      ask({ levels: ["root-test", "root-event", "day", "month"] }),
-    ).resolves.toMatch(/at most 16 levels/u);
+      ask({ facets: ["root-test", "root-event", "day", "month"] }),
+    ).resolves.toMatch(/at most 16 facets/u);
   });
 
   it("sorts by a root as by its attributes, each once", async () => {
@@ -351,7 +351,7 @@ describe("calendar events input", { timeout: 120_000 }, () => {
         sorting: fields.map((field) => ({ field, order: "DESCENDING" })),
       });
 
-    // Eleven attributes, more than the eight levels a sorting sends.
+    // Eleven attributes, more than the eight facets a sorting sends.
     await expect(sorted("root-test")).resolves.toMatchObject({
       eventPage: {},
     });

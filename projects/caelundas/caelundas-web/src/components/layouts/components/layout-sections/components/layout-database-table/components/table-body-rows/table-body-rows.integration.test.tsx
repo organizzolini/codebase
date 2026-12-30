@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { createLevelsLink } from "../../../../../../../../../testing/metrics/calendar-links";
+import { createFacetsLink } from "../../../../../../../../../testing/metrics/calendar-links";
 import { renderCalendarRoute } from "../../../../../../../../../testing/render-route";
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
@@ -12,7 +12,7 @@ describe("placeholders while a group loads", () => {
   it("shows one placeholder row while a group's subgroups load, then the subgroups and no placeholder", async () => {
     const api = serveCalendarApi();
 
-    await renderCalendarRoute(createLevelsLink("table"), { api });
+    await renderCalendarRoute(createFacetsLink("table"), { api });
 
     const table = await screen.findByTestId("layout-database-table");
     const header = await within(table).findByRole("button", {
@@ -39,7 +39,7 @@ describe("placeholders while a group loads", () => {
   it("shows no placeholder for a group whose subgroups failed, with the error, and Retry brings them back", async () => {
     const api = serveCalendarApi();
 
-    await renderCalendarRoute(createLevelsLink("table"), { api });
+    await renderCalendarRoute(createFacetsLink("table"), { api });
 
     const table = await screen.findByTestId("layout-database-table");
     const header = await within(table).findByRole("button", {

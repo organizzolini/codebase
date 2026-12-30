@@ -9,12 +9,12 @@ import {
 } from "../../../../../testing/attributes/attribute-index";
 import { AttributesService } from "../../../attributes/attributes.service";
 
-import { MAXIMUM_GROUP_LEVELS, NO_GROUP_RANK } from "./grouping.constants";
+import { MAXIMUM_GROUP_FACETS, NO_GROUP_RANK } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
 
 import type { AttributeSpec } from "../../../../../testing/attributes/attribute-index";
 import type { AttributeIndex } from "../../../attributes/attributes.types";
-import type { EventGroupLevel } from "./grouping.types";
+import type { EventGroupFacet } from "./grouping.types";
 
 const service = new GroupingService(createMock<AttributesService>());
 
@@ -34,7 +34,7 @@ const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const MARS_KEY = "body-mars";
 
-/** The graph the attribute levels read: Body / Mars. */
+/** The graph the attribute facets read: Body / Mars. */
 const INDEX = createAttributeIndex([
   {
     children: [{ id: MARS, key: MARS_KEY, name: "Mars" }],
@@ -44,11 +44,11 @@ const INDEX = createAttributeIndex([
   },
 ]);
 
-/** One level with the optional parts defaulted. */
-function level(
+/** One facet with the optional parts defaulted. */
+function facet(
   field: string,
-  rest: Partial<EventGroupLevel> = {},
-): EventGroupLevel {
+  rest: Partial<EventGroupFacet> = {},
+): EventGroupFacet {
   return { attributes: [], field, ...rest };
 }
 
@@ -64,13 +64,13 @@ describe(GroupingService, () => {
   });
 
   describe("naming a group key", () => {
-    it("names the events a level finds no key for Other", async () => {
+    it("names the events a facet finds no key for Other", async () => {
       expect.hasAssertions();
 
       const index = await INDEX;
       const other = { key: null, label: "Other", rank: NO_GROUP_RANK };
 
-      expect(service.describe(level("month"), "", index)).toStrictEqual(other);
+      expect(service.describe(facet("month"), "", index)).toStrictEqual(other);
       expect(service.describe(undefined, "month-2026-03", index)).toStrictEqual(
         other,
       );
@@ -102,7 +102,7 @@ describe(GroupingService, () => {
       ];
 
       for (const [key, label] of labels) {
-        expect(service.describe(level("month"), key, index)).toStrictEqual({
+        expect(service.describe(facet("month"), key, index)).toStrictEqual({
           key,
           label,
           rank: key,
@@ -117,7 +117,7 @@ describe(GroupingService, () => {
 
       expect(
         service.describe(
-          level("attribute:", { attributes: [MARS] }),
+          facet("attribute:", { attributes: [MARS] }),
           MARS_KEY,
           {
             ...index,
@@ -134,7 +134,7 @@ describe(GroupingService, () => {
 
       expect(
         service.describe(
-          level("attribute:", { attributes: [MARS] }),
+          facet("attribute:", { attributes: [MARS] }),
           MARS_KEY,
           index,
         ),
@@ -144,7 +144,7 @@ describe(GroupingService, () => {
         rank: "00000:body_00000:mars",
       });
       expect(
-        service.describe(level("attribute:"), "nobody", index),
+        service.describe(facet("attribute:"), "nobody", index),
       ).toStrictEqual({
         key: "nobody",
         label: "nobody",
@@ -154,19 +154,19 @@ describe(GroupingService, () => {
   });
 
   describe("parse", () => {
-    it("answers no levels for no grouping and no color", () => {
+    it("answers no facets for no grouping and no color", () => {
       expect.hasAssertions();
 
       expect(service.parse(null)).toStrictEqual([]);
       expect(service.parse(undefined)).toStrictEqual([]);
     });
 
-    it("fills the optional parts of each grouping level", () => {
+    it("fills the optional parts of each grouping facet", () => {
       expect.hasAssertions();
 
       expect(
         service.parse({
-          levels: [
+          facets: [
             { field: "year" },
             { attributes: null, field: `attribute:${ROOT}` },
           ],
@@ -177,18 +177,18 @@ describe(GroupingService, () => {
       ]);
     });
 
-    it("allows up to the most levels of grouping and rejects more", () => {
+    it("allows up to the most facets of grouping and rejects more", () => {
       expect.hasAssertions();
 
-      const most = Array.from({ length: MAXIMUM_GROUP_LEVELS }, () => ({
+      const most = Array.from({ length: MAXIMUM_GROUP_FACETS }, () => ({
         field: "year",
       }));
 
-      expect(service.parse({ levels: most })).toHaveLength(
-        MAXIMUM_GROUP_LEVELS,
+      expect(service.parse({ facets: most })).toHaveLength(
+        MAXIMUM_GROUP_FACETS,
       );
       expect(() =>
-        service.parse({ levels: [...most, { field: "hour" }] }),
+        service.parse({ facets: [...most, { field: "hour" }] }),
       ).toThrow("too_big");
     });
   });
@@ -202,9 +202,9 @@ describe(GroupingService, () => {
       const { index, service: grouped } = await buildWithAttributes([]);
 
       expect(grouped.sanitize(index, undefined)).toStrictEqual({
-        levels: undefined,
+        facets: undefined,
       });
-      expect(grouped.sanitize(index, null)).toStrictEqual({ levels: null });
+      expect(grouped.sanitize(index, null)).toStrictEqual({ facets: null });
     });
 
     it("translates attribute keys to ids, keeping calendar fields and dropping unknown keys", async () => {
@@ -230,14 +230,14 @@ describe(GroupingService, () => {
           },
         ]),
       ).toStrictEqual({
-        levels: [
+        facets: [
           { field: "day" },
           { attributes: [keptId, ""], field: `attribute:${rootId}` },
         ],
       });
     });
 
-    it("keeps a level that picks no values, its unknown field emptied", async () => {
+    it("keeps a facet that picks no values, its unknown field emptied", async () => {
       expect.hasAssertions();
 
       const { index, service: grouped } = await buildWithAttributes([]);
@@ -246,10 +246,10 @@ describe(GroupingService, () => {
         grouped.sanitize(index, [
           { attributes: null, field: "attribute:nowhere" },
         ]),
-      ).toStrictEqual({ levels: [{ attributes: null, field: "attribute:" }] });
+      ).toStrictEqual({ facets: [{ attributes: null, field: "attribute:" }] });
     });
 
-    it("rejects a level naming an attribute the isGroupable flag keeps out, naming its key", async () => {
+    it("rejects a facet naming an attribute the isGroupable flag keeps out, naming its key", async () => {
       expect.hasAssertions();
 
       const rootId = "0199b1a0-0000-7000-8000-000000000010";
@@ -283,23 +283,23 @@ describe(GroupingService, () => {
       ).not.toThrow();
     });
 
-    it("checks single levels and lists via keepLevel and sanitizeLevels", () => {
+    it("checks single facets and lists via keepFacet and sanitizeFacets", () => {
       expect.hasAssertions();
 
       expect(() =>
-        service.keepLevel({ field: "attribute:header" }, BLOCKED),
+        service.keepFacet({ field: "attribute:header" }, BLOCKED),
       ).toThrow(/header.*isGroupable/u);
-      expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
-      expect(service.keepLevel({ field: "day" }, BLOCKED)).toStrictEqual({
+      expect(service.keepFacet(null, BLOCKED)).toBeUndefined();
+      expect(service.keepFacet({ field: "day" }, BLOCKED)).toStrictEqual({
         field: "day",
       });
-      expect(service.sanitizeLevels(null, BLOCKED)).toBeNull();
-      expect(service.sanitizeLevels(undefined, BLOCKED)).toBeUndefined();
+      expect(service.sanitizeFacets(null, BLOCKED)).toBeNull();
+      expect(service.sanitizeFacets(undefined, BLOCKED)).toBeUndefined();
       expect(
-        service.sanitizeLevels([{ field: "day" }], new Set()),
+        service.sanitizeFacets([{ field: "day" }], new Set()),
       ).toStrictEqual([{ field: "day" }]);
       expect(() =>
-        service.sanitizeLevels(
+        service.sanitizeFacets(
           [{ field: "day" }, { field: "attribute:header" }],
           BLOCKED,
         ),

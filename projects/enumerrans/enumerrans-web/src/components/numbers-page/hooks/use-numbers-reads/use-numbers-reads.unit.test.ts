@@ -9,7 +9,7 @@ import { enumerransApi } from "../../../../../testing/api/enumerrans-api";
 import { serveNumbersApi } from "../../../../../testing/api/numbers-api";
 import { CATALOG } from "../../../../../testing/numbers-catalog";
 import {
-  LevelDocument,
+  FacetDocument,
   NumbersDocument,
 } from "../../../../graphql/generated/operations";
 import { VIEWS } from "../../numbers-page.constants";
@@ -18,7 +18,7 @@ import { useNumbersReads } from "./use-numbers-reads";
 
 import type { QueryState } from "@codebase/presentation";
 
-const { readLevel, readRows } = renderHook(() => useNumbersReads()).result
+const { readFacet, readRows } = renderHook(() => useNumbersReads()).result
   .current;
 
 describe(useNumbersReads, () => {
@@ -26,7 +26,7 @@ describe(useNumbersReads, () => {
     const { result } = renderHook(() => useNumbersReads());
 
     expect(result.current).toStrictEqual({
-      readLevel: expect.any(Function) as unknown,
+      readFacet: expect.any(Function) as unknown,
       readRows: expect.any(Function) as unknown,
     });
   });
@@ -34,13 +34,13 @@ describe(useNumbersReads, () => {
   describe("toApiQuery", () => {
     const state: QueryState = {
       display: ["compact"],
-      grouping: { levels: ["parity"] },
+      grouping: { facets: ["parity"] },
       layout: "table",
     };
 
     it("drops the layout and display, and names no path for the top", async () => {
       await expect(readApiQuery([], state, [])).resolves.toStrictEqual({
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         pagination: { page: 1, size: 50 },
       });
     });
@@ -73,13 +73,13 @@ describe(useNumbersReads, () => {
       [
         "perfect-family",
         {
-          grouping: { levels: ["perfection-type"] },
-          sorting: { levels: [count] },
+          grouping: { facets: ["perfection-type"] },
+          sorting: { facets: [count] },
         },
       ],
       [
         "aliquot-fates",
-        { grouping: { levels: ["aliquot-fate", "aliquot-length-by-10"] } },
+        { grouping: { facets: ["aliquot-fate", "aliquot-length-by-10"] } },
       ],
     ])(
       "asks the API for what %s sets, never for the view",
@@ -93,15 +93,15 @@ describe(useNumbersReads, () => {
     it("keeps the link's own grouping and sort, a removed one too", async () => {
       const state: QueryState = {
         ...link,
-        grouping: { levels: ["parity"] },
-        sorting: { levels: [] },
+        grouping: { facets: ["parity"] },
+        sorting: { facets: [] },
         viewing: { view: "perfect-family" },
       };
 
       await expect(readApiQuery(VIEWS, state, [])).resolves.toStrictEqual({
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         pagination,
-        sorting: { levels: [] },
+        sorting: { facets: [] },
       });
     });
 
@@ -123,17 +123,17 @@ describe(useNumbersReads, () => {
       selecting: { attributes: ["digit-sum"], metrics: ["mean-digit-sum"] },
     };
 
-    it("reads a level's headings with the metrics selected", async () => {
+    it("reads a facet's headings with the metrics selected", async () => {
       const api = serveNumbersApi();
 
-      const { headings, total } = await readLevel([], {
+      const { headings, total } = await readFacet([], {
         path: [],
-        query: { ...query, grouping: { levels: ["parity"] } },
+        query: { ...query, grouping: { facets: ["parity"] } },
       });
 
       expect(headings.map(({ name }) => name)).toStrictEqual(["even", "odd"]);
       expect(total).toBe(2);
-      expect(api.levelRequests[0]?.metrics).toStrictEqual(["mean-digit-sum"]);
+      expect(api.facetRequests[0]?.metrics).toStrictEqual(["mean-digit-sum"]);
     });
 
     it("reads none where the API answers with the other kind", async () => {
@@ -143,7 +143,7 @@ describe(useNumbersReads, () => {
         pageInfo: { page: 1, size: 50, total: 4 },
       };
       serveGraphqlApi(
-        enumerransApi.query(LevelDocument, () =>
+        enumerransApi.query(FacetDocument, () =>
           HttpResponse.json({ data: { numbers: none } }),
         ),
         enumerransApi.query(NumbersDocument, () =>
@@ -152,7 +152,7 @@ describe(useNumbersReads, () => {
       );
       const asked = { path: [], query };
 
-      await expect(readLevel([], asked)).resolves.toStrictEqual({
+      await expect(readFacet([], asked)).resolves.toStrictEqual({
         headings: [],
         total: 0,
       });

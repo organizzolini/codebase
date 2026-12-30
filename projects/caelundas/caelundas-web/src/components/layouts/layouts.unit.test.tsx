@@ -20,13 +20,13 @@ describe(Layouts, () => {
         anchor={new Date("2026-03-01T12:00:00.000Z")}
         className="layouts"
         events={[]}
-        facets={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         layout="calendar-month"
         loadedMetrics={null}
         onDateChange={() => {}}
         timeZone="America/New_York"
         tree={null}
+        valuedAttributes={[]}
       />,
       { wrapper: createQueryWrapper() },
     );
@@ -38,13 +38,13 @@ describe(Layouts, () => {
     const properties = {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: [],
-      facets: [],
       filters: () => <button type="button">Filters</button>,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       loadedMetrics: null,
       onDateChange: () => {},
       timeZone: "America/New_York",
       tree: null,
+      valuedAttributes: [],
     };
     const { rerender } = renderWithCatalog(
       <Layouts
@@ -85,7 +85,7 @@ describe(Layouts, () => {
     async (layout, testId) => {
       serveCalendarApi();
 
-      const grouping = { levels: ["body"] };
+      const grouping = { facets: ["body"] };
       const loadedMetrics = createLoadedMetrics();
       const tree = await readMetricTree({
         compare: true,
@@ -97,13 +97,13 @@ describe(Layouts, () => {
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
           events={[]}
-          facets={[]}
           grouping={grouping}
           layout={layout}
           loadedMetrics={loadedMetrics}
           onDateChange={() => {}}
           timeZone="America/New_York"
           tree={tree}
+          valuedAttributes={[]}
           compare
         />,
       );
@@ -144,7 +144,6 @@ describe(Layouts, () => {
         <Layouts
           anchor={new Date("2026-03-15T12:00:00.000Z")}
           events={[]}
-          facets={[]}
           filters={({ navigation }) => (
             <>
               <span>{navigation.title}</span>
@@ -156,12 +155,13 @@ describe(Layouts, () => {
               </button>
             </>
           )}
-          grouping={{ levels: [] }}
+          grouping={{ facets: [] }}
           layout={layout}
           loadedMetrics={null}
           onDateChange={onDateChange}
           timeZone="America/New_York"
           tree={null}
+          valuedAttributes={[]}
         />,
       );
 
@@ -198,13 +198,13 @@ describe(Layouts, () => {
           anchor={new Date("2026-03-20T12:00:00.000Z")}
           colors={colors}
           events={[INGRESS]}
-          facets={[]}
-          grouping={{ levels: [] }}
+          grouping={{ facets: [] }}
           layout="calendar-week"
           loadedMetrics={null}
           onDateChange={() => {}}
           timeZone="America/New_York"
           tree={null}
+          valuedAttributes={[]}
         />,
       );
     }

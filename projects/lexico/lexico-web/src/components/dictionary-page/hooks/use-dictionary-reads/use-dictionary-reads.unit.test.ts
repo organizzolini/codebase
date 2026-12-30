@@ -90,7 +90,7 @@ describe(useDictionaryReads, () => {
     const { result } = renderHook(() => useDictionaryReads());
 
     expect(result.current).toStrictEqual({
-      readLevel: expect.any(Function) as unknown,
+      readFacet: expect.any(Function) as unknown,
       readRows: expect.any(Function) as unknown,
     });
   });

@@ -1,5 +1,5 @@
 import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
-import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
+import type { ValuedAttribute } from "../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { QueryFacetModel, QueryState } from "@codebase/presentation";
@@ -10,13 +10,13 @@ import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 export interface UseCalendarQueryProperties {
   /** The attributes query's rows. */
   attributes: readonly AttributeFieldsFragment[];
-  facets: readonly FacetFieldsFragment[];
   /**
    * Whether the attributes and metrics are still to be read.
    */
   isUnread?: boolean | undefined;
   /** The layout drawn, which may lag the link's. */
   layout: LayoutName;
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 /**

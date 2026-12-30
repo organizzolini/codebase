@@ -64,11 +64,11 @@ export interface QueryBarProperties
    */
   icons?: false | QueryBarIcons | undefined;
   /**
-   * Closes every heading of a grouping level, counted from 0.
+   * Closes every heading of a grouping facet, counted from 0.
    */
   onCollapseAll?: ((level: number) => void) | undefined;
   /**
-   * Opens every drawn heading of a grouping level, counted from 0.
+   * Opens every drawn heading of a grouping facet, counted from 0.
    */
   onExpandAll?: ((level: number) => void) | undefined;
   /**

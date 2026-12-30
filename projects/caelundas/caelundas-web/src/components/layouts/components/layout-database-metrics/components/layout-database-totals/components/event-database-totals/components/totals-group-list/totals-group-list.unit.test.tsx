@@ -107,7 +107,7 @@ describe(TotalsGroupList, () => {
     expect(screen.getByText("A1")).toBeDefined();
   });
 
-  it("opens deeper than one level", () => {
+  it("opens deeper than one facet", () => {
     const deep = createGroup("a", 6, [
       createGroup("a1", 4, [createGroup("a1x", 2)]),
     ]);

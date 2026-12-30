@@ -43,9 +43,9 @@ export const EMPTY_ATTRIBUTES: ApiAttributes = {
   attributes: [],
   limits: {
     filterNodes: Number.POSITIVE_INFINITY,
-    groupingLevels: Number.POSITIVE_INFINITY,
+    groupingFacets: Number.POSITIVE_INFINITY,
     selectingAttributes: Number.POSITIVE_INFINITY,
     sortingAttributes: Number.POSITIVE_INFINITY,
-    sortingLevels: Number.POSITIVE_INFINITY,
+    sortingFacets: Number.POSITIVE_INFINITY,
   },
 };

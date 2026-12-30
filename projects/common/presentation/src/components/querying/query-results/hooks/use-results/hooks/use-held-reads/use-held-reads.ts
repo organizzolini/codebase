@@ -38,10 +38,10 @@ function findHeadings(kept: string): HTMLElement[] {
   );
 }
 
-/** Whether any level or page of rows is being read. */
+/** Whether any facet or page of rows is being read. */
 function hasPendingRead(client: QueryClient): boolean {
   const reading = client.isFetching({
-    predicate: ({ queryKey: [, kind] }) => kind === "levels" || kind === "rows",
+    predicate: ({ queryKey: [, kind] }) => kind === "facets" || kind === "rows",
   });
 
   return reading > 0;

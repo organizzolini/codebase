@@ -32,8 +32,8 @@ describe(useGroupColorings, () => {
       useGroupColorings({
         colors: true,
         events: [EVENT],
-        facets: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
+        valuedAttributes: [],
       }),
     );
 
@@ -47,8 +47,8 @@ describe(useGroupColorings, () => {
       useGroupColorings({
         colors: false,
         events: [EVENT],
-        facets: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
+        valuedAttributes: [],
       }),
     );
 
@@ -61,8 +61,8 @@ describe(useGroupColorings, () => {
       useGroupColorings({
         colors: true,
         events: [],
-        facets: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
+        valuedAttributes: [],
       }),
     );
     const { groupColors, scheme } = result.current;
@@ -78,8 +78,8 @@ describe(useGroupColorings, () => {
     const properties = {
       colors: true,
       events: [EVENT],
-      facets: [],
-      grouping: { levels: [] },
+      grouping: { facets: [] },
+      valuedAttributes: [],
     };
     expect(
       readChangedMembers(() => useGroupColorings(properties)),
@@ -91,8 +91,8 @@ describe(useGroupColorings, () => {
       useGroupColorings({
         colors: true,
         events: [],
-        facets: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
+        valuedAttributes: [],
       }),
     );
 

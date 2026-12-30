@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SortLevelInput, SortOrder } from "@codebase/interface";
+import { SortingFacetInput, SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -18,7 +18,7 @@ import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
 import type { AttributeSpec } from "../../../../../testing/attributes/attribute-index";
-import type { SortLevel } from "./sorting.types";
+import type { SortFacet } from "./sorting.types";
 
 const SIGN: AttributeSpec = {
   children: [
@@ -41,27 +41,27 @@ const PROVIDERS = [
   { provide: MeasuresService, useValue: createMeasuresService() },
 ];
 
-/** A level as resolved, ascending. */
+/** A facet as resolved, ascending. */
 function asc(
   kind: "duration" | "end" | "name",
   attribute?: undefined,
-): SortLevel;
-function asc(kind: "attribute", attribute: string): SortLevel;
+): SortFacet;
+function asc(kind: "attribute", attribute: string): SortFacet;
 function asc(
   kind: "attribute" | "duration" | "end" | "name",
   attribute?: string,
-): SortLevel {
+): SortFacet {
   return kind === "attribute"
     ? { attribute: attribute ?? "", direction: "asc", kind }
     : { direction: "asc", kind };
 }
 
-/** A level as a query gives it, ascending unless said. */
+/** A facet as a query gives it, ascending unless said. */
 function by(
   field: string,
   order: SortOrder = SortOrder.ASCENDING,
-): SortLevelInput {
-  return Object.assign(new SortLevelInput(), { field, order });
+): SortingFacetInput {
+  return Object.assign(new SortingFacetInput(), { field, order });
 }
 
 /** The service under test, with the real attribute service beside it. */
@@ -90,7 +90,7 @@ describe(SortingService, () => {
   describe("sanitize", () => {
     const catalog = createSeedCatalog();
 
-    /** What a read with these attributes and grouping resolves `levels` against. */
+    /** What a read with these attributes and grouping resolves `facets` against. */
     async function context(
       grouped: boolean,
       attributes: AttributeSpec[] = [],
@@ -102,7 +102,7 @@ describe(SortingService, () => {
       };
     }
 
-    it("is no levels for no sort", async () => {
+    it("is no facets for no sort", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -162,7 +162,7 @@ describe(SortingService, () => {
       expect.hasAssertions();
 
       const { service } = await create();
-      const levels = service.sanitize(
+      const facets = service.sanitize(
         [
           by("events"),
           by("name"),
@@ -173,10 +173,10 @@ describe(SortingService, () => {
       );
 
       expect(
-        levels.map((level) => [
-          level.direction,
-          level.kind,
-          level.kind === "metric" ? level.metric.slug : null,
+        facets.map((facet) => [
+          facet.direction,
+          facet.kind,
+          facet.kind === "metric" ? facet.metric.slug : null,
         ]),
       ).toStrictEqual([
         ["asc", "metric", "events"],
@@ -206,13 +206,13 @@ describe(SortingService, () => {
       const { service } = await create();
       const read = await context(false, [HIDDEN]);
 
-      expect(() => service.sanitize([by("BOGUS")], read)).toThrow("sort level");
+      expect(() => service.sanitize([by("BOGUS")], read)).toThrow("sort facet");
       expect(() => service.sanitize([by("attribute:hidden")], read)).toThrow(
         /Unknown attribute "attribute:/u,
       );
     });
 
-    it("keeps a sort by a sortable attribute, root or not, alongside other levels", async () => {
+    it("keeps a sort by a sortable attribute, root or not, alongside other facets", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -236,10 +236,10 @@ describe(SortingService, () => {
 
       const { service } = await create();
       const index = await createAttributeIndex([SIGN]);
-      const level = asc("attribute", "sign");
+      const facet = asc("attribute", "sign");
 
       expect(
-        service.placesOf([asc("name"), level, level], index),
+        service.placesOf([asc("name"), facet, facet], index),
       ).toStrictEqual(
         new Map([
           [
