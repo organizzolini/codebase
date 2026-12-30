@@ -160,7 +160,7 @@ describe("libraryAttributes", { timeout: 60_000 }, () => {
       [taken],
     );
 
-    expect(given).toHaveLength(roots.size + 18 + 6);
+    expect(given).toHaveLength(roots.size + 19 + 6);
     expect(
       given.filter(({ original, slug }) => original === slug),
     ).toStrictEqual([]);

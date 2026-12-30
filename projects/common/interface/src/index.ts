@@ -60,6 +60,7 @@ export type {
   QueryInputValue,
   QueryLimits,
 } from "./modules/query-inputs/query-inputs.types";
+export { readNumber } from "./modules/query-inputs/query-inputs.utilities";
 export { QueryPropertiesModule } from "./modules/query-outputs/modules/query-properties/query-properties.module";
 export { QueryPropertiesService } from "./modules/query-outputs/modules/query-properties/query-properties.service";
 export {

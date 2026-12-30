@@ -1,4 +1,5 @@
 import { ConditionOperator } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 
 import type { QueryAttribute } from "../../src/modules/queries/queries.types";
 
@@ -15,6 +16,7 @@ const rowOf = (
   operators: [],
   parents: parent === undefined ? [] : [{ order: 1, slug: parent }],
   slug,
+  valueType: null,
   ...facts,
 });
 
@@ -28,6 +30,15 @@ export const SAMPLE_ATTRIBUTES: readonly QueryAttribute[] = [
     operators: [ConditionOperator.IS, ConditionOperator.ANY],
   }),
   rowOf("rating", "dish", { isSelectable: true, isSortable: true }),
+  rowOf("price", "dish", {
+    isFilterable: true,
+    operators: [
+      ConditionOperator.IS,
+      ConditionOperator.ANY,
+      ConditionOperator.BETWEEN,
+    ],
+    valueType: AttributeValueType.NUMBER,
+  }),
   // Groups by values too many to list as rows.
   rowOf("batch", "dish", {
     isFilterable: true,

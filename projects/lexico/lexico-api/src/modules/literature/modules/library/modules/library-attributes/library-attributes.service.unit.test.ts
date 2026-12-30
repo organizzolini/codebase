@@ -32,13 +32,15 @@ const OPERATORS = {
   [TEXT]: [CONTAINS, IS, STARTS_WITH, ANY],
 };
 
-/** Attributes of a first and a last year, which only overlap. */
-const YEARS: ReadonlySet<string> = new Set([
-  "author-years",
-  "inscription-years",
-]);
+/** Attributes that compare otherwise than their kind: years only overlap. */
+const OWN_OPERATORS: ReadonlyMap<string, readonly ConditionOperator[]> =
+  new Map([
+    ["about-any-field", [CONTAINS]],
+    ["author-years", [BETWEEN, ANY]],
+    ["inscription-years", [BETWEEN, ANY]],
+  ]);
 
-/** The spec's table: filter, group, sort, select, then the kind of values. */
+/** The spec's table: filter, group, sort, select, kind; and the search box's. */
 const TABLE = [
   ["author", "filter group sort select", CATEGORY],
   ["author-full-name", "filter sort select", TEXT],
@@ -46,6 +48,7 @@ const TABLE = [
   ["author-years", "filter sort select", NUMBER],
   ["work", "filter group select", CATEGORY],
   ["title", "filter sort", TEXT],
+  ["about-any-field", "filter", TEXT],
   ["collection", "filter group sort select", CATEGORY],
   ["edition", "filter sort select", TEXT],
   ["editors", "filter select", TEXT],
@@ -142,7 +145,7 @@ describe(LibraryAttributesService, () => {
       isMultivalued: false,
       isSelectable: uses.includes("select"),
       isSortable: uses.includes("sort"),
-      operators: YEARS.has(slug) ? [BETWEEN, ANY] : OPERATORS[valueType],
+      operators: OWN_OPERATORS.get(slug) ?? OPERATORS[valueType],
       valueType,
     });
   });

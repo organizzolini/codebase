@@ -79,6 +79,9 @@ export const LIBRARY_OPERATORS: Readonly<
   ],
 };
 
+/** What the search box looks in; no value's slug starts so. */
+export const LIBRARY_SEARCH_ATTRIBUTE = "about-any-field";
+
 /** The groups attributes are listed under, by slugs no value has. */
 export const LIBRARY_ROOTS = [
   { name: "Author", note: "Who wrote it", slug: "about-authors" },
@@ -149,6 +152,15 @@ export const LIBRARY_ATTRIBUTES: readonly LibraryAttributeDefinition[] = [
     root: "about-texts",
     slug: "title",
     uses: ["sort"],
+    valueType: AttributeValueType.TEXT,
+  },
+  {
+    name: "Any field",
+    note: "The names, titles, places and other words of a text",
+    operators: [ConditionOperator.CONTAINS],
+    root: "about-texts",
+    slug: LIBRARY_SEARCH_ATTRIBUTE,
+    uses: [],
     valueType: AttributeValueType.TEXT,
   },
   {
