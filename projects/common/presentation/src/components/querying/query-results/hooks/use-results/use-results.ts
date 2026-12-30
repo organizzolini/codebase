@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { toRequest } from "../../query-results.utilities";
-import { useLevelReads } from "../use-query-read/hooks/use-level-reads/use-level-reads";
+import { useFacetReads } from "../use-query-read/hooks/use-facet-reads/use-facet-reads";
 
 import { useHeldReads } from "./hooks/use-held-reads/use-held-reads";
 
@@ -22,12 +22,13 @@ export function useResults(
   value: QueryState,
 ): UseResultsResult {
   // 🪝 Hooks
-  const { findHeldTotal } = useLevelReads();
+  const { findHeldTotal } = useFacetReads();
   const { scrollBackWhenRead } = useHeldReads();
   const client = useQueryClient();
   const [results] = useState<QueryResultsMemory>(() => ({
     drawn: new Map(),
     kept: new Set(),
+    opened: new Set(),
   }));
   const [counted, setCounted] = useState<{ scope: string; total: number }>();
   // The query apart from its page: what a total is of.

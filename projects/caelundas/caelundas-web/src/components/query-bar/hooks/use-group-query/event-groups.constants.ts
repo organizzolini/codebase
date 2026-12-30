@@ -1,4 +1,4 @@
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { AttributeIndex, DerivedPeriodId } from "./event-groups.types";
 
@@ -7,7 +7,7 @@ import type { AttributeIndex, DerivedPeriodId } from "./event-groups.types";
 // 🔑 Public Constants
 
 /**
- * The lucide icon the picker draws beside each period.
+ * The lucide icon of each period, for where no glyph is drawn.
  */
 export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
   century: "calendar-fold",
@@ -93,7 +93,7 @@ export const RECURRING_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
   "weekday",
 ]);
 
-/** An empty client attribute index, used for purely derived time levels. */
+/** An empty client attribute index, used for purely derived time facets. */
 export const EMPTY_ATTRIBUTE_INDEX: AttributeIndex = {
   fieldByValue: new Map(),
   nodes: new Map(),
@@ -129,4 +129,4 @@ export const TIME_KEY_VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
 export const ALL_ATTRIBUTES_FIELD = "attributes";
 
 /** The grouping of a link naming none, always the same list. */
-export const NO_LEVELS: LevelsGrouping = { levels: [] };
+export const NO_FACETS: FacetsGrouping = { facets: [] };

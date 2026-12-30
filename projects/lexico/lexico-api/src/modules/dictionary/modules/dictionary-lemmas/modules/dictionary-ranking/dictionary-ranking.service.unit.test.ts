@@ -5,8 +5,10 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -20,8 +22,10 @@ const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
 
 const PERSISTENCE = [
   { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 ];
 
 const REPOSITORY = {
@@ -95,8 +99,8 @@ describe(DictionaryRankingService, () => {
     });
 
     await instance.rank({
+      facets: ["gender"],
       filtering: undefined,
-      levels: ["gender"],
       pagination: { page: 3, size: 5 },
       path: [{ field: "gender", value: "neuter" }],
       sorts: [],

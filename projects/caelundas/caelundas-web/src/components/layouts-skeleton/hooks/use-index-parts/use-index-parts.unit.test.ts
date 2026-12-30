@@ -10,7 +10,6 @@ describe(useIndexParts, () => {
     expect(result.current).toStrictEqual({
       getDefaultLayout: expect.anything(),
       isWideViewport: expect.anything(),
-      readTimeZone: expect.anything(),
       subscribeToViewport: expect.anything(),
     });
   });

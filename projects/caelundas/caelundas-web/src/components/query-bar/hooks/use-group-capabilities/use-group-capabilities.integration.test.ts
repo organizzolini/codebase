@@ -25,15 +25,19 @@ import {
   yearParameter,
 } from "../../../../../testing/event-filters";
 
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../calendar-frame/events-api.types";
 vi.setConfig({ testTimeout: 30_000 });
 
-const encode = (grouping: LevelsGrouping): string =>
+const encode = (grouping: FacetsGrouping): string =>
   encodeURIComponent(JSON.stringify(grouping));
-const BODY = `&grouping=${encode({ levels: ["body"] })}`;
+const BODY = `&grouping=${encode({ facets: ["body"] })}`;
 
 async function findLocked(label: string): Promise<HTMLElement> {
-  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+  const strip = await screen.findByRole(
+    "group",
+    { name: "Group" },
+    BUILDER_WAIT,
+  );
 
   return within(strip).findByRole("button", { name: label }, BUILDER_WAIT);
 }
@@ -42,7 +46,11 @@ async function findLocked(label: string): Promise<HTMLElement> {
  * The names of the Group strip's facets, once drawn.
  */
 async function readFacets(count: number): Promise<string[]> {
-  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+  const strip = await screen.findByRole(
+    "group",
+    { name: "Group" },
+    BUILDER_WAIT,
+  );
   let names: string[] = [];
 
   await waitFor(() => {
@@ -70,12 +78,15 @@ describe("the Group strip's locked facets", () => {
       link: `layout=timeline&${yearParameter("2026-03-04")}`,
     },
     {
-      facets: ["Body", "Month", "Day"],
+      facets: ["Body", "Month", "Week", "Day"],
       link: `layout=timeline&${monthParameter("2026-03-04")}`,
     },
-    { facets: ["Body", "Month", "Day"], link: "layout=timeline" },
     {
-      facets: ["Body", "Week", "Day"],
+      facets: ["Body", "Month", "Week", "Day"],
+      link: "layout=timeline",
+    },
+    {
+      facets: ["Body", "Month", "Week", "Day"],
       link: `layout=timeline&${weekParameter("2026-03-04")}`,
     },
     {
@@ -144,7 +155,7 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("allows three groups beside the locked ones", async () => {
-    const three = encode({ levels: ["body", "simple-aspect", "sign"] });
+    const three = encode({ facets: ["body", "simple-aspect", "sign"] });
 
     await renderCalendarRoute(
       `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${three}`,
@@ -174,7 +185,7 @@ describe("the Group strip's locked facets", () => {
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
 
     expect(router.state.location.search.grouping).toStrictEqual({
-      levels: ["body"],
+      facets: ["body"],
     });
   });
 });

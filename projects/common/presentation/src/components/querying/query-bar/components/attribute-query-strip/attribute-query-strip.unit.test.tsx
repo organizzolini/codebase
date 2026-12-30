@@ -16,6 +16,7 @@ import {
 
 import { AttributeQueryStrip } from "./attribute-query-strip";
 
+import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
@@ -59,6 +60,7 @@ function Harness(
   properties: Readonly<{
     canCollapse?: (level: number) => boolean;
     catalog?: Partial<QueryCatalog>;
+    facets?: QueryStripAdditions;
     initial?: Partial<QueryState>;
     /** Takes a change later, as a router does. */
     isLate?: boolean;
@@ -75,6 +77,7 @@ function Harness(
     <AttributeQueryStrip
       canCollapse={properties.canCollapse}
       catalog={{ ...CATALOG, ...properties.catalog }}
+      facets={properties.facets}
       onChange={(next) => {
         emitted.push(next);
         if (properties.isLate) setTimeout(setValue, 0, next);
@@ -86,6 +89,16 @@ function Harness(
       value={value}
     />
   );
+}
+
+/** The word before each facet. */
+function joins(): (string | undefined)[] {
+  return screen
+    .getAllByTestId("query-facet")
+    .map(
+      (facet) =>
+        facet.querySelector('[data-slot="query-facet-join"]')?.textContent,
+    );
 }
 
 /** Presses a button and waits for what it opens. */
@@ -219,8 +232,75 @@ describe(AttributeQueryStrip, () => {
 
     expect(
       buttons().filter((name) => /color|shape|place/.test(name)),
-    ).toStrictEqual(["color", "or shape", "place"]);
+    ).toStrictEqual(["color", "shape", "place"]);
+    expect(joins()).toStrictEqual([undefined, "or", "and"]);
     expect(emitted.at(-1)?.filtering?.rules[0]?.either).toBe("or-1");
+  });
+
+  describe("the words between filters", () => {
+    const PLACED = {
+      field: "place",
+      operator: "IS",
+      values: ["north"],
+    } as const;
+    const ROUND = {
+      field: "shape",
+      operator: "IS",
+      values: ["round"],
+    } as const;
+    const either = "a";
+
+    it.each([
+      ["none before the first", [RED], [undefined]],
+      ["and between plain filters", [RED, PLACED], [undefined, "and"]],
+      [
+        "or within an or, and between two of them",
+        [
+          { ...RED, either },
+          { ...PLACED, either },
+          { ...ROUND, either: "b" },
+          { ...RED, either: "b" },
+          PLACED,
+        ],
+        [undefined, "or", "and", "or", "and"],
+      ],
+    ])("draws %s", (_words, rules, expected) => {
+      render(
+        <Harness
+          initial={{ filtering: { rules } }}
+          strip="filter"
+        />,
+      );
+
+      expect(joins()).toStrictEqual(expected);
+      // A word is no button.
+      expect(
+        buttons().filter((name) => /^(?:and|or)/iu.test(name)),
+      ).toStrictEqual([]);
+    });
+
+    it("draws and after a page's own facet, such as the days", () => {
+      render(
+        <Harness
+          facets={{ before: [{ key: "days", label: "December" }] }}
+          initial={{ filtering: { rules: [RED] } }}
+          strip="filter"
+        />,
+      );
+
+      expect(joins()).toStrictEqual([undefined, "and"]);
+    });
+
+    it("draws none between groups", () => {
+      render(
+        <Harness
+          initial={{ grouping: { facets: ["color", "shape"] } }}
+          strip="group"
+        />,
+      );
+
+      expect(joins()).toStrictEqual([undefined, undefined]);
+    });
   });
 
   it("leaves a plain filter when an or closes with no tick", async () => {
@@ -269,7 +349,8 @@ describe(AttributeQueryStrip, () => {
       tick("round");
 
       await waitFor(() => {
-        expect(buttons()).toContain("or shape");
+        expect(buttons()).toContain("shape");
+        expect(joins()).toStrictEqual([undefined, "or"]);
       });
     },
   );
@@ -420,7 +501,7 @@ describe(AttributeQueryStrip, () => {
       <Harness
         initial={{
           sorting: {
-            levels: [
+            facets: [
               { field: "color", order: "ASCENDING" },
               { field: "shape", order: "ASCENDING" },
               { field: "place", order: "ASCENDING" },
@@ -445,7 +526,7 @@ describe(AttributeQueryStrip, () => {
     await waitFor(() => {
       expect(document.activeElement?.textContent).toBe("place");
     });
-    expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+    expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
       { field: "place", order: "ASCENDING" },
     ]);
   });
@@ -475,11 +556,11 @@ describe(AttributeQueryStrip, () => {
     ]);
   });
 
-  it("names a root in Group, steps a level and collapses from its first", async () => {
+  it("names a root in Group, steps a facet and collapses from its first", async () => {
     const onCollapseAll = vi.fn<(level: number) => void>();
     render(
       <Harness
-        initial={{ grouping: { levels: ["place", "look"] } }}
+        initial={{ grouping: { facets: ["place", "look"] } }}
         onCollapseAll={onCollapseAll}
         strip="group"
       />,
@@ -490,11 +571,11 @@ describe(AttributeQueryStrip, () => {
     expect(onCollapseAll).toHaveBeenCalledExactlyOnceWith(1);
   });
 
-  it("counts a root's attributes before a level's place", async () => {
+  it("counts a root's attributes before a facet's place", async () => {
     const onCollapseAll = vi.fn<(level: number) => void>();
     render(
       <Harness
-        initial={{ grouping: { levels: ["look", "place"] } }}
+        initial={{ grouping: { facets: ["look", "place"] } }}
         onCollapseAll={onCollapseAll}
         strip="group"
       />,
@@ -543,17 +624,17 @@ describe(AttributeQueryStrip, () => {
     ]);
   });
 
-  it("changes a level's step", async () => {
+  it("changes a facet's step", async () => {
     render(
       <Harness
-        initial={{ grouping: { levels: ["weight-by-ten"] } }}
+        initial={{ grouping: { facets: ["weight-by-ten"] } }}
         strip="group"
       />,
     );
     await open("By ten", "menu");
     fireEvent.click(screen.getByRole("menuitemradio", { name: "By hundred" }));
 
-    expect(emitted.at(-1)?.grouping?.levels).toStrictEqual([
+    expect(emitted.at(-1)?.grouping?.facets).toStrictEqual([
       "weight-by-hundred",
     ]);
   });
@@ -586,7 +667,7 @@ describe(AttributeQueryStrip, () => {
       fireEvent.click(row("sorting-results"));
       tick("count");
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "count", order: "ASCENDING" },
       ]);
     });
@@ -594,10 +675,10 @@ describe(AttributeQueryStrip, () => {
     it("lets a sort of an exclusive set replace the other", async () => {
       render(
         <Harness
-          catalog={{ ...sorts, limits: { sortingLevels: 2 } }}
+          catalog={{ ...sorts, limits: { sortingFacets: 2 } }}
           initial={{
             sorting: {
-              levels: [
+              facets: [
                 { field: "shape", order: "DESCENDING" },
                 { field: "place", order: "ASCENDING" },
               ],
@@ -613,7 +694,7 @@ describe(AttributeQueryStrip, () => {
 
       tick("color");
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "color", order: "ASCENDING" },
         { field: "place", order: "ASCENDING" },
       ]);
@@ -664,7 +745,7 @@ describe(AttributeQueryStrip, () => {
 
       fireEvent.click(screen.getByRole("menuitem", { name: "Descending" }));
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "place", order: "DESCENDING" },
       ]);
     });
@@ -696,7 +777,7 @@ describe(AttributeQueryStrip, () => {
     it("gives way to a sort picked, never written and never counted", async () => {
       render(
         <Harness
-          catalog={{ ...standing, limits: { sortingLevels: 1 } }}
+          catalog={{ ...standing, limits: { sortingFacets: 1 } }}
           strip="sort"
         />,
       );
@@ -704,7 +785,7 @@ describe(AttributeQueryStrip, () => {
       fireEvent.click(row("look"));
       tick("color");
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "color", order: "ASCENDING" },
       ]);
     });
@@ -714,7 +795,7 @@ describe(AttributeQueryStrip, () => {
         <Harness
           catalog={{ ...standing, exclusiveSorts: [["place", "color"]] }}
           initial={{
-            sorting: { levels: [{ field: "shape", order: "ASCENDING" }] },
+            sorting: { facets: [{ field: "shape", order: "ASCENDING" }] },
           }}
           strip="sort"
         />,
@@ -741,7 +822,7 @@ describe(AttributeQueryStrip, () => {
 
       fireEvent.click(screen.getByRole("menuitem", { name: "Descending" }));
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "shape", order: "DESCENDING" },
       ]);
     });
@@ -788,7 +869,7 @@ describe(AttributeQueryStrip, () => {
     render(
       <Harness
         catalog={{ toIcon: ({ slug }) => <i data-testid={`icon-${slug}`} /> }}
-        initial={{ grouping: { levels: ["color"] } }}
+        initial={{ grouping: { facets: ["color"] } }}
         strip="group"
       />,
     );
@@ -839,7 +920,7 @@ describe(AttributeQueryStrip, () => {
     fireEvent.click(row("look"));
     tick("shape");
 
-    expect(emitted.at(-1)?.grouping).toStrictEqual({ levels: ["shape"] });
+    expect(emitted.at(-1)?.grouping).toStrictEqual({ facets: ["shape"] });
   });
 
   it("writes no grouping for the default alone", async () => {
@@ -853,7 +934,7 @@ describe(AttributeQueryStrip, () => {
     await open(/^shape/u, "menu");
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
 
-    expect(emitted.at(-1)?.grouping).toStrictEqual({ levels: ["color"] });
+    expect(emitted.at(-1)?.grouping).toStrictEqual({ facets: ["color"] });
 
     await open(/^color/u, "menu");
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
@@ -862,7 +943,7 @@ describe(AttributeQueryStrip, () => {
     expect(buttons()).toStrictEqual(["Group", "color", "shape"]);
   });
 
-  it("offers no Remove on a default level standing alone", async () => {
+  it("offers no Remove on a default facet standing alone", async () => {
     render(
       <Harness
         catalog={{ defaultGroup: ["color"] }}
@@ -876,12 +957,12 @@ describe(AttributeQueryStrip, () => {
     expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
   });
 
-  it("offers no Collapse all where a level has nothing open", async () => {
+  it("offers no Collapse all where a facet has nothing open", async () => {
     const canCollapse = vi.fn<(level: number) => boolean>(() => false);
     render(
       <Harness
         canCollapse={canCollapse}
-        initial={{ grouping: { levels: ["look", "place"] } }}
+        initial={{ grouping: { facets: ["look", "place"] } }}
         onCollapseAll={vi.fn<(level: number) => void>()}
         strip="group"
       />,
@@ -889,7 +970,7 @@ describe(AttributeQueryStrip, () => {
     await open(/^place/u, "menu");
 
     expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
-    // A root counts its attributes, each a level of the results.
+    // A root counts its attributes, each a facet of the results.
     expect(canCollapse).toHaveBeenLastCalledWith(4);
   });
 });

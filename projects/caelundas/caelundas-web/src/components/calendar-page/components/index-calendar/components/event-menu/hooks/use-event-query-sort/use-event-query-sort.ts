@@ -10,13 +10,13 @@ import { AttributeIcon } from "../../../attribute-icon/attribute-icon";
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EventFieldLook,
   EventFieldOption,
-} from "../../../../../../../query-bar/components/select-strip/select-strip.types";
-import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+  EventGroupField,
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryAttribute,
   EventQueryItem,
@@ -53,12 +53,12 @@ export function useEventQuerySort(): UseEventQuerySortResult {
       const choice: SortChoice = {
         select: (token: string) => (): void => {
           query.onSortChange(token, (held) => {
-            const levels = held.length === 0 ? DEFAULT_SORT : held;
-            const index = levels.findIndex(({ field }) => field === token);
+            const facets = held.length === 0 ? DEFAULT_SORT : held;
+            const index = facets.findIndex(({ field }) => field === token);
 
             return index === -1
-              ? [...levels, { field: token, order: "ASCENDING" }]
-              : levels.with(index, flip(levels[index]));
+              ? [...facets, { field: token, order: "ASCENDING" }]
+              : facets.with(index, flip(facets[index]));
           });
         },
         sorts,
@@ -143,11 +143,11 @@ export function useEventQuerySort(): UseEventQuerySortResult {
 
 // 🔏 Private Functions
 
-/** The level ordering the other way. */
-function flip(level: SortLevelInput | undefined): SortLevelInput {
+/** The facet ordering the other way. */
+function flip(facet: SortingFacetInput | undefined): SortingFacetInput {
   return {
-    field: level?.field ?? "group",
-    order: level?.order === "ASCENDING" ? "DESCENDING" : "ASCENDING",
+    field: facet?.field ?? "group",
+    order: facet?.order === "ASCENDING" ? "DESCENDING" : "ASCENDING",
   };
 }
 

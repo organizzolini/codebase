@@ -2,42 +2,34 @@ import { cn } from "cn";
 
 import { Button } from "../../../../../../ui/button";
 
-import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
+import type { QuerySheetRow } from "../../query-sheet.types";
 import type { MouseEvent, ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const NAMES: readonly (readonly [AttributeStrip, string])[] = [
-  ["group", "Group"],
-  ["filter", "Filter"],
-  ["sort", "Sort"],
-];
 
 // 🔖 Type
 
-/** The counts, which is shown, and what a press tells. */
+/** The strips drawn, which is shown, and what a press tells. */
 export interface SheetButtonsProperties {
   className?: string | undefined;
-  counts: Readonly<Record<AttributeStrip, number>>;
-  /** The tab shown, or whose button opened the sheet. */
+  /** The name of the tab shown, or of the button that opened the sheet. */
   current: string | undefined;
+  /** Fits a phone's bar: an icon in place of its name, its count on the corner. */
+  isFitted?: boolean | undefined;
   /** Tabs of an open sheet, else buttons that open it. */
   isTabs?: boolean | undefined;
-  onPick: (strip: AttributeStrip, button: HTMLElement) => void;
-  /** The strips drawn; all three without it. */
-  strips?: readonly AttributeStrip[] | undefined;
+  onPick: (row: QuerySheetRow, button: HTMLElement) => void;
+  rows: readonly QuerySheetRow[];
 }
 
 // 🧩 Component
 
 /**
- * Renders Group, Filter and Sort, each with a count of what is picked.
+ * Renders a button per strip, each with a count of what is picked.
  */
 export function SheetButtons(
   properties: Readonly<SheetButtonsProperties>,
 ): ReactNode {
-  const { className = "contents", counts, current, isTabs } = properties;
-  const { strips } = properties;
+  const { className = "contents", current, isFitted, isTabs } = properties;
+  const { onPick, rows } = properties;
 
   // 🪝 Hooks
 
@@ -55,28 +47,66 @@ export function SheetButtons(
       className={className}
       data-testid="sheet-buttons"
     >
-      {NAMES.filter(([strip]) => strips?.includes(strip) ?? true).map(
-        ([strip, name]) => (
-          <Button
-            key={strip}
-            aria-expanded={isTabs ? undefined : current === strip}
-            aria-haspopup={isTabs ? undefined : "dialog"}
-            aria-pressed={isTabs ? current === strip : undefined}
-            className={cn("min-h-11 gap-2", current === strip && "bg-accent")}
-            onClick={(event: MouseEvent<HTMLButtonElement>) => {
-              properties.onPick(strip, event.currentTarget);
-            }}
-            variant="ghost"
-          >
-            {name}
-            {counts[strip] === 0 ? null : (
-              <span className="bg-primary text-primary-foreground min-w-5 rounded px-1 text-xs tabular-nums">
-                {counts[strip]}
-              </span>
-            )}
-          </Button>
-        ),
-      )}
+      {rows.map((row) => (
+        <Button
+          key={row.name}
+          aria-expanded={isTabs ? undefined : current === row.name}
+          aria-haspopup={isTabs ? undefined : "dialog"}
+          aria-pressed={isTabs ? current === row.name : undefined}
+          className={cn(
+            "min-h-11 gap-1.5 px-2",
+            (isFitted ?? isTabs) && "relative min-w-0 flex-1 px-0",
+            current === row.name && "bg-accent",
+          )}
+          onClick={(event: MouseEvent<HTMLButtonElement>) => {
+            onPick(row, event.currentTarget);
+          }}
+          variant="ghost"
+        >
+          <ButtonContent
+            isCornered={isFitted ?? isTabs}
+            isFitted={isFitted}
+            row={row}
+          />
+        </Button>
+      ))}
     </div>
+  );
+}
+
+// 🔏 Private Functions
+
+/** A strip's icon, name and count. */
+function ButtonContent({
+  isCornered,
+  isFitted,
+  row: { count, icon: Icon, name },
+}: Readonly<{
+  /** Counts on the corner, where the width is short. */
+  isCornered: boolean | undefined;
+  isFitted: boolean | undefined;
+  row: QuerySheetRow;
+}>): ReactNode {
+  return (
+    <>
+      {Icon ? (
+        <Icon
+          aria-hidden="true"
+          className={isFitted ? "size-5" : undefined}
+        />
+      ) : null}
+      <span className={isFitted && Icon ? "sr-only" : undefined}>{name}</span>
+      {count === 0 ? null : (
+        <span
+          className={cn(
+            "bg-primary text-primary-foreground min-w-5 rounded px-1 text-xs tabular-nums",
+            isCornered &&
+              "absolute -top-0.5 right-0 min-w-4 rounded-full text-[0.625rem]/4",
+          )}
+        >
+          {count}
+        </span>
+      )}
+    </>
   );
 }

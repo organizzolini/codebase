@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 import { toError } from "../../query-results.utilities";
 
-import { useLevelReads } from "./hooks/use-level-reads/use-level-reads";
+import { useFacetReads } from "./hooks/use-facet-reads/use-facet-reads";
 
 import type { QueryPageRead, UseQueryReadResult } from "./use-query-read.types";
 
@@ -13,13 +13,13 @@ import type { QueryPageRead, UseQueryReadResult } from "./use-query-read.types";
  * Reads through the query client. Another page keeps the total while its own answer is awaited.
  */
 export function useQueryRead<TAnswer extends { total: number }>(
-  /** By `toLevelOptions` or `toRowsOptions`. */
+  /** By `toFacetRead` or `toRowsRead`. */
   options: QueryPageRead<TAnswer>,
   /** Told the total once read. */
   onTotal?: (total: number) => void,
 ): UseQueryReadResult<TAnswer> {
   // 🪝 Hooks
-  const { findPageTotal } = useLevelReads();
+  const { findPageTotal } = useFacetReads();
   const { data, error, isError, refetch } = useQuery(options);
   const client = useQueryClient();
 

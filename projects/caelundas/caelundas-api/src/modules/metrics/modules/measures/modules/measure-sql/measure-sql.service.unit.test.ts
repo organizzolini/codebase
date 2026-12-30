@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../../../testing/attributes/attribute-index";
 import { createSeedCatalog } from "../../../../../../../testing/metrics/metric-catalog";
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 import { MeasureSqlService } from "./measure-sql.service";
 
@@ -29,10 +30,10 @@ async function compile(
 
   return instance.compile({
     attributes: [],
+    binder: new EventsBinder(null),
     columns: [],
     index: await createAttributeIndex(roots),
     keys: ["k0"],
-    links: "calendar_event_attributes",
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
     sorts: new Set(),
@@ -85,20 +86,22 @@ describe(MeasureSqlService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(MeasureSqlService);
+    const binder = new EventsBinder(null);
     const progressive = instance.compileProgressive(
       await createAttributeIndex([TEMPORALITY]),
-      "calendar_event_attributes",
+      binder,
     );
     const without = instance.compileProgressive(
       await createAttributeIndex([]),
-      "calendar_event_attributes",
+      new EventsBinder(null),
     );
 
-    expect(progressive).toContain(
-      "l.attribute_id = cast('progressive' as uuid)",
+    expect(progressive).toBe(
+      `coalesce((held_1."bits_0" & 1) <> 0, false) as progressive`,
     );
-    expect(progressive).not.toContain("boundary");
-    expect(without).toContain("where false) as progressive");
+    expect(binder.joins("e.id")).toContain("held_1");
+    expect(binder.parameters).toStrictEqual(["progressive"]);
+    expect(without).toBe("false as progressive");
   });
 
   it("counts every column, attribute and place", async () => {
@@ -123,10 +126,8 @@ describe(MeasureSqlService, () => {
       'cast(count(*) as double precision) as "distinct_name"',
     );
     expect(sql).toContain("min(e.place0)");
-    // The distinct values of a counted field, numbered.
-    expect(sql).toContain(
-      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as p(attribute_id, path)",
-    );
+    // The distinct values of a counted field.
+    expect(sql).toContain("l.attribute_id in ($1::text::uuid, $2::text::uuid)");
   });
 
   it("measures covered minutes through a window a measure", async () => {

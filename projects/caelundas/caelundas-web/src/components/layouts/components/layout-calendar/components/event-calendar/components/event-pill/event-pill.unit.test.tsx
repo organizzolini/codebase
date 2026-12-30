@@ -1,23 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 
 import { EventPill } from "./event-pill";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const EVENT: CalendarEventRecord = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: new Date("2026-03-03T10:00:00.000Z"),
+const EVENT: CalendarEventRecord = createEventRecord({
   id: "event-mars-square-saturn",
   name: "♂ □ ♄ Mars perfective square Saturn",
   note: "Mars perfective square Saturn",
   start: new Date("2026-03-03T10:00:00.000Z"),
   timezone: "America/New_York",
-};
+});
 
 describe(EventPill, () => {
   it("applies its class name", () => {

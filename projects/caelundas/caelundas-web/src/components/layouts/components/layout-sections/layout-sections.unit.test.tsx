@@ -12,13 +12,13 @@ describe(LayoutSections, () => {
         anchor={new Date("2026-03-04T12:00:00.000Z")}
         className="layout-sections"
         events={[]}
-        facets={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         layout="table"
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="UTC"
         tree={null}
+        valuedAttributes={[]}
       />,
       { wrapper: createQueryWrapper() },
     );
@@ -29,18 +29,38 @@ describe(LayoutSections, () => {
     expect(screen.getByTestId("layout-database-table")).toBeDefined();
   });
 
+  it("renders the list layout when selected", () => {
+    render(
+      <LayoutSections
+        anchor={new Date("2026-03-04T12:00:00.000Z")}
+        events={[]}
+        grouping={{ facets: [] }}
+        layout="list"
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        timeZone="UTC"
+        tree={null}
+        valuedAttributes={[]}
+      />,
+      { wrapper: createQueryWrapper() },
+    );
+
+    expect(screen.getByTestId("layout-database-list")).toBeDefined();
+    expect(screen.queryByTestId("layout-database-table")).toBeNull();
+  });
+
   it("renders the timeline layout when selected", () => {
     render(
       <LayoutSections
         anchor={new Date("2026-03-04T12:00:00.000Z")}
         events={[]}
-        facets={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         layout="timeline"
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="UTC"
         tree={null}
+        valuedAttributes={[]}
       />,
       { wrapper: createQueryWrapper() },
     );

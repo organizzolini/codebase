@@ -22,8 +22,8 @@ Duration minutes and temporality are computed inline by the API's SQL, not store
 `attributes` and `attribute_edges` form a directed acyclic graph, an attribute may have several parents.
 `attribute_trees` is a materialized view over every path of `attribute_edges`, one row per
 `(ancestor_id, descendant_id)` pair, the attribute itself included. Refresh it with
-`CaelundasDatabaseService.refreshViews`, which runs concurrently. The API reads
-ancestors and descendants from it, never from a path. The `attribute_edges_guard` and
+`CaelundasDatabaseService.refreshViews`, which runs concurrently. The API
+reads no trees: its attribute index holds each field's values. The `attribute_edges_guard` and
 `attributes_root_guard` triggers keep the graph acyclic and its siblings and roots unique.
 
 ## Analytical copies

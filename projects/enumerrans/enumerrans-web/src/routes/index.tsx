@@ -3,11 +3,15 @@ import {
   stripSearchParams as stripSearchParameters,
 } from "@tanstack/react-router";
 
-import { toQueryCatalog } from "../components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities";
+import { useCatalogQuery } from "@codebase/presentation";
+
 import { NumbersPage } from "../components/numbers-page/numbers-page";
-import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {
-  readAttributes,
+  DEFAULT_LAYOUT,
+  EMPTY_ATTRIBUTES,
+} from "../components/numbers-page/numbers-page.constants";
+import {
+  toCatalogOptions,
   validateNumbersSearch,
 } from "../components/numbers-page/numbers-page.utilities";
 import { RouteFailure } from "../components/route-failure/route-failure";
@@ -28,8 +32,11 @@ export const Route = createFileRoute("/")({
   component: IndexPage,
   errorComponent: RouteFailure,
   head: () => ({ meta: [{ title: "Enumerrans" }] }),
-  loader: async ({ context: { queryClient } }) =>
-    toQueryCatalog(await readAttributes(queryClient)),
+  // Started early and not awaited: the page shows its query bar meanwhile.
+  loader: ({ context: { queryClient } }) => {
+    // The page reads it too, and shows why it failed.
+    void queryClient.query(toCatalogOptions()).catch(() => {});
+  },
   search: {
     middlewares: [
       stripSearchParameters({
@@ -51,8 +58,12 @@ export const Route = createFileRoute("/")({
  */
 function IndexPage(): ReactNode {
   // 🪝 Hooks
-  const catalog = Route.useLoaderData();
   const search = Route.useSearch();
+  const catalog = useCatalogQuery({
+    empty: EMPTY_ATTRIBUTES,
+    options: toCatalogOptions(),
+    query: search,
+  });
   const navigate = Route.useNavigate();
 
   // 🏗 Setup

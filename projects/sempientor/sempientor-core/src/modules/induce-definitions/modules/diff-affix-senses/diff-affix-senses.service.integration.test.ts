@@ -1,27 +1,25 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { splitWordsByAffix } from "../../../../../testing/affix-splits";
+  directionOf,
+  vectorOf,
+} from "../../../../../testing/controlled-directions";
 import {
+  clusterAffixSenses,
+  splitWordsByAffix,
+} from "../../../../../testing/database/affixes";
+import { placeSenses } from "../../../../../testing/database/embeddings";
+import { ingestLines } from "../../../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 
@@ -30,93 +28,17 @@ import { DiffAffixSensesService } from "./diff-affix-senses.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine entries of nine words that bear `un-` or `-er`. */
-const WORDS_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
-);
-
-/** The genuine dictionary entries for `un-` itself. */
-const AFFIX_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures/wiktionary/affix-entry-lexicon.jsonl",
-);
-
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** The glosses the dictionary lists for `un-`, across its three entries. */
 const UN_GLOSSES = 8;
 
-// Each direction owns two dimensions, so directions are exactly orthogonal.
-/** The first dimension each direction owns. */
-const AXES = {
-  agentive: 4,
-  comparative: 3,
-  negative: 0,
-  other: 2,
-  reversive: 1,
-} as const;
-
-/** A direction of meaning the test places a sense in. */
-type Direction = keyof typeof AXES;
-
-/** The direction a fixture sense is placed in, by word and sense position. */
-function directionOf(lemma: string, position: number): Direction {
-  switch (lemma) {
-    case "newer": {
-      return "comparative";
-    }
-    case "singer": {
-      return "agentive";
-    }
-    case "unclear":
-    case "undo": {
-      return "reversive";
-    }
-    case "unfold": {
-      return position < 2 ? "reversive" : "other";
-    }
-    case "unkind": {
-      return position < 2 ? "negative" : "reversive";
-    }
-    case "unwrap": {
-      return position < 2 ? "reversive" : "negative";
-    }
-    default: {
-      return "negative";
-    }
-  }
-}
-
-/** A vector pointing along a direction, varied a little by `variation`. */
-function vectorOf(direction: Direction, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[AXES[direction]] = 1;
-  vector[AXES[direction] + 10] = 0.05 * variation;
-
-  return vector;
-}
-
 describe(DiffAffixSensesService, () => {
-  let vectorsService: VectorsService;
-
   let database: DatabaseTestingModule;
   let service: DiffAffixSensesService;
   let wordLines: string[];
   let affixLines: string[];
-
-  /** The stream of `lines`. */
-  function stream(lines: string[]): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
 
   /** Writes the definitions of the two induced senses of `un-`, by position. */
   async function define(
@@ -131,74 +53,38 @@ describe(DiffAffixSensesService, () => {
   }
 
   beforeAll(async () => {
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
-
-    const words = await readFile(WORDS_FIXTURE, "utf8");
-    const affixes = await readFile(AFFIX_FIXTURE, "utf8");
-
-    wordLines = words.split("\n").filter(Boolean);
-    affixLines = affixes.split("\n").filter(Boolean);
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        ClusterAffixSensesModule,
-        DiffAffixSensesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    wordLines = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+    affixLines = await readFixtureLines("wiktionary/affix-entry-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      IngestionModule,
+      ClusterAffixSensesModule,
+      DiffAffixSensesModule,
+    );
     service = database.module.get(DiffAffixSensesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table senses, pronunciations, words cascade",
     );
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(stream([...wordLines, ...affixLines]), "jsonl"),
-      );
+    await ingestLines(database, [...wordLines, ...affixLines]);
     await splitWordsByAffix(database.dataSource, [
       ["un", "prefix"],
       ["er", "suffix"],
     ]);
 
-    const senses = await database.dataSource.query<
-      { id: string; lemma: string; position: number }[]
-    >(
-      `select s.id, w.lemma, s.position from senses s join words w on w.id = s.word_id
-        order by w.lemma, s.position`,
+    await placeSenses(database, MODEL, (lemma, position) =>
+      vectorOf(directionOf(lemma, position), position),
     );
-
-    // Hand-built vectors are the disclosed test input that makes two clusters.
-    await database.dataSource.query(
-      `update senses set embedding = v.vector::halfvec(${WIDTH}),
-              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
-      [
-        senses.map(({ id }) => id),
-        senses.map(({ lemma, position }) =>
-          vectorsService.vectorLiteral(
-            vectorOf(directionOf(lemma, position), position),
-          ),
-        ),
-        MODEL,
-      ],
-    );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: MODEL });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: MODEL,
+    });
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("pairs each induced sense with the dictionary gloss it agrees with and reports the rest", async () => {
     expect.hasAssertions();

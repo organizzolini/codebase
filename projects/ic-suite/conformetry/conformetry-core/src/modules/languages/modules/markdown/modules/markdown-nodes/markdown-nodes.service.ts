@@ -160,14 +160,6 @@ export class MarkdownNodesService {
     });
   }
 
-  /** Returns whether an instance node satisfies a template node. */
-  public matches(args: {
-    instanceNode: MarkdownNode;
-    templateNode: MarkdownNode;
-  }): boolean {
-    return this.capture(args) !== undefined;
-  }
-
   /** Reads a node's children, or an empty list for a leaf. */
   public readChildren(node: MarkdownNode): MarkdownNode[] {
     return node.children ?? [];

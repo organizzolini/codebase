@@ -20,6 +20,20 @@ export class ApiError extends Error {
   readonly status: number | undefined;
 }
 
+/** How long a batched read waits for others to share its request. */
+export const BATCH_MILLISECONDS = 5;
+
+/** The most bytes of one batch: an API takes 100 KB. */
+export const MAXIMUM_BATCH_BYTES = 90_000;
+
+/** The most reads of one batch. */
+export const MAXIMUM_BATCH_READS = 10;
+
+/** The statuses a gateway answers while the API is down or restarting. */
+export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
+  502, 503, 504,
+]);
+
 /** How long the query client keeps a read nothing uses. */
 export const KEPT_READ_MILLISECONDS = 30 * 60_000;
 
@@ -38,6 +52,9 @@ export const responseSchema = z.object({
     ),
   ),
 });
+
+/** Reads a batch's envelopes, one an operation. */
+export const answersSchema = z.array(z.unknown());
 
 /** Validates that an answer's data is there to read. */
 export const dataSchema = z.record(z.string(), z.unknown());

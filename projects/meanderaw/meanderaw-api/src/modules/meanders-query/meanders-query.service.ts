@@ -7,13 +7,13 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
 } from "@codebase/persistence";
 
 import {
   ANALYTICAL_QUERY_THREADS,
-  EXPANDED_MAXIMUM_LEVELS,
+  EXPANDED_MAXIMUM_FACETS,
   SORTING_MAXIMUM_ATTRIBUTES,
 } from "../../meanderaw-api.constants";
 import { MeanderAttributeEntity } from "../meanders/meanders.entities";
@@ -44,7 +44,7 @@ import type {
 import type { QuerySqlSorting } from "@codebase/persistence";
 
 /**
- * Pages the meanders a query keeps: one statement finds a level's headings, or
+ * Pages the meanders a query keeps: one statement finds a facet's headings, or
  * the page's meanders, whose columns and selected values two more read.
  */
 @Injectable()
@@ -58,16 +58,16 @@ export class MeandersQueryService {
     private readonly queryLookupService: QueryLookupService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
-    private readonly querySqlLevelService: QuerySqlLevelService,
-    private readonly querySqlPageService: QuerySqlPageService,
+    private readonly querySqlGroupingService: QuerySqlGroupingService,
+    private readonly querySqlPaginationService: QuerySqlPaginationService,
   ) {}
 
   // 🔐 Private Fields
 
   /** Reads the query with each root written out. */
   private readonly expandedSchema = queryInputSchema({
-    groupingLevels: EXPANDED_MAXIMUM_LEVELS,
-    sortingLevels: EXPANDED_MAXIMUM_LEVELS,
+    groupingFacets: EXPANDED_MAXIMUM_FACETS,
+    sortingFacets: EXPANDED_MAXIMUM_FACETS,
   });
 
   /** Counts what the reader sent. */
@@ -83,7 +83,7 @@ export class MeandersQueryService {
     { path }: GraphQLData<QueryInput>,
   ): Promise<AttributeCatalog> {
     // Not yet counted, so only as many headings as could be opened are read.
-    const headings = path?.slice(0, EXPANDED_MAXIMUM_LEVELS) ?? [];
+    const headings = path?.slice(0, EXPANDED_MAXIMUM_FACETS) ?? [];
 
     return this.queryLookupService.readAttributes([
       ...this.namedBy(sent),
@@ -116,8 +116,8 @@ export class MeandersQueryService {
   }: QueryInputValue): string[] {
     return [
       ...(filtering ? this.meandersCheckService.slugsOf(filtering.root) : []),
-      ...(grouping?.levels ?? []),
-      ...(sorting?.levels.map(({ field }) => field) ?? []),
+      ...(grouping?.facets ?? []),
+      ...(sorting?.facets.map(({ field }) => field) ?? []),
       ...(selecting?.attributes ?? []),
     ];
   }
@@ -142,7 +142,7 @@ export class MeandersQueryService {
   ): NamedAttribute[] {
     return [...new Set(slugs)].map((slug) => {
       const attribute = this.queryLookupService.attributeOf(catalog, slug);
-      if (!attribute.isSelectable || attribute.level === "root") {
+      if (!attribute.isSelectable || attribute.kind === "root") {
         throw this.queryLookupService.badInput(`${slug} cannot be selected.`);
       }
 
@@ -207,20 +207,20 @@ export class MeandersQueryService {
     };
   }
 
-  /** Each sort level's field, which must be one to sort by. */
+  /** Each sort facet's field, which must be one to sort by. */
   private sortingOf(
-    levels: NonNullable<QueryInputValue["sorting"]>["levels"],
+    facets: NonNullable<QueryInputValue["sorting"]>["facets"],
     catalog: AttributeCatalog,
   ): QuerySqlSorting[] {
-    if (levels.length > SORTING_MAXIMUM_ATTRIBUTES) {
+    if (facets.length > SORTING_MAXIMUM_ATTRIBUTES) {
       throw this.queryLookupService.badInput(
-        `A sorting takes at most ${String(SORTING_MAXIMUM_ATTRIBUTES)} attributes, and its roots stand for ${String(levels.length)}.`,
+        `A sorting takes at most ${String(SORTING_MAXIMUM_ATTRIBUTES)} attributes, and its roots stand for ${String(facets.length)}.`,
       );
     }
 
-    return levels.map(({ field, order }) => {
+    return facets.map(({ field, order }) => {
       const attribute = this.queryLookupService.attributeOf(catalog, field);
-      if (!attribute.isSortable || attribute.level !== "attribute") {
+      if (!attribute.isSortable || attribute.kind !== "attribute") {
         throw this.queryLookupService.badInput(`${field} cannot be sorted by.`);
       }
 
@@ -228,7 +228,7 @@ export class MeandersQueryService {
     });
   }
 
-  /** The level's headings, or the page's meanders where there is no level. */
+  /** The facet's headings, or the page's meanders where there is no facet. */
   private async statementOf(
     {
       filtering,
@@ -236,7 +236,7 @@ export class MeandersQueryService {
     }: Pick<QueryInputValue, "filtering" | "pagination">,
     {
       catalog,
-      level,
+      facet,
       opened,
       sorting,
     }: GroupingPlan & {
@@ -246,23 +246,7 @@ export class MeandersQueryService {
   ): Promise<SqlStatement> {
     const root = filtering?.root;
     const binder = new QuerySqlBinder();
-    // Only what this statement reads is in the map's passes.
-    const map = await this.meandersMapService.mapOf(
-      {
-        conditions: [
-          ...(root ? this.meandersCheckService.conditionsOf(root) : []),
-          // What opening each heading compares.
-          ...opened.map(({ field, value }) => ({
-            field,
-            operator: "is" as const,
-            values: [value],
-          })),
-        ],
-        read: level ? [level.slug] : sorting.map(({ field }) => field),
-      },
-      catalog,
-      binder,
-    );
+    const map = this.meandersMapService.mapOf(catalog);
     const kept = {
       filter: root,
       page: {
@@ -271,13 +255,13 @@ export class MeandersQueryService {
       },
       path: opened,
     };
-    const statement = level
-      ? await this.querySqlLevelService.compileLevel(
-          { ...kept, field: level.slug },
+    const statement = facet
+      ? await this.querySqlGroupingService.compileFacet(
+          { ...kept, field: facet.slug },
           map,
           binder,
         )
-      : await this.querySqlPageService.compilePage(
+      : await this.querySqlPaginationService.compilePage(
           { ...kept, sorting },
           map,
           binder,
@@ -329,7 +313,7 @@ export class MeandersQueryService {
    */
   public async compile(input: GraphQLData<QueryInput>): Promise<{
     catalog: AttributeCatalog;
-    level: NamedAttribute | undefined;
+    facet: NamedAttribute | undefined;
     pagination: QueryInputValue["pagination"];
     selected: NamedAttribute[];
     statement: SqlStatement;
@@ -337,25 +321,25 @@ export class MeandersQueryService {
     const sent = this.validated({ ...input, path: null }, this.sentSchema);
     const catalog = await this.catalogOf(sent, input);
     const query = this.writtenOut(input, catalog);
-    const { level, opened } = this.meandersHeadingsService.plan(query, catalog);
+    const { facet, opened } = this.meandersHeadingsService.plan(query, catalog);
     this.meandersCheckService.check(query.filtering?.root, catalog);
-    // Checked at every level, though only meanders are sorted and selected.
+    // Checked at every facet, though only meanders are sorted and selected.
     const selected = this.selectedOf(
       query.selecting?.attributes ?? [],
       catalog,
     );
-    const sorting = this.sortingOf(query.sorting?.levels ?? [], catalog);
+    const sorting = this.sortingOf(query.sorting?.facets ?? [], catalog);
 
     return {
       catalog,
-      level,
+      facet,
       pagination: query.pagination,
       selected,
       statement: await this.statementOf(query, {
         catalog,
         opened,
         sorting,
-        ...(level && { level }),
+        ...(facet && { facet }),
       }),
     };
   }
@@ -367,15 +351,15 @@ export class MeandersQueryService {
   public async meanders(
     input: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<MeandersPageEntity>> {
-    const { catalog, level, pagination, selected, statement } =
+    const { catalog, facet, pagination, selected, statement } =
       await this.compile(input);
 
-    if (level) {
+    if (facet) {
       const headings = await this.read<HeadingRow>(statement);
 
       return this.meandersHeadingsService.pageOf(headings, {
         catalog,
-        field: level,
+        field: facet,
         pagination,
       });
     }

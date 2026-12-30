@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { CalendarSymbolsContext } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 
 import { EventRow } from "./event-row";
@@ -10,17 +11,13 @@ describe(EventRow, () => {
     render(
       <EventRow
         className="event-row"
-        record={{
-          attributes: [],
-          color: null,
-          durationMinutes: 0,
-          end: new Date("2026-03-04T15:20:00.000Z"),
+        record={createEventRecord({
           id: "event-mars-conjunct-venus",
           name: "Mars Conjunct Venus",
           note: "Mars and Venus meet",
           start: new Date("2026-03-04T15:20:00.000Z"),
           timezone: "America/New_York",
-        }}
+        })}
         timeZone="America/New_York"
       />,
     );
@@ -28,18 +25,13 @@ describe(EventRow, () => {
     expect(screen.getByTestId("event-row").className).toBe("event-row");
   });
 
-  const symbolic = {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: new Date("2026-03-04T15:20:00.000Z"),
-    groups: [],
+  const symbolic = createEventRecord({
     id: "event-mars-conjunct-venus",
     name: "♂️☌♀️ Mars Conjunct Venus",
     note: "Mars Conjunct Venus",
     start: new Date("2026-03-04T15:20:00.000Z"),
     timezone: "America/New_York",
-  };
+  });
 
   it("draws the symbols as icons by default setting of glyphs", () => {
     render(

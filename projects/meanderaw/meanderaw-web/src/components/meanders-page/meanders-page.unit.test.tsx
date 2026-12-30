@@ -37,6 +37,14 @@ describe(MeandersPage, () => {
     expect(screen.getByTestId("meanders-page").className).toBe("meanders-page");
   });
 
+  it("names its layout List, as the other sites do", () => {
+    render(<MeandersPage query={readQuery()} />, { wrapper: RouterWrapper });
+
+    expect(screen.getByRole("group", { name: "Layout" }).textContent).toBe(
+      "LayoutList",
+    );
+  });
+
   it("draws its results after the bar, where a phone's bar follows them", () => {
     render(
       <MeandersPage query={readQuery()}>

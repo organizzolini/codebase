@@ -46,7 +46,7 @@ export class RequestsService {
    * The query with each root as its groupable attributes, and each number
    * attribute it groups or opens by as its first step.
    */
-  private asLevels(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
+  private asFacets(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
     const { grouping, path } = input;
 
     return {
@@ -55,9 +55,9 @@ export class RequestsService {
         ? {
             grouping: {
               ...grouping,
-              levels: this.queryRootsService
-                .expandRoots(grouping.levels, ROOT_ROWS)
-                .map((level) => this.levelOf(level)),
+              facets: this.queryRootsService
+                .expandRoots(grouping.facets, ROOT_ROWS)
+                .map((facet) => this.facetOf(facet)),
             },
           }
         : {}),
@@ -67,20 +67,20 @@ export class RequestsService {
     };
   }
 
-  /** A `group/filter` heading under the level its group stands for. */
-  private headingAt(heading: string): string {
-    const [group = "", ...rest] = heading.split("/");
-
-    return [this.levelOf(group), ...rest].join("/");
-  }
-
-  /** The level a slug groups by: a number attribute's first step, else itself. */
-  private levelOf(slug: string): string {
+  /** The facet a slug groups by: a number attribute's first step, else itself. */
+  private facetOf(slug: string): string {
     const attribute = ATTRIBUTES.find((candidate) => candidate.slug === slug);
 
     return attribute !== undefined && "groupingSteps" in attribute
       ? (attribute.groupingSteps[0] ?? slug)
       : slug;
+  }
+
+  /** A `group/filter` heading under the facet its group stands for. */
+  private headingAt(heading: string): string {
+    const [group = "", ...rest] = heading.split("/");
+
+    return [this.facetOf(group), ...rest].join("/");
   }
 
   /** Whether a validated optional value was given. */
@@ -94,7 +94,7 @@ export class RequestsService {
     metrics: readonly string[],
   ): NumbersQueryRequest {
     const { page, size } = pagination;
-    const { levels } = grouping ?? { levels: [] };
+    const { facets } = grouping ?? { facets: [] };
 
     return {
       // Expanded once parsed: the limits count the tree as sent.
@@ -106,11 +106,11 @@ export class RequestsService {
             ),
           }
         : {}),
-      levels,
+      facets,
       metrics,
       page: { limit: size, offset: (page - 1) * size },
       path: path ?? [],
-      sorting: sorting?.levels ?? [],
+      sorting: sorting?.facets ?? [],
     };
   }
 
@@ -191,7 +191,7 @@ export class RequestsService {
       );
     }
 
-    const query = QUERY_SCHEMA.parse(this.asLevels(input));
+    const query = QUERY_SCHEMA.parse(this.asFacets(input));
 
     return {
       pagination: query.pagination,

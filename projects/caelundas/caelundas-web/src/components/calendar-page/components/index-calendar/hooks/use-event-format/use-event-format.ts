@@ -16,7 +16,7 @@ import type { UseEventFormatResult } from "./use-event-format.types";
 // 🧩 Hook
 
 /**
- * Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+ * Writes event times, ranges, spans and durations, and the full description screen readers get.
  */
 export function useEventFormat(): UseEventFormatResult {
   // 🪝 Hooks
@@ -68,25 +68,6 @@ export function useEventFormat(): UseEventFormatResult {
   );
 
   /**
-   * Writes a day's heading in a zone, such as "Wed 25".
-   */
-  const formatDayHeading = useCallback(
-    (day: Date, timeZone: string): string => {
-      const weekday = day.toLocaleDateString("en-US", {
-        timeZone,
-        weekday: "short",
-      });
-      const date = day.toLocaleDateString("en-US", {
-        day: "numeric",
-        timeZone,
-      });
-
-      return `${weekday} ${date}`;
-    },
-    [],
-  );
-
-  /**
    * Writes an event's time range; an instant gets its time alone.
    */
   const formatEventRange = useCallback(
@@ -133,7 +114,6 @@ export function useEventFormat(): UseEventFormatResult {
   // 🎁 Result
   return {
     describeEvent,
-    formatDayHeading,
     formatDuration,
     formatEventRange,
     formatEventSpan,

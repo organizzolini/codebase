@@ -147,7 +147,7 @@ ending, the points of the year, the twilight boundaries and the stations. The
 spans show those periods, so the built-in views leave that attribute out, and All Events
 keeps every instant. Exact aspects, eclipse maxima, sunrise and sunset, and the
 other instants no span replaces stay visible. A station is filed under
-`Station`, as `station_stations-retrograde` or `station_stations-prograde`.
+the `Direction` it turns to, so `Boundary` tells it from the `Progressive` period it starts.
 
 The run writes as it goes: each local day's perfective events are stored as the
 day is detected, then the progressive events in chunks of 100. The boundary
@@ -318,7 +318,7 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  raw tags, and classifies as `event-type_sign`, `event-subtype_sign-transit`, `sign-division_whole-sign`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  raw tags, and classifies as `event-type_sign`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
@@ -405,27 +405,27 @@ into attributes, so they keep the name tag.
 
 The roots and their attributes, in menu order:
 
-| Root          | Attributes                                                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Event`       | `Event Type`, `Event Subtype`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                 |
-| `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                                           |
-| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Division` (`Whole Sign`, `Decans` or `Halves`), `Sign Portion` (`Whole`, a decan or a half) |
-| `Aspect`      | `Simple Aspect`, `Aspect Rank`, `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage`                                |
-| `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths`, `Wheel Eighths`, `Hexadecans`, `Wheel Sixteenths`), `Year Event`, `Season`, `Solar Apsis`                  |
-| `Lunar`       | `Moon Phase`, `Lunar Apsis`                                                                                                                                  |
-| `Terrestrial` | `Solar Day` (with `Daylight` and `Night`), `Lunar Day` (with `Moon Up` and `Moon Down`), `Twilight`                                                          |
-| `Planetary`   | `Direction`, `Station`, `Synodic Cycle`, `Synodic Stage`, `Synodic Phase`                                                                                    |
-| `Eclipse`     | `Eclipse`, `Eclipse Type`, `Eclipse Frame`, `Eclipse Stage`                                                                                                  |
+| Root          | Attributes                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Event`       | `Event Type`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                                                                |
+| `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                                                                         |
+| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole`, a decan or a half)                                                                                     |
+| `Aspect`      | `Simple Aspect`, `Aspect Type` (`Major`, `Minor`, `Specialty`, `Declination` or `Compound`), `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage` |
+| `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths` or `Sixteenths`), `Year Event`, `Season`, `Solar Apsides`                                                                                 |
+| `Lunar`       | `Lunar Phase`, `Lunar Apsides`                                                                                                                                                             |
+| `Terrestrial` | `Solar Day` (with `Daylight` and `Night`), `Lunar Day` (with `Moon Up` and `Moon Down`), `Twilight`                                                                                        |
+| `Planetary`   | `Direction` (`Retrograde` or `Prograde`), `Synodic Phase`                                                                                                                                  |
+| `Eclipse`     | `Eclipse Type` (such as `Total Solar` or `Penumbral Lunar`), `Eclipse Viewpoint` (`Geocentric` or `Topocentric`), `Eclipse Stage`                                                          |
 
-Each event has exactly one `Event Type` and one `Event Subtype`: the type is
-`Sign`, `Aspect`, `Solar`, `Lunar`, `Terrestrial`, `Planetary` or `Eclipse`,
-and the subtype says which kind of it, such as `Sign Transit`.
+Each event has exactly one `Event Type`: `Sign`, `Aspect`, `Solar`, `Lunar`,
+`Terrestrial`, `Planetary` or `Eclipse`. Which kind of it an event is follows
+from the attributes it has beneath that root, such as `Lunar Phase`.
 
-Every passage of a planet past the Sun is the `Conjunction` synodic stage, by
+Every passage of a planet past the Sun is a synodic phase headed `Conjunction`, by
 its canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
 east of the Sun to west, between it and the Earth) and `Superior Conjunction`
 (west to east, behind it), and Mars's `Solar Conjunction` (east to west, behind
-it). Mars's `Solar Opposition` is the `Opposition` stage the same way. These are
+it). Mars's `Solar Opposition` is headed `Opposition` the same way. These are
 synodic events of their own, beside the Sun's conjunction and opposition
 aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
 

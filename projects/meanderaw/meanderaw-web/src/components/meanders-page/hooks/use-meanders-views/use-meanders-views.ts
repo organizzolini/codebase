@@ -1,4 +1,7 @@
-import { COUNT_FORMAT } from "@codebase/presentation";
+import {
+  COUNT_FORMAT,
+  QUERY_MENU_LOADING_REASON,
+} from "@codebase/presentation";
 
 import type { MeandersCatalog } from "../../meanders-page.types";
 import type { UseMeandersViewsResult } from "./use-meanders-views.types";
@@ -33,7 +36,7 @@ function toViewAttribute({
   attributes,
   defaults,
 }: MeandersCatalog): Attribute | undefined {
-  const [grouped] = defaults.grouping.levels;
+  const [grouped] = defaults.grouping.facets;
 
   return attributes.find(({ slug }) => slug === grouped);
 }
@@ -46,6 +49,14 @@ function toViews(
   catalog: MeandersCatalog,
   value: QueryState,
 ): QueryCatalogOption[] {
+  // The views are attributes too: only a view the link names is known by then.
+  if (catalog.isLoading === true) {
+    return [
+      ...catalog.views,
+      { disabled: true, name: QUERY_MENU_LOADING_REASON, slug: "loading" },
+    ];
+  }
+
   const viewed = toViewAttribute(catalog)?.slug;
   const rules = value.filtering?.rules ?? [];
   const at = rules.findIndex(({ field }) => field === viewed);

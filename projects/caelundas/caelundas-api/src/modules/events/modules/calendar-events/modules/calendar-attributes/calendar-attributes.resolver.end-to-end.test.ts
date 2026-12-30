@@ -29,6 +29,7 @@ interface CatalogAnswer {
   attributes: RowAnswer[];
   limits: Record<string, number>;
   metrics: { name: string; slug: string }[];
+  timezone: string;
 }
 
 /** One row of the answer, as far as the tests read it. */
@@ -69,11 +70,12 @@ const CATALOG_FIELDS = `
   }
   limits {
     filterNodes
-    groupingLevels
+    groupingFacets
     selectingAttributes
-    sortingLevels
+    sortingFacets
   }
   metrics { icon name note slug }
+  timezone
 `;
 
 const ATTRIBUTES_QUERY = `
@@ -179,7 +181,7 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
   it("answers one row a slug, with the limits and metrics", async () => {
     expect.hasAssertions();
 
-    const { attributes, limits, metrics } = await readCatalog();
+    const { attributes, limits, metrics, timezone } = await readCatalog();
     const slugs = attributes.map(({ slug }) => slug);
 
     expect(new Set(slugs).size).toBe(slugs.length);
@@ -189,11 +191,12 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(queryRootsService.expandRoots(["root-test"], attributes)).toContain(
       "body",
     );
+    expect(timezone).toBe("America/New_York");
     expect(limits).toStrictEqual({
-      filterNodes: 64,
-      groupingLevels: 16,
+      filterNodes: 256,
+      groupingFacets: 16,
       selectingAttributes: 128,
-      sortingLevels: 8,
+      sortingFacets: 8,
     });
     expect(metrics.map(({ slug }) => slug)).toContain("events");
     expect(attributes.find(({ slug }) => slug === "body-mars")).toMatchObject({
@@ -266,9 +269,9 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
       filtered(on(blockedAttribute.slug, "IS", blockedAttribute.slug)),
       filtered(on("attribute:body", "IS", "body-mars")),
       filtered(on("unknown-field", "IS", "body-mars")),
-      asked({ levels: [blockedAttribute.slug] }),
-      asked({ levels: ["attribute:body"] }),
-      asked({ levels: ["unknown-attribute"] }),
+      asked({ facets: [blockedAttribute.slug] }),
+      asked({ facets: ["attribute:body"] }),
+      asked({ facets: ["unknown-attribute"] }),
       sorted(unsortableAttribute.slug),
       sorted("attribute:body"),
       sorted("unknown-attribute"),

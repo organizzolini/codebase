@@ -52,8 +52,8 @@ export function RowActions(
       ({ either: held, field }) =>
         held === either && (index.ranged.get(field) ?? field) === slug,
     ),
-    group: query.grouping?.levels.map((level) => steps.has(level)),
-    sort: query.sorting?.levels.map(({ field }) => field === slug),
+    group: query.grouping?.facets.map((facet) => steps.has(facet)),
+    sort: query.sorting?.facets.map(({ field }) => field === slug),
   };
   const found = places[strip] ?? [];
   const first = found.indexOf(true);

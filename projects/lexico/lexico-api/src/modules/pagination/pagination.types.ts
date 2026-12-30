@@ -60,6 +60,23 @@ export type QueryBuilder<Entity extends IdentifiedEntity> = ReturnType<
   Repository<Entity>["createQueryBuilder"]
 >;
 
+/** Where a search looks, and how it narrows and orders. */
+export interface SearchQuery<Node extends IdentifiedEntity> {
+  /** The columns searched, such as `text.title`. */
+  readonly columns: readonly string[];
+  /** Loads one page's nodes by id. */
+  readonly load: ConnectionQuery<Node>["load"];
+  /** Keeps only the rows under one parent, when its id is given. */
+  readonly parent?: {
+    readonly id: null | string | undefined;
+    readonly key: string;
+  };
+  /** Builds a fresh query over every row. */
+  readonly rows: () => QueryBuilder<Node>;
+  /** The expression ordered by before the id tiebreaker. */
+  readonly sortKey: string;
+}
+
 /** A SQL condition and the parameters it binds. */
 export interface SqlCondition {
   readonly parameters: Record<string, unknown>;

@@ -7,26 +7,20 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
-  codependix_configuration["codependix-configuration"]
   codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
-  codependix_file_imports["codependix-file-imports"]
-  codependix_nestjs_modules["codependix-nestjs-modules"]
-  codependix_nx_projects["codependix-nx-projects"]
+  codependix_interface["codependix-interface"]
+  codependix_nx["codependix-nx"]
   codependix_output["codependix-output"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
   codependix_cli --> codependix_output
+  codependix_core --> codependix_output
   codependix_examples --> codependix_output
-  codependix_output --> codependix_boundaries
-  codependix_output --> codependix_configuration
-  codependix_output --> codependix_core
-  codependix_output --> codependix_file_imports
-  codependix_output --> codependix_nestjs_modules
-  codependix_output --> codependix_nx_projects
+  codependix_nx --> codependix_output
+  codependix_output --> codependix_interface
   codependix_output --> configuration
   codependix_output --> observability
   codependix_output --> testing
@@ -41,71 +35,17 @@ graph LR
 ```mermaid
 flowchart LR
   AnchorsModule
-  BoundariesModule
-  BoundaryCheckModule
+  BoundaryReportModule
   CombinedOutputModule
-  ConfigurationModule
   DeliveryModule
-  FileImportsWorkspaceGraphModule
-  GraphRunModule
-  InputModule
   LoggerModule([LoggerModule])
-  ModuleGraphModule
-  NeighborhoodModule
-  NestjsModulesWorkspaceGraphModule
-  NestjsProjectModule
-  OverrideResolutionModule
-  PathQueryModule
-  ProjectGraphsModule
-  PythonImportsModule
-  PythonModule
+  MermaidModule
+  PathReportModule
   ReportingModule
-  TypescriptModule
-  WorkspaceGraphModule
-  WorkspaceGraphsModule
-  BoundaryCheckModule --> BoundariesModule
-  BoundaryCheckModule --> ModuleGraphModule
-  BoundaryCheckModule --> NeighborhoodModule
-  BoundaryCheckModule --> NestjsProjectModule
-  BoundaryCheckModule --> PythonModule
-  BoundaryCheckModule --> TypescriptModule
-  BoundaryCheckModule --> WorkspaceGraphModule
   CombinedOutputModule --> AnchorsModule
-  CombinedOutputModule --> BoundaryCheckModule
-  ConfigurationModule --> InputModule
-  ConfigurationModule --> OverrideResolutionModule
+  CombinedOutputModule --> BoundaryReportModule
   DeliveryModule --> AnchorsModule
-  GraphRunModule --> NeighborhoodModule
-  GraphRunModule --> ProjectGraphsModule
-  GraphRunModule --> PythonImportsModule
-  GraphRunModule --> WorkspaceGraphsModule
-  PathQueryModule --> FileImportsWorkspaceGraphModule
-  PathQueryModule --> ModuleGraphModule
-  PathQueryModule --> NestjsModulesWorkspaceGraphModule
-  PathQueryModule --> NestjsProjectModule
-  PathQueryModule --> PythonModule
-  PathQueryModule --> TypescriptModule
-  PathQueryModule --> WorkspaceGraphModule
-  ProjectGraphsModule --> ConfigurationModule
-  ProjectGraphsModule --> DeliveryModule
-  ProjectGraphsModule --> ModuleGraphModule
-  ProjectGraphsModule --> NeighborhoodModule
-  ProjectGraphsModule --> NestjsProjectModule
-  ProjectGraphsModule --> TypescriptModule
-  PythonImportsModule --> ConfigurationModule
-  PythonImportsModule --> DeliveryModule
-  PythonImportsModule --> PythonModule
-  ReportingModule --> BoundaryCheckModule
-  WorkspaceGraphModule --> NeighborhoodModule
-  WorkspaceGraphsModule --> ConfigurationModule
-  WorkspaceGraphsModule --> DeliveryModule
-  WorkspaceGraphsModule --> FileImportsWorkspaceGraphModule
-  WorkspaceGraphsModule --> ModuleGraphModule
-  WorkspaceGraphsModule --> NestjsModulesWorkspaceGraphModule
-  WorkspaceGraphsModule --> NestjsProjectModule
-  WorkspaceGraphsModule --> PythonModule
-  WorkspaceGraphsModule --> TypescriptModule
-  WorkspaceGraphsModule --> WorkspaceGraphModule
+  ReportingModule --> BoundaryReportModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -124,87 +64,79 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
+  file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_anchors_anchors_constants_ts["src/modules/anchors/anchors.constants.ts"]
   file_src_modules_anchors_anchors_module_ts["src/modules/anchors/anchors.module.ts"]
-  file_src_modules_anchors_anchors_module_unit_test_ts["src/modules/anchors/anchors.module.unit.test.ts"]
   file_src_modules_anchors_anchors_service_ts["src/modules/anchors/anchors.service.ts"]
   file_src_modules_anchors_anchors_service_unit_test_ts["src/modules/anchors/anchors.service.unit.test.ts"]
   file_src_modules_anchors_anchors_types_ts["src/modules/anchors/anchors.types.ts"]
+  file_src_modules_boundary_report_boundary_outcome_report_service_ts["src/modules/boundary-report/boundary-outcome-report.service.ts"]
+  file_src_modules_boundary_report_boundary_outcome_report_service_unit_test_ts["src/modules/boundary-report/boundary-outcome-report.service.unit.test.ts"]
+  file_src_modules_boundary_report_boundary_report_constants_ts["src/modules/boundary-report/boundary-report.constants.ts"]
+  file_src_modules_boundary_report_boundary_report_module_ts["src/modules/boundary-report/boundary-report.module.ts"]
+  file_src_modules_boundary_report_boundary_report_service_ts["src/modules/boundary-report/boundary-report.service.ts"]
+  file_src_modules_boundary_report_boundary_report_service_unit_test_ts["src/modules/boundary-report/boundary-report.service.unit.test.ts"]
+  file_src_modules_boundary_report_boundary_report_types_ts["src/modules/boundary-report/boundary-report.types.ts"]
   file_src_modules_combined_output_combined_output_constants_ts["src/modules/combined-output/combined-output.constants.ts"]
   file_src_modules_combined_output_combined_output_module_ts["src/modules/combined-output/combined-output.module.ts"]
-  file_src_modules_combined_output_combined_output_module_unit_test_ts["src/modules/combined-output/combined-output.module.unit.test.ts"]
   file_src_modules_combined_output_combined_output_service_ts["src/modules/combined-output/combined-output.service.ts"]
   file_src_modules_combined_output_combined_output_service_unit_test_ts["src/modules/combined-output/combined-output.service.unit.test.ts"]
   file_src_modules_combined_output_combined_output_types_ts["src/modules/combined-output/combined-output.types.ts"]
   file_src_modules_delivery_delivery_constants_ts["src/modules/delivery/delivery.constants.ts"]
   file_src_modules_delivery_delivery_module_ts["src/modules/delivery/delivery.module.ts"]
-  file_src_modules_delivery_delivery_module_unit_test_ts["src/modules/delivery/delivery.module.unit.test.ts"]
   file_src_modules_delivery_delivery_service_ts["src/modules/delivery/delivery.service.ts"]
   file_src_modules_delivery_delivery_service_unit_test_ts["src/modules/delivery/delivery.service.unit.test.ts"]
   file_src_modules_delivery_delivery_types_ts["src/modules/delivery/delivery.types.ts"]
-  file_src_modules_graph_run_graph_run_constants_ts["src/modules/graph-run/graph-run.constants.ts"]
-  file_src_modules_graph_run_graph_run_module_ts["src/modules/graph-run/graph-run.module.ts"]
-  file_src_modules_graph_run_graph_run_module_unit_test_ts["src/modules/graph-run/graph-run.module.unit.test.ts"]
-  file_src_modules_graph_run_graph_run_service_ts["src/modules/graph-run/graph-run.service.ts"]
-  file_src_modules_graph_run_graph_run_service_unit_test_ts["src/modules/graph-run/graph-run.service.unit.test.ts"]
-  file_src_modules_graph_run_graph_run_types_ts["src/modules/graph-run/graph-run.types.ts"]
-  file_src_modules_path_query_path_query_constants_ts["src/modules/path-query/path-query.constants.ts"]
-  file_src_modules_path_query_path_query_module_ts["src/modules/path-query/path-query.module.ts"]
-  file_src_modules_path_query_path_query_module_unit_test_ts["src/modules/path-query/path-query.module.unit.test.ts"]
-  file_src_modules_path_query_path_query_service_ts["src/modules/path-query/path-query.service.ts"]
-  file_src_modules_path_query_path_query_service_unit_test_ts["src/modules/path-query/path-query.service.unit.test.ts"]
-  file_src_modules_path_query_path_query_types_ts["src/modules/path-query/path-query.types.ts"]
-  file_src_modules_project_graphs_project_graphs_constants_ts["src/modules/project-graphs/project-graphs.constants.ts"]
-  file_src_modules_project_graphs_project_graphs_module_ts["src/modules/project-graphs/project-graphs.module.ts"]
-  file_src_modules_project_graphs_project_graphs_module_unit_test_ts["src/modules/project-graphs/project-graphs.module.unit.test.ts"]
-  file_src_modules_project_graphs_project_graphs_service_ts["src/modules/project-graphs/project-graphs.service.ts"]
-  file_src_modules_project_graphs_project_graphs_service_unit_test_ts["src/modules/project-graphs/project-graphs.service.unit.test.ts"]
-  file_src_modules_project_graphs_project_graphs_types_ts["src/modules/project-graphs/project-graphs.types.ts"]
-  file_src_modules_python_imports_python_imports_constants_ts["src/modules/python-imports/python-imports.constants.ts"]
-  file_src_modules_python_imports_python_imports_module_ts["src/modules/python-imports/python-imports.module.ts"]
-  file_src_modules_python_imports_python_imports_module_unit_test_ts["src/modules/python-imports/python-imports.module.unit.test.ts"]
-  file_src_modules_python_imports_python_imports_service_ts["src/modules/python-imports/python-imports.service.ts"]
-  file_src_modules_python_imports_python_imports_service_unit_test_ts["src/modules/python-imports/python-imports.service.unit.test.ts"]
-  file_src_modules_python_imports_python_imports_types_ts["src/modules/python-imports/python-imports.types.ts"]
-  file_src_modules_reporting_reporting_constants_ts["src/modules/reporting/reporting.constants.ts"]
+  file_src_modules_mermaid_mermaid_constants_ts["src/modules/mermaid/mermaid.constants.ts"]
+  file_src_modules_mermaid_mermaid_module_ts["src/modules/mermaid/mermaid.module.ts"]
+  file_src_modules_mermaid_mermaid_service_ts["src/modules/mermaid/mermaid.service.ts"]
+  file_src_modules_mermaid_mermaid_service_unit_test_ts["src/modules/mermaid/mermaid.service.unit.test.ts"]
+  file_src_modules_path_report_path_report_constants_ts["src/modules/path-report/path-report.constants.ts"]
+  file_src_modules_path_report_path_report_module_ts["src/modules/path-report/path-report.module.ts"]
+  file_src_modules_path_report_path_report_service_ts["src/modules/path-report/path-report.service.ts"]
+  file_src_modules_path_report_path_report_service_unit_test_ts["src/modules/path-report/path-report.service.unit.test.ts"]
+  file_src_modules_path_report_path_report_types_ts["src/modules/path-report/path-report.types.ts"]
   file_src_modules_reporting_reporting_module_ts["src/modules/reporting/reporting.module.ts"]
-  file_src_modules_reporting_reporting_module_unit_test_ts["src/modules/reporting/reporting.module.unit.test.ts"]
   file_src_modules_reporting_reporting_service_ts["src/modules/reporting/reporting.service.ts"]
   file_src_modules_reporting_reporting_service_unit_test_ts["src/modules/reporting/reporting.service.unit.test.ts"]
   file_src_modules_reporting_reporting_types_ts["src/modules/reporting/reporting.types.ts"]
-  file_src_modules_workspace_graphs_workspace_graphs_constants_ts["src/modules/workspace-graphs/workspace-graphs.constants.ts"]
-  file_src_modules_workspace_graphs_workspace_graphs_module_ts["src/modules/workspace-graphs/workspace-graphs.module.ts"]
-  file_src_modules_workspace_graphs_workspace_graphs_module_unit_test_ts["src/modules/workspace-graphs/workspace-graphs.module.unit.test.ts"]
-  file_src_modules_workspace_graphs_workspace_graphs_service_ts["src/modules/workspace-graphs/workspace-graphs.service.ts"]
-  file_src_modules_workspace_graphs_workspace_graphs_service_unit_test_ts["src/modules/workspace-graphs/workspace-graphs.service.unit.test.ts"]
-  file_src_modules_workspace_graphs_workspace_graphs_types_ts["src/modules/workspace-graphs/workspace-graphs.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_anchors_anchors_module_ts --> file_src_modules_anchors_anchors_service_ts
-  file_src_modules_anchors_anchors_module_unit_test_ts --> file_src_modules_anchors_anchors_module_ts
-  file_src_modules_anchors_anchors_module_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
   file_src_modules_anchors_anchors_service_ts --> file_src_modules_anchors_anchors_constants_ts
   file_src_modules_anchors_anchors_service_ts --> file_src_modules_anchors_anchors_types_ts
   file_src_modules_anchors_anchors_service_unit_test_ts --> file_src_modules_anchors_anchors_constants_ts
   file_src_modules_anchors_anchors_service_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
-  file_src_modules_combined_output_combined_output_constants_ts --> file_src_modules_graph_run_graph_run_constants_ts
+  file_src_modules_boundary_report_boundary_outcome_report_service_ts --> file_src_modules_boundary_report_boundary_report_constants_ts
+  file_src_modules_boundary_report_boundary_outcome_report_service_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_boundary_report_boundary_outcome_report_service_ts --> file_src_modules_boundary_report_boundary_report_types_ts
+  file_src_modules_boundary_report_boundary_outcome_report_service_unit_test_ts --> file_src_modules_boundary_report_boundary_outcome_report_service_ts
+  file_src_modules_boundary_report_boundary_outcome_report_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_boundary_report_boundary_outcome_report_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_types_ts
+  file_src_modules_boundary_report_boundary_report_module_ts --> file_src_modules_boundary_report_boundary_outcome_report_service_ts
+  file_src_modules_boundary_report_boundary_report_module_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_boundary_report_boundary_report_service_ts --> file_src_modules_boundary_report_boundary_report_types_ts
+  file_src_modules_boundary_report_boundary_report_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_boundary_report_boundary_report_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_types_ts
+  file_src_modules_combined_output_combined_output_constants_ts --> file_src_modules_delivery_delivery_constants_ts
   file_src_modules_combined_output_combined_output_module_ts --> file_src_modules_anchors_anchors_module_ts
+  file_src_modules_combined_output_combined_output_module_ts --> file_src_modules_boundary_report_boundary_report_module_ts
   file_src_modules_combined_output_combined_output_module_ts --> file_src_modules_combined_output_combined_output_service_ts
-  file_src_modules_combined_output_combined_output_module_unit_test_ts --> file_src_modules_combined_output_combined_output_module_ts
-  file_src_modules_combined_output_combined_output_module_unit_test_ts --> file_src_modules_combined_output_combined_output_service_ts
   file_src_modules_combined_output_combined_output_service_ts --> file_src_modules_anchors_anchors_service_ts
+  file_src_modules_combined_output_combined_output_service_ts --> file_src_modules_boundary_report_boundary_outcome_report_service_ts
   file_src_modules_combined_output_combined_output_service_ts --> file_src_modules_combined_output_combined_output_constants_ts
   file_src_modules_combined_output_combined_output_service_ts --> file_src_modules_combined_output_combined_output_types_ts
   file_src_modules_combined_output_combined_output_service_ts --> file_src_modules_delivery_delivery_constants_ts
-  file_src_modules_combined_output_combined_output_service_ts --> file_src_modules_graph_run_graph_run_constants_ts
   file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
+  file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_boundary_report_boundary_outcome_report_service_ts
+  file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_types_ts
   file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_combined_output_combined_output_service_ts
-  file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_graph_run_graph_run_types_ts
+  file_src_modules_combined_output_combined_output_service_unit_test_ts --> file_src_modules_combined_output_combined_output_types_ts
+  file_src_modules_combined_output_combined_output_types_ts --> file_src_modules_boundary_report_boundary_report_types_ts
   file_src_modules_combined_output_combined_output_types_ts --> file_src_modules_combined_output_combined_output_constants_ts
-  file_src_modules_combined_output_combined_output_types_ts --> file_src_modules_graph_run_graph_run_types_ts
   file_src_modules_delivery_delivery_module_ts --> file_src_modules_anchors_anchors_module_ts
   file_src_modules_delivery_delivery_module_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_delivery_delivery_module_unit_test_ts --> file_src_modules_delivery_delivery_module_ts
-  file_src_modules_delivery_delivery_module_unit_test_ts --> file_src_modules_delivery_delivery_service_ts
   file_src_modules_delivery_delivery_service_ts --> file_src_modules_anchors_anchors_constants_ts
   file_src_modules_delivery_delivery_service_ts --> file_src_modules_anchors_anchors_service_ts
   file_src_modules_delivery_delivery_service_ts --> file_src_modules_delivery_delivery_constants_ts
@@ -212,71 +144,28 @@ graph LR
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_anchors_anchors_constants_ts
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_graph_run_graph_run_constants_ts --> file_src_modules_graph_run_graph_run_types_ts
-  file_src_modules_graph_run_graph_run_module_ts --> file_src_modules_graph_run_graph_run_service_ts
-  file_src_modules_graph_run_graph_run_module_ts --> file_src_modules_project_graphs_project_graphs_module_ts
-  file_src_modules_graph_run_graph_run_module_ts --> file_src_modules_python_imports_python_imports_module_ts
-  file_src_modules_graph_run_graph_run_module_ts --> file_src_modules_workspace_graphs_workspace_graphs_module_ts
-  file_src_modules_graph_run_graph_run_module_unit_test_ts --> file_src_modules_graph_run_graph_run_module_ts
-  file_src_modules_graph_run_graph_run_module_unit_test_ts --> file_src_modules_graph_run_graph_run_service_ts
-  file_src_modules_graph_run_graph_run_service_ts --> file_src_modules_graph_run_graph_run_constants_ts
-  file_src_modules_graph_run_graph_run_service_ts --> file_src_modules_graph_run_graph_run_types_ts
-  file_src_modules_graph_run_graph_run_service_ts --> file_src_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_graph_run_graph_run_service_ts --> file_src_modules_python_imports_python_imports_service_ts
-  file_src_modules_graph_run_graph_run_service_ts --> file_src_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_graph_run_graph_run_service_ts --> file_src_modules_workspace_graphs_workspace_graphs_types_ts
-  file_src_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_graph_run_graph_run_service_ts
-  file_src_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_python_imports_python_imports_service_ts
-  file_src_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_path_query_path_query_constants_ts --> file_src_modules_combined_output_combined_output_constants_ts
-  file_src_modules_path_query_path_query_module_ts --> file_src_modules_path_query_path_query_service_ts
-  file_src_modules_path_query_path_query_module_unit_test_ts --> file_src_modules_path_query_path_query_module_ts
-  file_src_modules_path_query_path_query_module_unit_test_ts --> file_src_modules_path_query_path_query_service_ts
-  file_src_modules_path_query_path_query_service_ts --> file_src_modules_combined_output_combined_output_constants_ts
-  file_src_modules_path_query_path_query_service_ts --> file_src_modules_delivery_delivery_constants_ts
-  file_src_modules_path_query_path_query_service_ts --> file_src_modules_path_query_path_query_constants_ts
-  file_src_modules_path_query_path_query_service_ts --> file_src_modules_path_query_path_query_types_ts
-  file_src_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_path_query_path_query_service_ts
-  file_src_modules_path_query_path_query_types_ts --> file_src_modules_path_query_path_query_constants_ts
-  file_src_modules_project_graphs_project_graphs_module_ts --> file_src_modules_delivery_delivery_module_ts
-  file_src_modules_project_graphs_project_graphs_module_ts --> file_src_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_project_graphs_project_graphs_module_unit_test_ts --> file_src_modules_project_graphs_project_graphs_module_ts
-  file_src_modules_project_graphs_project_graphs_module_unit_test_ts --> file_src_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_project_graphs_project_graphs_service_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_project_graphs_project_graphs_service_ts --> file_src_modules_graph_run_graph_run_constants_ts
-  file_src_modules_project_graphs_project_graphs_service_ts --> file_src_modules_graph_run_graph_run_types_ts
-  file_src_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
-  file_src_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_python_imports_python_imports_module_ts --> file_src_modules_delivery_delivery_module_ts
-  file_src_modules_python_imports_python_imports_module_ts --> file_src_modules_python_imports_python_imports_service_ts
-  file_src_modules_python_imports_python_imports_module_unit_test_ts --> file_src_modules_python_imports_python_imports_module_ts
-  file_src_modules_python_imports_python_imports_module_unit_test_ts --> file_src_modules_python_imports_python_imports_service_ts
-  file_src_modules_python_imports_python_imports_service_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_python_imports_python_imports_service_ts --> file_src_modules_graph_run_graph_run_constants_ts
-  file_src_modules_python_imports_python_imports_service_ts --> file_src_modules_graph_run_graph_run_types_ts
-  file_src_modules_python_imports_python_imports_service_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
-  file_src_modules_python_imports_python_imports_service_unit_test_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_python_imports_python_imports_service_unit_test_ts --> file_src_modules_python_imports_python_imports_service_ts
+  file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_delivery_delivery_types_ts
+  file_src_modules_mermaid_mermaid_module_ts --> file_src_modules_mermaid_mermaid_service_ts
+  file_src_modules_mermaid_mermaid_service_ts --> file_src_modules_mermaid_mermaid_constants_ts
+  file_src_modules_mermaid_mermaid_service_unit_test_ts --> file_src_modules_mermaid_mermaid_constants_ts
+  file_src_modules_mermaid_mermaid_service_unit_test_ts --> file_src_modules_mermaid_mermaid_service_ts
+  file_src_modules_path_report_path_report_constants_ts --> file_src_modules_combined_output_combined_output_constants_ts
+  file_src_modules_path_report_path_report_module_ts --> file_src_modules_path_report_path_report_service_ts
+  file_src_modules_path_report_path_report_service_ts --> file_src_modules_combined_output_combined_output_constants_ts
+  file_src_modules_path_report_path_report_service_ts --> file_src_modules_delivery_delivery_constants_ts
+  file_src_modules_path_report_path_report_service_ts --> file_src_modules_path_report_path_report_constants_ts
+  file_src_modules_path_report_path_report_service_ts --> file_src_modules_path_report_path_report_types_ts
+  file_src_modules_path_report_path_report_service_unit_test_ts --> file_src_modules_path_report_path_report_service_ts
+  file_src_modules_path_report_path_report_types_ts --> file_src_modules_path_report_path_report_constants_ts
+  file_src_modules_reporting_reporting_module_ts --> file_src_modules_boundary_report_boundary_report_module_ts
   file_src_modules_reporting_reporting_module_ts --> file_src_modules_reporting_reporting_service_ts
-  file_src_modules_reporting_reporting_module_unit_test_ts --> file_src_modules_reporting_reporting_module_ts
-  file_src_modules_reporting_reporting_module_unit_test_ts --> file_src_modules_reporting_reporting_service_ts
-  file_src_modules_reporting_reporting_service_ts --> file_src_modules_graph_run_graph_run_types_ts
-  file_src_modules_reporting_reporting_service_unit_test_ts --> file_src_modules_graph_run_graph_run_types_ts
+  file_src_modules_reporting_reporting_service_ts --> file_src_modules_boundary_report_boundary_outcome_report_service_ts
+  file_src_modules_reporting_reporting_service_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_reporting_reporting_service_ts --> file_src_modules_boundary_report_boundary_report_types_ts
+  file_src_modules_reporting_reporting_service_ts --> file_src_modules_reporting_reporting_types_ts
+  file_src_modules_reporting_reporting_service_unit_test_ts --> file_src_modules_boundary_report_boundary_outcome_report_service_ts
+  file_src_modules_reporting_reporting_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_service_ts
+  file_src_modules_reporting_reporting_service_unit_test_ts --> file_src_modules_boundary_report_boundary_report_types_ts
   file_src_modules_reporting_reporting_service_unit_test_ts --> file_src_modules_reporting_reporting_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_delivery_delivery_module_ts
-  file_src_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_module_unit_test_ts --> file_src_modules_workspace_graphs_workspace_graphs_module_ts
-  file_src_modules_workspace_graphs_workspace_graphs_module_unit_test_ts --> file_src_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_graph_run_graph_run_constants_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_graph_run_graph_run_types_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_workspace_graphs_workspace_graphs_types_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_anchors_anchors_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_delivery_delivery_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_graph_run_graph_run_constants_ts
-  file_src_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_workspace_graphs_workspace_graphs_types_ts --> file_src_modules_graph_run_graph_run_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

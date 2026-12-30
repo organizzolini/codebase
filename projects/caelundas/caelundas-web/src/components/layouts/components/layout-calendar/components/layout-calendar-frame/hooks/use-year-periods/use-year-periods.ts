@@ -6,7 +6,6 @@ import { toMonthsSpan } from "../../../../../../../calendar-page/components/inde
 import type {
   YearGrid,
   YearHalf,
-  YearPeriod,
   YearQuarter,
 } from "../../components/calendar-year-grid/calendar-year-grid.types";
 import type { UseYearPeriodsResult } from "./use-year-periods.types";
@@ -14,7 +13,7 @@ import type { UseYearPeriodsResult } from "./use-year-periods.types";
 // 🧩 Hook
 
 /**
- * Gives the year as its halves, quarters and months, and every period with a bar.
+ * Gives the year as its halves, quarters and months.
  */
 export function useYearPeriods(): UseYearPeriodsResult {
   // 🪝 Hooks
@@ -71,20 +70,5 @@ export function useYearPeriods(): UseYearPeriodsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getYearGrid, listYearPeriods };
-}
-
-// 🔏 Private Functions
-
-/**
- * Every period of the year that has a bar, top to bottom.
- */
-function listYearPeriods(grid: Readonly<YearGrid>): YearPeriod[] {
-  const periods: YearPeriod[] = [grid];
-
-  for (const half of grid.halves) {
-    periods.push(half, ...half.quarters);
-  }
-
-  return periods;
+  return { getYearGrid };
 }

@@ -2,35 +2,14 @@ import { renderHook } from "@testing-library/react";
 // cspell:ignore Capitula Xxii Iii Liber Primus Praefatio Carmina Urbe Condita
 import { describe, expect, it } from "vitest";
 
+import { row } from "../../../../../../../../../../../testing/library-text-row";
+
 import { useLibraryTextTree } from "./use-library-text-tree";
 
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";
 const { mergeRows, numberedOf, splitLevel } = renderHook(() =>
   useLibraryTextTree(),
 ).result.current;
-
-/** A Text row with a title and, optionally, children. */
-function row(title: string, childCount = 0): LibraryTextRow {
-  return {
-    childCount,
-    matches: [],
-    text: {
-      collection: null,
-      edition: null,
-      editors: null,
-      findSpot: null,
-      id: title,
-      inscriptionType: null,
-      lineCount: null,
-      material: null,
-      province: null,
-      slug: title.toLowerCase().replaceAll(" ", "-"),
-      title,
-      type: "text",
-      wordCount: null,
-    },
-  };
-}
 
 describe(useLibraryTextTree, () => {
   it("returns its result", () => {

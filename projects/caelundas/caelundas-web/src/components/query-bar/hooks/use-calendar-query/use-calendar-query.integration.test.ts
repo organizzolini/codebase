@@ -19,10 +19,10 @@ import {
   tickAttributeRow,
 } from "../../../../../testing/calendar/calendar-page";
 import { renderWithSearch } from "../../../../../testing/render-with-search";
-import { toFacets } from "../../../calendar-frame/events-api.utilities";
+import { toValuedAttributes } from "../../../calendar-frame/events-api.utilities";
 import { QueryBar } from "../../query-bar";
 
-import type { SortLevelInput } from "../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../graphql/generated/operations";
 
 /** A value of an attribute. */
 const value = (
@@ -60,9 +60,9 @@ const ROWS = [
   value("type", "type_aspect", "Aspect"),
   value("body", "body-mars", "Mars"),
 ];
-const FACETS = toFacets(ROWS);
-const NAME: SortLevelInput = { field: "name", order: "ASCENDING" };
-const COUNT: SortLevelInput = { field: "count", order: "DESCENDING" };
+const VALUED_ATTRIBUTES = toValuedAttributes(ROWS);
+const NAME: SortingFacetInput = { field: "name", order: "ASCENDING" };
+const COUNT: SortingFacetInput = { field: "count", order: "DESCENDING" };
 
 async function choose(facetName: string, action: string): Promise<void> {
   fireEvent.click(
@@ -78,21 +78,25 @@ async function open(): Promise<void> {
 }
 
 async function renderStrip(
-  sort?: readonly SortLevelInput[],
+  sort?: readonly SortingFacetInput[],
   search: Readonly<Record<string, unknown>> = {},
   layout: "charts" | "table" | "timeline" = "timeline",
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(
-    createElement(QueryBar, { attributes: ROWS, facets: FACETS, layout }),
+    createElement(QueryBar, {
+      attributes: ROWS,
+      layout,
+      valuedAttributes: VALUED_ATTRIBUTES,
+    }),
     {
       ...search,
-      ...(sort === undefined ? {} : { sorting: { levels: sort } }),
+      ...(sort === undefined ? {} : { sorting: { facets: sort } }),
     },
   );
 }
 
 function strip(): HTMLElement {
-  return screen.getByTestId("sort-strip");
+  return screen.getByRole("group", { name: "Sort" });
 }
 
 /** The link's selection of these names: its columns and attributes apart from its metrics. */
@@ -157,7 +161,7 @@ describe("query strips", () => {
       fireEvent.keyDown(box, { key: "Enter" });
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([NAME]);
+        expect(getSearch().sorting?.facets).toStrictEqual([NAME]);
       });
     });
 
@@ -167,7 +171,7 @@ describe("query strips", () => {
       await choose("Attribute order", "Descending");
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([
+        expect(getSearch().sorting?.facets).toStrictEqual([
           { field: "group", order: "DESCENDING" },
         ]);
       });
@@ -179,7 +183,7 @@ describe("query strips", () => {
       await choose("Count", "Only");
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([COUNT]);
+        expect(getSearch().sorting?.facets).toStrictEqual([COUNT]);
       });
     });
 
@@ -200,7 +204,7 @@ describe("query strips", () => {
       const { getSearch } = await renderStrip([NAME, COUNT]);
       const expectSort = async (sort: unknown): Promise<void> => {
         await waitFor(() => {
-          expect(getSearch().sorting?.levels).toStrictEqual(sort);
+          expect(getSearch().sorting?.facets).toStrictEqual(sort);
         });
       };
 
@@ -216,14 +220,14 @@ describe("query strips", () => {
       await expectSort([COUNT]);
       await choose("Count", "Remove");
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toBeUndefined();
+        expect(getSearch().sorting?.facets).toBeUndefined();
       });
 
       expect(expect.getState().assertionCalls).toBeGreaterThan(5);
     });
 
     it("names an attribute sort after its field, and adds a ticked sort after it", async () => {
-      const type: SortLevelInput = { field: "type", order: "ASCENDING" };
+      const type: SortingFacetInput = { field: "type", order: "ASCENDING" };
       const { getSearch } = await renderStrip([type]);
 
       await open();
@@ -231,7 +235,7 @@ describe("query strips", () => {
       await tickAttributeRow("count");
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([
+        expect(getSearch().sorting?.facets).toStrictEqual([
           type,
           { field: "count", order: "ASCENDING" },
         ]);
@@ -246,12 +250,12 @@ describe("query strips", () => {
       await tickAttributeRow("name");
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([NAME]);
+        expect(getSearch().sorting?.facets).toStrictEqual([NAME]);
       });
     });
 
     it("offers the charts the name and each metric measured, and reverses one", async () => {
-      const events: SortLevelInput = { field: "events", order: "ASCENDING" };
+      const events: SortingFacetInput = { field: "events", order: "ASCENDING" };
       const { getSearch } = await renderStrip(
         [events],
         {
@@ -275,7 +279,7 @@ describe("query strips", () => {
       await choose("Events", "Descending");
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([
+        expect(getSearch().sorting?.facets).toStrictEqual([
           { field: "events", order: "DESCENDING" },
         ]);
       });
@@ -292,7 +296,7 @@ describe("query strips", () => {
       await tickAttributeRow("root-sky");
 
       await waitFor(() => {
-        expect(getSearch().sorting?.levels).toStrictEqual([
+        expect(getSearch().sorting?.facets).toStrictEqual([
           COUNT,
           { field: "root-sky", order: "ASCENDING" },
         ]);
@@ -311,7 +315,7 @@ describe("query strips", () => {
       await renderStrip();
 
       await openStripMenu("Filter");
-      fireEvent.change(screen.getByRole("combobox"), {
+      fireEvent.change(screen.getByRole("combobox", { name: "Search" }), {
         target: { value: "mars" },
       });
 
@@ -325,10 +329,10 @@ describe("query strips", () => {
     }
 
     function groupStrip(): HTMLElement {
-      return screen.getByTestId("group-strip");
+      return screen.getByRole("group", { name: "Group" });
     }
 
-    it("offers no Remove on the default grouping's only level", async () => {
+    it("offers no Remove on the default grouping's only facet", async () => {
       await renderGroup();
 
       fireEvent.click(
@@ -349,7 +353,7 @@ describe("query strips", () => {
       await tickAttributeRow("body");
 
       await waitFor(() => {
-        expect(getSearch().grouping?.levels).toStrictEqual(["body"]);
+        expect(getSearch().grouping?.facets).toStrictEqual(["body"]);
       });
     });
 
@@ -360,7 +364,7 @@ describe("query strips", () => {
       await tickAttributeRow("root-sky");
 
       await waitFor(() => {
-        expect(getSearch().grouping?.levels).toStrictEqual(["root-sky"]);
+        expect(getSearch().grouping?.facets).toStrictEqual(["root-sky"]);
       });
     });
   });
@@ -380,7 +384,11 @@ describe("query strips", () => {
       search: Readonly<Record<string, unknown>> = {},
     ): ReturnType<typeof renderWithSearch> {
       return renderWithSearch(
-        createElement(QueryBar, { attributes: ROWS, facets: FACETS, layout }),
+        createElement(QueryBar, {
+          attributes: ROWS,
+          layout,
+          valuedAttributes: VALUED_ATTRIBUTES,
+        }),
         {
           ...search,
           selecting: toSelecting(select),
@@ -389,7 +397,7 @@ describe("query strips", () => {
     }
 
     function selectStrip(): HTMLElement {
-      return screen.getByTestId("select-strip");
+      return screen.getByRole("group", { name: "Select" });
     }
 
     function facetNames(): (null | string)[] {
@@ -421,7 +429,7 @@ describe("query strips", () => {
     it("is drawn only where there is something to select", async () => {
       await renderSelect(undefined, "timeline");
 
-      expect(screen.queryByTestId("select-strip")).toBeNull();
+      expect(screen.queryByRole("group", { name: "Select" })).toBeNull();
     });
 
     it("shows the default columns, each with its glyph, and a value with its field", async () => {
@@ -443,7 +451,7 @@ describe("query strips", () => {
 
     it("moves, keeps only and removes a column, dropping the sort it takes away", async () => {
       const { getSearch } = await renderSelect(["name", "start"], "table", {
-        sorting: { levels: [{ field: "start", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "start", order: "ASCENDING" }] },
       });
       const expectSelect = async (
         select?: readonly string[],
@@ -460,7 +468,7 @@ describe("query strips", () => {
       await act("Name", "Only");
       await expectSelect(["name"]);
 
-      expect(getSearch().sorting?.levels).toBeUndefined();
+      expect(getSearch().sorting?.facets).toBeUndefined();
 
       await act("Name", "Remove");
       await expectSelect(undefined);

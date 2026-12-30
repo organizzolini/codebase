@@ -17,11 +17,11 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A block's contents at one level: events, or subgroups. */
+/** A block's contents at one facet: events, or subgroups. */
 export interface CalendarBlockSpansProperties {
   className?: string;
   /**
-   * The subgroups of this level, drawn instead of the events when there are some.
+   * The subgroups of this facet, drawn instead of the events when there are some.
    */
   groups: readonly EventGroupNode[];
   members: readonly CalendarEventRecord[];

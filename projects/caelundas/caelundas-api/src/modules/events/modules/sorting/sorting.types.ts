@@ -12,8 +12,8 @@ export interface OrderKey {
 /** Which way SQL orders. */
 export type SortDirection = "asc" | "desc";
 
-/** A resolved sort level: reserved field, attribute or metric. */
-export type SortLevel =
+/** A resolved sort facet: reserved field, attribute or metric. */
+export type SortFacet =
   | {
       /** An attribute root's or an attribute's key. */
       attribute: string;
@@ -29,11 +29,3 @@ export type SortLevel =
       direction: SortDirection;
       kind: (typeof RESERVED_SORT_FIELDS)[number];
     };
-
-/** The columns an attribute sort places events by. */
-export interface SortPlaces {
-  /** Each sort attribute's column of an event's least place under it. */
-  places: ReadonlyMap<string, string>;
-  /** The select items giving those columns, over links `l`. */
-  selected: readonly string[];
-}

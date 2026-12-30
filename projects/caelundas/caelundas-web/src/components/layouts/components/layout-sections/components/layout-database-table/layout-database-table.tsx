@@ -1,5 +1,5 @@
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { LayoutDatabaseTableSkeleton } from "../../../../../layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton";
@@ -41,13 +41,13 @@ export function LayoutDatabaseTable(
   } = properties;
 
   // 🪝 Hooks
-  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the table.
+  // The loader read the tree; only the facets a group opens are read here, at the top, so the stack of a read stays shallow beneath the table.
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
-  const levels = useGroupLevels(tree, open.read, open.prune);
-  useLayoutSync({ levels, open, query: tree?.query });
-  const tableRows = useTableRows(properties, { levels, open });
-  const { levelIcons, more, rows, toggle } = tableRows;
+  const facets = useGroupFacets(tree, open.read, open.prune);
+  useLayoutSync({ facets, open, query: tree?.query });
+  const tableRows = useTableRows(properties, { facets, open });
+  const { facetIcons, more, rows, toggle } = tableRows;
   const { bodyReference, headReference, nodeColors, syncScroll } =
     useLayoutDatabaseTable(properties, { columns, tableRows });
 
@@ -58,7 +58,7 @@ export function LayoutDatabaseTable(
 
   // 🏁 Early Returns
   // A grouped table is loading until the load's tree lands.
-  if (grouping.levels.length > 0 && tree === null) {
+  if (grouping.facets.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"
@@ -78,8 +78,8 @@ export function LayoutDatabaseTable(
     >
       <div className="flex h-full flex-col border-t">
         <LayoutGroupsError
-          error={levels.error}
-          onRetry={levels.retry}
+          error={facets.error}
+          onRetry={facets.retry}
           subject="table"
         />
         <TableHeadStrip
@@ -98,7 +98,7 @@ export function LayoutDatabaseTable(
         >
           <TableBodyRows
             columns={columns}
-            levelIcons={levelIcons}
+            facetIcons={facetIcons}
             more={more}
             nodeColors={nodeColors}
             onToggle={toggle}

@@ -9,6 +9,10 @@ import {
   EDGE_STEPS,
 } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
+import {
+  MAXIMUM_GROUP_PAGE_SIZE,
+  MAXIMUM_PAGE_SIZE,
+} from "../../../pagination/pagination.constants";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { EVENT_COLUMNS } from "../../../selection/selection.constants";
 import { SelectionService } from "../../../selection/selection.service";
@@ -24,8 +28,8 @@ import { CalendarEventsRootsService } from "./modules/calendar-events-roots/cale
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type {
-  EventGroupLevel,
-  EventGroupLevelInput,
+  EventGroupFacet,
+  EventGroupFacetInput,
 } from "../../../grouping/grouping.types";
 import type {
   CalendarEventsInput,
@@ -108,16 +112,16 @@ export class CalendarEventsInputService {
     return { attributes, columns };
   }
 
-  /** An attribute's level: a group a value. */
-  private toFieldLevel(
+  /** An attribute's facet: a group a value. */
+  private toFieldFacet(
     slug: string,
     index: AttributeIndex,
-  ): EventGroupLevelInput {
+  ): EventGroupFacetInput {
     const id = index.idByKey.get(slug);
 
     if (id === undefined || index.paths.get(id)?.parentId !== null) {
       throw new BadRequestException(
-        `Unknown grouping "${slug}": a level is an attribute or a time step.`,
+        `Unknown grouping "${slug}": a facet is an attribute or a time step.`,
       );
     }
 
@@ -145,11 +149,11 @@ export class CalendarEventsInputService {
     return { and: [...(root?.and ?? (root ? [root] : [])), ...opened] };
   }
 
-  /** One level: a time step or an attribute. */
-  private toGroupLevel(
+  /** One facet: a time step or an attribute. */
+  private toGroupFacet(
     slug: string,
     index: AttributeIndex,
-  ): EventGroupLevelInput {
+  ): EventGroupFacetInput {
     const steps = EDGE_STEPS.get(slug);
 
     if (steps !== undefined) {
@@ -160,39 +164,39 @@ export class CalendarEventsInputService {
 
     return this.timePeriods.has(slug)
       ? { field: slug }
-      : this.toFieldLevel(slug, index);
+      : this.toFieldFacet(slug, index);
   }
 
-  /** The levels left to group: the path's are answered by the filter. */
+  /** The facets left to group: the path's are answered by the filter. */
   private toOpenGrouping(
     { grouping, path }: QueryInputValue,
     index: AttributeIndex,
-  ): EventGroupLevel[] {
-    return this.toGrouping(grouping?.levels ?? [], index).slice(
+  ): EventGroupFacet[] {
+    return this.toGrouping(grouping?.facets ?? [], index).slice(
       path?.length ?? 0,
     );
   }
 
-  /** The condition of each opened heading: its key, or no value at its level. */
+  /** The condition of each opened heading: its key, or no value at its facet. */
   private toPathConditions({
     grouping,
     path,
   }: QueryInputValue): QuerySqlNode[] {
     return (path ?? []).map((step, at) => {
-      const [level = "", key = ""] = step.split("/");
+      const [facet = "", key = ""] = step.split("/");
 
-      if (grouping?.levels[at] !== level) {
+      if (grouping?.facets[at] !== facet) {
         throw new BadRequestException(
-          `The path's "${step}" is not a heading of level ${String(at + 1)}.`,
+          `The path's "${step}" is not a heading of facet ${String(at + 1)}.`,
         );
       }
 
       const isOther = key === OTHER_PATH_KEY;
       const condition: QuerySqlNode = {
         condition: {
-          field: level,
+          field: facet,
           operator: "is",
-          values: [isOther ? level : key],
+          values: [isOther ? facet : key],
         },
       };
 
@@ -234,12 +238,15 @@ export class CalendarEventsInputService {
 
     if (!grouped) this.refuseMixed(selection);
 
-    const sort = this.sortingService.sanitize(query.sorting?.levels, {
+    const sort = this.sortingService.sanitize(query.sorting?.facets, {
       catalog,
       grouped: grouped || selection.metrics.length > 0,
       index,
     });
-    const page = this.paginationService.sanitize(query.pagination);
+    const page = this.paginationService.sanitize(
+      query.pagination,
+      grouped ? MAXIMUM_GROUP_PAGE_SIZE : MAXIMUM_PAGE_SIZE,
+    );
 
     return {
       dates,
@@ -266,17 +273,17 @@ export class CalendarEventsInputService {
     return { dates: this.filteringService.readDates(filter).dates, filter };
   }
 
-  /** Parses every level, refusing those a flag keeps out. */
+  /** Parses every facet, refusing those a flag keeps out. */
   public toGrouping(
-    levels: readonly string[],
+    facets: readonly string[],
     index: AttributeIndex,
-  ): EventGroupLevel[] {
-    if (levels.length === 0) return [];
+  ): EventGroupFacet[] {
+    if (facets.length === 0) return [];
 
-    const rawLevels = levels.map((slug) => this.toGroupLevel(slug, index));
+    const rawFacets = facets.map((slug) => this.toGroupFacet(slug, index));
 
     return this.groupingService.parse(
-      this.groupingService.sanitize(index, rawLevels),
+      this.groupingService.sanitize(index, rawFacets),
     );
   }
 

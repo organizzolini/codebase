@@ -7,25 +7,19 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
-  codependix_configuration["codependix-configuration"]
   codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
-  codependix_file_imports["codependix-file-imports"]
-  codependix_nestjs_modules["codependix-nestjs-modules"]
-  codependix_nx_projects["codependix-nx-projects"]
+  codependix_input["codependix-input"]
+  codependix_interface["codependix-interface"]
   codependix_output["codependix-output"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
-  codependix_examples --> codependix_boundaries
   codependix_examples -.-> codependix_cli
-  codependix_examples --> codependix_configuration
   codependix_examples --> codependix_core
-  codependix_examples --> codependix_file_imports
-  codependix_examples --> codependix_nestjs_modules
-  codependix_examples --> codependix_nx_projects
+  codependix_examples --> codependix_input
+  codependix_examples --> codependix_interface
   codependix_examples --> codependix_output
   codependix_examples --> configuration
   codependix_examples --> observability
@@ -63,7 +57,6 @@ graph LR
   file_testing_render_boundaries_boundary_rules_ts["testing/render/boundaries/boundary-rules.ts"]
   file_testing_render_boundaries_boundary_run_ts["testing/render/boundaries/boundary-run.ts"]
   file_testing_render_builders_ts["testing/render/builders.ts"]
-  file_testing_render_catalog_ts["testing/render/catalog.ts"]
   file_testing_render_document_ts["testing/render/document.ts"]
   file_testing_render_exports_anchor_placement_ts["testing/render/exports/anchor-placement.ts"]
   file_testing_render_exports_configuration_ts["testing/render/exports/configuration.ts"]
@@ -71,111 +64,106 @@ graph LR
   file_testing_render_graphs_graph_levels_ts["testing/render/graphs/graph-levels.ts"]
   file_testing_render_graphs_nestjs_graphs_ts["testing/render/graphs/nestjs-graphs.ts"]
   file_testing_render_graphs_nx_graphs_ts["testing/render/graphs/nx-graphs.ts"]
+  file_testing_render_graphs_path_queries_ts["testing/render/graphs/path-queries.ts"]
   file_testing_render_graphs_python_imports_ts["testing/render/graphs/python-imports.ts"]
   file_testing_render_graphs_typescript_imports_ts["testing/render/graphs/typescript-imports.ts"]
-  file_testing_render_path_queries_ts["testing/render/path-queries.ts"]
   file_testing_render_paths_ts["testing/render/paths.ts"]
   file_testing_render_reading_order_ts["testing/render/reading-order.ts"]
-  file_testing_render_run_ts["testing/render/run.ts"]
-  file_testing_render_types_ts["testing/render/types.ts"]
+  file_testing_render_render_types_ts["testing/render/render.types.ts"]
+  file_testing_run_ts["testing/run.ts"]
   file_testing_boundary_charges_integration_test_ts --> file_testing_render_boundaries_boundary_boot_failures_ts
   file_testing_boundary_charges_integration_test_ts --> file_testing_render_boundaries_boundary_charges_ts
   file_testing_boundary_charges_integration_test_ts --> file_testing_render_boundaries_boundary_run_ts
   file_testing_boundary_charges_integration_test_ts --> file_testing_render_builders_ts
   file_testing_examples_integration_test_ts --> file_testing_render_builders_ts
-  file_testing_examples_integration_test_ts --> file_testing_render_catalog_ts
   file_testing_examples_integration_test_ts --> file_testing_render_document_ts
   file_testing_examples_integration_test_ts --> file_testing_render_exports_anchor_placement_ts
   file_testing_examples_integration_test_ts --> file_testing_render_exports_configuration_ts
   file_testing_examples_integration_test_ts --> file_testing_render_exports_export_delivery_ts
-  file_testing_examples_integration_test_ts --> file_testing_render_path_queries_ts
+  file_testing_examples_integration_test_ts --> file_testing_render_graphs_path_queries_ts
   file_testing_examples_integration_test_ts --> file_testing_render_paths_ts
   file_testing_examples_integration_test_ts --> file_testing_render_reading_order_ts
-  file_testing_examples_integration_test_ts --> file_testing_render_run_ts
+  file_testing_examples_integration_test_ts --> file_testing_run_ts
   file_testing_graphs_integration_test_ts --> file_testing_render_graphs_nestjs_graphs_ts
   file_testing_graphs_integration_test_ts --> file_testing_render_graphs_nx_graphs_ts
   file_testing_graphs_integration_test_ts --> file_testing_render_graphs_python_imports_ts
   file_testing_graphs_integration_test_ts --> file_testing_render_graphs_typescript_imports_ts
   file_testing_graphs_integration_test_ts --> file_testing_render_paths_ts
-  file_testing_render_examples_ts --> file_testing_render_run_ts
+  file_testing_render_examples_ts --> file_testing_run_ts
   file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_boundaries_boundary_run_ts
   file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_document_ts
   file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_graphs_nestjs_graphs_ts
   file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_graphs_nx_graphs_ts
   file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_paths_ts
-  file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_types_ts
+  file_testing_render_boundaries_boundary_boot_failures_ts --> file_testing_render_render_types_ts
   file_testing_render_boundaries_boundary_charges_ts --> file_testing_render_boundaries_boundary_run_ts
   file_testing_render_boundaries_boundary_charges_ts --> file_testing_render_builders_ts
   file_testing_render_boundaries_boundary_charges_ts --> file_testing_render_document_ts
   file_testing_render_boundaries_boundary_charges_ts --> file_testing_render_graphs_nx_graphs_ts
-  file_testing_render_boundaries_boundary_charges_ts --> file_testing_render_types_ts
+  file_testing_render_boundaries_boundary_charges_ts --> file_testing_render_render_types_ts
   file_testing_render_boundaries_boundary_rules_ts --> file_testing_render_builders_ts
   file_testing_render_boundaries_boundary_rules_ts --> file_testing_render_document_ts
-  file_testing_render_boundaries_boundary_rules_ts --> file_testing_render_types_ts
+  file_testing_render_boundaries_boundary_rules_ts --> file_testing_render_render_types_ts
   file_testing_render_boundaries_boundary_run_ts --> file_testing_render_builders_ts
   file_testing_render_boundaries_boundary_run_ts --> file_testing_render_document_ts
   file_testing_render_boundaries_boundary_run_ts --> file_testing_render_graphs_nx_graphs_ts
-  file_testing_render_catalog_ts --> file_testing_render_boundaries_boundary_boot_failures_ts
-  file_testing_render_catalog_ts --> file_testing_render_boundaries_boundary_charges_ts
-  file_testing_render_catalog_ts --> file_testing_render_boundaries_boundary_rules_ts
-  file_testing_render_catalog_ts --> file_testing_render_exports_anchor_placement_ts
-  file_testing_render_catalog_ts --> file_testing_render_exports_configuration_ts
-  file_testing_render_catalog_ts --> file_testing_render_exports_export_delivery_ts
-  file_testing_render_catalog_ts --> file_testing_render_graphs_graph_levels_ts
-  file_testing_render_catalog_ts --> file_testing_render_graphs_nestjs_graphs_ts
-  file_testing_render_catalog_ts --> file_testing_render_graphs_nx_graphs_ts
-  file_testing_render_catalog_ts --> file_testing_render_graphs_python_imports_ts
-  file_testing_render_catalog_ts --> file_testing_render_graphs_typescript_imports_ts
-  file_testing_render_catalog_ts --> file_testing_render_path_queries_ts
-  file_testing_render_catalog_ts --> file_testing_render_reading_order_ts
-  file_testing_render_catalog_ts --> file_testing_render_types_ts
   file_testing_render_document_ts --> file_testing_render_reading_order_ts
-  file_testing_render_document_ts --> file_testing_render_types_ts
+  file_testing_render_document_ts --> file_testing_render_render_types_ts
   file_testing_render_exports_anchor_placement_ts --> file_testing_render_builders_ts
   file_testing_render_exports_anchor_placement_ts --> file_testing_render_document_ts
   file_testing_render_exports_anchor_placement_ts --> file_testing_render_exports_export_delivery_ts
-  file_testing_render_exports_anchor_placement_ts --> file_testing_render_paths_ts
-  file_testing_render_exports_anchor_placement_ts --> file_testing_render_types_ts
+  file_testing_render_exports_anchor_placement_ts --> file_testing_render_render_types_ts
   file_testing_render_exports_configuration_ts --> file_testing_render_builders_ts
   file_testing_render_exports_configuration_ts --> file_testing_render_document_ts
   file_testing_render_exports_configuration_ts --> file_testing_render_paths_ts
-  file_testing_render_exports_configuration_ts --> file_testing_render_types_ts
+  file_testing_render_exports_configuration_ts --> file_testing_render_render_types_ts
   file_testing_render_exports_export_delivery_ts --> file_testing_render_builders_ts
   file_testing_render_exports_export_delivery_ts --> file_testing_render_document_ts
   file_testing_render_exports_export_delivery_ts --> file_testing_render_graphs_graph_levels_ts
-  file_testing_render_exports_export_delivery_ts --> file_testing_render_paths_ts
-  file_testing_render_exports_export_delivery_ts --> file_testing_render_types_ts
+  file_testing_render_exports_export_delivery_ts --> file_testing_render_render_types_ts
   file_testing_render_graphs_graph_levels_ts --> file_testing_render_builders_ts
   file_testing_render_graphs_graph_levels_ts --> file_testing_render_graphs_nestjs_graphs_ts
   file_testing_render_graphs_graph_levels_ts --> file_testing_render_graphs_nx_graphs_ts
   file_testing_render_graphs_graph_levels_ts --> file_testing_render_graphs_python_imports_ts
   file_testing_render_graphs_graph_levels_ts --> file_testing_render_graphs_typescript_imports_ts
   file_testing_render_graphs_graph_levels_ts --> file_testing_render_paths_ts
-  file_testing_render_graphs_graph_levels_ts --> file_testing_render_types_ts
+  file_testing_render_graphs_graph_levels_ts --> file_testing_render_render_types_ts
   file_testing_render_graphs_nestjs_graphs_ts --> file_testing_render_builders_ts
   file_testing_render_graphs_nestjs_graphs_ts --> file_testing_render_document_ts
   file_testing_render_graphs_nestjs_graphs_ts --> file_testing_render_paths_ts
-  file_testing_render_graphs_nestjs_graphs_ts --> file_testing_render_types_ts
+  file_testing_render_graphs_nestjs_graphs_ts --> file_testing_render_render_types_ts
   file_testing_render_graphs_nx_graphs_ts --> file_testing_render_builders_ts
   file_testing_render_graphs_nx_graphs_ts --> file_testing_render_document_ts
-  file_testing_render_graphs_nx_graphs_ts --> file_testing_render_types_ts
+  file_testing_render_graphs_nx_graphs_ts --> file_testing_render_render_types_ts
+  file_testing_render_graphs_path_queries_ts --> file_testing_render_builders_ts
+  file_testing_render_graphs_path_queries_ts --> file_testing_render_document_ts
+  file_testing_render_graphs_path_queries_ts --> file_testing_render_graphs_nx_graphs_ts
+  file_testing_render_graphs_path_queries_ts --> file_testing_render_render_types_ts
   file_testing_render_graphs_python_imports_ts --> file_testing_render_builders_ts
   file_testing_render_graphs_python_imports_ts --> file_testing_render_document_ts
   file_testing_render_graphs_python_imports_ts --> file_testing_render_paths_ts
-  file_testing_render_graphs_python_imports_ts --> file_testing_render_types_ts
+  file_testing_render_graphs_python_imports_ts --> file_testing_render_render_types_ts
   file_testing_render_graphs_typescript_imports_ts --> file_testing_render_builders_ts
   file_testing_render_graphs_typescript_imports_ts --> file_testing_render_document_ts
   file_testing_render_graphs_typescript_imports_ts --> file_testing_render_paths_ts
-  file_testing_render_graphs_typescript_imports_ts --> file_testing_render_types_ts
-  file_testing_render_path_queries_ts --> file_testing_render_builders_ts
-  file_testing_render_path_queries_ts --> file_testing_render_document_ts
-  file_testing_render_path_queries_ts --> file_testing_render_graphs_nx_graphs_ts
-  file_testing_render_path_queries_ts --> file_testing_render_types_ts
+  file_testing_render_graphs_typescript_imports_ts --> file_testing_render_render_types_ts
   file_testing_render_paths_ts --> file_testing_render_reading_order_ts
-  file_testing_render_run_ts --> file_testing_render_builders_ts
-  file_testing_render_run_ts --> file_testing_render_catalog_ts
-  file_testing_render_run_ts --> file_testing_render_document_ts
-  file_testing_render_run_ts --> file_testing_render_paths_ts
-  file_testing_render_run_ts --> file_testing_render_types_ts
+  file_testing_run_ts --> file_testing_render_boundaries_boundary_boot_failures_ts
+  file_testing_run_ts --> file_testing_render_boundaries_boundary_charges_ts
+  file_testing_run_ts --> file_testing_render_boundaries_boundary_rules_ts
+  file_testing_run_ts --> file_testing_render_builders_ts
+  file_testing_run_ts --> file_testing_render_document_ts
+  file_testing_run_ts --> file_testing_render_exports_anchor_placement_ts
+  file_testing_run_ts --> file_testing_render_exports_configuration_ts
+  file_testing_run_ts --> file_testing_render_exports_export_delivery_ts
+  file_testing_run_ts --> file_testing_render_graphs_graph_levels_ts
+  file_testing_run_ts --> file_testing_render_graphs_nestjs_graphs_ts
+  file_testing_run_ts --> file_testing_render_graphs_nx_graphs_ts
+  file_testing_run_ts --> file_testing_render_graphs_path_queries_ts
+  file_testing_run_ts --> file_testing_render_graphs_python_imports_ts
+  file_testing_run_ts --> file_testing_render_graphs_typescript_imports_ts
+  file_testing_run_ts --> file_testing_render_paths_ts
+  file_testing_run_ts --> file_testing_render_reading_order_ts
+  file_testing_run_ts --> file_testing_render_render_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

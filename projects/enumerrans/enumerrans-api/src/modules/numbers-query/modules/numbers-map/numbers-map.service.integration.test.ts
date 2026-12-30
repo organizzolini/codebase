@@ -14,9 +14,11 @@ import {
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -92,7 +94,7 @@ function sigma(value: number): number {
 }
 
 describe(NumbersMapService, { timeout: 120_000 }, () => {
-  let querySqlFilterService: QuerySqlFilterService;
+  let querySqlFilteringService: QuerySqlFilteringService;
   let analyticalIngestService: AnalyticalIngestService;
 
   let numbersQueryService: NumbersQueryService;
@@ -101,8 +103,8 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
   let service: NumbersMapService;
 
   beforeAll(async () => {
-    ({ instance: querySqlFilterService } = await buildTestingModule(
-      QuerySqlFilterService,
+    ({ instance: querySqlFilteringService } = await buildTestingModule(
+      QuerySqlFilteringService,
     ));
     ({ instance: analyticalIngestService } = await buildTestingModule(
       AnalyticalIngestService,
@@ -118,9 +120,11 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
           RequestsService,
           BucketsService,
           FractionService,
-          QuerySqlFilterService,
-          QuerySqlLevelService,
-          QuerySqlPageService,
+          QuerySqlFilteringService,
+          QuerySqlGroupingService,
+          QuerySqlPaginationService,
+          QuerySqlSelectingService,
+          QuerySqlSortingService,
           QueryRootsService,
         ],
       },
@@ -148,9 +152,9 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       const binder = new QuerySqlBinder();
       const map = service.mapOf(relation);
       const conditions = await Promise.all([
-        querySqlFilterService.compileFilter(root, map, binder),
+        querySqlFilteringService.compileFilter(root, map, binder),
         ...path.map(async (heading) =>
-          querySqlFilterService.compileHeading(
+          querySqlFilteringService.compileHeading(
             numbersQueryService.headingOf(heading),
             map,
             binder,
@@ -451,18 +455,18 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       for (let depth = 0; depth < 6; depth += 1) {
         chain = { not: chain };
       }
-      // The root, the chain's 7 nodes, 26 leaves of 2 and 1 of 4: 64 nodes.
+      // The root, the chain's 7 nodes, 122 leaves of 2 and 1 of 4: 256 nodes.
       const root = {
         or: [
           chain,
-          ...Array.from({ length: 26 }, () =>
+          ...Array.from({ length: 122 }, () =>
             is("prime-type", "mersenne-prime"),
           ),
           is("exact-ratio-type", "perfect", "tri-perfect", "quad-perfect"),
         ],
       };
 
-      expect(FILTER_MAXIMUM_NODES).toBe(64);
+      expect(FILTER_MAXIMUM_NODES).toBe(256);
       expect(parses(root)).toBe(true);
       expect(parses({ or: [...root.or, between("abundancy", "1", "")] })).toBe(
         false,

@@ -18,7 +18,7 @@ import {
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 import { getRouter } from "../../../../router";
 
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../calendar-frame/events-api.types";
 
 // The route helper builds its own router, so the one it built is kept to read the link from.
 vi.mock(import("../../../../router"), async (importOriginal) => {
@@ -31,17 +31,19 @@ vi.mock(import("../../../../router"), async (importOriginal) => {
 vi.setConfig({ testTimeout: 45_000 });
 
 /**
- * The table's address for a day grouped by levels, with the grouping as a JSON search parameter.
+ * The table's address for a day grouped by facets, with the grouping as a JSON search parameter.
  */
-function groupedLink(date: string, grouping: LevelsGrouping): string {
+function groupedLink(date: string, grouping: FacetsGrouping): string {
   return `/?layout=table&${monthParameter(date)}&grouping=${encodeURIComponent(JSON.stringify(grouping))}`;
 }
 
 /**
- * The Group strip's button names: its button, then one facet per level of the grouping and each period the layout sets.
+ * The Group strip's button names: its button, then one per facet of the grouping and each period the layout sets.
  */
 async function readGrouping(): Promise<string> {
-  const strip = await within(await findToolbar()).findByTestId("group-strip");
+  const strip = await within(await findToolbar()).findByRole("group", {
+    name: "Group",
+  });
 
   return within(strip)
     .getAllByRole("button")
@@ -51,12 +53,12 @@ async function readGrouping(): Promise<string> {
 
 describe("the link's grouping", () => {
   describe("event grouping", () => {
-    it("starts the table grouped by Event Subtype unless told otherwise", async () => {
+    it("starts the table grouped by Event Type unless told otherwise", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupEvent Subtype");
+      await expect(readGrouping()).resolves.toBe("GroupEvent Type");
     });
 
     it("starts the table with one row per event type", async () => {
@@ -67,18 +69,18 @@ describe("the link's grouping", () => {
 
       await waitFor(() => {
         expect(api.requests.calendarEvents.at(-1)?.grouping).toStrictEqual([
-          ["event-subtype"],
+          ["event-type"],
         ]);
       });
 
       await expect(
-        screen.findByRole("button", { name: "Sign Transit" }),
+        screen.findByRole("button", { name: "Sign" }),
       ).resolves.toBeDefined();
     });
 
     it("reads the table's groups again with the grouping picked", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
+        groupedLink("2026-03-04", { facets: ["simple-aspect"] }),
       );
       const api = readServedApi();
 
@@ -86,7 +88,7 @@ describe("the link's grouping", () => {
       await openAttributeRow(ROOT_SLUG);
       await tickAttributeRow("element");
 
-      // Only the first of the levels picked is sent: an open group reads the next.
+      // Only the first of the facets picked is sent: an open group reads the next.
       await waitFor(() => {
         expect(
           api.requests.calendarEvents.map((request) => request.grouping),
@@ -101,16 +103,16 @@ describe("the link's grouping", () => {
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          levels: ["body", "simple-aspect"],
+          facets: ["body", "simple-aspect"],
         }),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupBodySimple Aspect");
     });
 
-    it("returns to Event Subtype when the last level is removed from the link", async () => {
+    it("returns to Event Type when the last facet is removed from the link", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
+        groupedLink("2026-03-04", { facets: ["simple-aspect"] }),
       );
 
       fireEvent.click(
@@ -121,13 +123,13 @@ describe("the link's grouping", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(async () => {
-        await expect(readGrouping()).resolves.toBe("GroupEvent Subtype");
+        await expect(readGrouping()).resolves.toBe("GroupEvent Type");
       }, BUILDER_WAIT);
     });
 
     it("carries the grouping from the table to the timeline", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", { levels: ["weekday"] }),
+        groupedLink("2026-03-04", { facets: ["weekday"] }),
       );
 
       await pickCalendarLayout("Timeline-month");
@@ -136,7 +138,9 @@ describe("the link's grouping", () => {
         screen.findByTestId("layout-timeline"),
       ).resolves.toBeDefined();
 
-      await expect(readGrouping()).resolves.toBe("GroupStartWeekdayMonthDay");
+      await expect(readGrouping()).resolves.toBe(
+        "GroupStartWeekdayMonthWeekDay",
+      );
     });
 
     it.each(["Charts", "Totals"])(
@@ -148,7 +152,7 @@ describe("the link's grouping", () => {
 
         // Nothing is open at first, so the group is opened and closed.
         const group = await screen.findByRole("button", {
-          name: "Sign Transit",
+          name: "Sign",
         });
 
         fireEvent.click(group);
@@ -165,21 +169,19 @@ describe("the link's grouping", () => {
         await pickCalendarLayout("Table");
 
         const back = await screen.findByRole("button", {
-          name: "Sign Transit",
+          name: "Sign",
         });
 
         expect(back.getAttribute("aria-expanded")).toBe("false");
       },
     );
 
-    it("colors the month by the first group, shown as Event Subtype", async () => {
+    it("colors the month by the first group, shown as Event Type", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe(
-        "GroupMonthWeekDayEvent Subtype",
-      );
+      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayEvent Type");
     });
   });
 
@@ -202,7 +204,7 @@ describe("the link's grouping", () => {
       await tickAttributeRow("sign");
 
       await waitFor(() => {
-        expect(readSearch()["grouping"]).toStrictEqual({ levels: ["sign"] });
+        expect(readSearch()["grouping"]).toStrictEqual({ facets: ["sign"] });
       });
 
       expect(readSearch()["filtering"]).toStrictEqual(before);
@@ -210,7 +212,7 @@ describe("the link's grouping", () => {
 
     it("draws an event in none of the groups under Other", async () => {
       const group = encodeURIComponent(
-        JSON.stringify({ levels: ["body-mercury"] }),
+        JSON.stringify({ facets: ["body-mercury"] }),
       );
 
       await renderCalendarRoute(
@@ -223,11 +225,11 @@ describe("the link's grouping", () => {
     });
   });
 
-  describe("a link of levels", () => {
-    it("draws the levels it names, sending each as written", async () => {
+  describe("a link of facets", () => {
+    it("draws the facets it names, sending each as written", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          levels: ["sign", "element"],
+          facets: ["sign", "element"],
         }),
       );
 

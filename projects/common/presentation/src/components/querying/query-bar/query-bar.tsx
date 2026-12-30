@@ -8,12 +8,19 @@ import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-
 import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
 import { AttributeQueryStrip } from "./components/attribute-query-strip/attribute-query-strip";
 import { useOptionRequests } from "./components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
+import { useDateFacet } from "./components/date-facet/hooks/use-date-facet/use-date-facet";
 import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
-import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";
+import {
+  ARRANGEMENT_STRIPS,
+  NO_ICONS,
+  STRIP_ICONS,
+} from "./query-bar.constants";
 
+import type { ArrangementSheetProperties } from "./components/arrangement-sheet/arrangement-sheet";
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
+import type { PresentationStripsProperties } from "./components/presentation-strips/presentation-strips";
 import type {
   QueryBarIcons,
   QueryBarStripProperties,
@@ -25,14 +32,29 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** The catalog, the query, its changes and filter loading. */
-export interface QueryBarProperties extends Omit<
-  QueryBarStripProperties,
-  "catalog" | "facets" | "icon" | "renderInPlace"
-> {
+export interface QueryBarProperties
+  extends
+    Omit<
+      QueryBarStripProperties,
+      "catalog" | "facets" | "icon" | "renderInPlace"
+    >,
+    Pick<
+      ArrangementSheetProperties,
+      | "canCollapse"
+      | "canExpand"
+      | "date"
+      | "displayRows"
+      | "entries"
+      | "hidden"
+      | "hint"
+      | "locked"
+    > {
   /** What the strips offer. */
   catalog: QueryCatalog;
   /** The results, drawn after the bar and before a phone's. */
   children?: ReactNode;
+  /** Names the bar's element for tests, where a page's own is `query-bar`. */
+  "data-testid"?: string;
   /**
    * Attributes whose options failed to load; drop one as it is asked for again.
    */
@@ -42,11 +64,11 @@ export interface QueryBarProperties extends Omit<
    */
   icons?: false | QueryBarIcons | undefined;
   /**
-   * Closes every heading of a grouping level, counted from 0.
+   * Closes every heading of a grouping facet, counted from 0.
    */
   onCollapseAll?: ((level: number) => void) | undefined;
   /**
-   * Opens every drawn heading of a grouping level, counted from 0.
+   * Opens every drawn heading of a grouping facet, counted from 0.
    */
   onExpandAll?: ((level: number) => void) | undefined;
   /**
@@ -54,11 +76,21 @@ export interface QueryBarProperties extends Omit<
    * the caller fetches them and redraws the catalog.
    */
   onLoadOptions?: ((attribute: string) => void) | undefined;
+  /** A page's own strips, drawn last; a sheet draws `entries` instead. */
+  ownStrips?: ReactNode;
   /** What days are picked in; the reader's own without it. */
   timeZone?: string | undefined;
+  /** The link to the query a view sets, for its row. */
+  toHref?: PresentationStripsProperties["toHref"];
   /** How many rows the page strip pages; without it the strip cannot tell the last page. */
   total?: number | undefined;
 }
+
+/** What the strips in a row take. */
+type BarStripsProperties = Readonly<
+  Omit<ArrangementSheetProperties, "className" | "entries" | "variant"> &
+    Pick<QueryBarProperties, "ownStrips" | "toHref">
+>;
 
 // 🧩 Component
 
@@ -70,7 +102,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     catalog,
     children,
     className = "flex flex-wrap items-center gap-2",
+    "data-testid": testId,
+    date,
     failedAttributes = [],
+    hidden = [],
     icons,
     menus,
     onChange,
@@ -88,6 +123,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   const { offered, sheet } = useSheetCatalog({ catalog, value });
   const { bar, follow } = useCompactFocus(value);
+  const { drawStrips } = useBarStrips();
 
   // 🏗 Setup
   const strip = {
@@ -99,7 +135,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     },
     value,
   };
-  const drawn = icons === false ? NO_ICONS : icons;
+  const drawn = { ...STRIP_ICONS, ...(icons === false ? NO_ICONS : icons) };
 
   const { load } = useOptionRequests({
     failedAttributes,
@@ -119,10 +155,23 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // What the group, sort, filter and sheet drawings all take.
   const arranging = {
     ...strip,
+    canCollapse: properties.canCollapse,
+    canExpand: properties.canExpand,
     failedAttributes,
     onCollapseAll,
     onExpandAll,
     onLoadOptions: load,
+  };
+  // What either drawing takes beside them.
+  const extras = {
+    date,
+    displayRows: properties.displayRows,
+    hidden,
+    hint: properties.hint,
+    icons: drawn,
+    locked: properties.locked,
+    renderValuePanel,
+    total,
   };
 
   // ♻️ Lifecycle
@@ -139,31 +188,17 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const controls = sheet ? (
     <ArrangementSheet
       {...arranging}
+      {...extras}
       {...sheet}
-      renderValuePanel={renderValuePanel}
-      total={total}
+      entries={properties.entries}
     />
   ) : (
-    <>
-      <PresentationStrips
-        {...strip}
-        icons={drawn}
-      />
-      {ARRANGEMENT_STRIPS.map((name) => (
-        <AttributeQueryStrip
-          key={name}
-          {...arranging}
-          icon={drawn?.[name]}
-          renderValuePanel={renderValuePanel}
-          strip={name}
-        />
-      ))}
-      <PageStrip
-        {...strip}
-        icon={drawn?.page}
-        total={total}
-      />
-    </>
+    drawStrips({
+      ...arranging,
+      ...extras,
+      ownStrips: properties.ownStrips,
+      toHref: properties.toHref,
+    })
   );
 
   return (
@@ -172,6 +207,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         ref={bar}
         className={className}
         data-testid="query-bar"
+        {...(testId !== undefined && { "data-testid": testId })}
       >
         {catalog.search === undefined ? null : (
           <SearchBox
@@ -185,4 +221,69 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       {isBottom ? controls : null}
     </>
   );
+}
+
+// 🔏 Private Functions
+
+/** Draws the strips in a row, a page's own last; a component would pass a page's depth limit. */
+function useBarStrips(): {
+  drawStrips: (properties: BarStripsProperties) => ReactNode;
+} {
+  const { toDateFacet } = useDateFacet();
+
+  const drawStrips = (properties: BarStripsProperties): ReactNode => {
+    const {
+      date,
+      displayRows,
+      hidden = [],
+      hint,
+      icons,
+      locked,
+      ownStrips,
+      toHref,
+      total,
+      ...arranging
+    } = properties;
+    const { catalog, menus, onChange, value } = arranging;
+    const strip = { catalog, menus, onChange, value };
+    // What a page adds to a strip, by strip.
+    const additions = {
+      filter: date && { facets: { before: [toDateFacet(date)] } },
+      group: { facets: locked, hint },
+      sort: undefined,
+    };
+
+    return (
+      <>
+        <PresentationStrips
+          {...strip}
+          displayRows={displayRows}
+          hidden={hidden}
+          icons={icons}
+          toHref={toHref}
+        />
+        {ARRANGEMENT_STRIPS.filter((name) => !hidden.includes(name)).map(
+          (name) => (
+            <AttributeQueryStrip
+              key={name}
+              {...arranging}
+              {...additions[name]}
+              icon={icons?.[name]}
+              strip={name}
+            />
+          ),
+        )}
+        {hidden.includes("page") ? null : (
+          <PageStrip
+            {...strip}
+            icon={icons?.page}
+            total={total}
+          />
+        )}
+        {ownStrips}
+      </>
+    );
+  };
+
+  return { drawStrips };
 }

@@ -1,5 +1,4 @@
-/** The width of the stored vectors. */
-export const WIDTH = 4096;
+import { axis } from "./vectors";
 
 // Each direction owns two dimensions, so directions are exactly orthogonal.
 /** The first dimension each direction owns. */
@@ -33,6 +32,7 @@ export function directionOf(lemma: string, position: number): Direction {
     case "unkind": {
       return position < 2 ? "negative" : "reversive";
     }
+    // Two senses each way: the tie goes to the earliest sense.
     case "unwrap": {
       return position < 2 ? "reversive" : "negative";
     }
@@ -44,10 +44,5 @@ export function directionOf(lemma: string, position: number): Direction {
 
 /** A vector pointing along a direction, varied a little by `variation`. */
 export function vectorOf(direction: Direction, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[AXES[direction]] = 1;
-  vector[AXES[direction] + 10] = 0.05 * variation;
-
-  return vector;
+  return axis(AXES[direction], variation);
 }

@@ -2,7 +2,7 @@ import { readCalendarEvents } from "../../../../../calendar-frame/events-api.uti
 import {
   shiftPreviousDays,
   toCalendarEventsInput,
-} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { isComparing } from "../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { isMetricLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { readSelectedMetrics } from "../../../../../query-bar/query-string.utilities";
@@ -60,7 +60,7 @@ export async function readLayoutMetrics(
   options: Readonly<ReadLayoutMetricsOptions>,
 ): Promise<LoadedMetrics> {
   const { chosen, compare, days, filter, grouping, signal } = options;
-  const comparing = isComparing(compare, grouping.levels);
+  const comparing = isComparing(compare, grouping.facets);
   const currentCall = toCalendarEventsInput({
     days,
     filter,
@@ -127,8 +127,8 @@ function listReadMetrics(
   const wanted = new Set(metrics);
 
   // A sort by a metric not shown still needs its numbers.
-  for (const level of sort) {
-    const metric = getSortMetric(catalog, level);
+  for (const facet of sort) {
+    const metric = getSortMetric(catalog, facet);
 
     if (metric !== undefined) wanted.add(metric);
   }

@@ -4,7 +4,7 @@ import { useFacetMenu } from "../use-facet-menu/use-facet-menu";
 import { useSortColumns } from "../use-sort-columns/use-sort-columns";
 
 import type {
-  SortLevelInput,
+  SortingFacetInput,
   SortOrder,
 } from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
@@ -84,7 +84,7 @@ export function useTableColumnHeads(): UseTableColumnHeadsResult {
   // The direction the column is the primary sort in, or nothing when another sort leads.
   const getSortDirection = useCallback(
     (
-      sort: readonly SortLevelInput[],
+      sort: readonly SortingFacetInput[],
       column: TableColumn,
     ): SortOrder | undefined => {
       const target: SortTarget | undefined = getColumnSort(column);

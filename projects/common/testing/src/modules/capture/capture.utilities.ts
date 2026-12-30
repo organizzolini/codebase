@@ -52,6 +52,30 @@ export function captureOutput(): CapturedOutput {
 }
 
 /**
+ * Runs the action and returns all it wrote to stdout, kept off the real
+ * stream. Works outside a test too, such as in `beforeAll`.
+ */
+export async function captureStandardOutput(
+  action: () => Promise<unknown>,
+): Promise<string> {
+  const chunks: string[] = [];
+  const write = vi
+    .spyOn(process.stdout, "write")
+    .mockImplementation((chunk: string | Uint8Array) => {
+      chunks.push(toText(chunk));
+      return true;
+    });
+
+  try {
+    await action();
+  } finally {
+    write.mockRestore();
+  }
+
+  return chunks.join("");
+}
+
+/**
  * Asserts that the action exits the process with code 1, then restores
  * `process.exit`.
  */
@@ -81,6 +105,30 @@ export function mockProcessExit(): MockInstance<typeof process.exit> {
   });
 
   return exitSpy;
+}
+
+/**
+ * Lets a test set whether `process.stdin` reads as a terminal, restoring the
+ * real value after that test.
+ */
+export function mockStandardInputTerminal(): (isTerminal: boolean) => void {
+  const original = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+
+  return (isTerminal) => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      configurable: true,
+      value: isTerminal,
+      writable: true,
+    });
+
+    onTestFinished(() => {
+      if (original) {
+        Object.defineProperty(process.stdin, "isTTY", original);
+      } else {
+        Reflect.deleteProperty(process.stdin, "isTTY");
+      }
+    });
+  };
 }
 
 /**

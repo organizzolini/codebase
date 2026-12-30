@@ -27,7 +27,7 @@ fragment PageInfoFields on NumberedPageInfo {
 }
 
 fragment CalendarGroupFields on CalendarGroup {
-  levels {
+  facets {
     key
     label
   }
@@ -88,9 +88,9 @@ const VIEW_FILTER = [
     values: ["2026-11-23", "2027-01-15"],
   },
   {
-    field: "event-subtype",
+    field: "event-type",
     operator: "IS_ANY_OF",
-    values: ["event-subtype_simple-aspect", "event-subtype_compound-aspect"],
+    values: ["event-type_aspect"],
   },
   {
     field: "body",
@@ -182,7 +182,7 @@ export const GROUP_ATTRIBUTES = [
   "compound-size_12-bodies",
 ];
 
-/** The attributes the view's groups are of, a level holding one. */
+/** The attributes the view's groups are of, a facet holding one. */
 const GROUP_FIELDS = ["simple-aspect", "compound-aspect", "compound-size"];
 
 /** A condition node. */
@@ -251,7 +251,7 @@ export function dayCountsRequest(): RecordedRequest {
         metrics: ["events"],
         query: {
           filtering: toViewFiltering(further),
-          grouping: { levels: ["day"] },
+          grouping: { facets: ["day"] },
           pagination: { page: 1, size: 100 },
         },
       };
@@ -265,20 +265,20 @@ export function dayCountsRequest(): RecordedRequest {
  */
 export function monthViewRequests(): RecordedRequest[] {
   const sorting = {
-    levels: ["simple-aspect", "body"].map((field) => ({
+    facets: ["simple-aspect", "body"].map((field) => ({
       field,
       order: "ASCENDING",
     })),
   };
   const toGroups = (
     pagination: { page: number; size: number },
-    ...levels: string[]
+    ...facets: string[]
   ): Record<string, unknown>[] =>
     GROUP_FIELDS.map((field) => ({
       metrics: ["events"],
       query: {
         filtering: toViewFiltering(),
-        grouping: { levels: [field, ...levels] },
+        grouping: { facets: [field, ...facets] },
         pagination,
         sorting,
       },
@@ -315,13 +315,7 @@ export async function seedMonthView(
     const ids = await saveAttributes(seeder);
     const id = (key: string): string => ids.get(key)?.id ?? "";
     const leaves = DAY_ATTRIBUTES.map((key) => id(key));
-    const parents = DAY_ATTRIBUTES.map((key) =>
-      id(
-        key.startsWith("compound")
-          ? "event-subtype_compound-aspect"
-          : "event-subtype_simple-aspect",
-      ),
-    );
+    const parents = DAY_ATTRIBUTES.map(() => id("event-type_aspect"));
     const event = `cast('00000000-0000-7000-8000-' || lpad(cast(i as text), 12, '0') as uuid)`;
 
     await seeder.query(
@@ -395,8 +389,7 @@ async function saveAttributes(
   const attributes = attributeRepository(dataSource);
   const saved = new Map<string, Attribute>();
   const keys = [
-    "event-subtype_simple-aspect",
-    "event-subtype_compound-aspect",
+    "event-type_aspect",
     "temporality_progressive",
     ...GROUP_ATTRIBUTES,
     ...LEFT_OUT,

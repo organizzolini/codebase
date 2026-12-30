@@ -29,10 +29,9 @@ rollout's first new pod migrates, so every migration must stay expand-only
 (add, never drop or rename what the previous release reads). `1798400000000` is
 the exception: it replaces the tags and their links, so stop the CLI's runs of
 the previous release, which would write the old tags again. `1798700000000`
-renames the tag tables to attributes and `1798800000000` drops the old names
-and rewrites keys, so old pods and the previous release's CLI do not work
-after them. And the
-earlier migrations were squashed into one with a new timestamp, so a local
+renames the tag tables to attributes, `1798800000000` drops the old names and
+rewrites keys, and `1798900000000` merges and renames attributes, so old pods
+and the previous release's CLI do not work after them. And the earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with
 `nx run caelundas-db:recreate`, then start an application or run
@@ -167,7 +166,7 @@ graph walked once, refreshed first by `refreshViews`), and an event's attributes
 
 ### What the reads query
 
-The API reads events, their attributes and the `attribute_trees` view, and the analytical copies
+The API reads events and their attributes, and the analytical copies
 hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
 sets view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
 [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
@@ -245,6 +244,12 @@ to `unique-attributes`, and drops the eight old-name views. It fails, counting t
 one subtype, and, naming them, on attributes other than the roots left without a parent. It locks `attributes`, `attribute_edges` and
 `calendar_event_attributes` against writes, not reads, until it commits: on 2 million events and 25 million
 links it took 54 seconds, writing 3 GB of WAL, and its `down` 3 seconds. The views go last, so no reader waits.
+`1798900000000` says each thing about an event once. It drops the attributes others imply (`event-subtype`, `sign-division`,
+`synodic-cycle`, `synodic-stage`), merges `station` into `direction`, `eclipse` into `eclipse-type`, and the wheel and hexadecan year
+divisions into `eighths` and `sixteenths`, and renames `moon-phase`, `solar-apsis`, `lunar-apsis`, `aspect-rank` and `eclipse-frame`.
+Renamed attributes keep their ids and links. It fails, counting them, on events without exactly one event type and eclipses
+without exactly one eclipse type, and locks as `1798800000000` does. It took under 7 seconds on 61,000 events. Its `down` derives every
+removed value from those an event still has, restoring the same links.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

@@ -1,6 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { CLUSTER_ID_PREFIX } from "../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.constants";
 
 import { useClusterEvents } from "./use-cluster-events";
@@ -26,7 +29,7 @@ const OPTIONS = {
   timeZone: ZONE,
 };
 const ASPECT = "simple-aspect_square";
-const SIGN = "event-subtype_sign-transit";
+const SIGN = "event-type_sign";
 
 function at(
   id: string,
@@ -55,7 +58,7 @@ function event(
   const from = new Date(start);
   const to = new Date(end);
 
-  return {
+  return createEventRecord({
     attributes: [
       {
         depth: 4,
@@ -73,7 +76,7 @@ function event(
     note: id,
     start: from,
     timezone: ZONE,
-  };
+  });
 }
 
 describe(useClusterEvents, () => {
@@ -293,13 +296,6 @@ describe(useClusterEvents, () => {
   });
 
   it("keeps each member the same across renders", () => {
-    const { rerender, result } = renderHook(() => useClusterEvents());
-    const first = result.current;
-
-    rerender();
-
-    for (const key of Object.keys(first) as (keyof typeof first)[]) {
-      expect(result.current[key]).toBe(first[key]);
-    }
+    expect(readChangedMembers(() => useClusterEvents())).toStrictEqual([]);
   });
 });

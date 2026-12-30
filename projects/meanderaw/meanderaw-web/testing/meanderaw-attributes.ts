@@ -152,11 +152,11 @@ export const API_ATTRIBUTES: ApiAttributes = {
     }),
   ],
   limits: {
-    filterNodes: 64,
-    groupingLevels: 8,
+    filterNodes: 256,
+    groupingFacets: 8,
     selectingAttributes: 128,
     sortingAttributes: 2,
-    sortingLevels: 8,
+    sortingFacets: 8,
   },
 };
 

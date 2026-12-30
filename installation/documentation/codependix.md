@@ -10,9 +10,11 @@ graph LR
   configuration["configuration"]
   installation["installation"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   installation --> configuration
   installation --> observability
+  installation --> processes
   installation --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class installation subject
@@ -27,37 +29,72 @@ flowchart LR
   DependenciesModule
   DiscoveryModule
   EnvironmentFilesModule
+  ExecutionModule
+  GithubModule
+  GitModule
+  HelmModule
   InstalledSkillsModule
+  InstalledSkillsProcessModule
   KubeconfigModule
+  LinksModule
+  LocalServicesLockModule
   LocalServicesModule
+  LocatorModule
   LoggerModule([LoggerModule])
   MainModule
+  NxExecutorModule
+  NxModule
   PackageManifestModule
-  ProcessRunnerModule
+  PostgresImageModule
+  PostgresRolesModule
+  ProcessesModule
   ReleaseArchivesModule
   RemoteCacheModule
-  ReporterModule
   SessionBranchNameModule
   SessionWorktreeNameModule
   SetupModule
   SharedNxCacheModule
+  SharedNxCacheRemoteModule
+  SharedNxCacheServerModule
+  SharedNxCacheStorageModule
   ShellConfigurationModule
+  SidesModule
+  SnapshotsModule
+  SoftwareBrewModule
+  SoftwareDatabaseModule
+  SoftwareDockerModule
+  SoftwareGoToolsModule
+  SoftwareGpgModule
+  SoftwareHelmPluginsModule
+  SoftwareInfraModule
+  SoftwareLinuxModule
+  SoftwareMacModule
   SoftwareModule
+  SoftwareNamedModule
+  SoftwareOllamaModule
+  SoftwarePythonModule
   SshSigningModule
+  SupervisorModule
   UpdateReuiSkillModule
   UpgradeDependenciesModule
+  UpgradeDependenciesReportModule
   UpgradeNodeModule
   UpgradePnpmModule
   UpgradePythonModule
   VscodeSettingsModule
-  DependenciesModule --> ProcessRunnerModule
-  DependenciesModule --> ReporterModule
-  EnvironmentFilesModule --> ProcessRunnerModule
-  EnvironmentFilesModule --> ReporterModule
-  KubeconfigModule --> ProcessRunnerModule
-  KubeconfigModule --> ReporterModule
-  LocalServicesModule --> ProcessRunnerModule
-  LocalServicesModule --> ReporterModule
+  DependenciesModule --> ProcessesModule
+  EnvironmentFilesModule --> ProcessesModule
+  GithubModule --> ExecutionModule
+  GitModule --> ExecutionModule
+  HelmModule --> ExecutionModule
+  InstalledSkillsModule --> InstalledSkillsProcessModule
+  InstalledSkillsProcessModule --> ProcessesModule
+  KubeconfigModule --> ProcessesModule
+  LocalServicesLockModule --> ProcessesModule
+  LocalServicesModule --> LocalServicesLockModule
+  LocalServicesModule --> PostgresImageModule
+  LocalServicesModule --> PostgresRolesModule
+  LocalServicesModule --> ProcessesModule
   MainModule --> DependenciesModule
   MainModule --> DiscoveryModule
   MainModule --> EnvironmentFilesModule
@@ -65,7 +102,6 @@ flowchart LR
   MainModule --> KubeconfigModule
   MainModule --> LocalServicesModule
   MainModule --> RemoteCacheModule
-  MainModule --> ReporterModule
   MainModule --> SessionBranchNameModule
   MainModule --> SessionWorktreeNameModule
   MainModule --> SetupModule
@@ -75,38 +111,86 @@ flowchart LR
   MainModule --> UpdateReuiSkillModule
   MainModule --> UpgradeDependenciesModule
   MainModule --> VscodeSettingsModule
-  ReleaseArchivesModule --> ProcessRunnerModule
-  ReleaseArchivesModule --> ReporterModule
-  RemoteCacheModule --> ProcessRunnerModule
-  RemoteCacheModule --> ReporterModule
+  NxExecutorModule --> ExecutionModule
+  NxModule --> ExecutionModule
+  PostgresImageModule --> ProcessesModule
+  PostgresRolesModule --> ProcessesModule
+  ProcessesModule --> ExecutionModule
+  ProcessesModule --> GithubModule
+  ProcessesModule --> GitModule
+  ProcessesModule --> HelmModule
+  ProcessesModule --> LinksModule
+  ProcessesModule --> LocatorModule
+  ProcessesModule --> NxExecutorModule
+  ProcessesModule --> NxModule
+  ProcessesModule --> SidesModule
+  ProcessesModule --> SnapshotsModule
+  ProcessesModule --> SupervisorModule
+  ReleaseArchivesModule --> ProcessesModule
+  RemoteCacheModule --> ProcessesModule
+  SessionBranchNameModule --> ProcessesModule
+  SessionWorktreeNameModule --> ProcessesModule
   SetupModule --> DependenciesModule
   SetupModule --> EnvironmentFilesModule
   SetupModule --> KubeconfigModule
   SetupModule --> LocalServicesModule
-  SetupModule --> ProcessRunnerModule
+  SetupModule --> ProcessesModule
   SetupModule --> RemoteCacheModule
-  SetupModule --> ReporterModule
   SetupModule --> ShellConfigurationModule
   SetupModule --> SoftwareModule
-  SharedNxCacheModule --> ReporterModule
-  ShellConfigurationModule --> ProcessRunnerModule
-  ShellConfigurationModule --> ReporterModule
-  SoftwareModule --> ProcessRunnerModule
-  SoftwareModule --> ReleaseArchivesModule
-  SoftwareModule --> ReporterModule
+  SharedNxCacheModule --> SharedNxCacheServerModule
+  SharedNxCacheServerModule --> SharedNxCacheRemoteModule
+  SharedNxCacheServerModule --> SharedNxCacheStorageModule
+  ShellConfigurationModule --> ProcessesModule
+  SidesModule --> ExecutionModule
+  SnapshotsModule --> ExecutionModule
+  SoftwareBrewModule --> ProcessesModule
+  SoftwareDatabaseModule --> ProcessesModule
+  SoftwareDockerModule --> ProcessesModule
+  SoftwareGoToolsModule --> ProcessesModule
+  SoftwareGoToolsModule --> SoftwareBrewModule
+  SoftwareGpgModule --> ProcessesModule
+  SoftwareHelmPluginsModule --> ProcessesModule
+  SoftwareInfraModule --> ProcessesModule
+  SoftwareInfraModule --> SoftwareBrewModule
+  SoftwareLinuxModule --> ProcessesModule
+  SoftwareLinuxModule --> ReleaseArchivesModule
+  SoftwareLinuxModule --> SoftwareDatabaseModule
+  SoftwareLinuxModule --> SoftwarePythonModule
+  SoftwareMacModule --> SoftwareDatabaseModule
+  SoftwareMacModule --> SoftwareDockerModule
+  SoftwareMacModule --> SoftwareGpgModule
+  SoftwareMacModule --> SoftwareInfraModule
+  SoftwareMacModule --> SoftwareNamedModule
+  SoftwareMacModule --> SoftwareOllamaModule
+  SoftwareMacModule --> SoftwarePythonModule
+  SoftwareModule --> ProcessesModule
+  SoftwareModule --> SoftwareLinuxModule
+  SoftwareModule --> SoftwareMacModule
+  SoftwareModule --> SoftwareNamedModule
   SoftwareModule --> SshSigningModule
-  SshSigningModule --> ProcessRunnerModule
-  SshSigningModule --> ReporterModule
-  UpdateReuiSkillModule --> ReporterModule
-  UpgradeDependenciesModule --> ProcessRunnerModule
+  SoftwareNamedModule --> ProcessesModule
+  SoftwareNamedModule --> ReleaseArchivesModule
+  SoftwareNamedModule --> SoftwareBrewModule
+  SoftwareNamedModule --> SoftwareDatabaseModule
+  SoftwareNamedModule --> SoftwareGoToolsModule
+  SoftwareNamedModule --> SoftwareHelmPluginsModule
+  SoftwareOllamaModule --> ProcessesModule
+  SoftwareOllamaModule --> SoftwareBrewModule
+  SoftwarePythonModule --> ProcessesModule
+  SoftwarePythonModule --> SoftwareBrewModule
+  SshSigningModule --> ProcessesModule
+  SupervisorModule --> ExecutionModule
+  UpgradeDependenciesModule --> ProcessesModule
   UpgradeDependenciesModule --> UpdateReuiSkillModule
+  UpgradeDependenciesModule --> UpgradeDependenciesReportModule
   UpgradeDependenciesModule --> UpgradeNodeModule
   UpgradeDependenciesModule --> UpgradePnpmModule
   UpgradeDependenciesModule --> UpgradePythonModule
   UpgradeNodeModule --> PackageManifestModule
   UpgradePnpmModule --> PackageManifestModule
-  UpgradePnpmModule --> ProcessRunnerModule
-  UpgradePythonModule --> ProcessRunnerModule
+  UpgradePnpmModule --> ProcessesModule
+  UpgradePythonModule --> ProcessesModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -137,9 +221,6 @@ graph LR
   file_src_modules_dependencies_dependencies_service_ts["src/modules/dependencies/dependencies.service.ts"]
   file_src_modules_dependencies_dependencies_service_unit_test_ts["src/modules/dependencies/dependencies.service.unit.test.ts"]
   file_src_modules_dependencies_dependencies_types_ts["src/modules/dependencies/dependencies.types.ts"]
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_fixtures_utilities_ts["src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts"]
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts["src/modules/dependencies/modules/installed-skills/installed-skills-process.service.ts"]
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_unit_test_ts["src/modules/dependencies/modules/installed-skills/installed-skills-process.service.unit.test.ts"]
   file_src_modules_dependencies_modules_installed_skills_installed_skills_command_ts["src/modules/dependencies/modules/installed-skills/installed-skills.command.ts"]
   file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts["src/modules/dependencies/modules/installed-skills/installed-skills.command.unit.test.ts"]
   file_src_modules_dependencies_modules_installed_skills_installed_skills_constants_ts["src/modules/dependencies/modules/installed-skills/installed-skills.constants.ts"]
@@ -147,6 +228,9 @@ graph LR
   file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts["src/modules/dependencies/modules/installed-skills/installed-skills.service.ts"]
   file_src_modules_dependencies_modules_installed_skills_installed_skills_service_unit_test_ts["src/modules/dependencies/modules/installed-skills/installed-skills.service.unit.test.ts"]
   file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts["src/modules/dependencies/modules/installed-skills/installed-skills.types.ts"]
+  file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_module_ts["src/modules/dependencies/modules/installed-skills/modules/installed-skills-process/installed-skills-process.module.ts"]
+  file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts["src/modules/dependencies/modules/installed-skills/modules/installed-skills-process/installed-skills-process.service.ts"]
+  file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_unit_test_ts["src/modules/dependencies/modules/installed-skills/modules/installed-skills-process/installed-skills-process.service.unit.test.ts"]
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_ts["src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.command.ts"]
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts["src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.command.unit.test.ts"]
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_constants_ts["src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.constants.ts"]
@@ -159,83 +243,55 @@ graph LR
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/package-manifest/package-manifest.service.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/package-manifest/package-manifest.service.unit.test.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_types_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/package-manifest/package-manifest.types.ts"]
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_module_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-dependencies-report/upgrade-dependencies-report.module.ts"]
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-dependencies-report/upgrade-dependencies-report.service.ts"]
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-dependencies-report/upgrade-dependencies-report.service.unit.test.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_constants_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-node/upgrade-node.constants.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_module_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-node/upgrade-node.module.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-node/upgrade-node.service.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-node/upgrade-node.service.unit.test.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_types_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-node/upgrade-node.types.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_constants_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-pnpm/upgrade-pnpm.constants.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_module_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-pnpm/upgrade-pnpm.module.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-pnpm/upgrade-pnpm.service.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-pnpm/upgrade-pnpm.service.unit.test.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_types_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-pnpm/upgrade-pnpm.types.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_constants_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.constants.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_module_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.module.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.service.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.service.unit.test.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_types_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.types.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_utilities_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.utilities.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_utilities_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.utilities.unit.test.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.command.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.command.unit.test.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.constants.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.module.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.module.unit.test.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.unit.test.ts"]
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.types.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.ts"]
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_unit_test_ts["src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.unit.test.ts"]
-  file_src_modules_environment_files_environment_files_command_ts["src/modules/environment-files/environment-files.command.ts"]
-  file_src_modules_environment_files_environment_files_command_unit_test_ts["src/modules/environment-files/environment-files.command.unit.test.ts"]
-  file_src_modules_environment_files_environment_files_constants_ts["src/modules/environment-files/environment-files.constants.ts"]
-  file_src_modules_environment_files_environment_files_module_ts["src/modules/environment-files/environment-files.module.ts"]
-  file_src_modules_environment_files_environment_files_service_ts["src/modules/environment-files/environment-files.service.ts"]
-  file_src_modules_environment_files_environment_files_service_unit_test_ts["src/modules/environment-files/environment-files.service.unit.test.ts"]
-  file_src_modules_environment_files_environment_files_types_ts["src/modules/environment-files/environment-files.types.ts"]
-  file_src_modules_local_services_local_services_command_ts["src/modules/local-services/local-services.command.ts"]
-  file_src_modules_local_services_local_services_command_unit_test_ts["src/modules/local-services/local-services.command.unit.test.ts"]
-  file_src_modules_local_services_local_services_constants_ts["src/modules/local-services/local-services.constants.ts"]
-  file_src_modules_local_services_local_services_module_ts["src/modules/local-services/local-services.module.ts"]
-  file_src_modules_local_services_local_services_service_ts["src/modules/local-services/local-services.service.ts"]
-  file_src_modules_local_services_local_services_service_unit_test_ts["src/modules/local-services/local-services.service.unit.test.ts"]
-  file_src_modules_local_services_local_services_types_ts["src/modules/local-services/local-services.types.ts"]
-  file_src_modules_process_runner_process_runner_constants_ts["src/modules/process-runner/process-runner.constants.ts"]
-  file_src_modules_process_runner_process_runner_module_ts["src/modules/process-runner/process-runner.module.ts"]
-  file_src_modules_process_runner_process_runner_service_ts["src/modules/process-runner/process-runner.service.ts"]
-  file_src_modules_process_runner_process_runner_service_unit_test_ts["src/modules/process-runner/process-runner.service.unit.test.ts"]
-  file_src_modules_process_runner_process_runner_types_ts["src/modules/process-runner/process-runner.types.ts"]
-  file_src_modules_release_archives_release_archives_constants_integration_test_ts["src/modules/release-archives/release-archives.constants.integration.test.ts"]
   file_src_modules_release_archives_release_archives_constants_ts["src/modules/release-archives/release-archives.constants.ts"]
   file_src_modules_release_archives_release_archives_module_ts["src/modules/release-archives/release-archives.module.ts"]
+  file_src_modules_release_archives_release_archives_service_integration_test_ts["src/modules/release-archives/release-archives.service.integration.test.ts"]
   file_src_modules_release_archives_release_archives_service_ts["src/modules/release-archives/release-archives.service.ts"]
   file_src_modules_release_archives_release_archives_service_unit_test_ts["src/modules/release-archives/release-archives.service.unit.test.ts"]
   file_src_modules_release_archives_release_archives_types_ts["src/modules/release-archives/release-archives.types.ts"]
-  file_src_modules_reporter_reporter_constants_ts["src/modules/reporter/reporter.constants.ts"]
-  file_src_modules_reporter_reporter_module_ts["src/modules/reporter/reporter.module.ts"]
-  file_src_modules_reporter_reporter_service_ts["src/modules/reporter/reporter.service.ts"]
-  file_src_modules_reporter_reporter_service_unit_test_ts["src/modules/reporter/reporter.service.unit.test.ts"]
-  file_src_modules_reporter_reporter_types_ts["src/modules/reporter/reporter.types.ts"]
-  file_src_modules_session_branch_name_session_branch_name_git_service_ts["src/modules/session-branch-name/session-branch-name-git.service.ts"]
-  file_src_modules_session_branch_name_session_branch_name_git_service_unit_test_ts["src/modules/session-branch-name/session-branch-name-git.service.unit.test.ts"]
   file_src_modules_session_branch_name_session_branch_name_command_ts["src/modules/session-branch-name/session-branch-name.command.ts"]
   file_src_modules_session_branch_name_session_branch_name_command_unit_test_ts["src/modules/session-branch-name/session-branch-name.command.unit.test.ts"]
   file_src_modules_session_branch_name_session_branch_name_constants_ts["src/modules/session-branch-name/session-branch-name.constants.ts"]
   file_src_modules_session_branch_name_session_branch_name_module_ts["src/modules/session-branch-name/session-branch-name.module.ts"]
-  file_src_modules_session_branch_name_session_branch_name_module_unit_test_ts["src/modules/session-branch-name/session-branch-name.module.unit.test.ts"]
   file_src_modules_session_branch_name_session_branch_name_service_ts["src/modules/session-branch-name/session-branch-name.service.ts"]
   file_src_modules_session_branch_name_session_branch_name_service_unit_test_ts["src/modules/session-branch-name/session-branch-name.service.unit.test.ts"]
   file_src_modules_session_branch_name_session_branch_name_types_ts["src/modules/session-branch-name/session-branch-name.types.ts"]
-  file_src_modules_session_worktree_name_session_worktree_name_git_service_ts["src/modules/session-worktree-name/session-worktree-name-git.service.ts"]
-  file_src_modules_session_worktree_name_session_worktree_name_git_service_unit_test_ts["src/modules/session-worktree-name/session-worktree-name-git.service.unit.test.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_command_ts["src/modules/session-worktree-name/session-worktree-name.command.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_command_unit_test_ts["src/modules/session-worktree-name/session-worktree-name.command.unit.test.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_constants_ts["src/modules/session-worktree-name/session-worktree-name.constants.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_module_ts["src/modules/session-worktree-name/session-worktree-name.module.ts"]
-  file_src_modules_session_worktree_name_session_worktree_name_module_unit_test_ts["src/modules/session-worktree-name/session-worktree-name.module.unit.test.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_service_ts["src/modules/session-worktree-name/session-worktree-name.service.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_service_unit_test_ts["src/modules/session-worktree-name/session-worktree-name.service.unit.test.ts"]
   file_src_modules_session_worktree_name_session_worktree_name_types_ts["src/modules/session-worktree-name/session-worktree-name.types.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_command_ts["src/modules/setup/modules/environment-files/environment-files.command.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts["src/modules/setup/modules/environment-files/environment-files.command.unit.test.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_constants_ts["src/modules/setup/modules/environment-files/environment-files.constants.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_module_ts["src/modules/setup/modules/environment-files/environment-files.module.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_service_ts["src/modules/setup/modules/environment-files/environment-files.service.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_service_unit_test_ts["src/modules/setup/modules/environment-files/environment-files.service.unit.test.ts"]
+  file_src_modules_setup_modules_environment_files_environment_files_types_ts["src/modules/setup/modules/environment-files/environment-files.types.ts"]
   file_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts["src/modules/setup/modules/kubeconfig/kubeconfig.command.ts"]
   file_src_modules_setup_modules_kubeconfig_kubeconfig_command_unit_test_ts["src/modules/setup/modules/kubeconfig/kubeconfig.command.unit.test.ts"]
   file_src_modules_setup_modules_kubeconfig_kubeconfig_constants_ts["src/modules/setup/modules/kubeconfig/kubeconfig.constants.ts"]
@@ -243,6 +299,24 @@ graph LR
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts["src/modules/setup/modules/kubeconfig/kubeconfig.service.ts"]
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts["src/modules/setup/modules/kubeconfig/kubeconfig.service.unit.test.ts"]
   file_src_modules_setup_modules_kubeconfig_kubeconfig_types_ts["src/modules/setup/modules/kubeconfig/kubeconfig.types.ts"]
+  file_src_modules_setup_modules_local_services_local_services_command_ts["src/modules/setup/modules/local-services/local-services.command.ts"]
+  file_src_modules_setup_modules_local_services_local_services_command_unit_test_ts["src/modules/setup/modules/local-services/local-services.command.unit.test.ts"]
+  file_src_modules_setup_modules_local_services_local_services_constants_ts["src/modules/setup/modules/local-services/local-services.constants.ts"]
+  file_src_modules_setup_modules_local_services_local_services_module_ts["src/modules/setup/modules/local-services/local-services.module.ts"]
+  file_src_modules_setup_modules_local_services_local_services_service_ts["src/modules/setup/modules/local-services/local-services.service.ts"]
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts["src/modules/setup/modules/local-services/local-services.service.unit.test.ts"]
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_constants_ts["src/modules/setup/modules/local-services/modules/local-services-lock/local-services-lock.constants.ts"]
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_module_ts["src/modules/setup/modules/local-services/modules/local-services-lock/local-services-lock.module.ts"]
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts["src/modules/setup/modules/local-services/modules/local-services-lock/local-services-lock.service.ts"]
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts["src/modules/setup/modules/local-services/modules/local-services-lock/local-services-lock.service.unit.test.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_constants_ts["src/modules/setup/modules/local-services/modules/postgres-image/postgres-image.constants.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_module_ts["src/modules/setup/modules/local-services/modules/postgres-image/postgres-image.module.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts["src/modules/setup/modules/local-services/modules/postgres-image/postgres-image.service.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts["src/modules/setup/modules/local-services/modules/postgres-image/postgres-image.service.unit.test.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_constants_ts["src/modules/setup/modules/local-services/modules/postgres-roles/postgres-roles.constants.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_module_ts["src/modules/setup/modules/local-services/modules/postgres-roles/postgres-roles.module.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts["src/modules/setup/modules/local-services/modules/postgres-roles/postgres-roles.service.ts"]
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_unit_test_ts["src/modules/setup/modules/local-services/modules/postgres-roles/postgres-roles.service.unit.test.ts"]
   file_src_modules_setup_modules_remote_cache_remote_cache_command_ts["src/modules/setup/modules/remote-cache/remote-cache.command.ts"]
   file_src_modules_setup_modules_remote_cache_remote_cache_command_unit_test_ts["src/modules/setup/modules/remote-cache/remote-cache.command.unit.test.ts"]
   file_src_modules_setup_modules_remote_cache_remote_cache_constants_ts["src/modules/setup/modules/remote-cache/remote-cache.constants.ts"]
@@ -250,13 +324,16 @@ graph LR
   file_src_modules_setup_modules_remote_cache_remote_cache_service_ts["src/modules/setup/modules/remote-cache/remote-cache.service.ts"]
   file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts["src/modules/setup/modules/remote-cache/remote-cache.service.unit.test.ts"]
   file_src_modules_setup_modules_remote_cache_remote_cache_types_ts["src/modules/setup/modules/remote-cache/remote-cache.types.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-remote.service.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_unit_test_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-remote.service.unit.test.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-server.service.integration.test.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-server.service.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_unit_test_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-server.service.unit.test.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-storage.service.ts"]
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_unit_test_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache-storage.service.unit.test.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_module_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/modules/shared-nx-cache-remote/shared-nx-cache-remote.module.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/modules/shared-nx-cache-remote/shared-nx-cache-remote.service.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_unit_test_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/modules/shared-nx-cache-remote/shared-nx-cache-remote.service.unit.test.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_module_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/modules/shared-nx-cache-storage/shared-nx-cache-storage.module.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/modules/shared-nx-cache-storage/shared-nx-cache-storage.service.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_unit_test_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/modules/shared-nx-cache-storage/shared-nx-cache-storage.service.unit.test.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_module_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/shared-nx-cache-server.module.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/shared-nx-cache-server.service.integration.test.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/shared-nx-cache-server.service.ts"]
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_unit_test_ts["src/modules/setup/modules/shared-nx-cache/modules/shared-nx-cache-server/shared-nx-cache-server.service.unit.test.ts"]
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache.command.ts"]
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_unit_test_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache.command.unit.test.ts"]
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts["src/modules/setup/modules/shared-nx-cache/shared-nx-cache.constants.ts"]
@@ -268,7 +345,6 @@ graph LR
   file_src_modules_setup_setup_module_ts["src/modules/setup/setup.module.ts"]
   file_src_modules_setup_setup_service_ts["src/modules/setup/setup.service.ts"]
   file_src_modules_setup_setup_service_unit_test_ts["src/modules/setup/setup.service.unit.test.ts"]
-  file_src_modules_setup_setup_types_ts["src/modules/setup/setup.types.ts"]
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_ts["src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.ts"]
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_unit_test_ts["src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.unit.test.ts"]
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_constants_ts["src/modules/shell-configuration/modules/vscode-settings/vscode-settings.constants.ts"]
@@ -281,28 +357,42 @@ graph LR
   file_src_modules_shell_configuration_shell_configuration_service_ts["src/modules/shell-configuration/shell-configuration.service.ts"]
   file_src_modules_shell_configuration_shell_configuration_service_unit_test_ts["src/modules/shell-configuration/shell-configuration.service.unit.test.ts"]
   file_src_modules_shell_configuration_shell_configuration_types_ts["src/modules/shell-configuration/shell-configuration.types.ts"]
-  file_src_modules_software_modules_platform_software_brew_service_ts["src/modules/software/modules/platform/software-brew.service.ts"]
-  file_src_modules_software_modules_platform_software_brew_service_unit_test_ts["src/modules/software/modules/platform/software-brew.service.unit.test.ts"]
-  file_src_modules_software_modules_platform_software_linux_service_ts["src/modules/software/modules/platform/software-linux.service.ts"]
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts["src/modules/software/modules/platform/software-linux.service.unit.test.ts"]
-  file_src_modules_software_modules_runtimes_software_docker_service_ts["src/modules/software/modules/runtimes/software-docker.service.ts"]
-  file_src_modules_software_modules_runtimes_software_docker_service_unit_test_ts["src/modules/software/modules/runtimes/software-docker.service.unit.test.ts"]
-  file_src_modules_software_modules_runtimes_software_ollama_service_ts["src/modules/software/modules/runtimes/software-ollama.service.ts"]
-  file_src_modules_software_modules_runtimes_software_ollama_service_unit_test_ts["src/modules/software/modules/runtimes/software-ollama.service.unit.test.ts"]
-  file_src_modules_software_modules_runtimes_software_python_service_ts["src/modules/software/modules/runtimes/software-python.service.ts"]
-  file_src_modules_software_modules_runtimes_software_python_service_unit_test_ts["src/modules/software/modules/runtimes/software-python.service.unit.test.ts"]
-  file_src_modules_software_modules_tooling_software_database_service_ts["src/modules/software/modules/tooling/software-database.service.ts"]
-  file_src_modules_software_modules_tooling_software_database_service_unit_test_ts["src/modules/software/modules/tooling/software-database.service.unit.test.ts"]
-  file_src_modules_software_modules_tooling_software_go_tools_service_ts["src/modules/software/modules/tooling/software-go-tools.service.ts"]
-  file_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts["src/modules/software/modules/tooling/software-go-tools.service.unit.test.ts"]
-  file_src_modules_software_modules_tooling_software_gpg_service_ts["src/modules/software/modules/tooling/software-gpg.service.ts"]
-  file_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts["src/modules/software/modules/tooling/software-gpg.service.unit.test.ts"]
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_ts["src/modules/software/modules/tooling/software-helm-plugins.service.ts"]
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts["src/modules/software/modules/tooling/software-helm-plugins.service.unit.test.ts"]
-  file_src_modules_software_modules_tooling_software_infra_service_ts["src/modules/software/modules/tooling/software-infra.service.ts"]
-  file_src_modules_software_modules_tooling_software_infra_service_unit_test_ts["src/modules/software/modules/tooling/software-infra.service.unit.test.ts"]
-  file_src_modules_software_modules_tooling_software_named_service_ts["src/modules/software/modules/tooling/software-named.service.ts"]
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts["src/modules/software/modules/tooling/software-named.service.unit.test.ts"]
+  file_src_modules_software_modules_software_brew_software_brew_module_ts["src/modules/software/modules/software-brew/software-brew.module.ts"]
+  file_src_modules_software_modules_software_brew_software_brew_service_ts["src/modules/software/modules/software-brew/software-brew.service.ts"]
+  file_src_modules_software_modules_software_brew_software_brew_service_unit_test_ts["src/modules/software/modules/software-brew/software-brew.service.unit.test.ts"]
+  file_src_modules_software_modules_software_database_software_database_module_ts["src/modules/software/modules/software-database/software-database.module.ts"]
+  file_src_modules_software_modules_software_database_software_database_service_ts["src/modules/software/modules/software-database/software-database.service.ts"]
+  file_src_modules_software_modules_software_database_software_database_service_unit_test_ts["src/modules/software/modules/software-database/software-database.service.unit.test.ts"]
+  file_src_modules_software_modules_software_linux_software_linux_module_ts["src/modules/software/modules/software-linux/software-linux.module.ts"]
+  file_src_modules_software_modules_software_linux_software_linux_service_ts["src/modules/software/modules/software-linux/software-linux.service.ts"]
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts["src/modules/software/modules/software-linux/software-linux.service.unit.test.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_module_ts["src/modules/software/modules/software-mac/modules/software-docker/software-docker.module.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts["src/modules/software/modules/software-mac/modules/software-docker/software-docker.service.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_unit_test_ts["src/modules/software/modules/software-mac/modules/software-docker/software-docker.service.unit.test.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_module_ts["src/modules/software/modules/software-mac/modules/software-gpg/software-gpg.module.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts["src/modules/software/modules/software-mac/modules/software-gpg/software-gpg.service.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_unit_test_ts["src/modules/software/modules/software-mac/modules/software-gpg/software-gpg.service.unit.test.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_module_ts["src/modules/software/modules/software-mac/modules/software-infra/software-infra.module.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts["src/modules/software/modules/software-mac/modules/software-infra/software-infra.service.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_unit_test_ts["src/modules/software/modules/software-mac/modules/software-infra/software-infra.service.unit.test.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_module_ts["src/modules/software/modules/software-mac/modules/software-ollama/software-ollama.module.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts["src/modules/software/modules/software-mac/modules/software-ollama/software-ollama.service.ts"]
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_unit_test_ts["src/modules/software/modules/software-mac/modules/software-ollama/software-ollama.service.unit.test.ts"]
+  file_src_modules_software_modules_software_mac_software_mac_module_ts["src/modules/software/modules/software-mac/software-mac.module.ts"]
+  file_src_modules_software_modules_software_mac_software_mac_service_ts["src/modules/software/modules/software-mac/software-mac.service.ts"]
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts["src/modules/software/modules/software-mac/software-mac.service.unit.test.ts"]
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_module_ts["src/modules/software/modules/software-named/modules/software-go-tools/software-go-tools.module.ts"]
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts["src/modules/software/modules/software-named/modules/software-go-tools/software-go-tools.service.ts"]
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_unit_test_ts["src/modules/software/modules/software-named/modules/software-go-tools/software-go-tools.service.unit.test.ts"]
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_module_ts["src/modules/software/modules/software-named/modules/software-helm-plugins/software-helm-plugins.module.ts"]
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts["src/modules/software/modules/software-named/modules/software-helm-plugins/software-helm-plugins.service.ts"]
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_unit_test_ts["src/modules/software/modules/software-named/modules/software-helm-plugins/software-helm-plugins.service.unit.test.ts"]
+  file_src_modules_software_modules_software_named_software_named_module_ts["src/modules/software/modules/software-named/software-named.module.ts"]
+  file_src_modules_software_modules_software_named_software_named_service_ts["src/modules/software/modules/software-named/software-named.service.ts"]
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts["src/modules/software/modules/software-named/software-named.service.unit.test.ts"]
+  file_src_modules_software_modules_software_python_software_python_module_ts["src/modules/software/modules/software-python/software-python.module.ts"]
+  file_src_modules_software_modules_software_python_software_python_service_ts["src/modules/software/modules/software-python/software-python.service.ts"]
+  file_src_modules_software_modules_software_python_software_python_service_unit_test_ts["src/modules/software/modules/software-python/software-python.service.unit.test.ts"]
   file_src_modules_software_software_command_ts["src/modules/software/software.command.ts"]
   file_src_modules_software_software_command_unit_test_ts["src/modules/software/software.command.unit.test.ts"]
   file_src_modules_software_software_constants_ts["src/modules/software/software.constants.ts"]
@@ -314,27 +404,27 @@ graph LR
   file_src_modules_ssh_signing_ssh_signing_module_ts["src/modules/ssh-signing/ssh-signing.module.ts"]
   file_src_modules_ssh_signing_ssh_signing_service_ts["src/modules/ssh-signing/ssh-signing.service.ts"]
   file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts["src/modules/ssh-signing/ssh-signing.service.unit.test.ts"]
-  file_src_modules_ssh_signing_ssh_signing_types_ts["src/modules/ssh-signing/ssh-signing.types.ts"]
-  file_src_modules_ssh_signing_ssh_signing_utilities_ts["src/modules/ssh-signing/ssh-signing.utilities.ts"]
-  file_src_modules_ssh_signing_ssh_signing_utilities_unit_test_ts["src/modules/ssh-signing/ssh-signing.utilities.unit.test.ts"]
   file_testing_environment_ts["testing/environment.ts"]
-  file_testing_fake_process_runner_ts["testing/fake-process-runner.ts"]
+  file_testing_fake_machine_ts["testing/fake-machine.ts"]
+  file_testing_installed_skills_fixtures_ts["testing/installed-skills-fixtures.ts"]
   file_testing_report_ts["testing/report.ts"]
   file_testing_ssh_signature_ts["testing/ssh-signature.ts"]
   file_testing_temporary_workspace_ts["testing/temporary-workspace.ts"]
   file_src_installation_main_end_to_end_test_ts --> file_src_installation_constants_ts
+  file_src_installation_main_end_to_end_test_ts --> file_src_installation_module_ts
+  file_src_installation_main_end_to_end_test_ts --> file_src_modules_setup_setup_command_ts
+  file_src_installation_main_ts --> file_src_installation_constants_ts
   file_src_installation_main_ts --> file_src_installation_module_ts
   file_src_installation_module_ts --> file_src_installation_constants_ts
   file_src_installation_module_ts --> file_src_modules_dependencies_dependencies_module_ts
   file_src_installation_module_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_module_ts
   file_src_installation_module_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_module_ts
   file_src_installation_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts
-  file_src_installation_module_ts --> file_src_modules_environment_files_environment_files_module_ts
-  file_src_installation_module_ts --> file_src_modules_local_services_local_services_module_ts
-  file_src_installation_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_installation_module_ts --> file_src_modules_session_branch_name_session_branch_name_module_ts
   file_src_installation_module_ts --> file_src_modules_session_worktree_name_session_worktree_name_module_ts
+  file_src_installation_module_ts --> file_src_modules_setup_modules_environment_files_environment_files_module_ts
   file_src_installation_module_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts
+  file_src_installation_module_ts --> file_src_modules_setup_modules_local_services_local_services_module_ts
   file_src_installation_module_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_module_ts
   file_src_installation_module_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts
   file_src_installation_module_ts --> file_src_modules_setup_setup_module_ts
@@ -345,62 +435,51 @@ graph LR
   file_src_modules_dependencies_dependencies_command_ts --> file_src_modules_dependencies_dependencies_service_ts
   file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_src_modules_dependencies_dependencies_command_ts
   file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_src_modules_dependencies_dependencies_service_ts
-  file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_src_modules_process_runner_process_runner_types_ts
-  file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_testing_report_ts
   file_src_modules_dependencies_dependencies_command_unit_test_ts --> file_testing_temporary_workspace_ts
   file_src_modules_dependencies_dependencies_module_ts --> file_src_modules_dependencies_dependencies_command_ts
   file_src_modules_dependencies_dependencies_module_ts --> file_src_modules_dependencies_dependencies_service_ts
-  file_src_modules_dependencies_dependencies_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_dependencies_dependencies_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_modules_dependencies_dependencies_service_ts --> file_src_modules_dependencies_dependencies_constants_ts
-  file_src_modules_dependencies_dependencies_service_ts --> file_src_modules_dependencies_dependencies_types_ts
-  file_src_modules_dependencies_dependencies_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_dependencies_service_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_dependencies_dependencies_service_unit_test_ts --> file_src_modules_dependencies_dependencies_service_ts
-  file_src_modules_dependencies_dependencies_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_dependencies_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_fixtures_utilities_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_command_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_constants_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_command_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_fixtures_utilities_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_command_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_module_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts
+  file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts
+  file_src_modules_dependencies_modules_installed_skills_installed_skills_command_unit_test_ts --> file_testing_installed_skills_fixtures_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_module_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_command_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_module_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts
+  file_src_modules_dependencies_modules_installed_skills_installed_skills_module_ts --> file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_module_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_constants_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
-  file_src_modules_dependencies_modules_installed_skills_installed_skills_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_process_service_ts
+  file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts --> file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts
   file_src_modules_dependencies_modules_installed_skills_installed_skills_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_service_ts
+  file_src_modules_dependencies_modules_installed_skills_installed_skills_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts
+  file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_module_ts --> file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts
+  file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
+  file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_installed_skills_process_installed_skills_process_service_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_constants_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts
-  file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_testing_environment_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_testing_report_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_unit_test_ts --> file_testing_temporary_workspace_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_module_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_command_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_module_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts
-  file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_constants_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_types_ts
-  file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts
-  file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_constants_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_types_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts
@@ -409,23 +488,14 @@ graph LR
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_module_ts --> file_src_modules_process_runner_process_runner_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_constants_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts --> file_src_modules_process_runner_process_runner_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_package_manifest_package_manifest_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_constants_ts --> file_src_modules_process_runner_process_runner_types_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_module_ts --> file_src_modules_process_runner_process_runner_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_constants_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_utilities_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts --> file_src_modules_process_runner_process_runner_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_constants_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_utilities_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_utilities_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts
@@ -433,470 +503,398 @@ graph LR
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts --> file_src_modules_process_runner_process_runner_types_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_module_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_command_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_module_unit_test_ts --> file_src_modules_process_runner_process_runner_module_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts --> file_src_modules_process_runner_process_runner_types_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_installed_skills_modules_update_reui_skill_update_reui_skill_service_ts
+  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_dependencies_report_upgrade_dependencies_report_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_node_upgrade_node_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_pnpm_upgrade_pnpm_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_modules_upgrade_python_upgrade_python_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_service_unit_test_ts --> file_src_modules_process_runner_process_runner_types_ts
   file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts --> file_src_installation_constants_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts --> file_src_modules_process_runner_process_runner_types_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_constants_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_types_ts
-  file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_unit_test_ts --> file_src_modules_dependencies_modules_upgrade_dependencies_upgrade_dependencies_utilities_ts
-  file_src_modules_environment_files_environment_files_command_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_src_modules_environment_files_environment_files_command_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_report_ts
-  file_src_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_environment_files_environment_files_module_ts --> file_src_modules_environment_files_environment_files_command_ts
-  file_src_modules_environment_files_environment_files_module_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_environment_files_environment_files_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_environment_files_environment_files_module_ts --> file_src_modules_reporter_reporter_module_ts
-  file_src_modules_environment_files_environment_files_service_ts --> file_src_modules_environment_files_environment_files_constants_ts
-  file_src_modules_environment_files_environment_files_service_ts --> file_src_modules_environment_files_environment_files_types_ts
-  file_src_modules_environment_files_environment_files_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_environment_files_environment_files_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_environment_files_environment_files_service_unit_test_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_environment_files_environment_files_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_environment_files_environment_files_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_local_services_local_services_command_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_local_services_local_services_command_unit_test_ts --> file_src_modules_local_services_local_services_command_ts
-  file_src_modules_local_services_local_services_command_unit_test_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_local_services_local_services_module_ts --> file_src_modules_local_services_local_services_command_ts
-  file_src_modules_local_services_local_services_module_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_local_services_local_services_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_local_services_local_services_module_ts --> file_src_modules_reporter_reporter_module_ts
-  file_src_modules_local_services_local_services_service_ts --> file_src_modules_local_services_local_services_constants_ts
-  file_src_modules_local_services_local_services_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_local_services_local_services_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_testing_report_ts
-  file_src_modules_local_services_local_services_service_unit_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_process_runner_process_runner_module_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_process_runner_process_runner_service_ts --> file_src_modules_process_runner_process_runner_constants_ts
-  file_src_modules_process_runner_process_runner_service_ts --> file_src_modules_process_runner_process_runner_types_ts
-  file_src_modules_process_runner_process_runner_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_process_runner_process_runner_service_unit_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_release_archives_release_archives_constants_integration_test_ts --> file_src_modules_release_archives_release_archives_constants_ts
   file_src_modules_release_archives_release_archives_constants_ts --> file_src_modules_release_archives_release_archives_types_ts
-  file_src_modules_release_archives_release_archives_module_ts --> file_src_modules_process_runner_process_runner_module_ts
   file_src_modules_release_archives_release_archives_module_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_release_archives_release_archives_module_ts --> file_src_modules_reporter_reporter_module_ts
-  file_src_modules_release_archives_release_archives_service_ts --> file_src_modules_process_runner_process_runner_service_ts
+  file_src_modules_release_archives_release_archives_service_integration_test_ts --> file_src_modules_release_archives_release_archives_constants_ts
+  file_src_modules_release_archives_release_archives_service_ts --> file_src_modules_release_archives_release_archives_constants_ts
   file_src_modules_release_archives_release_archives_service_ts --> file_src_modules_release_archives_release_archives_types_ts
-  file_src_modules_release_archives_release_archives_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_release_archives_release_archives_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
   file_src_modules_release_archives_release_archives_service_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
   file_src_modules_release_archives_release_archives_service_unit_test_ts --> file_src_modules_release_archives_release_archives_types_ts
-  file_src_modules_release_archives_release_archives_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_release_archives_release_archives_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_reporter_reporter_module_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_reporter_reporter_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_session_branch_name_session_branch_name_git_service_ts --> file_src_modules_session_branch_name_session_branch_name_types_ts
-  file_src_modules_session_branch_name_session_branch_name_git_service_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_git_service_ts
+  file_src_modules_release_archives_release_archives_service_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_session_branch_name_session_branch_name_command_ts --> file_src_modules_session_branch_name_session_branch_name_constants_ts
   file_src_modules_session_branch_name_session_branch_name_command_ts --> file_src_modules_session_branch_name_session_branch_name_service_ts
-  file_src_modules_session_branch_name_session_branch_name_command_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_git_service_ts
   file_src_modules_session_branch_name_session_branch_name_command_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_command_ts
   file_src_modules_session_branch_name_session_branch_name_command_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_service_ts
-  file_src_modules_session_branch_name_session_branch_name_command_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_types_ts
-  file_src_modules_session_branch_name_session_branch_name_module_ts --> file_src_modules_session_branch_name_session_branch_name_git_service_ts
   file_src_modules_session_branch_name_session_branch_name_module_ts --> file_src_modules_session_branch_name_session_branch_name_command_ts
   file_src_modules_session_branch_name_session_branch_name_module_ts --> file_src_modules_session_branch_name_session_branch_name_service_ts
-  file_src_modules_session_branch_name_session_branch_name_module_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_git_service_ts
-  file_src_modules_session_branch_name_session_branch_name_module_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_command_ts
-  file_src_modules_session_branch_name_session_branch_name_module_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_module_ts
-  file_src_modules_session_branch_name_session_branch_name_module_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_service_ts
-  file_src_modules_session_branch_name_session_branch_name_service_ts --> file_src_modules_session_branch_name_session_branch_name_git_service_ts
   file_src_modules_session_branch_name_session_branch_name_service_ts --> file_src_modules_session_branch_name_session_branch_name_constants_ts
   file_src_modules_session_branch_name_session_branch_name_service_ts --> file_src_modules_session_branch_name_session_branch_name_types_ts
-  file_src_modules_session_branch_name_session_branch_name_service_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_git_service_ts
   file_src_modules_session_branch_name_session_branch_name_service_unit_test_ts --> file_src_modules_session_branch_name_session_branch_name_service_ts
-  file_src_modules_session_worktree_name_session_worktree_name_git_service_ts --> file_src_modules_session_worktree_name_session_worktree_name_types_ts
-  file_src_modules_session_worktree_name_session_worktree_name_git_service_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_git_service_ts
   file_src_modules_session_worktree_name_session_worktree_name_command_ts --> file_src_modules_session_worktree_name_session_worktree_name_constants_ts
   file_src_modules_session_worktree_name_session_worktree_name_command_ts --> file_src_modules_session_worktree_name_session_worktree_name_service_ts
-  file_src_modules_session_worktree_name_session_worktree_name_command_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_git_service_ts
   file_src_modules_session_worktree_name_session_worktree_name_command_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_command_ts
   file_src_modules_session_worktree_name_session_worktree_name_command_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_service_ts
-  file_src_modules_session_worktree_name_session_worktree_name_command_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_types_ts
-  file_src_modules_session_worktree_name_session_worktree_name_module_ts --> file_src_modules_session_worktree_name_session_worktree_name_git_service_ts
   file_src_modules_session_worktree_name_session_worktree_name_module_ts --> file_src_modules_session_worktree_name_session_worktree_name_command_ts
   file_src_modules_session_worktree_name_session_worktree_name_module_ts --> file_src_modules_session_worktree_name_session_worktree_name_service_ts
-  file_src_modules_session_worktree_name_session_worktree_name_module_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_git_service_ts
-  file_src_modules_session_worktree_name_session_worktree_name_module_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_command_ts
-  file_src_modules_session_worktree_name_session_worktree_name_module_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_module_ts
-  file_src_modules_session_worktree_name_session_worktree_name_module_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_service_ts
-  file_src_modules_session_worktree_name_session_worktree_name_service_ts --> file_src_modules_session_worktree_name_session_worktree_name_git_service_ts
   file_src_modules_session_worktree_name_session_worktree_name_service_ts --> file_src_modules_session_worktree_name_session_worktree_name_constants_ts
   file_src_modules_session_worktree_name_session_worktree_name_service_ts --> file_src_modules_session_worktree_name_session_worktree_name_types_ts
-  file_src_modules_session_worktree_name_session_worktree_name_service_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_git_service_ts
   file_src_modules_session_worktree_name_session_worktree_name_service_unit_test_ts --> file_src_modules_session_worktree_name_session_worktree_name_service_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts --> file_src_modules_setup_modules_environment_files_environment_files_command_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_environment_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_report_ts
+  file_src_modules_setup_modules_environment_files_environment_files_command_unit_test_ts --> file_testing_temporary_workspace_ts
+  file_src_modules_setup_modules_environment_files_environment_files_module_ts --> file_src_modules_setup_modules_environment_files_environment_files_command_ts
+  file_src_modules_setup_modules_environment_files_environment_files_module_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
+  file_src_modules_setup_modules_environment_files_environment_files_service_ts --> file_src_modules_setup_modules_environment_files_environment_files_constants_ts
+  file_src_modules_setup_modules_environment_files_environment_files_service_ts --> file_src_modules_setup_modules_environment_files_environment_files_types_ts
+  file_src_modules_setup_modules_environment_files_environment_files_service_unit_test_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_command_unit_test_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_command_unit_test_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_constants_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_testing_report_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_testing_temporary_workspace_ts
   file_src_modules_setup_modules_kubeconfig_kubeconfig_types_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_constants_ts
+  file_src_modules_setup_modules_local_services_local_services_command_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
+  file_src_modules_setup_modules_local_services_local_services_command_unit_test_ts --> file_src_modules_setup_modules_local_services_local_services_command_ts
+  file_src_modules_setup_modules_local_services_local_services_command_unit_test_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
+  file_src_modules_setup_modules_local_services_local_services_module_ts --> file_src_modules_setup_modules_local_services_local_services_command_ts
+  file_src_modules_setup_modules_local_services_local_services_module_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
+  file_src_modules_setup_modules_local_services_local_services_module_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_module_ts
+  file_src_modules_setup_modules_local_services_local_services_module_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_module_ts
+  file_src_modules_setup_modules_local_services_local_services_module_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_module_ts
+  file_src_modules_setup_modules_local_services_local_services_service_ts --> file_src_modules_setup_modules_local_services_local_services_constants_ts
+  file_src_modules_setup_modules_local_services_local_services_service_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_setup_modules_local_services_local_services_constants_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_testing_environment_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_testing_report_ts
+  file_src_modules_setup_modules_local_services_local_services_service_unit_test_ts --> file_testing_temporary_workspace_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_module_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_constants_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_constants_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_constants_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts --> file_testing_environment_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts --> file_testing_report_ts
+  file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_unit_test_ts --> file_testing_temporary_workspace_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_module_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_constants_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_constants_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts --> file_testing_environment_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts --> file_testing_report_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_unit_test_ts --> file_testing_temporary_workspace_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_module_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_constants_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_constants_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_unit_test_ts --> file_testing_report_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_command_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_command_unit_test_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_command_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_command_unit_test_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_module_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_command_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_module_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_service_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_service_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_constants_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_testing_report_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_service_unit_test_ts --> file_testing_temporary_workspace_ts
   file_src_modules_setup_modules_remote_cache_remote_cache_types_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_integration_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_unit_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_module_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_module_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_unit_test_ts --> file_testing_temporary_workspace_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_module_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_module_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_module_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_module_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_module_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_integration_test_ts --> file_testing_temporary_workspace_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_remote_shared_nx_cache_remote_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_modules_shared_nx_cache_storage_shared_nx_cache_storage_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
+  file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
+  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_service_ts
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_unit_test_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_constants_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_types_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts --> file_src_modules_reporter_reporter_module_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_remote_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_server_service_ts
-  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_storage_service_ts
+  file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts --> file_src_modules_setup_modules_shared_nx_cache_modules_shared_nx_cache_server_shared_nx_cache_server_module_ts
   file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts --> file_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_command_ts
   file_src_modules_setup_setup_command_ts --> file_src_modules_setup_setup_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_dependencies_dependencies_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_local_services_lock_local_services_lock_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_image_postgres_image_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_local_services_modules_postgres_roles_postgres_roles_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_setup_command_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_setup_setup_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_platform_software_linux_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_runtimes_software_docker_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_runtimes_software_ollama_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_gpg_service_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_infra_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_linux_software_linux_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_mac_software_mac_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_software_software_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_src_modules_ssh_signing_ssh_signing_service_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_setup_setup_command_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_setup_setup_command_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_testing_report_ts
   file_src_modules_setup_setup_command_unit_test_ts --> file_testing_temporary_workspace_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_dependencies_dependencies_module_ts
-  file_src_modules_setup_setup_module_ts --> file_src_modules_environment_files_environment_files_module_ts
-  file_src_modules_setup_setup_module_ts --> file_src_modules_local_services_local_services_module_ts
-  file_src_modules_setup_setup_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_setup_setup_module_ts --> file_src_modules_reporter_reporter_module_ts
+  file_src_modules_setup_setup_module_ts --> file_src_modules_setup_modules_environment_files_environment_files_module_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts
+  file_src_modules_setup_setup_module_ts --> file_src_modules_setup_modules_local_services_local_services_module_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_module_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_setup_setup_command_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_setup_setup_service_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_shell_configuration_shell_configuration_module_ts
   file_src_modules_setup_setup_module_ts --> file_src_modules_software_software_module_ts
   file_src_modules_setup_setup_service_ts --> file_src_modules_dependencies_dependencies_service_ts
-  file_src_modules_setup_setup_service_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_setup_setup_service_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_setup_setup_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_setup_setup_service_ts --> file_src_modules_reporter_reporter_service_ts
+  file_src_modules_setup_setup_service_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
   file_src_modules_setup_setup_service_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_src_modules_setup_setup_service_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
   file_src_modules_setup_setup_service_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_src_modules_setup_setup_service_ts --> file_src_modules_setup_setup_constants_ts
   file_src_modules_setup_setup_service_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
   file_src_modules_setup_setup_service_ts --> file_src_modules_software_software_service_ts
   file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_dependencies_dependencies_service_ts
-  file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_environment_files_environment_files_service_ts
-  file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_local_services_local_services_service_ts
-  file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
+  file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_setup_modules_environment_files_environment_files_service_ts
   file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_setup_modules_local_services_local_services_service_ts
   file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_setup_setup_service_ts
   file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
   file_src_modules_setup_setup_service_unit_test_ts --> file_src_modules_software_software_service_ts
-  file_src_modules_setup_setup_service_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_setup_setup_service_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_ts --> file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_constants_ts
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_ts --> file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_types_ts
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_unit_test_ts --> file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_ts
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_unit_test_ts --> file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_constants_ts
   file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_module_ts --> file_src_modules_shell_configuration_modules_vscode_settings_vscode_settings_command_ts
   file_src_modules_shell_configuration_shell_configuration_command_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
-  file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_src_modules_shell_configuration_shell_configuration_command_ts
   file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
   file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_testing_report_ts
   file_src_modules_shell_configuration_shell_configuration_command_unit_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_shell_configuration_shell_configuration_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_shell_configuration_shell_configuration_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_modules_shell_configuration_shell_configuration_module_ts --> file_src_modules_shell_configuration_shell_configuration_command_ts
   file_src_modules_shell_configuration_shell_configuration_module_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
-  file_src_modules_shell_configuration_shell_configuration_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_shell_configuration_shell_configuration_service_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_shell_configuration_shell_configuration_service_ts --> file_src_modules_shell_configuration_shell_configuration_constants_ts
-  file_src_modules_shell_configuration_shell_configuration_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_shell_configuration_shell_configuration_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_shell_configuration_shell_configuration_service_unit_test_ts --> file_src_modules_shell_configuration_shell_configuration_service_ts
-  file_src_modules_software_modules_platform_software_brew_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_platform_software_brew_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_platform_software_brew_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_platform_software_brew_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_platform_software_brew_service_unit_test_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_dependencies_dependencies_constants_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_release_archives_release_archives_constants_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_release_archives_release_archives_constants_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_software_modules_platform_software_linux_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_modules_platform_software_linux_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_software_modules_runtimes_software_docker_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_runtimes_software_docker_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_runtimes_software_docker_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_runtimes_software_docker_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_runtimes_software_docker_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_runtimes_software_docker_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_docker_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_unit_test_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_runtimes_software_ollama_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_ollama_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_runtimes_software_python_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_unit_test_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_runtimes_software_python_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_modules_tooling_software_database_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_database_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_database_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_ts --> file_src_modules_software_software_types_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_go_tools_service_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_src_modules_software_software_types_ts
-  file_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_software_modules_tooling_software_gpg_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_gpg_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_gpg_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_gpg_service_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_ts --> file_src_modules_software_software_types_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_helm_plugins_service_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_src_modules_software_software_types_ts
-  file_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_software_modules_tooling_software_infra_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_infra_service_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_infra_service_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_tooling_software_infra_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_tooling_software_infra_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_infra_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_modules_tooling_software_infra_service_unit_test_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_modules_tooling_software_infra_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_infra_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_release_archives_release_archives_constants_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_software_modules_tooling_software_go_tools_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_software_modules_tooling_software_helm_plugins_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_software_software_constants_ts
-  file_src_modules_software_modules_tooling_software_named_service_ts --> file_src_modules_software_software_types_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_release_archives_release_archives_types_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_go_tools_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_helm_plugins_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_named_service_ts
-  file_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_testing_fake_process_runner_ts
-  file_src_modules_software_software_command_ts --> file_src_modules_software_modules_tooling_software_named_service_ts
+  file_src_modules_software_modules_software_brew_software_brew_module_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_brew_software_brew_service_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_database_software_database_module_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_database_software_database_service_ts --> file_src_modules_release_archives_release_archives_constants_ts
+  file_src_modules_software_modules_software_database_software_database_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_database_software_database_service_unit_test_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_database_software_database_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_software_modules_software_linux_software_linux_module_ts --> file_src_modules_release_archives_release_archives_module_ts
+  file_src_modules_software_modules_software_linux_software_linux_module_ts --> file_src_modules_software_modules_software_database_software_database_module_ts
+  file_src_modules_software_modules_software_linux_software_linux_module_ts --> file_src_modules_software_modules_software_linux_software_linux_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_module_ts --> file_src_modules_software_modules_software_python_software_python_module_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_ts --> file_src_modules_dependencies_dependencies_constants_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_ts --> file_src_modules_release_archives_release_archives_constants_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_ts --> file_src_modules_release_archives_release_archives_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_ts --> file_src_modules_release_archives_release_archives_types_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts --> file_src_modules_release_archives_release_archives_constants_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts --> file_src_modules_software_modules_software_linux_software_linux_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
+  file_src_modules_software_modules_software_linux_software_linux_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_module_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_module_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_module_ts --> file_src_modules_software_modules_software_brew_software_brew_module_ts
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_module_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_module_ts --> file_src_modules_software_modules_software_brew_software_brew_module_ts
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_module_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_database_software_database_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_mac_software_mac_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_named_software_named_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_module_ts --> file_src_modules_software_modules_software_python_software_python_module_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_mac_software_mac_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
+  file_src_modules_software_modules_software_mac_software_mac_service_unit_test_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_module_ts --> file_src_modules_software_modules_software_brew_software_brew_module_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_module_ts --> file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts --> file_src_modules_software_software_types_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_unit_test_ts --> file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_unit_test_ts --> file_src_modules_software_software_types_ts
+  file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_module_ts --> file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts --> file_src_modules_software_software_types_ts
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_unit_test_ts --> file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_unit_test_ts --> file_src_modules_software_software_types_ts
+  file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_software_modules_software_named_software_named_module_ts --> file_src_modules_release_archives_release_archives_module_ts
+  file_src_modules_software_modules_software_named_software_named_module_ts --> file_src_modules_software_modules_software_brew_software_brew_module_ts
+  file_src_modules_software_modules_software_named_software_named_module_ts --> file_src_modules_software_modules_software_database_software_database_module_ts
+  file_src_modules_software_modules_software_named_software_named_module_ts --> file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_module_ts
+  file_src_modules_software_modules_software_named_software_named_module_ts --> file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_module_ts
+  file_src_modules_software_modules_software_named_software_named_module_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_release_archives_release_archives_constants_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_release_archives_release_archives_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_named_software_named_service_ts --> file_src_modules_software_software_types_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_release_archives_release_archives_types_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
+  file_src_modules_software_modules_software_named_software_named_service_unit_test_ts --> file_testing_fake_machine_ts
+  file_src_modules_software_modules_software_python_software_python_module_ts --> file_src_modules_software_modules_software_brew_software_brew_module_ts
+  file_src_modules_software_modules_software_python_software_python_module_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
+  file_src_modules_software_modules_software_python_software_python_service_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_python_software_python_service_ts --> file_src_modules_software_software_constants_ts
+  file_src_modules_software_modules_software_python_software_python_service_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_modules_software_python_software_python_service_unit_test_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
+  file_src_modules_software_software_command_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
   file_src_modules_software_software_command_ts --> file_src_modules_software_software_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_release_archives_release_archives_constants_ts
   file_src_modules_software_software_command_unit_test_ts --> file_src_modules_release_archives_release_archives_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_platform_software_linux_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_runtimes_software_docker_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_runtimes_software_ollama_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_go_tools_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_gpg_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_helm_plugins_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_infra_service_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_tooling_software_named_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_brew_software_brew_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_database_software_database_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_linux_software_linux_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_docker_software_docker_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_gpg_software_gpg_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_infra_software_infra_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_mac_modules_software_ollama_software_ollama_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_mac_software_mac_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_named_modules_software_go_tools_software_go_tools_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_named_modules_software_helm_plugins_software_helm_plugins_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_named_software_named_service_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_modules_software_python_software_python_service_ts
   file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_software_command_ts
   file_src_modules_software_software_command_unit_test_ts --> file_src_modules_software_software_service_ts
   file_src_modules_software_software_command_unit_test_ts --> file_src_modules_ssh_signing_ssh_signing_service_ts
   file_src_modules_software_software_command_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_software_software_command_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_software_software_command_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_software_software_command_unit_test_ts --> file_testing_report_ts
   file_src_modules_software_software_command_unit_test_ts --> file_testing_temporary_workspace_ts
   file_src_modules_software_software_constants_ts --> file_src_modules_release_archives_release_archives_constants_ts
   file_src_modules_software_software_constants_ts --> file_src_modules_software_software_types_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_release_archives_release_archives_module_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_reporter_reporter_module_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_platform_software_brew_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_platform_software_linux_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_runtimes_software_docker_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_runtimes_software_ollama_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_tooling_software_go_tools_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_tooling_software_gpg_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_tooling_software_helm_plugins_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_tooling_software_infra_service_ts
-  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_tooling_software_named_service_ts
+  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_software_linux_software_linux_module_ts
+  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_software_mac_software_mac_module_ts
+  file_src_modules_software_software_module_ts --> file_src_modules_software_modules_software_named_software_named_module_ts
   file_src_modules_software_software_module_ts --> file_src_modules_software_software_command_ts
   file_src_modules_software_software_module_ts --> file_src_modules_software_software_service_ts
   file_src_modules_software_software_module_ts --> file_src_modules_ssh_signing_ssh_signing_module_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_platform_software_linux_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_runtimes_software_docker_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_runtimes_software_ollama_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_tooling_software_gpg_service_ts
-  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_tooling_software_infra_service_ts
+  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_software_linux_software_linux_service_ts
+  file_src_modules_software_software_service_ts --> file_src_modules_software_modules_software_mac_software_mac_service_ts
   file_src_modules_software_software_service_ts --> file_src_modules_ssh_signing_ssh_signing_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_platform_software_linux_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_docker_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_ollama_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_runtimes_software_python_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_database_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_gpg_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_tooling_software_infra_service_ts
+  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_software_linux_software_linux_service_ts
+  file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_modules_software_mac_software_mac_service_ts
   file_src_modules_software_software_service_unit_test_ts --> file_src_modules_software_software_service_ts
   file_src_modules_software_software_service_unit_test_ts --> file_src_modules_ssh_signing_ssh_signing_service_ts
-  file_src_modules_software_software_service_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_software_software_service_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_software_software_types_ts --> file_src_installation_constants_ts
-  file_src_modules_ssh_signing_ssh_signing_module_ts --> file_src_modules_process_runner_process_runner_module_ts
-  file_src_modules_ssh_signing_ssh_signing_module_ts --> file_src_modules_reporter_reporter_module_ts
   file_src_modules_ssh_signing_ssh_signing_module_ts --> file_src_modules_ssh_signing_ssh_signing_service_ts
-  file_src_modules_ssh_signing_ssh_signing_service_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_ssh_signing_ssh_signing_service_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_ssh_signing_ssh_signing_service_ts --> file_src_modules_ssh_signing_ssh_signing_constants_ts
-  file_src_modules_ssh_signing_ssh_signing_service_ts --> file_src_modules_ssh_signing_ssh_signing_utilities_ts
-  file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_src_modules_reporter_reporter_service_ts
   file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_src_modules_ssh_signing_ssh_signing_service_ts
   file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_testing_environment_ts
-  file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_testing_fake_process_runner_ts
+  file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_testing_fake_machine_ts
   file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_testing_report_ts
   file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_testing_ssh_signature_ts
   file_src_modules_ssh_signing_ssh_signing_service_unit_test_ts --> file_testing_temporary_workspace_ts
-  file_src_modules_ssh_signing_ssh_signing_utilities_ts --> file_src_modules_ssh_signing_ssh_signing_constants_ts
-  file_src_modules_ssh_signing_ssh_signing_utilities_unit_test_ts --> file_src_modules_ssh_signing_ssh_signing_utilities_ts
-  file_src_modules_ssh_signing_ssh_signing_utilities_unit_test_ts --> file_testing_ssh_signature_ts
   file_testing_environment_ts --> file_testing_temporary_workspace_ts
-  file_testing_fake_process_runner_ts --> file_src_modules_process_runner_process_runner_service_ts
-  file_testing_fake_process_runner_ts --> file_src_modules_process_runner_process_runner_types_ts
+  file_testing_installed_skills_fixtures_ts --> file_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

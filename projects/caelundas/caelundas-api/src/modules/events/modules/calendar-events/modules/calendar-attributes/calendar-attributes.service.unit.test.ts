@@ -103,6 +103,7 @@ describe(CalendarAttributesService, () => {
       metrics: [
         { icon: "hash", name: "Events", note: "How many.", slug: "events" },
       ],
+      timezone: "America/New_York",
     });
   });
 

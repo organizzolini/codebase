@@ -7,18 +7,18 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * The merged events and the header levels sizing their open blocks.
+ * The merged events and the header facets sizing their open blocks.
  */
 export interface UseOpenBlocksProperties {
   events: readonly CalendarEventRecord[];
   /**
+   * The facets a link names past the first, each nesting a header inside a block.
+   */
+  facets: number;
+  /**
    * The group each cluster is of, by the cluster's id.
    */
   groups: ReadonlyMap<string, CalendarGroupReference>;
-  /**
-   * The levels a link names past the first, each nesting a header inside a block.
-   */
-  levels: number;
   /**
    * The events behind each cluster, by the cluster's id.
    */

@@ -84,7 +84,7 @@ Start a run from Actions, then **enumerrans-cli**, then **Run workflow**. Its in
 Each run is one transaction, so the site shows the old data until the new data is
 complete. Do not copy staging to production with
 `enumerrans-db:sync`: a merge deletes nothing, so a number would keep a tag it has lost,
-and `--mode replace` cannot drop a table that the `tag_trees` view reads.
+and `--mode replace` blocks every reader of the tables until it ends.
 
 A green run means the Job was created, not that the ingest finished: follow the Job with
 the commands the run summary prints.

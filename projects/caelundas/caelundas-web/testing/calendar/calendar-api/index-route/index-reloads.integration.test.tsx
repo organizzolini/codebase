@@ -9,7 +9,7 @@ import {
   dateRule,
   monthParameter,
 } from "../../../event-filters";
-import { createLevelsLink } from "../../../metrics/calendar-links";
+import { createFacetsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
@@ -315,7 +315,7 @@ describe("index", () => {
     });
 
     it("keeps the data of a load a group opens during, and sends no second load", async () => {
-      await renderCalendarRoute(createLevelsLink("table"), {
+      await renderCalendarRoute(createFacetsLink("table"), {
         api: { groupPagesDelay: 300 },
       });
       const router = getRenderedRouter();
@@ -482,7 +482,7 @@ describe("index", () => {
     });
 
     it("leaves a failed page to its Retry when only the sky changes", async () => {
-      await renderCalendarRoute(createLevelsLink("table"), {
+      await renderCalendarRoute(createFacetsLink("table"), {
         api: { groupPagesError: "The groups are down" },
       });
       await screen.findByText("The events could not be loaded");
@@ -533,7 +533,7 @@ describe("index", () => {
     });
 
     it("asks the API again on Retry for the read that failed", async () => {
-      await renderCalendarRoute(createLevelsLink("table"), {
+      await renderCalendarRoute(createFacetsLink("table"), {
         api: { groupPagesError: "The groups are down" },
       });
       await screen.findByText("The events could not be loaded");
@@ -550,7 +550,7 @@ describe("index", () => {
     });
 
     it("draws the Charts after the Table is picked and then the Charts, during the Table's load", async () => {
-      await renderCalendarRoute(createLevelsLink("charts"), {
+      await renderCalendarRoute(createFacetsLink("charts"), {
         api: { groupPagesDelay: 300 },
       });
       await screen.findAllByRole("button", { name: "2026: 4" }, BUILDER_WAIT);
@@ -589,7 +589,7 @@ describe("index", () => {
     });
 
     it("sends no more loads after a failed one until Retry", async () => {
-      await renderCalendarRoute(createLevelsLink("table"), {
+      await renderCalendarRoute(createFacetsLink("table"), {
         api: { groupPagesError: "The groups are down" },
       });
       await screen.findByText("The events could not be loaded");

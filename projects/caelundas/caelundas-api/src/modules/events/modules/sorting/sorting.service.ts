@@ -10,11 +10,11 @@ import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
-import type { SortDirection, SortLevel, SortPlaces } from "./sorting.types";
-import type { GraphQLData, SortLevelInput } from "@codebase/interface";
+import type { SortDirection, SortFacet } from "./sorting.types";
+import type { GraphQLData, SortingFacetInput } from "@codebase/interface";
 
 /**
- * Resolves what each sort level orders by, rejecting an attribute whose isSortable
+ * Resolves what each sort facet orders by, rejecting an attribute whose isSortable
  * flag is off, and places the values of an attribute sort.
  */
 @Injectable()
@@ -32,22 +32,12 @@ export class SortingService {
 
   // 🔏 Private Methods
 
-  /** The place of each value of a sort's field, in rank order; none for a value. */
-  private listPlaces(
-    attribute: string,
-    index: AttributeIndex,
-  ): [string, number][] {
-    const values = index.children.get(index.idByKey.get(attribute) ?? "") ?? [];
-
-    return values.map((id, place) => [id, place]);
-  }
-
   /** Why an ungrouped read cannot sort by a field. */
   private refuse(field: string, catalog: MetricCatalog): BadRequestException {
     return new BadRequestException(
       catalog.metrics.has(METRIC_ALIASES[field] ?? field)
         ? `Ungrouped, only a grouped read can sort by the metric "${field}".`
-        : `Unknown attribute "${field}": a sort level orders by ${RESERVED_SORT_FIELDS.join(", ")}, an attribute key, or a metric when grouped.`,
+        : `Unknown attribute "${field}": a sort facet orders by ${RESERVED_SORT_FIELDS.join(", ")}, an attribute key, or a metric when grouped.`,
     );
   }
 
@@ -60,7 +50,7 @@ export class SortingService {
       grouped: boolean;
       index: AttributeIndex;
     }>,
-  ): SortLevel[] {
+  ): SortFacet[] {
     const { catalog, grouped, index } = context;
     const reserved = RESERVED_SORT_FIELDS.find((name) => name === field);
 
@@ -90,53 +80,39 @@ export class SortingService {
 
   // 🌎 Public Methods
 
-  /**
-   * Each attribute a sort reads, its column of an event's least place under it,
-   * and the select items that make those columns from links `l`.
-   */
-  public compilePlaces(
-    levels: readonly SortLevel[],
+  /** Each attribute a sort reads, with the place of each of its values. */
+  public placesOf(
+    facets: readonly SortFacet[],
     index: AttributeIndex,
-  ): SortPlaces {
-    const places = new Map<string, string>();
-    const selected: string[] = [];
+  ): ReadonlyMap<string, ReadonlyMap<string, number>> {
+    return new Map(
+      facets.flatMap((facet) => {
+        if (facet.kind !== "attribute") return [];
 
-    for (const level of levels) {
-      if (level.kind !== "attribute" || places.has(level.attribute)) {
-        continue;
-      }
+        // In rank order; a value has none.
+        const id = index.idByKey.get(facet.attribute) ?? "";
+        const values = index.children.get(id) ?? [];
+        const places = new Map(values.map((value, place) => [value, place]));
 
-      const pairs = this.listPlaces(level.attribute, index);
-
-      if (pairs.length > 0) {
-        const column = `place${String(places.size)}`;
-        const whens = pairs.map(
-          ([id, place]) =>
-            `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
-        );
-
-        places.set(level.attribute, column);
-        selected.push(`min(case ${whens.join(" ")} end) as ${column}`);
-      }
-    }
-
-    return { places, selected };
+        return places.size === 0 ? [] : [[facet.attribute, places] as const];
+      }),
+    );
   }
 
   /**
-   * The levels a query was given, resolved: a field nothing answers to, or a
+   * The facets a query was given, resolved: a field nothing answers to, or a
    * attribute the isSortable flag keeps out, is a bad request.
    */
   public sanitize(
-    levels: null | readonly GraphQLData<SortLevelInput>[] | undefined,
+    facets: null | readonly GraphQLData<SortingFacetInput>[] | undefined,
     context: Readonly<{
       catalog: MetricCatalog;
       grouped: boolean;
       index: AttributeIndex;
     }>,
-  ): SortLevel[] {
+  ): SortFacet[] {
     const { index } = context;
-    const resolved = (levels ?? []).flatMap(({ field, order }) =>
+    const resolved = (facets ?? []).flatMap(({ field, order }) =>
       this.resolve(
         field,
         order === SortOrder.DESCENDING ? "desc" : "asc",
@@ -144,21 +120,21 @@ export class SortingService {
       ),
     );
 
-    if (!resolved.some((level) => level.kind === "attribute")) {
+    if (!resolved.some((facet) => facet.kind === "attribute")) {
       return resolved;
     }
 
     const blocked = this.attributesService.findBlocked(index, "sort");
 
-    for (const level of resolved) {
+    for (const facet of resolved) {
       const id =
-        level.kind === "attribute"
-          ? index.idByKey.get(level.attribute)
+        facet.kind === "attribute"
+          ? index.idByKey.get(facet.attribute)
           : undefined;
 
-      if (level.kind === "attribute" && id !== undefined && blocked.has(id)) {
+      if (facet.kind === "attribute" && id !== undefined && blocked.has(id)) {
         throw new BadRequestException(
-          `The attribute ${level.attribute} cannot be sorted by: its isSortable flag is off.`,
+          `The attribute ${facet.attribute} cannot be sorted by: its isSortable flag is off.`,
         );
       }
     }

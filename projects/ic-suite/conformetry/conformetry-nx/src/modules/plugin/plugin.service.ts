@@ -18,7 +18,6 @@ import { InstancesService } from "../instances/instances.service";
 import {
   CONFORMETRY_NX_PLUGIN_NAME,
   EXECUTION_OPTION_SURFACE,
-  NX_CONFIGURATION_FILENAME,
   PLUGIN_OPTION_SURFACE,
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
@@ -153,24 +152,6 @@ export class PluginService {
     }
   }
 
-  /** Reads the workspace's `nx.json`, or nothing when there is none. */
-  private readNxConfiguration(workspaceRoot: string): unknown {
-    const nxConfigurationPath = path.resolve(
-      workspaceRoot,
-      NX_CONFIGURATION_FILENAME,
-    );
-
-    if (!existsSync(nxConfigurationPath)) {
-      return undefined;
-    }
-
-    const parsed: unknown = JSON.parse(
-      readFileSync(nxConfigurationPath, "utf8"),
-    );
-
-    return parsed;
-  }
-
   /** Finds a configured generator by name, or refuses naming the real ones. */
   private async resolveGeneratorDefinition(args: {
     configurationPath: string;
@@ -208,7 +189,7 @@ export class PluginService {
     workspaceRoot: string;
   }): ConformetryPluginOptions {
     const registered = this.optionsService.readRegisteredConfigurationPath(
-      this.readNxConfiguration(args.workspaceRoot),
+      this.projectsService.readNxConfiguration(args.workspaceRoot),
     );
     const passed: Record<string, unknown> =
       typeof args.options === "object" && args.options !== null

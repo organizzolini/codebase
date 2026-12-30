@@ -12,7 +12,7 @@ import {
   selectingParameter,
   sortingParameter,
 } from "../../../event-filters";
-import { createLevelsLink } from "../../../metrics/calendar-links";
+import { createFacetsLink } from "../../../metrics/calendar-links";
 import {
   forgetCachedReads,
   readOpenLink,
@@ -72,7 +72,7 @@ vi.mock(import("../../../../src/router"), async (importOriginal) => {
 // times that.
 vi.setConfig({ testTimeout: 45_000 });
 
-// The year the levels link opens, when it opens one: its first level's id.
+// The year the facets link opens, when it opens one: its first facet's id.
 const YEAR = "/0:year-2026";
 
 /**
@@ -87,7 +87,7 @@ function readGroupOpenKeys(): string[][] {
         return false;
       }
 
-      // A level's counts are read beside it, by the same open groups.
+      // A facet's counts are read beside it, by the same open groups.
       if (isCalendarEventsCountCall(call)) {
         return false;
       }
@@ -268,11 +268,11 @@ describe("index", () => {
   describe("groups the loader read", () => {
     const columns = selectingParameter(["name", "duration"]);
 
-    // The month and the timeline group by attributes, as the calendar does, so their link names two levels of attributes.
+    // The month and the timeline group by attributes, as the calendar does, so their link names two facets of attributes.
     const attributes = encodeURIComponent(
-      JSON.stringify({ levels: ["event-subtype", "body"] }),
+      JSON.stringify({ facets: ["event-type", "body"] }),
     );
-    const SIMPLE = "/0:event-subtype-simple-aspect";
+    const SIMPLE = "/0:event-type-aspect";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
@@ -290,7 +290,7 @@ describe("index", () => {
       ],
       [
         "table",
-        createLevelsLink("table", {
+        createFacetsLink("table", {
           extra: `&${columns}`,
           open: [YEAR],
         }),
@@ -298,8 +298,14 @@ describe("index", () => {
         /March/u,
       ],
       [
+        "list",
+        createFacetsLink("list", { extra: `&${columns}`, open: [YEAR] }),
+        YEAR,
+        /March/u,
+      ],
+      [
         "charts",
-        createLevelsLink("charts", {
+        createFacetsLink("charts", {
           extra: `&${selectingParameter(["events"])}`,
           open: [YEAR],
         }),
@@ -308,7 +314,7 @@ describe("index", () => {
       ],
       [
         "totals",
-        createLevelsLink("totals", {
+        createFacetsLink("totals", {
           extra: `&${selectingParameter(["events"])}`,
           open: [YEAR],
         }),
@@ -327,7 +333,7 @@ describe("index", () => {
         }, BUILDER_WAIT);
         await settle();
 
-        // The loader's reads of the top level and the open group: the layout's own would add more.
+        // The loader's reads of the top facet and the open group: the layout's own would add more.
         const openKey = opened.split(":").at(-1) ?? "";
 
         expect(readGroupOpenKeys()).toStrictEqual([[], [openKey]]);
@@ -341,19 +347,16 @@ describe("index", () => {
       "sends the %s no group request but the loader's own for the Compare toggle and for another metric, one load each",
       async (layout) => {
         await renderCalendarRoute(
-          createLevelsLink(layout, {
-            // A date grouping rules the comparison out, so the levels are attributes.
-            grouping: { levels: ["event-subtype", "body"] },
+          createFacetsLink(layout, {
+            // A date grouping rules the comparison out, so the facets are attributes.
+            grouping: { facets: ["event-type", "body"] },
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
         );
         await settle();
 
-        expect(readGroupOpenKeys()).toStrictEqual([
-          [],
-          ["event-subtype-simple-aspect"],
-        ]);
+        expect(readGroupOpenKeys()).toStrictEqual([[], ["event-type-aspect"]]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
         await waitFor(() => {
@@ -369,8 +372,8 @@ describe("index", () => {
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
-          ["event-subtype-simple-aspect"],
-          ["event-subtype-simple-aspect"],
+          ["event-type-aspect"],
+          ["event-type-aspect"],
         ]);
 
         fireEvent.click(screen.getByRole("button", { name: "Unique names" }));
@@ -391,17 +394,17 @@ describe("index", () => {
           [],
           [],
           [],
-          ["event-subtype-simple-aspect"],
-          ["event-subtype-simple-aspect"],
-          ["event-subtype-simple-aspect"],
-          ["event-subtype-simple-aspect"],
+          ["event-type-aspect"],
+          ["event-type-aspect"],
+          ["event-type-aspect"],
+          ["event-type-aspect"],
         ]);
       },
       BUILDER_TEST.timeout,
     );
 
     it("sends one group request for a group expanded, writes it to the link, and reads nothing else again", async () => {
-      await renderCalendarRoute(createLevelsLink("table"));
+      await renderCalendarRoute(createFacetsLink("table"));
       await settle();
 
       const { attributes } = readServedApi().requests;
@@ -434,7 +437,7 @@ describe("index", () => {
     });
 
     it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
-      const body = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+      const body = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${body}`,
@@ -485,7 +488,7 @@ describe("index", () => {
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
       await renderCalendarRoute(
-        createLevelsLink("calendar-month", { grouping: { levels: ["body"] } }),
+        createFacetsLink("calendar-month", { grouping: { facets: ["body"] } }),
       );
       await settle();
 
@@ -512,7 +515,7 @@ describe("index", () => {
     });
 
     it("renders the second page's groups when the Page strip moves to it", async () => {
-      const days = encodeURIComponent(JSON.stringify({ levels: ["day"] }));
+      const days = encodeURIComponent(JSON.stringify({ facets: ["day"] }));
 
       await renderCalendarRoute(
         `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&grouping=${days}`,
@@ -565,7 +568,7 @@ describe("index", () => {
       const href = signsLink.getAttribute("href") ?? "";
 
       expect(href).toContain("sign-portion-whole");
-      expect(href).toContain("event-subtype-sign-transit");
+      expect(href).toContain("event-type-sign");
 
       fireEvent.click(signsLink);
 
@@ -602,7 +605,7 @@ describe("index", () => {
       );
     });
 
-    it("opens a link with none of filter, group and sort on Signs at once, without waiting for facets", async () => {
+    it("opens a link with none of filter, group and sort on Signs at once, without waiting for attributes", async () => {
       // A bare link follows today, which the fixtures put in March 2026.
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
@@ -627,7 +630,7 @@ describe("index", () => {
         filterRule("simple-aspect", "IS", ["simple-aspect-conjunct"]),
         dateRule("2026-03-01", "2026-03-30"),
       ]);
-      const group = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+      const group = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
       const open = encodeURIComponent(JSON.stringify(["/0:body-mars"]));
       const sort = sortingParameter([{ field: "body", order: "ASCENDING" }]);
 

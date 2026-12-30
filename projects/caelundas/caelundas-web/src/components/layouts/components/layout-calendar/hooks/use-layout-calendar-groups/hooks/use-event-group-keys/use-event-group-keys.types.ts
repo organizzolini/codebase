@@ -12,11 +12,11 @@ export interface UseEventGroupKeysResult {
    */
   ownerOfTimeKey: (key: string) => string | undefined;
   /**
-   * An event's group keys at one grouping level.
+   * An event's group keys at one grouping facet.
    */
   readGroupKeys: (
     event: CalendarEventRecord,
-    level: string,
+    facet: string,
     attributes: AttributeIndex,
   ) => string[];
 }

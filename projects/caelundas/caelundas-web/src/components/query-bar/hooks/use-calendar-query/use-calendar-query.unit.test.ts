@@ -2,21 +2,34 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { periodRule } from "../../../../../testing/event-filters";
-import { createSearchWrapper } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  watchScroll,
+} from "../../../../../testing/render-with-search";
 
 import { useCalendarQuery } from "./use-calendar-query";
 
-import type { RenderedSearch } from "../../../../../testing/render-with-search";
+import type {
+  RenderedSearch,
+  RenderWithSearchOptions,
+} from "../../../../../testing/render-with-search";
 import type { QueryState } from "@codebase/presentation";
 
-const PROPERTIES = { attributes: [], facets: [], layout: "table" } as const;
+const PROPERTIES = {
+  attributes: [],
+  layout: "table",
+  valuedAttributes: [],
+} as const;
 
 /** The hook over a link, settled. */
-async function renderCalendarQuery(search: Record<string, unknown>): Promise<{
+async function renderCalendarQuery(
+  search: Record<string, unknown>,
+  options?: RenderWithSearchOptions,
+): Promise<{
   getSearch: RenderedSearch["getSearch"];
   result: { current: ReturnType<typeof useCalendarQuery> };
 }> {
-  const { getSearch, wrapper } = await createSearchWrapper(search);
+  const { getSearch, wrapper } = await createSearchWrapper(search, options);
   const { result } = renderHook(() => useCalendarQuery(PROPERTIES), {
     wrapper,
   });
@@ -52,10 +65,10 @@ describe(useCalendarQuery, () => {
   it("reads the link's sort as the strips' state", async () => {
     const sort = [{ field: "duration", order: "DESCENDING" }];
     const { result } = await renderCalendarQuery({
-      sorting: { levels: sort },
+      sorting: { facets: sort },
     });
 
-    expect(result.current.value.sorting).toStrictEqual({ levels: sort });
+    expect(result.current.value.sorting).toStrictEqual({ facets: sort });
   });
 
   it("names the timeline's row by the period its days fit", async () => {
@@ -65,7 +78,11 @@ describe(useCalendarQuery, () => {
     });
     const { result } = renderHook(
       () =>
-        useCalendarQuery({ attributes: [], facets: [], layout: "timeline" }),
+        useCalendarQuery({
+          attributes: [],
+          layout: "timeline",
+          valuedAttributes: [],
+        }),
       { wrapper },
     );
 
@@ -80,25 +97,32 @@ describe(useCalendarQuery, () => {
     const { getSearch, result } = await renderCalendarQuery({
       pagination: PAGED,
     });
-    const levels = [{ field: "name", order: "ASCENDING" as const }];
+    const facets = [{ field: "name", order: "ASCENDING" as const }];
 
     await act(async () => {
       result.current.onChange({
         ...result.current.value,
-        sorting: { levels },
+        sorting: { facets },
       });
       await Promise.resolve();
     });
 
-    expect(getSearch()).toStrictEqual({ sorting: { levels } });
+    expect(getSearch()).toStrictEqual({ sorting: { facets } });
   });
 
-  it("changes a look in place, a sort as a new history entry", async () => {
-    const { getHistoryLength, wrapper } = await createSearchWrapper({
-      layout: "charts",
-    });
+  it("changes a look in place, a filter or sort as a new history entry from the top", async () => {
+    const scrollTo = watchScroll();
+    const { getHistoryLength, wrapper } = await createSearchWrapper(
+      { layout: "charts" },
+      { hasScroll: true },
+    );
     const { result } = renderHook(
-      () => useCalendarQuery({ attributes: [], facets: [], layout: "charts" }),
+      () =>
+        useCalendarQuery({
+          attributes: [],
+          layout: "charts",
+          valuedAttributes: [],
+        }),
       { wrapper },
     );
     const write = async (change: Partial<QueryState>): Promise<void> => {
@@ -113,23 +137,39 @@ describe(useCalendarQuery, () => {
     });
 
     const before = getHistoryLength();
+    scrollTo.mockClear();
 
     await write({ display: ["colors", "compare"] });
     await write({});
 
     expect(getHistoryLength()).toBe(before);
+    expect(scrollTo).not.toHaveBeenCalled();
 
     await write({
-      sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+      filtering: {
+        rules: [{ field: "text", operator: "CONTAINS", values: ["moon"] }],
+      },
     });
 
     expect(getHistoryLength()).toBe(before + 1);
+    expect(scrollTo).toHaveBeenCalledWith(
+      expect.objectContaining({ left: 0, top: 0 }),
+    );
+
+    await write({
+      sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
+    });
+
+    expect(getHistoryLength()).toBe(before + 2);
   });
 
-  it("writes the columns a table head orders as a new history entry", async () => {
-    const { getSearch, result } = await renderCalendarQuery({
-      pagination: PAGED,
-    });
+  it("writes the columns a table head orders as a new history entry, the page staying where it is scrolled", async () => {
+    const scrollTo = watchScroll();
+    const { getSearch, result } = await renderCalendarQuery(
+      { pagination: PAGED },
+      { hasScroll: true },
+    );
+    scrollTo.mockClear();
 
     await act(async () => {
       result.current.onColumnsChange(["end", "name"]);
@@ -139,6 +179,7 @@ describe(useCalendarQuery, () => {
     expect(getSearch()).toStrictEqual({
       selecting: { attributes: ["end", "name"] },
     });
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it("writes a page and its size, leaving the defaults out", async () => {
@@ -172,7 +213,7 @@ describe(useCalendarQuery, () => {
     await act(async () => {
       result.current.onChange({
         ...result.current.value,
-        sorting: { levels: [{ field: "name", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "name", order: "DESCENDING" }] },
       });
       await Promise.resolve();
     });

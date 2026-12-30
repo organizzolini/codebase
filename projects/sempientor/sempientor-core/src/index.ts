@@ -193,11 +193,6 @@ export type {
 } from "./modules/induce-definitions/induce-definitions.types";
 export { ClusterAffixSensesModule as SempientorClusterAffixSensesModule } from "./modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 export { ClusterAffixSensesService as SempientorClusterAffixSensesService } from "./modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
-export type {
-  AffixClustering,
-  ClusterAffixSensesInput,
-  ClusterAffixSensesSummary,
-} from "./modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.types";
 export { DiffAffixSensesModule as SempientorDiffAffixSensesModule } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.module";
 export { DiffAffixSensesService as SempientorDiffAffixSensesService } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service";
 export type {

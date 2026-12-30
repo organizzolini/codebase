@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
 
 import { useMetricCompare } from "./use-metric-compare";
@@ -39,13 +41,9 @@ describe(useMetricCompare, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useMetricCompare(READERS));
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.compareMetricGroups).toBe(first.compareMetricGroups);
-    expect(result.current.createGroupCompare).toBe(first.createGroupCompare);
+    expect(readChangedMembers(() => useMetricCompare(READERS))).toStrictEqual(
+      [],
+    );
   });
 
   it("compares by rank or name, reversed when descending", () => {

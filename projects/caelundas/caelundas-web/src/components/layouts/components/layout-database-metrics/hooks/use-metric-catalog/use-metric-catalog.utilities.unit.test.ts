@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
 import { METRIC_CATALOG_FIXTURE } from "../../../../../../../testing/metrics/metric-catalog-fixture";
+import { DEFAULT_METRICS } from "../../layout-database-metrics.constants";
 
-import { EMPTY_CATALOG } from "./use-metric-catalog.constants";
+import { UNREAD_CATALOG } from "./use-metric-catalog.constants";
 import {
   buildMetricCatalog,
   dropMetricSorts,
@@ -25,7 +26,7 @@ describe("use-metric-catalog utilities", () => {
 
     it("takes no attribute for a metric, whatever its name looks like", () => {
       for (const name of [
-        "event-subtype",
+        "event-type",
         "year-division",
         "sign-aries",
         "body",
@@ -37,13 +38,13 @@ describe("use-metric-catalog utilities", () => {
 
   describe(dropMetricSorts, () => {
     it("keeps the attribute sorts and the column ones, in order", () => {
-      const sort = ["event-subtype", "unique-names", "duration", "events"].map(
+      const sort = ["event-type", "unique-names", "duration", "events"].map(
         (field) => ({ field, order: "ASCENDING" as const }),
       );
 
       expect(
         dropMetricSorts(CATALOG, sort).map(({ field }) => field),
-      ).toStrictEqual(["event-subtype", "duration"]);
+      ).toStrictEqual(["event-type", "duration"]);
     });
   });
 
@@ -109,10 +110,13 @@ describe("use-metric-catalog utilities", () => {
       );
     });
 
-    it("resolves to none until the catalog is read", () => {
+    it("resolves to the link's, else the layout's own, while the catalog is unread", () => {
       expect(
-        resolveMetrics(EMPTY_CATALOG, "totals", ["progressive-events"]),
-      ).toStrictEqual([]);
+        resolveMetrics(UNREAD_CATALOG, "totals", ["progressive-events"]),
+      ).toStrictEqual(["progressive-events"]);
+      expect(resolveMetrics(UNREAD_CATALOG, "charts")).toStrictEqual(
+        DEFAULT_METRICS.charts,
+      );
     });
   });
 

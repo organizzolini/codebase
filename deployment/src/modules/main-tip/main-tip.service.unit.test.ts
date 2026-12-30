@@ -65,8 +65,8 @@ describe(MainTipService, () => {
     expect(instance).toBeInstanceOf(MainTipService);
   });
 
-  describe("hasMovedFrom", () => {
-    it("reports main unmoved while the fetched tip is the base", async () => {
+  describe("fetchTip", () => {
+    it("fetches main and returns its tip", async () => {
       expect.hasAssertions();
 
       const { fake, service: subject } = await createService({
@@ -74,22 +74,11 @@ describe(MainTipService, () => {
         [TIP]: succeeded("base\n"),
       });
 
-      expect(subject.hasMovedFrom("base")).toBe(false);
+      expect(subject.fetchTip()).toBe("base");
       expect(fake.commands).toStrictEqual([FETCH, TIP]);
     });
 
-    it("reports main moved once the fetched tip differs", async () => {
-      expect.hasAssertions();
-
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [TIP]: succeeded("newer\n"),
-      });
-
-      expect(subject.hasMovedFrom("base")).toBe(true);
-    });
-
-    it("lets the comparison decide when the fetch fails", async () => {
+    it("returns the last fetched tip when the fetch fails", async () => {
       expect.hasAssertions();
 
       const { service: subject } = await createService({
@@ -97,10 +86,10 @@ describe(MainTipService, () => {
         [TIP]: succeeded("base\n"),
       });
 
-      expect(subject.hasMovedFrom("base")).toBe(false);
+      expect(subject.fetchTip()).toBe("base");
     });
 
-    it("prints why a fetch failed, so a step-aside it causes is explained", async () => {
+    it("prints why a fetch failed, so a wrong tip is explained", async () => {
       expect.hasAssertions();
 
       const errors: string[] = [];
@@ -112,7 +101,7 @@ describe(MainTipService, () => {
         [TIP]: succeeded("older\n"),
       });
 
-      expect(subject.hasMovedFrom("base")).toBe(true);
+      expect(subject.fetchTip()).toBe("older");
       expect(errors).toStrictEqual(["fatal: could not read from remote"]);
     });
   });

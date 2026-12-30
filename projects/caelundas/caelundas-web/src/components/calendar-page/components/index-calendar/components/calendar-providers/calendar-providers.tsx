@@ -6,12 +6,12 @@ import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
 import type {
   AttributeFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  FacetFieldsFragment,
   GroupingWrite,
   SortWrite,
+  ValuedAttribute,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -27,14 +27,14 @@ export interface CalendarProvidersProperties {
   attributes?: readonly AttributeFieldsFragment[];
   children?: ReactNode;
   className?: string;
-  facets?: readonly FacetFieldsFragment[];
   fields?: readonly EventGroupField[];
   filter?: readonly QueryFilterRule[] | undefined;
   layout?: LayoutName;
   onFilterChange?: (filter: QueryFilterRule[]) => void;
   onGroupingChange?: GroupingWrite;
   onSortChange?: SortWrite;
-  sort?: readonly SortLevelInput[] | undefined;
+  sort?: readonly SortingFacetInput[] | undefined;
+  valuedAttributes?: readonly ValuedAttribute[];
 }
 
 // 🧩 Component
@@ -49,7 +49,6 @@ export function CalendarProviders(
     attributes,
     children,
     className,
-    facets = [],
     fields,
     filter,
     layout,
@@ -57,6 +56,7 @@ export function CalendarProviders(
     onGroupingChange,
     onSortChange,
     sort,
+    valuedAttributes = [],
   } = properties;
 
   // 🪝 Hooks
@@ -78,7 +78,7 @@ export function CalendarProviders(
     >
       <AttributeIconsProvider
         className="contents"
-        facets={facets}
+        valuedAttributes={valuedAttributes}
       >
         <LayoutGroupsProvider
           className="contents"

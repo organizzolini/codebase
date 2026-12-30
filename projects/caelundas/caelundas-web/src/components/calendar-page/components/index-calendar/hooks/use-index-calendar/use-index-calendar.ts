@@ -1,14 +1,15 @@
 import { useMemo } from "react";
 
-import { expandSorting, useAttributeIndex } from "@codebase/presentation";
+import {
+  expandSorting,
+  readDates,
+  readRules,
+  useAttributeIndex,
+} from "@codebase/presentation";
 
 import { toLayoutAttributes } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readDateView,
-  readRules,
-} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../../../query-bar/query-string.constants";
 import {
@@ -19,7 +20,7 @@ import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities"
 
 import type {
   AttributeFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../graphql/generated/operations";
 import type {
   GroupingWrite,
@@ -40,15 +41,24 @@ import type { QueryFilterRule } from "@codebase/presentation";
 export function useIndexCalendar(
   options: Readonly<UseIndexCalendarOptions>,
 ): UseIndexCalendarResult {
-  const { attributes = [], facets = [], page, query, search = {} } = options;
+  const {
+    attributes = [],
+    page,
+    query,
+    search = {},
+    valuedAttributes = [],
+  } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
   const day = readDay(search.filtering?.rules, opening);
 
   // 🪝 Hooks
-  const { splitLevels } = useAttributeIndex();
+  const { splitFacets } = useAttributeIndex();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const fields = useMemo(
+    () => createEventGroupFields(valuedAttributes),
+    [valuedAttributes],
+  );
 
   // 🏗 Setup
   const firstPosition = page ? (page.page - 1) * page.size + 1 : undefined;
@@ -59,7 +69,7 @@ export function useIndexCalendar(
   });
 
   // 💪 Handlers
-  // The event menu and headers write through the strips' writer, from the link's own levels.
+  // The event menu and headers write through the strips' writer, from the link's own facets.
   const handlers = useMemo(
     () => ({
       handleFilterChange: (rules: QueryFilterRule[]): void => {
@@ -77,11 +87,11 @@ export function useIndexCalendar(
           layout: opening,
         });
         const held =
-          value.grouping?.levels === undefined
+          value.grouping?.facets === undefined
             ? defaultGroup(fields)
             : value.grouping;
-        const levels = splitLevels(offered, held.levels, { field });
-        const grouping = write({ ...held, levels });
+        const facets = splitFacets(offered, held.facets, { field });
+        const grouping = write({ ...held, facets });
 
         onChange({ ...value, grouping });
       }) satisfies GroupingWrite,
@@ -91,17 +101,17 @@ export function useIndexCalendar(
           columns: value.selecting?.attributes,
           layout: opening,
         });
-        const held = value.sorting?.levels ?? [];
+        const held = value.sorting?.facets ?? [];
         const next = write(
-          splitSort(held, (level) =>
-            splitLevels(offered, [level], { field, strip: "sort" }),
+          splitSort(held, (facet) =>
+            splitFacets(offered, [facet], { field, strip: "sort" }),
           ),
         );
 
-        onChange({ ...value, sorting: next && { levels: next } });
+        onChange({ ...value, sorting: next && { facets: next } });
       }) satisfies SortWrite,
     }),
-    [attributes, fields, onChange, opening, splitLevels, value],
+    [attributes, fields, onChange, opening, splitFacets, value],
   );
 
   // ♻️ Lifecycle
@@ -121,15 +131,15 @@ export function useIndexCalendar(
 
 /** A link's sort as a layout's reads take it: each root written out. */
 function expandSort(
-  sorting: undefined | { levels: readonly SortLevelInput[] },
+  sorting: undefined | { facets: readonly SortingFacetInput[] },
   rows: readonly AttributeFieldsFragment[],
   context: Readonly<LayoutContext>,
-): SortLevelInput[] | undefined {
+): SortingFacetInput[] | undefined {
   return expandSorting(
     toLayoutAttributes(rows, context),
     sorting,
     MAXIMUM_SORTED_ATTRIBUTES,
-  )?.levels;
+  )?.facets;
 }
 
 /** The day the link's date rules open a layout on. */
@@ -142,10 +152,10 @@ function readDay(
 
 /** A sort with any root holding the pick written out, its order kept by each. */
 function splitSort(
-  sort: readonly SortLevelInput[],
-  toSlugs: (level: string) => readonly string[],
-): SortLevelInput[] {
-  const split = new Map<string, SortLevelInput>();
+  sort: readonly SortingFacetInput[],
+  toSlugs: (facet: string) => readonly string[],
+): SortingFacetInput[] {
+  const split = new Map<string, SortingFacetInput>();
 
   for (const { field, order } of sort) {
     for (const slug of toSlugs(field)) {

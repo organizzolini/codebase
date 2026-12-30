@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import { useEventColors } from "./use-event-colors";
@@ -11,26 +12,26 @@ const { colorEvents, getEventColor } = renderHook(() => useEventColors()).result
   .current;
 
 /**
- * An attribute the CLI gives events, by its color rule's label.
+ * The key of an example value, by its color rule's label.
  */
 const ATTRIBUTE_BY_LABEL: Readonly<Record<string, string>> = {
-  "Annual solar cycle": "event-subtype-solar-year",
-  "Aspect patterns": "event-subtype-compound-aspect",
-  "Daily lunar cycle": "event-subtype-lunar-day",
-  "Daily solar cycle": "event-subtype-solar-day",
-  "Declination aspects": "aspect-rank-declination",
-  Directions: "event-subtype-direction",
-  Eclipses: "event-subtype-eclipse",
-  "Lunar apsides": "event-subtype-lunar-apsis",
-  "Major aspects": "aspect-rank-major",
-  "Minor aspects": "aspect-rank-minor",
-  "Monthly lunar cycle": "event-subtype-lunar-phase",
-  "Planetary phases": "event-subtype-synodic-phase",
-  Retrogrades: "direction-retrograde",
-  "Sign transits": "event-subtype-sign-transit",
-  "Solar apsides": "event-subtype-solar-apsis",
-  "Specialty aspects": "aspect-rank-specialty",
-  Twilight: "event-subtype-twilight",
+  "Annual solar cycle": "year-event_beltane",
+  "Aspect patterns": "aspect-type_compound",
+  "Daily lunar cycle": "lunar-day_moonrise",
+  "Daily solar cycle": "solar-day_sunrise",
+  "Declination aspects": "aspect-type_declination",
+  Directions: "direction_prograde",
+  Eclipses: "event-type_eclipse",
+  "Lunar apsides": "lunar-apsides_perigee",
+  "Major aspects": "aspect-type_major",
+  "Minor aspects": "aspect-type_minor",
+  "Monthly lunar cycle": "lunar-phase_full",
+  "Planetary phases": "synodic-phase_morning-rise",
+  Retrogrades: "direction_retrograde",
+  "Sign transits": "event-type_sign",
+  "Solar apsides": "solar-apsides_aphelion",
+  "Specialty aspects": "aspect-type_specialty",
+  Twilight: "twilight_civil-dawn",
 };
 
 function colorOf(path: string): null | string {
@@ -41,47 +42,42 @@ function eventWith(
   keys: string[],
   color: null | string = null,
 ): CalendarEventRecord {
-  return {
+  return createEventRecord({
     attributes: keys.map((key) => ({
       depth: 1,
-      id: key,
+      id: key.replace("_", "-"),
       name: key,
       names: [key],
       path: key,
     })),
     color,
-    durationMinutes: 0,
-    end: new Date("2026-03-01T00:00:00Z"),
     id: keys.join("|"),
     name: "An event",
-    note: "",
     start: new Date("2026-03-01T00:00:00Z"),
     timezone: "America/New_York",
-  };
+  });
 }
 
 describe(useEventColors, () => {
   describe(getEventColor, () => {
     it("colors an event by the kind one of its values names", () => {
       expect(
-        getEventColor(
-          eventWith(["event-subtype-compound-aspect", "body-mars"]),
-        ),
-      ).toBe(colorOf("event-subtype-compound-aspect"));
+        getEventColor(eventWith(["aspect-type_compound", "body_mars"])),
+      ).toBe(colorOf("aspect-type-compound"));
     });
 
     it("separates the kinds of aspect and the kinds of cycle", () => {
       const colors = new Set(
         [
-          "aspect-rank-major",
-          "aspect-rank-minor",
-          "aspect-rank-specialty",
-          "aspect-rank-declination",
-          "event-subtype-compound-aspect",
-          "event-subtype-solar-day",
-          "event-subtype-lunar-day",
-          "event-subtype-sign-transit",
-          "event-subtype-twilight",
+          "aspect-type_major",
+          "aspect-type_minor",
+          "aspect-type_specialty",
+          "aspect-type_declination",
+          "aspect-type_compound",
+          "solar-day_sunrise",
+          "lunar-day_moonrise",
+          "event-type_sign",
+          "twilight_civil-dawn",
         ].map((key) => getEventColor(eventWith([key]))),
       );
 
@@ -89,22 +85,29 @@ describe(useEventColors, () => {
       expect(colors.has(null)).toBe(false);
     });
 
-    it.each([
-      ["aspect-rank-major", "event-subtype-compound-aspect"],
-      ["event-subtype-direction", "direction-retrograde"],
-    ])("takes the later rule of %s and %s", (earlier, later) => {
-      expect(getEventColor(eventWith([later, earlier]))).toBe(colorOf(later));
+    it("takes the later rule of two that match", () => {
+      expect(getEventColor(eventWith(["direction_retrograde"]))).toBe(
+        colorOf("direction-retrograde"),
+      );
+    });
+
+    it("colors a station as its direction, not as a retrograde", () => {
+      expect(
+        getEventColor(
+          eventWith(["direction_retrograde", "temporality_boundary"]),
+        ),
+      ).toBe(colorOf("direction"));
     });
 
     it("does not take a key that only starts like a rule's", () => {
       expect(
-        getEventColor(eventWith(["event-subtype_sign-transitory"])),
+        getEventColor(eventWith(["event-type_signature", "directions_north"])),
       ).toBeNull();
     });
 
     it("gives none for an event no kind rule covers, whatever color it carries", () => {
-      expect(getEventColor(eventWith(["body-mars"], "#123456"))).toBeNull();
-      expect(getEventColor(eventWith(["body-mars"]))).toBeNull();
+      expect(getEventColor(eventWith(["body_mars"], "#123456"))).toBeNull();
+      expect(getEventColor(eventWith(["body_mars"]))).toBeNull();
     });
 
     it.each(EVENT_COLOR_RULES)(
@@ -128,14 +131,14 @@ describe(useEventColors, () => {
 
   describe(colorEvents, () => {
     const events = [
-      eventWith(["event-subtype-direction"], "#123456"),
-      eventWith(["body-mars"]),
+      eventWith(["direction_prograde"], "#123456"),
+      eventWith(["body_mars"]),
     ];
 
     it("colors each event when enabled", () => {
       expect(
         colorEvents(events, true).map((event) => event.color),
-      ).toStrictEqual([colorOf("event-subtype-direction"), null]);
+      ).toStrictEqual([colorOf("direction"), null]);
     });
 
     it("leaves every event uncolored when disabled, the data's color too", () => {

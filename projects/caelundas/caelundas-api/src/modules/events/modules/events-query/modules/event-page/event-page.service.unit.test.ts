@@ -2,8 +2,10 @@ import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import {
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -31,8 +33,10 @@ const PROVIDERS = [
   EventFilterMapService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 ];
 
 const TEXT = {
@@ -101,7 +105,7 @@ describe(EventPageService, () => {
     expect(sql).not.toContain("calendar_event_attributes");
   });
 
-  it("orders by each sort level first, an open-ended duration as infinite", async () => {
+  it("orders by each sort facet first, an open-ended duration as infinite", async () => {
     expect.hasAssertions();
 
     const service = await create();
@@ -140,10 +144,12 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql.split("as place0")).toHaveLength(2);
-    expect(sql).toContain(`coalesce(p.place0, ${Number.MAX_SAFE_INTEGER})`);
+    expect(sql.split(`as "number_0"`)).toHaveLength(2);
+    expect(sql).toContain(
+      `coalesce(held_1."number_0", ${Number.MAX_SAFE_INTEGER})`,
+    );
     // The links of the days alone, so other years' files are skipped.
-    expect(sql).toContain("where l.start >= (select min(b.start)");
+    expect(sql).toContain("from events e join calendar_event_attributes l");
   });
 
   it("reads every event's links for an attribute sort over no days", async () => {
@@ -156,8 +162,8 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql).toContain("place0");
-    expect(sql).not.toContain("min(b.start)");
+    expect(sql).toContain("number_0");
+    expect(sql).toContain("from calendar_event_attributes as");
   });
 
   it("leaves out a sort by a value, which places no event", async () => {
@@ -170,7 +176,7 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql).not.toContain("place0");
+    expect(sql).not.toContain("number_0");
   });
 
   it("keeps the days a plain condition ahead of the filter, and binds every value", async () => {
@@ -182,7 +188,7 @@ describe(EventPageService, () => {
     );
 
     expect(sql).toContain(
-      "from (select * from calendar_events e where e.end_local_day >= cast('2026-03-01' as date) and e.start_local_day <= cast('2026-03-31' as date)) as e where coalesce(",
+      "from calendar_events e where e.end_local_day >= cast('2026-03-01' as date) and e.start_local_day <= cast('2026-03-31' as date))",
     );
     expect(parameters).toContain("'; drop");
     expect(sql).not.toContain("drop");
@@ -202,18 +208,17 @@ describe(EventPageService, () => {
     expect(parameters).toStrictEqual([5, 10]);
   });
 
-  it("refuses a filter the builder cannot read", async () => {
+  it.each([
+    ["the builder cannot read", { field: "text", operator: "is" }],
+    ["on a sort field", { field: "sorted-name", operator: "contains" }],
+  ] as const)("refuses a filter %s", async (_name, condition) => {
     expect.hasAssertions();
 
     const service = await create();
 
     await expect(
       service.compile(
-        await query({
-          filter: {
-            condition: { field: "text", operator: "is", values: ["a"] },
-          },
-        }),
+        await query({ filter: { condition: { ...condition, values: ["a"] } } }),
       ),
     ).rejects.toThrow(BadRequestException);
   });

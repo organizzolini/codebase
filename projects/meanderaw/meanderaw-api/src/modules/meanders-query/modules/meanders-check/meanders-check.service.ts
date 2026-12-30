@@ -40,7 +40,7 @@ export class MeandersCheckService {
     const attribute = this.queryLookupService.attributeOf(catalog, field);
 
     // A root's attributes, and a value, are no attribute to compare.
-    if (attribute.level !== "attribute" || !attribute.isFilterable) {
+    if (attribute.kind !== "attribute" || !attribute.isFilterable) {
       throw this.queryLookupService.badInput(`${field} cannot be filtered by.`);
     }
 
@@ -124,6 +124,19 @@ export class MeandersCheckService {
     }
   }
 
+  /** The tree's conditions, in the order written. */
+  private conditionsOf(
+    node: FilterTreeNode,
+  ): NonNullable<FilterTreeNode["condition"]>[] {
+    const { condition, not } = node;
+    const children = node.and ?? node.or ?? (not ? [not] : []);
+
+    return [
+      ...(condition ? [condition] : []),
+      ...children.flatMap((child) => this.conditionsOf(child)),
+    ];
+  }
+
   /**
    * Whether every way of meeting the node has a condition on the attribute,
    * including or excluding: under `not`, `and` and `or` swap.
@@ -164,19 +177,6 @@ export class MeandersCheckService {
         );
       }
     }
-  }
-
-  /** The tree's conditions, in the order written. */
-  public conditionsOf(
-    node: FilterTreeNode,
-  ): NonNullable<FilterTreeNode["condition"]>[] {
-    const { condition, not } = node;
-    const children = node.and ?? node.or ?? (not ? [not] : []);
-
-    return [
-      ...(condition ? [condition] : []),
-      ...children.flatMap((child) => this.conditionsOf(child)),
-    ];
   }
 
   /** Every slug the tree names, attributes and values. */

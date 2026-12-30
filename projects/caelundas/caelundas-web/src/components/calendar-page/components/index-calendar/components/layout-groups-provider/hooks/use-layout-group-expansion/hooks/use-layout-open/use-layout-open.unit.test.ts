@@ -29,7 +29,7 @@ describe(useLayoutOpen, () => {
     ]);
   });
 
-  it("opens a group, and drops the ids a level lacks", () => {
+  it("opens a group, and drops the ids a facet lacks", () => {
     const { result } = renderHook(() => useLayoutOpen());
 
     act(() => {
@@ -45,7 +45,7 @@ describe(useLayoutOpen, () => {
     expect(result.current.state.expanded.size).toBe(0);
   });
 
-  it("reads a group open on a day only for a layout that draws a month, and drops it there too once its level lacks it", () => {
+  it("reads a group open on a day only for a layout that draws a month, and drops it there too once its facet lacks it", () => {
     const { result } = renderHook(() => ({
       month: useLayoutOpen("month"),
       table: useLayoutOpen(),
@@ -102,7 +102,7 @@ describe(useLayoutOpen, () => {
     expect([...result.current.read]).toStrictEqual(["/0:a", "/0:b"]);
   });
 
-  it("reads a year's group in each month it is open in, and drops it in all once its level lacks it", () => {
+  it("reads a year's group in each month it is open in, and drops it in all once its facet lacks it", () => {
     const { result } = renderHook(() => useLayoutOpen("year"));
 
     for (const [place, id] of [

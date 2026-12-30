@@ -12,11 +12,11 @@ export interface QueryChosenDefaults {
   sorting?: QueryState["sorting"];
 }
 
-/** A level's page and its query. */
-export interface QueryLevelPage {
-  /** The page the level is on. */
+/** A facet's page and its query. */
+export interface QueryFacetPage {
+  /** The page the facet is on. */
   page: number;
-  /** The query to read, with this level's page. */
+  /** The query to read, with this facet's page. */
   query: QueryState;
   /** Rows per page, from the URL. */
   size: number;

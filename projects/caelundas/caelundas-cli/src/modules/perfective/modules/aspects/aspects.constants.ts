@@ -168,11 +168,13 @@ export const SLOW_ASPECT_BODIES: ReadonlySet<Body> = new Set<Body>([
 
 export const COMPOSITE_ASPECT_DETECTORS_TOKEN =
   "COMPOSITE_ASPECT_DETECTORS_TOKEN";
-export const COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
-  "COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
 
 /** The minutes of a longitudes window an aspect already in progress spans. */
 export const ACTIVE_LONGITUDES_INSTANTS = ["previous", "current"] as const;
+
+/** The phase a compound boundary's description ends with, and its focal note. */
+export const PHASE_SUFFIX_PATTERN =
+  / (?:forming|dissolving)(?: \([^()]+ focal\))?$/u;
 
 /** Phase word (forming, perfective, dissolving) in an aspect's description. */
 export const PHASE_WORD_PATTERN = / (?:forming|perfective|dissolving)(?= |$)/u;

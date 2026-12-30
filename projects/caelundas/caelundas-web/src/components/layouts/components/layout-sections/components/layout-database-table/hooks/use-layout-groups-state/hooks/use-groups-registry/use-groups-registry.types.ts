@@ -11,7 +11,7 @@ export interface GroupsData {
    */
   groupIds: readonly string[];
   /**
-   * The level of each group.
+   * The facet of each group.
    */
   groupLevels: readonly number[];
 }

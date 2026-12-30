@@ -6,7 +6,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { createTemporaryDirectory, promptsMock } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  mockStandardInputTerminal,
+  promptsMock,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -14,7 +18,6 @@ import {
   runCommandLine,
 } from "../../../testing/command-harness";
 import { emptyLibrary } from "../../../testing/library-sources";
-import { mockStandardInputTerminal } from "../../../testing/mocks";
 import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
@@ -406,6 +409,18 @@ describe(LibraryCommand, () => {
         ]),
       );
     }
+
+    it("runs everything under --all in a terminal without prompting", async () => {
+      setStandardInputTerminal(true);
+
+      await runLibrary("--all");
+
+      expect(promptsMock).not.toHaveBeenCalled();
+      expect(libraryTexts.listPaths).not.toHaveBeenCalled();
+      expect(ingestCalls()).toStrictEqual(
+        Object.fromEntries(providers.map(({ name }) => [name, [{}]])),
+      );
+    });
 
     it("runs only --provider with the given --author and --text without prompting", async () => {
       await runLibrary(

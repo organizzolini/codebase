@@ -1,4 +1,4 @@
-import { expandLevels } from "../../attribute-index.utilities";
+import { expandFacets } from "../../attribute-index.utilities";
 
 import type { QueryFilterRule } from "../../../../../../query-bar.types";
 import type {
@@ -12,7 +12,7 @@ import type { UseAttributeIndexResult } from "./use-attribute-index.types";
 // 🧩 Hook
 
 /**
- * Indexes the catalog's attributes and counts their levels.
+ * Indexes the catalog's attributes and counts their facets.
  */
 export function useAttributeIndex(): UseAttributeIndexResult {
   // 🪝 Hooks
@@ -27,7 +27,7 @@ export function useAttributeIndex(): UseAttributeIndexResult {
   return {
     indexAttributes,
     isPickedRule,
-    splitLevels,
+    splitFacets,
     toChildren,
     toReferences,
   };
@@ -100,12 +100,12 @@ function isPickedRule(
 }
 
 /**
- * The levels, writing out any root that holds an attribute or its step, so that
+ * The facets, writing out any root that holds an attribute or its step, so that
  * a change to it leaves the root's others.
  */
-function splitLevels(
+function splitFacets(
   attributes: readonly Attribute[],
-  levels: readonly string[],
+  facets: readonly string[],
   { field, strip = "group" }: { field: string; strip?: "group" | "sort" },
 ): string[] {
   const steps = new Map<string, string>();
@@ -119,8 +119,8 @@ function splitLevels(
   const split = steps.get(field) ?? field;
   const next = new Set<string>();
 
-  for (const level of levels) {
-    const members = expandLevels(attributes, [level], strip);
+  for (const facet of facets) {
+    const members = expandFacets(attributes, [facet], strip);
     let isHolding = false;
 
     for (const member of members) {
@@ -128,7 +128,7 @@ function splitLevels(
     }
 
     // Anything but a root stands for itself.
-    for (const slug of isHolding ? members : [level]) next.add(slug);
+    for (const slug of isHolding ? members : [facet]) next.add(slug);
   }
 
   return [...next];

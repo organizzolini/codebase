@@ -50,7 +50,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **spot**:
 - **sunrise**: Lucide icon marking the author start year sort attribute.
 - **sunset**: Lucide icon marking the author end year sort attribute.
-- **suspense**: React's wait for data, in useSuspenseQuery, by which the dictionary route takes the catalog its loader put in the query client.
 - **tabulate**: Group forms into a table by a row key and a column key, as nonFiniteSections does for infinitives, participles, gerund and supine.
 - **translation**: An English sense of a lexeme, listed as bullets by LexemeTranslations and matched by English search.
 - **verb**: Part of speech whose forms render as a conjugation table, routed to the VerbForms component when partOfSpeech is verb.

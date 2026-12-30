@@ -1,18 +1,18 @@
-import type { UseGroupLevelsResult } from "../../../use-group-levels/use-group-levels.types";
+import type { UseGroupFacetsResult } from "../../../use-group-facets/use-group-facets.types";
 import type { ExpansionRequest } from "../../use-layout-group-expansion.types";
 
 // 🏷️ Types
 
 /**
- * What answers an Expand all: ask, level count, read, open callback.
+ * What answers an Expand all: ask, facet count, read, open callback.
  */
 export interface UseExpandAllAnswerProperties {
-  /** Reads every level beneath a parent, and answers the ids it opened. */
-  expandAll: UseGroupLevelsResult["expandAll"];
+  /** Reads every facet beneath a parent, and answers the ids it opened. */
+  expandAll: UseGroupFacetsResult["expandAll"];
   /** The last Expand all asked for; none before the first. */
   expansion: ExpansionRequest | null;
-  /** How many levels the grouping makes. */
-  levelCount: number;
+  /** How many facets the grouping makes. */
+  facetCount: number;
   /** Opens the groups a read brought in, by their ids. */
   open: (ids: readonly string[]) => void;
 }

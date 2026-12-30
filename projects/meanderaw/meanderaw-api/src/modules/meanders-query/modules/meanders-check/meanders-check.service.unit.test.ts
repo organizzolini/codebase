@@ -34,7 +34,7 @@ const attribute = (
   isRequired: false,
   isSelectable: true,
   isSortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: slug,
   note: null,
   parentId: null,
@@ -44,7 +44,7 @@ const attribute = (
 });
 
 const value = (slug: string, parentId: string): NamedAttribute =>
-  attribute(slug, { level: "value", parentId, valueType: null });
+  attribute(slug, { kind: "value", parentId, valueType: null });
 
 const ROWS = attribute("rows", {
   isRequired: true,
@@ -59,11 +59,12 @@ const ATTRIBUTES = [
   value("comb", "pattern"),
   { ...value("fret", "pattern"), isFilterable: false },
   attribute("mute", { isFilterable: false }),
-  attribute("size", { level: "root", valueType: null }),
+  attribute("size", { kind: "root", valueType: null }),
 ];
 
 const CATALOG: AttributeCatalog = {
   bySlug: new Map(ATTRIBUTES.map((found) => [found.slug, found])),
+  numbers: new Map(),
   required: [ROWS],
 };
 
@@ -205,18 +206,5 @@ describe(MeandersCheckService, () => {
         ],
       }),
     ).toStrictEqual(["rows", "4", "pattern", "arcade"]);
-  });
-
-  it("lists the tree's conditions, in the order written", async () => {
-    const service = await build();
-
-    expect(
-      service.conditionsOf({
-        or: [{ not: when("rows", IS, "4") }, when("pattern", ANY)],
-      }),
-    ).toStrictEqual([
-      { field: "rows", operator: IS, values: ["4"] },
-      { field: "pattern", operator: ANY, values: [] },
-    ]);
   });
 });

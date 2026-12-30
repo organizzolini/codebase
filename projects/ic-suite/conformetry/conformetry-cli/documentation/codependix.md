@@ -9,20 +9,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   configuration["configuration"]
   conformetry_cli["conformetry-cli"]
-  conformetry_configuration["conformetry-configuration"]
   conformetry_core["conformetry-core"]
   conformetry_examples["conformetry-examples"]
-  conformetry_generation["conformetry-generation"]
-  conformetry_output["conformetry-output"]
-  conformetry_validation["conformetry-validation"]
+  conformetry_input["conformetry-input"]
   observability["observability"]
   testing["testing"]
   conformetry_cli --> configuration
-  conformetry_cli --> conformetry_configuration
   conformetry_cli --> conformetry_core
-  conformetry_cli --> conformetry_generation
-  conformetry_cli --> conformetry_output
-  conformetry_cli --> conformetry_validation
+  conformetry_cli --> conformetry_input
   conformetry_cli --> observability
   conformetry_cli --> testing
   conformetry_examples -.-> conformetry_cli
@@ -40,50 +34,84 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 flowchart LR
   ConfigModule([ConfigModule])
   ConfigurationModule
+  ConformetryCliModule
   DifferencesModule
   DiscoveryModule
   FilesModule
   GenerateModule
   GenerationModule
   InputModule
+  InputOptionsModule
+  InputPromptingModule
+  InputSchemaModule
+  InstanceDiscoveryDirectoriesModule
+  InstanceDiscoveryLocatingModule
+  InstanceDiscoveryMatchingModule
   InstanceDiscoveryModule
   InstanceGroupModule
   InstancesModule
   InventoryModule
+  JsonComparisonModule
   JsonModule
   JupyterModule
+  JupyterNotebookModule
   LanguagesModule
   LoggerModule([LoggerModule])
-  ConformetryCliModule
   MarkdownModule
+  MarkdownNodesModule
+  MarkdownTreeModule
+  ParentModule
+  PythonBridgeModule
   PythonModule
   RenderingModule
   ReportingModule
+  RunModule
   RunnerModule
   ScoringModule
   TemplateDiscoveryModule
   TemplatesModule
   TextModule
+  TypescriptCommentsModule
   TypescriptModule
+  TypescriptNodesModule
+  TypescriptTreeModule
   ValidateModule
+  ValidationDeduplicationModule
+  ValidationFindingsModule
   ValidationModule
+  ValidationScoringModule
   ConfigurationModule --> InputModule
-  ConfigurationModule --> InstanceDiscoveryModule
-  ConfigurationModule --> InstanceGroupModule
-  ConfigurationModule --> RenderingModule
-  ConfigurationModule --> TemplateDiscoveryModule
-  FilesModule --> ConfigurationModule
+  ConfigurationModule --> InputPromptingModule
+  ConfigurationModule --> InputSchemaModule
+  ConformetryCliModule --> DiscoveryModule
+  ConformetryCliModule --> GenerateModule
+  ConformetryCliModule --> InstancesModule
+  ConformetryCliModule --> TemplatesModule
+  ConformetryCliModule --> ValidateModule
   FilesModule --> DifferencesModule
+  FilesModule --> InstanceDiscoveryModule
   GenerateModule --> ConfigurationModule
-  GenerateModule --> GenerationModule
-  GenerationModule --> ConfigurationModule
+  GenerateModule --> RunModule
+  GenerationModule --> ParentModule
+  GenerationModule --> RenderingModule
+  InputModule --> InputOptionsModule
+  InputModule --> InputPromptingModule
+  InputModule --> InputSchemaModule
+  InputPromptingModule --> InputSchemaModule
+  InstanceDiscoveryMatchingModule --> RenderingModule
+  InstanceDiscoveryMatchingModule --> TemplateDiscoveryModule
+  InstanceDiscoveryModule --> InstanceDiscoveryDirectoriesModule
+  InstanceDiscoveryModule --> InstanceDiscoveryLocatingModule
+  InstanceDiscoveryModule --> InstanceDiscoveryMatchingModule
   InstanceDiscoveryModule --> InstanceGroupModule
-  InstanceDiscoveryModule --> RenderingModule
   InstanceDiscoveryModule --> TemplateDiscoveryModule
   InstancesModule --> ConfigurationModule
-  InstancesModule --> InventoryModule
-  JsonModule --> ScoringModule
+  InstancesModule --> RunModule
+  JsonComparisonModule --> RenderingModule
+  JsonComparisonModule --> ScoringModule
+  JsonModule --> JsonComparisonModule
   JupyterModule --> JsonModule
+  JupyterModule --> JupyterNotebookModule
   JupyterModule --> MarkdownModule
   JupyterModule --> PythonModule
   LanguagesModule --> JsonModule
@@ -92,27 +120,42 @@ flowchart LR
   LanguagesModule --> PythonModule
   LanguagesModule --> TextModule
   LanguagesModule --> TypescriptModule
-  ConformetryCliModule --> DiscoveryModule
-  ConformetryCliModule --> GenerateModule
-  ConformetryCliModule --> InstancesModule
-  ConformetryCliModule --> TemplatesModule
-  ConformetryCliModule --> ValidateModule
-  MarkdownModule --> ScoringModule
-  PythonModule --> DifferencesModule
-  PythonModule --> ScoringModule
-  ReportingModule --> ScoringModule
+  MarkdownModule --> MarkdownNodesModule
+  MarkdownModule --> MarkdownTreeModule
+  MarkdownNodesModule --> RenderingModule
+  MarkdownTreeModule --> MarkdownNodesModule
+  MarkdownTreeModule --> ScoringModule
+  PythonBridgeModule --> DifferencesModule
+  PythonBridgeModule --> ScoringModule
+  PythonModule --> PythonBridgeModule
+  RunModule --> ConfigurationModule
+  RunModule --> GenerationModule
+  RunModule --> InstanceDiscoveryModule
+  RunModule --> InventoryModule
+  RunModule --> ParentModule
+  RunModule --> ReportingModule
+  RunModule --> TemplateDiscoveryModule
+  RunModule --> ValidationModule
   TemplateDiscoveryModule --> RenderingModule
   TemplatesModule --> ConfigurationModule
-  TemplatesModule --> InventoryModule
-  TypescriptModule --> ScoringModule
+  TemplatesModule --> RunModule
+  TextModule --> RenderingModule
+  TypescriptModule --> TypescriptCommentsModule
+  TypescriptModule --> TypescriptTreeModule
+  TypescriptTreeModule --> RenderingModule
+  TypescriptTreeModule --> ScoringModule
+  TypescriptTreeModule --> TypescriptNodesModule
   ValidateModule --> ConfigurationModule
-  ValidateModule --> ReportingModule
-  ValidateModule --> ValidationModule
-  ValidationModule --> ConfigurationModule
+  ValidateModule --> RunModule
   ValidationModule --> FilesModule
+  ValidationModule --> InstanceDiscoveryModule
   ValidationModule --> LanguagesModule
   ValidationModule --> RunnerModule
   ValidationModule --> ScoringModule
+  ValidationModule --> ValidationDeduplicationModule
+  ValidationModule --> ValidationFindingsModule
+  ValidationModule --> ValidationScoringModule
+  ValidationScoringModule --> ScoringModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -134,32 +177,28 @@ graph LR
   file_src_conformetry_cli_main_end_to_end_test_ts["src/conformetry-cli.main.end-to-end.test.ts"]
   file_src_conformetry_cli_main_integration_test_ts["src/conformetry-cli.main.integration.test.ts"]
   file_src_conformetry_cli_main_ts["src/conformetry-cli.main.ts"]
-  file_src_conformetry_cli_main_unit_test_ts["src/conformetry-cli.main.unit.test.ts"]
   file_src_conformetry_cli_module_ts["src/conformetry-cli.module.ts"]
   file_src_conformetry_cli_repl_ts["src/conformetry-cli.repl.ts"]
-  file_src_conformetry_cli_repl_unit_test_ts["src/conformetry-cli.repl.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_modules_generate_generate_command_ts["src/modules/generate/generate.command.ts"]
   file_src_modules_generate_generate_command_unit_test_ts["src/modules/generate/generate.command.unit.test.ts"]
-  file_src_modules_generate_generate_constants_ts["src/modules/generate/generate.constants.ts"]
   file_src_modules_generate_generate_module_ts["src/modules/generate/generate.module.ts"]
   file_src_modules_generate_generate_types_ts["src/modules/generate/generate.types.ts"]
   file_src_modules_instances_instances_command_ts["src/modules/instances/instances.command.ts"]
   file_src_modules_instances_instances_command_unit_test_ts["src/modules/instances/instances.command.unit.test.ts"]
-  file_src_modules_instances_instances_constants_ts["src/modules/instances/instances.constants.ts"]
   file_src_modules_instances_instances_module_ts["src/modules/instances/instances.module.ts"]
   file_src_modules_instances_instances_types_ts["src/modules/instances/instances.types.ts"]
   file_src_modules_templates_templates_command_ts["src/modules/templates/templates.command.ts"]
   file_src_modules_templates_templates_command_unit_test_ts["src/modules/templates/templates.command.unit.test.ts"]
-  file_src_modules_templates_templates_constants_ts["src/modules/templates/templates.constants.ts"]
   file_src_modules_templates_templates_module_ts["src/modules/templates/templates.module.ts"]
   file_src_modules_templates_templates_types_ts["src/modules/templates/templates.types.ts"]
   file_src_modules_validate_validate_command_ts["src/modules/validate/validate.command.ts"]
   file_src_modules_validate_validate_command_unit_test_ts["src/modules/validate/validate.command.unit.test.ts"]
-  file_src_modules_validate_validate_constants_ts["src/modules/validate/validate.constants.ts"]
   file_src_modules_validate_validate_module_ts["src/modules/validate/validate.module.ts"]
   file_src_modules_validate_validate_types_ts["src/modules/validate/validate.types.ts"]
+  file_testing_conformetry_cli_main_unit_test_ts["testing/conformetry-cli.main.unit.test.ts"]
   file_testing_conformetry_cli_packed_test_ts["testing/conformetry-cli.packed.test.ts"]
+  file_testing_conformetry_cli_repl_unit_test_ts["testing/conformetry-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_conformetry_cli_main_end_to_end_test_ts --> file_src_conformetry_cli_constants_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_conformetry_cli_module_ts
@@ -167,6 +206,7 @@ graph LR
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_instances_instances_command_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_templates_templates_command_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_validate_validate_command_ts
+  file_src_conformetry_cli_main_ts --> file_src_conformetry_cli_constants_ts
   file_src_conformetry_cli_main_ts --> file_src_conformetry_cli_module_ts
   file_src_conformetry_cli_module_ts --> file_src_conformetry_cli_constants_ts
   file_src_conformetry_cli_module_ts --> file_src_modules_generate_generate_module_ts
@@ -175,17 +215,14 @@ graph LR
   file_src_conformetry_cli_module_ts --> file_src_modules_validate_validate_module_ts
   file_src_conformetry_cli_repl_ts --> file_src_conformetry_cli_module_ts
   file_src_modules_generate_generate_command_ts --> file_src_conformetry_cli_constants_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_generate_generate_constants_ts
   file_src_modules_generate_generate_command_ts --> file_src_modules_generate_generate_types_ts
   file_src_modules_generate_generate_command_unit_test_ts --> file_src_modules_generate_generate_command_ts
   file_src_modules_generate_generate_module_ts --> file_src_modules_generate_generate_command_ts
   file_src_modules_instances_instances_command_ts --> file_src_conformetry_cli_constants_ts
-  file_src_modules_instances_instances_command_ts --> file_src_modules_instances_instances_constants_ts
   file_src_modules_instances_instances_command_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_instances_instances_command_unit_test_ts --> file_src_modules_instances_instances_command_ts
   file_src_modules_instances_instances_module_ts --> file_src_modules_instances_instances_command_ts
   file_src_modules_templates_templates_command_ts --> file_src_conformetry_cli_constants_ts
-  file_src_modules_templates_templates_command_ts --> file_src_modules_templates_templates_constants_ts
   file_src_modules_templates_templates_command_ts --> file_src_modules_templates_templates_types_ts
   file_src_modules_templates_templates_command_unit_test_ts --> file_src_modules_templates_templates_command_ts
   file_src_modules_templates_templates_module_ts --> file_src_modules_templates_templates_command_ts

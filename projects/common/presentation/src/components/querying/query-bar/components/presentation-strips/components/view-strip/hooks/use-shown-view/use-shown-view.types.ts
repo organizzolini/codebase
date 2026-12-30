@@ -22,7 +22,7 @@ export interface UseShownViewResult {
       isModified: UseMenuKeysResult["isModified"];
       required: ReadonlySet<QueryFilterRule>;
       setSlice: UseQueryCatalogResult["setSlice"];
-      toHref: ((next: QueryState) => string | undefined) | undefined;
+      toHref: ((next: QueryState) => string) | undefined;
     }>,
   ) => QueryCatalogNodeOption[];
   toShownView: (

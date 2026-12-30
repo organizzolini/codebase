@@ -93,6 +93,9 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
 
 // 🔑 Public Constants
 
+/** The field of the one rule that holds the days shown. */
+export const DATE_FIELD = "date";
+
 /** The operators that score, so that relevance sorts. */
 export const SCORING_OPERATORS: ReadonlySet<string> = new Set([
   ...SCORED_OPERATORS,
@@ -121,7 +124,7 @@ export const searchSchema = z.object({
         return kept.length === 0 ? undefined : { rules: kept };
       }),
   ),
-  grouping: lenient(z.object({ levels: z.array(z.string()) })),
+  grouping: lenient(z.object({ facets: z.array(z.string()) })),
   layout: z.string().catch(""),
   open: lenient(z.record(z.string(), z.number().int().min(1))),
   pagination: lenient(
@@ -138,7 +141,7 @@ export const searchSchema = z.object({
   ),
   sorting: lenient(
     z.object({
-      levels: z.array(
+      facets: z.array(
         z.object({
           field: z.string(),
           order: z.enum(ORDERS),

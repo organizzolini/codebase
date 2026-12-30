@@ -1,11 +1,10 @@
 import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
+import { HOURS_PER_HALF_DAY } from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
 import type { DerivedPeriodId } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🔐 Private Constants
-
-const HOURS_PER_HALF_DAY = 12;
 
 // 🔑 Public Constants
 
@@ -39,7 +38,7 @@ export const DERIVED_KEY_FORMATS: Readonly<
 export const NATURAL_COLLATOR = new Intl.Collator("en-US", { numeric: true });
 
 /**
- * Where events with no value at a level sort: last.
+ * Where events with no value at a facet sort: last.
  */
 export const NO_GROUP_RANK = "￿";
 

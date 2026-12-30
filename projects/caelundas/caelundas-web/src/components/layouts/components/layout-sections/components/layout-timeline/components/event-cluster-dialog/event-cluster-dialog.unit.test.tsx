@@ -1,21 +1,20 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { EventClusterDialog } from "./event-cluster-dialog";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const MEMBER: CalendarEventRecord = {
-  attributes: [],
+const MEMBER: CalendarEventRecord = createEventRecord({
   color: "#f43f5e",
-  durationMinutes: 0,
-  end: new Date("2026-03-03T10:00:00.000Z"),
   id: "event-mars-square-saturn",
   name: "Mars Square Saturn",
   note: "Mars and Saturn stand ninety degrees apart",
   start: new Date("2026-03-03T10:00:00.000Z"),
   timezone: "America/New_York",
-};
+});
 
 describe(EventClusterDialog, () => {
   it("applies its class name", () => {

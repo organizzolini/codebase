@@ -8,9 +8,11 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   configuration["configuration"]
+  meanderaw_api["meanderaw-api"]
   meanderaw_cli["meanderaw-cli"]
   meanderaw_core["meanderaw-core"]
   testing["testing"]
+  meanderaw_api --> meanderaw_core
   meanderaw_cli --> meanderaw_core
   meanderaw_core --> configuration
   meanderaw_core --> testing
@@ -45,10 +47,12 @@ flowchart LR
 <!-- codependix:start name="codependix-file-imports" -->
 ```mermaid
 graph LR
-  file_callidescope_config_ts["callidescope.config.ts"]
-  file_codometer_config_ts["codometer.config.ts"]
-  file_coinagerie_config_ts["coinagerie.config.ts"]
-  file_eslint_config_ts["eslint.config.ts"]
+  file_configuration_callidescope_config_ts["configuration/callidescope.config.ts"]
+  file_configuration_codependix_config_ts["configuration/codependix.config.ts"]
+  file_configuration_codometer_config_ts["configuration/codometer.config.ts"]
+  file_configuration_coinagerie_config_ts["configuration/coinagerie.config.ts"]
+  file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
+  file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_code_code_constants_ts["src/modules/code/code.constants.ts"]
@@ -76,19 +80,15 @@ graph LR
   file_src_modules_svg_svg_service_ts["src/modules/svg/svg.service.ts"]
   file_src_modules_svg_svg_service_unit_test_ts["src/modules/svg/svg.service.unit.test.ts"]
   file_src_modules_svg_svg_types_ts["src/modules/svg/svg.types.ts"]
-  file_src_modules_symmetry_symmetry_constants_ts["src/modules/symmetry/symmetry.constants.ts"]
   file_src_modules_symmetry_symmetry_module_ts["src/modules/symmetry/symmetry.module.ts"]
   file_src_modules_symmetry_symmetry_service_ts["src/modules/symmetry/symmetry.service.ts"]
   file_src_modules_symmetry_symmetry_service_unit_test_ts["src/modules/symmetry/symmetry.service.unit.test.ts"]
   file_src_modules_symmetry_symmetry_types_ts["src/modules/symmetry/symmetry.types.ts"]
-  file_src_modules_tile_tile_constants_ts["src/modules/tile/tile.constants.ts"]
   file_src_modules_tile_tile_module_ts["src/modules/tile/tile.module.ts"]
   file_src_modules_tile_tile_service_ts["src/modules/tile/tile.service.ts"]
   file_src_modules_tile_tile_service_unit_test_ts["src/modules/tile/tile.service.unit.test.ts"]
   file_src_modules_tile_tile_types_ts["src/modules/tile/tile.types.ts"]
-  file_testing_setup_ts["testing/setup.ts"]
   file_testing_tiles_ts["testing/tiles.ts"]
-  file_vitest_config_ts["vitest.config.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_code_code_module_ts --> file_src_modules_code_code_service_ts
   file_src_modules_code_code_module_ts --> file_src_modules_symmetry_symmetry_module_ts
@@ -129,10 +129,8 @@ graph LR
   file_src_modules_matrix_matrix_module_ts --> file_src_modules_matrix_matrix_service_ts
   file_src_modules_matrix_matrix_service_ts --> file_src_modules_code_code_service_ts
   file_src_modules_matrix_matrix_service_ts --> file_src_modules_code_code_types_ts
-  file_src_modules_matrix_matrix_service_ts --> file_src_modules_matrix_matrix_constants_ts
   file_src_modules_matrix_matrix_service_ts --> file_src_modules_matrix_matrix_types_ts
   file_src_modules_matrix_matrix_service_unit_test_ts --> file_src_modules_code_code_service_ts
-  file_src_modules_matrix_matrix_service_unit_test_ts --> file_src_modules_matrix_matrix_constants_ts
   file_src_modules_matrix_matrix_service_unit_test_ts --> file_src_modules_matrix_matrix_service_ts
   file_src_modules_matrix_matrix_service_unit_test_ts --> file_src_modules_symmetry_symmetry_service_ts
   file_src_modules_matrix_matrix_service_unit_test_ts --> file_src_modules_tile_tile_service_ts
@@ -149,9 +147,7 @@ graph LR
   file_src_modules_symmetry_symmetry_service_unit_test_ts --> file_src_modules_tile_tile_service_ts
   file_src_modules_symmetry_symmetry_service_unit_test_ts --> file_testing_tiles_ts
   file_src_modules_tile_tile_module_ts --> file_src_modules_tile_tile_service_ts
-  file_src_modules_tile_tile_service_ts --> file_src_modules_tile_tile_constants_ts
   file_src_modules_tile_tile_service_ts --> file_src_modules_tile_tile_types_ts
-  file_src_modules_tile_tile_service_unit_test_ts --> file_src_modules_tile_tile_constants_ts
   file_src_modules_tile_tile_service_unit_test_ts --> file_src_modules_tile_tile_service_ts
   file_src_modules_tile_tile_service_unit_test_ts --> file_src_modules_tile_tile_types_ts
   file_src_modules_tile_tile_service_unit_test_ts --> file_testing_tiles_ts

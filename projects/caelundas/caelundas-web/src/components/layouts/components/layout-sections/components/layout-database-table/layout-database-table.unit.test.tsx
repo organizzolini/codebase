@@ -3,11 +3,13 @@ import { use } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  DERIVED_FACETS,
-  facet,
-  facetValue,
+  attributeValue,
+  DERIVED_ATTRIBUTES,
+  valuedAttribute,
 } from "../../../../../../../testing/calendar/calendar-builders";
-import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { queryTableRows } from "../../../../../../../testing/calendar/calendar-page";
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 import { LayoutGroupsContext } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
 
@@ -18,9 +20,9 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { useGroupLevels as UseGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
+import type { useGroupFacets as UseGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
+import type { UseGroupFacetsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.types";
 import type { LayoutGroupsValue } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
 
@@ -28,33 +30,33 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-const { useGroupLevels } = vi.hoisted(() => ({
-  useGroupLevels: vi.fn<typeof UseGroupLevels>(),
+const { useGroupFacets } = vi.hoisted(() => ({
+  useGroupFacets: vi.fn<typeof UseGroupFacets>(),
 }));
 
 vi.mock(
-  import("../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels"),
-  () => ({ useGroupLevels }),
+  import("../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets"),
+  () => ({ useGroupFacets }),
 );
 
-// The levels are mocked, so what the load read for them is only that there was a tree.
+// The facets are mocked, so what the load read for them is only that there was a tree.
 const LOADED_TREE: GroupTree = {
   query: { days: ["2026-03-01", "2026-03-31"] },
   store: emptyStore(""),
 };
 
-const FACETS = [
-  ...DERIVED_FACETS,
-  facet({
+const VALUED_ATTRIBUTES = [
+  ...DERIVED_ATTRIBUTES,
+  valuedAttribute({
     id: "type",
     name: "Type",
     values: [
-      facetValue({
+      attributeValue({
         count: 2,
         id: "aspect",
         name: "Aspect",
       }),
-      facetValue({
+      attributeValue({
         count: 1,
         id: "ingress",
         name: "Ingress",
@@ -69,7 +71,7 @@ function event(
 ): CalendarEventRecord {
   const at = new Date("2026-03-04T10:00:00.000Z");
 
-  return {
+  return createEventRecord({
     attributes: [
       {
         depth: 1,
@@ -79,15 +81,10 @@ function event(
         path: attribute.id,
       },
     ],
-    color: null,
-    durationMinutes: 0,
-    end: at,
     id,
     name: `Event ${id}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 const FIRST = event("a", { id: "aspect", name: "Aspect" });
@@ -95,26 +92,23 @@ const SECOND = event("b", { id: "aspect", name: "Aspect" });
 const THIRD = event("c", { id: "ingress", name: "Ingress" });
 const EVENTS = [FIRST, SECOND, THIRD];
 
-/** The table rows holding an event, which hold one cell's content for each column. */
-function eventRows(): HTMLElement[] {
-  return [
-    ...new Set(
-      screen
-        .queryAllByTestId("event-database")
-        .flatMap((cell) => cell.closest("tr") ?? []),
-    ),
-  ];
-}
-
-/** The table rows holding a group, which hold one cell's content for each column. */
-function groupRows(): HTMLElement[] {
-  return [
-    ...new Set(
-      screen
-        .queryAllByTestId("event-group-database")
-        .flatMap((cell) => cell.closest("tr") ?? []),
-    ),
-  ];
+/**
+ * What the facets hold: the groups the API read at the top.
+ */
+function facets(
+  groups: LoadedGroup[],
+  loadMoreEvents = vi.fn(),
+): UseGroupFacetsResult {
+  return {
+    error: null,
+    expandAll: vi.fn(),
+    failed: new Set<string>(),
+    groups,
+    loadMore: vi.fn(),
+    loadMoreEvents,
+    pages: new Map(),
+    retry: vi.fn(),
+  };
 }
 
 /**
@@ -141,25 +135,6 @@ function leaf(
   };
 }
 
-/**
- * What the levels hold: the groups the API read at the top.
- */
-function levels(
-  groups: LoadedGroup[],
-  loadMoreEvents = vi.fn(),
-): UseGroupLevelsResult {
-  return {
-    error: null,
-    expandAll: vi.fn(),
-    failed: new Set<string>(),
-    groups,
-    loadMore: vi.fn(),
-    loadMoreEvents,
-    pages: new Map(),
-    retry: vi.fn(),
-  };
-}
-
 function positions(): string[] {
   return screen
     .getAllByTestId("table-position-pill")
@@ -173,11 +148,11 @@ function renderTable(
     <LayoutDatabaseTable
       anchor={new Date("2026-03-01T12:00:00.000Z")}
       events={EVENTS}
-      facets={FACETS}
-      grouping={{ levels: [] }}
+      grouping={{ facets: [] }}
       onNavigationChange={() => {}}
       timeZone="UTC"
       tree={LOADED_TREE}
+      valuedAttributes={VALUED_ATTRIBUTES}
       {...properties}
     />,
   );
@@ -185,9 +160,9 @@ function renderTable(
 
 describe(LayoutDatabaseTable, () => {
   beforeEach(() => {
-    useGroupLevels.mockReset();
-    useGroupLevels.mockReturnValue(
-      levels([leaf("/0:aspect", [FIRST, SECOND]), leaf("/0:ingress", [THIRD])]),
+    useGroupFacets.mockReset();
+    useGroupFacets.mockReturnValue(
+      facets([leaf("/0:aspect", [FIRST, SECOND]), leaf("/0:ingress", [THIRD])]),
     );
   });
 
@@ -197,11 +172,11 @@ describe(LayoutDatabaseTable, () => {
         anchor={new Date("2026-03-01T12:00:00.000Z")}
         className="layout-database-table"
         events={[]}
-        facets={[]}
-        grouping={{ levels: [] }}
+        grouping={{ facets: [] }}
         onNavigationChange={() => {}}
         timeZone="UTC"
         tree={null}
+        valuedAttributes={[]}
       />,
     );
 
@@ -211,8 +186,8 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("shows the loading state while a grouped table has no tree from the load", () => {
-    useGroupLevels.mockReturnValue({ ...levels([]), groups: null });
-    renderTable({ grouping: { levels: ["type"] }, tree: null });
+    useGroupFacets.mockReturnValue({ ...facets([]), groups: null });
+    renderTable({ grouping: { facets: ["type"] }, tree: null });
 
     expect(
       screen.getByTestId("layout-database-table").getAttribute("aria-busy"),
@@ -250,7 +225,7 @@ describe(LayoutDatabaseTable, () => {
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["#", "Name", "Start", "End"]);
-    expect(eventRows()).toHaveLength(3);
+    expect(queryTableRows("event-database")).toHaveLength(3);
     expect(screen.queryByTestId("event-group-database")).toBeNull();
   });
 
@@ -263,10 +238,10 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("opens no group at first, and shows just the headers", () => {
-    renderTable({ grouping: { levels: ["type"] } });
+    renderTable({ grouping: { facets: ["type"] } });
 
-    expect(groupRows()).toHaveLength(2);
-    expect(eventRows()).toHaveLength(0);
+    expect(queryTableRows("event-group-database")).toHaveLength(2);
+    expect(queryTableRows("event-database")).toHaveLength(0);
     // The group rows say the counts the API gave, not ones counted from events.
     expect(screen.getAllByTestId("table-group-count")[0]?.textContent).toBe(
       "2 distinct",
@@ -287,30 +262,30 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("opens and closes a group when its header is pressed", () => {
-    renderTable({ grouping: { levels: ["type"] } });
+    renderTable({ grouping: { facets: ["type"] } });
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-    expect(eventRows()).toHaveLength(2);
+    expect(queryTableRows("event-database")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: /Ingress/u }));
 
-    expect(eventRows()).toHaveLength(3);
+    expect(queryTableRows("event-database")).toHaveLength(3);
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-    expect(eventRows()).toHaveLength(1);
+    expect(queryTableRows("event-database")).toHaveLength(1);
   });
 
   it("shows a group a second table of the same provider opened", () => {
     const properties = {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
-      facets: FACETS,
-      grouping: { levels: ["type"] },
+      grouping: { facets: ["type"] },
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: LOADED_TREE,
+      valuedAttributes: VALUED_ATTRIBUTES,
     };
 
     render(
@@ -332,7 +307,7 @@ describe(LayoutDatabaseTable, () => {
         .map((header) => header.getAttribute("aria-expanded")),
     ).toStrictEqual(["true", "true"]);
     // No group opens of itself, so only the Ingress group's one event shows, in each table.
-    expect(eventRows()).toHaveLength(2);
+    expect(queryTableRows("event-database")).toHaveLength(2);
   });
 
   it("titles the days it lists to the toolbar", () => {
@@ -375,11 +350,11 @@ describe(LayoutDatabaseTable, () => {
           <LayoutDatabaseTable
             anchor={new Date("2026-03-01T12:00:00.000Z")}
             events={events}
-            facets={FACETS}
-            grouping={{ levels: [] }}
+            grouping={{ facets: [] }}
             onNavigationChange={() => {}}
             timeZone="UTC"
             tree={LOADED_TREE}
+            valuedAttributes={VALUED_ATTRIBUTES}
             {...extra}
           />
         </LayoutGroupsProvider>
@@ -389,7 +364,7 @@ describe(LayoutDatabaseTable, () => {
     it("shows every event of an ungrouped page, numbered from where the page starts", () => {
       render(tree(many, { firstPosition: 301 }));
 
-      expect(eventRows()).toHaveLength(250);
+      expect(queryTableRows("event-database")).toHaveLength(250);
       expect(screen.queryByTestId("table-more-row")).toBeNull();
       expect(positions().slice(0, 2)).toStrictEqual(["301", "302"]);
       expect(positions().at(-1)).toBe("550");
@@ -404,8 +379,8 @@ describe(LayoutDatabaseTable, () => {
     it("shows a page of a group's events and asks for the next page of them when pressed", () => {
       const loadMoreEvents = vi.fn();
 
-      useGroupLevels.mockReturnValue(
-        levels(
+      useGroupFacets.mockReturnValue(
+        facets(
           [
             leaf("/0:aspect", many.slice(0, 100), {
               count: 3,
@@ -417,10 +392,10 @@ describe(LayoutDatabaseTable, () => {
           loadMoreEvents,
         ),
       );
-      render(tree(many, { grouping: { levels: ["type"] } }));
+      render(tree(many, { grouping: { facets: ["type"] } }));
       fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-      expect(eventRows()).toHaveLength(100);
+      expect(queryTableRows("event-database")).toHaveLength(100);
 
       fireEvent.click(
         screen
@@ -432,7 +407,7 @@ describe(LayoutDatabaseTable, () => {
     });
 
     it("draws from the tree the load read, whatever the link's own columns and days say", () => {
-      const grouping = { levels: ["type"] };
+      const grouping = { facets: ["type"] };
       const { rerender } = render(tree(many, { grouping }));
 
       rerender(
@@ -440,13 +415,13 @@ describe(LayoutDatabaseTable, () => {
       );
 
       expect(
-        useGroupLevels.mock.calls.every(([given]) => given === LOADED_TREE),
+        useGroupFacets.mock.calls.every(([given]) => given === LOADED_TREE),
       ).toBe(true);
     });
 
     it("lists only the groups the API read", () => {
-      useGroupLevels.mockReturnValue(levels([leaf("/0:aspect", [FIRST])]));
-      render(tree([], { grouping: { levels: ["type"] } }));
+      useGroupFacets.mockReturnValue(facets([leaf("/0:aspect", [FIRST])]));
+      render(tree([], { grouping: { facets: ["type"] } }));
 
       expect(
         screen.getAllByRole("button", { name: /Aspect|Ingress/u }),

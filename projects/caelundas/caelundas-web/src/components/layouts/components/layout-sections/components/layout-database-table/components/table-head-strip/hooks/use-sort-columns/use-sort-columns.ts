@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import type {
-  SortLevelInput,
+  SortingFacetInput,
   SortOrder,
 } from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
@@ -43,7 +43,7 @@ export function useSortColumns(): UseSortColumnsResult {
 
   // Whether a sort orders by the target.
   const isSameTarget = useCallback(
-    (sort: SortLevelInput, target: SortTarget): boolean =>
+    (sort: SortingFacetInput, target: SortTarget): boolean =>
       sort.field === target.field,
     [],
   );
@@ -51,9 +51,9 @@ export function useSortColumns(): UseSortColumnsResult {
   // The sorts without the column's, or nothing when none are left.
   const clearColumnSort = useCallback(
     (
-      sort: readonly SortLevelInput[],
+      sort: readonly SortingFacetInput[],
       column: TableColumn,
-    ): SortLevelInput[] | undefined => {
+    ): SortingFacetInput[] | undefined => {
       const target = getColumnSort(column);
       const rest =
         target === undefined
@@ -68,10 +68,10 @@ export function useSortColumns(): UseSortColumnsResult {
   // The sorts with the column's put first in a direction, replacing its earlier entry.
   const setColumnSort = useCallback(
     (
-      sort: readonly SortLevelInput[],
+      sort: readonly SortingFacetInput[],
       column: TableColumn,
       direction: SortOrder,
-    ): SortLevelInput[] => {
+    ): SortingFacetInput[] => {
       const target = getColumnSort(column);
 
       if (target === undefined) {

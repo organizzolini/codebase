@@ -2,26 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
 import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
 import { JsonService } from "./json.service";
 import { JsonComparisonService } from "./modules/json-comparison/json-comparison.service";
-
-import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
-
-function createDocument(args: {
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return {
-    filename: "tsconfig.json",
-    instance: args.instance,
-    instanceFilePath: "/project/tsconfig.json",
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: "/templates/tsconfig.json",
-  };
-}
 
 describe(JsonService, () => {
   let service: JsonService;
@@ -53,7 +39,7 @@ describe(JsonService, () => {
   it("accepts an instance that is a superset of the template", () => {
     expect(
       service.validateDocument(
-        createDocument({
+        preparedDocument("tsconfig.json", {
           instance: '{"a": 1, "b": 2}',
           renderedTemplate: '{"a": 1}',
         }),
@@ -63,7 +49,10 @@ describe(JsonService, () => {
 
   it("reports a missing key", () => {
     const { differences } = service.validateDocument(
-      createDocument({ instance: "{}", renderedTemplate: '{"a": 1}' }),
+      preparedDocument("tsconfig.json", {
+        instance: "{}",
+        renderedTemplate: '{"a": 1}',
+      }),
     );
 
     expect(differences).toHaveLength(1);
@@ -73,7 +62,7 @@ describe(JsonService, () => {
   it("reads comments, so a commented tsconfig parses", () => {
     expect(
       service.validateDocument(
-        createDocument({
+        preparedDocument("tsconfig.json", {
           instance: '{\n  // a comment\n  "a": 1\n}',
           renderedTemplate: '{"a": 1}',
         }),
@@ -84,7 +73,7 @@ describe(JsonService, () => {
   it("captures a value and an array entry a placeholder value stands in for", () => {
     const value = new RenderingService().createPlaceholderValue();
     const result = service.validateDocument(
-      createDocument({
+      preparedDocument("tsconfig.json", {
         instance: '{ "name": "@scope/alpha", "tags": ["scope:alpha"] }',
         renderedTemplate: `{ "name": "@scope/${value}", "tags": ["scope:${value}"] }`,
       }),

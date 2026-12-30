@@ -3,6 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   findSubjectNamed,
+  rowIdNamed,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
 } from "../../../../../../../testing/affirmancy-database.fixture";
 
@@ -11,9 +14,6 @@ import { Rune } from "./modules/rune/rune.entities";
 import { RuneService } from "./rune.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
 
 const TABLE_NAMES = ["rune_aetts", "runes"];
 
@@ -53,35 +53,9 @@ const AETT_NAMES = {
 
 let database: DatabaseTestingModule;
 
-/** The ids of the rows a statement of the form `SELECT id ...` selects. */
-async function idOf(table: string, name: string): Promise<string> {
-  const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
-  );
-
-  return rows[0]?.id ?? "";
-}
-
 /** Runs the seed as the CLI does. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(RuneService).seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the tables this module owns, so two snapshots can be compared. */
-async function snapshotTables(columns = "*"): Promise<unknown[][]> {
-  return Promise.all(
-    TABLE_NAMES.map(async (tableName) => {
-      const rows: unknown[] = await database.dataSource.query(
-        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      );
-
-      return rows;
-    }),
-  );
+  await seedServices(database, [RuneService]);
 }
 
 describe(RuneService, () => {
@@ -97,27 +71,23 @@ describe(RuneService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("seeding", () => {
-    it("names the tables in plural snake case and holds every rune and aett", async () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => TABLE_NAMES.includes(tableName))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(TABLE_NAMES);
+    it("holds every rune and aett", async () => {
       await expect(database.repository(Rune).count()).resolves.toBe(24);
       await expect(database.repository(RuneAett).count()).resolves.toBe(3);
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs a rune's aett, keeping every row", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const secondAett = await database
         .repository(RuneAett)
         .findOneByOrFail({ name: AETT_NAMES.Second });
@@ -125,12 +95,14 @@ describe(RuneService, () => {
       await database
         .repository(Rune)
         .update(
-          { id: await idOf("runes", "Fehu (Wealth)") },
+          { id: await rowIdNamed(database, "runes", "Fehu (Wealth)") },
           { aett: secondAett },
         );
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(
         database.repository(Rune).findOneOrFail({
           relations: { aett: true },

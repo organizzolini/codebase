@@ -42,8 +42,8 @@ const itemSchema = z.object({
 /** What a test asks of one read. */
 export interface Asked {
   attributes?: string[];
+  facets?: string[];
   filtering?: Node[];
-  levels?: string[];
   metrics?: string[];
   page?: number;
   path?: string[];
@@ -85,31 +85,31 @@ export function toFiltering(items: unknown): undefined | { root: Node } {
 }
 
 /**
- * The recorded levels as the shared grouping.
- * @throws for a level of anything but one whole field, all a grouping holds.
+ * The recorded facets as the shared grouping.
+ * @throws for a facet of anything but one whole field, all a grouping holds.
  */
-export function toGrouping(levels: readonly (readonly string[])[]): {
-  levels: string[];
+export function toGrouping(facets: readonly (readonly string[])[]): {
+  facets: string[];
 } {
-  const names = levels.map((entries) => {
+  const names = facets.map((entries) => {
     const [entry = ""] = entries;
     const field = fieldOf(entry);
 
     if (entries.length !== 1 || toExternalKey(entry) !== field) {
-      throw new Error(`No level holds ${entries.join(" and ")}.`);
+      throw new Error(`No facet holds ${entries.join(" and ")}.`);
     }
 
     return field;
   });
 
-  return { levels: names };
+  return { facets: names };
 }
 
 /** The variables of one read: its filter nodes all holding, over one page. */
 export function toVariables({
   attributes,
+  facets,
   filtering = [],
-  levels,
   metrics,
   page = 1,
   path,
@@ -120,11 +120,11 @@ export function toVariables({
     metrics,
     query: {
       ...(filtering.length > 0 && { filtering: { root: { and: filtering } } }),
-      ...(levels && { grouping: { levels } }),
+      ...(facets && { grouping: { facets } }),
       pagination: { page, size },
       path,
       ...(attributes && { selecting: { attributes } }),
-      ...(sorting && { sorting: { levels: sorting } }),
+      ...(sorting && { sorting: { facets: sorting } }),
     },
   };
 }

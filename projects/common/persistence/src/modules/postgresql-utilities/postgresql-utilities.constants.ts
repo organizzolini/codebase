@@ -92,6 +92,36 @@ export const POSTGRES_REFERENCING_TABLES_SCHEMA = z.array(
   z.object({ table: z.string() }),
 );
 
+/** The views reading tables `$1`, however indirectly, each before what it reads. */
+export const POSTGRES_READING_VIEWS_SQL = `WITH RECURSIVE replaced AS (
+  SELECT to_regclass(format('%I.%I', split_part(name, '.', 1), substr(name, strpos(name, '.') + 1)))::oid AS id
+  FROM unnest($1::text[]) AS name
+), reading AS (
+  SELECT id, 0 AS depth FROM replaced
+  UNION
+  SELECT rule.ev_class, reading.depth + 1
+  FROM reading
+  JOIN pg_catalog.pg_depend AS dependency
+    ON dependency.refclassid = 'pg_catalog.pg_class'::regclass
+    AND dependency.refobjid = reading.id
+    AND dependency.classid = 'pg_catalog.pg_rewrite'::regclass
+  JOIN pg_catalog.pg_rewrite AS rule
+    ON rule.oid = dependency.objid AND rule.ev_type = '1' AND rule.ev_class <> reading.id
+)
+SELECT format('%I.%I', namespace.nspname, view.relname) AS name,
+  format('DROP %s %I.%I;', CASE view.relkind WHEN 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END, namespace.nspname, view.relname) AS drop
+FROM reading
+JOIN pg_catalog.pg_class AS view ON view.oid = reading.id
+JOIN pg_catalog.pg_namespace AS namespace ON namespace.oid = view.relnamespace
+WHERE NOT EXISTS (SELECT 1 FROM replaced WHERE replaced.id = view.oid)
+GROUP BY namespace.nspname, view.relname, view.relkind
+ORDER BY max(reading.depth) DESC, 1`;
+
+/** The rows `POSTGRES_READING_VIEWS_SQL` resolves. */
+export const POSTGRES_READING_VIEWS_SCHEMA = z.array(
+  z.object({ drop: z.string(), name: z.string() }),
+);
+
 /** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
 export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
 
@@ -148,16 +178,6 @@ export class PostgresTableNameError extends Error {
   }
 }
 
-/** Restored tables whose triggers did not all run, and the SQL that runs them. */
-export class PostgresTriggersError extends Error {
-  constructor(detail: string, statements: readonly string[]) {
-    super(
-      `The tables were restored, but running their triggers failed, so copies those triggers maintain are stale: ${detail}. To run them, run in the target: ${statements.join("; ")}`,
-    );
-    this.name = PostgresTriggersError.name;
-  }
-}
-
 /**
  * A truncate that could not connect or run, carrying the driver's own
  * error text with credentials masked. The truncate did not take effect.
@@ -178,6 +198,14 @@ export class PostgresUriError extends Error {
   constructor(option: string, reason: string) {
     super(`${option} ${reason}`);
     this.name = PostgresUriError.name;
+  }
+}
+
+/** A lookup of the views reading some tables that could not connect or run. */
+export class PostgresViewsError extends Error {
+  constructor(detail: string) {
+    super(`Could not list the views that read the tables: ${detail}`);
+    this.name = PostgresViewsError.name;
   }
 }
 

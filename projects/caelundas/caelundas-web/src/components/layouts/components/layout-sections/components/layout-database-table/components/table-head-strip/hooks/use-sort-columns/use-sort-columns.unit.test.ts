@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { lastWritten } from "../../../../../../../../../../../testing/calendar/calendar-event-query";
 
 import { useSortColumns } from "./use-sort-columns";
@@ -27,12 +29,7 @@ describe(useSortColumns, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useSortColumns());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
+    expect(readChangedMembers(() => useSortColumns())).toStrictEqual([]);
   });
 
   it("sorts a column first and clears it again", () => {

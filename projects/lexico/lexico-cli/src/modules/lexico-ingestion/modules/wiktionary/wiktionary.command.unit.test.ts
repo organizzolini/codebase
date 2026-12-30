@@ -1,8 +1,14 @@
-import * as cheerio from "cheerio";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { stubFetch } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
@@ -12,18 +18,67 @@ import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.ser
 
 import { WiktionaryCommand } from "./wiktionary.command";
 
+import type { WiktionaryCommandOptions } from "./wiktionary.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { AnyNode, Element } from "domhandler";
+
+/** How the site answers one request. */
+type Answer = () => Promise<Response> | Response;
+
+const HOST = "https://en.wiktionary.org";
+
+const AMO =
+  '<div class="mw-heading"><h2 id="Latin">Latin</h2></div><p>amo</p><hr><p>English</p>';
+
+/** The address a category is listed at, from a word on. */
+function categoryPath(from = "a", title = "Latin_lemmas"): string {
+  return `/w/index.php?title=Category:${title}&pagefrom=${from}`;
+}
+
+/** A category's listing: its links, and the address of its next page. */
+function listing(links: [href: string, word: string][], next?: string): string {
+  const items = links.map(
+    ([href, word]) => `<li><a href="${href}">${word}</a></li>`,
+  );
+  return `<div id="mw-pages"><div class="mw-category"><div class="mw-category-group"><ul>${items.join("")}</ul></div></div></div>${next ? `<a href="${next}">next page</a>` : ""}`;
+}
 
 describe(WiktionaryCommand, () => {
   let command: WiktionaryCommand;
-  const pagesService = { save: vi.fn<() => Promise<void>>() };
+  let logger: BuiltTestingModule<WiktionaryCommand>["logger"];
+  const pagesService = {
+    save: vi.fn<(page: { word: string }) => Promise<void>>(),
+  };
   const providers = [
     StoredTextService,
     { provide: WiktionaryPagesService, useValue: pagesService },
     IngestionRunService,
   ];
-  let logger: BuiltTestingModule<WiktionaryCommand>["logger"];
+  const ALL_LETTERS = { end: "lemma/z", start: "lemma/a" };
+  const fetchMock = vi.fn<(url: string, init?: object) => Promise<Response>>();
+
+  /**
+   * Runs the command, without its pauses, on a site answering each path with
+   * its next answer, the last one from then on.
+   */
+  async function scrape(
+    site: Record<string, Answer | string>,
+    options: WiktionaryCommandOptions = ALL_LETTERS,
+  ): Promise<void> {
+    fetchMock.mockImplementation(async (url) => {
+      const answer = site[url.slice(HOST.length)] ?? listing([]);
+      return typeof answer === "string" ? new Response(answer) : await answer();
+    });
+    const [run] = await Promise.allSettled([
+      command.run([], options),
+      vi.runAllTimersAsync(),
+    ]);
+    if (run.status === "rejected") throw run.reason;
+  }
+
+  /** The words stored so far. */
+  function stored(): string[] {
+    return pagesService.save.mock.calls.map(([{ word }]) => word);
+  }
 
   beforeAll(async () => {
     const built = await buildTestingModule(WiktionaryCommand, { providers });
@@ -34,15 +89,13 @@ describe(WiktionaryCommand, () => {
 
   beforeEach(() => {
     resetCommandTestHarness();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.useFakeTimers();
   });
 
-  const getRequiredElement = (element: Element | undefined): Element => {
-    if (!element) {
-      throw new Error("Expected anchor element");
-    }
-
-    return element;
-  };
+  afterEach(() => {
+    resetCommandTestHarness({ useRealTimers: true });
+  });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WiktionaryCommand, {
@@ -56,890 +109,109 @@ describe(WiktionaryCommand, () => {
     await expectLoggerContext(WiktionaryCommand, { providers });
   });
 
-  it("should save the word's page with its html", async () => {
-    const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
-
-    await (
-      command as unknown as {
-        saveWiktionaryPage: (
-          page: { category: string; href: string; word: string },
-          section: cheerio.Cheerio<AnyNode>,
-          cheerioApi: cheerio.CheerioAPI,
-        ) => Promise<void>;
-      }
-    ).saveWiktionaryPage(
-      { category: "lemma", href: "/wiki/amo#Latin", word: "Amo" },
-      $("#Latin"),
-      $,
-    );
-
-    expect(pagesService.save).toHaveBeenCalledExactlyOnceWith({
-      category: "lemma",
-      href: "/wiki/amo#Latin",
-      html: '<div class="Amo"><div id="Latin"><p>latin content</p></div></div>',
-      word: "Amo",
-    });
-    expect(logger.info).toHaveBeenCalledWith("💬 Ingested word", undefined, {
-      word: "Amo",
-    });
-  });
-
-  it("should skip reconstruction and appendix links", async () => {
-    const ingestWordSpy = vi.spyOn(
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      },
-      "ingestWord",
-    );
-
-    const $ = cheerio.load(
-      '<a href="/wiki/Reconstruction:foo">Reconstruction:Foo</a>',
-    );
-    const a = getRequiredElement($("a").get(0));
-
-    await (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(a, $, "lemma");
-
-    expect(ingestWordSpy).not.toHaveBeenCalled();
-  });
-
-  it("should skip links with slash in word", async () => {
-    const ingestWordSpy = vi.spyOn(
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      },
-      "ingestWord",
-    );
-
-    const $ = cheerio.load('<a href="/wiki/amo">am/o</a>');
-    const a = getRequiredElement($("a").get(0));
-
-    await (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(a, $, "lemma");
-
-    expect(ingestWordSpy).not.toHaveBeenCalled();
-  });
-
-  it("should warn when href points to index page", async () => {
-    await (
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).ingestWord("amo", "/w/index.php?title=amo", "lemma");
-
-    expect(logger.warn).toHaveBeenCalledWith(
-      "🌐 Missing wiktionary page for word",
-      undefined,
-      {
-        word: "amo",
-      },
-    );
-  });
-
-  it("should warn when latin section is missing", async () => {
-    vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null | {
-          $: cheerio.CheerioAPI;
-          section: cheerio.Cheerio<AnyNode>;
-        }>;
-      },
-      "parseLatinSection",
-    ).mockResolvedValue(null);
-
-    await (
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).ingestWord("amo", "/wiki/amo", "lemma");
-
-    expect(logger.warn).toHaveBeenCalledWith(
-      "🌐 Missing latin entry for word",
-      undefined,
-      {
-        word: "amo",
-      },
-    );
-  });
-
-  it("should save entry when latin section exists", async () => {
-    const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
-    const saveWiktionaryPageSpy = vi.spyOn(
-      command as unknown as {
-        saveWiktionaryPage: (
-          entry: { category: string; href: string; word: string },
-          section: cheerio.Cheerio<AnyNode>,
-          cheerioApi: cheerio.CheerioAPI,
-        ) => void;
-      },
-      "saveWiktionaryPage",
-    );
-
-    vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null | {
-          $: cheerio.CheerioAPI;
-          section: cheerio.Cheerio<AnyNode>;
-        }>;
-      },
-      "parseLatinSection",
-    ).mockResolvedValue({ $, section: $("#Latin") });
-
-    await (
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).ingestWord("amo", "/wiki/amo", "lemma");
-
-    expect(saveWiktionaryPageSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should identify itself with a user agent when fetching", async () => {
-    const fetchMock = stubFetch(new Response("ok"));
-
-    await (
-      command as unknown as {
-        fetchWithRetry: (url: string, retries: number) => Promise<Response>;
-      }
-    ).fetchWithRetry("https://example.com", 2);
-
-    expect(fetchMock).toHaveBeenCalledWith("https://example.com", {
-      headers: { "User-Agent": expect.stringContaining("lexico-cli") },
-    });
-  });
-
-  it("should return non-429 response immediately in retry fetch", async () => {
-    stubFetch(new Response(null, { status: 200 }));
-
-    const response = await (
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ status: number }>;
-      }
-    ).fetchWithRetry("https://example.com", 2);
-
-    expect(response.status).toBe(200);
-  });
-
-  it("should throw when category page response is not ok", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ ok: boolean; status: number; statusText: string }>;
-      },
-      "fetchWithRetry",
-    ).mockResolvedValue({
-      ok: false,
-      status: 500,
-      statusText: "Internal Server Error",
-    });
-
-    await expect(
-      (
-        command as unknown as {
-          fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
-        }
-      ).fetchCategoryPage("/wiki/start"),
-    ).rejects.toThrow("HTTP 500 Internal Server Error");
-  });
-
-  it("should parse and return category page html when response is ok", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ ok: boolean; text: () => Promise<string> }>;
-      },
-      "fetchWithRetry",
-    ).mockResolvedValue({
-      ok: true,
-      text: async () =>
-        await Promise.resolve(
-          '<div id="mw-pages"><div class="mw-category"></div></div>',
-        ),
-    });
-
-    const page = await (
-      command as unknown as {
-        fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
-      }
-    ).fetchCategoryPage("/wiki/start");
-
-    expect(page("#mw-pages")).toHaveLength(1);
-  });
-
-  it("should retry after rate limit and then return success response", async () => {
-    vi.useFakeTimers();
-    const fetchMock = stubFetch(
-      new Response(null, { headers: { "Retry-After": "0" }, status: 429 }),
-      new Response(null, { status: 200 }),
-    );
-
-    const responsePromise = (
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ status: number }>;
-      }
-    ).fetchWithRetry("https://example.com", 2);
-
-    await vi.advanceTimersByTimeAsync(1);
-    const response = await responsePromise;
-
-    expect(response.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
-    vi.useRealTimers();
-  });
-
-  it("should perform final fetch when retries are exhausted", async () => {
-    vi.useFakeTimers();
-    const fetchMock = stubFetch(
-      new Response(null, { status: 429 }),
-      new Response(null, { status: 429 }),
-      new Response(null, { status: 429 }),
-    );
-
-    const responsePromise = (
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ status: number }>;
-      }
-    ).fetchWithRetry("https://example.com", 1);
-
-    await vi.runAllTimersAsync();
-    const response = await responsePromise;
-
-    expect(response.status).toBe(429);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(logger.warn).toHaveBeenCalledTimes(3);
-    expect(logger.warn).toHaveBeenCalledWith(
-      "🚫 Exhausted retries after a rate limit",
-      undefined,
-      {
-        retries: 1,
-        url: "https://example.com",
-      },
-    );
-
-    vi.useRealTimers();
-  });
-
-  it("should honor Retry-After and cap delay at maximum retry delay", async () => {
-    vi.useFakeTimers();
-    stubFetch(
-      new Response(null, { headers: { "Retry-After": "120" }, status: 429 }),
-      new Response(null, { status: 200 }),
-    );
-
-    const responsePromise = (
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ status: number }>;
-      }
-    ).fetchWithRetry("https://example.com", 1);
-
-    await vi.advanceTimersByTimeAsync(60_000);
-    const response = await responsePromise;
-
-    expect(response.status).toBe(200);
-    expect(logger.warn).toHaveBeenCalledWith(
-      "⏳ Waiting after a rate limit",
-      undefined,
-      {
-        attempt: 0,
-        backoffMilliseconds: 60_000,
-        retries: 1,
-      },
-    );
-
-    vi.useRealTimers();
-  });
-
-  it("should throw when latin section request is not ok", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ ok: boolean; status: number; statusText: string }>;
-      },
-      "fetchWithRetry",
-    ).mockResolvedValue({
-      ok: false,
-      status: 404,
-      statusText: "Not Found",
-    });
-
-    await expect(
-      (
-        command as unknown as {
-          parseLatinSection: (href: string) => Promise<null | {
-            $: cheerio.CheerioAPI;
-            section: cheerio.Cheerio<AnyNode>;
-          }>;
-        }
-      ).parseLatinSection("https://en.wiktionary.org/wiki/amo#Latin"),
-    ).rejects.toThrow("HTTP 404 Not Found");
-  });
-
-  it("should parse latin section when response contains latin heading", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ ok: boolean; text: () => Promise<string> }>;
-      },
-      "fetchWithRetry",
-    ).mockResolvedValue({
-      ok: true,
-      text: async () =>
-        await Promise.resolve(
-          '<h2><span id="Latin">Latin</span></h2><p>amo</p><h2>English</h2>',
-        ),
-    });
-
-    const parsed = await (
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null | {
-          $: cheerio.CheerioAPI;
-          section: cheerio.Cheerio<AnyNode>;
-        }>;
-      }
-    ).parseLatinSection("https://en.wiktionary.org/wiki/amo#Latin");
-
-    expect(parsed).not.toBeNull();
-    expect(parsed?.section.length).toBeGreaterThan(0);
-  });
-
-  it("should return null when latin section cannot be found", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchWithRetry: (
-          url: string,
-          retries?: number,
-        ) => Promise<{ ok: boolean; text: () => Promise<string> }>;
-      },
-      "fetchWithRetry",
-    ).mockResolvedValue({
-      ok: true,
-      text: async () =>
-        await Promise.resolve('<h2><span id="English">English</span></h2>'),
-    });
-
-    const parsed = await (
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null | {
-          $: cheerio.CheerioAPI;
-          section: cheerio.Cheerio<AnyNode>;
-        }>;
-      }
-    ).parseLatinSection("https://en.wiktionary.org/wiki/amo#Latin");
-
-    expect(parsed).toBeNull();
-  });
-
-  it("should log a word that fails once, with its stack", async () => {
-    vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null>;
-      },
-      "parseLatinSection",
-    ).mockRejectedValue(new Error("word failure"));
-
-    const $ = cheerio.load('<a href="/wiki/amo">amo</a>');
-    const anchor = $("a").get(0);
-    if (!anchor) {
-      throw new Error("Expected anchor node");
-    }
-
-    await (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(anchor, $, "lemma");
-
-    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
-      "🔤 Failed ingesting word",
-      expect.stringContaining("word failure\n    at ") as string,
-      { word: "amo" },
-    );
-  });
-
-  it("should log a word that fails with a non-Error value", async () => {
-    vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null>;
-      },
-      "parseLatinSection",
-    ).mockRejectedValue("word failure string");
-
-    const cheerioApi = cheerio.load('<a href="/wiki/amo">amo</a>');
-    const anchor = cheerioApi("a").get(0);
-    if (!anchor) {
-      throw new Error("Expected anchor node");
-    }
-
-    await (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(anchor, cheerioApi, "lemma");
-
-    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
-      "🔤 Failed ingesting word",
-      expect.stringContaining("word failure string") as string,
-      { word: "amo" },
-    );
-  });
-
-  it("should process wiktionary category link and wait for request delay", async () => {
-    vi.useFakeTimers();
-
-    const ingestWordSpy = vi
-      .spyOn(
-        command as unknown as {
-          ingestWord: (
-            word: string,
-            urlPath: string,
-            category: string,
-          ) => Promise<boolean>;
-        },
-        "ingestWord",
-      )
-      .mockResolvedValue(true);
-
-    const $ = cheerio.load('<a href="/wiki/amo">amo</a>');
-    const anchor = $("a").get(0);
-    if (!anchor) {
-      throw new Error("Expected anchor node");
-    }
-
-    const promise = (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(anchor, $, "lemma");
-
-    await vi.advanceTimersByTimeAsync(500);
-    await promise;
-
-    expect(ingestWordSpy).toHaveBeenCalledWith("amo", "/wiki/amo", "lemma");
-
-    vi.useRealTimers();
-  });
-
-  it("should stop when a fetched page cannot be saved", async () => {
-    const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
-    vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<{
-          $: cheerio.CheerioAPI;
-          section: cheerio.Cheerio<AnyNode>;
-        }>;
-      },
-      "parseLatinSection",
-    ).mockResolvedValue({ $, section: $("#Latin") });
-    pagesService.save.mockRejectedValueOnce(new Error("no database"));
-
-    await expect(
-      (
-        command as unknown as {
-          ingestWord: (
-            word: string,
-            urlPath: string,
-            category: string,
-          ) => Promise<boolean>;
-        }
-      ).ingestWord("amo", "/wiki/amo", "lemma"),
-    ).rejects.toThrow("no database");
-    expect(logger.error).not.toHaveBeenCalled();
-  });
-
-  it("should log a category that fails once, with its stack, and stop", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
-      },
-      "fetchCategoryPage",
-    ).mockRejectedValue(new Error("category failure"));
-
-    await expect(
-      (
-        command as unknown as {
-          ingestCategory: (
-            category: "lemma",
-            startPath?: string,
-          ) => Promise<void>;
-        }
-      ).ingestCategory("lemma", "/wiki/start"),
-    ).rejects.toThrow("category failure");
-
-    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
-      "🌐 Failed ingesting category",
-      expect.stringContaining("Error: category failure\n    at ") as string,
-      {
+  it.each(["/wiki/amo", "/wiki/amo#Latin"])(
+    "should save the Latin section of a word listed at %s",
+    async (href) => {
+      await scrape({
+        "/wiki/amo#Latin": AMO,
+        [categoryPath()]: listing([[href, "amo"]]),
+      });
+
+      expect(pagesService.save).toHaveBeenCalledExactlyOnceWith({
         category: "lemma",
-        url: "https://en.wiktionary.org/wiki/start",
+        href: `${HOST}/wiki/amo#Latin`,
+        html: '<div class="amo"><p>amo</p></div>',
+        word: "amo",
+      });
+      expect(fetchMock).toHaveBeenLastCalledWith(`${HOST}/wiki/amo#Latin`, {
+        headers: { "User-Agent": expect.stringContaining("lexico-cli") },
+      });
+    },
+  );
+
+  it("should follow a category's pages to the last", async () => {
+    await scrape({
+      "/wiki/amo#Latin": AMO,
+      "/wiki/page-2": listing([["/wiki/video", "video"]]),
+      "/wiki/video#Latin": AMO,
+      [categoryPath()]: listing([["/wiki/amo", "amo"]], "/wiki/page-2"),
+    });
+
+    expect(stored()).toStrictEqual(["amo", "video"]);
+  });
+
+  it("should stop at the end word instead of following pagination", async () => {
+    await scrape(
+      {
+        "/wiki/amo#Latin": AMO,
+        [categoryPath()]: listing(
+          [
+            ["/wiki/amo", "amo"],
+            ["/wiki/Zeta", "Zeta"],
+          ],
+          "/wiki/page-2",
+        ),
       },
+      { end: "lemma/Major", start: "lemma/a" },
     );
+
+    expect(stored()).toStrictEqual(["amo"]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("should use category error message when error stack is empty", () => {
-    const categoryError = new Error("category message fallback");
-    categoryError.stack = "";
-
-    (
-      command as unknown as {
-        handleCategoryError: (
-          category: "lemma",
-          urlPath: string,
-          error: unknown,
-        ) => void;
-      }
-    ).handleCategoryError("lemma", "/wiki/start", categoryError);
-
-    expect(logger.error).toHaveBeenCalledWith(
-      "🌐 Failed ingesting category",
-      "category message fallback",
-      expect.objectContaining({ category: "lemma" }),
-    );
-  });
-
-  it("should stringify non-Error category failures", () => {
-    (
-      command as unknown as {
-        handleCategoryError: (
-          category: "lemma",
-          urlPath: string,
-          error: unknown,
-        ) => void;
-      }
-    ).handleCategoryError("lemma", "/wiki/start", "category failure string");
-
-    expect(logger.error).toHaveBeenCalledWith(
-      "🌐 Failed ingesting category",
-      "category failure string",
-      expect.objectContaining({ category: "lemma" }),
-    );
-  });
-
-  it("should call process link for category page anchors", async () => {
-    const firstPage = cheerio.load(`
-      <div id="mw-pages">
-        <div class="mw-category">
-          <div class="mw-category-group">
-            <ul><li><a href="/wiki/amo">amo</a></li></ul>
-          </div>
-        </div>
-      </div>
-      <a href="">next page</a>
-    `);
-
-    vi.spyOn(
-      command as unknown as {
-        fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
+  it("should not read an entry outside the Latin alphabet as the end of the range, nor save a subpage", async () => {
+    const words = ["ƚ", "s̄", "amo"];
+    await scrape(
+      {
+        ...Object.fromEntries(words.map((w) => [`/wiki/${w}#Latin`, AMO])),
+        [categoryPath()]: listing([
+          ["/wiki/Reconstruction:Latin/zzz", "Reconstruction:zzz"],
+          ["/wiki/Appendix:Latin", "Appendix:zzz"],
+          ["/wiki/amo", "am/o"],
+          ...words.map((word): [string, string] => [`/wiki/${word}`, word]),
+        ]),
       },
-      "fetchCategoryPage",
-    ).mockResolvedValue(firstPage);
-
-    const processLinkSpy = vi
-      .spyOn(
-        command as unknown as {
-          processWiktionaryCategoryLink: (
-            element: Element,
-            cheerioApi: cheerio.CheerioAPI,
-            category: string,
-          ) => Promise<void>;
-        },
-        "processWiktionaryCategoryLink",
-      )
-      .mockResolvedValue(undefined);
-
-    await (
-      command as unknown as {
-        ingestCategory: (
-          category: "lemma",
-          startPath?: string,
-        ) => Promise<void>;
-      }
-    ).ingestCategory("lemma", "/wiki/start");
-
-    expect(processLinkSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should follow pagination from default category start path", async () => {
-    const firstPage = cheerio.load(`
-      <div id="mw-pages">
-        <div class="mw-category">
-          <div class="mw-category-group">
-            <ul><li><a href="/wiki/amo">amo</a></li></ul>
-          </div>
-        </div>
-      </div>
-      <a href="/wiki/page-2">next page</a>
-    `);
-    const secondPage = cheerio.load(`
-      <div id="mw-pages">
-        <div class="mw-category">
-          <div class="mw-category-group">
-            <ul><li><a href="/wiki/video">video</a></li></ul>
-          </div>
-        </div>
-      </div>
-    `);
-
-    const fetchCategoryPageSpy = vi
-      .spyOn(
-        command as unknown as {
-          fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
-        },
-        "fetchCategoryPage",
-      )
-      .mockResolvedValueOnce(firstPage)
-      .mockResolvedValueOnce(secondPage);
-
-    const processLinkSpy = vi
-      .spyOn(
-        command as unknown as {
-          processWiktionaryCategoryLink: (
-            element: Element,
-            cheerioApi: cheerio.CheerioAPI,
-            category: string,
-          ) => Promise<void>;
-        },
-        "processWiktionaryCategoryLink",
-      )
-      .mockResolvedValue(undefined);
-
-    await (
-      command as unknown as {
-        ingestCategory: (
-          category: "lemma",
-          startPath?: string,
-        ) => Promise<void>;
-      }
-    ).ingestCategory("lemma");
-
-    expect(fetchCategoryPageSpy).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining("Category:Latin_lemmas"),
+      { end: "lemma/major", start: "lemma/a" },
     );
-    expect(fetchCategoryPageSpy).toHaveBeenNthCalledWith(2, "/wiki/page-2");
-    expect(processLinkSpy).toHaveBeenCalledTimes(2);
+
+    expect(stored()).toStrictEqual(words);
   });
 
-  it("should stop at the end lemma instead of following pagination", async () => {
-    const page = cheerio.load(`
-      <div id="mw-pages">
-        <div class="mw-category">
-          <div class="mw-category-group">
-            <ul>
-              <li><a href="/wiki/amo">amo</a></li>
-              <li><a href="/wiki/Zeta">Zeta</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <a href="/wiki/page-2">next page</a>
-    `);
-    const fetchCategoryPageSpy = vi
-      .spyOn(
-        command as unknown as {
-          fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
-        },
-        "fetchCategoryPage",
-      )
-      .mockResolvedValue(page);
-    const processLinkSpy = vi
-      .spyOn(
-        command as unknown as {
-          processWiktionaryCategoryLink: (
-            element: Element,
-            cheerioApi: cheerio.CheerioAPI,
-            category: string,
-          ) => Promise<void>;
-        },
-        "processWiktionaryCategoryLink",
-      )
-      .mockResolvedValue(undefined);
-
-    await (
-      command as unknown as {
-        ingestCategory: (
-          category: "lemma",
-          startPath?: string,
-          endLemma?: string,
-        ) => Promise<void>;
-      }
-    ).ingestCategory("lemma", undefined, "major");
-
-    expect(processLinkSpy).toHaveBeenCalledTimes(1);
-    expect(fetchCategoryPageSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should not read a reconstruction, appendix or non-Latin-letter entry as the end of the range", async () => {
-    const page = cheerio.load(`
-      <div id="mw-pages">
-        <div class="mw-category">
-          <div class="mw-category-group">
-            <ul>
-              <li><a href="/wiki/Reconstruction:Latin/zzz">Reconstruction:Latin/zzz</a></li>
-              <li><a href="/wiki/ƚ">ƚ</a></li>
-              <li><a href="/wiki/s̄">s̄</a></li>
-              <li><a href="/wiki/amo">amo</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    `);
-    vi.spyOn(
-      command as unknown as {
-        fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
-      },
-      "fetchCategoryPage",
-    ).mockResolvedValue(page);
-    const processLinkSpy = vi
-      .spyOn(
-        command as unknown as {
-          processWiktionaryCategoryLink: (
-            element: Element,
-            cheerioApi: cheerio.CheerioAPI,
-            category: string,
-          ) => Promise<void>;
-        },
-        "processWiktionaryCategoryLink",
-      )
-      .mockResolvedValue(undefined);
-
-    await (
-      command as unknown as {
-        ingestCategory: (
-          category: "lemma",
-          startPath?: string,
-          endLemma?: string,
-        ) => Promise<void>;
-      }
-    ).ingestCategory("lemma", undefined, "major");
-
-    expect(processLinkSpy).toHaveBeenCalledTimes(4);
-  });
-
-  it("should start every category at a start word given alone", async () => {
-    const ingestCategorySpy = vi
-      .spyOn(
-        command as unknown as {
-          ingestCategory: (
-            category: string,
-            startPath?: string,
-            end?: string,
-          ) => Promise<void>;
-        },
-        "ingestCategory",
-      )
-      .mockResolvedValue(undefined);
-
-    await command.ingestWiktionary("major", "Mz");
-
-    expect(ingestCategorySpy).toHaveBeenCalledTimes(4);
-    expect(ingestCategorySpy).toHaveBeenCalledWith(
-      "lemma",
-      "/w/index.php?title=Category:Latin_lemmas&pagefrom=major",
-      "mz",
-    );
-  });
-
-  it("should bound only the categories a position names", async () => {
-    const ingestCategorySpy = vi
-      .spyOn(
-        command as unknown as {
-          ingestCategory: (
-            category: string,
-            startPath?: string,
-            end?: string,
-          ) => Promise<void>;
-        },
-        "ingestCategory",
-      )
-      .mockResolvedValue(undefined);
-
-    await command.ingestWiktionary("lemma/major", "participle/Mz");
-
-    expect(ingestCategorySpy.mock.calls).toStrictEqual([
+  it.each<[string, WiktionaryCommandOptions, string[]]>([
+    [
+      "every category",
+      {},
       [
-        "lemma",
-        "/w/index.php?title=Category:Latin_lemmas&pagefrom=major",
-        undefined,
+        categoryPath("a", "Latin_comparative_adjectives"),
+        categoryPath("a", "Latin_lemmas"),
+        categoryPath("a", "Latin_participles"),
+        categoryPath("a", "Latin_superlative_adjectives"),
       ],
-      ["participle", undefined, "mz"],
-    ]);
-  });
+    ],
+    [
+      "every category from a word given alone",
+      { end: "Mz", start: "major" },
+      [
+        categoryPath("major", "Latin_comparative_adjectives"),
+        categoryPath("major", "Latin_lemmas"),
+        categoryPath("major", "Latin_participles"),
+        categoryPath("major", "Latin_superlative_adjectives"),
+      ],
+    ],
+    [
+      "only the categories the positions name",
+      { end: "participle/Mz", start: "lemma/major" },
+      [
+        categoryPath("major", "Latin_lemmas"),
+        categoryPath("a", "Latin_participles"),
+      ],
+    ],
+  ])("should read %s", async (_range, options, expected) => {
+    await scrape({}, options);
 
-  it("should pass the bounds of run to the scrape", async () => {
-    const ingestWiktionarySpy = vi
-      .spyOn(command, "ingestWiktionary")
-      .mockResolvedValue(undefined);
-
-    await command.run([], { end: "n", start: "m" });
-
-    expect(ingestWiktionarySpy).toHaveBeenCalledWith("m", "n");
+    expect(
+      fetchMock.mock.calls.map(([url]) => url.slice(HOST.length)),
+    ).toStrictEqual(expected);
   });
 
   it("should return option values unchanged", () => {
@@ -947,133 +219,139 @@ describe(WiktionaryCommand, () => {
     expect(command.parseEnd("n")).toBe("n");
   });
 
-  it("should ingest all configured categories", async () => {
-    const ingestCategorySpy = vi
-      .spyOn(
-        command as unknown as {
-          ingestCategory: (
-            category: string,
-            startPath?: string,
-          ) => Promise<void>;
-        },
-        "ingestCategory",
-      )
-      .mockResolvedValue(undefined);
+  describe("a word that cannot be stored", () => {
+    /** Scrapes `amo`, answered so, before a word that is stored. */
+    async function scrapeBeside(
+      answer: Answer | string,
+      href = "/wiki/amo",
+    ): Promise<void> {
+      await scrape({
+        "/wiki/amo#Latin": answer,
+        "/wiki/video#Latin": AMO,
+        [categoryPath()]: listing([
+          [href, "amo"],
+          ["/wiki/video", "video"],
+        ]),
+      });
+    }
 
-    await command.ingestWiktionary();
+    it.each([
+      [
+        "without a page",
+        AMO,
+        "/w/index.php?title=amo",
+        "🌐 Missing wiktionary page for word",
+      ],
+      [
+        "without a Latin section",
+        '<h2><span id="English">English</span></h2>',
+        "/wiki/amo",
+        "🌐 Missing latin entry for word",
+      ],
+    ])("should warn of a word %s", async (_problem, answer, href, warning) => {
+      await scrapeBeside(answer, href);
 
-    expect(ingestCategorySpy).toHaveBeenCalledTimes(4);
+      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(warning, undefined, {
+        word: "amo",
+      });
+      expect(stored()).toStrictEqual(["video"]);
+    });
+
+    const withoutStack = new Error("no stack");
+    withoutStack.stack = "";
+
+    it.each([
+      ["its stack", new Error("word failure"), "word failure\n    at "],
+      ["its message when it has no stack", withoutStack, "no stack"],
+      ["its text when it is not an error", "failure string", "failure string"],
+    ])("should log a failure once with %s", async (_detail, error, reason) => {
+      await scrapeBeside(vi.fn<Answer>().mockRejectedValue(error));
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        "🔤 Failed ingesting word",
+        expect.stringContaining(reason),
+        { word: "amo" },
+      );
+      expect(stored()).toStrictEqual(["video"]);
+    });
+
+    it("should log the status the site refused a word with", async () => {
+      await scrapeBeside(
+        () => new Response(null, { status: 404, statusText: "Not Found" }),
+      );
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        "🔤 Failed ingesting word",
+        expect.stringContaining("HTTP 404 Not Found"),
+        { word: "amo" },
+      );
+    });
+
+    it("should stop the run when a fetched page cannot be saved", async () => {
+      pagesService.save.mockRejectedValueOnce(new Error("no database"));
+
+      await expect(scrapeBeside(AMO)).rejects.toThrow("no database");
+      expect(stored()).toStrictEqual(["amo"]);
+    });
   });
 
-  it("should delegate run to ingestWiktionary", async () => {
-    const ingestWiktionarySpy = vi
-      .spyOn(command, "ingestWiktionary")
-      .mockResolvedValue(undefined);
+  it("should log a category that fails once, with its stack, and stop", async () => {
+    await expect(
+      scrape({
+        [categoryPath()]: () =>
+          new Response(null, {
+            status: 500,
+            statusText: "Internal Server Error",
+          }),
+      }),
+    ).rejects.toThrow("HTTP 500 Internal Server Error");
 
-    await command.run();
-
-    expect(ingestWiktionarySpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should not append #Latin when href already includes it", async () => {
-    const parseLatinSectionSpy = vi
-      .spyOn(
-        command as unknown as {
-          parseLatinSection: (href: string) => Promise<null | {
-            $: cheerio.CheerioAPI;
-            section: cheerio.Cheerio<AnyNode>;
-          }>;
-        },
-        "parseLatinSection",
-      )
-      .mockResolvedValue(null);
-
-    await (
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).ingestWord("amo", "/wiki/amo#Latin", "lemma");
-
-    expect(parseLatinSectionSpy).toHaveBeenCalledWith(
-      "https://en.wiktionary.org/wiki/amo#Latin",
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🌐 Failed ingesting category",
+      expect.stringContaining("HTTP 500 Internal Server Error\n    at "),
+      { category: "lemma", url: `${HOST}${categoryPath()}` },
     );
   });
 
-  it("should process category link with missing href using empty fallback", async () => {
-    vi.useFakeTimers();
+  describe("a rate limit", () => {
+    it.each([
+      [null, 1000],
+      ["0", 0],
+      ["2", 2000],
+      ["120", 60_000],
+    ])(
+      "should wait a Retry-After of %j for %i milliseconds and try again",
+      async (retryAfter, backoffMilliseconds) => {
+        const headers = retryAfter ? { "Retry-After": retryAfter } : {};
+        const answers = [
+          new Response(null, { headers, status: 429 }),
+          new Response(listing([])),
+        ];
 
-    const ingestWordSpy = vi
-      .spyOn(
-        command as unknown as {
-          ingestWord: (
-            word: string,
-            urlPath: string,
-            category: string,
-          ) => Promise<boolean>;
-        },
-        "ingestWord",
-      )
-      .mockResolvedValue(true);
+        await scrape({
+          [categoryPath()]: () => answers.shift() ?? new Response(),
+        });
 
-    const cheerioApi = cheerio.load("<a>amo</a>");
-    const anchor = cheerioApi("a").get(0);
-    if (!anchor) {
-      throw new Error("Expected anchor node");
-    }
-
-    const processPromise = (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(anchor, cheerioApi, "lemma");
-
-    await vi.advanceTimersByTimeAsync(500);
-    await processPromise;
-
-    expect(ingestWordSpy).toHaveBeenCalledWith("amo", "", "lemma");
-
-    vi.useRealTimers();
-  });
-
-  it("should use word error message fallback when stack is empty", async () => {
-    const wordError = new Error("word message fallback");
-    wordError.stack = "";
-
-    vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null>;
+        expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+          "⏳ Waiting after a rate limit",
+          undefined,
+          { attempt: 0, backoffMilliseconds, retries: 5 },
+        );
+        expect(fetchMock).toHaveBeenCalledTimes(2);
       },
-      "parseLatinSection",
-    ).mockRejectedValue(wordError);
-
-    const cheerioApi = cheerio.load('<a href="/wiki/amo">amo</a>');
-    const anchor = cheerioApi("a").get(0);
-    if (!anchor) {
-      throw new Error("Expected anchor node");
-    }
-
-    await (
-      command as unknown as {
-        processWiktionaryCategoryLink: (
-          element: Element,
-          cheerioApi: cheerio.CheerioAPI,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).processWiktionaryCategoryLink(anchor, cheerioApi, "lemma");
-
-    expect(logger.error).toHaveBeenCalledWith(
-      "🔤 Failed ingesting word",
-      "word message fallback",
-      { word: "amo" },
     );
+
+    it("should give up after its retries and one last attempt", async () => {
+      await expect(
+        scrape({ [categoryPath()]: () => new Response(null, { status: 429 }) }),
+      ).rejects.toThrow("HTTP 429");
+
+      expect(fetchMock).toHaveBeenCalledTimes(7);
+      expect(logger.warn).toHaveBeenLastCalledWith(
+        "🚫 Exhausted retries after a rate limit",
+        undefined,
+        { retries: 5, url: `${HOST}${categoryPath()}` },
+      );
+    });
   });
 });

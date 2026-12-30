@@ -151,7 +151,7 @@ path between two nodes at each graph level.
 
 In an Nx workspace the gate is a per-project `codependix-measure` target, and
 publishing is the one workspace-wide `write` run. This repository's CI
-runs the first on every pull request, and its release workflow runs the
+runs the first on every pull request, and its reporting workflow runs the
 second on the default branch:
 
 ```bash

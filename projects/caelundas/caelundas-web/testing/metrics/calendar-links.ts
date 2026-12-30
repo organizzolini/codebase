@@ -1,25 +1,25 @@
 import { dateParameter } from "../event-filters";
 
-import type { LevelsGrouping } from "../../src/components/calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../src/components/calendar-frame/events-api.types";
 import type { LayoutName } from "../../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
 
 /** What a grouped link holds beyond its layout. */
-export interface LevelsLinkOptions {
+export interface FacetsLinkOptions {
   extra?: string;
-  grouping?: LevelsGrouping;
+  grouping?: FacetsGrouping;
   metrics?: readonly string[];
   open?: readonly string[];
 }
 
 /**
- * A link to a layout over March 2026, grouped by year then month unless the test names its levels.
+ * A link to a layout over March 2026, grouped by year then month unless the test names its facets.
  */
-export function createLevelsLink(
+export function createFacetsLink(
   layout: LayoutName,
-  options: Readonly<LevelsLinkOptions> = {},
+  options: Readonly<FacetsLinkOptions> = {},
 ): string {
   const grouping = encodeURIComponent(
-    JSON.stringify(options.grouping ?? { levels: ["year", "month"] }),
+    JSON.stringify(options.grouping ?? { facets: ["year", "month"] }),
   );
   const open =
     options.open === undefined

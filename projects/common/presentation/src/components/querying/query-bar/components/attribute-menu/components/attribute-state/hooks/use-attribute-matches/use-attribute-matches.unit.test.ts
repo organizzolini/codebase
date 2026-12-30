@@ -29,7 +29,7 @@ const VIEW: AttributeView = {
 };
 
 describe(listMatches, () => {
-  it("walks every level in menu order, naming what is above", () => {
+  it("walks every facet in menu order, naming what is above", () => {
     expect(listMatches(VIEW, " GOL ").paths).toStrictEqual([
       { path: ["look", "color", "gold"], trail: "look › color" },
       { path: ["look", "finish", "gold"], trail: "look › finish" },

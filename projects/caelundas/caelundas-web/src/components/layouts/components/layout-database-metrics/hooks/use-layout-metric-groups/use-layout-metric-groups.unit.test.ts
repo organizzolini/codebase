@@ -12,9 +12,9 @@ import { LayoutGroupsProvider } from "../../../../../calendar-page/components/in
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
-import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { UseGroupFacetsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.types";
 import type { UseLayoutMetricGroupsResult } from "./use-layout-metric-groups.types";
 import type { ReactNode } from "react";
 
@@ -44,31 +44,31 @@ const LOADED: LoadedGroup[] = [
   group("/0:Beta", 4),
 ];
 
-const EMPTY = readLevels(null);
+const EMPTY = readFacets(null);
 const PAIR: LoadedGroup[] = [group("/0:Alpha", 6), group("/0:Beta", 4)];
 const WITH_ZERO: LoadedGroup[] = [...LOADED, group("/0:Zero", 0)];
+
+/** The facets a layout read, stable as they are between reads. */
+function readFacets(
+  loaded: null | readonly LoadedGroup[],
+): UseGroupFacetsResult {
+  return {
+    error: null,
+    expandAll: vi.fn<UseGroupFacetsResult["expandAll"]>(),
+    failed: new Set<string>(),
+    groups: loaded === null ? null : [...loaded],
+    loadMore: vi.fn<UseGroupFacetsResult["loadMore"]>(),
+    loadMoreEvents: vi.fn<UseGroupFacetsResult["loadMoreEvents"]>(),
+    pages: new Map(),
+    retry: vi.fn<UseGroupFacetsResult["retry"]>(),
+  };
+}
 
 function readIds(result: { current: UseLayoutMetricGroupsResult }): string[] {
   return result.current.rows.map((row) => row.group.id);
 }
 
-/** The levels a layout read, stable as they are between reads. */
-function readLevels(
-  loaded: null | readonly LoadedGroup[],
-): UseGroupLevelsResult {
-  return {
-    error: null,
-    expandAll: vi.fn<UseGroupLevelsResult["expandAll"]>(),
-    failed: new Set<string>(),
-    groups: loaded === null ? null : [...loaded],
-    loadMore: vi.fn<UseGroupLevelsResult["loadMore"]>(),
-    loadMoreEvents: vi.fn<UseGroupLevelsResult["loadMoreEvents"]>(),
-    pages: new Map(),
-    retry: vi.fn<UseGroupLevelsResult["retry"]>(),
-  };
-}
-
-const LEVELS = new Map<null | readonly LoadedGroup[], UseGroupLevelsResult>();
+const FACETS = new Map<null | readonly LoadedGroup[], UseGroupFacetsResult>();
 
 /** A loaded group of the tree's cases. */
 function treeGroup(id: string, change: Partial<LoadedGroup> = {}): LoadedGroup {
@@ -88,17 +88,17 @@ function treeGroup(id: string, change: Partial<LoadedGroup> = {}): LoadedGroup {
 /** The groups of a layout, over the open state the page shares. */
 function useLayout(
   loaded: null | readonly LoadedGroup[],
-  sort?: readonly SortLevelInput[],
+  sort?: readonly SortingFacetInput[],
 ): UseLayoutMetricGroupsResult {
   const open = useLayoutOpen();
-  let levels = LEVELS.get(loaded);
+  let facets = FACETS.get(loaded);
 
-  if (levels === undefined) {
-    levels = readLevels(loaded);
-    LEVELS.set(loaded, levels);
+  if (facets === undefined) {
+    facets = readFacets(loaded);
+    FACETS.set(loaded, facets);
   }
 
-  return useLayoutMetricGroups(levels, { open, sort });
+  return useLayoutMetricGroups(facets, { open, sort });
 }
 
 function wrapper({ children }: { children: ReactNode }): ReactNode {
@@ -116,13 +116,13 @@ function readTree(
   loaded: readonly LoadedGroup[],
   view: Readonly<{ expanded: Set<string>; failed: Set<string> }>,
 ): UseLayoutMetricGroupsResult["groups"] {
-  const levels = { ...readLevels(loaded), failed: view.failed };
+  const facets = { ...readFacets(loaded), failed: view.failed };
   const open = {
     dispatch: vi.fn(),
     state: { ...INITIAL_LAYOUT_GROUPS, expanded: view.expanded },
   };
   const { result } = renderHook(() =>
-    useLayoutMetricGroups(levels, { open, sort: undefined }),
+    useLayoutMetricGroups(facets, { open, sort: undefined }),
   );
 
   return result.current.groups;
@@ -224,7 +224,7 @@ describe(useLayoutMetricGroups, () => {
     expect(readIds(result)).toStrictEqual(["/0:Beta", "/0:Alpha", "/0:Gone"]);
   });
 
-  it("keeps an open group as itself until its level has loaded", () => {
+  it("keeps an open group as itself until its facet has loaded", () => {
     const { result } = renderHook(() => useLayout(PAIR), { wrapper });
 
     act(() => {
@@ -270,7 +270,7 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current.groups.state.picked).toStrictEqual([]);
   });
 
-  it("sorts the groups at every level by a metric before it shows them", () => {
+  it("sorts the groups at every facet by a metric before it shows them", () => {
     const { result } = renderHook(
       () => useLayout(LOADED, [{ field: "events", order: "ASCENDING" }]),
       { wrapper },
@@ -293,7 +293,9 @@ describe(useLayoutMetricGroups, () => {
   });
 
   it("keeps its groups' identity across a rerender with the same inputs, sorted", () => {
-    const sort: SortLevelInput[] = [{ field: "events", order: "DESCENDING" }];
+    const sort: SortingFacetInput[] = [
+      { field: "events", order: "DESCENDING" },
+    ];
     const { rerender, result } = renderHook(() => useLayout(LOADED, sort), {
       wrapper,
     });
@@ -319,17 +321,17 @@ describe(useLayoutMetricGroups, () => {
   });
 
   it("waits on an open group's unread subgroups, then drops the wait and any failure from the answer it replaces", () => {
-    const unread = (failed: readonly string[] = []): UseGroupLevelsResult => ({
-      ...readLevels([group("/0:Alpha", 6)]),
+    const unread = (failed: readonly string[] = []): UseGroupFacetsResult => ({
+      ...readFacets([group("/0:Alpha", 6)]),
       failed: new Set(failed),
     });
     const { rerender, result } = renderHook(
-      ({ levels }: { levels: UseGroupLevelsResult }) =>
-        useLayoutMetricGroups(levels, {
+      ({ facets }: { facets: UseGroupFacetsResult }) =>
+        useLayoutMetricGroups(facets, {
           open: useLayoutOpen(),
           sort: undefined,
         }),
-      { initialProps: { levels: unread() }, wrapper },
+      { initialProps: { facets: unread() }, wrapper },
     );
 
     act(() => {
@@ -341,7 +343,7 @@ describe(useLayoutMetricGroups, () => {
     });
 
     rerender({
-      levels: { ...readLevels(LOADED), failed: new Set<string>() },
+      facets: { ...readFacets(LOADED), failed: new Set<string>() },
     });
 
     expect(result.current.groups[0]?.pending).toBeUndefined();
@@ -351,11 +353,11 @@ describe(useLayoutMetricGroups, () => {
       "/0:Beta",
     ]);
 
-    rerender({ levels: unread(["/0:Alpha"]) });
+    rerender({ facets: unread(["/0:Alpha"]) });
 
     expect(result.current.groups[0]?.pending).toBeUndefined();
 
-    rerender({ levels: unread() });
+    rerender({ facets: unread() });
 
     expect(result.current.groups[0]?.pending).toStrictEqual({
       kind: "groups",
@@ -364,15 +366,15 @@ describe(useLayoutMetricGroups, () => {
 
   it("shows no placeholders on kept groups while a new tree is read, not even a failed group's", () => {
     const { rerender, result } = renderHook(
-      ({ levels }: { levels: UseGroupLevelsResult }) =>
-        useLayoutMetricGroups(levels, {
+      ({ facets }: { facets: UseGroupFacetsResult }) =>
+        useLayoutMetricGroups(facets, {
           open: useLayoutOpen(),
           sort: undefined,
         }),
       {
         initialProps: {
-          levels: {
-            ...readLevels([group("/0:Alpha", 6)]),
+          facets: {
+            ...readFacets([group("/0:Alpha", 6)]),
             failed: new Set(["/0:Alpha"]),
           },
         },
@@ -386,12 +388,12 @@ describe(useLayoutMetricGroups, () => {
 
     expect(result.current.groups[0]?.pending).toBeUndefined();
 
-    rerender({ levels: { ...readLevels(null), failed: new Set<string>() } });
+    rerender({ facets: { ...readFacets(null), failed: new Set<string>() } });
 
     expect(result.current.groups[0]?.id).toBe("/0:Alpha");
     expect(result.current.groups[0]?.pending).toBeUndefined();
 
-    rerender({ levels: { ...readLevels(null), failed: new Set<string>() } });
+    rerender({ facets: { ...readFacets(null), failed: new Set<string>() } });
 
     expect(result.current.groups[0]?.pending).toBeUndefined();
   });
@@ -403,7 +405,7 @@ describe(useLayoutMetricGroups, () => {
   });
 
   describe("toMetricGroups", () => {
-    it("gives the groups in order, each level beneath its parent", () => {
+    it("gives the groups in order, each facet beneath its parent", () => {
       const loaded = [
         treeGroup("a", {
           children: [
@@ -423,7 +425,7 @@ describe(useLayoutMetricGroups, () => {
       ]);
     });
 
-    it("leaves the children out of a group whose level is not loaded, and keeps that it has some", () => {
+    it("leaves the children out of a group whose facet is not loaded, and keeps that it has some", () => {
       const [node] = readTree([treeGroup("a", { hasChildren: true })], VIEW);
 
       expect(node?.children).toBeUndefined();
@@ -436,7 +438,7 @@ describe(useLayoutMetricGroups, () => {
       expect(node?.values).toStrictEqual([]);
     });
 
-    it("says an open group waits for three subgroups while its level is unread", () => {
+    it("says an open group waits for three subgroups while its facet is unread", () => {
       const [node] = readTree([treeGroup("a", { hasChildren: true })], {
         expanded: new Set(["a"]),
         failed: new Set(),
@@ -492,7 +494,7 @@ describe(useLayoutMetricGroups, () => {
     ];
     const readSorted = (
       loaded: readonly LoadedGroup[],
-      sort: readonly SortLevelInput[] | undefined,
+      sort: readonly SortingFacetInput[] | undefined,
     ): string[] =>
       readIds(renderHook(() => useLayout(loaded, sort), { wrapper }).result);
 
@@ -515,7 +517,7 @@ describe(useLayoutMetricGroups, () => {
       // Were it a metric, the sort by events behind it would turn the two.
       expect(
         readSorted(PAIR, [
-          { field: "event-subtype", order: "ASCENDING" },
+          { field: "event-type", order: "ASCENDING" },
           { field: "events", order: "ASCENDING" },
         ]),
       ).toStrictEqual(["/0:Alpha", "/0:Beta"]);

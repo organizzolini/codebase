@@ -1,18 +1,15 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 
-import {
-  CALENDAR_FIELDS,
-  OPEN_DAYS,
-  toOverlapSql,
-} from "./filtering.constants";
+import { CALENDAR_FIELDS, OPEN_DAYS } from "./filtering.constants";
 import { EventFilterMapService } from "./modules/event-filter-map/event-filter-map.service";
 import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
 import type { AttributeIndex } from "../attributes/attributes.types";
-import type { DateRange, FilterSql, ReadDates } from "./filtering.types";
+import type { DateRange, ReadDates } from "./filtering.types";
+import type { EventsBinder } from "./modules/events-binder/events-binder.entities";
 import type {
   QuerySqlCondition,
   QuerySqlMap,
@@ -20,7 +17,7 @@ import type {
 } from "@codebase/persistence";
 
 /**
- * Compiles a query's filter to a condition on `calendar_events e`, and reads the
+ * Compiles a query's filter to a condition on `events e`, and reads the
  * days that bound it.
  */
 @Injectable()
@@ -31,7 +28,7 @@ export class FilteringService {
     private readonly eventFilterMapService: EventFilterMapService,
     private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly eventFilterValuesService: EventFilterValuesService,
-    private readonly querySqlFilterService: QuerySqlFilterService,
+    private readonly querySqlFilteringService: QuerySqlFilteringService,
   ) {}
 
   // 🔐 Private Fields
@@ -71,24 +68,14 @@ export class FilteringService {
 
   // 🌎 Public Methods
 
-  /**
-   * Runs the shared builder over the calendar's fields, every reader value
-   * bound. The dates bound the attribute links it reads.
-   */
+  /** Runs the shared builder over the calendar's fields. */
   public async build<Built>(
-    { dates, index }: { dates: DateRange | null; index: AttributeIndex },
-    run: (map: QuerySqlMap, binder: QuerySqlBinder) => Promise<Built>,
-  ): Promise<{ built: Built; parameters: unknown[] }> {
-    const binder = new QuerySqlBinder();
-    const map = this.eventFilterMapService.mapOf(
-      index,
-      dates === null ? undefined : toOverlapSql("b", dates),
-    );
-
+    index: AttributeIndex,
+    binder: EventsBinder,
+    run: (map: QuerySqlMap) => Promise<Built>,
+  ): Promise<Built> {
     try {
-      const built = await run(map, binder);
-
-      return { built, parameters: [...binder.parameters] };
+      return await run(this.eventFilterMapService.mapOf(index, binder));
     } catch (error) {
       // The builder's refusal of a field or an operator is the reader's fault.
       if (error instanceof RangeError) {
@@ -99,20 +86,15 @@ export class FilteringService {
     }
   }
 
-  /** The filter as SQL over `calendar_events e`. */
+  /** The filter as a condition on `events e`. */
   public async compile(
     root: null | QuerySqlNode,
-    options: { dates: DateRange | null; index: AttributeIndex },
-  ): Promise<FilterSql> {
-    if (root === null) return { condition: null, parameters: [] };
-
-    const { built, parameters } = await this.build(
-      options,
-      async (map, binder) =>
-        this.querySqlFilterService.compileFilter(root, map, binder),
+    index: AttributeIndex,
+    binder: EventsBinder,
+  ): Promise<string> {
+    return this.build(index, binder, async (map) =>
+      this.querySqlFilteringService.compileFilter(root, map, binder),
     );
-
-    return { condition: built, parameters };
   }
 
   /**

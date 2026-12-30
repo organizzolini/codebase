@@ -5,34 +5,10 @@
 
 import { createMock } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
-import { onTestFinished, vi } from "vitest";
+import { vi } from "vitest";
 
 import type { AnyNode } from "domhandler";
 import type { ObjectLiteral, QueryBuilder, Repository } from "typeorm";
-
-/**
- * Returns a setter that makes `process.stdin.isTTY` read as `isTerminal` for the current test.
- * The real value is restored when the test finishes.
- */
-export function mockStandardInputTerminal(): (isTerminal: boolean) => void {
-  const original = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
-
-  return (isTerminal) => {
-    Object.defineProperty(process.stdin, "isTTY", {
-      configurable: true,
-      value: isTerminal,
-      writable: true,
-    });
-
-    onTestFinished(() => {
-      if (original) {
-        Object.defineProperty(process.stdin, "isTTY", original);
-      } else {
-        Reflect.deleteProperty(process.stdin, "isTTY");
-      }
-    });
-  };
-}
 
 /** TypeORM `Repository` mock: chain methods return it; terminals are per-test. */
 export const createRepositoryMock = <

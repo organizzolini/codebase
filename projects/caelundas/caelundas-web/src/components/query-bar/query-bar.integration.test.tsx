@@ -37,15 +37,15 @@ vi.mock(import("../../router"), async (importOriginal) => {
 // Each test renders the whole route, which a loaded continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 45_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify({ levels: ["year", "month"] }));
+const GROUP = encodeURIComponent(JSON.stringify({ facets: ["year", "month"] }));
 const TABLE_DAYS = `/?layout=table&grouping=${GROUP}`;
 const TABLE = `${TABLE_DAYS}&${dateParameter("2026-03-01", "2026-03-30")}`;
 
 /**
- * The strip of a test id, once drawn.
+ * The strip of a name, once drawn.
  */
-async function findStrip(testId: string): Promise<HTMLElement> {
-  return screen.findByTestId(testId, {}, BUILDER_WAIT);
+async function findStrip(name: string): Promise<HTMLElement> {
+  return screen.findByRole("group", { name }, BUILDER_WAIT);
 }
 
 /**
@@ -130,7 +130,8 @@ describe("the query bar", () => {
       const list = within(await screen.findByLabelText(`${menu} menu`));
 
       return async (name) => {
-        fireEvent.change(list.getByRole("combobox"), {
+        const search = within(list.getByTestId("query-search"));
+        fireEvent.change(search.getByRole("combobox"), {
           target: { value: name },
         });
 
@@ -162,7 +163,7 @@ describe("the query bar", () => {
     });
 
     it("draws a pill of its value", async () => {
-      const group = encodeURIComponent(JSON.stringify({ levels: ["mood"] }));
+      const group = encodeURIComponent(JSON.stringify({ facets: ["mood"] }));
 
       await renderCalendarRoute(
         `/?layout=calendar-month&grouping=${group}&${monthParameter("2026-03-04")}`,
@@ -210,10 +211,10 @@ describe("the query bar", () => {
         `/?layout=table&filtering=${encodeURIComponent(JSON.stringify({ rules: [...rules, days] }))}`,
       );
       const api = readServedApi();
-      const strip = await findStrip("filter-strip");
+      const strip = await findStrip("Filter");
 
       await expect(
-        within(strip).findByText(/^or /u, {}, BUILDER_WAIT),
+        within(strip).findByText("or", {}, BUILDER_WAIT),
       ).resolves.toBeDefined();
       expect(readLink()["filtering"]).toStrictEqual({
         rules: [...rules, days],
@@ -263,7 +264,7 @@ describe("the query bar", () => {
         `/?layout=table&filtering=${encodeURIComponent(JSON.stringify({ rules: [...rules, days] }))}`,
       );
       const api = readServedApi();
-      const strip = await findStrip("filter-strip");
+      const strip = await findStrip("Filter");
 
       await expect(
         within(strip).findByRole("button", { name: "Hours" }, BUILDER_WAIT),
