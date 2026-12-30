@@ -3,8 +3,9 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { serveMeandersPageApi } from "../../testing/meanders-page-api";
-import { getRouter } from "../router";
+import { serveMeandersPageApi } from "../testing/meanders-page-api";
+
+import { getRouter } from "./router";
 
 /** The body drawn at a path before the browser takes over, as the shell is. */
 async function drawBeforeBrowser(path: string): Promise<string> {
@@ -20,7 +21,7 @@ async function drawBeforeBrowser(path: string): Promise<string> {
   return html.slice(html.indexOf("<body"));
 }
 
-describe("__root", () => {
+describe(getRouter, () => {
   // The browser hydrates one shell at every path, so it may show nothing of one.
   it("draws the same shell at any path", async () => {
     serveMeandersPageApi();
