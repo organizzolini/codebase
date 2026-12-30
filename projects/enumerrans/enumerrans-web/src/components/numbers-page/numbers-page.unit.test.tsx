@@ -798,9 +798,11 @@ describe(NumbersPage, () => {
     fireEvent.click(within(pager).getByRole("button", { name: "Next page" }));
 
     await screen.findByRole("button", { name: "even 51 to 60 of 60" });
-    expect(api.numbersRequests.at(-1)?.query).toMatchObject({
-      pagination: { page: 2, size: 50 },
-      path: ["parity/even"],
+    await waitFor(() => {
+      expect(api.numbersRequests.at(-1)?.query).toMatchObject({
+        pagination: { page: 2, size: 50 },
+        path: ["parity/even"],
+      });
     });
   });
 
@@ -818,9 +820,11 @@ describe(NumbersPage, () => {
     fireEvent.click(await screen.findByRole("button", { name: "25" }));
 
     await screen.findByRole("button", { name: "even 1 to 25 of 120" });
-    expect(api.numbersRequests.at(-1)?.query.pagination).toStrictEqual({
-      page: 1,
-      size: 25,
+    await waitFor(() => {
+      expect(api.numbersRequests.at(-1)?.query.pagination).toStrictEqual({
+        page: 1,
+        size: 25,
+      });
     });
     expect(api.levelRequests.at(-1)?.query.pagination.size).toBe(25);
   });

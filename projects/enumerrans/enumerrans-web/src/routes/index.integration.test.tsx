@@ -329,9 +329,11 @@ describe("index", () => {
     fireEvent.click(within(pager).getByRole("button", { name: "Next page" }));
 
     await screen.findByRole("button", { name: "even 26 to 50 of 60" });
-    expect(api.numbersRequests.at(-1)?.query).toMatchObject({
-      pagination: { page: 2, size: 25 },
-      path: ["parity/even"],
+    await waitFor(() => {
+      expect(api.numbersRequests.at(-1)?.query).toMatchObject({
+        pagination: { page: 2, size: 25 },
+        path: ["parity/even"],
+      });
     });
     expect(
       api.levelRequests.every(({ query }) => query.pagination.page === 1),
