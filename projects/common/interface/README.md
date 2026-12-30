@@ -2,17 +2,22 @@
 
 Shared GraphQL package for the workspace's APIs and their clients, as
 [persistence](../persistence) is for Postgres. Modules for each side of the
-wire (`cors`, `graphql-server` and `query-roots` for the API, `graphql-client` for its
+wire (`api-bootstrap`, `graphql-server` and `query-roots` for the API, `graphql-client` for its
 client), each side behind its own entry so a client never imports the Nest
 decorators a server needs, and a command line that writes each API's schema.
 
-## cors
+## api-bootstrap
 
-From `@codebase/interface`: `CorsService.getOptions(origins)`, provided by
-`CorsModule`, gives the CORS options an API's bootstrap passes to `enableCors`.
-`*` allows every origin, an empty list allows none, and otherwise only the
-listed origins are allowed. A second argument sets `maxAge`, how many seconds
-a browser keeps a preflight.
+From `@codebase/interface/bootstrap`: `bootstrapApi(options)` serves an API's
+root module on its port with its CORS options, and tells Lightship once it
+listens. An API's entry file reads its environment and calls it.
+
+From `@codebase/interface`: `corsOriginsSchema(defaultOrigins)` reads the
+comma-separated origins of an API's environment variable, and
+`ApiBootstrapService.getCorsOptions(origins)`, provided by `ApiBootstrapModule`, gives the CORS
+options the bootstrap enables. `*` allows every origin, an empty list allows
+none, and otherwise only the listed origins are allowed. A second argument sets
+`maxAge`, how many seconds a browser keeps a preflight.
 
 ## graphql-server
 

@@ -1582,9 +1582,6 @@ importers:
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
-      lightship:
-        specifier: 'catalog:'
-        version: 9.1.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -1959,6 +1956,9 @@ importers:
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
+      lightship:
+        specifier: 'catalog:'
+        version: 9.1.0
       msw:
         specifier: 'catalog:'
         version: 3.0.11(@types/node@26.6.12)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -2415,9 +2415,6 @@ importers:
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
-      lightship:
-        specifier: 'catalog:'
-        version: 9.1.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -4539,9 +4536,6 @@ importers:
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
-      lightship:
-        specifier: 'catalog:'
-        version: 9.1.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -4921,9 +4915,6 @@ importers:
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
-      lightship:
-        specifier: 'catalog:'
-        version: 9.1.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2

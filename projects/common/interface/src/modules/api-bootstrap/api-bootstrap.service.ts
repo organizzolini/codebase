@@ -6,7 +6,7 @@ import type { CorsOptions } from "@nestjs/common/interfaces/external/cors-option
  * Works out the CORS options the browser's preflight is answered with.
  */
 @Injectable()
-export class CorsService {
+export class ApiBootstrapService {
   // 🏗 Dependency Injection
 
   constructor() {}
@@ -23,7 +23,7 @@ export class CorsService {
    * CORS options for the allowed origins: `*` allows all, an empty list
    * none. `maxAge` is a preflight's lifetime in seconds.
    */
-  public getOptions(
+  public getCorsOptions(
     origins: string[],
     options: Pick<CorsOptions, "maxAge"> = {},
   ): CorsOptions {
