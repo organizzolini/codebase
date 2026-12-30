@@ -1,10 +1,10 @@
-import { clusterAffixSensesInputSchema } from "../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.constants";
+import { clusterAffixSensesInputSchema } from "../../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.constants";
 
-import type { ClusterAffixSensesService } from "../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
+import type { ClusterAffixSensesService } from "../../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 import type {
   AffixClustering,
   MorphemeReference,
-} from "../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.types";
+} from "../../src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.types";
 import type { DataSource } from "@codebase/sempientor-db";
 import type { z } from "zod";
 

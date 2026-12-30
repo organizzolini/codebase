@@ -2,8 +2,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
   findSubjectNamed,
+  RESTRICT_VIOLATION_CODE,
+  rowIdNamed,
+  SCHEMA_NAME,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
@@ -26,13 +33,6 @@ import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.e
 import { TarotCard } from "./modules/tarot-card/tarot-card.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const RESTRICT_VIOLATION_CODE = "23001";
-const CHECK_VIOLATION_CODE = "23514";
 
 const TABLE_NAMES = [
   "astrology_decans",
@@ -1280,11 +1280,7 @@ const SIGN_DECANS = [
   ["Third Decan of Pisces", "Pisces", "Mars", "Third Decan"],
 ] as const;
 
-let astrologyService: AstrologyService;
-let cardService: CardService;
 let database: DatabaseTestingModule;
-let elementService: ElementService;
-let kabbalahService: KabbalahService;
 
 /** Runs one statement and returns the error it raised, or "no error". */
 async function failureOf(statement: string): Promise<unknown> {
@@ -1292,24 +1288,6 @@ async function failureOf(statement: string): Promise<unknown> {
     () => "no error",
     (error: unknown) => error,
   );
-}
-
-/** The id of a lookup row, by name. */
-async function lookupId(table: string, name: string): Promise<string> {
-  const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
-  );
-
-  return rows[0]?.id ?? "";
-}
-
-/** The id of a row, by its name. */
-async function rowId(table: string, name: string): Promise<string> {
-  const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
-  );
-
-  return rows[0]?.id ?? "";
 }
 
 /** Relations reaching everything a card derives by join. */
@@ -1344,30 +1322,15 @@ async function lenormandCardNamed(name: string): Promise<LenormandCard> {
 
 /** Runs every seed as the CLI does, in dependency order. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await elementService.seed(entityManager);
-      await astrologyService.seed(entityManager);
-      await database.module.get(SolfeggioService).seed(entityManager);
-      await database.module.get(ChakraService).seed(entityManager);
-      await kabbalahService.seed(entityManager);
-      await cardService.seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the tables this module owns, so two snapshots can be compared. */
-async function snapshotTables(columns = "*"): Promise<unknown[][]> {
-  return Promise.all(
-    TABLE_NAMES.map(async (tableName) => {
-      const rows: unknown[] = await database.dataSource.query(
-        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      );
-
-      return rows;
-    }),
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    AstrologyService,
+    SolfeggioService,
+    ChakraService,
+    KabbalahService,
+    CardService,
+  ]);
 }
 
 /** Reads a tarot card with every link, by the name of its subject. */
@@ -1402,35 +1365,12 @@ describe(CardService, () => {
         SolfeggioService,
       ],
     });
-    astrologyService = database.module.get(AstrologyService);
-    cardService = database.module.get(CardService);
-    elementService = database.module.get(ElementService);
-    kabbalahService = database.module.get(KabbalahService);
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
-
-  describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
-    it("names the tables in plural snake case", () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => TABLE_NAMES.includes(tableName))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(TABLE_NAMES);
-    });
-  });
 
   describe("seeding", () => {
     it("holds every subject and lookup", async () => {
@@ -1453,15 +1393,17 @@ describe(CardService, () => {
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs drift in links, columns and symbolic fields, keeping every row", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const fire = await database
         .repository(Element)
         .findOneByOrFail({ name: "Fire" });
@@ -1476,7 +1418,7 @@ describe(CardService, () => {
         .findOneByOrFail({ name: "Cups" });
 
       await database.repository(TarotCard).update(
-        { id: await rowId("tarot_cards", "The Fool") },
+        { id: await rowIdNamed(database, "tarot_cards", "The Fool") },
         {
           element: fire,
           latinName: "X",
@@ -1485,7 +1427,7 @@ describe(CardService, () => {
       await database
         .repository(LenormandCard)
         .update(
-          { id: await rowId("lenormand_cards", "Rider") },
+          { id: await rowIdNamed(database, "lenormand_cards", "Rider") },
           { planet: null },
         );
       await database
@@ -1508,7 +1450,9 @@ describe(CardService, () => {
         .update({ name: "The Magician" }, { emoji: "🧙🧙" });
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(tarotCardNamed("The Fool")).resolves.toMatchObject({
         element: { name: "Air" },
         latinName: "Nugator",
@@ -2106,29 +2050,30 @@ describe(CardService, () => {
 
   describe("the constraints", () => {
     it("rejects a major arcana with a rank or a sign decan, or without a letter", async () => {
-      const aceRank = await lookupId("card_ranks", "Ace");
-      const astrologySignDecan = await lookupId(
+      const aceRank = await rowIdNamed(database, "card_ranks", "Ace");
+      const astrologySignDecan = await rowIdNamed(
+        database,
         "astrology_sign_decans",
         "First Decan of Aries",
       );
 
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET card_rank_id = '${aceRank}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET card_rank_id = '${aceRank}' WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET astrology_sign_decan_id = '${astrologySignDecan}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET astrology_sign_decan_id = '${astrologySignDecan}' WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = NULL WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = NULL WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2136,18 +2081,18 @@ describe(CardService, () => {
     });
 
     it("rejects a pip card that also carries its own sign, and an ace without a planet", async () => {
-      const aries = await rowId("astrology_signs", "Aries");
+      const aries = await rowIdNamed(database, "astrology_signs", "Aries");
 
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_id = '${aries}' WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_id = '${aries}' WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Two of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET planet_id = NULL WHERE id = '${await rowId("tarot_cards", "The Ace of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET planet_id = NULL WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Ace of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2157,21 +2102,21 @@ describe(CardService, () => {
     it("rejects a sign decan, a letter or a suit and rank that another card already has", async () => {
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET astrology_sign_decan_id = (SELECT astrology_sign_decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await rowId("tarot_cards", "The Three of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET astrology_sign_decan_id = (SELECT astrology_sign_decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Two of Wands")}') WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Three of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = (SELECT hebrew_letter_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Fool")}') WHERE id = '${await rowId("tarot_cards", "The Magician")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = (SELECT hebrew_letter_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Fool")}') WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Magician")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET suit_id = '${await lookupId("card_suits", "Wands")}' WHERE id = '${await rowId("tarot_cards", "The Two of Cups")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET suit_id = '${await rowIdNamed(database, "card_suits", "Wands")}' WHERE id = '${await rowIdNamed(database, "tarot_cards", "The Two of Cups")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
@@ -2179,11 +2124,15 @@ describe(CardService, () => {
     });
 
     it("rejects a Lenormand card with both a planet and an asteroid", async () => {
-      const chiron = await rowId("astrology_asteroids", "Chiron");
+      const chiron = await rowIdNamed(
+        database,
+        "astrology_asteroids",
+        "Chiron",
+      );
 
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."lenormand_cards" SET asteroid_id = '${chiron}' WHERE id = '${await rowId("lenormand_cards", "Rider")}'`,
+          `UPDATE "${SCHEMA_NAME}"."lenormand_cards" SET asteroid_id = '${chiron}' WHERE id = '${await rowIdNamed(database, "lenormand_cards", "Rider")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },

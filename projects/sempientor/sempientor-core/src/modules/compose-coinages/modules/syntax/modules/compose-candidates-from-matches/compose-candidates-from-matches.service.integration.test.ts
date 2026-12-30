@@ -1,7 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import {
   afterAll,
   beforeAll,
@@ -13,26 +9,33 @@ import {
 } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  DataSource,
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
+import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { clusterAffixSenses } from "../../../../../../../testing/affixes";
+import { clusterAffixSenses } from "../../../../../../../testing/database/affixes";
 import {
+  BASE_MODEL,
+  clearSenses,
+  placeSense,
+  placeSenses,
+} from "../../../../../../../testing/database/embeddings";
+import {
+  ingestLines,
+  morphemizeLines,
+  senseIdOf,
+} from "../../../../../../../testing/database/lexicon";
+import { addSingWord } from "../../../../../../../testing/database/review-survey";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../../../testing/line-files";
-import { addSingWord } from "../../../../../../../testing/review-survey";
+import { axis } from "../../../../../../../testing/vectors";
 import { IngestionModule } from "../../../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../../../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../../../../../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../../../../../core/modules/morphemize/morphemize.service";
 import { DiscoverAffixesModule } from "../../../../../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../../../../../discover-affixes/discover-affixes.service";
 import { EmbeddingWidthError } from "../../../../../embed-senses/embed-senses.constants";
@@ -62,21 +65,6 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 const PROVIDERS = [TranscriptionsService];
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The fixture directory, whose entries are unmodified extracts of English Wiktionary. */
-const FIXTURES = path.join(
-  import.meta.dirname,
-  "../../../../../../../testing/fixtures",
-);
-
-/** The model every placed embedding claims, the deterministic model's own. */
-const BASE_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
-
 /** A synthetic `-er` entry: no fixture has one, nor a pronunciation. */
 const SYNTHETIC_ER_ENTRY = JSON.stringify({
   lang_code: "en",
@@ -102,38 +90,15 @@ const ATTESTED = ["newer", "singer", "unfair", "unkind", "unwrap"];
 /** The forms no word is spelled as. */
 const UNATTESTED = ["kinder", "fairer", "unnew", "unsinge", "wraper"];
 
-/** A vector along one axis, varied a little, to place a fixture sense for clustering. */
-function axis(dimension: number, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[dimension] = 1;
-  vector[dimension + 10] = 0.05 * variation;
-
-  return vector;
-}
-
 describe(ComposeCandidatesFromMatchesService, () => {
   let learnPhonotacticsService: LearnPhonotacticsService;
   let transcriptionsService: TranscriptionsService;
-  let vectorsService: VectorsService;
   let scoreWordlikenessService: ScoreWordlikenessService;
 
   let database: DatabaseTestingModule;
   let model: DeterministicModelService;
   let service: ComposeCandidatesFromMatchesService;
   let matches: { affixes: MatchedAffix[]; roots: MatchedRoot[] };
-
-  /** The lines of a fixture, whole. */
-  async function lines(name: string): Promise<string[]> {
-    const text = await readFile(path.join(FIXTURES, name), "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
-
-  /** A stream of lines. */
-  function stream(rows: string[]): Readable {
-    return Readable.from(rows.map((row) => `${row}\n`));
-  }
 
   /** A root as the matcher returns it, from its first word of the part of speech. */
   async function rootOf(
@@ -243,18 +208,10 @@ describe(ComposeCandidatesFromMatchesService, () => {
   ): Promise<void> {
     const { output } = await model.embed([text]);
 
-    await database.dataSource.query(
-      `update senses set embedding = $3::halfvec(${WIDTH}), embedding_model = $4,
-              embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-        where id = (select s.id from senses s join words w on w.id = s.word_id
-                     where w.lemma = $1 and w.part_of_speech = $2
-                     order by w.etymology_number, s.position limit 1)`,
-      [
-        lemma,
-        partOfSpeech,
-        vectorsService.vectorLiteral(output.vectors[0] ?? []),
-        BASE_MODEL,
-      ],
+    await placeSense(
+      database,
+      await senseIdOf(database, lemma, partOfSpeech, 0),
+      output.vectors[0] ?? [],
     );
   }
 
@@ -266,26 +223,17 @@ describe(ComposeCandidatesFromMatchesService, () => {
     ({ instance: transcriptionsService } = await buildTestingModule(
       TranscriptionsService,
     ));
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
     ({ instance: scoreWordlikenessService } = await buildTestingModule(
       ScoreWordlikenessService,
       { mocks: [DataSource], providers: PROVIDERS },
     ));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-        ClusterAffixSensesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      IngestionModule,
+      MorphemizeModule,
+      DiscoverAffixesModule,
+      ClusterAffixSensesModule,
+    );
     model = new DeterministicModelService();
     service = new ComposeCandidatesFromMatchesService(
       database.dataSource,
@@ -305,46 +253,22 @@ describe(ComposeCandidatesFromMatchesService, () => {
       new VectorsService(),
     );
 
-    const words = await lines("wiktionary/affix-sense-lexicon.jsonl");
+    const words = await readFixtureLines(
+      "wiktionary/affix-sense-lexicon.jsonl",
+    );
 
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          stream([
-            ...words,
-            ...(await lines("wiktionary/affix-entry-lexicon.jsonl")),
-            ...(await lines("wiktionary/composition-lexicon.jsonl")),
-            SYNTHETIC_ER_ENTRY,
-          ]),
-          "jsonl",
-        ),
-      );
-    await database.module
-      .get(MorphemizeService)
-      .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
+    await ingestLines(database, [
+      ...words,
+      ...(await readFixtureLines("wiktionary/affix-entry-lexicon.jsonl")),
+      ...(await readFixtureLines("wiktionary/composition-lexicon.jsonl")),
+      SYNTHETIC_ER_ENTRY,
+    ]);
+    await morphemizeLines(database, words);
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
-    const senses = await database.dataSource.query<
-      { id: string; lemma: string; position: number }[]
-    >(
-      `select s.id, w.lemma, s.position from senses s join words w on w.id = s.word_id`,
-    );
-
-    await database.dataSource.query(
-      `update senses set embedding = v.vector::halfvec(${WIDTH}),
-              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
-      [
-        senses.map(({ id }) => id),
-        senses.map(({ lemma, position }) =>
-          vectorsService.vectorLiteral(
-            axis(["newer", "singer"].includes(lemma) ? 3 : 0, position),
-          ),
-        ),
-        BASE_MODEL,
-      ],
+    await placeSenses(database, BASE_MODEL, (lemma, position) =>
+      axis(["newer", "singer"].includes(lemma) ? 3 : 0, position),
     );
     await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
       embeddingModel: BASE_MODEL,
@@ -359,23 +283,20 @@ describe(ComposeCandidatesFromMatchesService, () => {
         await rootOf("singe", "verb"),
       ],
     };
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     vi.restoreAllMocks();
     await database.dataSource.query(
       `truncate table phonotactic_segments, phonotactic_biphones, corpus_frequencies`,
     );
-    await database.dataSource.query(
-      `update senses set embedding = null, embedding_model = null,
-              embedding_dimensions = null, embedding_version = null`,
-    );
+    await clearSenses(database);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("composition", () => {
     it("attaches each affix to the roots whose part of speech its senses select, best fit first", async () => {
