@@ -30,7 +30,8 @@ rollout's first new pod migrates, so every migration must stay expand-only
 the exception: it replaces the tags and their links, so stop the CLI's runs of
 the previous release, which would write the old tags again. `1798700000000`
 renames the tag tables to attributes, `1798800000000` drops the old names and
-rewrites keys, and `1798900000000` merges and renames attributes, so old pods
+rewrites keys, `1798900000000` merges and renames attributes, and
+`1799100000000` renames seven more, so old pods
 and the previous release's CLI do not work after them. And the earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with
@@ -250,6 +251,8 @@ divisions into `eighths` and `sixteenths`, and renames `moon-phase`, `solar-apsi
 Renamed attributes keep their ids and links. It fails, counting them, on events without exactly one event type and eclipses
 without exactly one eclipse type, and locks as `1798800000000` does. It took under 7 seconds on 61,000 events. Its `down` derives every
 removed value from those an event still has, restoring the same links.
+`1799100000000` renames seven values in place so each reads without its attribute's name, such as `lunar-phase_full` to
+`lunar-phase_full-moon`, and spells CMB in capitals in the stored events too, so a later detection finds them again.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
