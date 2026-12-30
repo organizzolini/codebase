@@ -20,8 +20,8 @@ describe(useCompleteLink, () => {
       () =>
         useCompleteLink({
           attributes: [],
-          valuedAttributes: undefined,
           search: SIGNS,
+          valuedAttributes: undefined,
         }),
       { wrapper },
     );
@@ -48,7 +48,7 @@ describe(useCompleteLink, () => {
 
     renderHook(
       () =>
-        useCompleteLink({ attributes: [], valuedAttributes: known, search }),
+        useCompleteLink({ attributes: [], search, valuedAttributes: known }),
       {
         wrapper,
       },
