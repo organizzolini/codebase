@@ -376,6 +376,12 @@ function handler that grows past a few lines moves its logic to
 name is often in the loader's answer or a query's `page.total`; a second request
 for it costs a round trip and can disagree with what is drawn.
 
+**Pass `resetScroll: false` to a navigation that keeps the reader's place.** Every
+web application's router has `scrollRestoration` on, so any `navigate` or `<Link>`
+scrolls the page to its top, even one that only writes search parameters. Opening
+a group, changing a look, and filling in a link stay put; a new page, period, or
+filter starts at the top.
+
 ## Common Patterns
 
 ### Conditional Rendering
