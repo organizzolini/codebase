@@ -10,7 +10,7 @@ Without it, creating a Job would mean running any image with any Secret of the n
   (printf "%s_USERNAME" $prefix) (list (printf "%s_username" $project.name))
   "PGOPTIONS" (list (printf "-c search_path=%s" $project.name))
 }}
-{{- /* What a copy may be told, as the deployment project's `promote-data` tells it. Never `--filter`, which runs the SQL it is given. */ -}}
+{{- /* What a copy may be told, as the deployment project's `copy-data` tells it, onto production alone. Never `--filter`, which runs the SQL it is given. */ -}}
 {{- $copy := list
   "main.js"
   "postgresql-sync"

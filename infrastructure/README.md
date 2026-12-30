@@ -74,23 +74,25 @@ nx run deployment:start:ingest-data --output-style=static -- --project caelundas
 
 `--target` has no default. `--set` gives the command an environment variable it reads a setting from. The `<project>-cli` workflows in Actions run the same command.
 
-**Copy staging onto production**, dry run first. Fill `enumerrans` with an ingestion into production instead: [its README](../projects/enumerrans/enumerrans-cli/README.md#staging-then-production) says why.
+**Copy staging onto production, or the reverse**, dry run first. Never copy `enumerrans` onto production, but ingest there: [its README](../projects/enumerrans/enumerrans-cli/README.md#staging-then-production) says why.
 
 ```bash
-nx run deployment:start:promote-data --output-style=static -- --project lexico --mode merge --dry-run
-nx run deployment:start:promote-data --output-style=static -- --project lexico --mode merge
+nx run deployment:start:copy-data --output-style=static -- --project lexico --source staging --target production --mode merge --dry-run
+nx run deployment:start:copy-data --output-style=static -- --project lexico --source staging --target production --mode merge
 ```
 
-`--mode` has no default either:
+The **copy-data** workflow in Actions runs the same command: pick the project, direction and mode, and clear `dry-run`, which is set to begin with. From a shell it is `gh workflow run copy-data.yml -f project=lexico -f direction=staging-to-production -f mode=merge -f dry-run=false`.
 
-| Mode      | What production holds afterwards                                                          |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `merge`   | Staging's new and changed rows, and every row only production had                         |
-| `replace` | Exactly staging's rows: its tables are dropped and created again, and readers wait for it |
+`--source`, `--target` and `--mode` have no defaults either:
 
-Either is one transaction, so a copy that fails leaves production as it was. A finished one is undone only by restoring a backup, kept for 30 days. `--table` copies one table, and repeats. The Job runs [`postgresql-sync`](../projects/common/persistence/README.md#syncing-with-the-cluster) and then refreshes production's materialized views.
+| Mode      | What the target holds afterwards                                                             |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `merge`   | The source's new and changed rows, and every row only the target had                         |
+| `replace` | Exactly the source's rows: its tables are dropped and created again, and readers wait for it |
 
-**Every Job applies the pending migrations of the database it writes as it starts**, a dry run included, as the project's API does. A copy does not migrate staging, so run an ingestion there first if a release has changed the schema since the last.
+Either is one transaction, so a copy that fails leaves the target as it was. A finished one is undone only by restoring a backup, kept for 30 days. `--table` copies one table, and repeats. The Job runs [`postgresql-sync`](../projects/common/persistence/README.md#syncing-with-the-cluster) and then refreshes the target's materialized views.
+
+**Every Job applies the pending migrations of the database it writes as it starts**, a dry run included, as the project's API does. A copy does not migrate its source, so run an ingestion there first if a release has changed the schema since the last.
 
 **Each command returns once the Job is created**, and prints how to follow, wait for and stop it. A project runs one Job at a time, so a copy never reads a database that an ingestion is filling: a second is refused while one runs, and otherwise removes the finished one, with its logs, once the cluster has accepted the new one.
 
