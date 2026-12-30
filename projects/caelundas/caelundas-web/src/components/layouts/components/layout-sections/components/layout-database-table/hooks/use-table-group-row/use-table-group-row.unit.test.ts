@@ -65,7 +65,7 @@ describe(useTableGroupRow, () => {
       expect(colors.get("p/c")).toMatch(/^oklch\(/u);
     });
 
-    it("colors a group whose level is not read yet, and the groups it has once they are", () => {
+    it("colors a group whose facet is not read yet, and the groups it has once they are", () => {
       const colors = createNodeColors(
         [
           { children: null, id: "a", key: "a" },
@@ -117,18 +117,18 @@ describe(useTableGroupRow, () => {
   });
 
   describe(getGroupIndent, () => {
-    it("indents a group by a step for each level beneath", () => {
+    it("indents a group by a step for each facet beneath", () => {
       expect(getGroupIndent(0)).toBe("0rem");
       expect(getGroupIndent(2)).toBe("2.5rem");
     });
   });
 
   describe(getGroupTop, () => {
-    it("sticks the first level at the top of the scroller", () => {
+    it("sticks the first facet at the top of the scroller", () => {
       expect(getGroupTop(0)).toBe("0rem");
     });
 
-    it("stacks each deeper level one header lower", () => {
+    it("stacks each deeper facet one header lower", () => {
       expect(getGroupTop(1)).toBe("2.25rem");
       expect(getGroupTop(2)).toBe("4.5rem");
     });

@@ -1,6 +1,6 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { PENDING_GROUP_COUNT } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { PENDING_GROUP_COUNT } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 import { useListKeys } from "../../hooks/use-list-keys/use-list-keys";
 import {
   PENDING_GROUPS_CLASS_NAME,

@@ -8,7 +8,7 @@ import {
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { calendarEventsOptions } from "../../../../../../../calendar-frame/events-api.utilities";
-import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { useSkyfieldAspectEvent } from "./use-skyfield-aspect-event";

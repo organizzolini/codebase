@@ -96,13 +96,13 @@ describe("index", () => {
     await renderRoute(router, "/");
     await screen.findByRole("button", { name: /^Arcade /u });
 
-    expect(api.levels[0]).toStrictEqual({
+    expect(api.facets[0]).toStrictEqual({
       filtering: { root: { and: [ROWS_4] } },
-      grouping: { levels: ["pattern"] },
+      grouping: { facets: ["pattern"] },
       pagination: { page: 1, size: 50 },
       selecting: { attributes: ["rows", "columns", "pattern"] },
       sorting: {
-        levels: [
+        facets: [
           { field: "rows", order: "ASCENDING" },
           { field: "columns", order: "ASCENDING" },
         ],
@@ -122,7 +122,7 @@ describe("index", () => {
         filtering: {
           rules: [{ field: "pattern", operator: "IS", values: ["comb"] }],
         },
-        grouping: { levels: [] },
+        grouping: { facets: [] },
       }),
     );
     await screen.findByText(/04x02y6a6a6a6a/u);
@@ -162,7 +162,7 @@ describe("index", () => {
     await renderRoute(getRouter(), pathOf(query));
     await screen.findByRole("button", { name: /^Arcade /u });
 
-    expect(api.levels.at(-1)?.filtering?.root.and).toContainEqual(ROWS_4);
+    expect(api.facets.at(-1)?.filtering?.root.and).toContainEqual(ROWS_4);
   });
 
   it("keeps a link's negated rows filter", async () => {
@@ -186,7 +186,7 @@ describe("index", () => {
     );
     await screen.findByRole("button", { name: /^Arcade /u });
 
-    expect(api.levels.at(-1)?.filtering).toStrictEqual({
+    expect(api.facets.at(-1)?.filtering).toStrictEqual({
       root: {
         and: [
           {
@@ -229,7 +229,7 @@ describe("index", () => {
     );
 
     await waitFor(() => {
-      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      expect(api.facets.at(-1)?.filtering).toStrictEqual({
         root: { and: [ROWS_4] },
       });
     });
@@ -256,7 +256,7 @@ describe("index", () => {
     fireEvent.submit(input);
 
     await waitFor(() => {
-      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      expect(api.facets.at(-1)?.filtering).toStrictEqual({
         root: {
           and: [
             ROWS_4,
@@ -284,7 +284,7 @@ describe("index", () => {
     tick(within(filters).getByRole("treeitem", { name: /^Patterns/u }));
 
     await waitFor(() => {
-      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      expect(api.facets.at(-1)?.filtering).toStrictEqual({
         root: {
           and: [
             ROWS_4,
@@ -302,11 +302,11 @@ describe("index", () => {
     const router = getRouter();
     await renderRoute(
       router,
-      pathOf({ sorting: { levels: [{ field: "size", order: "ASCENDING" }] } }),
+      pathOf({ sorting: { facets: [{ field: "size", order: "ASCENDING" }] } }),
     );
     await screen.findByRole("button", { name: /^Arcade /u });
 
-    expect(api.levels[0]?.sorting?.levels).toStrictEqual([
+    expect(api.facets[0]?.sorting?.facets).toStrictEqual([
       { field: "size", order: "ASCENDING" },
     ]);
 
@@ -316,7 +316,7 @@ describe("index", () => {
     tick(lines);
 
     expect(lines.textContent).toContain("Sorting limit reached: attributes 2.");
-    expect(router.state.location.search.sorting?.levels).toHaveLength(1);
+    expect(router.state.location.search.sorting?.facets).toHaveLength(1);
   });
 
   it.each([
@@ -333,7 +333,7 @@ describe("index", () => {
       press(await openMenu("View"), name);
 
       await waitFor(() => {
-        expect(api.levels.at(-1)?.filtering).toStrictEqual({
+        expect(api.facets.at(-1)?.filtering).toStrictEqual({
           root: {
             and: [
               ROWS_4,
@@ -352,7 +352,7 @@ describe("index", () => {
 
     serveMeandersPageApi();
     const router = getRouter();
-    await renderRoute(router, pathOf({ grouping: { levels: [] } }));
+    await renderRoute(router, pathOf({ grouping: { facets: [] } }));
     await screen.findByText("04x02y6a6a6a6ar12");
 
     press(await openMenu("Display"), "Compact");
@@ -400,7 +400,7 @@ describe("index", () => {
     );
     await screen.findByRole("button", { name: /^Arcade /u });
 
-    expect(api.levels.at(-1)?.filtering).toStrictEqual({
+    expect(api.facets.at(-1)?.filtering).toStrictEqual({
       root: { and: [ROWS_4] },
     });
   });
@@ -435,7 +435,7 @@ describe("index", () => {
       screen.findByText("No view is named nope."),
     ).resolves.toBeDefined();
     expect(api.rows).toHaveLength(0);
-    expect(api.levels).toHaveLength(0);
+    expect(api.facets).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("link", { name: "Back to the defaults" }));
     await screen.findByRole("button", { name: /^Arcade /u });
@@ -475,7 +475,7 @@ describe("index", () => {
     fireEvent.click(within(views).getByRole("treeitem", { name: /^Comb/u }));
 
     await waitFor(() => {
-      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      expect(api.facets.at(-1)?.filtering).toStrictEqual({
         root: {
           and: [
             {
@@ -499,7 +499,7 @@ describe("index", () => {
     await renderRoute(getRouter(), pathOf({ viewing: { view: "comb" } }));
 
     await expect(screen.findByText("No results")).resolves.toBeDefined();
-    expect(api.levels.at(-1)?.filtering).toStrictEqual({
+    expect(api.facets.at(-1)?.filtering).toStrictEqual({
       root: {
         and: [
           ROWS_4,
@@ -516,7 +516,7 @@ describe("index", () => {
 
     const api = serveMeandersPageApi();
     const router = getRouter();
-    await renderRoute(router, pathOf({ grouping: { levels: [] } }));
+    await renderRoute(router, pathOf({ grouping: { facets: [] } }));
     const drawing = await screen.findByRole("img", {
       name: "Drawing of meander 04x02y6a6a6a6a",
     });
@@ -535,7 +535,7 @@ describe("index", () => {
     ).not.toHaveProperty("src", before);
     expect(router.state.location.search.display).toStrictEqual(["repeats-13"]);
     expect(api.rows).toHaveLength(1);
-    expect(api.levels).toHaveLength(0);
+    expect(api.facets).toHaveLength(0);
   });
 
   it("lists an attribute no meander has, greyed out", async () => {
@@ -562,7 +562,7 @@ describe("index", () => {
     await renderRoute(
       getRouter(),
       pathOf({
-        grouping: { levels: ["pattern"] },
+        grouping: { facets: ["pattern"] },
         viewing: { view: "arcade" },
       }),
     );
@@ -572,7 +572,7 @@ describe("index", () => {
     expect(
       within(screen.getByRole("group", { name: "Group" })).getByText("Pattern"),
     ).toBeDefined();
-    expect(api.levels).toHaveLength(0);
+    expect(api.facets).toHaveLength(0);
 
     release();
 

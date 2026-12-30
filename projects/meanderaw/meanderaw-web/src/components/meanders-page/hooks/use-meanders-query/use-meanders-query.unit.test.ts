@@ -101,7 +101,7 @@ describe(useMeandersQuery, () => {
     });
   });
 
-  it("keeps the last grouping level removed", () => {
+  it("keeps the last grouping facet removed", () => {
     const { onChange, result } = renderQuery(VALUE);
     const { grouping: _grouping, ...ungrouped } = result.current.shown;
 
@@ -110,7 +110,7 @@ describe(useMeandersQuery, () => {
     });
 
     expect(onChange.mock.lastCall?.[0]?.grouping).toStrictEqual({
-      levels: [],
+      facets: [],
     });
   });
 
@@ -120,20 +120,20 @@ describe(useMeandersQuery, () => {
     act(() => {
       result.current.handleChange({
         ...result.current.shown,
-        grouping: { levels: ["columns"] },
+        grouping: { facets: ["columns"] },
       });
     });
 
     expect(onChange.mock.lastCall?.[0]?.grouping).toStrictEqual({
-      levels: ["columns"],
+      facets: ["columns"],
     });
   });
 
   it("nests a root by every attribute the API expands it to", () => {
-    // Unseen, under Pieces, is held by no meander and still a level.
+    // Unseen, under Pieces, is held by no meander and still a facet.
     const { result } = renderQuery({
       ...VALUE,
-      grouping: { levels: ["pieces", "size"] },
+      grouping: { facets: ["pieces", "size"] },
     });
 
     expect(result.current.depth).toBe(3);
@@ -142,7 +142,7 @@ describe(useMeandersQuery, () => {
   it("offers no view where the page groups by nothing", () => {
     const catalog = {
       ...CATALOG,
-      defaults: { ...CATALOG.defaults, grouping: { levels: [] } },
+      defaults: { ...CATALOG.defaults, grouping: { facets: [] } },
     };
     const { result } = renderHook(
       () => useMeandersQuery(catalog, VALUE, () => {}),

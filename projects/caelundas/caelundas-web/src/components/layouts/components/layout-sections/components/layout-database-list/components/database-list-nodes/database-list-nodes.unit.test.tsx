@@ -90,7 +90,7 @@ function renderNodes(
   render(
     <DatabaseListNodes
       columns={[{ id: "name", kind: "name", label: "Name" }]}
-      levelIcons={[]}
+      facetIcons={[]}
       nodeColors={undefined}
       nodes={nodes}
       timeZone="UTC"
@@ -108,7 +108,7 @@ describe(DatabaseListNodes, () => {
       <DatabaseListNodes
         className="database-list-nodes"
         columns={[]}
-        levelIcons={[]}
+        facetIcons={[]}
         nodeColors={undefined}
         nodes={[]}
         onMore={() => {}}

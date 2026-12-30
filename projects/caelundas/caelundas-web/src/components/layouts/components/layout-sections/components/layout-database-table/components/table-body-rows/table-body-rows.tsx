@@ -26,7 +26,7 @@ import type { ReactNode } from "react";
 export interface TableBodyRowsProperties {
   className?: string;
   columns: readonly TableColumn[];
-  levelIcons?: readonly (string | undefined)[] | undefined;
+  facetIcons?: readonly (string | undefined)[] | undefined;
   more?: ((listId: string, shown: number) => void) | undefined;
   nodeColors?: ReadonlyMap<string, string> | undefined;
   onToggle?: ((id: string) => void) | undefined;
@@ -45,7 +45,7 @@ export function TableBodyRows(
   const {
     className = "contents",
     columns,
-    levelIcons,
+    facetIcons,
     more,
     nodeColors,
     onToggle,
@@ -112,8 +112,8 @@ export function TableBodyRows(
                       <MemoGroupRow
                         className="contents"
                         column={column}
+                        facetIcons={facetIcons}
                         index={index}
-                        levelIcons={levelIcons}
                         nodeColors={nodeColors}
                         onToggle={onToggle}
                         row={row}

@@ -34,7 +34,7 @@ const ROWS: TimelineRows = {
 describe(useGanttGroups, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(ROWS, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current).toStrictEqual({
@@ -46,7 +46,7 @@ describe(useGanttGroups, () => {
 
   it("opens no group at first, and follows the Gantt's toggles", () => {
     const { result } = renderHook(() =>
-      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(ROWS, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
@@ -84,7 +84,7 @@ describe(useGanttGroups, () => {
       ],
     };
     const { result } = renderHook(() =>
-      useGanttGroups(nested, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(nested, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([
@@ -103,7 +103,7 @@ describe(useGanttGroups, () => {
       resources: [{ id: "all", title: "All events" }],
     };
     const { result } = renderHook(() =>
-      useGanttGroups(flat, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(flat, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
@@ -112,7 +112,7 @@ describe(useGanttGroups, () => {
   it("keeps its change handler and labels across a rerender", () => {
     expect(
       readChangedMembers(() =>
-        useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
+        useGanttGroups(ROWS, { facets: [] }, useLayoutOpen()),
       ),
     ).toStrictEqual([]);
   });

@@ -79,7 +79,7 @@ describe(LibraryToolbar, () => {
     expect(screen.getByText("1 to 25 of 90")).toBeDefined();
   });
 
-  it("shows a Group strip with a segment for each active level", () => {
+  it("shows a Group strip with a segment for each active facet", () => {
     render(
       <LibraryToolbar {...properties({ groups: [LibraryGroupField.Era] })} />,
     );

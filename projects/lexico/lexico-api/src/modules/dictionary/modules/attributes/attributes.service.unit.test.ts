@@ -297,20 +297,20 @@ describe(AttributesService, () => {
   it("names every option a query can filter by and open", () => {
     const schema = queryInputSchema();
 
-    for (const level of CATEGORIES) {
-      for (const value of childrenOf(level)) {
+    for (const facet of CATEGORIES) {
+      for (const value of childrenOf(facet)) {
         expect(() =>
           schema.parse({
-            grouping: { levels: [level] },
+            grouping: { facets: [facet] },
             pagination: { page: 1, size: 1 },
-            path: [`${level}/${value}`],
+            path: [`${facet}/${value}`],
           }),
         ).not.toThrow();
       }
     }
   });
 
-  it("stands each root for its attributes as a grouping level", () => {
+  it("stands each root for its attributes as a grouping facet", () => {
     expect(queryRootsService.expandRoots(["usage"], attributes)).toStrictEqual(
       ROOTS.usage,
     );
@@ -322,9 +322,9 @@ describe(AttributesService, () => {
     expect(metrics).toStrictEqual([]);
     expect(limits).toStrictEqual({
       filterNodes: 256,
-      groupingLevels: 8,
+      groupingFacets: 8,
       selectingAttributes: 128,
-      sortingLevels: 8,
+      sortingFacets: 8,
     });
   });
 

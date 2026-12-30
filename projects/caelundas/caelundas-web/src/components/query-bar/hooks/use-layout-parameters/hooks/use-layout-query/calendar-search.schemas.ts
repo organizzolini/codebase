@@ -178,7 +178,7 @@ const pageShape = {
     size: z.literal(PAGE_SIZES),
   }),
   selecting: selectingSchema,
-  sorting: z.strictObject({ levels: sortSchema }),
+  sorting: z.strictObject({ facets: sortSchema }),
 };
 
 // 🔑 Public Constants
@@ -240,15 +240,15 @@ function findLayoutFaults({
   path: string;
 }[] {
   const faults: { message: string; path: string }[] = [];
-  const levels = grouping?.levels;
-  const isDated = levels?.some(
+  const facets = grouping?.facets;
+  const isDated = facets?.some(
     (slug) => PERIODS_BY_SLUG.get(slug) !== undefined,
   );
   // A link naming no layout opens on the screen's, which may draw no date group.
   const isUnoffered =
     layout === undefined
       ? isDated === true
-      : findUnofferedPeriod(levels, layout) !== undefined;
+      : findUnofferedPeriod(facets, layout) !== undefined;
 
   if (isUnoffered) {
     faults.push({

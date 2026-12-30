@@ -93,7 +93,7 @@ describe(loadCalendar, () => {
       await loadCalendar(client, {
         ...MARCH,
         layout,
-        sorting: { levels: [{ field: "event-type", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "event-type", order: "ASCENDING" }] },
       });
 
       const calls = layoutCalendarCalls(api);
@@ -117,7 +117,7 @@ describe(loadCalendar, () => {
       const refused = await loadCalendar(client, {
         ...MARCH,
         layout,
-        sorting: { levels: [{ field: "unique-names", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "unique-names", order: "ASCENDING" }] },
       }).catch((error: unknown) => error);
 
       expect(describeRefusal(refused)).toBe(
@@ -169,7 +169,7 @@ describe(loadCalendar, () => {
     expect(data.events.length).toBeGreaterThan(1);
   });
 
-  it("scopes skyfield facet counts to the visible date range instead of querying all events", async () => {
+  it("scopes skyfield attribute counts to the visible date range instead of querying all events", async () => {
     const api = serveCalendarApi();
 
     await loadCalendar(client, {
@@ -216,8 +216,8 @@ describe(loadCalendar, () => {
   it("counts each attribute's events only in the days the view shows", async () => {
     const api = serveCalendarApi();
     const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
-      data.facets
-        .flatMap((facet) => facet.values)
+      data.valuedAttributes
+        .flatMap((valuedAttribute) => valuedAttribute.values)
         .find((value) => value.id === "simple-aspect-conjunct")?.count ?? -1;
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
@@ -280,13 +280,13 @@ describe(loadCalendar, () => {
     const data = await loadCalendar(client, {
       ...MARCH,
       filtering: { rules: [dateRule("2026-03-04")] },
-      grouping: { levels: ["body"] },
+      grouping: { facets: ["body"] },
     });
     const conjunction = data.events.find(
       (event) => event.id === "event-mars-conjunct-venus",
     );
 
-    expect(data.grouping).toStrictEqual({ levels: ["body"] });
+    expect(data.grouping).toStrictEqual({ facets: ["body"] });
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
     ).toHaveLength(1);
@@ -296,7 +296,7 @@ describe(loadCalendar, () => {
         : readGroupKeys(
             conjunction,
             "body",
-            createAttributeIndex(createEventGroupFields(data.facets)),
+            createAttributeIndex(createEventGroupFields(data.valuedAttributes)),
           ),
     ).toStrictEqual(["body-venus", "body-mars"]);
   });
@@ -304,12 +304,12 @@ describe(loadCalendar, () => {
   describe("the sort", () => {
     const SORTED = {
       ...MARCH,
-      grouping: { levels: ["body"] },
-      sorting: { levels: [{ field: "name", order: "DESCENDING" }] },
+      grouping: { facets: ["body"] },
+      sorting: { facets: [{ field: "name", order: "DESCENDING" }] },
     } as const;
-    const LEVELS = [{ field: "name", order: "DESCENDING" }];
+    const FACETS = [{ field: "name", order: "DESCENDING" }];
 
-    it("reads no events and no group order for a timeline that is grouped, as its groups are read one level at a time by the timeline", async () => {
+    it("reads no events and no group order for a timeline that is grouped, as its groups are read one facet at a time by the timeline", async () => {
       const api = serveCalendarApi({});
       const data = await loadCalendar(client, {
         ...SORTED,
@@ -334,7 +334,7 @@ describe(loadCalendar, () => {
         layout: "timeline",
       });
 
-      expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(LEVELS);
+      expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(FACETS);
       expect(data.groups).toBeNull();
     });
 
@@ -349,7 +349,7 @@ describe(loadCalendar, () => {
         layout: "table",
       });
 
-      expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(LEVELS);
+      expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(FACETS);
     });
 
     it("reads the table's page over the whole month of its date", async () => {
@@ -368,7 +368,7 @@ describe(loadCalendar, () => {
     });
 
     it.each(["calendar-week", "calendar-day"] as const)(
-      "sends the link's sort with the %s's events and asks for no order of its groups, which its all-day row reads a level at a time",
+      "sends the link's sort with the %s's events and asks for no order of its groups, which its all-day row reads a facet at a time",
       async (layout) => {
         const api = serveCalendarApi({});
         await loadCalendar(client, { ...SORTED, layout });
@@ -377,7 +377,7 @@ describe(loadCalendar, () => {
           layoutCalendarCalls(api).find((call) =>
             isCalendarEventsEventPageCall(call),
           )?.sorting,
-        ).toStrictEqual(LEVELS);
+        ).toStrictEqual(FACETS);
       },
     );
 
@@ -393,7 +393,7 @@ describe(loadCalendar, () => {
       ).toHaveLength(0);
       expect(
         api.requests.calendarEvents.find(isCalendarEventsGroupCall)?.sorting,
-      ).toStrictEqual(LEVELS);
+      ).toStrictEqual(FACETS);
       expect(data.events).toStrictEqual([]);
       expect(data.emptiness).toBeNull();
       expect(data.groups?.query.extras).toHaveProperty("periods.by", "day");
@@ -415,7 +415,7 @@ describe(loadCalendar, () => {
     });
 
     it.each(["charts", "totals"] as const)(
-      "reads no events and no group order for %s that are grouped, as their groups are read one level at a time",
+      "reads no events and no group order for %s that are grouped, as their groups are read one facet at a time",
       async (layout) => {
         const api = serveCalendarApi({});
         const data = await loadCalendar(client, { ...SORTED, layout });
@@ -501,7 +501,7 @@ describe(loadCalendar, () => {
       await loadCalendar(client, {
         ...SORTED,
         layout: "totals",
-        sorting: { levels: [{ field: "events", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "events", order: "ASCENDING" }] },
       });
 
       expect(
@@ -509,13 +509,13 @@ describe(loadCalendar, () => {
       ).toStrictEqual([]);
     });
 
-    it("asks for no order when the sort has no levels", async () => {
+    it("asks for no order when the sort has no facets", async () => {
       const api = serveCalendarApi();
 
       await loadCalendar(client, {
         ...SORTED,
         layout: "calendar-week",
-        sorting: { levels: [] },
+        sorting: { facets: [] },
       });
 
       expect(api.requests.calendarEvents[0]?.sorting).toBeUndefined();
@@ -525,7 +525,7 @@ describe(loadCalendar, () => {
   describe("the month's bars", () => {
     const GROUPED_MONTH = {
       filtering: { rules: [dateRule("2026-03-10")] },
-      grouping: { levels: ["body"] },
+      grouping: { facets: ["body"] },
       layout: "calendar-month",
     } as const;
     // Sunday the 8th to Saturday the 14th, which it runs through whole.
@@ -553,7 +553,7 @@ describe(loadCalendar, () => {
 
       // The grid, March 1 to April 4, then its five weeks.
       expect(
-        data.groups?.store.levels.get("")?.nodes.map((node) => node.spanCounts),
+        data.groups?.store.facets.get("")?.nodes.map((node) => node.spanCounts),
       ).toStrictEqual([[1, 1, 2, 1, 1, 1]]);
       expect(data.events).toStrictEqual([]);
       expect(
@@ -570,10 +570,10 @@ describe(loadCalendar, () => {
         ...MARCH,
         display: [],
         filtering: { rules: [] },
-        grouping: { levels: ["body"] },
+        grouping: { facets: ["body"] },
         layout: "table",
         selecting: { attributes: ["name", "duration", "body"] },
-        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
       });
 
       // An open group's events are read by its tree's query, once the page shows.
@@ -599,7 +599,7 @@ describe(loadCalendar, () => {
       ]);
     });
 
-    it("reads no events for a table that is grouped, as its groups are read one level at a time by the table", async () => {
+    it("reads no events for a table that is grouped, as its groups are read one facet at a time by the table", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, { ...MARCH, layout: "table" });
 
@@ -665,10 +665,10 @@ describe(loadCalendar, () => {
     const fallback = await loadCalendar(client, MARCH);
     const none = await loadCalendar(client, {
       ...MARCH,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
     });
 
-    expect(fallback.grouping).toStrictEqual({ levels: ["event-type"] });
+    expect(fallback.grouping).toStrictEqual({ facets: ["event-type"] });
     expect(none.grouping).toStrictEqual(fallback.grouping);
   });
 
@@ -681,7 +681,7 @@ describe(loadCalendar, () => {
     const week = await loadCalendar(client, MARCH);
 
     expect(week.grouping).toStrictEqual(timeline.grouping);
-    expect(week.grouping).toStrictEqual({ levels: ["event-type"] });
+    expect(week.grouping).toStrictEqual({ facets: ["event-type"] });
     // The timeline reads its groups itself, so the week's is the one flat events read.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
@@ -985,17 +985,17 @@ describe(loadCalendar, () => {
 
       const data = await loadCalendar(client, {
         filtering: { rules: [dateRule("2026-03-15")] },
-        grouping: { levels: [DORMANT] },
+        grouping: { facets: [DORMANT] },
       });
 
-      expect(data.grouping).toStrictEqual({ levels: [DORMANT] });
+      expect(data.grouping).toStrictEqual({ facets: [DORMANT] });
     });
   });
 
   describe("the metrics", () => {
     const TOTALS = {
       filtering: { rules: [monthRule("2026-03-04")] },
-      grouping: { levels: ["body"] },
+      grouping: { facets: ["body"] },
       layout: "totals",
     } as const;
 
@@ -1056,7 +1056,7 @@ describe(loadCalendar, () => {
         ...TOTALS,
         layout: "charts",
         selecting: { attributes: [], metrics: ["unique-names", "first-start"] },
-        sorting: { levels: [{ field: "count", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "count", order: "ASCENDING" }] },
       });
       const totals = api.requests.calendarEvents.find(
         isCalendarEventsTotalsCall,
@@ -1081,16 +1081,16 @@ describe(loadCalendar, () => {
       const comparable = await loadCalendar(client, {
         ...TOTALS,
         display: ["colors", "compare"],
-        grouping: { levels: ["weekday"] },
+        grouping: { facets: ["weekday"] },
       });
       const dateGrouped = await loadCalendar(client, {
         ...TOTALS,
         display: ["colors", "compare"],
-        grouping: { levels: ["month"] },
+        grouping: { facets: ["month"] },
       });
       const plain = await loadCalendar(client, {
         ...TOTALS,
-        grouping: { levels: ["weekday"] },
+        grouping: { facets: ["weekday"] },
       });
 
       expect(
@@ -1175,7 +1175,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar(client, {
         ...TOTALS,
         display: ["colors", "compare"],
-        grouping: { levels: ["weekday"] },
+        grouping: { facets: ["weekday"] },
       });
 
       expect(api.requests.calendarEvents).toHaveLength(4);
@@ -1192,7 +1192,7 @@ describe(loadCalendar, () => {
             call.selection.includes("events"),
         ),
       ).toHaveLength(2);
-      expect(data.groups?.store.levels.get("")?.nodes.length).toBeGreaterThan(
+      expect(data.groups?.store.facets.get("")?.nodes.length).toBeGreaterThan(
         0,
       );
       expect(data.metrics?.data.total[0]).toStrictEqual({
@@ -1215,10 +1215,10 @@ describe(loadCalendar, () => {
   });
 
   describe("the group tree", () => {
-    const LEVELS = ["year", "month"];
+    const FACETS = ["year", "month"];
     const GROUPED = {
       filtering: { rules: [dateRule("2026-03-15")] },
-      grouping: { levels: LEVELS },
+      grouping: { facets: FACETS },
     } as const;
     const VENUS = [filterRule("body", "IS", ["body-venus"])];
 
@@ -1231,7 +1231,7 @@ describe(loadCalendar, () => {
       "charts",
       "totals",
     ] as const)(
-      "reads the tree of a grouped %s, the top level alone when nothing is open",
+      "reads the tree of a grouped %s, the top facet alone when nothing is open",
       async (layout) => {
         const api = serveCalendarApi();
         const data = await loadCalendar(client, { ...GROUPED, layout });
@@ -1241,7 +1241,7 @@ describe(loadCalendar, () => {
           readCalendarEventsOpenKeys(api.requests.calendarEvents[0]?.filtering),
         ).toStrictEqual([]);
         expect(data.groups?.store.key).toBe(JSON.stringify(data.groups?.query));
-        expect(data.groups?.store.levels.get("")?.nodes.length).toBeGreaterThan(
+        expect(data.groups?.store.facets.get("")?.nodes.length).toBeGreaterThan(
           0,
         );
       },
@@ -1301,13 +1301,13 @@ describe(loadCalendar, () => {
       const data = await loadCalendar(client, {
         ...GROUPED,
         filtering: { rules: [monthRule("2026-03-15")] },
-        grouping: { levels: ["month"] },
+        grouping: { facets: ["month"] },
         layout: "table",
         pagination: { page: 1, size: 1 },
       });
 
       expect(layoutCalendarCalls(api)).toHaveLength(1);
-      expect(data.groups?.store.levels.get("")?.page.count).toBeGreaterThan(1);
+      expect(data.groups?.store.facets.get("")?.page.count).toBeGreaterThan(1);
     });
 
     it("reads the metric layouts' tree with the metrics they read, those a sort orders by too, from one catalog read", async () => {
@@ -1316,7 +1316,7 @@ describe(loadCalendar, () => {
         ...GROUPED,
         layout: "charts",
         selecting: { attributes: [], metrics: ["unique-names"] },
-        sorting: { levels: [{ field: "duration", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "duration", order: "ASCENDING" }] },
       });
 
       expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual(
@@ -1354,7 +1354,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ attributes: [] });
       const data = await loadCalendar(client, {
         ...GROUPED,
-        grouping: { levels: [] },
+        grouping: { facets: [] },
         layout: "table",
       });
 
@@ -1376,7 +1376,7 @@ describe(loadCalendar, () => {
             readCalendarEventsOpenKeys(call.filtering),
           ),
         ).toStrictEqual([]);
-        expect([...(data.groups?.store.levels.keys() ?? [])]).toStrictEqual([
+        expect([...(data.groups?.store.facets.keys() ?? [])]).toStrictEqual([
           "",
         ]);
       },
@@ -1436,7 +1436,7 @@ describe(loadCalendar, () => {
           layout: "calendar-month",
         });
 
-        expect(data.groups?.store.levels.get("")?.page.total).toBe(0);
+        expect(data.groups?.store.facets.get("")?.page.total).toBe(0);
         expect(data.emptiness).toStrictEqual({ kind: "filter" });
       });
 
@@ -1459,7 +1459,7 @@ describe(loadCalendar, () => {
         "charts",
         "totals",
       ] as const)(
-        "names nothing for a %s whose top level has groups",
+        "names nothing for a %s whose top facet has groups",
         async (layout) => {
           serveCalendarApi();
 

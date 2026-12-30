@@ -90,7 +90,7 @@ function drawWeek(
     wrapper: ({ children }: Readonly<{ children: ReactNode }>) =>
       createElement(CalendarGroupsHarness, {
         children,
-        grouping: { levels: ["attributes"] },
+        grouping: { facets: ["attributes"] },
         groups,
         open: ["w2026-03-01/0:Aspect", `${PLACE}/0:Aspect`],
         spans,
@@ -133,7 +133,7 @@ describe(useAllDayColumns, () => {
       wrapper: ({ children }: Readonly<{ children: ReactNode }>) =>
         createElement(CalendarGroupsHarness, {
           children,
-          grouping: { levels: ["attributes"] },
+          grouping: { facets: ["attributes"] },
           groups: [createLoadedGroup("Aspect", { spanCounts: [1] })],
           spans: [{ first: "2026-03-02", last: "2026-03-31" }],
         }),

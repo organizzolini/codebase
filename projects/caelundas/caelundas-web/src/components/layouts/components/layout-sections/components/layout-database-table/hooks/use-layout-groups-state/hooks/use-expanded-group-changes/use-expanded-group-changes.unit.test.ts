@@ -14,7 +14,7 @@ describe(useExpandedGroupChanges, () => {
     expect(result.current).toStrictEqual({
       getCollapseActions: expect.any(Function),
       keepPickedGroups: expect.any(Function),
-      setLevelsExpanded: expect.any(Function),
+      setFacetsExpanded: expect.any(Function),
       toggleExpanded: expect.any(Function),
     });
   });
@@ -25,7 +25,7 @@ describe(useExpandedGroupChanges, () => {
     );
   });
 
-  it("offers closing while one group of the levels is open", () => {
+  it("offers closing while one group of the facets is open", () => {
     const { getCollapseActions } = renderHook(() => useExpandedGroupChanges())
       .result.current;
 
@@ -49,15 +49,15 @@ describe(useExpandedGroupChanges, () => {
     ).toStrictEqual([kept, added]);
   });
 
-  it("opens the groups of the levels, then closes them", () => {
-    const { setLevelsExpanded } = renderHook(() => useExpandedGroupChanges())
+  it("opens the groups of the facets, then closes them", () => {
+    const { setFacetsExpanded } = renderHook(() => useExpandedGroupChanges())
       .result.current;
     const state = {
       ...INITIAL_LAYOUT_GROUPS,
       groupIds: ["a", "b"],
       groupLevels: [0, 1],
     };
-    const opened = setLevelsExpanded(state, {
+    const opened = setFacetsExpanded(state, {
       levels: [0],
       type: "expand-all",
     });
@@ -65,7 +65,7 @@ describe(useExpandedGroupChanges, () => {
     expect([...opened.expanded]).toStrictEqual(["a"]);
     expect(opened.touched).toBe(true);
     expect(
-      setLevelsExpanded(opened, { levels: [0], type: "collapse-all" }).expanded
+      setFacetsExpanded(opened, { levels: [0], type: "collapse-all" }).expanded
         .size,
     ).toBe(0);
   });

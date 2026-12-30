@@ -220,7 +220,7 @@ describe(EventsQueryService, () => {
       expect(sql).not.toContain("metrics as");
     });
 
-    it("evaluates every level, its attributes and places in the same statement", async () => {
+    it("evaluates every facet, its attributes and places in the same statement", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -246,7 +246,7 @@ describe(EventsQueryService, () => {
       expect(count(sql, "filtering as materialized")).toBe(1);
     });
 
-    it("reads a level over attributes from the links to them alone", async () => {
+    it("reads a facet over attributes from the links to them alone", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -287,7 +287,7 @@ describe(EventsQueryService, () => {
       ["o0 asc nulls last", "o1 asc nulls last", "k0"],
     ],
     [
-      "groups of two levels",
+      "groups of two facets",
       { grouping: [...BY_MONTH, ...BY_MONTH] },
       [
         "o0 asc nulls last",

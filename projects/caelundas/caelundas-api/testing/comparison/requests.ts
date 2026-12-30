@@ -17,7 +17,7 @@ const COLUMNS = ["name", "start", "end", "duration"];
 
 const COUNTED_ATTRIBUTES = ["body", "sign", "simple-aspect", "temporality"];
 
-/** Every kind of grouping level. */
+/** Every kind of grouping facet. */
 const GROUPINGS = [
   "day",
   "week",
@@ -110,9 +110,9 @@ export function listCalendarEventsRequests(
     ],
   ]);
   const year = WINDOWS[1]?.[1] ?? [];
-  const groupings = GROUPINGS.map((level): ComparisonRequest => [
-    `year by ${level.join("+")}`,
-    { filtering: year, grouping: [level], pagination, selection },
+  const groupings = GROUPINGS.map((facet): ComparisonRequest => [
+    `year by ${facet.join("+")}`,
+    { filtering: year, grouping: [facet], pagination, selection },
   ]);
   const groupSorts = [
     { metric: "name", sortKey: "METRIC" },
@@ -129,12 +129,12 @@ export function listCalendarEventsRequests(
       { metric, sortDirection: "DESC", sortKey: "METRIC" },
     ]),
   ];
-  const sortedGroups = ["sign", "month"].flatMap((level) =>
+  const sortedGroups = ["sign", "month"].flatMap((facet) =>
     groupSorts.map((sort): ComparisonRequest => [
-      `year by ${level} sorted ${JSON.stringify(sort)}`,
+      `year by ${facet} sorted ${JSON.stringify(sort)}`,
       {
         filtering: year,
-        grouping: [[level]],
+        grouping: [[facet]],
         pagination: { size: 7 },
         selection: [{ metric: "events" }],
         sorting: [sort, { metric: "name", sortKey: "METRIC" }],
@@ -366,11 +366,11 @@ function listSpanRequests(
   const measured = [{ metric: "events" }, ...spans];
 
   return [
-    ...["sign", "month", "body", "weekday"].map((level): ComparisonRequest => [
-      `spans by ${level}`,
+    ...["sign", "month", "body", "weekday"].map((facet): ComparisonRequest => [
+      `spans by ${facet}`,
       {
         filtering: year,
-        grouping: [[level]],
+        grouping: [[facet]],
         pagination,
         selection: measured,
       },

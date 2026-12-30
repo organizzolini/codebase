@@ -70,7 +70,7 @@ export interface QueryFacetSegmentModel {
    * What a press does, for a button that opens nothing.
    */
   onPress?: (() => void) | undefined;
-  /** Opens a filter's operators, or a group level's steps, from the button. */
+  /** Opens a filter's operators, or a group facet's steps, from the button. */
   operator?: Omit<FacetOperatorProperties, "trigger"> | undefined;
   /**
    * What the button opens in place of a menu; it may close itself.
@@ -94,7 +94,7 @@ export type QueryMenuOptions = Pick<
   "noteBranches" | "pickOnEnter" | "placeholder" | "revealPicks"
 >;
 
-/** Which way a sort level orders, named as the GraphQL enum is. */
+/** Which way a sort facet orders, named as the GraphQL enum is. */
 export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 
 /** Facets a caller draws around a strip's own. */

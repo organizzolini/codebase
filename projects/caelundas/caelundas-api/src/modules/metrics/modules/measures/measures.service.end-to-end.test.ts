@@ -18,7 +18,7 @@ import type { Attribute } from "@codebase/caelundas-db";
 
 /** One group returned by calendarEvents. */
 interface MeasuredGroup {
-  levels: { label: string }[];
+  facets: { label: string }[];
   values: MeasuredValue[];
 }
 
@@ -48,7 +48,7 @@ const QUERY = `
   query CalendarEvents($query: QueryInput!, $metrics: [String!]) {
     calendarEvents(query: $query, metrics: $metrics) {
       groupPage {
-        nodes { levels { label } values { field value } }
+        nodes { facets { label } values { field value } }
       }
     }
   }
@@ -94,7 +94,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   async function measure(days: [string, string]): Promise<MetricsResponse> {
     const filtering = [on("date", "BETWEEN", ...days)];
     const [groups, [whole]] = await Promise.all([
-      readGroups({ filtering, levels: [kind.key] }),
+      readGroups({ facets: [kind.key], filtering }),
       readGroups({ filtering }),
     ]);
 
@@ -110,7 +110,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
 
   /** The values of the group with a label. */
   function valuesOf(groups: MeasuredGroup[], label: string): MeasuredValue[] {
-    const group = groups.find(({ levels }) => levels[0]?.label === label);
+    const group = groups.find(({ facets }) => facets[0]?.label === label);
 
     if (group === undefined) {
       throw new Error(`No group ${label}`);

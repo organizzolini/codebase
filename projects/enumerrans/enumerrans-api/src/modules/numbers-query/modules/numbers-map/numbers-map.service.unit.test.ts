@@ -232,7 +232,7 @@ describe(NumbersMapService, () => {
       );
     });
 
-    it("reads each value's own column outside its attribute's level", () => {
+    it("reads each value's own column outside its attribute's facet", () => {
       const storage = service.valuesStorage(
         "perfection-type",
         ["divisor-averages"],

@@ -7,13 +7,13 @@ const OPTIONS = {
   colorOf: undefined,
   dispatch: vi.fn(),
   expanded: new Set<string>(),
-  facets: [],
   failed: new Set<string>(["/0:Lost"]),
   groupColors: undefined,
-  grouping: { levels: [] },
+  grouping: { facets: [] },
   groups: null,
   icons: false,
   spans: undefined,
+  valuedAttributes: [],
 };
 
 describe(useLayoutCalendarGroups, () => {
@@ -27,7 +27,7 @@ describe(useLayoutCalendarGroups, () => {
         failed: OPTIONS.failed,
         fields: [],
         groupColors: undefined,
-        grouping: { levels: [] },
+        grouping: { facets: [] },
         groups: null,
         icons: false,
         setPlaces: expect.any(Function),
