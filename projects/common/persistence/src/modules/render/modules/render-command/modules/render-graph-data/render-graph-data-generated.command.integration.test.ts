@@ -1,15 +1,9 @@
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../../../testing/fixtures/fixture-persistence";
-
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { useRenderCommand } from "../../../../../../../testing/scenarios/render/render-command";
 
 /** The generated-form entity files, one glob each, and all of them. */
 const GENERATED = path.join(
@@ -41,37 +35,10 @@ const ROWS = [
 ];
 
 describe("render-graph-data, over a generated edge entity", () => {
-  let source: FixtureDatabase;
-
-  /** Runs `render-graph-data` through the real command line against the fixture database. */
-  async function runRender(
-    argv: readonly string[],
-  ): ReturnType<typeof runCliCommandLine> {
-    return runCliCommandLine({
-      argv: [
-        "render-graph-data",
-        "--source-uri",
-        source.uri,
-        "--schema",
-        "fixture",
-        ...argv,
-      ],
-    });
-  }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
-  beforeEach(async () => {
-    for (const statement of [...DDL, ...ROWS]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
+  const { runRender } = useRenderCommand("render-graph-data", [
+    ...DDL,
+    ...ROWS,
+  ]);
 
   it(
     "labels each node with its own label, keeping the id of a node with none, and titles each neighborhood by its first node",

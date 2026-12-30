@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
@@ -60,10 +60,10 @@ describe(useEventQueryGroup, () => {
 
   it("ticks the field the default groups by", () => {
     const fields = createEventGroupFields([
-      facet({
+      valuedAttribute({
         id: "body",
         name: "Body",
-        values: [facetValue({ count: 1, id: "body-mars", name: "Mars" })],
+        values: [attributeValue({ count: 1, id: "body-mars", name: "Mars" })],
       }),
     ]);
     const { attributes } = buildGroupSections(
@@ -76,68 +76,25 @@ describe(useEventQueryGroup, () => {
     ).toStrictEqual(["body"]);
   });
 
-  it("appends a period as the innermost level", () => {
+  it.each([
+    ["appends a period as the innermost facet", ["body"], "end-month"],
+    ["moves a period already grouped to the end", ["month", "body"], "month"],
+    ["groups by a whole field from its row", ["end-day"], "body"],
+  ])("%s", (_case, facets, picked) => {
     const query = createQueryValue({
-      grouping: { levels: ["body"] },
+      grouping: { facets },
       isDefaultGrouping: false,
     });
-    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "end-month",
-    );
+    const { attributes, timings } = buildGroupSections(QUERY_EVENT, query);
+    const item = [...attributes, ...timings].find(({ id }) => id === picked);
 
-    month?.onSelect();
+    expect(item?.checked).toBe(facets.includes(picked));
 
-    expect(
-      lastWritten(query.onGroupingChange, { levels: ["body"] }),
-    ).toStrictEqual([
-      "end-month",
-      {
-        levels: ["body", "end-month"],
-      },
-    ]);
-  });
+    item?.onSelect();
 
-  it("moves a period already grouped to the end", () => {
-    const query = createQueryValue({
-      grouping: { levels: ["month", "body"] },
-      isDefaultGrouping: false,
-    });
-    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "month",
-    );
-
-    expect(month?.checked).toBe(true);
-
-    month?.onSelect();
-
-    expect(
-      lastWritten(query.onGroupingChange, { levels: ["month", "body"] }),
-    ).toStrictEqual([
-      "month",
-      {
-        levels: ["body", "month"],
-      },
-    ]);
-  });
-
-  it("groups by a whole field from its row", () => {
-    const query = createQueryValue({
-      grouping: { levels: ["end-day"] },
-      isDefaultGrouping: false,
-    });
-    const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
-      (item) => item.label === "Body",
-    );
-
-    body?.onSelect();
-
-    expect(
-      lastWritten(query.onGroupingChange, { levels: ["end-day"] }),
-    ).toStrictEqual([
-      "body",
-      {
-        levels: ["end-day", "body"],
-      },
+    expect(lastWritten(query.onGroupingChange, { facets })).toStrictEqual([
+      picked,
+      { facets: [...facets.filter((facet) => facet !== picked), picked] },
     ]);
   });
 

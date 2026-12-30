@@ -44,6 +44,19 @@ describe(LayoutTimelineSkeleton, () => {
     expect(screen.getByText("Groups")).toBeDefined();
   });
 
+  it.each([
+    ["day", 1],
+    ["week", 2],
+    ["month", 2],
+    ["year", 3],
+  ] as const)("stacks the headings of a %s over its columns", (scale, rows) => {
+    render(<LayoutTimelineSkeleton days={{ ...DAYS, scale }} />);
+
+    expect(
+      screen.getAllByTestId("layout-timeline-skeleton-heading"),
+    ).toHaveLength(rows);
+  });
+
   it("scrolls the days to the one it opens on", () => {
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(3100);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);

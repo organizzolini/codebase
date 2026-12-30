@@ -39,7 +39,7 @@ export function useOperatorChoices(): UseOperatorChoicesResult {
 // 🔏 Private Functions
 
 /**
- * What a filter can compare by, or a group level step by, each with the query
+ * What a filter can compare by, or a group facet step by, each with the query
  * it would make.
  */
 function listChoices(
@@ -87,23 +87,23 @@ function listChoices(
   return choices;
 }
 
-/** A group level's steps, each grouping by it in place of the old one. */
+/** A group facet's steps, each grouping by it in place of the old one. */
 function listSteps(
   { attributes, steps }: AttributeIndex,
   query: QueryState,
   at: number,
 ): FacetChoice[] {
-  const { levels = [] } = query.grouping ?? {};
-  const level = levels[at] ?? "";
+  const { facets = [] } = query.grouping ?? {};
+  const facet = facets[at] ?? "";
   const offered =
-    attributes.get(steps.get(level) ?? level)?.groupingSteps ?? [];
+    attributes.get(steps.get(facet) ?? facet)?.groupingSteps ?? [];
   const choices: FacetChoice[] = [];
 
   for (const { name, slug } of offered.length > 1 ? offered : []) {
-    const isHeld = slug === level;
-    const stepped = [...levels];
+    const isHeld = slug === facet;
+    const stepped = [...facets];
     stepped[at] = slug;
-    const next = isHeld ? query : { ...query, grouping: { levels: stepped } };
+    const next = isHeld ? query : { ...query, grouping: { facets: stepped } };
 
     choices.push({ isHeld, label: name, next, value: slug });
   }

@@ -51,83 +51,6 @@ describe(TwilightsDetectorService, () => {
     expect(instance).toBeInstanceOf(TwilightsDetectorService);
   });
 
-  describe("threshold predicates", () => {
-    it("detects dawn threshold crossings", () => {
-      expect(
-        service.isDawn({
-          currentElevation: -5,
-          previousElevation: -7,
-          twilight: "civil",
-        }),
-      ).toBe(true);
-
-      expect(
-        service.isDawn({
-          currentElevation: -7,
-          previousElevation: -5,
-          twilight: "civil",
-        }),
-      ).toBe(false);
-    });
-
-    it("detects dusk threshold crossings", () => {
-      expect(
-        service.isDusk({
-          currentElevation: -13,
-          previousElevation: -11,
-          twilight: "nautical",
-        }),
-      ).toBe(true);
-
-      expect(
-        service.isDusk({
-          currentElevation: -11,
-          previousElevation: -13,
-          twilight: "nautical",
-        }),
-      ).toBe(false);
-    });
-
-    it("detects named dawn and dusk helpers", () => {
-      expect(
-        service.isAstronomicalDawn({
-          currentElevation: -17,
-          previousElevation: -19,
-        }),
-      ).toBe(true);
-      expect(
-        service.isNauticalDawn({
-          currentElevation: -11,
-          previousElevation: -13,
-        }),
-      ).toBe(true);
-      expect(
-        service.isCivilDawn({
-          currentElevation: -5,
-          previousElevation: -7,
-        }),
-      ).toBe(true);
-      expect(
-        service.isAstronomicalDusk({
-          currentElevation: -19,
-          previousElevation: -17,
-        }),
-      ).toBe(true);
-      expect(
-        service.isNauticalDusk({
-          currentElevation: -13,
-          previousElevation: -11,
-        }),
-      ).toBe(true);
-      expect(
-        service.isCivilDusk({
-          currentElevation: -7,
-          previousElevation: -5,
-        }),
-      ).toBe(true);
-    });
-  });
-
   describe("elevation extraction", () => {
     it("reads current and previous elevations", () => {
       const minute = moment.utc("2024-03-21T06:00:00.000Z");
@@ -158,68 +81,50 @@ describe(TwilightsDetectorService, () => {
     });
   });
 
-  describe("transition event composition", () => {
-    it("builds a civil dawn transition event", () => {
-      const minute = moment.utc("2024-03-21T06:00:00.000Z");
-      const events = service.buildTwilightTransitionEvents(
-        {
-          currentElevation: -5.9,
-          previousElevation: -6.1,
-        },
-        minute,
-      );
+  describe("transition events", () => {
+    const minute = moment.utc("2024-03-21T06:00:00.000Z");
+    const summaries = (
+      previousElevation: number,
+      currentElevation: number,
+    ): string[] =>
+      service
+        .buildTwilightTransitionEvents(
+          { currentElevation, previousElevation },
+          minute,
+        )
+        .map((event) => event.summary);
 
-      expect(events).toHaveLength(1);
-      expect(events[0]?.description).toBe("Civil Dawn");
-    });
+    it.each([
+      ["🌠 Astronomical Dawn", "🌌 Astronomical Dusk", -18],
+      ["🌅 Nautical Dawn", "🌉 Nautical Dusk", -12],
+      ["🌄 Civil Dawn", "🌇 Civil Dusk", -6],
+    ])(
+      "builds %s rising and %s sinking through %d degrees",
+      (dawn, dusk, threshold) => {
+        expect(summaries(threshold - 0.1, threshold + 0.1)).toStrictEqual([
+          dawn,
+        ]);
+        expect(summaries(threshold + 0.1, threshold - 0.1)).toStrictEqual([
+          dusk,
+        ]);
+      },
+    );
 
-    it("builds multiple dawn transitions when elevation crosses all thresholds upward", () => {
-      const minute = moment.utc("2024-03-21T06:00:00.000Z");
-      const events = service.buildTwilightTransitionEvents(
-        {
-          currentElevation: -5,
-          previousElevation: -19,
-        },
-        minute,
-      );
-
-      expect(events).toHaveLength(3);
-      expect(events.map((event) => event.description)).toStrictEqual([
-        "Astronomical Dawn",
-        "Nautical Dawn",
-        "Civil Dawn",
+    it("builds every dawn, or every dusk, in order when the Sun crosses all thresholds", () => {
+      expect(summaries(-19, -5)).toStrictEqual([
+        "🌠 Astronomical Dawn",
+        "🌅 Nautical Dawn",
+        "🌄 Civil Dawn",
       ]);
-    });
-
-    it("builds multiple dusk transitions when elevation crosses all thresholds downward", () => {
-      const minute = moment.utc("2024-03-21T18:00:00.000Z");
-      const events = service.buildTwilightTransitionEvents(
-        {
-          currentElevation: -19,
-          previousElevation: -5,
-        },
-        minute,
-      );
-
-      expect(events).toHaveLength(3);
-      expect(events.map((event) => event.description)).toStrictEqual([
-        "Civil Dusk",
-        "Nautical Dusk",
-        "Astronomical Dusk",
+      expect(summaries(-5, -19)).toStrictEqual([
+        "🌇 Civil Dusk",
+        "🌉 Nautical Dusk",
+        "🌌 Astronomical Dusk",
       ]);
     });
 
     it("returns no events when no threshold is crossed", () => {
-      const minute = moment.utc("2024-03-21T12:00:00.000Z");
-      const events = service.buildTwilightTransitionEvents(
-        {
-          currentElevation: 45,
-          previousElevation: 44,
-        },
-        minute,
-      );
-
-      expect(events).toHaveLength(0);
+      expect(summaries(44, 45)).toStrictEqual([]);
     });
   });
 });

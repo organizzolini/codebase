@@ -42,7 +42,7 @@ export interface FacetOperatorProperties extends FacetPlace {
 // 🧩 Component
 
 /**
- * Renders a filter's operator, or a group level's step, opening the list of those it can change to.
+ * Renders a filter's operator, or a group facet's step, opening the list of those it can change to.
  */
 export function FacetOperator(
   properties: Readonly<FacetOperatorProperties>,

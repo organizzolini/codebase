@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useViewportReaders } from "./use-viewport-readers";
 
 describe(useViewportReaders, () => {
@@ -35,12 +37,6 @@ describe(useViewportReaders, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useViewportReaders());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.readRowBoxes).toBe(first.readRowBoxes);
-    expect(result.current.readViewport).toBe(first.readViewport);
+    expect(readChangedMembers(() => useViewportReaders())).toStrictEqual([]);
   });
 });

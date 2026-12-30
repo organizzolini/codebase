@@ -70,7 +70,7 @@ src/
       modules/postgresql-views/     # Finds the views that read a table, which a replace drops and puts back
     query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
       modules/query-sql-filtering/     # QuerySqlFilteringService: a filter tree as one never-null condition
-      modules/query-sql-grouping/      # QuerySqlGroupingService: a page of one grouping level's headings, counts and metrics
+      modules/query-sql-grouping/      # QuerySqlGroupingService: a page of one grouping facet's headings, counts and metrics
       modules/query-sql-pagination/    # QuerySqlPaginationService: a sorted page of record ids, their total and the query's own columns, by offset or the map's own paging
       modules/query-sql-selecting/     # QuerySqlSelectingService: the columns, measures and metrics those pages read
       modules/query-sql-sorting/       # QuerySqlSortingService: the terms a page of records is sorted by

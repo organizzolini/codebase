@@ -83,23 +83,6 @@ export class LatinLibraryProviderService {
   }
 
   /**
-   * Builds structured data used during Latin Library provider ingestion.
-   */
-  private buildCategoryAuthor(
-    anchorElement: AnyNode,
-    $cat: cheerio.CheerioAPI,
-  ): Author | null {
-    return this.builder.buildCategoryAuthor(anchorElement, $cat);
-  }
-
-  /**
-   * Builds structured data used during Latin Library provider ingestion.
-   */
-  private buildRootAuthors(html: string): Author[] {
-    return this.builder.buildRootAuthors(html);
-  }
-
-  /**
    * Handles an internal workflow step for Latin Library provider ingestion.
    */
   private cleanupAuthorMetadata(author: Author): void {
@@ -199,7 +182,7 @@ export class LatinLibraryProviderService {
     cheerioTableParser($cat);
     return $cat("table a")
       .get()
-      .map((anchor) => this.buildCategoryAuthor(anchor, $cat))
+      .map((anchor) => this.builder.buildCategoryAuthor(anchor, $cat))
       .filter((author) => author !== null);
   }
 
@@ -438,7 +421,7 @@ export class LatinLibraryProviderService {
     const host = "https://www.thelatinlibrary.com/";
     this.logger.info("🗂️ Reading the stored Latin Library pages");
     const indexHtml = await this.readStoredPage(host, host);
-    const rootAuthors = this.buildRootAuthors(indexHtml);
+    const rootAuthors = this.builder.buildRootAuthors(indexHtml);
     const authors = await this.expandCategoryAuthors(
       rootAuthors,
       host,

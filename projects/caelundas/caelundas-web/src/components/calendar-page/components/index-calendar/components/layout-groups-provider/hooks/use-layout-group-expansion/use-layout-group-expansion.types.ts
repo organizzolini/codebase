@@ -2,7 +2,7 @@ import type { Dispatch } from "react";
 
 // 🏷️ Types
 /**
- * An Expand all: its levels and a serial.
+ * An Expand all: its facets and a serial.
  */
 export interface ExpansionRequest {
   levels: readonly number[];
@@ -28,15 +28,6 @@ export type LayoutGroupsAction =
        */
       place?: string | undefined;
       type: "toggle";
-    }
-  | {
-      /**
-       * Whether only places with no choice of their own change.
-       */
-      isFilling?: boolean | undefined;
-      isOpen: boolean;
-      places: readonly string[];
-      type: "place";
     }
   | {
       base?: ReadonlySet<string> | undefined;
@@ -66,7 +57,12 @@ export type LayoutGroupsAction =
       groupLevels: readonly number[];
       type: "reset";
     }
-  | { ids: readonly string[]; type: "prune" };
+  | { ids: readonly string[]; type: "prune" }
+  | {
+      isOpen: boolean;
+      places: readonly string[];
+      type: "place";
+    };
 
 /**
  * What the toolbar and layouts share: open groups.
@@ -82,7 +78,7 @@ export interface LayoutGroupsState {
   expansion: ExpansionRequest | null;
   groupIds: readonly string[];
   /**
-   * The level of each group id, in the ids' order.
+   * The facet of each group id, in the ids' order.
    */
   groupLevels: readonly number[];
   /**
@@ -104,14 +100,14 @@ export interface LayoutGroupsState {
  */
 export interface LayoutGroupsValue {
   /**
-   * Whether a group at the levels is open, so there is something to close.
+   * Whether a group at the facets is open, so there is something to close.
    */
   canCollapse: (
     levels: readonly number[],
     base?: ReadonlySet<string>,
   ) => boolean;
   /**
-   * Whether a group at the levels is closed, so there is something to open.
+   * Whether a group at the facets is closed, so there is something to open.
    */
   canExpand: (levels: readonly number[], base?: ReadonlySet<string>) => boolean;
   collapseAll: (levels: readonly number[], base?: ReadonlySet<string>) => void;

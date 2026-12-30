@@ -8,9 +8,9 @@ import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions
 
-/** The first level a layout cannot group by; none without one. */
+/** The first facet a layout cannot group by; none without one. */
 export function findUnofferedPeriod(
-  levels: readonly string[] | undefined,
+  facets: readonly string[] | undefined,
   layout: LayoutName | undefined,
 ): string | undefined {
   if (layout === undefined) {
@@ -18,7 +18,7 @@ export function findUnofferedPeriod(
   }
 
   // A loop rather than a callback keeps the call stacks shallow.
-  for (const slug of levels ?? []) {
+  for (const slug of facets ?? []) {
     if (!isOfferedGroup(slug, layout)) return slug;
   }
 
@@ -26,11 +26,11 @@ export function findUnofferedPeriod(
 }
 
 /**
- * Whether the period before has the same groups as this one: no level divides the period by a date that varies within it.
+ * Whether the period before has the same groups as this one: no facet divides the period by a date that varies within it.
  */
-export function isComparable(levels: readonly string[]): boolean {
+export function isComparable(facets: readonly string[]): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
-  for (const slug of levels) {
+  for (const slug of facets) {
     const period = PERIODS_BY_SLUG.get(slug);
 
     if (period !== undefined && !RECURRING_PERIODS.has(period)) {
@@ -46,17 +46,17 @@ export function isComparable(levels: readonly string[]): boolean {
  */
 export function isComparing(
   compare: boolean | undefined,
-  levels: readonly string[],
+  facets: readonly string[],
 ): boolean {
-  return compare === true && isComparable(levels);
+  return compare === true && isComparable(facets);
 }
 
 /** Whether a link's `display` compares, as `isComparing` allows. */
 export function isLinkComparing(
   display: readonly string[] = [],
-  levels: readonly string[],
+  facets: readonly string[],
 ): boolean {
-  return display.includes("compare") && isComparable(levels);
+  return display.includes("compare") && isComparable(facets);
 }
 
 /**

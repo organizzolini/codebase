@@ -1,6 +1,5 @@
 /* cspell:words Troiae */
 
-import { DataSource } from "typeorm";
 import {
   afterAll,
   afterEach,
@@ -11,12 +10,15 @@ import {
   vi,
 } from "vitest";
 
-import {
-  type ReadingApplication,
-  startReadingApplication,
-} from "../../../../../testing/applications/reading-application";
+import { collectStatements } from "../../../../../testing/applications/graphql-client";
+import { startReadingApplication } from "../../../../../testing/applications/reading-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/database";
-import { PASSAGE_TOKENS } from "../../../../../testing/fixtures/reading-passage";
+import {
+  PASSAGE_TOKENS,
+  type ReadingPassage,
+} from "../../../../../testing/fixtures/reading-passage";
+
+import type { SeededApplication } from "../../../../../testing/applications/seeded-application";
 
 /** A line as the reader query below selects one. */
 interface ReaderLine {
@@ -104,38 +106,16 @@ function tokensOf(page: ReaderPage): unknown[] {
  * request issues.
  */
 describe("lines resolver end-to-end suite", () => {
-  let application: ReadingApplication;
+  let application: SeededApplication<ReadingPassage>;
 
-  /** Executes an operation expected to succeed and returns its data. */
-  async function query<Data>(
-    document: string,
+  /** Executes the reader query over the whole passage unless told otherwise. */
+  async function read(
     variables: Record<string, unknown> = {},
-  ): Promise<Data> {
-    const body = await application.execute(document, {
-      textId: application.passage.text.id,
+  ): Promise<{ lines: ReaderPage }> {
+    return application.query(READER, {
+      textId: application.seeded.text.id,
       ...variables,
     });
-
-    expect(body.errors).toBeUndefined();
-
-    if (!body.data) {
-      throw new Error("GraphQL returned no data");
-    }
-    return body.data as Data;
-  }
-
-  /** Executes the reader query and collects every SQL statement it issued. */
-  async function readWithStatements(
-    variables: Record<string, unknown>,
-  ): Promise<{ page: ReaderPage; statements: string[] }> {
-    const logQuery = vi.spyOn(
-      application.server.get(DataSource).logger,
-      "logQuery",
-    );
-    const { lines } = await query<{ lines: ReaderPage }>(READER, variables);
-    const statements = logQuery.mock.calls.map(([statement]) => statement);
-    logQuery.mockRestore();
-    return { page: lines, statements };
   }
 
   beforeAll(async () => {
@@ -147,13 +127,13 @@ describe("lines resolver end-to-end suite", () => {
   });
 
   afterAll(async () => {
-    await application.close();
+    await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   it("reads every line's tokens in order, resolving words and leaving markers wordless", async () => {
     expect.hasAssertions();
 
-    const { lines } = await query<{ lines: ReaderPage }>(READER);
+    const { lines } = await read();
 
     expect(lines.totalCount).toBe(5);
     expect(lines.edges.map((edge) => edge.node.index)).toStrictEqual([
@@ -187,11 +167,11 @@ describe("lines resolver end-to-end suite", () => {
     expect.hasAssertions();
 
     const range = { endIndex: 3, startIndex: 1 };
-    const first = await query<{ lines: ReaderPage }>(READER, {
+    const first = await read({
       first: 2,
       range,
     });
-    const next = await query<{ lines: ReaderPage }>(READER, {
+    const next = await read({
       after: first.lines.pageInfo.endCursor,
       first: 2,
       range,
@@ -215,13 +195,17 @@ describe("lines resolver end-to-end suite", () => {
   it("costs the same statements for one line as for every line, however many tokens", async () => {
     expect.hasAssertions();
 
-    const one = await readWithStatements({ range: { endIndex: 0 } });
-    const all = await readWithStatements({});
+    const one = await collectStatements(application.server, async () =>
+      read({ range: { endIndex: 0 } }),
+    );
+    const all = await collectStatements(application.server, async () =>
+      read({}),
+    );
     const tokenReads = all.statements.filter((statement) =>
       readsFrom("tokens").test(statement),
     );
 
-    expect(tokensOf(all.page)).toStrictEqual(PASSAGE_TOKENS);
+    expect(tokensOf(all.result.lines)).toStrictEqual(PASSAGE_TOKENS);
     expect(PASSAGE_TOKENS.flat().length).toBeGreaterThan(50);
     expect(all.statements).toHaveLength(one.statements.length);
     expect(all.statements).toHaveLength(4);
@@ -234,11 +218,11 @@ describe("lines resolver end-to-end suite", () => {
   it("pages each line's tokens on its own, applying a token cursor only to its line", async () => {
     expect.hasAssertions();
 
-    const first = await query<{ lines: ReaderPage }>(READER, {
+    const first = await read({
       tokensFirst: 2,
     });
     const [opening] = first.lines.edges;
-    const next = await query<{ lines: ReaderPage }>(READER, {
+    const next = await read({
       tokensAfter: opening?.node.tokens.pageInfo.endCursor,
       tokensFirst: 2,
     });

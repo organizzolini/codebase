@@ -51,16 +51,16 @@ export const FILTER_MAXIMUM_DEPTH = 8;
 /** The most nodes a filter tree holds, condition values counted. */
 export const FILTER_MAXIMUM_NODES = 256;
 
-/** The most levels a grouping holds. */
-export const GROUPING_MAXIMUM_LEVELS = 8;
+/** The most facets a grouping holds. */
+export const GROUPING_MAXIMUM_FACETS = 8;
 
-/** The most levels a sorting holds. */
-export const SORTING_MAXIMUM_LEVELS = 8;
+/** The most facets a sorting holds. */
+export const SORTING_MAXIMUM_FACETS = 8;
 
 /** The most attributes a selection holds. */
 export const SELECTING_MAXIMUM_ATTRIBUTES = 128;
 
-/** The most metrics one level query asks for. */
+/** The most metrics one facet query asks for. */
 export const METRICS_MAXIMUM_LENGTH = 8;
 
 /** The most filter slugs an opened path holds. */
@@ -139,7 +139,7 @@ const filteringSchema = z
   })
   .pipe(z.object({ root: filterNodeSchema }));
 
-/** The metric slugs a level query asks for. */
+/** The metric slugs a facet query asks for. */
 export const metricsSchema = z
   .array(kebabSlugSchema)
   .max(METRICS_MAXIMUM_LENGTH);
@@ -148,24 +148,24 @@ const viewingSchema = z.object({ view: kebabSlugSchema });
 
 /** The standard query an API answers, within its limits; build it once. */
 export const queryInputSchema = ({
-  groupingLevels = GROUPING_MAXIMUM_LEVELS,
+  groupingFacets = GROUPING_MAXIMUM_FACETS,
   pageSize = PAGE_MAXIMUM_SIZE,
-  pathLength = Math.max(PATH_MAXIMUM_LENGTH, groupingLevels),
+  pathLength = Math.max(PATH_MAXIMUM_LENGTH, groupingFacets),
   selectingAttributes = SELECTING_MAXIMUM_ATTRIBUTES,
-  sortingLevels = SORTING_MAXIMUM_LEVELS,
+  sortingFacets = SORTING_MAXIMUM_FACETS,
 }: Partial<QueryLimits> = {}): z.ZodType<QueryInputValue> => {
   const grouping = z.object({
-    levels: z.array(kebabSlugSchema).max(groupingLevels),
+    facets: z.array(kebabSlugSchema).max(groupingFacets),
   });
   const sorting = z.object({
-    levels: z
+    facets: z
       .array(
         z.object({
           field: kebabSlugSchema,
           order: z.enum(["ascending", "descending"]),
         }),
       )
-      .max(sortingLevels),
+      .max(sortingFacets),
   });
 
   return z
@@ -186,10 +186,10 @@ export const queryInputSchema = ({
       viewing: viewingSchema.nullish(),
     })
     .superRefine((query, context) => {
-      if ((query.path?.length ?? 0) > (query.grouping?.levels.length ?? 0)) {
+      if ((query.path?.length ?? 0) > (query.grouping?.facets.length ?? 0)) {
         context.addIssue({
           code: "custom",
-          message: "A path cannot be deeper than the grouping levels.",
+          message: "A path cannot be deeper than the grouping facets.",
         });
       }
     });

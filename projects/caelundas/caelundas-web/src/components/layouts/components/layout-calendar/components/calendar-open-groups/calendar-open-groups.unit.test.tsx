@@ -25,7 +25,7 @@ const EVENTS = [
   createRecord("c", NOON),
 ];
 
-// A root with two subgroups beneath it, the last level holding the events.
+// A root with two subgroups beneath it, the last facet holding the events.
 function createTree(): LoadedGroup[] {
   const fire = createLoadedGroup("Fire", {
     days: { [DAY]: 2 },

@@ -32,13 +32,13 @@ export {
   CONDITION_MAXIMUM_LENGTH,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   metricsSchema,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "./modules/query-inputs/query-inputs.constants";
 export {
   ConditionOperator,
@@ -49,8 +49,8 @@ export {
   PaginationInput,
   QueryInput,
   SelectingInput,
+  SortingFacetInput,
   SortingInput,
-  SortLevelInput,
   SortOrder,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";
@@ -61,10 +61,10 @@ export type {
 export {
   CatalogAttribute,
   CatalogLimits,
+  FacetPage,
+  FacetPageInfo,
   Heading,
   HeadingMetric,
-  LevelPage,
-  LevelPageInfo,
 } from "./modules/query-outputs/query-outputs.entities";
 export { QueryRootsModule } from "./modules/query-roots/query-roots.module";
 export { QueryRootsService } from "./modules/query-roots/query-roots.service";

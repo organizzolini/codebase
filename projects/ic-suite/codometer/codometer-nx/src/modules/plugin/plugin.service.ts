@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -7,11 +7,12 @@ import { OptionsService } from "../options/options.service";
 
 import {
   BUILD_TARGET_NAME,
-  LIMIT_INPUT,
+  ConfigurationFileMissingError,
+  MEASURE_BUILD_MARKDOWN_PATH,
+  MEASURE_BUILD_REPORT_PATH,
+  MEASURE_INPUT,
   PACKAGE_JSON_FILENAME,
   PROJECT_JSON_FILENAME,
-  WEIGH_MARKDOWN_PATH,
-  WEIGH_REPORT_PATH,
 } from "./plugin.constants";
 
 import type { CodometerPluginOptions } from "../options/options.types";
@@ -19,6 +20,8 @@ import type {
   InferredTarget,
   InferredTargets,
   InferTargetsArguments,
+  WorkspaceProjectArguments,
+  WorkspaceTargetArguments,
 } from "./plugin.types";
 
 /**
@@ -40,28 +43,51 @@ export class PluginService {
 
   // 🔏 Private Methods
 
+  /** Puts the whole repository's compare target on the project holding its configuration. */
+  private addWorkspaceTarget(
+    targetsByProjectRoot: Map<string, InferredTargets>,
+    {
+      configurationPath,
+      projectRoots,
+      workspaceRoot,
+    }: WorkspaceTargetArguments,
+    { compareTargetName }: CodometerPluginOptions,
+  ): void {
+    const workspaceProject = this.findWorkspaceProject(projectRoots, {
+      configurationPath,
+      workspaceRoot,
+    });
+
+    if (workspaceProject !== undefined) {
+      targetsByProjectRoot.set(workspaceProject, {
+        ...targetsByProjectRoot.get(workspaceProject),
+        [compareTargetName]: this.buildCompareTarget(configurationPath),
+      });
+    }
+  }
+
   /**
-   * The source gate: `--check limits` measures the source tree alone, so it needs no build, and writes nothing.
+   * The change report of one project, or of the whole repository without one. Never cached,
+   * since it reads git history.
    */
-  private buildLimitTarget(
-    pluginOptions: CodometerPluginOptions,
+  private buildCompareTarget(
+    configurationPath: string,
+    projectDirectory?: string,
   ): InferredTarget {
     return {
-      cache: true,
-      executor: "@codometer/nx:measure",
-      inputs: [LIMIT_INPUT, ...pluginOptions.inputs],
+      cache: false,
+      executor: "@codometer/nx:compare",
       options: {
-        check: "limits",
-        config: pluginOptions.projectConfigurationPath,
+        config: configurationPath,
+        ...(projectDirectory !== undefined && { projectDirectory }),
       },
-      outputs: [],
     };
   }
 
   /**
    * The build gate: `--check weigh` waits for the build, since sizes are read from its output.
    */
-  private buildWeighTarget(
+  private buildMeasureBuildTarget(
     pluginOptions: CodometerPluginOptions,
   ): InferredTarget {
     return {
@@ -76,7 +102,7 @@ export class PluginService {
       inputs: [
         "production",
         "^production",
-        `!{projectRoot}/${WEIGH_REPORT_PATH}`,
+        `!{projectRoot}/${MEASURE_BUILD_REPORT_PATH}`,
         ...pluginOptions.inputs,
       ],
       options: {
@@ -84,10 +110,102 @@ export class PluginService {
         outputJson: true,
       },
       outputs: [
-        `{projectRoot}/${WEIGH_REPORT_PATH}`,
-        `{projectRoot}/${WEIGH_MARKDOWN_PATH}`,
+        `{projectRoot}/${MEASURE_BUILD_REPORT_PATH}`,
+        `{projectRoot}/${MEASURE_BUILD_MARKDOWN_PATH}`,
       ],
     };
+  }
+
+  /**
+   * The source gate: `--check limits` measures the source alone, needing no build.
+   */
+  private buildMeasureTarget(
+    pluginOptions: CodometerPluginOptions,
+  ): InferredTarget {
+    return {
+      cache: true,
+      configurations: { check: {} },
+      defaultConfiguration: "check",
+      executor: "@codometer/nx:measure",
+      inputs: [MEASURE_INPUT, ...pluginOptions.inputs],
+      options: {
+        check: "limits",
+        config: pluginOptions.projectConfigurationPath,
+      },
+      outputs: [],
+    };
+  }
+
+  /** The targets of a project that holds its own configuration. */
+  private buildProjectTargets(
+    projectRoot: string,
+    pluginOptions: CodometerPluginOptions,
+  ): InferredTargets {
+    const { compareTargetName, configurationPath } = pluginOptions;
+
+    return {
+      [pluginOptions.measureBuildTargetName]:
+        this.buildMeasureBuildTarget(pluginOptions),
+      [pluginOptions.measureTargetName]: this.buildMeasureTarget(pluginOptions),
+      ...(configurationPath !== undefined && {
+        [compareTargetName]: this.buildCompareTarget(
+          configurationPath,
+          projectRoot,
+        ),
+      }),
+    };
+  }
+
+  /** The folders among the matched files that are Nx projects. */
+  private findProjects({
+    projectFiles,
+    workspaceRoot,
+  }: InferTargetsArguments): string[] {
+    return [
+      ...new Set(projectFiles.map((file) => path.posix.dirname(file))),
+    ].filter((projectRoot) => this.isProject({ projectRoot, workspaceRoot }));
+  }
+
+  /**
+   * The deepest project holding the workspace configuration, which compares the whole repository.
+   */
+  private findWorkspaceProject(
+    projectRoots: readonly string[],
+    { configurationPath, workspaceRoot }: WorkspaceProjectArguments,
+  ): string | undefined {
+    const configuration = path.join(workspaceRoot, configurationPath);
+
+    if (!statSync(configuration, { throwIfNoEntry: false })?.isFile()) {
+      throw new ConfigurationFileMissingError(configurationPath);
+    }
+
+    return projectRoots
+      .filter(
+        (root) => root === "." || configurationPath.startsWith(`${root}/`),
+      )
+      .toSorted((left, right) => right.length - left.length)[0];
+  }
+
+  /** The measure targets, and compare's own, of each project holding a configuration. */
+  private inferProjectTargets(
+    projectRoots: readonly string[],
+    workspaceRoot: string,
+    pluginOptions: CodometerPluginOptions,
+  ): Map<string, InferredTargets> {
+    const { projectConfigurationPath } = pluginOptions;
+
+    return new Map(
+      projectRoots
+        .filter((projectRoot) =>
+          existsSync(
+            path.join(workspaceRoot, projectRoot, projectConfigurationPath),
+          ),
+        )
+        .map((projectRoot) => [
+          projectRoot,
+          this.buildProjectTargets(projectRoot, pluginOptions),
+        ]),
+    );
   }
 
   /** Whether a `package.json` names a package, which is what makes it a project. */
@@ -125,8 +243,8 @@ export class PluginService {
   // 🌎 Public Methods
 
   /**
-   * Infers a limit and a weigh target onto each project holding a configuration at the
-   * configured path, reading options once per workspace.
+   * Infers the measure targets onto each project holding a configuration at the configured
+   * path, and the compare targets once a workspace configuration is named.
    */
   public inferTargets(
     args: InferTargetsArguments,
@@ -134,27 +252,21 @@ export class PluginService {
     const pluginOptions = this.optionsService.resolvePluginOptions(
       args.options,
     );
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
+    const { configurationPath } = pluginOptions;
+    const { workspaceRoot } = args;
+    const projectRoots = this.findProjects(args);
+    const targetsByProjectRoot = this.inferProjectTargets(
+      projectRoots,
+      workspaceRoot,
+      pluginOptions,
+    );
 
-    for (const projectFile of args.projectFiles) {
-      const projectRoot = path.posix.dirname(projectFile);
-
-      if (
-        !targetsByProjectRoot.has(projectRoot) &&
-        this.isProject({ projectRoot, workspaceRoot: args.workspaceRoot }) &&
-        existsSync(
-          path.join(
-            args.workspaceRoot,
-            projectRoot,
-            pluginOptions.projectConfigurationPath,
-          ),
-        )
-      ) {
-        targetsByProjectRoot.set(projectRoot, {
-          [pluginOptions.limitTargetName]: this.buildLimitTarget(pluginOptions),
-          [pluginOptions.weighTargetName]: this.buildWeighTarget(pluginOptions),
-        });
-      }
+    if (configurationPath !== undefined) {
+      this.addWorkspaceTarget(
+        targetsByProjectRoot,
+        { configurationPath, projectRoots, workspaceRoot },
+        pluginOptions,
+      );
     }
 
     return targetsByProjectRoot;

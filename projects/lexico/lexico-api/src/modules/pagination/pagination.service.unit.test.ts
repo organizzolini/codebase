@@ -263,4 +263,25 @@ describe(PaginationService, () => {
       ).resolves.toStrictEqual(service.createEmptyConnection());
     });
   });
+
+  it("searches any column for the words, in lower case and without the spaces around them", async () => {
+    const { query } = createLineQuery([FIRST_ID]);
+    const builder = query.filter();
+
+    const lines = await service.paginateSearch(
+      {
+        columns: ["line.data", "line.label"],
+        load: query.load,
+        rows: () => builder,
+        sortKey: "line.index",
+      },
+      "  Arma ",
+    );
+
+    expect(lines.edges.map(({ node }) => node.id)).toStrictEqual([FIRST_ID]);
+    expect(builder.where).toHaveBeenCalledWith(
+      "(LOWER(line.data) LIKE :query OR LOWER(line.label) LIKE :query)",
+      { query: "%arma%" },
+    );
+  });
 });

@@ -5,17 +5,22 @@ import { useYearPeriods } from "../../hooks/use-year-periods/use-year-periods";
 
 import { toYearSpans } from "./calendar-year-grid.utilities";
 
-const { getYearGrid, listYearPeriods } = renderHook(() => useYearPeriods())
-  .result.current;
+const { getYearGrid } = renderHook(() => useYearPeriods()).result.current;
 
 const ANCHOR = new Date("2028-03-04T12:00:00.000Z");
 
 describe("calendar year grid utilities", () => {
   describe(toYearSpans, () => {
     it("counts the grid's own bars, in their order", () => {
-      expect(toYearSpans(ANCHOR)).toStrictEqual(
-        listYearPeriods(getYearGrid(ANCHOR)).map(({ span }) => span),
-      );
+      const { halves, span } = getYearGrid(ANCHOR);
+
+      expect(toYearSpans(ANCHOR)).toStrictEqual([
+        span,
+        ...halves.flatMap((half) => [
+          half.span,
+          ...half.quarters.map((quarter) => quarter.span),
+        ]),
+      ]);
     });
 
     it("lists every bar's span, top to bottom", () => {

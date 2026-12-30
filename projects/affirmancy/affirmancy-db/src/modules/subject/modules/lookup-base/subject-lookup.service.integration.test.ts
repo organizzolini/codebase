@@ -3,7 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  SCHEMA_NAME,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../testing/affirmancy-database.fixture";
 import { SubjectService } from "../../subject.service";
 
@@ -11,10 +13,6 @@ import { LookupBase } from "./lookup-base.entities";
 
 import type { LookupSeed } from "../../subject.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
 
 /** A test-only lookup table, standing in for the season, suit and rank tables later commits add. */
 @Entity({ comment: "A test-only lookup", name: "test_lookups" })

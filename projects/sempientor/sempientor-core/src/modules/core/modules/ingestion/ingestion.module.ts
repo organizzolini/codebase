@@ -1,18 +1,17 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "@codebase/inference";
-import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+import { FileImportModule } from "../file-import/file-import.module";
 
 import { IngestionService } from "./ingestion.service";
 
 /**
  * Registers the ingestion service, which reads the lexicon through the
- * graph runs module.
+ * file import module.
  */
 @Module({
   controllers: [],
   exports: [IngestionService],
-  imports: [GraphRunsModule, SempientorDatabaseModule],
+  imports: [FileImportModule],
   providers: [IngestionService],
 })
 export class IngestionModule {}

@@ -2,11 +2,16 @@ import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
-import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import {
+  createEventRecord,
+  createRecord,
+} from "../../../../../../../../../testing/calendar/calendar-records";
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { isOpenAt } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -27,17 +32,14 @@ function event(
   start: Date,
   end: Date = start,
 ): CalendarEventRecord {
-  return {
-    attributes: [],
-    color: null,
+  return createEventRecord({
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
     end,
     id,
     name: id,
     note: id,
     start,
-    timezone: "UTC",
-  };
+  });
 }
 
 const at = (id: string, minute: number): CalendarEventRecord =>
@@ -46,25 +48,25 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 // Five events within ten minutes of the first, on 4 March: more than a week takes.
 const EVENTS = [at("a", 0), at("b", 2), at("c", 5), at("d", 7), at("e", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
-const GROUPING = { levels: [] };
+const GROUPING = { facets: [] };
 const OPENING = {
   expanded: new Set<string>(),
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = { levels: ["event-type"] };
+const EVENT_TYPES = { facets: ["event-type"] };
 const ATTRIBUTES = createAttributeIndex(
   createEventGroupFields([
-    facet({
+    valuedAttribute({
       id: "event-type",
       name: "Event Type",
       values: [
-        facetValue({
+        attributeValue({
           count: 1,
           id: "event-type-planetary",
           name: "Planetary",
         }),
-        facetValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
+        attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
       ],
     }),
   ]),
@@ -166,7 +168,7 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       layout,
       opening: OPENING,
       timeZone: "UTC",
@@ -192,7 +194,7 @@ describe(useLayoutCalendarClusters, () => {
         anchor: new Date(Date.UTC(2026, 2, 4)),
         crowdingLimit: CROWDING_LIMITS.week,
         events: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
         layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",
@@ -210,27 +212,19 @@ describe(useLayoutCalendarClusters, () => {
   });
 
   it("keeps its members the same across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useLayoutCalendarClusters({
-        anchor: ANCHOR,
-        crowdingLimit: CROWDING_LIMITS.week,
-        events: EVENTS,
-        grouping: GROUPING,
-        layout: "calendar-week",
-        opening: OPENING,
-        timeZone: "UTC",
-      }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.events).toBe(first.events);
-    expect(result.current.groups).toBe(first.groups);
-    expect(result.current.members).toBe(first.members);
-    expect(result.current.origins).toBe(first.origins);
-    expect(result.current.expanded).toBe(first.expanded);
-    expect(result.current.handleEventClick).toBe(first.handleEventClick);
+    expect(
+      readChangedMembers(() =>
+        useLayoutCalendarClusters({
+          anchor: ANCHOR,
+          crowdingLimit: CROWDING_LIMITS.week,
+          events: EVENTS,
+          grouping: GROUPING,
+          layout: "calendar-week",
+          opening: OPENING,
+          timeZone: "UTC",
+        }),
+      ),
+    ).toStrictEqual([]);
   });
 
   describe("where a week is crowded", () => {

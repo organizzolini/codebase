@@ -11,9 +11,9 @@ import type {
 export interface UseAttributeIndexResult {
   indexAttributes: (attributes: readonly MenuAttribute[]) => AttributeIndex;
   isPickedRule: (index: AttributeIndex, rule: QueryFilterRule) => boolean;
-  splitLevels: (
+  splitFacets: (
     attributes: readonly Attribute[],
-    levels: readonly string[],
+    facets: readonly string[],
     pick: { field: string; strip?: "group" | "sort" },
   ) => string[];
   toChildren: (attributes: readonly Attribute[]) => Map<string, Attribute[]>;

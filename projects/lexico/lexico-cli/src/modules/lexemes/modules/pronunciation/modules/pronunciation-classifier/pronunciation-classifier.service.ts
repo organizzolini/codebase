@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { PronunciationClassicalService } from "../pronunciation-classical/pronunciation-classical.service";
@@ -27,7 +27,9 @@ export class PronunciationClassifierService {
    * Initializes classifier with ecclesiastical pronunciation provider.
    */
   constructor(
+    @Inject(PronunciationClassicalService)
     private readonly classicalService: PronunciationClassicalService,
+    @Inject(PronunciationEcclesiasticalService)
     private readonly ecclesiasticalService: PronunciationEcclesiasticalService,
   ) {}
 

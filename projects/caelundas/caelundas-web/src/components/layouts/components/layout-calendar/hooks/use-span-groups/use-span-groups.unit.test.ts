@@ -23,7 +23,7 @@ function renderSpanGroups(
     wrapper: ({ children }: Readonly<{ children: ReactNode }>) =>
       createElement(CalendarGroupsHarness, {
         children,
-        grouping: { levels: ["body"] },
+        grouping: { facets: ["body"] },
         groups: [
           createLoadedGroup("Mars", {
             days: { "2026-03-10": 5 },

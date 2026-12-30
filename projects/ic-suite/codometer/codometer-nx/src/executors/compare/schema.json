@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Report what a branch changed since a base ref, as `codometer compare` does.",
+  "properties": {
+    "base": {
+      "anyOf": [{ "type": "string" }, { "type": "number" }],
+      "description": "Compare with the point where the branch left this ref: main, else origin/main, by default."
+    },
+    "baseline": {
+      "description": "Directory of saved reports to compare bundle sizes with.",
+      "type": "string"
+    },
+    "baselineUrl": {
+      "description": "Run URL the baseline came from.",
+      "type": "string"
+    },
+    "config": {
+      "description": "Required. The configuration declaring `changes`, relative to the workspace root. Set by the plugin.",
+      "type": "string"
+    },
+    "head": {
+      "anyOf": [{ "type": "string" }, { "type": "number" }],
+      "description": "Compare this ref, which should be the checked-out commit, instead of the working tree."
+    },
+    "markdown": {
+      "description": "Markdown document to splice the report into.",
+      "type": "string"
+    },
+    "maximumCharacters": {
+      "anyOf": [{ "type": "string" }, { "type": "number" }],
+      "description": "Most characters the section may hold, markers included."
+    },
+    "output": {
+      "description": "File to write the report to.",
+      "type": "string"
+    },
+    "projectDirectory": {
+      "description": "The folder of the one project to report. Set by the plugin; the whole repository without it.",
+      "type": "string"
+    },
+    "pullRequestUrl": {
+      "description": "Link every name to its file in this pull request.",
+      "type": "string"
+    }
+  },
+  "required": ["config"],
+  "title": "Codometer compare",
+  "type": "object"
+}

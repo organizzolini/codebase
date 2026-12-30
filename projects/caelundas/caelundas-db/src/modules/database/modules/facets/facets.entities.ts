@@ -51,7 +51,7 @@ export class Attribute extends FacetEntity {
   @Column("text", { nullable: true })
   icon?: null | string;
 
-  /** Whether events group by the attribute when no level is picked. */
+  /** Whether events group by the attribute when no facet is picked. */
   @Column("boolean", { default: true })
   isDefaultGroup!: boolean;
 
@@ -59,7 +59,7 @@ export class Attribute extends FacetEntity {
   @Column("boolean", { default: true })
   isFilterable!: boolean;
 
-  /** Whether the Group menu offers the attribute as a level. */
+  /** Whether the Group menu offers the attribute as a facet. */
   @Column("boolean", { default: true })
   isGroupable!: boolean;
 

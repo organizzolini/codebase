@@ -1,6 +1,9 @@
+import { use } from "react";
+
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
 import { usePill } from "../../../../../../hooks/use-pill/use-pill";
 import { Pill } from "../../../../../pill/pill";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarCardBox } from "../../event-group-calendar.types";
@@ -46,6 +49,7 @@ export function EventGroupCalendarCard(
     properties;
 
   // 🪝 Hooks
+  const { icons } = use(CalendarGroupsContext);
   const { getCalendarCardStyle, getCardClassName } = useOpenGroups();
   const { getGroupPillProperties } = usePill();
 
@@ -62,6 +66,7 @@ export function EventGroupCalendarCard(
         className: isCard ? cardPillClassName : "",
         color: group.color,
         count: group.count,
+        dense: icons && !isOpen,
         expanded: isOpen,
         isInline,
         onToggle,

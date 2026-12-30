@@ -158,14 +158,14 @@ describe(RowActions, () => {
         },
       },
     ],
-    ["group", "weight", { grouping: { levels: ["weight-by-ten"] } }],
+    ["group", "weight", { grouping: { facets: ["weight-by-ten"] } }],
     [
       "sort",
       "color",
-      { sorting: { levels: [{ field: "color", order: "ASCENDING" }] } },
+      { sorting: { facets: [{ field: "color", order: "ASCENDING" }] } },
     ],
-    ["group", "look", { grouping: { levels: ["look"] } }],
-  ] as const)("finds a %s level on the %s row", (strip, slug, query) => {
+    ["group", "look", { grouping: { facets: ["look"] } }],
+  ] as const)("finds a %s facet on the %s row", (strip, slug, query) => {
     render(
       <Harness
         initial={{ ...EMPTY, ...query }}
@@ -188,7 +188,7 @@ describe(RowActions, () => {
       <Harness
         initial={{
           ...EMPTY,
-          grouping: { levels: ["color", "shape"] },
+          grouping: { facets: ["color", "shape"] },
         }}
         strip="group"
       />,
@@ -213,7 +213,7 @@ describe(RowActions, () => {
   it("returns to its button when closed, and to its row when removed", async () => {
     render(
       <Harness
-        initial={{ ...EMPTY, grouping: { levels: ["color", "shape"] } }}
+        initial={{ ...EMPTY, grouping: { facets: ["color", "shape"] } }}
         strip="group"
       />,
     );
@@ -229,7 +229,7 @@ describe(RowActions, () => {
     await openActions("color");
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
 
-    expect(emitted.at(-1)?.grouping?.levels).toStrictEqual(["shape"]);
+    expect(emitted.at(-1)?.grouping?.facets).toStrictEqual(["shape"]);
     await waitFor(() => {
       expect(document.activeElement).toBe(row("color"));
     });
@@ -266,12 +266,12 @@ describe(RowActions, () => {
     ).toBeNull();
   });
 
-  it("keeps no claim on the focus after a Remove that leaves a level", async () => {
+  it("keeps no claim on the focus after a Remove that leaves a facet", async () => {
     render(
       <Harness
         initial={{
           ...EMPTY,
-          grouping: { levels: ["weight-by-ten", "weight-by-hundred"] },
+          grouping: { facets: ["weight-by-ten", "weight-by-hundred"] },
         }}
         strip="group"
       />,
@@ -282,7 +282,7 @@ describe(RowActions, () => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
-    // The other level goes by other means, long after.
+    // The other facet goes by other means, long after.
     const elsewhere = screen.getByRole("button", { name: "Clear" });
     elsewhere.focus();
     fireEvent.click(elsewhere);

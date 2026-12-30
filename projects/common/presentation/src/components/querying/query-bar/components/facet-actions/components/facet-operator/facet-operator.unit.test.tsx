@@ -26,7 +26,7 @@ const INITIAL: QueryState = {
   filtering: {
     rules: [{ field: "color", operator: "IS", values: ["red"] }],
   },
-  grouping: { levels: ["weight-by-ten"] },
+  grouping: { facets: ["weight-by-ten"] },
   layout: "table",
 };
 
@@ -117,7 +117,7 @@ describe(FacetOperator, () => {
     await open();
     fireEvent.click(screen.getByRole("menuitemradio", { name: "By hundred" }));
 
-    expect(emitted.at(-1)?.grouping?.levels).toStrictEqual([
+    expect(emitted.at(-1)?.grouping?.facets).toStrictEqual([
       "weight-by-hundred",
     ]);
   });
@@ -139,7 +139,7 @@ describe(FacetOperator, () => {
       <Harness
         initial={{
           display: [],
-          grouping: { levels: ["weight-by-ten"] },
+          grouping: { facets: ["weight-by-ten"] },
           layout: "table",
         }}
         strip="group"

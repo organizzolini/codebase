@@ -13,7 +13,12 @@ export default [
         {
           // pg: TypeORM resolves its driver by name at runtime, so nothing imports it.
           // Test devDependencies: the `testing/` harness counts as source to the build check.
-          ignoredDependencies: ["@codebase/testing", "pg", "vitest"],
+          ignoredDependencies: [
+            "@codebase/persistence",
+            "@codebase/testing",
+            "pg",
+            "vitest",
+          ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
         },
       ],

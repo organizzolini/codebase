@@ -34,7 +34,7 @@ const attribute = (
   isRequired: false,
   isSelectable: true,
   isSortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: slug,
   note: null,
   parentId: null,
@@ -44,7 +44,7 @@ const attribute = (
 });
 
 const value = (slug: string, parentId: string): NamedAttribute =>
-  attribute(slug, { level: "value", parentId, valueType: null });
+  attribute(slug, { kind: "value", parentId, valueType: null });
 
 const ROWS = attribute("rows", {
   isRequired: true,
@@ -59,7 +59,7 @@ const ATTRIBUTES = [
   value("comb", "pattern"),
   { ...value("fret", "pattern"), isFilterable: false },
   attribute("mute", { isFilterable: false }),
-  attribute("size", { level: "root", valueType: null }),
+  attribute("size", { kind: "root", valueType: null }),
 ];
 
 const CATALOG: AttributeCatalog = {

@@ -13,13 +13,13 @@ import {
   toDays,
   toRangeDates,
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
-import { listClauses } from "../../../use-group-levels/calendar-events-api.utilities";
-import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { listClauses } from "../../../use-group-facets/calendar-events-api.utilities";
+import { toGroupFacetsQuery } from "../../../use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 
-import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventSpan,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -27,7 +27,7 @@ import type {
   GridLayoutName,
   TimelineScale,
 } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { GroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupFacetsQuery } from "../../../use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 
@@ -40,11 +40,11 @@ export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: null | QueryFilterNode | undefined;
-    grouping: LevelsGrouping;
+    grouping: FacetsGrouping;
     layout: GridLayoutName;
-    sort?: readonly SortLevelInput[] | undefined;
+    sort?: readonly SortingFacetInput[] | undefined;
   }>,
-): GroupLevelsQuery {
+): GroupFacetsQuery {
   const { anchor, filter, grouping, layout, sort } = options;
   const { read, visible } = getLayoutDays(layout, anchor);
   const shared = {
@@ -59,7 +59,7 @@ export function toCalendarInputQuery(
   if (layout === "calendar-year") {
     const [first, last] = toDays(visible);
 
-    return toGroupLevelsQuery({
+    return toGroupFacetsQuery({
       ...shared,
       days: [first, last],
       extras: {
@@ -78,7 +78,7 @@ export function toCalendarInputQuery(
   const days = toDays(isMonth ? read : visible);
   const spans = isMonth ? [] : listThroughSpans(days);
 
-  const query = toGroupLevelsQuery({
+  const query = toGroupFacetsQuery({
     ...shared,
     days,
     // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span, and the week through all seven.
@@ -109,11 +109,11 @@ export function toMetricInputQuery(
         zeroIfEmpty?: readonly string[] | undefined;
       }
   >,
-): GroupLevelsQuery {
+): GroupFacetsQuery {
   const { compare, days, filter, grouping, readMetrics, sort, zeroIfEmpty } =
     options;
 
-  return toGroupLevelsQuery({
+  return toGroupFacetsQuery({
     days,
     extras: {
       compareToPrevious: compare,
@@ -133,7 +133,7 @@ export function toMetricInputQuery(
  */
 export function toTableQuery(
   options: Readonly<ToTableQueryOptions>,
-): GroupLevelsQuery {
+): GroupFacetsQuery {
   const { anchor, columnIds, hasColors, lastDay, pageQuery, shown } = options;
   const days = toRangeDates(anchor, lastDay);
   const counted: string[] = [];
@@ -143,7 +143,7 @@ export function toTableQuery(
     counted.push(column.id);
   }
 
-  return toGroupLevelsQuery({
+  return toGroupFacetsQuery({
     days: [days.first, days.last],
     extras: { columns: counted },
     filter: options.filter,
@@ -162,15 +162,15 @@ export function toTimelineInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: null | QueryFilterNode | undefined;
-    grouping: LevelsGrouping;
+    grouping: FacetsGrouping;
     scale: TimelineScale;
-    sort?: readonly SortLevelInput[] | undefined;
+    sort?: readonly SortingFacetInput[] | undefined;
   }>,
-): GroupLevelsQuery {
+): GroupFacetsQuery {
   const { anchor, filter, grouping, scale, sort } = options;
   const { read } = getLayoutDays("timeline", anchor, { scale });
 
-  return toGroupLevelsQuery({
+  return toGroupFacetsQuery({
     days: toDays(read),
     // The bars are drawn from every event, so the events are read as the loader reads them, without a selection or counts.
     extras: undefined,
@@ -186,9 +186,9 @@ export function toTimelineInputQuery(
 
 /** An open group's read of the events running through its days' spans. */
 function toThroughLeaf(
-  filter: GroupLevelsQuery["filter"],
+  filter: GroupFacetsQuery["filter"],
   spans: readonly EventSpan[],
-): NonNullable<GroupLevelsQuery["leaf"]> {
+): NonNullable<GroupFacetsQuery["leaf"]> {
   const ends: [string, string][] = [];
 
   // The week's own span, listed last, adds no event its days' lack, only filter nodes, which the API caps.

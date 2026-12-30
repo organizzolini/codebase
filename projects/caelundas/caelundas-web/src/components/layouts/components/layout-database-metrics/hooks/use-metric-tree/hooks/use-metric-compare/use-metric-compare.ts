@@ -6,7 +6,7 @@ import { useMetricCatalog } from "../../../use-metric-catalog/use-metric-catalog
 import { NO_RANK } from "./use-metric-compare.constants";
 import { getSortMetric } from "./use-metric-compare.utilities";
 
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../../../graphql/generated/operations";
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
 import type { UseEventGroupOrderResult } from "../use-event-group-order/use-event-group-order.types";
@@ -45,7 +45,7 @@ export function useMetricCompare(
    */
   const compareMetricGroups = useCallback(
     (
-      sort: SortLevelInput,
+      sort: SortingFacetInput,
       pair: readonly [MetricGroup, MetricGroup],
     ): number => {
       const [left, right] = pair;
@@ -79,7 +79,7 @@ export function useMetricCompare(
    */
   const createGroupCompare = useCallback(
     (
-      sorts: readonly SortLevelInput[],
+      sorts: readonly SortingFacetInput[],
     ): ((left: MetricGroup, right: MetricGroup) => number) =>
       (left, right) => {
         for (const sort of sorts) {

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { TeiSourcesService } from "../tei-sources/tei-sources.service";
@@ -17,7 +17,9 @@ export class PerseusLibraryService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(PerseusLibraryTextExtractionService)
     private readonly perseusLibraryTextExtractionProvider: PerseusLibraryTextExtractionService,
+    @Inject(TeiSourcesService)
     private readonly teiSourcesService: TeiSourcesService,
   ) {}
 

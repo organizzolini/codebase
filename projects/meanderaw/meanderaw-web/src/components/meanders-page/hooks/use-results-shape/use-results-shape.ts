@@ -1,4 +1,4 @@
-import { ApiError, expandLevels } from "@codebase/presentation";
+import { ApiError, expandFacets } from "@codebase/presentation";
 
 import type { MeandersCatalog } from "../../meanders-page.types";
 import type { UseResultsShapeResult } from "./use-results-shape.types";
@@ -29,7 +29,7 @@ export function useResultsShape(): UseResultsShapeResult {
 
 // 🔏 Private Functions
 
-/** The table's columns after the carets', and the levels of headings. */
+/** The table's columns after the carets', and the facets of headings. */
 function toResultsShape(
   { attributes }: MeandersCatalog,
   {
@@ -41,7 +41,7 @@ function toResultsShape(
   },
   nameOf: UseQueryCatalogResult["nameOf"],
 ): { depth: number; headers: QueryCatalogOption[] } {
-  const grouped = expandLevels(attributes, grouping.levels);
+  const grouped = expandFacets(attributes, grouping.facets);
 
   return {
     depth: grouped.length,

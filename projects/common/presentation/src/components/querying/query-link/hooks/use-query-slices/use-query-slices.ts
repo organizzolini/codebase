@@ -114,7 +114,7 @@ function isNaming(...lists: (readonly unknown[] | undefined)[]): boolean {
 
 /** Whether relevance alone sorts a query. */
 function isRanked({ sorting }: QueryState): boolean {
-  const [first, ...others] = sorting?.levels ?? [];
+  const [first, ...others] = sorting?.facets ?? [];
 
   return first?.field === RELEVANCE_SORT && others.length === 0;
 }
@@ -146,7 +146,7 @@ function listFilterSlugs(value: QueryState): {
   picked: string[];
   ranged: string[];
 } {
-  const grouped = value.grouping?.levels ?? [];
+  const grouped = value.grouping?.facets ?? [];
   const picked: string[] = [];
   const ranged: string[] = [];
 
@@ -177,7 +177,7 @@ function listNamedSlugs(
   // Relevance is the strips' own sort, which no catalog need list.
   if (canScore(catalog.attributes)) offered.sort.push(RELEVANCE_OPTION);
 
-  for (const { field } of value.sorting?.levels ?? []) sorted.push(field);
+  for (const { field } of value.sorting?.facets ?? []) sorted.push(field);
 
   return [
     { kind: "field", known: offered.select, slugs: selected.attributes },
@@ -193,7 +193,7 @@ function listNamedSlugs(
   ];
 }
 
-/** A changed query less the defaults drawn with it, if read; a view's removed sort becomes no levels. */
+/** A changed query less the defaults drawn with it, if read; a view's removed sort becomes no facets. */
 function toChosen(
   next: QueryState,
   previous: QueryState,
@@ -218,7 +218,7 @@ function toChosen(
   };
 }
 
-/** The grouping the reader chose; no levels says they removed the default, and lasts as long as the view. */
+/** The grouping the reader chose; no facets says they removed the default, and lasts as long as the view. */
 function toChosenGrouping(
   { grouping, viewing }: QueryState,
   previous: QueryState,
@@ -228,11 +228,11 @@ function toChosenGrouping(
 
   // Absent would bring the default back, unless another view asks for it.
   return grouping === undefined && viewing?.view === previous.viewing?.view
-    ? { levels: [] }
+    ? { facets: [] }
     : grouping;
 }
 
-/** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
+/** The sort the reader chose; no facets says they removed the view's, and lasts as long as the view. */
 function toChosenSorting(
   next: QueryState,
   previous: QueryState,
@@ -240,7 +240,7 @@ function toChosenSorting(
 ): QueryState["sorting"] {
   const { sorting, viewing } = next;
 
-  if (sorting !== undefined && sorting.levels.length > 0) {
+  if (sorting !== undefined && sorting.facets.length > 0) {
     return sorting === viewSorting ? undefined : sorting;
   }
 
@@ -248,7 +248,7 @@ function toChosenSorting(
   if (sorting === undefined && isRanked(previous)) return undefined;
 
   return viewSorting && viewing?.view === previous.viewing?.view
-    ? { levels: [] }
+    ? { facets: [] }
     : undefined;
 }
 
@@ -320,19 +320,19 @@ function toUnreadChosen(next: QueryState, previous: QueryState): QueryState {
 
   // As after the read, a removal lasts as long as the view.
   if (next.viewing?.view === previous.viewing?.view) {
-    if (previous.grouping) emptied.grouping = { levels: [] };
+    if (previous.grouping) emptied.grouping = { facets: [] };
     if (previous.selecting) emptied.selecting = { attributes: [] };
     if (previous.sorting && !isRanked(previous)) {
-      emptied.sorting = { levels: [] };
+      emptied.sorting = { facets: [] };
     }
   }
 
   return {
     ...chosen,
     ...emptied,
-    ...(isNaming(grouping?.levels) && { grouping }),
+    ...(isNaming(grouping?.facets) && { grouping }),
     ...(isNaming(selecting?.attributes, selecting?.metrics) && { selecting }),
-    ...(isNaming(sorting?.levels) && { sorting }),
+    ...(isNaming(sorting?.facets) && { sorting }),
   };
 }
 

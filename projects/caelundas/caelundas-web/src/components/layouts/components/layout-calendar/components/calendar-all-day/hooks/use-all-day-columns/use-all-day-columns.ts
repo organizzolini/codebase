@@ -1,11 +1,9 @@
 import { useMemo } from "react";
 
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
-import {
-  addCalendarDays,
-  listThroughSpans,
-} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { listThroughSpans } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useDayColumn } from "../use-day-column/use-day-column";
 
 import type { AllDayColumn } from "../../calendar-all-day.types";
 import type {
@@ -26,26 +24,21 @@ export function useAllDayColumns(
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
   const { toPlace } = useOpenPlaces();
+  const { toColumn } = useDayColumn({ toSpanGroups });
 
   // 🏗 Setup
   const { columns, week } = useMemo(() => {
     const dates = days.map((day) => formatCalendarDate(day, timeZone));
     const first = dates[0] ?? "";
-    // The spans the load counted: each day's, then the week's, which one day has not.
-    const spans = listThroughSpans([first, dates.at(-1) ?? ""]);
-    const whole = days.length > 1 ? spans.pop() : undefined;
+    const last = dates.at(-1) ?? "";
+    // The span of every day shown, which one day has not.
+    const whole =
+      first === last ? undefined : listThroughSpans([first, last]).at(-1);
     const built: AllDayColumn[] = [];
 
     // A loop rather than a mapping callback keeps the call stack shallow.
-    for (const span of spans) {
-      const day = addCalendarDays(span.first, 1);
-      const place = toPlace("all-day", day);
-
-      built.push({
-        day,
-        groups: toSpanGroups({ leftOut: whole, place, span }),
-        place,
-      });
+    for (const day of dates) {
+      built.push(toColumn(day, whole));
     }
 
     const place = toPlace("week", first);
@@ -56,7 +49,7 @@ export function useAllDayColumns(
       columns: built,
       week: groups?.length === 0 ? null : { groups, place },
     };
-  }, [days, formatCalendarDate, timeZone, toSpanGroups, toPlace]);
+  }, [days, formatCalendarDate, timeZone, toColumn, toPlace, toSpanGroups]);
 
   // 💪 Handlers
 

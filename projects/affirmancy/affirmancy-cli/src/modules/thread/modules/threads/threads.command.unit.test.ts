@@ -2,9 +2,9 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { ThreadsService } from "@codebase/affirmancy-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { captureStandardOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { captureStandardOutput } from "../../../../../testing/standard-output";
 import { InputService } from "../../../input/input.service";
 
 import { ThreadsCommand } from "./threads.command";

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useTableColumns } from "./use-table-columns";
 
 describe(useTableColumns, () => {
@@ -16,13 +18,7 @@ describe(useTableColumns, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTableColumns());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
-    expect(result.current.resolveColumns).toBe(first.resolveColumns);
+    expect(readChangedMembers(() => useTableColumns())).toStrictEqual([]);
   });
 
   it("finds a base column and nothing for an unknown id", () => {

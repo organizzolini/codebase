@@ -8,6 +8,8 @@ export interface ExecutionFailure {
   /** The system error code, such as `ENOENT`, when there was one. */
   readonly code?: string;
   readonly message: string;
+  /** The signal that killed the process. */
+  readonly signal?: NodeJS.Signals;
 }
 
 /** How a child process runs. */

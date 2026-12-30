@@ -1,4 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+
+import { SievesService } from "../sieves/sieves.service";
 
 import {
   FRIENDLINESS_KNOWN_RESULTS,
@@ -15,7 +17,9 @@ import type { Friendliness } from "./friendliness.types";
 export class FriendlinessService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(SievesService) private readonly sievesService: SievesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -48,7 +52,7 @@ export class FriendlinessService {
     let high = sorted.length;
     while (low < high) {
       const middle = (low + high) >>> 1;
-      if (this.valueAt(sorted, middle) < key) low = middle + 1;
+      if (this.sievesService.valueAt(sorted, middle) < key) low = middle + 1;
       else high = middle;
     }
 
@@ -63,7 +67,7 @@ export class FriendlinessService {
     const sorted = new Float64Array(range.max);
     for (let m = 1; m <= range.max; m++) {
       sorted[m - 1] = this.abundancyKey(
-        this.valueAt(range.sigma, m),
+        this.sievesService.valueAt(range.sigma, m),
         m,
         range.max,
       );
@@ -73,23 +77,13 @@ export class FriendlinessService {
     return sorted;
   }
 
-  /** The entry at index of a table that every caller keeps in range. */
-  private valueAt(table: ArrayLike<number>, index: number): number {
-    const entry = table[index];
-    if (entry === undefined) {
-      throw new RangeError(`index ${index} is outside the table`);
-    }
-
-    return entry;
-  }
-
   // 🌎 Public Methods
 
   /** Friendliness the range's tables prove, ignoring known results. Throws a RangeError outside 1 to max. */
   public computeFriendliness(n: bigint, range: RangeContext): Friendliness {
     this.assertInRange(n, range.max);
     const value = Number(n);
-    const sigma = this.valueAt(range.sigma, value);
+    const sigma = this.sievesService.valueAt(range.sigma, value);
     if (this.gcd(value, sigma) === 1) return "solitary";
 
     return this.isShared(this.abundancyKey(sigma, value, range.max), range)

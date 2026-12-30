@@ -1,0 +1,71 @@
+import {
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+} from "@codebase/presentation";
+
+import { LAYOUT_ICONS } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants";
+import { TIMELINE_SCALES } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+
+import type { LayoutTarget } from "../../layout-calendar.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * The day to open, and what the options are headed with.
+ */
+export interface OpenLayoutOptionsProperties extends LayoutTarget {
+  className?: string;
+  /**
+   * Heads the items with the day's name, when given.
+   */
+  label?: string | undefined;
+}
+
+// 🧩 Component
+
+/**
+ * A right-click menu's options opening a day in the day, week, month or year, the one on screen left out.
+ */
+export function OpenLayoutOptions(
+  properties: Readonly<OpenLayoutOptionsProperties>,
+): ReactNode {
+  const { className, current, day, label, onOpenDay } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+  const levels = TIMELINE_SCALES.filter((level) => level !== current);
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="open-layout-options"
+    >
+      <ContextMenuGroup>
+        {label === undefined ? null : (
+          <ContextMenuLabel>{label}</ContextMenuLabel>
+        )}
+        {levels.map((level) => (
+          <ContextMenuItem
+            key={level}
+            onClick={() => {
+              onOpenDay?.(level, day);
+            }}
+          >
+            {LAYOUT_ICONS[`calendar-${level}`]}
+            Open {level}
+          </ContextMenuItem>
+        ))}
+      </ContextMenuGroup>
+    </div>
+  );
+}

@@ -1,14 +1,12 @@
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { CalendarAllDayIcons } from "../calendar-all-day-icons/calendar-all-day-icons";
 
 import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { AllDayMode } from "../../calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * A bar's or column's groups, and how much to show.
+ * A bar's or column's groups, and where they open.
  */
 export interface CalendarAllDayCellProperties {
   className?: string;
@@ -16,7 +14,6 @@ export interface CalendarAllDayCellProperties {
    * Null while they are still to be read.
    */
   groups: EventGroupNode[] | null;
-  mode: AllDayMode;
   /**
    * Where the groups open, as `toPlace` names it.
    */
@@ -27,12 +24,12 @@ export interface CalendarAllDayCellProperties {
 // 🧩 Component
 
 /**
- * Draws a place's groups as Icon pills, Name pills or open Cards, and placeholders until they are read.
+ * Draws a place's groups, which open in place, and placeholders until they are read.
  */
 export function CalendarAllDayCell(
   properties: Readonly<CalendarAllDayCellProperties>,
 ): ReactNode {
-  const { className, groups, mode, place, timeZone } = properties;
+  const { className, groups, place, timeZone } = properties;
 
   // 🪝 Hooks
 
@@ -50,20 +47,12 @@ export function CalendarAllDayCell(
       className={className}
       data-testid="calendar-all-day-cell"
     >
-      {groups !== null && mode === "contracted" ? (
-        <CalendarAllDayIcons
-          groups={groups}
-          place={place}
-          timeZone={timeZone}
-        />
-      ) : (
-        <CalendarOpenGroups
-          groups={groups}
-          place={place}
-          showTime={false}
-          timeZone={timeZone}
-        />
-      )}
+      <CalendarOpenGroups
+        groups={groups}
+        place={place}
+        showTime={false}
+        timeZone={timeZone}
+      />
     </div>
   );
 }

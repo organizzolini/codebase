@@ -22,7 +22,7 @@ const attribute = (
   isRequired: false,
   isSelectable: true,
   isSortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: slug,
   note: null,
   parentId: null,
@@ -33,7 +33,7 @@ const attribute = (
 
 const number = { valueType: AttributeValueType.NUMBER };
 const glyph = {
-  level: "value",
+  kind: "value",
   parentId: "id-glyph",
   valueType: null,
 } as const;
@@ -49,7 +49,7 @@ const CATALOG: AttributeCatalog = {
       attribute("glyph-a", glyph),
       attribute("glyph-b", glyph),
       attribute("empty"),
-      attribute("letters", { level: "root", valueType: null }),
+      attribute("letters", { kind: "root", valueType: null }),
     ].map((found) => [found.slug, found]),
   ),
   numbers: new Map([["id-dot-count", DOTS]]),

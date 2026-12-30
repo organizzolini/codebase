@@ -28,7 +28,7 @@ import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
 import { TarotCard } from "./modules/tarot-card/tarot-card.entities";
 
 import type { SeedingService } from "../../../../../database/database.types";
-import type { CardLinks, CardLookups } from "./card.types";
+import type { CardLinks, CardLookups, SharedCardSeed } from "./card.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -110,30 +110,18 @@ export class CardService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
+          ...this.sharedColumns(links, seed),
           asteroid: this.subjectService.linkedRow(
             links.asteroids,
             seed.asteroid,
           ),
           cardRank: this.subjectService.requireRow(links.ranks, seed.cardRank),
-          chakra: this.subjectService.requireRow(links.chakras, seed.chakra),
           deck,
-          element: this.subjectService.requireRow(links.elements, seed.element),
-          latinName: seed.latinName,
-          modality: this.subjectService.requireRow(
-            links.modalities,
-            seed.modality,
-          ),
-          planet: this.subjectService.linkedRow(links.planets, seed.planet),
           playingCardSuit: this.subjectService.requireRow(
             links.playingCardSuits,
             seed.playingCardSuit,
           ),
-          polarity: this.subjectService.requireRow(
-            links.polarities,
-            seed.polarity,
-          ),
           sefirah: this.subjectService.requireRow(links.sefirot, seed.sefirah),
-          sign: this.subjectService.linkedRow(links.signs, seed.sign),
         }),
         entity: LenormandCard,
       },
@@ -152,36 +140,49 @@ export class CardService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
+          ...this.sharedColumns(links, seed),
           cardRank: this.subjectService.linkedRow(links.ranks, seed.cardRank),
-          chakra: this.subjectService.requireRow(links.chakras, seed.chakra),
+          deck,
 
           astrologySignDecan: this.subjectService.linkedRow(
             links.astrologySignDecans,
             seed.astrologySignDecan,
           ),
-          deck,
-          element: this.subjectService.requireRow(links.elements, seed.element),
           hebrewLetter: this.subjectService.linkedRow(
             links.hebrewLetters,
             seed.hebrewLetter,
           ),
-          latinName: seed.latinName,
-          modality: this.subjectService.requireRow(
-            links.modalities,
-            seed.modality,
-          ),
-          planet: this.subjectService.linkedRow(links.planets, seed.planet),
-          polarity: this.subjectService.requireRow(
-            links.polarities,
-            seed.polarity,
-          ),
-          sign: this.subjectService.linkedRow(links.signs, seed.sign),
           suit: this.subjectService.requireRow(links.suits, seed.suit),
         }),
         entity: TarotCard,
       },
       TAROT_CARD_SEEDS,
     );
+  }
+
+  /** The columns every card has: its links and its Latin name. */
+  private sharedColumns(
+    links: CardLinks,
+    seed: SharedCardSeed,
+  ): Pick<
+    TarotCard,
+    | "chakra"
+    | "element"
+    | "latinName"
+    | "modality"
+    | "planet"
+    | "polarity"
+    | "sign"
+  > {
+    return {
+      chakra: this.subjectService.requireRow(links.chakras, seed.chakra),
+      element: this.subjectService.requireRow(links.elements, seed.element),
+      latinName: seed.latinName,
+      modality: this.subjectService.requireRow(links.modalities, seed.modality),
+      planet: this.subjectService.linkedRow(links.planets, seed.planet),
+      polarity: this.subjectService.requireRow(links.polarities, seed.polarity),
+      sign: this.subjectService.linkedRow(links.signs, seed.sign),
+    };
   }
 
   // 🌎 Public Methods

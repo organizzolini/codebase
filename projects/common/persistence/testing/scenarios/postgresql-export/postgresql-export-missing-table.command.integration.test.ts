@@ -1,21 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../command-line-runner";
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../fixtures/fixture-persistence";
-
-import type { FixtureDatabase } from "../../fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixtures/fixture-persistence";
+import { useFixtureDatabase } from "../../mocks";
 
 describe("postgresql-export of a table that does not exist", () => {
-  let source: FixtureDatabase;
+  const source = useFixtureDatabase();
   let directory: string;
   let file: string;
 
@@ -43,18 +38,10 @@ describe("postgresql-export of a table that does not exist", () => {
     });
   }
 
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
   beforeEach(() => {
     directory = createTemporaryDirectory("fixture-missing");
     file = path.join(directory, "missing.dump");
   });
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(
     "fails naming the table and leaves no file behind",

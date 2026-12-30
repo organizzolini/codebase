@@ -5,6 +5,7 @@ import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { connectionOf } from "../../../testing/literature/page-stubs";
 import { PaginationService } from "../pagination/pagination.service";
 
 import { LiteratureService } from "./literature.service";
@@ -13,18 +14,6 @@ import { LiteratureSearchService } from "./modules/literature-search/literature-
 import type { AuthorsService } from "./modules/authors/authors.service";
 import type { LinesService } from "./modules/lines/lines.service";
 import type { TextsService } from "./modules/texts/texts.service";
-import type { Connection } from "@codebase/interface";
-
-/** A connection of exactly `nodes`. */
-function connectionOf<Node>(nodes: Node[]): Connection<Node> {
-  return {
-    ...new PaginationService(
-      new GraphqlServerService(),
-    ).createEmptyConnection<Node>(),
-    edges: nodes.map((node, index) => ({ cursor: String(index), node })),
-    totalCount: nodes.length,
-  };
-}
 
 describe(LiteratureService, () => {
   it("resolves with its dependencies", async () => {
@@ -44,17 +33,17 @@ describe(LiteratureService, () => {
     const authorsService = createMock<AuthorsService>({
       searchAuthors: vi
         .fn<AuthorsService["searchAuthors"]>()
-        .mockResolvedValue(connectionOf([author])),
+        .mockResolvedValue(connectionOf(author)),
     });
     const textsService = createMock<TextsService>({
       searchTexts: vi
         .fn<TextsService["searchTexts"]>()
-        .mockResolvedValue(connectionOf([text])),
+        .mockResolvedValue(connectionOf(text)),
     });
     const linesService = createMock<LinesService>({
       searchLines: vi
         .fn<LinesService["searchLines"]>()
-        .mockResolvedValue(connectionOf([line])),
+        .mockResolvedValue(connectionOf(line)),
     });
     const service = new LiteratureService(
       new LiteratureSearchService(

@@ -325,7 +325,7 @@ describe(DictionaryPage, () => {
 
   it.each([
     ["alone", {}],
-    ["grouped", { grouping: { levels: ["part-of-speech"] } }],
+    ["grouped", { grouping: { facets: ["part-of-speech"] } }],
   ])("lines every row up with its headers, %s", async (_, state) => {
     serveDictionaryApi();
     renderPage({ ...state, selecting: { attributes: EVERY_PART } });
@@ -377,7 +377,7 @@ describe(DictionaryPage, () => {
 
   it("opens a group to its lemmas, sending the path", async () => {
     const api = serveDictionaryApi();
-    renderPage({ grouping: { levels: ["part-of-speech"] } });
+    renderPage({ grouping: { facets: ["part-of-speech"] } });
 
     await press("Noun");
 
@@ -385,22 +385,22 @@ describe(DictionaryPage, () => {
       screen.findByRole("rowheader", { name: /rosa/u }),
     ).resolves.toBeDefined();
     expect(api.lemmaRequests.at(-1)?.query).toMatchObject({
-      grouping: { levels: ["part-of-speech"] },
+      grouping: { facets: ["part-of-speech"] },
       path: ["part-of-speech/noun"],
     });
   });
 
   it("nests three levels", async () => {
     const api = serveDictionaryApi();
-    const levels = ["part-of-speech", "gender", "first-letter"];
-    renderPage({ grouping: { levels }, layout: "list" });
+    const facets = ["part-of-speech", "gender", "first-letter"];
+    renderPage({ grouping: { facets }, layout: "list" });
 
     await press("Noun");
     await press("Feminine");
     await press("R");
 
     await expect(screen.findByTestId("lexeme-card")).resolves.toBeDefined();
-    expect(api.levelRequests.at(-1)?.query.path).toStrictEqual([
+    expect(api.facetRequests.at(-1)?.query.path).toStrictEqual([
       "part-of-speech/noun",
       "gender/feminine",
     ]);
@@ -627,8 +627,8 @@ describe(DictionaryPage, () => {
   it("groups and sorts by a root", async () => {
     const api = serveDictionaryApi();
     renderPage({
-      grouping: { levels: ["inflections"] },
-      sorting: { levels: [{ field: "word", order: "DESCENDING" }] },
+      grouping: { facets: ["inflections"] },
+      sorting: { facets: [{ field: "word", order: "DESCENDING" }] },
     });
 
     await press("First-conjugation");
@@ -638,14 +638,14 @@ describe(DictionaryPage, () => {
       screen.findByRole("rowheader", { name: /rosa/u }),
     ).resolves.toBeDefined();
     expect(api.lemmaRequests.at(-1)?.query).toMatchObject({
-      grouping: { levels: ["inflections"] },
+      grouping: { facets: ["inflections"] },
       path: ["conjugation/first-conjugation", "gender/feminine"],
-      sorting: { levels: [{ field: "word", order: "DESCENDING" }] },
+      sorting: { facets: [{ field: "word", order: "DESCENDING" }] },
     });
   });
 
   it.each<[string, Partial<QueryState>]>([
-    ["the link", { grouping: { levels: ["mood"] } }],
+    ["the link", { grouping: { facets: ["mood"] } }],
     ["the API", {}],
   ])(
     "offers the way back for a slug %s does not know",

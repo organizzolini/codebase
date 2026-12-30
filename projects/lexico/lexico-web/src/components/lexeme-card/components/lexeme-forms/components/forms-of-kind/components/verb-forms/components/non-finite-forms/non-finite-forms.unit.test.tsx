@@ -5,6 +5,18 @@ import { describe, expect, it } from "vitest";
 
 import { NonFiniteForms } from "./non-finite-forms";
 
+import type { ComponentProps } from "react";
+
+type Row = ComponentProps<typeof NonFiniteForms>["rows"][number];
+
+/** An infinitive or participle in one tense and voice. */
+const form = (
+  kind: Row["kind"],
+  tense: string,
+  voice: string,
+  word: string,
+): Row => ({ kind, tense, voice, word });
+
 describe(NonFiniteForms, () => {
   it("applies its class name", () => {
     render(
@@ -23,24 +35,9 @@ describe(NonFiniteForms, () => {
     render(
       <NonFiniteForms
         rows={[
-          {
-            kind: "InfinitiveForm",
-            tense: "present",
-            voice: "active",
-            word: "amare",
-          },
-          {
-            kind: "InfinitiveForm",
-            tense: "present",
-            voice: "passive",
-            word: "amari",
-          },
-          {
-            kind: "ParticipleForm",
-            tense: "perfect",
-            voice: "passive",
-            word: "amatus",
-          },
+          form("InfinitiveForm", "present", "active", "amare"),
+          form("InfinitiveForm", "present", "passive", "amari"),
+          form("ParticipleForm", "perfect", "passive", "amatus"),
         ]}
       />,
     );
@@ -73,24 +70,9 @@ describe(NonFiniteForms, () => {
     render(
       <NonFiniteForms
         rows={[
-          {
-            kind: "InfinitiveForm",
-            tense: "perfect",
-            voice: "active",
-            word: "amasse",
-          },
-          {
-            kind: "InfinitiveForm",
-            tense: "perfect",
-            voice: "active",
-            word: "amavisse",
-          },
-          {
-            kind: "InfinitiveForm",
-            tense: "perfect",
-            voice: "active",
-            word: "amasse",
-          },
+          form("InfinitiveForm", "perfect", "active", "amasse"),
+          form("InfinitiveForm", "perfect", "active", "amavisse"),
+          form("InfinitiveForm", "perfect", "active", "amasse"),
         ]}
       />,
     );

@@ -10,12 +10,12 @@ import { getMonthGrid } from "../../../../../calendar-page/components/index-cale
 import { CalendarMonthGrid } from "./calendar-month-grid";
 import { toMonthSpans } from "./calendar-month-grid.utilities";
 
-import type { DayOpener } from "../time-label/time-label.types";
+import type { DayOpener } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
 const SPANS = toMonthSpans(getMonthGrid(MARCH));
-const GROUPING = { levels: ["id"] };
+const GROUPING = { facets: ["id"] };
 // One event through March, and one through its second week: the month, each week, then the spans reaching April.
 const SPAN_COUNTS = [1, 1, 2, 1, 1, 0, 0, 0, 0, 0];
 
@@ -90,16 +90,62 @@ describe(CalendarMonthGrid, () => {
     }
   });
 
-  it("opens a day's week", () => {
+  it("opens one date alone from its button", () => {
+    render(
+      <CalendarGroupsHarness
+        grouping={GROUPING}
+        groups={[
+          createLoadedGroup("Aspect", {
+            days: { "2026-03-03": 1, "2026-03-05": 1 },
+            spanCounts: SPAN_COUNTS.map(() => 0),
+          }),
+        ]}
+        spans={SPANS}
+      >
+        <CalendarMonthGrid
+          anchor={MARCH}
+          groupColors={undefined}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Tue 3, /u }));
+
+    expect(
+      screen
+        .getAllByRole("button", { name: "Aspect, 1 events" })
+        .map((pill) => pill.getAttribute("aria-expanded")),
+    ).toStrictEqual(["true", "false"]);
+  });
+
+  it("opens the month's first day from its bar, and a week's from its own", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
-    renderMonth(onOpenDay);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Open the week of 2026-03-12" }),
+    render(
+      <CalendarGroupsHarness
+        grouping={GROUPING}
+        groups={null}
+      >
+        <CalendarMonthGrid
+          anchor={new Date("2026-04-10T12:00:00Z")}
+          groupColors={undefined}
+          onOpenDay={onOpenDay}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
     );
 
-    expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-12");
+    for (const name of [/^April\. /u, /^Week 14\. /u, /^Week 15\. /u]) {
+      fireEvent.contextMenu(screen.getByRole("button", { name }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Open week" }));
+    }
+
+    // April's first week starts in March, so it opens on April's own first day.
+    expect(onOpenDay.mock.calls).toStrictEqual([
+      ["week", "2026-04-01"],
+      ["week", "2026-04-01"],
+      ["week", "2026-04-05"],
+    ]);
   });
 
   it("draws what the API counted through a week in its bar, through the month in the month's, and leaves a day neither", () => {
@@ -117,15 +163,12 @@ describe(CalendarMonthGrid, () => {
         <CalendarMonthGrid
           anchor={MARCH}
           groupColors={undefined}
-          mode="expanded"
           timeZone="UTC"
         />
       </CalendarGroupsHarness>,
     );
 
-    expect(screen.getByTestId("calendar-all-month-bar").dataset["mode"]).toBe(
-      "expanded",
-    );
+    expect(screen.getByTestId("calendar-all-month-bar")).toBeDefined();
     expect(screen.getAllByTestId("calendar-all-week-bar")).toHaveLength(1);
 
     // Bars draw both events on the tenth, so its cell has no group; only the month's runs the whole week of the seventeenth.
@@ -166,49 +209,5 @@ describe(CalendarMonthGrid, () => {
     // The grid alone says it is loading, not each place in it.
     expect(screen.getByRole("grid").ariaBusy).toBe("true");
     expect(screen.queryAllByRole("status")).toHaveLength(0);
-  });
-
-  it("sets every bar from the menu, a group opened by hand closing with the rest", () => {
-    render(
-      <CalendarGroupsHarness
-        grouping={GROUPING}
-        groups={[
-          createLoadedGroup("Aspect", {
-            events: [],
-            spanCounts: SPAN_COUNTS,
-          }),
-        ]}
-        spans={SPANS}
-      >
-        <CalendarMonthGrid
-          anchor={MARCH}
-          groupColors={undefined}
-          timeZone="UTC"
-        />
-      </CalendarGroupsHarness>,
-    );
-
-    const read = (): (null | string)[] =>
-      screen
-        .getAllByRole("button", { name: "Aspect, 1 events" })
-        .map((pill) => pill.getAttribute("aria-expanded"));
-    const setAllTo = (name: string): void => {
-      fireEvent.contextMenu(screen.getByRole("button", { name: /^March: /u }));
-      fireEvent.click(screen.getByRole("menuitem", { name }));
-    };
-
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
-    );
-
-    expect(read()).toStrictEqual(["true", "false"]);
-
-    setAllTo("Name");
-
-    expect(read()).toStrictEqual(["false", "false"]);
-
-    setAllTo("Card");
-
-    expect(read()).toStrictEqual(["true", "true"]);
   });
 });
