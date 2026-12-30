@@ -366,6 +366,9 @@ catalogs:
     '@tanstack/react-virtual':
       specifier: ^3.14.29
       version: 3.15.4
+    '@testcontainers/k3s':
+      specifier: ^12.2.2
+      version: 12.2.3
     '@testcontainers/postgresql':
       specifier: ^12.2.2
       version: 12.2.3
@@ -1188,6 +1191,9 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
+      '@testcontainers/k3s':
+        specifier: 'catalog:'
+        version: 12.2.3(bare-buffer@3.7.3)(supports-color@8.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -9858,6 +9864,9 @@ packages:
   '@tanstack/virtual-file-routes@1.162.0':
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
+
+  '@testcontainers/k3s@12.2.3':
+    resolution: {integrity: sha512-i6peHM8e1RmR00tfhjBFBiWAi5H/vrf8KLu5meZi7/6DyFwyuLEow8IM4ATfh90y96JSSd4HvcCi+jflRFf2+w==}
 
   '@testcontainers/postgresql@12.2.3':
     resolution: {integrity: sha512-Tv1Vu9zK5oagQ9oszzS2qrsNsdmNvPoyVWGbe95U3bqw8aM+hRW86k9nn00JOQi2dZ/BjRC4NoFW774kLLWgWg==}
@@ -21901,6 +21910,16 @@ snapshots:
   '@tanstack/virtual-core@3.22.2': {}
 
   '@tanstack/virtual-file-routes@1.162.0': {}
+
+  '@testcontainers/k3s@12.2.3(bare-buffer@3.7.3)(supports-color@8.1.1)':
+    dependencies:
+      tar-stream: 3.3.0(bare-buffer@3.7.3)
+      testcontainers: 12.2.3(bare-buffer@3.7.3)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - bare-abort-controller
+      - bare-buffer
+      - react-native-b4a
+      - supports-color
 
   '@testcontainers/postgresql@12.2.3(bare-buffer@3.7.3)(supports-color@8.1.1)':
     dependencies:

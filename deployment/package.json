@@ -17,6 +17,7 @@
     "@nestjs/testing": "catalog:",
     "@semantic-release/git": "catalog:",
     "@swc/helpers": "catalog:",
+    "@testcontainers/k3s": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
