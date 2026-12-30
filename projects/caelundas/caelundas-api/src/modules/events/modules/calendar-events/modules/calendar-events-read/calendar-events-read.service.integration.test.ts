@@ -231,11 +231,14 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         pagination: { page: 3, size: 5 },
         sorting: { facets: [{ field: "events", order: "DESCENDING" }] },
       },
-      [["body/body-moon"], ["body/other"], ["body/body-moon"]],
+      [["body/body-moon"], ["body/other"], ["body/body-mars"]],
     ],
     [
       "events two levels deep",
-      { grouping: { facets: ["body", "year"] } },
+      {
+        grouping: { facets: ["body", "year"] },
+        pagination: { page: 1, size: 800 },
+      },
       [
         ["body/body-mars", "year/year-2026"],
         ["body/body-moon", "year/year-2026"],
@@ -322,6 +325,9 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     await expect(refuse([])).resolves.toMatch(/1 to 32 paths/u);
     await expect(refuse([["body/other"], []])).resolves.toMatch(
       /equally deep/u,
+    );
+    await expect(refuse([["body/other"], ["body/other"]])).resolves.toMatch(
+      /must differ/u,
     );
     await expect(refuse([[]], { path: [] })).resolves.toMatch(/not both/u);
     await expect(refuse([["month/other"]])).resolves.toMatch(

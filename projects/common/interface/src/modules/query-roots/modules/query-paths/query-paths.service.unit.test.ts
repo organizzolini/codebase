@@ -11,6 +11,10 @@ const QUERY = {
   pagination: { page: 2, size: 10 },
 };
 
+/** So many paths, each of its own body. */
+const bodyPaths = (length: number): string[][] =>
+  Array.from({ length }, (_, at) => [`body/${String(at)}`]);
+
 describe(QueryPathsService, () => {
   let service: QueryPathsService;
 
@@ -28,11 +32,8 @@ describe(QueryPathsService, () => {
     it.each([
       ["one path", [["body/mars"]]],
       ["the unopened path", [[]]],
-      [
-        "the most paths",
-        Array.from({ length: PATHS_MAXIMUM_LENGTH }, () => []),
-      ],
-      ["paths in order", [["body/mars"], ["body/sun"], ["body/mars"]]],
+      ["the most paths", bodyPaths(PATHS_MAXIMUM_LENGTH)],
+      ["paths in order", [["body/sun"], ["body/mars"], ["body/moon"]]],
     ])("repeats the query for %s", (_name, paths) => {
       expect(service.queriesOf(QUERY, paths)).toStrictEqual(
         paths.map((path) => ({ ...QUERY, path })),
@@ -40,11 +41,21 @@ describe(QueryPathsService, () => {
     });
 
     it.each([
+      ["the most paths of a shared page", PATHS_MAXIMUM_LENGTH, 100],
+      ["fewer paths of a larger page", 3, 1000],
+      ["one path of any page", 1, 10_000],
+    ])("takes %s", (_name, count, size) => {
+      const query = { ...QUERY, pagination: { page: 1, size } };
+
+      expect(service.queriesOf(query, bodyPaths(count))).toHaveLength(count);
+    });
+
+    it.each([
       ["no path", {}, [], "A query opens 1 to 32 paths."],
       [
         "too many paths",
         {},
-        Array.from({ length: PATHS_MAXIMUM_LENGTH + 1 }, () => []),
+        bodyPaths(PATHS_MAXIMUM_LENGTH + 1),
         "A query opens 1 to 32 paths.",
       ],
       [
@@ -52,6 +63,19 @@ describe(QueryPathsService, () => {
         {},
         [["body/mars"], ["body/mars", "sign/aries"]],
         "A query's paths must be equally deep.",
+      ],
+      [
+        "a path twice",
+        {},
+        [["body/mars"], ["body/sun"], ["body/mars"]],
+        "A query's paths must differ.",
+      ],
+      ["the unopened path twice", {}, [[], []], "A query's paths must differ."],
+      [
+        "more rows than one query answers",
+        { pagination: { page: 1, size: 101 } },
+        bodyPaths(PATHS_MAXIMUM_LENGTH),
+        "A query of several paths answers at most 3200 rows, their number times the page's size.",
       ],
       [
         "a path beside them",

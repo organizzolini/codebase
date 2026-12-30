@@ -1423,11 +1423,6 @@ describe("meanders query end-to-end suite", () => {
         ["rows/4", "columns/4"],
       ],
     ],
-    [
-      "one path, twice",
-      { grouping: { facets: ["rows"] } },
-      [["rows/2"], ["rows/2"]],
-    ],
     ["the unopened path", { grouping: { facets: ["rows"] } }, [[]]],
   ])(
     "answers %s of several paths as of each alone",
@@ -1457,6 +1452,13 @@ describe("meanders query end-to-end suite", () => {
       "must be equally deep",
     ],
     ["no path", {}, [], "1 to 32 paths"],
+    ["one twice", {}, [["rows/2"], ["rows/2"]], "must differ"],
+    [
+      "too many rows",
+      { pagination: { page: 1, size: 1601 } },
+      [["rows/2"], ["rows/4"]],
+      "at most 3200 rows",
+    ],
     ["a path beside them", { path: ["rows/2"] }, [["rows/4"]], "not both"],
     ["a bad path among them", {}, [["rows/2"], ["columns/1"]], "columns/1"],
   ])("refuses paths of %s", async (_case, part, paths, message) => {

@@ -725,9 +725,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         ],
       ],
       [
-        "the numbers of a path opened twice",
+        "the numbers of two paths",
         { grouping: { facets: ["primality"] } },
-        [["primality/prime"], ["primality/prime"]],
+        [["primality/prime"], ["primality/composite"]],
       ],
     ])("answers %s as of each alone", async (_what, part, paths) => {
       const query = { pagination: PAGE, ...part };
@@ -752,15 +752,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(together.numbersByPath).toStrictEqual(alone);
     });
 
-    it("refuses paths of several depths with BAD_USER_INPUT", async () => {
-      const error = await application.fail(TOGETHER, {
-        paths: [[], ["primality/prime"]],
-        query: HEADED,
-      });
+    it.each([
+      ["of several depths", [[], ["primality/prime"]], "equally deep"],
+      ["alike", [["primality/prime"], ["primality/prime"]], "must differ"],
+    ])(
+      "refuses paths %s with BAD_USER_INPUT",
+      async (_what, paths, message) => {
+        const error = await application.fail(TOGETHER, {
+          paths,
+          query: HEADED,
+        });
 
-      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
-      expect(error.message).toContain("equally deep");
-    });
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+        expect(error.message).toContain(message);
+      },
+    );
   });
 
   describe("conditions", () => {
