@@ -14,7 +14,10 @@ import {
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalAnswersService,
+  AnalyticalIngestService,
+} from "@codebase/persistence";
 
 import { FacetsService } from "../facets/facets.service";
 import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
@@ -53,18 +56,25 @@ export class AttributesService {
     private readonly facetsService: FacetsService,
     private readonly numbersMapService: NumbersMapService,
     private readonly analyticalIngestService: AnalyticalIngestService,
-  ) {}
+    analyticalAnswersService: AnalyticalAnswersService,
+  ) {
+    this.buckets = analyticalAnswersService.keep(dataSource, async () =>
+      this.bucketValues(),
+    );
+    this.counts = analyticalAnswersService.keep(dataSource, async () =>
+      this.tagCounts(),
+    );
+  }
 
   // 🔐 Private Fields
 
   /** Each bucket set's buckets, kept until the copies change. */
-  private readonly buckets = this.perSnapshot(async () => this.bucketValues());
+  private readonly buckets: () => Promise<
+    ReadonlyMap<string, EnumerransBucketEntity[]>
+  >;
 
   /** Each value's numbers, kept until the copies change. */
-  private readonly counts = this.perSnapshot(async () => this.tagCounts());
-
-  /** The snapshot read now in flight, shared by everything asked meanwhile. */
-  private reading: Promise<string> | undefined;
+  private readonly counts: () => Promise<TagCountsRow>;
 
   // 🔑 Public Fields
 
@@ -109,45 +119,6 @@ from (select ${this.numbersMapService.bucketRankSql(bucket)} as "rank", (count(*
         ];
       }),
     );
-  }
-
-  /**
-   * Builds once per snapshot, shared by callers that arrive together. A failed
-   * build is dropped.
-   */
-  private perSnapshot<Value>(
-    build: () => Promise<Value>,
-  ): () => Promise<Value> {
-    let latest: undefined | { answer: Promise<Value>; snapshot: string };
-
-    return async () => {
-      // Read before the rows: a refresh in between only costs another build.
-      const snapshot = await this.snapshot();
-
-      // Nothing awaits between these lines, so callers arriving together share a build.
-      if (latest?.snapshot !== snapshot) {
-        const answer = build();
-
-        latest = { answer, snapshot };
-        // Once per build, not per caller: the first would clear it under the rest.
-        answer.catch(() => {
-          if (latest?.answer === answer) latest = undefined;
-        });
-      }
-
-      return latest.answer;
-    };
-  }
-
-  /** The snapshot the copies are at, read once however many ask together. */
-  private async snapshot(): Promise<string> {
-    this.reading ??= this.analyticalIngestService
-      .readSnapshot(this.dataSource)
-      .finally(() => {
-        this.reading = undefined;
-      });
-
-    return this.reading;
   }
 
   /** Every value's numbers, from one statement. */

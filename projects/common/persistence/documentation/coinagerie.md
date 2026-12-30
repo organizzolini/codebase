@@ -47,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
+- **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **migrator**:
 - **mislabelled**:
 - **nameable**:

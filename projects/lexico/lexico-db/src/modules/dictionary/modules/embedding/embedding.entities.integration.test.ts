@@ -64,10 +64,6 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
       type: "postgres",
       ...container.admin,
     }).initialize();
-    // DuckLake's background worker commits snapshots of its own, which can fail
-    // an ingest it overlaps; the next run retries, but a test runs once.
-    await admin.query("ALTER SYSTEM SET ducklake.maintenance_enabled = off");
-    await admin.query("SELECT pg_reload_conf()");
     await deactivateJob();
     await owner.query(
       "INSERT INTO lexico.lexemes (lemma, part_of_speech) VALUES ('amor', 'noun'), ('odium', 'noun'), ('rosa', 'noun')",

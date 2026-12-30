@@ -96,7 +96,7 @@ describe("caelundas api skyfield end-to-end suite", () => {
       .overrideModule(CaelundasDatabaseModule)
       .useModule(NoDatabaseModule)
       .overrideProvider(getRepositoryToken(Attribute))
-      .useValue({})
+      .useValue({ manager: {} })
       .compile();
 
     application = module.createNestApplication<INestApplication<Server>>();

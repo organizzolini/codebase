@@ -41,7 +41,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
 - **filterable**:
-- **forget**: To drop a kept attribute index whose build failed, so the next request builds it again, as `forget` in `AttributesService` does.
 - **gamma**:
 - **gap**: The angle between neighbouring points of a curve, which the `sky` data keeps to at most one degree; measured in `skyfield-sky.service.unit.test.ts`.
 - **groupable**:

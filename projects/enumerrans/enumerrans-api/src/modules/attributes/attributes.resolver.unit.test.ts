@@ -13,6 +13,7 @@ import {
 import { BucketsService } from "@codebase/enumerrans-core";
 import { GRAPHQL_SERVER_OPTIONS, QueryRootsService } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -72,6 +73,7 @@ describe(AttributesResolver, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
