@@ -278,9 +278,9 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Forming: "➡️",
   // Elements, modalities and polarities
   Air: "🜁",
-  "Element / Earth": "🜃",
   "Body Class / Lunar": "🌙",
   Cardinal: "✚",
+  "Element / Earth": "🜃",
   Fire: "🜂",
   Fixed: "■",
   Mutable: "∿",
