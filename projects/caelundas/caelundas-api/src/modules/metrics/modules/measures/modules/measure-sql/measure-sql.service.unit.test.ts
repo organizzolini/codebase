@@ -86,17 +86,21 @@ describe(MeasureSqlService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(MeasureSqlService);
+    const binder = new EventsBinder(null);
     const progressive = instance.compileProgressive(
       await createAttributeIndex([TEMPORALITY]),
-      new EventsBinder(null),
+      binder,
     );
     const without = instance.compileProgressive(
       await createAttributeIndex([]),
       new EventsBinder(null),
     );
 
-    expect(progressive).toContain("(cast('progressive' as uuid), 0)");
-    expect(progressive).not.toContain("boundary");
+    expect(progressive).toBe(
+      `coalesce((held_1."bits_0" & 1) <> 0, false) as progressive`,
+    );
+    expect(binder.joins("e.id")).toContain("held_1");
+    expect(binder.parameters).toStrictEqual(["progressive"]);
     expect(without).toBe("false as progressive");
   });
 
@@ -122,10 +126,8 @@ describe(MeasureSqlService, () => {
       'cast(count(*) as double precision) as "distinct_name"',
     );
     expect(sql).toContain("min(e.place0)");
-    // The distinct values of a counted field, numbered.
-    expect(sql).toContain(
-      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as v(attribute_id, value)",
-    );
+    // The distinct values of a counted field.
+    expect(sql).toContain("l.attribute_id in ($1::text::uuid, $2::text::uuid)");
   });
 
   it("measures covered minutes through a window a measure", async () => {

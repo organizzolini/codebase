@@ -451,18 +451,18 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       for (let depth = 0; depth < 6; depth += 1) {
         chain = { not: chain };
       }
-      // The root, the chain's 7 nodes, 26 leaves of 2 and 1 of 4: 64 nodes.
+      // The root, the chain's 7 nodes, 122 leaves of 2 and 1 of 4: 256 nodes.
       const root = {
         or: [
           chain,
-          ...Array.from({ length: 26 }, () =>
+          ...Array.from({ length: 122 }, () =>
             is("prime-type", "mersenne-prime"),
           ),
           is("exact-ratio-type", "perfect", "tri-perfect", "quad-perfect"),
         ],
       };
 
-      expect(FILTER_MAXIMUM_NODES).toBe(64);
+      expect(FILTER_MAXIMUM_NODES).toBe(256);
       expect(parses(root)).toBe(true);
       expect(parses({ or: [...root.or, between("abundancy", "1", "")] })).toBe(
         false,

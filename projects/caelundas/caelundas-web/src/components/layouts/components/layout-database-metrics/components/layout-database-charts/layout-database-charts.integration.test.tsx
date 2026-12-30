@@ -91,7 +91,7 @@ describe("charts layout", () => {
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
-      expect(calendarEvents).toHaveLength(3);
+      expect(calendarEvents).toHaveLength(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"]]);
       expect(groups[0]?.selection).toContainEqual("events");
@@ -114,12 +114,12 @@ describe("charts layout", () => {
       );
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
+    it("shows the groups a link holds open, read once the first level shows", async () => {
       await renderCalendarRoute(createLevelsLink("charts", { open: [year] }));
 
       await findBar("March 2026: 3");
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -218,7 +218,7 @@ describe("charts layout", () => {
         isCalendarEventsGroupCall,
       );
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(5);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(groups).toHaveLength(2);
       expect(
         groups.map((call) => readCalendarEventsDays(call.filtering)),

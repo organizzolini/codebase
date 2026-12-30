@@ -188,8 +188,9 @@ export class PartOfSpeechService {
     $: cheerio.CheerioAPI,
     elt: AnyNode,
   ): Inflection {
-    const inflectionHtml = $(elt)
-      .nextAll("div.mw-heading")
+    const inflectionHtml = this.partOfSpeechFormsService
+      .findEntryElements($, elt)
+      .filter("div.mw-heading")
       .filter((_: number, element: AnyNode) =>
         /declension/i.test($(element).text()),
       )
@@ -250,8 +251,9 @@ export class PartOfSpeechService {
     $: cheerio.CheerioAPI,
     elt: AnyNode,
   ): Inflection {
-    const inflectionHtml = $(elt)
-      .nextAll("div.mw-heading")
+    const inflectionHtml = this.partOfSpeechFormsService
+      .findEntryElements($, elt)
+      .filter("div.mw-heading")
       .filter((_: number, element: AnyNode) =>
         /declension/i.test($(element).text()),
       )

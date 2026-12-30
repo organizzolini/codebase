@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.21.2](https://github.com/organizzolini/codebase/compare/v8.21.1...v8.21.2) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **presentation:** 🐛 keep the picked count on its name's line in attribute menus ([#4363](https://github.com/organizzolini/codebase/issues/4363)) ([a53dd0e](https://github.com/organizzolini/codebase/commit/a53dd0e9e347fa626f04537e6ec13c1e6cb31692)), closes [#4338](https://github.com/organizzolini/codebase/issues/4338)
+
 ## [8.21.1](https://github.com/organizzolini/codebase/compare/v8.21.0...v8.21.1) (2026-12-30)
 
 ### ⚡ Performance Improvements

@@ -1,6 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
@@ -14,6 +13,7 @@ import {
   CalendarEvent,
   CalendarEventAttribute,
 } from "@codebase/caelundas-db";
+import { GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import {
   pauseCronJob,
   startDatabaseTestingModule,
@@ -30,6 +30,7 @@ import { attributeRepository } from "./attributes/attribute-repository";
 import { toMoment } from "./calendar-event-rows";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication } from "@nestjs/common";
 import type { IncomingMessage, Server } from "node:http";
 
@@ -328,11 +329,7 @@ export async function startEventsApplication(
     database: CaelundasDatabaseModule,
     entities: [...CAELUNDAS_DATABASE_ENTITIES],
     imports: [
-      GraphQLModule.forRoot<ApolloDriverConfig>({
-        autoSchemaFile: true,
-        driver: ApolloDriver,
-        playground: false,
-      }),
+      GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
       CalendarEventsModule,
       EventsModule,
       FilteringModule,

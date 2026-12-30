@@ -29,76 +29,71 @@ export function createEmptyMetricMap(
   return values;
 }
 
-/** Maps all wave level answers (and optional previous-period answers) into `GroupPageRead[]`. */
-export function toGroupPages(
-  answers: readonly CalendarEventsRead[],
-  levelSlots: readonly {
-    currentIndex: number;
-    parent: string;
-    previousIndex?: number;
-  }[],
+/** Maps one level's answer, and the previous period's when compared, into its page of groups. */
+export function toGroupPage(
+  answers: Readonly<
+    Record<"current" | "previous", CalendarEventsRead | undefined>
+  >,
+  parent: string,
   query: GroupLevelsQuery,
-): GroupPageRead[] {
-  const levels: GroupPageRead[] = [];
+): GroupPageRead {
+  const groupPage = answers.current?.groupPage;
+
+  if (!groupPage) {
+    throw new Error("Missing groupPage in calendarEvents response.");
+  }
+
   const emptyValues = createEmptyMetricMap(query.extras);
+  const level = parent.split("/").length - 1;
+  const hasChildren = query.grouping?.levels[level + 1] !== undefined;
+  const previousData = readPreviousByKey(answers.previous, {
+    emptyValues,
+    extras: query.extras,
+  });
+  const nodes: GroupNodeRead[] = [];
 
-  for (const slot of levelSlots) {
-    const groupPage = answers[slot.currentIndex]?.groupPage;
+  for (const raw of groupPage.nodes) {
+    nodes.push({
+      ...readEventCounts(raw),
+      events: null,
+      hasChildren,
+      id: `${parent}/${String(level)}:${raw.key ?? ""}`,
+      key: raw.key,
+      label: raw.label,
+      level,
+      ...readColumnCountsEntry(raw.values, query.extras),
+      ...readMetricValuesEntry(raw, query.extras, previousData),
+    });
+  }
 
-    if (groupPage) {
-      const level = slot.parent.split("/").length - 1;
-      const previousData = readPreviousByKey(answers, slot.previousIndex, {
-        emptyValues,
-        extras: query.extras,
-      });
-      const nodes: GroupNodeRead[] = [];
+  for (const previous of new Set(previousData.nodes)) {
+    const at = findInsertIndex(nodes, previous.key);
 
-      for (const raw of groupPage.nodes) {
-        nodes.push({
-          ...readEventCounts(raw),
-          events: null,
-          hasChildren: nodeHasChildren(level, query),
-          id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
-          key: raw.key,
-          label: raw.label,
+    if (at !== -1) {
+      nodes.splice(
+        at,
+        0,
+        buildCompareOnlyNode(previous, {
+          // A group only in the previous period has no events now.
+          counts: readEventCounts({ values: [] }),
+          emptyValues,
+          extras: query.extras,
+          hasChildren,
           level,
-          ...readColumnCountsEntry(raw.values, query.extras),
-          ...readMetricValuesEntry(raw, query.extras, previousData),
-        });
-      }
-
-      for (const previous of new Set(previousData.nodes)) {
-        const at = findInsertIndex(nodes, previous.key);
-
-        if (at !== -1) {
-          nodes.splice(
-            at,
-            0,
-            buildCompareOnlyNode(previous, {
-              // A group only in the previous period has no events now.
-              counts: readEventCounts({ values: [] }),
-              emptyValues,
-              extras: query.extras,
-              hasChildren: nodeHasChildren(level, query),
-              level,
-              parent: slot.parent,
-            }),
-          );
-        }
-      }
-
-      levels.push({
-        nodes,
-        page: {
-          ...groupPage.page,
-          total: Math.max(groupPage.page.total, nodes.length),
-        },
-        parent: slot.parent,
-      });
+          parent,
+        }),
+      );
     }
   }
 
-  return levels;
+  return {
+    nodes,
+    page: {
+      ...groupPage.page,
+      total: Math.max(groupPage.page.total, nodes.length),
+    },
+    parent,
+  };
 }
 
 // 🔏 Private Functions
@@ -166,11 +161,6 @@ function findInsertIndex(
   return insertAt;
 }
 
-/** Whether a node at `level` has a child level to open into. */
-function nodeHasChildren(level: number, query: GroupLevelsQuery): boolean {
-  return query.grouping?.levels[level + 1] !== undefined;
-}
-
 /** Reads `{ values }` for a current node, merging optional previous values. */
 function readMetricValuesEntry(
   raw: CalendarGroupRead,
@@ -208,8 +198,7 @@ function readMetricValuesEntry(
 
 /** Indexes optional previous-period group metric maps and nodes for compare mode. */
 function readPreviousByKey(
-  answers: readonly CalendarEventsRead[],
-  previousIndex: number | undefined,
+  answer: CalendarEventsRead | undefined,
   context: Readonly<{
     emptyValues: ReadonlyMap<string, null | number>;
     extras: GroupLevelsQuery["extras"];
@@ -220,8 +209,7 @@ function readPreviousByKey(
   nodes: readonly CalendarGroupRead[] | undefined;
 } {
   const byKey = new Map<null | string, Map<string, null | number>>();
-  const groupPage =
-    previousIndex === undefined ? null : answers[previousIndex]?.groupPage;
+  const groupPage = answer?.groupPage;
 
   if (!groupPage || new Set(context.extras?.metrics).size === 0) {
     return { byKey, fallback: new Map(), nodes: undefined };

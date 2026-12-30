@@ -23,11 +23,12 @@ const PROVIDERS = [
 
 const values = new EventFilterValuesService();
 const timeKeys = new EventFilterTimeKeysService(values);
+const querySqlFilterService = new QuerySqlFilterService();
 const service = new FilteringService(
-  new EventFilterMapService(timeKeys, values),
+  new EventFilterMapService(timeKeys, values, querySqlFilterService),
   timeKeys,
   values,
-  new QuerySqlFilterService(),
+  querySqlFilterService,
 );
 
 /** One condition of a filter tree. */
