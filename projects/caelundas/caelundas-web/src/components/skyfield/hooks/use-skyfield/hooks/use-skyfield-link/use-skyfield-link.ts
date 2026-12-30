@@ -109,7 +109,7 @@ function describeSkyfieldProblems(
       POLE_MARGIN_DEGREES
   ) {
     problems.push(
-      `The skyfield's field of view was reduced to ${limit.toFixed(1)} degrees to keep the pole off screen`,
+      `The skyfield's field of view was reduced to ${limit.toFixed(1)} degrees, the most this map can show with the pole off screen`,
     );
   }
 

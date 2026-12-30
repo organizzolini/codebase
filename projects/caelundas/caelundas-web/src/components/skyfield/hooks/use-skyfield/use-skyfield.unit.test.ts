@@ -240,12 +240,12 @@ describe(useSkyfield, () => {
     [
       "a pole on screen",
       { "skyfield.lat": 40, "skyfield.vFov": 90 },
-      "The skyfield's field of view was reduced to 39.0 degrees to keep the pole off screen",
+      "The skyfield's field of view was reduced to 39.0 degrees, the most this map can show with the pole off screen",
     ],
     [
       "a pole on screen from a southern latitude",
       { "skyfield.lat": -40, "skyfield.vFov": 90 },
-      "The skyfield's field of view was reduced to 39.0 degrees to keep the pole off screen",
+      "The skyfield's field of view was reduced to 39.0 degrees, the most this map can show with the pole off screen",
     ],
     [
       "a sky turned off",

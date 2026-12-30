@@ -67,7 +67,7 @@ describe(useSkyfieldLink, () => {
       renderHook(() => useSkyfieldLink(), { wrapper });
 
       expect(warn).toHaveBeenCalledExactlyOnceWith(
-        `The skyfield's field of view was reduced to ${limit} degrees to keep the pole off screen`,
+        `The skyfield's field of view was reduced to ${limit} degrees, the most this map can show with the pole off screen`,
       );
     },
   );

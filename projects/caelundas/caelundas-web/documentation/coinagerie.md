@@ -237,6 +237,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
 - **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its rim.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
+- **oval**: The Layout menu's name for the Mollweide projection, which draws the whole sky in an ellipse with sizes kept true.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
