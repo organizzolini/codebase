@@ -61,7 +61,7 @@ describe("totals layout", () => {
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
-      expect(calendarEvents).toHaveLength(3);
+      expect(calendarEvents).toHaveLength(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"]]);
       expect(groups[0]?.selection).toContainEqual("events");
@@ -124,7 +124,7 @@ describe("totals layout", () => {
       ).toStrictEqual([[], ["year-2026"], ["year-2026"]]);
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
+    it("shows the groups a link holds open, read once the first level shows", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", { metrics: ["events"], open: [year] }),
       );
@@ -137,7 +137,7 @@ describe("totals layout", () => {
 
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -216,7 +216,7 @@ describe("totals layout", () => {
         throw new Error("No group under Events");
       }
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(5);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)

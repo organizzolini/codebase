@@ -3,6 +3,7 @@ query Attributes($filtering: FilteringInput) {
     attributes {
       ...AttributeFields
     }
+    timezone
   }
 }
 

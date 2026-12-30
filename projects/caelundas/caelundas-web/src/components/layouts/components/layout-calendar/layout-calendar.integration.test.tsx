@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   readCalendarEventsOpenKeys,
   readServedApi,
@@ -99,9 +98,9 @@ describe("calendar layouts read their groups one level at a time", () => {
     expect(
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toHaveLength(0);
-    expect(
-      calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
-    ).toMatchObject({ grouping: [["body"]] });
+    expect(calendarEvents.map(({ grouping }) => grouping)).toContainEqual([
+      ["body"],
+    ]);
   });
 
   it("counts a day's events alone in a group that runs over several", async () => {
@@ -335,7 +334,10 @@ describe("calendar layouts read their groups one level at a time", () => {
 
       const [band] = screen.getAllByTestId("calendar-all-week-bar");
 
-      expect(band?.textContent).toContain("Mercury Retrograde");
+      await waitFor(() => {
+        expect(band?.textContent).toContain("Mercury Retrograde");
+      }, BUILDER_WAIT);
+
       expect(band?.dataset["mode"]).toBe("grouped");
 
       const cell = await findDayCell("2026-03-04");

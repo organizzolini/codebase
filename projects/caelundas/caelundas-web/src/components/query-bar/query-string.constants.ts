@@ -126,8 +126,8 @@ export const ROOT_PREFIX = "root-";
 /** Most attributes a sort may name, roots written out. */
 export const MAXIMUM_SORTED_ATTRIBUTES = 8;
 
-/** A link filter's nodes: 64, less the site's 19. */
-export const FILTER_NODE_LIMIT = 45;
+/** A link filter's nodes: 64, less the site's 23. */
+export const FILTER_NODE_LIMIT = 41;
 
 /** The most days the table, Charts and Totals show at once. */
 export const MAXIMUM_DAYS = 366;

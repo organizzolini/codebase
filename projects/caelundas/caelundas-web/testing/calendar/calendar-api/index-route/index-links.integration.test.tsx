@@ -569,6 +569,8 @@ describe("index", () => {
         { field: "duration", order: "ASCENDING" },
       ]);
     });
+    // The sorted groups replace the pills once read, which would close the menu.
+    await readServedApi().settle();
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
@@ -663,7 +665,7 @@ describe("index", () => {
           values: Array.from({ length: 60 }, (_, index) => `body-${index}`),
         },
       ]),
-      "filtering: A filter holds at most 45 rules and values.",
+      "filtering: A filter holds at most 41 rules and values.",
     ],
     [
       "an attribute grouped at two levels",
@@ -752,6 +754,8 @@ describe("index", () => {
     expect(router.state.location.search).toMatchObject({
       display: ["colors", "all-day-expanded"],
     });
+    await api.settle();
+
     // The week's page, then one for each of its two event types.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
