@@ -4,7 +4,10 @@ import { GraphQLModule } from "@nestjs/graphql";
 import compression from "compression";
 
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
-import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
+import {
+  ApiBootstrapModule,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./caelundas-api.constants";
@@ -34,7 +37,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     GraphQLModule.forRoot<ApolloDriverConfig>({ ...GRAPHQL_SERVER_OPTIONS }),
     CaelundasDatabaseModule,
     CalendarEventsModule,
-    CorsModule,
+    ApiBootstrapModule,
     LoggerModule,
     EventsModule,
     FilteringModule,

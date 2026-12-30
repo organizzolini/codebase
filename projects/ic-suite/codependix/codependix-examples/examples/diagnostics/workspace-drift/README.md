@@ -1,6 +1,6 @@
 # 🌊 An export moves with the workspace, not with the project
 
-Why this repository runs `codependix map --write` on the default branch and gates no pull request on `codependix map --check`.
+Why this repository runs `codependix measure --write` on the default branch and gates no pull request on `codependix measure --check`.
 
 ## Run it
 
@@ -45,7 +45,7 @@ graph LR
 
 The failure above is real drift, and it is drift no reviewer of that branch can act on.
 
-An export moves with the workspace it describes, not with the project it is written into. A `--check` run on a branch that changed any project graph therefore fails for projects the branch never touched — which is why `configuration:codependix` runs `write` on the default branch only, in a reporting workflow of its own.
+An export moves with the workspace it describes, not with the project it is written into. A `--check` run on a branch that changed any project graph therefore fails for projects the branch never touched — which is why `configuration:codependix-measure:write` runs on the default branch only, in a reporting workflow of its own.
 
 ## Next
 

@@ -22,10 +22,10 @@ import {
 } from "./run.constants";
 
 import type { GraphRunContext } from "./modules/run-context/run-context.types";
-import type { MapRun, PathRun } from "./run.types";
+import type { MeasureRun, PathRun } from "./run.types";
 import type {
   CodependixRunMode,
-  MapCommandOptions,
+  MeasureCommandOptions,
   PathCommandOptions,
   RunMode,
   RunRejection,
@@ -36,7 +36,7 @@ import type {
 } from "@codependix/output";
 
 /**
- * The whole run behind `codependix map` and `codependix path`.
+ * The whole run behind `codependix measure` and `codependix path`.
  *
  * Takes the working directory, never logs, and hands its host what it found. A refusal while
  * resolving the run is returned as a `rejection`; a tool fault throws or lands in `failure`.
@@ -65,8 +65,8 @@ export class RunService {
    * What a boundary pass found, added only when `--format` or an output path was given.
    */
   private buildBoundaryReport(
-    run: MapRun,
-    options: MapCommandOptions,
+    run: MeasureRun,
+    options: MeasureCommandOptions,
   ): BoundaryReportArguments | undefined {
     const asked =
       options.format !== undefined ||
@@ -102,18 +102,52 @@ export class RunService {
     }
   }
 
+  /** Reads a thrown refusal as a rejection, or nothing for a tool fault. */
+  private readRejection(error: unknown): RunRejection | undefined {
+    if (error instanceof InputError) {
+      return { kind: "command-line", reasons: [error.message] };
+    }
+
+    return error instanceof ConfigurationFileNotFoundError ||
+      error instanceof ConfigurationPathRequiredError ||
+      error instanceof ProjectConfigurationPathRequiredError ||
+      error instanceof ProjectTsconfigPathRequiredError ||
+      error instanceof UnknownConfigurationFileTypeError
+      ? { kind: "configuration", reasons: [error.message] }
+      : undefined;
+  }
+
+  /** Resolves the context every pass reads, from the configuration this run was given. */
+  private async resolveContext(args: {
+    mode: CodependixRunMode;
+    options: MeasureCommandOptions;
+    workingDirectory: string;
+  }): Promise<GraphRunContext> {
+    const { options, workingDirectory, ...rest } = args;
+
+    return this.runContextService.build({
+      ...rest,
+      configuration: this.configurationService.requireConfigurationPath(
+        options.config,
+        CONFIG_FLAG_SURFACE,
+      ),
+      options,
+      workingDirectory: path.resolve(workingDirectory, options.directory ?? ""),
+    });
+  }
+
   /**
    * Runs a resolved mode's passes into `run`, then writes the combined output: every active
    * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
    * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
    * not in a helper, to keep the call stack within the callidescope depth limit.
    */
-  private async mapMode(args: {
+  private async runPasses(args: {
     context: GraphRunContext;
     format: CombinedOutputFormat;
     mode: RunMode;
-    options: MapCommandOptions;
-    run: MapRun;
+    options: MeasureCommandOptions;
+    run: MeasureRun;
   }): Promise<void> {
     const { context, format, mode, options, run } = args;
 
@@ -141,40 +175,6 @@ export class RunService {
       jsonOutputPath: options.jsonOutput,
       markdownOutputPath: options.markdownOutput,
       workingDirectory: context.workingDirectory,
-    });
-  }
-
-  /** Reads a thrown refusal as a rejection, or nothing for a tool fault. */
-  private readRejection(error: unknown): RunRejection | undefined {
-    if (error instanceof InputError) {
-      return { kind: "command-line", reasons: [error.message] };
-    }
-
-    return error instanceof ConfigurationFileNotFoundError ||
-      error instanceof ConfigurationPathRequiredError ||
-      error instanceof ProjectConfigurationPathRequiredError ||
-      error instanceof ProjectTsconfigPathRequiredError ||
-      error instanceof UnknownConfigurationFileTypeError
-      ? { kind: "configuration", reasons: [error.message] }
-      : undefined;
-  }
-
-  /** Resolves the context every pass reads, from the configuration this run was given. */
-  private async resolveContext(args: {
-    mode: CodependixRunMode;
-    options: MapCommandOptions;
-    workingDirectory: string;
-  }): Promise<GraphRunContext> {
-    const { options, workingDirectory, ...rest } = args;
-
-    return this.runContextService.build({
-      ...rest,
-      configuration: this.configurationService.requireConfigurationPath(
-        options.config,
-        CONFIG_FLAG_SURFACE,
-      ),
-      options,
-      workingDirectory: path.resolve(workingDirectory, options.directory ?? ""),
     });
   }
 
@@ -224,11 +224,11 @@ export class RunService {
   }
 
   /** Runs what the command line asked for. A refusal is the `rejection`; a fault is the `failure`. */
-  async mapWorkspace(
-    options: MapCommandOptions,
+  async measureWorkspace(
+    options: MeasureCommandOptions,
     workingDirectory: string,
-  ): Promise<MapRun> {
-    const run: MapRun = {
+  ): Promise<MeasureRun> {
+    const run: MeasureRun = {
       boundaryOutcome: undefined,
       exportRun: undefined,
       failure: undefined,
@@ -248,7 +248,7 @@ export class RunService {
           | { reasons: string[] }
         > => {
           const { errors, mode } =
-            await this.configurationService.selectMode(options);
+            this.configurationService.selectMode(options);
           const { errors: formatErrors, format } =
             this.combinedOutputService.resolveFormat(options.format);
           const reasons = [...errors, ...formatErrors];
@@ -272,7 +272,7 @@ export class RunService {
       } else if ("reasons" in value) {
         run.rejection = { kind: "command-line", reasons: value.reasons };
       } else {
-        await this.mapMode({ ...value, options, run });
+        await this.runPasses({ ...value, options, run });
       }
     } catch (error) {
       run.failure = { error };

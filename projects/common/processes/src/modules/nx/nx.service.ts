@@ -1,4 +1,5 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -6,9 +7,10 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
-import { affectedGraphSchema } from "./nx.constants";
+import { affectedGraphSchema, nxManifestSchema } from "./nx.constants";
 
 import type {
+  Command,
   ExecutionOptions,
   ExecutionResult,
 } from "../execution/execution.types";
@@ -27,13 +29,35 @@ export class NxService {
 
   // 🔏 Private Methods
 
+  /**
+   * The command running the Nx installed in a workspace with `node`, so that
+   * no package manager is assumed.
+   */
+  private commandOf(
+    args: readonly string[],
+    directory: string = process.cwd(),
+  ): Command {
+    const manifest = createRequire(
+      path.join(directory, "package.json"),
+    ).resolve("nx/package.json");
+    const { bin } = nxManifestSchema.parse(
+      JSON.parse(readFileSync(manifest, "utf8")),
+    );
+
+    return [
+      process.execPath,
+      path.join(path.dirname(manifest), bin.nx),
+      ...args,
+    ];
+  }
+
   // 🌎 Public Methods
 
   /** Writes the project graph to `file`. */
   public graph(file: string): void {
     this.execution.requireSuccess(
-      this.execution.execute(["pnpm", "exec", "nx", "graph", `--file=${file}`]),
-      "pnpm exec nx graph",
+      this.execution.execute(this.commandOf(["graph", `--file=${file}`])),
+      "nx graph",
     );
   }
 
@@ -61,7 +85,7 @@ export class NxService {
           // Without `--head`, Nx takes `NX_HEAD`, which CI sets, over uncommitted work.
           head === undefined ? { env: { NX_HEAD: "" } } : undefined,
         ),
-        "pnpm exec nx affected",
+        "nx affected",
       );
 
       const graph = affectedGraphSchema.parse(
@@ -82,28 +106,21 @@ export class NxService {
     }
   }
 
-  /** Runs `nx` through `pnpm exec`, with the arguments after `nx`. */
+  /** Runs the workspace's installed `nx`, with the arguments after `nx`. */
   public run(
     args: readonly string[],
     options?: ExecutionOptions,
   ): ExecutionResult {
-    return this.execution.execute(["pnpm", "exec", "nx", ...args], options);
+    return this.execution.execute(this.commandOf(args, options?.cwd), options);
   }
 
   /** Names the projects matching a comma-separated pattern list. */
   public showProjects(patterns: string): string[] {
     const shown = this.execution.requireSuccess(
-      this.execution.execute([
-        "pnpm",
-        "exec",
-        "nx",
-        "show",
-        "projects",
-        "--projects",
-        patterns,
-        "--json",
-      ]),
-      "pnpm exec nx show projects",
+      this.execution.execute(
+        this.commandOf(["show", "projects", "--projects", patterns, "--json"]),
+      ),
+      "nx show projects",
     );
 
     return JSON.parse(shown) as string[];

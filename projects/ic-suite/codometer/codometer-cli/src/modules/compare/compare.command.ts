@@ -134,10 +134,19 @@ export class CompareCommand extends CommandRunner {
 
   /** Lists what changed since the base. `report` is called here to limit call depth. */
   async run(
-    _passedParameters: string[],
+    passedParameters: string[],
     options: CompareRunOptions,
   ): Promise<void> {
     try {
+      const [unexpected] = passedParameters;
+
+      // `compare HEAD~3` would otherwise compare with the default base and pass.
+      if (unexpected !== undefined) {
+        throw new Error(
+          `compare takes no arguments, so ${unexpected} is refused. Name the ref with --base.`,
+        );
+      }
+
       const { report, types } = await this.changesService.report(
         this.comparisonService.readArguments(options),
       );

@@ -10,7 +10,7 @@ import { ToolInputsModule } from "../tool-inputs/tool-inputs.module";
 
 import { TsconfigInputsService } from "./tsconfig-inputs.service";
 
-import type { InferredInput, ToolInputsLogger } from "../../plugin.types";
+import type { InferenceLogger, InferredInput } from "../../plugin.types";
 
 /** This repository's root, whose tsconfig extends `configuration/`'s. */
 const WORKSPACE_ROOT = path.resolve(
@@ -35,14 +35,14 @@ describe(TsconfigInputsService, () => {
     links: Record<string, string> = {},
   ): {
     inputs: InferredInput[];
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
   } {
     const workspaceRoot = createFileTree(files, {
       label: "plugin-tsconfig",
       symlinks: links,
     });
 
-    const logger = createMock<ToolInputsLogger>();
+    const logger = createMock<InferenceLogger>();
 
     return {
       inputs: service.resolveTsconfigInputs({ logger, workspaceRoot }),
@@ -457,7 +457,7 @@ describe(TsconfigInputsService, () => {
   it("names the root tsconfig alone rather than throwing when the workspace root cannot be read, and says so", () => {
     expect.hasAssertions();
 
-    const logger = createMock<ToolInputsLogger>();
+    const logger = createMock<InferenceLogger>();
 
     expect(
       service.resolveTsconfigInputs({
@@ -477,7 +477,7 @@ describe(TsconfigInputsService, () => {
     // layout does not fail a test of the plugin.
     expect(
       service.resolveTsconfigInputs({
-        logger: createMock<ToolInputsLogger>(),
+        logger: createMock<InferenceLogger>(),
         workspaceRoot: WORKSPACE_ROOT,
       }),
     ).toStrictEqual(

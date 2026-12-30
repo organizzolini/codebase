@@ -1,0 +1,15 @@
+// 🏷️ Types
+
+/** What comparing the call stacks of two refs reads. */
+export interface CompareReferencesArguments {
+  /** The ref the branch left: `main`, else `origin/main`, when undefined. */
+  readonly base?: string | undefined;
+  /** The workspace configuration file, relative to `workingDirectory`. */
+  readonly configurationPath: string;
+  /** Project directories to compare. Every project of each side when empty. */
+  readonly directories: readonly string[];
+  /** The ref of the after side; the working tree when undefined. */
+  readonly head?: string | undefined;
+  /** The workspace root, anywhere inside a repository. */
+  readonly workingDirectory: string;
+}
