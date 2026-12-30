@@ -569,7 +569,7 @@ export type LibraryMatch = {
   __typename?: 'LibraryMatch';
   /** Offset just past the match. */
   end: Scalars['Int']['output'];
-  /** The field the match is in, such as `name`. */
+  /** The field the match is in, such as `title`. */
   field: Scalars['String']['output'];
   /** Offset of the first character matched. */
   start: Scalars['Int']['output'];
@@ -627,6 +627,24 @@ export type LibraryText = {
   matches: Array<LibraryMatch>;
   /** The Text. Its parentText is the book it belongs to, if any. */
   text: Text;
+};
+
+export type LibraryTextPage = {
+  __typename?: 'LibraryTextPage';
+  /** The page's place and size, and how many texts there are. */
+  pageInfo: FacetPageInfo;
+  texts: Array<LibraryTextRow>;
+};
+
+export type LibraryTextRow = {
+  __typename?: 'LibraryTextRow';
+  /** Where a search is in what the row shows, `title` or an attribute's slug: offsets into its text, or into its value's name. A field's are together, in order, and never overlap. */
+  matches: Array<LibraryMatch>;
+  /** Each attribute selected and its values, but for those an opened heading shows. */
+  properties: Array<HeadingProperty>;
+  /** The Reader's address of it. */
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
 };
 
 export type LibraryTextsPage = {
@@ -830,6 +848,8 @@ export type Query = {
   /** One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for. */
   libraryFacet: FacetPage;
   libraryFacets: LibraryFacets;
+  /** One page of the readable texts at the query's path, in the order of its sorts and then by title, with the attributes selected. */
+  libraryTexts: LibraryTextPage;
   libraryWorks: LibraryTextsPage;
   lines: LineConnection;
   searchAuthors: AuthorConnection;
@@ -915,6 +935,11 @@ export type QueryLibraryChildrenArgs = {
 
 export type QueryLibraryFacetArgs = {
   metrics?: InputMaybe<Array<Scalars['String']['input']>>;
+  query: QueryInput;
+};
+
+
+export type QueryLibraryTextsArgs = {
   query: QueryInput;
 };
 

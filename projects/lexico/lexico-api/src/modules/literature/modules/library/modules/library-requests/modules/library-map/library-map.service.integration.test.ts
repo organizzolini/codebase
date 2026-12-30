@@ -39,6 +39,7 @@ import {
   authorFilterClause,
   textScopeClause,
 } from "../../../library-query/library.functions";
+import { LibraryMatchingService } from "../../../library-texts/modules/library-matching/library-matching.service";
 
 import { LibraryMapService } from "./library-map.service";
 
@@ -310,6 +311,7 @@ describe("library map integration suite", () => {
         AnalyticalAnswersService,
         AnalyticalIngestService,
         LibraryAttributesService,
+        LibraryMatchingService,
         LibraryQueryService,
         LibraryService,
         {

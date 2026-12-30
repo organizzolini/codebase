@@ -4,11 +4,11 @@ import { GraphQLError } from "graphql";
 import { LiteratureMappingService } from "../../../literature-mapping/literature-mapping.service";
 import {
   LibraryAuthorType,
-  LibraryMatchType,
   LibraryPageType,
   LibraryTextsPageType,
   LibraryTextType,
 } from "../cards/cards.entities";
+import { LibraryMatchType } from "../library-texts/modules/library-matching/library-matching.entities";
 import { LibrarySortDirection } from "../sort/sort.entities";
 
 import {
@@ -107,36 +107,6 @@ export class LibraryQueryService {
    */
   public escapeLikePattern(term: string): string {
     return term.replaceAll(/[\\%_]/g, (character) => `\\${character}`);
-  }
-
-  /** Finds every non-overlapping, case-insensitive occurrence of a term in a field's value, as offsets into the original value. */
-  public findMatchRanges(
-    field: string,
-    value: null | string | undefined,
-    term: null | string,
-  ): LibraryMatchRange[] {
-    if (term === null || term.length === 0 || !value) {
-      return [];
-    }
-    const pattern = new RegExp(
-      term.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`),
-      "giu",
-    );
-    return [...value.matchAll(pattern)].map((match) => ({
-      end: match.index + match[0].length,
-      field,
-      start: match.index,
-    }));
-  }
-
-  /** Computes the match ranges of every named field against a lowercased term. */
-  public matchRangesOf(
-    fields: Record<string, null | string | undefined>,
-    term: null | string,
-  ): LibraryMatchRange[] {
-    return Object.entries(fields).flatMap(([field, value]) =>
-      this.findMatchRanges(field, value, term),
-    );
   }
 
   /** The sorts in order, keeping the first of a repeated attribute; each group leads. No sorts means the default. */

@@ -8,11 +8,12 @@ import { createRepositoryMock } from "../../../../../testing/mocks";
 
 import { LibraryService } from "./library.service";
 import { LibraryQueryService } from "./modules/library-query/library-query.service";
+import { LibraryMatchingService } from "./modules/library-texts/modules/library-matching/library-matching.service";
 
 describe(LibraryService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LibraryService, {
-      mocks: [LibraryQueryService],
+      mocks: [LibraryQueryService, LibraryMatchingService],
       providers: [
         {
           provide: getRepositoryToken(Author),

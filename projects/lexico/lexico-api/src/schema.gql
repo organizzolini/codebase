@@ -649,7 +649,7 @@ type LibraryMatch {
   """Offset just past the match."""
   end: Int!
 
-  """The field the match is in, such as `name`."""
+  """The field the match is in, such as `title`."""
   field: String!
 
   """Offset of the first character matched."""
@@ -709,6 +709,28 @@ type LibraryText {
 
   """The Text. Its parentText is the book it belongs to, if any."""
   text: Text!
+}
+
+type LibraryTextPage {
+  """The page's place and size, and how many texts there are."""
+  pageInfo: FacetPageInfo!
+  texts: [LibraryTextRow!]!
+}
+
+type LibraryTextRow {
+  """
+  Where a search is in what the row shows, `title` or an attribute's slug: offsets into its text, or into its value's name. A field's are together, in order, and never overlap.
+  """
+  matches: [LibraryMatch!]!
+
+  """
+  Each attribute selected and its values, but for those an opened heading shows.
+  """
+  properties: [HeadingProperty!]!
+
+  """The Reader's address of it."""
+  slug: String!
+  title: String!
 }
 
 type LibraryTextsPage {
@@ -986,7 +1008,22 @@ type Query {
   One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for.
   """
   libraryFacet(metrics: [String!], query: QueryInput!): FacetPage!
+
+  """
+  What `libraryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size.
+  """
+  libraryFacetByPath(metrics: [String!], paths: [[String!]!]!, query: QueryInput!): [FacetPage!]!
   libraryFacets: LibraryFacets!
+
+  """
+  One page of the readable texts at the query's path, in the order of its sorts and then by title, with the attributes selected.
+  """
+  libraryTexts(query: QueryInput!): LibraryTextPage!
+
+  """
+  What `libraryTexts` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size.
+  """
+  libraryTextsByPath(paths: [[String!]!]!, query: QueryInput!): [LibraryTextPage!]!
   libraryWorks(
     authorId: ID!
 

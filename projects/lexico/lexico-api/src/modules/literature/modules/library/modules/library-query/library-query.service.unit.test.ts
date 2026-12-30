@@ -1,5 +1,3 @@
-/* cspell:words Mynors mynors stanbul İstanbul */
-
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -152,57 +150,6 @@ describe(LibraryQueryService, () => {
       expect(service.escapeLikePattern(String.raw`50% of_a\b`)).toBe(
         String.raw`50\% of\_a\\b`,
       );
-    });
-  });
-
-  describe("findMatchRanges", () => {
-    it("finds every non-overlapping occurrence, case-insensitively", () => {
-      expect.hasAssertions();
-
-      expect(service.findMatchRanges("title", "Ana Ana", "ana")).toStrictEqual([
-        { end: 3, field: "title", start: 0 },
-        { end: 7, field: "title", start: 4 },
-      ]);
-    });
-
-    it("indexes the original value where lowercasing changes its length", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.findMatchRanges("title", "İstanbul", "stanbul"),
-      ).toStrictEqual([{ end: 8, field: "title", start: 1 }]);
-    });
-
-    it("reads regular-expression characters in a term literally", () => {
-      expect.hasAssertions();
-
-      expect(service.findMatchRanges("title", "a.b axb", "a.b")).toStrictEqual([
-        { end: 3, field: "title", start: 0 },
-      ]);
-    });
-
-    it("returns nothing without a term or a value", () => {
-      expect.hasAssertions();
-
-      expect(service.findMatchRanges("title", "Aeneid", null)).toStrictEqual(
-        [],
-      );
-      expect(service.findMatchRanges("title", null, "aeneid")).toStrictEqual(
-        [],
-      );
-    });
-  });
-
-  describe("matchRangesOf", () => {
-    it("collects the ranges of every field in field order", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.matchRangesOf({ editors: "Mynors", title: "Mynors" }, "mynors"),
-      ).toStrictEqual([
-        { end: 6, field: "editors", start: 0 },
-        { end: 6, field: "title", start: 0 },
-      ]);
     });
   });
 });
