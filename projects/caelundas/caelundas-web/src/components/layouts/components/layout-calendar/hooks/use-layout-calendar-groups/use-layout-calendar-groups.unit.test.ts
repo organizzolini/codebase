@@ -12,6 +12,7 @@ const OPTIONS = {
   groupColors: undefined,
   grouping: { levels: [] },
   groups: null,
+  icons: false,
   spans: undefined,
 };
 
@@ -28,6 +29,7 @@ describe(useLayoutCalendarGroups, () => {
         groupColors: undefined,
         grouping: { levels: [] },
         groups: null,
+        icons: false,
         setPlaces: expect.any(Function),
         spans: undefined,
         toggle: expect.any(Function),
@@ -71,7 +73,6 @@ describe(useLayoutCalendarGroups, () => {
       type: "toggle",
     });
     expect(OPTIONS.dispatch).toHaveBeenNthCalledWith(2, {
-      isFilling: false,
       isOpen: true,
       places: ["a2026-12-15"],
       type: "place",

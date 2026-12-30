@@ -145,10 +145,10 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ layout: "calendar-week" })).toBe(phone);
     });
 
-    it("keeps the all-day state, open groups out of what decides a reload", () => {
+    it("keeps the icons and open groups out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
-          display: ["colors", "all-day-contracted"],
+          display: ["colors", "icons"],
           open: ["/0:Body"],
         }),
       ).toBe(getCalendarReloadKey({}));
@@ -295,6 +295,7 @@ describe("calendar search", () => {
           "sign",
           "element",
           "sign-portion",
+          "temporality",
           "simple-aspect",
           "direction",
           "duration",

@@ -17,6 +17,8 @@ import { PhaseCalculationService } from "./modules/phase-calculation/phase-calcu
 import { ELONGATION_PLANETS } from "./phases.constants";
 import { PhasesService } from "./phases.service";
 
+import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
+
 const mathService = new MathService();
 const ephemerisService = new EphemerisService(
   createMock(),
@@ -108,385 +110,113 @@ describe("phases.events integration", () => {
     return ephemeris;
   }
 
-  describe("getInnerPlanetPhaseEvents for Venus", () => {
-    it("detects Venus Morning Set when angular gap closes through the threshold", () => {
-      expect.hasAssertions(); // Venus west of Sun (morning sky), Venus moves faster than Sun so the gap
+  /** The phase events of a planet at a minute. */
+  function detectPhases(
+    planet: "mars" | "mercury" | "venus",
+    minute: Moment,
+    ephemerides: Record<
+      "planet" | "sun",
+      ReturnType<typeof createMockEphemeris>
+    >,
+  ): DetectedCalendarEvent[] {
+    const shared = { minute, sunCoordinateEphemeris: ephemerides.sun };
 
-      // decreases from 6.05° (i=-1) to 6.0° (i=0) — crosses the 6° threshold ↓
-      const currentMinute = moment.utc("2024-01-15T06:00:00.000Z");
+    return planet === "mars"
+      ? service.getMartianPhaseEvents({
+          ...shared,
+          marsCoordinateEphemeris: ephemerides.planet,
+          marsIlluminationEphemeris: ephemerides.planet,
+        })
+      : service.getInnerPlanetPhaseEvents({
+          ...shared,
+          illuminationEphemeris: ephemerides.planet,
+          planet: planet === "venus" ? venus : mercury,
+          planetCoordinateEphemeris: ephemerides.planet,
+        });
+  }
 
-      // Venus in morning sky configuration (western elongation)
-      const venusEphemeris = createMockEphemeris(currentMinute, {
-        distance: 0.7,
-        illumination: 40,
-        longitude: 94,
-        step: 0.15, // Venus moves faster than Sun
+  const planets = [
+    ["venus", "Venus", "Venusian"],
+    ["mercury", "Mercury", "Mercurian"],
+    ["mars", "Mars", "Martian"],
+  ] as const;
+
+  describe.each(planets)("rise and set of %s", (planet, name, tag) => {
+    const minute = moment.utc("2024-01-15T06:00:00.000Z");
+    // The planet gains on the Sun, at 100°, by 0.05° a minute.
+    const detectAt = (
+      longitude: number,
+      step = 0.15,
+    ): DetectedCalendarEvent[] =>
+      detectPhases(planet, minute, {
+        planet: createMockEphemeris(minute, {
+          distance: 0.7,
+          illumination: 40,
+          longitude,
+          step,
+        }),
+        sun: createMockEphemeris(minute, {
+          distance: 1,
+          illumination: 100,
+          longitude: 100,
+        }),
       });
 
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100,
-        step: 0.1,
-      });
-
-      const events = service.getInnerPlanetPhaseEvents({
-        illuminationEphemeris: venusEphemeris,
-        minute: currentMinute,
-        planet: venus,
-        planetCoordinateEphemeris: venusEphemeris,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      const morningSetEvent = events.find((e) =>
-        e.tags.includes("Morning Set"),
+    it.each([
+      ["Morning Set", "closes to 6° west", 94],
+      ["Evening Rise", "opens to 6° east", 106],
+    ])("detects its %s as the gap %s", (phase, _gap, longitude) => {
+      const event = detectAt(longitude).find((candidate) =>
+        candidate.tags.includes(phase),
       );
 
-      expect(morningSetEvent).toBeDefined();
-      expect(morningSetEvent?.tags).toContain("Venusian");
-      expect(morningSetEvent?.description).toBe("Venus Morning Set");
-      expect(morningSetEvent?.start).toStrictEqual(currentMinute);
+      expect(event?.description).toBe(`${name} ${phase}`);
+      expect(event?.tags).toContain(tag);
+      expect(event?.start).toStrictEqual(minute);
     });
 
-    it("detects Venus Evening Rise when angular gap opens through the threshold", () => {
-      expect.hasAssertions(); // Venus east of Sun (evening sky), Venus moves faster than Sun so the gap
-
-      // grows from 5.95° (i=-1) to 6.0° (i=0) — crosses the 6° threshold ↑
-      const currentMinute = moment.utc("2024-06-15T18:00:00.000Z");
-
-      // Venus in evening sky configuration (eastern side)
-      const venusEphemeris = createMockEphemeris(currentMinute, {
-        distance: 0.7,
-        illumination: 60,
-        longitude: 106,
-        step: 0.15, // Venus moves faster than Sun
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100,
-        step: 0.1,
-      });
-
-      const events = service.getInnerPlanetPhaseEvents({
-        illuminationEphemeris: venusEphemeris,
-        minute: currentMinute,
-        planet: venus,
-        planetCoordinateEphemeris: venusEphemeris,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      const eveningRiseEvent = events.find((e) =>
-        e.tags.includes("Evening Rise"),
-      );
-
-      expect(eveningRiseEvent).toBeDefined();
-      expect(eveningRiseEvent?.tags).toContain("Venusian");
-      expect(eveningRiseEvent?.description).toBe("Venus Evening Rise");
-      expect(eveningRiseEvent?.start).toStrictEqual(currentMinute);
-    });
-
-    it("returns no events when the angular gap is constant and far from the threshold", () => {
-      expect.hasAssertions(); // Same step rate for both bodies → constant angle, never crosses threshold
-
-      const currentMinute = moment.utc("2024-03-15T12:00:00.000Z");
-
-      const venusEphemeris = createMockEphemeris(currentMinute, {
-        distance: 0.5,
-        illumination: 50,
-        longitude: 50,
-        step: 0.1,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100, // 50° gap — never changes
-        step: 0.1,
-      });
-
-      const events = service.getInnerPlanetPhaseEvents({
-        illuminationEphemeris: venusEphemeris,
-        minute: currentMinute,
-        planet: venus,
-        planetCoordinateEphemeris: venusEphemeris,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      expect(events).toHaveLength(0);
-    });
-  });
-
-  describe("getInnerPlanetPhaseEvents for Mercury", () => {
-    it("detects Mercury Morning Set when the gap closes through the threshold", () => {
-      expect.hasAssertions(); // Same geometry as Venus Morning Set — Mercury west of Sun, gap 6.05→6.0
-
-      const currentMinute = moment.utc("2024-02-15T06:00:00.000Z");
-
-      const mercuryEphemeris = createMockEphemeris(currentMinute, {
-        distance: 0.6,
-        illumination: 35,
-        longitude: 94,
-        step: 0.15,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100,
-        step: 0.1,
-      });
-
-      const events = service.getInnerPlanetPhaseEvents({
-        illuminationEphemeris: mercuryEphemeris,
-        minute: currentMinute,
-        planet: mercury,
-        planetCoordinateEphemeris: mercuryEphemeris,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      const morningSetEvent = events.find((e) =>
-        e.tags.includes("Morning Set"),
-      );
-
-      expect(morningSetEvent).toBeDefined();
-      expect(morningSetEvent?.tags).toContain("Mercurian");
-      expect(morningSetEvent?.description).toBe("Mercury Morning Set");
-      expect(morningSetEvent?.start).toStrictEqual(currentMinute);
-    });
-
-    it("detects Mercury Evening Rise when the gap opens through the threshold", () => {
-      expect.hasAssertions(); // Mercury east of Sun, gap 5.95→6.0
-
-      const currentMinute = moment.utc("2024-04-15T18:00:00.000Z");
-
-      const mercuryEphemeris = createMockEphemeris(currentMinute, {
-        distance: 0.8,
-        illumination: 70,
-        longitude: 106,
-        step: 0.15,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100,
-        step: 0.1,
-      });
-
-      const events = service.getInnerPlanetPhaseEvents({
-        illuminationEphemeris: mercuryEphemeris,
-        minute: currentMinute,
-        planet: mercury,
-        planetCoordinateEphemeris: mercuryEphemeris,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      const eveningRiseEvent = events.find((e) =>
-        e.tags.includes("Evening Rise"),
-      );
-
-      expect(eveningRiseEvent).toBeDefined();
-      expect(eveningRiseEvent?.tags).toContain("Mercurian");
-      expect(eveningRiseEvent?.description).toBe("Mercury Evening Rise");
-      expect(eveningRiseEvent?.start).toStrictEqual(currentMinute);
-    });
-
-    it("returns no events when the angular gap is constant and far from the threshold", () => {
-      const currentMinute = moment.utc("2024-05-15T12:00:00.000Z");
-
-      const mercuryEphemeris = createMockEphemeris(currentMinute, {
-        distance: 0.7,
-        illumination: 55,
-        longitude: 50,
-        step: 0.1,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100, // 50° gap — constant
-        step: 0.1,
-      });
-
-      const events = service.getInnerPlanetPhaseEvents({
-        illuminationEphemeris: mercuryEphemeris,
-        minute: currentMinute,
-        planet: mercury,
-        planetCoordinateEphemeris: mercuryEphemeris,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      expect(events).toHaveLength(0);
-    });
-  });
-
-  describe("getMartianPhaseEvents", () => {
-    it("detects Mars Morning Set when the gap closes through the threshold", () => {
-      expect.hasAssertions(); // Mars west of Sun, gap 6.05→6.0
-
-      const currentMinute = moment.utc("2024-06-01T06:00:00.000Z");
-
-      const marsEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1.5,
-        illumination: 92,
-        longitude: 94,
-        step: 0.15,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100,
-        step: 0.1,
-      });
-
-      const events = service.getMartianPhaseEvents({
-        marsCoordinateEphemeris: marsEphemeris,
-        marsIlluminationEphemeris: marsEphemeris,
-        minute: currentMinute,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      const morningSetEvent = events.find((e) =>
-        e.tags.includes("Morning Set"),
-      );
-
-      expect(morningSetEvent).toBeDefined();
-      expect(morningSetEvent?.tags).toContain("Martian");
-      expect(morningSetEvent?.description).toBe("Mars Morning Set");
-      expect(morningSetEvent?.start).toStrictEqual(currentMinute);
-    });
-
-    it("detects Mars Evening Rise when the gap opens through the threshold", () => {
-      expect.hasAssertions(); // Mars east of Sun, gap 5.95→6.0
-
-      const currentMinute = moment.utc("2024-08-01T18:00:00.000Z");
-
-      const marsEphemeris = createMockEphemeris(currentMinute, {
-        distance: 2,
-        illumination: 88,
-        longitude: 106,
-        step: 0.15,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100,
-        step: 0.1,
-      });
-
-      const events = service.getMartianPhaseEvents({
-        marsCoordinateEphemeris: marsEphemeris,
-        marsIlluminationEphemeris: marsEphemeris,
-        minute: currentMinute,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      const eveningRiseEvent = events.find((e) =>
-        e.tags.includes("Evening Rise"),
-      );
-
-      expect(eveningRiseEvent).toBeDefined();
-      expect(eveningRiseEvent?.tags).toContain("Martian");
-      expect(eveningRiseEvent?.description).toBe("Mars Evening Rise");
-      expect(eveningRiseEvent?.start).toStrictEqual(currentMinute);
-    });
-
-    it("returns no events when the angular gap is constant and far from the threshold", () => {
-      const currentMinute = moment.utc("2024-09-15T12:00:00.000Z");
-
-      const marsEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1.8,
-        illumination: 90,
-        longitude: 50,
-        step: 0.1,
-      });
-
-      const sunEphemeris = createMockEphemeris(currentMinute, {
-        distance: 1,
-        illumination: 100,
-        longitude: 100, // 50° gap — constant
-        step: 0.1,
-      });
-
-      const events = service.getMartianPhaseEvents({
-        marsCoordinateEphemeris: marsEphemeris,
-        marsIlluminationEphemeris: marsEphemeris,
-        minute: currentMinute,
-        sunCoordinateEphemeris: sunEphemeris,
-      });
-
-      expect(events).toHaveLength(0);
+    it("returns no events when the gap is constant and far from the threshold", () => {
+      expect(detectAt(50, 0.1)).toStrictEqual([]);
     });
   });
 
   describe("conjunctions", () => {
-    const currentMinute = moment.utc("2025-03-23T01:00:00.000Z");
+    const minute = moment.utc("2025-03-23T01:00:00.000Z");
+
     // Each planet meets the Sun at 100° on the minute, from the side its step sets.
-    const sunEphemeris = createMockEphemeris(currentMinute, {
-      distance: 1,
-      illumination: 100,
-      longitude: 100,
-      step: 0.1,
-    });
-    const crossing = (step: number): ReturnType<typeof createMockEphemeris> =>
-      createMockEphemeris(currentMinute, {
-        distance: 0.3,
-        illumination: 1,
-        longitude: 100,
-        step,
-      });
-    const summaries = (events: { summary: string }[]): string[] =>
-      events.map(({ summary }) => summary);
-
-    it("detects Venus's inferior conjunction as it retrogrades west across the Sun", () => {
-      const venusEphemeris = crossing(-0.05);
-
-      expect(
-        summaries(
-          service.getInnerPlanetPhaseEvents({
-            illuminationEphemeris: venusEphemeris,
-            minute: currentMinute,
-            planet: venus,
-            planetCoordinateEphemeris: venusEphemeris,
-            sunCoordinateEphemeris: sunEphemeris,
+    it.each([
+      [
+        "venus",
+        "as it retrogrades west across the Sun",
+        -0.05,
+        "♀️🌑☌ Venus Inferior Conjunction",
+      ],
+      [
+        "mercury",
+        "as it passes east behind the Sun",
+        0.3,
+        "☿🌕☌ Mercury Superior Conjunction",
+      ],
+      ["mars", "as the Sun overtakes it", 0.03, "♂️🌕☌ Mars Solar Conjunction"],
+    ] as const)(
+      "detects the conjunction of %s %s",
+      (planet, _direction, step, summary) => {
+        const events = detectPhases(planet, minute, {
+          planet: createMockEphemeris(minute, {
+            distance: 0.3,
+            illumination: 1,
+            longitude: 100,
+            step,
           }),
-        ),
-      ).toStrictEqual(["♀️🌑☌ Venus Inferior Conjunction"]);
-    });
-
-    it("detects Mercury's superior conjunction as it passes east behind the Sun", () => {
-      const mercuryEphemeris = crossing(0.3);
-
-      expect(
-        summaries(
-          service.getInnerPlanetPhaseEvents({
-            illuminationEphemeris: mercuryEphemeris,
-            minute: currentMinute,
-            planet: mercury,
-            planetCoordinateEphemeris: mercuryEphemeris,
-            sunCoordinateEphemeris: sunEphemeris,
+          sun: createMockEphemeris(minute, {
+            distance: 1,
+            illumination: 100,
+            longitude: 100,
           }),
-        ),
-      ).toStrictEqual(["☿🌕☌ Mercury Superior Conjunction"]);
-    });
+        });
 
-    it("detects Mars's solar conjunction as the Sun overtakes it", () => {
-      const marsEphemeris = crossing(0.03);
-
-      expect(
-        summaries(
-          service.getMartianPhaseEvents({
-            marsCoordinateEphemeris: marsEphemeris,
-            marsIlluminationEphemeris: marsEphemeris,
-            minute: currentMinute,
-            sunCoordinateEphemeris: sunEphemeris,
-          }),
-        ),
-      ).toStrictEqual(["♂️🌕☌ Mars Solar Conjunction"]);
-    });
+        expect(events.map((event) => event.summary)).toStrictEqual([summary]);
+      },
+    );
   });
 });

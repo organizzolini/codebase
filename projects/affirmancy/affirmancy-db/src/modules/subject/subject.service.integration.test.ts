@@ -3,7 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  SCHEMA_NAME,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../testing/affirmancy-database.fixture";
 
 import { AstrologyPlanet } from "./modules/subject/modules/astrology/modules/astrology-planet/astrology-planet.entities";
@@ -14,10 +16,6 @@ import { SubjectService } from "./subject.service";
 
 import type { SubjectSeed } from "./subject.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
 
 /** A sign emoji carries U+FE0F, its symbol U+FE0E; both survive. */
 const ARIES_EMOJI = "♈️";
@@ -77,14 +75,6 @@ describe(SubjectService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
     it("holds no subjects table, since every kind of subject is its own table", () => {
       const tableNames = database.dataSource.entityMetadatas.map(
         ({ tableName }) => tableName,

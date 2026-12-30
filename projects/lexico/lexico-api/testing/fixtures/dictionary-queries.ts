@@ -14,9 +14,11 @@ import { QueryEmbedding, type Repository } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 
 import { AttributesService } from "../../src/modules/dictionary/modules/attributes/attributes.service";
@@ -59,9 +61,11 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   MacronsService,
   MeaningService,
   QueryRootsService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
   SearchMatchingService,
   {
     provide: LexemeQueriesService,

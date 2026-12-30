@@ -210,6 +210,25 @@ describe(QueryBar, () => {
     });
   });
 
+  it("takes a facet away before the attributes are read", async () => {
+    const { getSearch } = await renderBar(
+      { attributes: [], facets: [], isLoading: true, layout: "table" },
+      {
+        grouping: { levels: ["sign", "body"] },
+        sorting: { levels: [{ field: "start", order: "DESCENDING" }] },
+      },
+    );
+
+    // Named by the link until the attributes name them.
+    fireEvent.click(screen.getByRole("button", { name: "Sign" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(getSearch().grouping).toStrictEqual({ levels: ["body"] });
+    });
+    expect(listGroups()).toContain("Page");
+  });
+
   it("draws Page last, in the table only", async () => {
     await renderBar({
       layout: "table",
@@ -422,14 +441,13 @@ describe(QueryBar, () => {
       });
     });
 
-    it("lists Emojis, Colors and Skyfield, then the all-day states on a calendar", async () => {
+    it("lists Emojis, Colors and Skyfield, then Icons on a calendar", async () => {
       await renderBar({ layout: "calendar-week" });
       await openDisplay();
 
       expect(row(/^Emojis/u)).toBeDefined();
       expect(row(/^Colors/u)).toBeDefined();
-      expect(row(/^All-day icons/u)).toBeDefined();
-      expect(row(/^All-day cards/u)).toBeDefined();
+      expect(row(/^Icons/u)).toBeDefined();
       expect(row(/^Skyfield/u)).toBeDefined();
       expect(
         screen.queryByRole("treeitem", { name: /Compare to previous/u }),

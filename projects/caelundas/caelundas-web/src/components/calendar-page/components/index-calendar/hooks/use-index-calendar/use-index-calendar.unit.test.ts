@@ -74,7 +74,6 @@ describe(useIndexCalendar, () => {
     });
 
     expect(result.current).toStrictEqual({
-      allDayMode: undefined,
       anchor: expect.any(Date),
       colors: true,
       compare: false,
@@ -84,6 +83,7 @@ describe(useIndexCalendar, () => {
       handleFilterClear: expect.any(Function),
       handleGroupingChange: expect.any(Function),
       handleSortChange: expect.any(Function),
+      icons: false,
       sort: undefined,
       symbols: "glyphs",
     });

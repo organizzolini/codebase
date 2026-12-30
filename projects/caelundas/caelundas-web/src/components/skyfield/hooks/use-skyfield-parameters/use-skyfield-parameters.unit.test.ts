@@ -13,6 +13,7 @@ const navigate = vi.hoisted(() =>
   vi.fn<
     (options: {
       replace: boolean;
+      resetScroll: boolean;
       search: (previous: SkyfieldParameters) => SkyfieldParameters;
     }) => Promise<void>
   >(),
@@ -38,7 +39,7 @@ describe(useSkyfieldParameters, () => {
 
     const [options] = navigate.mock.lastCall ?? [];
 
-    expect(options?.replace).toBe(true);
+    expect(options).toMatchObject({ replace: true, resetScroll: false });
     expect(
       options?.search({ "skyfield.lon": 5, "skyfield.top": "04060f" }),
     ).toStrictEqual({

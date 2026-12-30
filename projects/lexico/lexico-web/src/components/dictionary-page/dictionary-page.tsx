@@ -57,7 +57,7 @@ export function DictionaryPage(
   const { describePartOfSpeech } = useLexemeWords();
   const { loadForms } = useFormLoader();
   const { describeFailure } = useDictionaryFailure();
-  const { readLevel, toRowsReader } = useDictionaryReads();
+  const { readLevel, readRows } = useDictionaryReads();
   const query = useDictionaryQuery({ catalog, onChange, value });
   const { hasTranslationsCell, toCells, toLine } = useLemmaCells(query);
 
@@ -127,7 +127,7 @@ export function DictionaryPage(
             onChange={handleChange}
             onTotal={query.onTotal}
             readLevel={readLevel}
-            readRows={toRowsReader(catalog)}
+            readRows={readRows}
             renderCard={(result) => (
               <LexemeCard
                 loadForms={loadForms}

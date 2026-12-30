@@ -1,15 +1,9 @@
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../../../testing/fixtures/fixture-persistence";
-
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { useRenderCommand } from "../../../../../../../testing/scenarios/render/render-command";
 
 /** The district, place, and path entity files. */
 const OWNED_GLOB = path.join(
@@ -29,36 +23,12 @@ const STATEMENTS = [
 ];
 
 describe("render-graph-data, over a hand-written edge entity with an owner column", () => {
-  let source: FixtureDatabase;
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
-  beforeEach(async () => {
-    for (const statement of STATEMENTS) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
+  const { runRender } = useRenderCommand("render-graph-data", STATEMENTS);
 
   it(
     "titles each neighborhood with its owner's label and each node with its own",
     async () => {
-      const result = await runCliCommandLine({
-        argv: [
-          "render-graph-data",
-          "--source-uri",
-          source.uri,
-          "--schema",
-          "fixture",
-          "--entities",
-          OWNED_GLOB,
-        ],
-      });
+      const result = await runRender(["--entities", OWNED_GLOB]);
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain('subgraph nb0["North district"]');

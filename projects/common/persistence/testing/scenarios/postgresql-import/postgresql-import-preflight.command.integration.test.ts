@@ -7,6 +7,7 @@ import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../command-line-runner";
 import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixtures/fixture-persistence";
+import { fakeClientTool } from "../../mocks";
 
 const PASSWORD = "hunter2-secret";
 const SETUP_SCRIPT = "scripts/local/software/database.sh";
@@ -20,32 +21,6 @@ describe("postgresql-import preflight, before any connection", () => {
   beforeEach(() => {
     directory = createTemporaryDirectory("fixture-preflight");
   });
-
-  /**
-   * Puts a `pg_restore` on a PATH of its own that reports `version` and
-   * records every argument list it was run with.
-   */
-  function fakePgRestore(version: string): {
-    readonly path: string;
-    readonly runs: string;
-  } {
-    const bin = path.join(directory, "bin");
-    const runs = path.join(directory, "runs");
-    fs.mkdirSync(bin);
-    const script = path.join(bin, "pg_restore");
-    fs.writeFileSync(
-      script,
-      [
-        "#!/bin/sh",
-        `echo "$@" >> "${runs}"`,
-        `if [ "$1" = "--version" ]; then echo "${version}"; exit 0; fi`,
-        "exit 1",
-        "",
-      ].join("\n"),
-    );
-    fs.chmodSync(script, 0o755);
-    return { path: bin, runs };
-  }
 
   async function runImport(
     file: string,
@@ -119,7 +94,9 @@ describe("postgresql-import preflight, before any connection", () => {
     async () => {
       const file = path.join(directory, "fixture.dump");
       fs.writeFileSync(file, "a dump");
-      const fake = fakePgRestore("pg_restore (PostgreSQL) 16.4");
+      const fake = fakeClientTool(directory, "pg_restore", [
+        'echo "pg_restore (PostgreSQL) 16.4"',
+      ]);
 
       const result = await runImport(file, { PATH: fake.path });
 

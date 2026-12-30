@@ -1,3 +1,10 @@
+## 0.0.111 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+- **caelundas:** ✨ show dates and per-day placeholders while events load ([#4372](https://github.com/organizzolini/codebase/pull/4372), [#4337](https://github.com/organizzolini/codebase/issues/4337))
+
 ## 0.0.110 (2026-12-30)
 
 ### 🚀 Features

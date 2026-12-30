@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
@@ -44,7 +44,7 @@ import type {
 export class ImportReviewService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(@Inject(DataSource) private readonly dataSource: DataSource) {}
 
   // 🔐 Private Fields
 

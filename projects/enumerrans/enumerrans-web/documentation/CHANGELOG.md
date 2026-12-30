@@ -1,3 +1,9 @@
+## 0.0.37 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+
 ## 0.0.36 (2026-12-30)
 
 ### 🚀 Features

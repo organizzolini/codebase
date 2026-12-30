@@ -95,6 +95,13 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   { id: "sign-portion", name: "Sign Portion", parentId: null, section: "Sign" },
   { id: "sign-portion-whole", name: "Whole", parentId: "sign-portion" },
   {
+    id: "temporality",
+    name: "Temporality",
+    parentId: null,
+    section: "Timing",
+  },
+  { id: "temporality-boundary", name: "Boundary", parentId: "temporality" },
+  {
     id: "simple-aspect",
     name: "Simple Aspect",
     parentId: null,

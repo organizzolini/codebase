@@ -152,6 +152,15 @@ Results. `toIcon` draws an attribute's icon in menus, facets and Select, and
 `failedAttributes` apply wherever a menu or opener is drawn. `onLoadOptions` is
 asked for a category with nothing beneath it.
 
+**While the catalog is read.** Never hide the bar behind a skeleton: draw the
+same page over `useCatalogQuery`, or, where a page reads more than its
+attributes, `useLoadingCatalog`'s `toLoadingCatalog(catalog, query)`, given the
+catalog of an empty answer. It names what the link picked by its slugs, so
+each facet shows and can be changed, and sets `isLoading`: the menus say the rest
+is loading, the search box holds its text, and `QueryResults` reads nothing and
+draws skeletons. Keep the page mounted when the catalog lands, so that an open
+menu and its search stay.
+
 **The bar.** `QueryBar` draws the search box, then Layout, Display, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Display and `toQueryInput`
@@ -307,6 +316,12 @@ buttons show an icon in place of the name, or the name with `icons={false}`, and
 share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
 no room for more. An entry with `keepsPage` leaves the page in view and in use
 beside it, with a Close button in its corner.
+
+**A sheet's spacing.** A site's own sheet content matches the shared ones: rows
+and controls 8 pixels apart (`gap-2`), and text with no border inset 10
+(`pl-2.5`), in line with a button's icon. A native `<select>` draws its arrow
+against the border, so hide it (`appearance-none`) and inset an icon instead.
+Look at it beside another sheet, at 390 and 320 pixels wide.
 
 **Values and ranges under the inputs.** A typed attribute that lists values of
 its own (its children in the index) has them ticked under its inputs, headed

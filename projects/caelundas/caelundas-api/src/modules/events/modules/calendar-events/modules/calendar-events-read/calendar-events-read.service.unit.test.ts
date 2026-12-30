@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryRootsService, SortOrder } from "@codebase/interface";
-import { QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -78,7 +78,7 @@ async function create(
     EventFilterTimeKeysService,
     EventFilterValuesService,
     FilteringService,
-    QuerySqlFilterService,
+    QuerySqlFilteringService,
     GroupingService,
     NaturalOrderService,
     PaginationService,

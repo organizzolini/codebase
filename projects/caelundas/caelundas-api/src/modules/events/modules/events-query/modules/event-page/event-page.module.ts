@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { QuerySqlPageModule } from "@codebase/persistence";
+import { QuerySqlPaginationModule } from "@codebase/persistence";
 
 import { FilteringModule } from "../../../../../filtering/filtering.module";
 import { SortingModule } from "../../../sorting/sorting.module";
@@ -13,7 +13,7 @@ import { EventPageService } from "./event-page.service";
 @Module({
   controllers: [],
   exports: [EventPageService],
-  imports: [FilteringModule, QuerySqlPageModule, SortingModule],
+  imports: [FilteringModule, QuerySqlPaginationModule, SortingModule],
   providers: [EventPageService],
 })
 export class EventPageModule {}

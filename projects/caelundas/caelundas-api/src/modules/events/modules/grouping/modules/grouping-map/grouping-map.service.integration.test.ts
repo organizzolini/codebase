@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AnalyticalIngestService,
-  QuerySqlLevelService,
+  QuerySqlGroupingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -71,7 +71,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
 
     return grouping.map(({ field }, at) =>
       module
-        .get(QuerySqlLevelService, { strict: false })
+        .get(QuerySqlGroupingService, { strict: false })
         .compileHeadingJoin(field, { alias: `g${String(at)}`, binder, map }),
     );
   }

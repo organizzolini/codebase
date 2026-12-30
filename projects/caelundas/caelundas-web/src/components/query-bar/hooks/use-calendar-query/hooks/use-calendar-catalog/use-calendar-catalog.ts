@@ -29,6 +29,7 @@ import { listKnownViews } from "../../use-calendar-query.utilities";
 
 import { toLayoutAttributes } from "./calendar-attributes.utilities";
 import { LAYOUT_OPTIONS } from "./calendar-layouts.constants";
+import { VIEWS } from "./calendar-views.constants";
 
 import type {
   CalendarCatalogSources,
@@ -51,8 +52,15 @@ import type { ReactNode } from "react";
 export function useCalendarCatalog(
   properties: Readonly<UseCalendarCatalogProperties>,
 ): UseCalendarCatalogResult {
-  const { attributes, facets, grouping, layout, selecting, sorting } =
-    properties;
+  const {
+    attributes,
+    facets,
+    grouping,
+    isUnread = false,
+    layout,
+    selecting,
+    sorting,
+  } = properties;
 
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
@@ -61,9 +69,9 @@ export function useCalendarCatalog(
 
     return {
       standing: defaultGroup(fields).levels,
-      views: toViewOptions(listKnownViews(fields)),
+      views: toViewOptions(isUnread ? VIEWS : listKnownViews(fields)),
     };
-  }, [facets]);
+  }, [facets, isUnread]);
   const offered = useMemo(
     () =>
       toLayoutAttributes(attributes, {

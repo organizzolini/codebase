@@ -1,26 +1,20 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
 import {
   seedMorpheme,
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../testing/coinages";
+} from "../../../../../testing/database/coinages";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
 
 import { RenderDictionaryModule } from "./render-dictionary.module";
 import { RenderDictionaryService } from "./render-dictionary.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 describe(RenderDictionaryService, () => {
   let database: DatabaseTestingModule;
@@ -53,16 +47,9 @@ describe(RenderDictionaryService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [RenderDictionaryModule],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(RenderDictionaryModule);
     service = database.module.get(RenderDictionaryService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -75,7 +62,7 @@ describe(RenderDictionaryService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("says so when no reading is approved with a definition", async () => {
     expect.hasAssertions();

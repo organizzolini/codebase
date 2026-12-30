@@ -12,6 +12,7 @@ import type {
   PageRead,
   PageReadRow,
   PaginationParameters,
+  SearchQuery,
   SqlCondition,
 } from "./pagination.types";
 import type { Connection } from "@codebase/interface";
@@ -180,6 +181,38 @@ export class PaginationService {
       hasPreviousPage: page.hasPrevious || startsAfterFirstRow,
       totalCount: read.totalCount,
     });
+  }
+
+  /** Pages the rows whose columns contain some words, or none when they are blank. */
+  public async paginateSearch<Node extends IdentifiedEntity>(
+    search: SearchQuery<Node>,
+    words: string,
+    pagination?: PaginationParameters,
+  ): Promise<Connection<Node>> {
+    const clean = words.trim().toLowerCase();
+    if (clean.length === 0) {
+      return this.createEmptyConnection<Node>();
+    }
+
+    const { columns, load, parent, rows, sortKey } = search;
+    const matches = columns.map((column) => `LOWER(${column}) LIKE :query`);
+    return this.paginateQuery(
+      {
+        filter: () => {
+          const found = rows().where(`(${matches.join(" OR ")})`, {
+            query: `%${clean}%`,
+          });
+          return parent?.id
+            ? found.andWhere(`${parent.key} = :parentId`, {
+                parentId: parent.id,
+              })
+            : found;
+        },
+        load,
+        sortKey,
+      },
+      pagination,
+    );
   }
 
   /** Reads a page count, treating an absent or negative count as no limit. */

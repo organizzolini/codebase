@@ -1,24 +1,17 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import { ingestLines } from "../../../../../testing/database/lexicon";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
 import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
+  writeLinesFile,
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "../../../core/modules/pronunciation-backfill/pronunciation-backfill.module";
 import { PronunciationBackfillService } from "../../../core/modules/pronunciation-backfill/pronunciation-backfill.service";
 
@@ -26,15 +19,6 @@ import { LearnPhonotacticsModule } from "./learn-phonotactics.module";
 import { LearnPhonotacticsService } from "./learn-phonotactics.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon and CMU dictionary fixtures. */
-const FIXTURES = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures",
-);
 
 /** The dictionary's words whose pronunciations the hand-checked subset keeps. */
 const SUBSET = new Set(["cat", "pie", "pies", "pound"]);
@@ -50,20 +34,7 @@ describe(LearnPhonotacticsService, () => {
   let dictionaryLines: string[];
   let learn: LearnPhonotacticsService;
   let lexiconLines: string[];
-  let lexicon: IngestionService;
   let backfill: PronunciationBackfillService;
-
-  /** The lines of a fixture file. */
-  async function readLines(file: string): Promise<string[]> {
-    const text = await readFile(path.join(FIXTURES, file), "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
-
-  /** A stream of `lines`. */
-  function streamOf(lines: string[]): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
 
   /** Every segment row, in the learner's order. */
   async function segmentRows(): Promise<Row[]> {
@@ -95,51 +66,36 @@ describe(LearnPhonotacticsService, () => {
   async function seedSubset(): Promise<void> {
     await database.dataSource.query("truncate table pronunciations");
     await backfill.backfillFile(
-      await writeStreamFile(
-        streamOf(
-          dictionaryLines.filter((line) =>
-            SUBSET.has(line.split(" ")[0] ?? ""),
-          ),
-        ),
+      await writeLinesFile(
+        dictionaryLines.filter((line) => SUBSET.has(line.split(" ")[0] ?? "")),
         "dict",
       ),
     );
   }
 
   beforeAll(async () => {
-    dictionaryLines = await readLines("pronunciation-dictionary.dict");
-    lexiconLines = await readLines("wiktionary/english-lexicon.jsonl");
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        LearnPhonotacticsModule,
-        PronunciationBackfillModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    dictionaryLines = await readFixtureLines("pronunciation-dictionary.dict");
+    lexiconLines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      IngestionModule,
+      LearnPhonotacticsModule,
+      PronunciationBackfillModule,
+    );
     backfill = database.module.get(PronunciationBackfillService);
     learn = database.module.get(LearnPhonotacticsService);
-    lexicon = database.module.get(IngestionService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       `truncate table pronunciations, senses, words, phonotactic_segments, phonotactic_biphones cascade`,
     );
-    await lexicon.ingestFile(
-      await writeStreamFile(streamOf(lexiconLines), "jsonl"),
-    );
+    await ingestLines(database, lexiconLines);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("counts a hand-checked subset of CMU transcriptions exactly", async () => {
     expect.hasAssertions();

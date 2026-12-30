@@ -6,7 +6,7 @@ import {
   QueryRootsService,
   SortOrder,
 } from "@codebase/interface";
-import { QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -124,7 +124,7 @@ function providers(): Provider[] {
     EventFilterMapService,
     EventFilterTimeKeysService,
     FilteringService,
-    QuerySqlFilterService,
+    QuerySqlFilteringService,
     GroupingService,
     PaginationService,
     SelectionService,

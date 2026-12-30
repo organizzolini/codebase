@@ -27,7 +27,7 @@ export class ClassifyService {
 
   /** Abundance tags: deficient or perfect alone, else abundant with its refinements. */
   private abundanceTags(value: number, context: RangeContext): TagSlug[] {
-    const sigma = this.valueAt(context.sigma, value);
+    const sigma = this.sievesService.valueAt(context.sigma, value);
     if (sigma < 2 * value) return ["deficient"];
     if (sigma === 2 * value) return ["perfect"];
 
@@ -37,7 +37,8 @@ export class ClassifyService {
       .primeDivisors(value, context.smallestPrime)
       .every(
         (prime) =>
-          this.valueAt(context.sigma, value / prime) < (2 * value) / prime,
+          this.sievesService.valueAt(context.sigma, value / prime) <
+          (2 * value) / prime,
       );
     if (isPrimitive) tags.push("primitive-abundant");
     if (context.semiPerfect[value] !== 1) tags.push("weird");
@@ -88,8 +89,8 @@ export class ClassifyService {
     for (let index = 0; index + 1 < boundaries.length; index++) {
       // Midpoints between critical values avoid ties, so each interval has one exponent vector.
       const epsilon =
-        (this.valueAt(boundaries, index) +
-          this.valueAt(boundaries, index + 1)) /
+        (this.sievesService.valueAt(boundaries, index) +
+          this.sievesService.valueAt(boundaries, index + 1)) /
         2;
       const n = this.colossalAt(epsilon, primes, maximum);
       if (n >= 2 && n <= maximum) found.add(n);
@@ -137,9 +138,9 @@ export class ClassifyService {
     const found = new Set<number>();
     let best = 0;
     for (let n = 1; n <= maximum; n++) {
-      if (this.valueAt(counts, n) > best) {
+      if (this.sievesService.valueAt(counts, n) > best) {
         found.add(n);
-        best = this.valueAt(counts, n);
+        best = this.sievesService.valueAt(counts, n);
       }
     }
 
@@ -148,8 +149,8 @@ export class ClassifyService {
 
   /** Tags for the identities: almost, quasi, harmonic, sublime and unitary perfect. */
   private identityTags(value: number, context: RangeContext): TagSlug[] {
-    const sigma = this.valueAt(context.sigma, value);
-    const counts = this.valueAt(context.divisorCount, value);
+    const sigma = this.sievesService.valueAt(context.sigma, value);
+    const counts = this.sievesService.valueAt(context.divisorCount, value);
     const tags: TagSlug[] = [];
     if (sigma === 2 * value - 1) tags.push("almost-perfect");
     if (sigma === 2 * value + 1) tags.push("quasi-perfect");
@@ -191,7 +192,7 @@ export class ClassifyService {
 
   /** Perfection tags: semi-perfect, near-perfect, the multiples of n and hemi-perfect. */
   private perfectionTags(value: number, context: RangeContext): TagSlug[] {
-    const sigma = this.valueAt(context.sigma, value);
+    const sigma = this.sievesService.valueAt(context.sigma, value);
     const tags: TagSlug[] = [];
     if (context.semiPerfect[value] === 1) tags.push("semi-perfect");
 
@@ -219,7 +220,8 @@ export class ClassifyService {
   /** Prime tags: unit for 1, composite otherwise, and prime with Mersenne when value + 1 is a power of two. */
   private primeTags(value: number, context: RangeContext): TagSlug[] {
     if (value === 1) return ["unit"];
-    if (this.valueAt(context.divisorCount, value) !== 2) return ["composite"];
+    if (this.sievesService.valueAt(context.divisorCount, value) !== 2)
+      return ["composite"];
 
     const big = BigInt(value);
     return (big & (big + 1n)) === 0n ? ["prime", "mersenne-prime"] : ["prime"];
@@ -227,7 +229,7 @@ export class ClassifyService {
 
   /** Quasi tags: q(n) = sigma(n) - n - 1 sits above n when sigma(n) > 2n + 1, below it when under. */
   private quasiTags(value: number, context: RangeContext): TagSlug[] {
-    const sigma = this.valueAt(context.sigma, value);
+    const sigma = this.sievesService.valueAt(context.sigma, value);
     const threshold = 2 * value + 1;
     if (sigma > threshold) return ["quasi-abundant"];
 
@@ -244,7 +246,7 @@ export class ClassifyService {
     }
     if (
       value >= 3 &&
-      this.valueAt(context.sigma, value) >= this.robinBound(value)
+      this.sievesService.valueAt(context.sigma, value) >= this.robinBound(value)
     ) {
       tags.push("robin-violator");
     }
@@ -270,7 +272,10 @@ export class ClassifyService {
     const found = new Set<number>([1]);
     let best = 1;
     for (let n = 2; n <= maximum; n++) {
-      if (this.valueAt(sigma, n) * best > this.valueAt(sigma, best) * n) {
+      if (
+        this.sievesService.valueAt(sigma, n) * best >
+        this.sievesService.valueAt(sigma, best) * n
+      ) {
         found.add(n);
         best = n;
       }
@@ -282,23 +287,13 @@ export class ClassifyService {
   /** Touchability tags, plain and quasi. Untouchable needs n >= 2; the quasi pair asks about n + 1. */
   private untouchabilityTags(value: number, context: RangeContext): TagSlug[] {
     return [
-      value >= 2 && this.valueAt(context.reached, value) === 0
+      value >= 2 && this.sievesService.valueAt(context.reached, value) === 0
         ? "untouchable"
         : "touchable",
-      this.valueAt(context.reached, value + 1) === 0
+      this.sievesService.valueAt(context.reached, value + 1) === 0
         ? "quasi-untouchable"
         : "quasi-touchable",
     ];
-  }
-
-  /** The entry at index of a table that every caller keeps in range. */
-  private valueAt(table: ArrayLike<number>, index: number): number {
-    const entry = table[index];
-    if (entry === undefined) {
-      throw new RangeError(`index ${index} is outside the table`);
-    }
-
-    return entry;
   }
 
   // 🌎 Public Methods

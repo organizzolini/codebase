@@ -15,18 +15,17 @@ import { TranscriptionsService } from "../learn-phonotactics/modules/transcripti
 import { FLOOR_PROBABILITY } from "./score-wordlikeness.constants";
 import { ScoreWordlikenessService } from "./score-wordlikeness.service";
 
+import type { FileImportService } from "../../../core/modules/file-import/file-import.service";
 import type {
   WordlikenessModel,
   WordlikenessScore,
 } from "./score-wordlikeness.types";
-import type { GraphRunsService } from "@codebase/inference";
 
 const PROVIDERS = [TranscriptionsService];
 
 // Parsing a dictionary line reads no dependency, so mocks stand in for them.
 const backfill = new PronunciationBackfillService(
-  createMock<DataSource>(),
-  createMock<GraphRunsService>(),
+  createMock<FileImportService>(),
 );
 
 /** The genuine CMU dictionary fixture, 43 entries. */

@@ -1,16 +1,18 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   stripSearchParams as stripSearchParameters,
 } from "@tanstack/react-router";
 
-import { DictionaryPending } from "../../components/dictionary-page/components/dictionary-pending/dictionary-pending";
+import { useCatalogQuery } from "@codebase/presentation";
+
 import { DictionaryUnavailable } from "../../components/dictionary-page/components/dictionary-unavailable/dictionary-unavailable";
 import { DictionaryPage } from "../../components/dictionary-page/dictionary-page";
-import { DEFAULT_LAYOUT } from "../../components/dictionary-page/dictionary-page.constants";
+import {
+  DEFAULT_LAYOUT,
+  EMPTY_ATTRIBUTES,
+} from "../../components/dictionary-page/dictionary-page.constants";
 import {
   findSearch,
-  readCatalog,
   toCatalogOptions,
   validateDictionarySearch,
 } from "../../components/dictionary-page/dictionary-page.utilities";
@@ -28,9 +30,8 @@ import type { ReactNode } from "react";
 export const Route = createFileRoute("/dictionary")({
   component: RoutePage,
   errorComponent: DictionaryUnavailable,
-  head: ({ loaderData, match }) => {
-    // No catalog, as when it cannot be read, names no search.
-    const search = loaderData ? findSearch(loaderData, match.search) : "";
+  head: ({ match }) => {
+    const search = findSearch(match.search);
 
     return {
       meta: [
@@ -48,12 +49,15 @@ export const Route = createFileRoute("/dictionary")({
       ],
     };
   },
-  loader: async ({
+  // Started early and not awaited: the page shows its query bar meanwhile.
+  loader: ({
     context: { queryClient },
   }: {
     context: { queryClient: QueryClient };
-  }) => readCatalog(queryClient),
-  pendingComponent: DictionaryPending,
+  }) => {
+    // The page reads it too, and shows why it failed.
+    void queryClient.query(toCatalogOptions()).catch(() => {});
+  },
   search: {
     middlewares: [
       stripSearchParameters({ display: [], layout: DEFAULT_LAYOUT }),
@@ -70,8 +74,12 @@ export const Route = createFileRoute("/dictionary")({
  */
 function RoutePage(): ReactNode {
   // 🪝 Hooks
-  const { data: catalog } = useSuspenseQuery(toCatalogOptions());
   const search = Route.useSearch();
+  const catalog = useCatalogQuery({
+    empty: EMPTY_ATTRIBUTES,
+    options: toCatalogOptions(),
+    query: search,
+  });
   const navigate = Route.useNavigate();
 
   // 🏗 Setup

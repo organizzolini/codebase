@@ -125,6 +125,25 @@ export async function runCliCommandLine({
   };
 }
 
+/** Runs `argv` with every `FIXTURE_POSTGRES_*` variable that `env` does not set unset. */
+export async function runWithoutConnection(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>> = {},
+): Promise<CommandLineResult> {
+  return runCliCommandLine({
+    argv,
+    env: {
+      FIXTURE_POSTGRES_DATABASE: undefined,
+      FIXTURE_POSTGRES_HOST: undefined,
+      FIXTURE_POSTGRES_PASSWORD: undefined,
+      FIXTURE_POSTGRES_PORT: undefined,
+      FIXTURE_POSTGRES_SCHEMA: undefined,
+      FIXTURE_POSTGRES_USERNAME: undefined,
+      ...env,
+    },
+  });
+}
+
 /** The exit code a thrown error stands for; commander's own carry one. */
 function exitCodeOf(error: unknown): number {
   if (

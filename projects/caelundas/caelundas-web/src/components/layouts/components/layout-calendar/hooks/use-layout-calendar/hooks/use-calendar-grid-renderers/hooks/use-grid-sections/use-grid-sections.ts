@@ -2,6 +2,7 @@ import { createElement, useCallback } from "react";
 
 import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarAllDay } from "../../../../../../components/calendar-all-day/calendar-all-day";
+import { CalendarDayHeading } from "../../../../../../components/calendar-all-day/components/calendar-day-heading/calendar-day-heading";
 import { EventOverflowList } from "../../../../../../components/event-overflow-list/event-overflow-list";
 
 import type {
@@ -12,13 +13,12 @@ import type {
 // 🧩 Hook
 
 /**
- * Makes the functions the event calendar draws its all-day row and its "+N more" lists with.
+ * Makes the functions the event calendar draws its all-day row, its day headings and its "+N more" lists with.
  */
 export function useGridSections(
   properties: Readonly<UseGridSectionsProperties>,
 ): UseGridSectionsResult {
-  const { allDayMode, events, groupColors, onAllDayModeChange, timeZone } =
-    properties;
+  const { events, groupColors, onOpenDay, timeZone } = properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
@@ -42,17 +42,28 @@ export function useGridSections(
       createElement(CalendarAllDay, {
         days: section.days,
         groupColors,
-        mode: allDayMode,
-        onModeChange: (mode) => {
-          onAllDayModeChange?.(mode);
-        },
+        onOpenDay,
         timeZone,
       }),
-    [allDayMode, groupColors, onAllDayModeChange, timeZone],
+    [groupColors, onOpenDay, timeZone],
+  );
+  const renderDayHeader = useCallback(
+    ({ day, view }: { day: Date; view: string }) =>
+      // No other heading is the app's.
+      view === "week" || view === "day"
+        ? createElement(CalendarDayHeading, {
+            className: "w-fit max-w-full",
+            current: view,
+            day: formatCalendarDate(day, timeZone),
+            onOpenDay,
+            timeZone,
+          })
+        : undefined,
+    [formatCalendarDate, onOpenDay, timeZone],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { renderAllDaySection, renderMoreContent };
+  return { renderAllDaySection, renderDayHeader, renderMoreContent };
 }

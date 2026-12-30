@@ -3,9 +3,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { BucketsService } from "@codebase/enumerrans-core";
 import { ConditionOperator, QueryRootsService } from "@codebase/interface";
 import {
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -26,9 +28,11 @@ const PROVIDERS = [
   RequestsService,
   BucketsService,
   FractionService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
   QueryRootsService,
 ];
 

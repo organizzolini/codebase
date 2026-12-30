@@ -7,8 +7,8 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
 } from "@codebase/persistence";
 
 import {
@@ -58,8 +58,8 @@ export class MeandersQueryService {
     private readonly queryLookupService: QueryLookupService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
-    private readonly querySqlLevelService: QuerySqlLevelService,
-    private readonly querySqlPageService: QuerySqlPageService,
+    private readonly querySqlGroupingService: QuerySqlGroupingService,
+    private readonly querySqlPaginationService: QuerySqlPaginationService,
   ) {}
 
   // 🔐 Private Fields
@@ -256,12 +256,12 @@ export class MeandersQueryService {
       path: opened,
     };
     const statement = level
-      ? await this.querySqlLevelService.compileLevel(
+      ? await this.querySqlGroupingService.compileLevel(
           { ...kept, field: level.slug },
           map,
           binder,
         )
-      : await this.querySqlPageService.compilePage(
+      : await this.querySqlPaginationService.compilePage(
           { ...kept, sorting },
           map,
           binder,

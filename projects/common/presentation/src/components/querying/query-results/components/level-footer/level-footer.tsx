@@ -6,8 +6,8 @@ import {
 } from "../../../query-link/query-link.utilities";
 import { QueryPager } from "../../../query-pager/query-pager";
 import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
+import { LevelSkeleton } from "../level-skeleton/level-skeleton";
 
-import { LevelSkeleton } from "./components/level-skeleton/level-skeleton";
 import { LevelStatus } from "./components/level-status/level-status";
 import { useKeptHeight } from "./hooks/use-kept-height/use-kept-height";
 import { useLevelEnd } from "./hooks/use-level-end/use-level-end";

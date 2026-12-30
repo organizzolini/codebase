@@ -29,6 +29,8 @@ export interface QuerySheetBinding {
   failedAttributes?: readonly string[] | undefined;
   /** What a page says of the grouping, above the Group list. */
   hint?: string | undefined;
+  /** Whether the rest of the attributes are on their way. */
+  isLoading?: boolean | undefined;
   limits?: QueryCatalogLimits | undefined;
   /** The attributes whose values are on their way. */
   loadingAttributes?: readonly string[] | undefined;

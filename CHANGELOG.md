@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.23.0](https://github.com/organizzolini/codebase/compare/v8.22.0...v8.23.0) (2026-12-30)
+
+### ✨ Features
+
+* **caelundas:** ✨ show dates and per-day placeholders while events load ([#4372](https://github.com/organizzolini/codebase/issues/4372)) ([4d72b90](https://github.com/organizzolini/codebase/commit/4d72b9063d02fc43ce61c8c6038dc16c1293df96)), closes [#4337](https://github.com/organizzolini/codebase/issues/4337)
+* **lexico,presentation:** ✨ open dictionary table rows into the lexeme card ([#4400](https://github.com/organizzolini/codebase/issues/4400)) ([6e0db99](https://github.com/organizzolini/codebase/commit/6e0db991b6a089c3c6e76e9dcb35135b17d54af6)), closes [#4382](https://github.com/organizzolini/codebase/issues/4382), references [#4381](https://github.com/organizzolini/codebase/issues/4381)
+* **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/issues/4402)) ([8c51a6b](https://github.com/organizzolini/codebase/commit/8c51a6b0d730e75dcbe82b311122af241fd5665a)), closes [#4386](https://github.com/organizzolini/codebase/issues/4386), references [#4372](https://github.com/organizzolini/codebase/issues/4372)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from the picked count pill ([#4392](https://github.com/organizzolini/codebase/issues/4392)) ([aac26b6](https://github.com/organizzolini/codebase/commit/aac26b6e9312a7f4e6c8aa00d01cda32258432dc)), closes [#4391](https://github.com/organizzolini/codebase/issues/4391)
+
+### ♻️ Code Refactoring
+
+* **persistence:** ♻️ share the condition of a query's filter and path ([#4369](https://github.com/organizzolini/codebase/issues/4369)) ([9f182d3](https://github.com/organizzolini/codebase/commit/9f182d3f3b33b587235d187cc197b9d835d78dfc)), closes [#4366](https://github.com/organizzolini/codebase/issues/4366), references [#4325](https://github.com/organizzolini/codebase/issues/4325)
+
 ## [8.22.0](https://github.com/organizzolini/codebase/compare/v8.21.2...v8.22.0) (2026-12-30)
 
 ### ✨ Features

@@ -1,4 +1,10 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  ClientOnly,
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+} from "@tanstack/react-router";
 
 import { RootNotFound } from "../components/root-not-found/root-not-found";
 import applicationCss from "../styles/application.css?url";
@@ -17,6 +23,7 @@ export const Route = createRootRoute<
   undefined,
   { queryClient: QueryClient }
 >({
+  component: RootComponent,
   head: () => ({
     links: [{ href: applicationCss, rel: "stylesheet" }],
     meta: [
@@ -30,6 +37,19 @@ export const Route = createRootRoute<
 });
 
 // 🧩 Component
+
+/**
+ * Renders the matched route once the browser has taken over.
+ */
+function RootComponent(): ReactNode {
+  // The browser hydrates one shell, drawn by the build, at every path, so it shows
+  // nothing that depends on one.
+  return (
+    <ClientOnly>
+      <Outlet />
+    </ClientOnly>
+  );
+}
 
 /**
  * Renders the HTML document around the matched route.
