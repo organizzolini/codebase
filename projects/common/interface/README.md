@@ -60,7 +60,7 @@ or a running API. An API builds its schema in memory at startup
 The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`,
 `not` and `condition` nodes), `grouping`, `sorting`, `selecting`, `pagination`,
 `path`, `metrics` and `viewing`, validated with Zod. Its caps live in
-`query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, each
+`query-inputs.constants.ts`: a filter tree nests 8 levels and holds 256 nodes, each
 condition value counting as one more (a `BETWEEN` counts one in all), which is also
 what bounds a condition's list of values, grouping
 and sorting hold 8 levels, a level query asks

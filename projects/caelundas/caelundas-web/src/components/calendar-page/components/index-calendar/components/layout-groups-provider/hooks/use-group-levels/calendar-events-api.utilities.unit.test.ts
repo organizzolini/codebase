@@ -34,7 +34,7 @@ const PAGE_INFO = { count: 1, page: 1, size: 10 };
 const client = createTestQueryClient();
 
 /** The API's cap on a filter tree's nodes and values. */
-const API_FILTER_NODES = 64;
+const API_FILTER_NODES = 256;
 
 /** One condition node. */
 function condition(

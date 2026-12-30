@@ -220,6 +220,16 @@ const LISTED: readonly Case[] = [
     12,
   ],
   [
+    "a linked number, 0 for none of it",
+    { field: "hardness" },
+    [
+      ["0", 8],
+      ["2", 3],
+      ["7.5", 1],
+    ],
+    12,
+  ],
+  [
     "links, fewest first",
     { field: "material", order: "ascending" },
     [
@@ -278,6 +288,7 @@ const FIELDS = [
   "active",
   "born",
   "color",
+  "hardness",
   "initial",
   "key",
   "material",
@@ -367,7 +378,7 @@ describe(QuerySqlLevelService, () => {
               ),
             ];
             const kept = await fixture.select(
-              `select n."id" as "id" from ${map.items.from} where ${conditions.join(" and ")}`,
+              `select n."id" as "id" from ${map.items.from}${binder.joins(map.items.id)} where ${conditions.join(" and ")}`,
               [`"id"`],
               binder.parameters,
             );
@@ -392,7 +403,7 @@ describe(QuerySqlLevelService, () => {
           });
           // By the bare slug, as a record may itself be named `other`.
           const joined = await fixture.select<Pick<Row, "count" | "slug">>(
-            `select coalesce("slug", 'other') as "slug", "count" from (select ${slug} as "slug", count(*)::integer as "count" from ${map.items.from}${join} group by 1) as s`,
+            `select coalesce("slug", 'other') as "slug", "count" from (select ${slug} as "slug", count(*)::integer as "count" from ${map.items.from}${binder.joins(map.items.id)}${join} group by 1) as s`,
             [`"slug"`, `"count"`],
             binder.parameters,
           );
