@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 
 import {
+  expandFacets,
   expandGrouping,
-  expandLevels,
   expandSorting,
 } from "./attribute-index.utilities";
 
 describe("attribute index", () => {
-  describe(expandLevels, () => {
+  describe(expandFacets, () => {
     it("stands a root for its groupable attributes, once each, in order", () => {
       expect(
-        expandLevels(SAMPLE_ATTRIBUTES, [
+        expandFacets(SAMPLE_ATTRIBUTES, [
           "color",
           "look",
           "record",
@@ -31,7 +31,7 @@ describe("attribute index", () => {
 
     it("stands a root for its sortable attributes in a sort, once each", () => {
       expect(
-        expandLevels(SAMPLE_ATTRIBUTES, ["color", "look", "record"], "sort"),
+        expandFacets(SAMPLE_ATTRIBUTES, ["color", "look", "record"], "sort"),
       ).toStrictEqual([
         "color",
         "shape",
@@ -46,27 +46,27 @@ describe("attribute index", () => {
   describe(expandGrouping, () => {
     it("writes a root out as its attributes, and keeps an unknown slug", () => {
       expect(
-        expandGrouping(SAMPLE_ATTRIBUTES, { levels: ["record", "typo"] }),
-      ).toStrictEqual({ levels: ["kind", "texture", "typo"] });
+        expandGrouping(SAMPLE_ATTRIBUTES, { facets: ["record", "typo"] }),
+      ).toStrictEqual({ facets: ["kind", "texture", "typo"] });
     });
 
     it("leaves none where there is none, or a root has nothing to give", () => {
       const bare = SAMPLE_ATTRIBUTES.filter(({ slug }) => slug === "look");
 
       expect(expandGrouping(SAMPLE_ATTRIBUTES, undefined)).toBeUndefined();
-      expect(expandGrouping(bare, { levels: ["look"] })).toBeUndefined();
+      expect(expandGrouping(bare, { facets: ["look"] })).toBeUndefined();
     });
   });
 
   describe(expandSorting, () => {
-    const levels = [
+    const facets = [
       { field: "shape", order: "DESCENDING" },
       { field: "look", order: "ASCENDING" },
     ];
 
     it("sorts by each attribute once, a root's in its own direction", () => {
       expect(
-        expandSorting(SAMPLE_ATTRIBUTES, { levels }, 8)?.levels.slice(0, 2),
+        expandSorting(SAMPLE_ATTRIBUTES, { facets }, 8)?.facets.slice(0, 2),
       ).toStrictEqual([
         { field: "shape", order: "DESCENDING" },
         { field: "color", order: "ASCENDING" },
@@ -75,7 +75,7 @@ describe("attribute index", () => {
 
     it("sorts by no more attributes than a sort takes", () => {
       expect(
-        expandSorting(SAMPLE_ATTRIBUTES, { levels }, 1)?.levels,
+        expandSorting(SAMPLE_ATTRIBUTES, { facets }, 1)?.facets,
       ).toHaveLength(1);
     });
 

@@ -3,7 +3,10 @@ import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
 import { EnumerransDatabaseModule } from "@codebase/enumerrans-db";
-import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
+import {
+  ApiBootstrapModule,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./enumerrans-api.constants";
@@ -29,7 +32,7 @@ import type { ApolloDriverConfig } from "@nestjs/apollo";
     GraphQLModule.forRoot<ApolloDriverConfig>({ ...GRAPHQL_SERVER_OPTIONS }),
     EnumerransDatabaseModule,
     AttributesModule,
-    CorsModule,
+    ApiBootstrapModule,
     LoggerModule,
     NumberModule,
     NumbersModule,

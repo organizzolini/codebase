@@ -20,7 +20,7 @@ import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-c
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type { SortWrite } from "../../../../../calendar-frame/events-api.types";
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
 
@@ -133,8 +133,11 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
 
     const onSortChange = vi.fn<SortWrite>();
-    const ascending: SortLevelInput = { field: "events", order: "ASCENDING" };
-    const name: SortLevelInput = { field: "name", order: "DESCENDING" };
+    const ascending: SortingFacetInput = {
+      field: "events",
+      order: "ASCENDING",
+    };
+    const name: SortingFacetInput = { field: "name", order: "DESCENDING" };
     const sorted = await createLoadedProperties({ onSortChange });
     const { rerender } = renderWithCatalog(
       <LayoutDatabaseCharts
@@ -245,7 +248,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(
       <LayoutDatabaseCharts
-        {...createMetricLayout({ grouping: { levels: [] } })}
+        {...createMetricLayout({ grouping: { facets: [] } })}
       />,
     );
 

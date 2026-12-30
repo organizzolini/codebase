@@ -20,7 +20,7 @@ import { readMetricTree } from "../../../../../../../testing/calendar/calendar-a
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
-  findLevelName,
+  findFacetName,
   findToolbar,
   pickCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
@@ -30,7 +30,7 @@ import {
   selectingParameter,
   sortingParameter,
 } from "../../../../../../../testing/event-filters";
-import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
+import { createFacetsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
 import {
   createMetricLayout,
@@ -63,11 +63,11 @@ async function findBar(name: string): Promise<HTMLElement> {
  * A facet's ellipsis button on the toolbar's strips, by its name.
  */
 describe("charts layout", () => {
-  describe("charts read their groups one level at a time", () => {
+  describe("charts read their groups one facet at a time", () => {
     const year = "/0:year-2026";
 
     it("draws the top-level bars only on first load, reading no events and no group order", async () => {
-      await renderCalendarRoute(createLevelsLink("charts"));
+      await renderCalendarRoute(createFacetsLink("charts"));
 
       const bar = await findBar("2026: 4");
       const { calendarEvents } = readServedApi().requests;
@@ -86,7 +86,7 @@ describe("charts layout", () => {
     });
 
     it("reads the subgroups of a bar when it opens, and draws them in its place", async () => {
-      await renderCalendarRoute(createLevelsLink("charts"));
+      await renderCalendarRoute(createFacetsLink("charts"));
 
       fireEvent.click(await findBar("2026: 4"));
 
@@ -102,8 +102,8 @@ describe("charts layout", () => {
       );
     });
 
-    it("shows the groups a link holds open, read once the first level shows", async () => {
-      await renderCalendarRoute(createLevelsLink("charts", { open: [year] }));
+    it("shows the groups a link holds open, read once the first facet shows", async () => {
+      await renderCalendarRoute(createFacetsLink("charts", { open: [year] }));
 
       await findBar("March 2026: 3");
 
@@ -155,7 +155,7 @@ describe("charts layout", () => {
 
     it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
       await renderCalendarRoute(
-        createLevelsLink("charts", { metrics: ["events"] }),
+        createFacetsLink("charts", { metrics: ["events"] }),
       );
 
       const bar = await findBar("2026: 4");
@@ -181,9 +181,9 @@ describe("charts layout", () => {
 
     it("measures the period before when the link compares", async () => {
       await renderCalendarRoute(
-        createLevelsLink("charts", {
+        createFacetsLink("charts", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          grouping: { levels: ["weekday"] },
+          grouping: { facets: ["weekday"] },
           metrics: ["events"],
         }),
       );
@@ -274,7 +274,7 @@ describe("charts layout", () => {
   it(
     "orders every chart by a sort, even one by a metric no chart shows",
     async () => {
-      const group = encodeURIComponent(JSON.stringify({ levels: ["month"] }));
+      const group = encodeURIComponent(JSON.stringify({ facets: ["month"] }));
       const sort = sortingParameter([{ field: "count", order: "ASCENDING" }]);
 
       await renderCalendarRoute(
@@ -303,7 +303,7 @@ describe("charts layout", () => {
   it(
     "draws only the top-level groups until one opens, then keeps that across layouts",
     async () => {
-      await renderCalendarRoute(createLevelsLink("charts"));
+      await renderCalendarRoute(createFacetsLink("charts"));
 
       await findBar("2026: 4");
 
@@ -328,13 +328,13 @@ describe("charts layout", () => {
   );
 
   it(
-    "draws the bars by the Group strip's first level, and keeps them when the second is removed",
+    "draws the bars by the Group strip's first facet, and keeps them when the second is removed",
     async () => {
-      await renderCalendarRoute(createLevelsLink("charts"));
+      await renderCalendarRoute(createFacetsLink("charts"));
 
       const bar = await findBar("2026: 4");
 
-      // The first level is the bars, read alone: the second is read beneath each when it opens.
+      // The first facet is the bars, read alone: the second is read beneath each when it opens.
       expect(bar.getAttribute("aria-expanded")).toBe("false");
       expect(
         readServedApi().requests.calendarEvents.findLast(
@@ -342,7 +342,7 @@ describe("charts layout", () => {
         )?.grouping,
       ).toStrictEqual([["year"]]);
 
-      fireEvent.click(await findLevelName("Start", 1));
+      fireEvent.click(await findFacetName("Start", 1));
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(() => {
@@ -360,10 +360,10 @@ describe("charts layout", () => {
   it(
     "reads the facets' Collapse all and Expand all from the groups open: none until one is",
     async () => {
-      await renderCalendarRoute(createLevelsLink("charts"));
+      await renderCalendarRoute(createFacetsLink("charts"));
       await findBar("2026: 4");
 
-      fireEvent.click(await findLevelName("Start"));
+      fireEvent.click(await findFacetName("Start"));
       await screen.findByRole("menuitem", { name: "Expand all" });
 
       expect(
@@ -374,7 +374,7 @@ describe("charts layout", () => {
       fireEvent.click(await findBar("2026: 4"));
       await findBar("March 2026: 3");
 
-      fireEvent.click(await findLevelName("Start"));
+      fireEvent.click(await findFacetName("Start"));
 
       await expect(
         screen.findByRole("menuitem", { name: "Collapse all" }),
@@ -386,7 +386,7 @@ describe("charts layout", () => {
   it(
     "keeps a group opened in the chart across layouts, drawing no button for it in the Group strip",
     async () => {
-      await renderCalendarRoute(createLevelsLink("charts"));
+      await renderCalendarRoute(createFacetsLink("charts"));
 
       fireEvent.click(await findBar("2026: 4"));
       await findBar("March 2026: 3");

@@ -21,7 +21,7 @@ describe("a link that cannot be read", () => {
     ["a skyfield focus that names nothing", "skyfield.focus=mars"],
     [
       "a date group the month cannot draw",
-      `grouping=${encodeURIComponent('{"levels":["end-month"]}')}`,
+      `grouping=${encodeURIComponent('{"facets":["end-month"]}')}`,
     ],
   ])("shows the error screen for %s and fetches nothing", async (_, query) => {
     const api = serveCalendarApi();

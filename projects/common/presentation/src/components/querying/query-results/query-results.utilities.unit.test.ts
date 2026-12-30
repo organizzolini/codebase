@@ -28,10 +28,10 @@ const RELEVANCE = { field: RELEVANCE_SORT, order: "DESCENDING" as const };
 const QUERY: QueryState = {
   display: [],
   filtering: { rules: [RULE] },
-  grouping: { levels: ["color"] },
+  grouping: { facets: ["color"] },
   layout: "list",
   selecting: { attributes: ["weight"] },
-  sorting: { levels: [ASCENDING] },
+  sorting: { facets: [ASCENDING] },
   viewing: { view: "first" },
 };
 
@@ -64,7 +64,7 @@ async function show(
       noun: "items",
       onChange: () => undefined,
       onTotal: () => undefined,
-      readLevel: reads.readLevel,
+      readFacet: reads.readFacet,
       readRows: reads.readRows,
       renderCard,
       renderCells,
@@ -120,7 +120,7 @@ describe("query-results utilities", () => {
         false,
       ],
       ["no filter", { filtering: undefined }, true],
-      ["another group", { grouping: { levels: ["shape"] } }, true],
+      ["another group", { grouping: { facets: ["shape"] } }, true],
       ["another attribute", { selecting: { attributes: ["color"] } }, true],
       [
         "a metric",
@@ -129,12 +129,12 @@ describe("query-results utilities", () => {
       ],
       [
         "another order",
-        { sorting: { levels: [{ ...ASCENDING, order: "DESCENDING" }] } },
+        { sorting: { facets: [{ ...ASCENDING, order: "DESCENDING" }] } },
         true,
       ],
       [
         "a relevance sort with nothing scored",
-        { sorting: { levels: [ASCENDING, RELEVANCE] } },
+        { sorting: { facets: [ASCENDING, RELEVANCE] } },
         false,
       ],
       ["another view", { viewing: { view: "second" } }, true],
@@ -161,7 +161,7 @@ describe("query-results utilities", () => {
         1,
       );
 
-      expect(reads.levelRequests).toHaveLength(2);
+      expect(reads.facetRequests).toHaveLength(2);
     });
   });
 

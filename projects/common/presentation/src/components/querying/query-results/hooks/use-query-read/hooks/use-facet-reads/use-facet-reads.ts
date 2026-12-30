@@ -1,0 +1,69 @@
+import { toReadKey } from "../../use-query-read.utilities";
+
+import type {
+  QueryReadKey,
+  QueryReadSettings,
+} from "../../use-query-read.types";
+import type { UseFacetReadsResult } from "./use-facet-reads.types";
+import type { QueryClient } from "@tanstack/react-query";
+
+// 🧩 Hook
+
+/**
+ * Finds the total a page's read holds.
+ */
+export function useFacetReads(): UseFacetReadsResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { findHeldTotal, findPageTotal };
+}
+
+// 🔏 Private Functions
+
+/** The total of the top facet or rows a query shows, from any page held. */
+function findHeldTotal(
+  client: QueryClient,
+  settings: Readonly<Pick<QueryReadSettings, "noun" | "value">>,
+  request: string,
+): number | undefined {
+  const { noun, value } = settings;
+  const facet = { page: 1, query: value, size: 0 };
+
+  // Only the application knows whether a view groups the query; one of the two
+  // is ever read.
+  for (const kind of ["facets", "rows"] as const) {
+    const total = findPageTotal(
+      client,
+      toReadKey({ facet, kind, noun, path: [], request }),
+    );
+
+    if (total !== undefined) return total;
+  }
+
+  return undefined;
+}
+
+/** The total of a facet or its rows, from any page of it the client holds. */
+function findPageTotal(
+  client: QueryClient,
+  queryKey: QueryReadKey,
+): number | undefined {
+  // Without its page and size: every page has the same total.
+  const pages = client.getQueriesData<{ total: number }>({
+    queryKey: queryKey.slice(0, 3),
+  });
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [, answer] of pages) {
+    if (answer !== undefined) return answer.total;
+  }
+
+  return undefined;
+}

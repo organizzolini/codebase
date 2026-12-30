@@ -12,8 +12,8 @@ import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-qu
 
 import { useIndexCalendar } from "./use-index-calendar";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
+import type { FacetsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { QueryFilterRule } from "@codebase/presentation";
@@ -37,7 +37,7 @@ function useEventMenuHandlers(
   layout: LayoutName,
 ): ReturnType<typeof useIndexCalendar> {
   return useIndexCalendar({
-    query: useCalendarQuery({ attributes: [], facets: [], layout }),
+    query: useCalendarQuery({ attributes: [], layout, valuedAttributes: [] }),
   });
 }
 
@@ -47,8 +47,8 @@ function useWriters(): ReturnType<typeof useIndexCalendar> {
     attributes: SAMPLE_ROWS,
     query: useCalendarQuery({
       attributes: SAMPLE_ROWS,
-      facets: [],
       layout: "charts",
+      valuedAttributes: [],
     }),
     search: { layout: "timeline" },
   });
@@ -62,8 +62,8 @@ describe(useIndexCalendar, () => {
         useIndexCalendar({
           query: useCalendarQuery({
             attributes: [],
-            facets: [],
             layout: "calendar-month",
+            valuedAttributes: [],
           }),
         }),
       { wrapper },
@@ -97,8 +97,8 @@ describe(useIndexCalendar, () => {
           page: { count: 3, page: 2, size: 25, total: 60 },
           query: useCalendarQuery({
             attributes: [],
-            facets: [],
             layout: "calendar-month",
+            valuedAttributes: [],
           }),
           search: {
             display: ["compare"],
@@ -119,14 +119,14 @@ describe(useIndexCalendar, () => {
     expect(result.current.colors).toBe(false);
     expect(result.current.compare).toBe(true);
     expect(result.current.anchor.toISOString().slice(0, 10)).toBe("2026-03-04");
-    expect(getSearch().sorting?.levels).toBeDefined();
+    expect(getSearch().sorting?.facets).toBeDefined();
 
     await act(async () => {
       result.current.handleSortChange("name", () => undefined);
       await Promise.resolve();
     });
 
-    expect(getSearch().sorting?.levels).toBeUndefined();
+    expect(getSearch().sorting?.facets).toBeUndefined();
   });
 
   it("writes a date grouping from a link naming no layout with the layout, so the link reads back", async () => {
@@ -141,22 +141,22 @@ describe(useIndexCalendar, () => {
 
     await act(async () => {
       result.current.handleGroupingChange("month", () => ({
-        levels: ["month"],
+        facets: ["month"],
       }));
       await Promise.resolve();
     });
 
     expect(getSearch()).toStrictEqual({
-      grouping: { levels: ["month"] },
+      grouping: { facets: ["month"] },
       layout: "table",
       "skyfield.lines": false,
     });
     expect(getHistoryLength()).toBe(before + 1);
   });
 
-  it("keeps a root apiece as levels, which the default grouping is not", async () => {
+  it("keeps a root apiece as facets, which the default grouping is not", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
-      grouping: { levels: ["body"] },
+      grouping: { facets: ["body"] },
     });
     const { result } = renderHook(() => useEventMenuHandlers("table"), {
       wrapper,
@@ -164,19 +164,19 @@ describe(useIndexCalendar, () => {
 
     await act(async () => {
       result.current.handleGroupingChange("aspect", () => ({
-        levels: ["body", "aspect"],
+        facets: ["body", "aspect"],
       }));
       await Promise.resolve();
     });
 
-    expect(getSearch().grouping?.levels).toStrictEqual(["body", "aspect"]);
+    expect(getSearch().grouping?.facets).toStrictEqual(["body", "aspect"]);
 
     await act(async () => {
-      result.current.handleGroupingChange("aspect", () => ({ levels: [] }));
+      result.current.handleGroupingChange("aspect", () => ({ facets: [] }));
       await Promise.resolve();
     });
 
-    expect(getSearch().grouping?.levels).toBeUndefined();
+    expect(getSearch().grouping?.facets).toBeUndefined();
   });
 
   it("snaps the days an event menu filter edits, keeps the rest, and drops an cleared day", async () => {
@@ -234,13 +234,13 @@ describe(useIndexCalendar, () => {
 
   it("writes out a root only when the grouping pick is one of its attributes", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
-      grouping: { levels: ["root-body"] },
+      grouping: { facets: ["root-body"] },
     });
     const { result } = renderHook(() => useWriters(), { wrapper });
     const append =
       (id: string) =>
-      ({ levels }: LevelsGrouping): LevelsGrouping => ({
-        levels: [...levels.filter((level) => level !== id), id],
+      ({ facets }: FacetsGrouping): FacetsGrouping => ({
+        facets: [...facets.filter((facet) => facet !== id), id],
       });
 
     await act(async () => {
@@ -248,7 +248,7 @@ describe(useIndexCalendar, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().grouping?.levels).toStrictEqual([
+    expect(getSearch().grouping?.facets).toStrictEqual([
       "root-body",
       "duration",
     ]);
@@ -258,7 +258,7 @@ describe(useIndexCalendar, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().grouping?.levels).toStrictEqual([
+    expect(getSearch().grouping?.facets).toStrictEqual([
       "body-class",
       "duration",
       "body",
@@ -268,14 +268,14 @@ describe(useIndexCalendar, () => {
   it("writes out a sorted root only when the pick is one of its attributes", async () => {
     const root = { field: "root-body", order: "DESCENDING" } as const;
     const { getSearch, wrapper } = await createSearchWrapper({
-      sorting: { levels: [root] },
+      sorting: { facets: [root] },
     });
     const { result } = renderHook(() => useWriters(), { wrapper });
     const first =
       (field: string) =>
-      (levels: readonly SortLevelInput[]): SortLevelInput[] => [
+      (facets: readonly SortingFacetInput[]): SortingFacetInput[] => [
         { field, order: "ASCENDING" },
-        ...levels.filter((level) => level.field !== field),
+        ...facets.filter((facet) => facet.field !== field),
       ];
 
     await act(async () => {
@@ -283,7 +283,7 @@ describe(useIndexCalendar, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().sorting?.levels).toStrictEqual([
+    expect(getSearch().sorting?.facets).toStrictEqual([
       { field: "duration", order: "ASCENDING" },
       root,
     ]);
@@ -293,7 +293,7 @@ describe(useIndexCalendar, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().sorting?.levels).toStrictEqual([
+    expect(getSearch().sorting?.facets).toStrictEqual([
       { field: "body-class", order: "ASCENDING" },
       { field: "duration", order: "ASCENDING" },
       { field: "body", order: "DESCENDING" },

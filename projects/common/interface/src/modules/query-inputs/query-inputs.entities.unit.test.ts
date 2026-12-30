@@ -34,7 +34,7 @@ describe("query inputs schema", () => {
       "PaginationInput",
       "QueryInput",
       "SelectingInput",
-      "SortLevelInput",
+      "SortingFacetInput",
       "SortingInput",
       "ViewingInput",
     ]) {

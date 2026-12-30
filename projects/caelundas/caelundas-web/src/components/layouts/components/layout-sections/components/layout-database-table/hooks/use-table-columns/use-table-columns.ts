@@ -18,16 +18,23 @@ import type { UseTableColumnsResult } from "./use-table-columns.types";
  */
 export function useTableColumns(
   properties: Readonly<
-    Pick<LayoutDatabaseTableProperties, "columns" | "facets" | "grouping">
+    Pick<
+      LayoutDatabaseTableProperties,
+      "columns" | "grouping" | "valuedAttributes"
+    >
   >,
 ): UseTableColumnsResult {
-  const { columns: columnIds = NO_COLUMNS, facets, grouping } = properties;
+  const {
+    columns: columnIds = NO_COLUMNS,
+    grouping,
+    valuedAttributes,
+  } = properties;
 
   // 🪝 Hooks
   const { resolveColumns } = useTable();
 
   // 🏗 Setup
-  const grouped = grouping.levels.length > 0;
+  const grouped = grouping.facets.length > 0;
 
   // 💪 Handlers
 
@@ -38,9 +45,9 @@ export function useTableColumns(
     columns: useMemo(
       () => [
         grouped ? GROUP_COLUMN : NUMBER_COLUMN,
-        ...resolveColumns(columnIds, createEventGroupFields(facets)),
+        ...resolveColumns(columnIds, createEventGroupFields(valuedAttributes)),
       ],
-      [columnIds, facets, grouped, resolveColumns],
+      [columnIds, valuedAttributes, grouped, resolveColumns],
     ),
   };
 }

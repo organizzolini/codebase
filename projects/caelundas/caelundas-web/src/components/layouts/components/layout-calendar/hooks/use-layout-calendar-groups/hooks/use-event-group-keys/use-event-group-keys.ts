@@ -60,10 +60,10 @@ function closeEventAttributes(
  */
 function matchTimeEntry(
   event: CalendarEventRecord,
-  level: string,
+  facet: string,
   period: DerivedPeriodId,
 ): string[] {
-  const isEnd = level.startsWith("end-");
+  const isEnd = facet.startsWith("end-");
   const edge = isEnd ? event.end : event.start;
 
   if (OPEN_EDGE_TIMES.has(edge.getTime())) {
@@ -75,14 +75,14 @@ function matchTimeEntry(
       (isEnd ? undefined : event.startLocalHour) ??
       readCachedHour(edge, event.timezone);
 
-    return [`${level}-${String(hour).padStart(2, "0")}`];
+    return [`${facet}-${String(hour).padStart(2, "0")}`];
   }
 
   const day =
     (isEnd ? undefined : event.startLocalDay) ??
     readCachedDay(edge, event.timezone);
 
-  return [`${level}-${DAY_PERIODS[period](day)}`];
+  return [`${facet}-${DAY_PERIODS[period](day)}`];
 }
 
 /**
@@ -156,19 +156,19 @@ function readChildrenKeys(
   return matched;
 }
 
-/** Computes an event's group keys at a single normalized grouping level. */
+/** Computes an event's group keys at a single normalized grouping facet. */
 function readGroupKeys(
   event: CalendarEventRecord,
-  level: string,
+  facet: string,
   attributes: AttributeIndex,
 ): string[] {
-  const period = attributes.nodes.has(level)
+  const period = attributes.nodes.has(facet)
     ? undefined
-    : PERIODS_BY_SLUG.get(level);
+    : PERIODS_BY_SLUG.get(facet);
 
   return period === undefined
-    ? readSingleAttributeKey(event, level, attributes)
-    : matchTimeEntry(event, level, period);
+    ? readSingleAttributeKey(event, facet, attributes)
+    : matchTimeEntry(event, facet, period);
 }
 
 /** Resolves a single attribute entry: a field's values, else the value itself. */

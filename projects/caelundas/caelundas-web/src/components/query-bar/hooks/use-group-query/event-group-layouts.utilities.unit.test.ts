@@ -73,13 +73,13 @@ describe("event group layouts utilities", () => {
       }
     });
 
-    it("is true for weekday, hour, an attribute level, and no level", () => {
+    it("is true for weekday, hour, an attribute facet, and no facet", () => {
       expect(isComparable([])).toBe(true);
       expect(isComparable([hour, "end-hour"])).toBe(true);
       expect(isComparable(["weekday", planet, sign])).toBe(true);
     });
 
-    it("is false when any one level is a date that splits the period", () => {
+    it("is false when any one facet is a date that splits the period", () => {
       expect(isComparable([planet, day])).toBe(false);
     });
   });

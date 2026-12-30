@@ -30,7 +30,7 @@ const RULES = filteringParameter([
   filterRule("body", "IS", ["body-mars"]),
 ]);
 
-/** The facets a strip of the toolbar names. */
+/** The valuedAttributes a strip of the toolbar names. */
 async function findStripText(name: string): Promise<null | string> {
   const toolbar = within(await findToolbar());
   const strip = await toolbar.findByRole("group", { name });

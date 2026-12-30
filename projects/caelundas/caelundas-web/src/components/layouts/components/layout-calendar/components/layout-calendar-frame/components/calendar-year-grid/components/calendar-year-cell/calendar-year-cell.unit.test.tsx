@@ -86,7 +86,7 @@ describe(CalendarYearCell, () => {
   it("draws placeholders under its name until its quarter is counted", () => {
     render(
       <CalendarGroupsHarness
-        grouping={{ levels: ["body"] }}
+        grouping={{ facets: ["body"] }}
         groups={GROUPS}
         spans={[{ first: "2025-01-01", last: "2025-03-31" }]}
       >

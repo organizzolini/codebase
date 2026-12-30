@@ -22,7 +22,7 @@ describe(LibraryGroup, () => {
     expect(screen.getByTestId("library-group").className).toBe("library-group");
   });
 
-  it("adds a level when its attribute is checked", async () => {
+  it("adds a facet when its attribute is checked", async () => {
     const onGroups = vi.fn<LibraryGroupProperties["onGroups"]>();
     render(<LibraryGroup onGroups={onGroups} />);
 
@@ -32,7 +32,7 @@ describe(LibraryGroup, () => {
     expect(onGroups).toHaveBeenCalledExactlyOnceWith([LibraryGroupField.Era]);
   });
 
-  it("shows a chip for each level, and its menu removes one", async () => {
+  it("shows a chip for each facet, and its menu removes one", async () => {
     const onGroups = vi.fn<LibraryGroupProperties["onGroups"]>();
     render(
       <LibraryGroup
@@ -49,7 +49,7 @@ describe(LibraryGroup, () => {
     expect(onGroups).toHaveBeenCalledExactlyOnceWith([]);
   });
 
-  it("cannot move the only level in either direction", async () => {
+  it("cannot move the only facet in either direction", async () => {
     render(
       <LibraryGroup
         groups={[LibraryGroupField.Era]}

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useLevelIcons } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons";
+import { useFacetIcons } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-facet-icons/use-facet-icons";
 import { usePendingContents } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-pending-contents/use-pending-contents";
 import { useEventColors } from "../../../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 
@@ -22,33 +22,33 @@ import type {
 // 🧩 Hook
 
 /**
- * The table's rows, with handlers to open, close and load more of a group: grouped, the groups its levels read; ungrouped, its page's events.
+ * The table's rows, with handlers to open, close and load more of a group: grouped, the groups its facets read; ungrouped, its page's events.
  */
 export function useTableRows(
   options: UseTableRowsOptions,
   data: UseTableRowsData,
 ): UseTableRowsResult {
   const { colorOf, events, firstPosition, grouping } = options;
-  const { levels, open } = data;
+  const { facets, open } = data;
   const { dispatch, state } = open;
-  const { failed, groups, loadMore, loadMoreEvents, pages } = levels;
+  const { failed, groups, loadMore, loadMoreEvents, pages } = facets;
 
   // 🪝 Hooks
   const { colorEvents } = useEventColors();
-  const { getLevelIcons } = useLevelIcons();
+  const { getFacetIcons } = useFacetIcons();
   const { getPendingContents } = usePendingContents();
 
   // 🏗 Setup
-  const levelsKey = grouping.levels.join("|");
-  const levelIcons = useMemo(
-    () => getLevelIcons(levelsKey),
-    [getLevelIcons, levelsKey],
+  const facetsKey = grouping.facets.join("|");
+  const facetIcons = useMemo(
+    () => getFacetIcons(facetsKey),
+    [getFacetIcons, facetsKey],
   );
   const rows = useMemo(
     () =>
-      grouping.levels.length === 0
+      grouping.facets.length === 0
         ? toFlatRows(events, firstPosition)
-        : toLevelRows(groups ?? [], {
+        : toFacetRows(groups ?? [], {
             colorEvents: (list) =>
               colorEvents(list, colorOf !== undefined, colorOf),
             expanded: state.expanded,
@@ -64,7 +64,7 @@ export function useTableRows(
       firstPosition,
       getPendingContents,
       groups,
-      grouping.levels.length,
+      grouping.facets.length,
       pages,
       state.expanded,
     ],
@@ -73,7 +73,7 @@ export function useTableRows(
   // 💪 Handlers
   const handlers = useMemo(
     () => ({
-      // A list that is a level of groups pages the groups; any other is a group's events.
+      // A list that is a facet of groups pages the groups; any other is a group's events.
       more: (listId: string) => {
         const read = pages.has(listId) ? loadMore : loadMoreEvents;
         read(listId);
@@ -88,13 +88,13 @@ export function useTableRows(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { levelIcons, more: handlers.more, rows, toggle: handlers.toggle };
+  return { facetIcons, more: handlers.more, rows, toggle: handlers.toggle };
 }
 
 // 🔏 Private Functions
 
 /**
- * A group's next level as pending items, with a row to show more when pages are left; none until the level is loaded.
+ * A group's next facet as pending items, with a row to show more when pages are left; none until the facet is loaded.
  */
 function listChildren(
   group: LoadedGroup,
@@ -102,7 +102,7 @@ function listChildren(
   pages: ReadonlyMap<string, PageData>,
 ): Pending[] {
   const { children } = group;
-  const level = pages.get(group.id);
+  const facet = pages.get(group.id);
   const items: Pending[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
@@ -110,17 +110,17 @@ function listChildren(
     items.push({ depth, group: child });
   }
 
-  if (children !== null && level !== undefined && level.page < level.count) {
+  if (children !== null && facet !== undefined && facet.page < facet.count) {
     items.push({
       row: {
         depth,
         groupId: group.id,
         id: `${group.id}|more`,
         kind: "more",
-        next: Math.min(level.size, level.total - children.length),
-        remaining: level.total - children.length,
+        next: Math.min(facet.size, facet.total - children.length),
+        remaining: facet.total - children.length,
         shown: children.length,
-        total: level.total,
+        total: facet.total,
       },
     });
   }
@@ -178,51 +178,9 @@ function listEvents(
 }
 
 /**
- * The rows of a table that is not grouped: its page's events, numbered from where the page starts.
- */
-function toFlatRows(
-  events: readonly CalendarEventRecord[],
-  firstPosition = 1,
-): TableRowModel[] {
-  const rows: TableRowModel[] = [];
-
-  for (const [index, record] of events.entries()) {
-    rows.push({
-      depth: 0,
-      id: record.id,
-      kind: "event",
-      position: firstPosition + index,
-      record,
-    });
-  }
-
-  return rows;
-}
-
-/**
- * A group as the node its row reads, holding the nodes of its loaded children beneath it, which the colors walk.
- */
-function toGroupNode(group: LoadedGroup): EventGroupNode {
-  const root = toNode(group);
-  const pending = [{ group, node: root }];
-
-  // A queue rather than a recursion keeps the call stack flat.
-  for (const { group: parent, node } of pending) {
-    for (const child of parent.children ?? []) {
-      const next = toNode(child);
-
-      node.children.push(next);
-      pending.push({ group: child, node: next });
-    }
-  }
-
-  return root;
-}
-
-/**
  * The table's rows, depth first: each group loaded, then what is open beneath it, and a row to show more where pages are left.
  */
-function toLevelRows(
+function toFacetRows(
   groups: readonly LoadedGroup[],
   view: Readonly<{
     colorEvents: (
@@ -284,6 +242,48 @@ function toLevelRows(
   }
 
   return rows;
+}
+
+/**
+ * The rows of a table that is not grouped: its page's events, numbered from where the page starts.
+ */
+function toFlatRows(
+  events: readonly CalendarEventRecord[],
+  firstPosition = 1,
+): TableRowModel[] {
+  const rows: TableRowModel[] = [];
+
+  for (const [index, record] of events.entries()) {
+    rows.push({
+      depth: 0,
+      id: record.id,
+      kind: "event",
+      position: firstPosition + index,
+      record,
+    });
+  }
+
+  return rows;
+}
+
+/**
+ * A group as the node its row reads, holding the nodes of its loaded children beneath it, which the colors walk.
+ */
+function toGroupNode(group: LoadedGroup): EventGroupNode {
+  const root = toNode(group);
+  const pending = [{ group, node: root }];
+
+  // A queue rather than a recursion keeps the call stack flat.
+  for (const { group: parent, node } of pending) {
+    for (const child of parent.children ?? []) {
+      const next = toNode(child);
+
+      node.children.push(next);
+      pending.push({ group: child, node: next });
+    }
+  }
+
+  return root;
 }
 
 /**

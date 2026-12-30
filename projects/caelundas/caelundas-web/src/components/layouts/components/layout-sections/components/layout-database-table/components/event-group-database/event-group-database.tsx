@@ -16,11 +16,11 @@ import type { ReactNode } from "react";
 export interface EventGroupDatabaseProperties {
   className?: string;
   column: TableColumn;
+  facetIcons?: readonly (string | undefined)[] | undefined;
   /**
    * The column's place in the table, which picks its count.
    */
   index: number;
-  levelIcons?: readonly (string | undefined)[] | undefined;
   /**
    * Colors by group id; absent when colors are off.
    */
@@ -40,8 +40,8 @@ export function EventGroupDatabase(
   const {
     className,
     column,
+    facetIcons = [],
     index,
-    levelIcons = [],
     nodeColors,
     onToggle,
     row,
@@ -80,7 +80,7 @@ export function EventGroupDatabase(
         >
           <Chevron aria-hidden="true" />
           <AttributeLead
-            icon={levelIcons[row.node.level]}
+            icon={facetIcons[row.node.level]}
             id={row.node.key ?? undefined}
             label={row.node.label}
           />

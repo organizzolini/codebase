@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 export interface DatabaseListNodesProperties {
   className?: string;
   columns: readonly TableColumn[];
-  levelIcons: readonly (string | undefined)[];
+  facetIcons: readonly (string | undefined)[];
   /** Colors by group id; absent when colors are off. */
   nodeColors: ReadonlyMap<string, string> | undefined;
   nodes: readonly DatabaseListNode[];
@@ -35,7 +35,7 @@ export function DatabaseListNodes(
   properties: Readonly<DatabaseListNodesProperties>,
 ): ReactNode {
   const { className, nodes, ...shared } = properties;
-  const { columns, levelIcons, nodeColors, onMore, onToggle, timeZone } =
+  const { columns, facetIcons, nodeColors, onMore, onToggle, timeZone } =
     shared;
 
   // 🪝 Hooks
@@ -103,7 +103,7 @@ export function DatabaseListNodes(
               heading={{ count, filter: "", metrics: [], name: label }}
               icon={
                 <AttributeLead
-                  icon={levelIcons[level]}
+                  icon={facetIcons[level]}
                   id={key ?? undefined}
                   label={label}
                 />

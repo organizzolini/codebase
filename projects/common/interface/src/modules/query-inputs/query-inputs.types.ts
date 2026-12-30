@@ -28,24 +28,24 @@ export interface FilterTreeLimits {
 /** A query as the resolver receives it after validation. */
 export interface QueryInputValue {
   filtering?: null | undefined | { root: FilterNodeValue };
-  grouping?: null | undefined | { levels: string[] };
+  grouping?: null | undefined | { facets: string[] };
   pagination: { page: number; size: number };
   path?: null | string[] | undefined;
   selecting?: null | undefined | { attributes: string[] };
   sorting?:
     | null
     | undefined
-    | { levels: { field: string; order: "ascending" | "descending" }[] };
+    | { facets: { field: string; order: "ascending" | "descending" }[] };
   viewing?: null | undefined | { view: string };
 }
 
 /** The most a query may ask of one API. */
 export interface QueryLimits {
-  groupingLevels: number;
+  groupingFacets: number;
   pageSize: number;
   pathLength: number;
   selectingAttributes: number;
-  sortingLevels: number;
+  sortingFacets: number;
 }
 
 /** A raw filter node, or its condition, before validation. */

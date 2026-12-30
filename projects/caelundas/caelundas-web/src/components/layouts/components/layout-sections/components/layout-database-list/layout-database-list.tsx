@@ -1,5 +1,5 @@
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { LayoutDatabaseListSkeleton } from "../../../../../layouts-skeleton/components/skeleton-body/components/layout-database-list-skeleton/layout-database-list-skeleton";
@@ -35,10 +35,10 @@ export function LayoutDatabaseList(
   // The table's own reads: the list only draws its rows as cards.
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
-  const levels = useGroupLevels(tree, open.read, open.prune);
-  useLayoutSync({ levels, open, query: tree?.query });
-  const { levelIcons, more, rows, toggle } = useTableRows(properties, {
-    levels,
+  const facets = useGroupFacets(tree, open.read, open.prune);
+  useLayoutSync({ facets, open, query: tree?.query });
+  const { facetIcons, more, rows, toggle } = useTableRows(properties, {
+    facets,
     open,
   });
   const { nodeColors, nodes } = useLayoutDatabaseList(properties, rows);
@@ -51,7 +51,7 @@ export function LayoutDatabaseList(
 
   // 🏁 Early Returns
   // A grouped list is loading until the load's tree lands.
-  if (grouping.levels.length > 0 && tree === null) {
+  if (grouping.facets.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"
@@ -71,14 +71,14 @@ export function LayoutDatabaseList(
     >
       <div className="flex h-full flex-col border-t">
         <LayoutGroupsError
-          error={levels.error}
-          onRetry={levels.retry}
+          error={facets.error}
+          onRetry={facets.retry}
           subject="list"
         />
         <div className="min-h-0 flex-1 overflow-auto p-2">
           <DatabaseListNodes
             columns={columns}
-            levelIcons={levelIcons}
+            facetIcons={facetIcons}
             nodeColors={nodeColors}
             nodes={nodes}
             onMore={more}

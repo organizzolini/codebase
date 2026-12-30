@@ -1,3 +1,16 @@
+## 0.0.164 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.158
+- Updated codometer-output to 0.0.163
+- Updated codometer-input to 0.0.161
+- Updated codometer-core to 0.0.162
+
 ## 0.0.163 (2026-12-30)
 
 ### 🧱 Updated Dependencies
