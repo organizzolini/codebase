@@ -42,7 +42,7 @@ export const DEFAULT_COLUMN_IDS: readonly string[] = ["name", "start", "end"];
 export const NO_COLUMNS: readonly string[] = [];
 
 /**
- * How far a group row indents per facet.
+ * How far a group row indents per level.
  */
 export const INDENT_REM = 1.25;
 

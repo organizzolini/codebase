@@ -47,7 +47,7 @@ export function useGroupRegistration(
 
 // 🔏 Private Functions
 
-/** The id and facet of every group a layout draws, at every facet, in tree order. */
+/** The id and level of every group a layout draws, at every level, in tree order. */
 function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   ids: string[];
   levels: number[];

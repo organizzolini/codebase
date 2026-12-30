@@ -18,7 +18,7 @@ const SHAPES = [
 // 🔑 Public Constants
 
 /**
- * How far a group's pill indents per facet, in rem.
+ * How far a group's pill indents per level, in rem.
  */
 export const INDENT_REM = 0.75;
 

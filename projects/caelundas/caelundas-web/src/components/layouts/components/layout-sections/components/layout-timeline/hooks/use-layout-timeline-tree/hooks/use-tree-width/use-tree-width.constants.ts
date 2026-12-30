@@ -8,7 +8,7 @@
 export const MAX_TREE_SHARE = 0.6;
 
 /**
- * What a nesting facet indents a row by.
+ * What a nesting level indents a row by.
  */
 export const INDENT_WIDTH = 14;
 

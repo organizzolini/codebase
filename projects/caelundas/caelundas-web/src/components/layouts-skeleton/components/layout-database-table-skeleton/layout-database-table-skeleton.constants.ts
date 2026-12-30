@@ -39,7 +39,7 @@ export const TABLE_HEADS = [
 ] as const;
 
 /**
- * How far a group indents per facet, in rem.
+ * How far a group indents per level, in rem.
  */
 export const INDENT_REM = 1.25;
 
