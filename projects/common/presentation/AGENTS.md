@@ -229,7 +229,8 @@ The display strip ticks its picks in its menu alone, with no facet of its own.
 The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
-`focusSearch` for its search box where nothing else focuses it.
+`focusSearch` for its search box where nothing else focuses it, and `listClassName`
+for its rows, which scroll by themselves unless what holds them does, as the sheet.
 
 A menu's search box is a combobox: Up and Down highlight a row while typing goes
 on, skipping disabled rows. Enter picks a row that can be picked, a branch with
