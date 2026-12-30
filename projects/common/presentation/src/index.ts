@@ -218,7 +218,6 @@ export * from "./components/ui/toggle";
 export * from "./components/ui/toggle-group";
 export * from "./components/ui/tooltip";
 // Hooks
-export * from "./hooks/use-media-query";
 export * from "./hooks/use-mobile";
 // Utilities
 export * from "./lib/utils";
