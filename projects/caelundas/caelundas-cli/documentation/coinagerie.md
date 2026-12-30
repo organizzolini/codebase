@@ -72,7 +72,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dubhe**: Alpha Ursae Majoris, a bright catalog star that skyfield unit tests use as a fixture.
 - **duodecuple**: Stellium of twelve bodies in conjunction, labeled duodecuple stellium and assigned its own symbol in the stellium constants.
 - **dusk**: Evening twilight moment when the Sun sinks through a depression angle, closing civil, nautical, or astronomical evening light.
-- **earth**: Home planet of the observer, whose orbit sets perihelion and aphelion and whose shadow causes lunar eclipses.
+- **earth**: Home planet of the observer, whose orbit sets perihelion and aphelion and whose shadow causes lunar eclipses; a body of the events its turning, orbit, distance or shadow makes.
 - **ecl**: The ecliptic in Swiss Ephemeris's `SE_ECL_NUT`, the calculation the true obliquity of date is read from.
 - **eclipse**: Obscuration of the Sun or Moon by Earth's or the Moon's shadow, detected as begin, maximum, and end moments.
 - **ecliptic**: Plane of Earth's orbit against which every body's longitude and latitude are measured, the zodiac's reference frame.
@@ -190,7 +190,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pholus**: The centaur Pholus, tracked beside Chiron as a body in the ephemeris and the attribute tree.
 - **physical**: Describes the 29 bodies that exist in the sky, luminaries, planets and minor planets, as against the calculated points.
 - **pisces**: Zodiac sign spanning 330 to 360 degrees of longitude, named in the skyfield seed as Psc.
-- **planet**: Attribute category grouping the bodies events are about. Unlike the astronomical term, it includes the Sun and Moon. Named Planet in the events seed data.
+- **planet**: The Body Type of Mercury to Pluto and the Earth. The Sun and Moon are Luminaries instead, though astrology often calls them planets.
 - **planetary**: Describes phase and direction events of the non-luminary planets, such as Mercury's conjunctions or Mars's opposition.
 - **pleiade**: Stem of Pleiades, the star cluster M45 tracked as a deep-sky point.
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
