@@ -60,7 +60,7 @@ export interface ArrangementSheetProperties extends Pick<
 // 🧩 Component
 
 /**
- * Renders the strips' compact form: a sheet of Group, Filter and Sort, the rest behind a fourth button.
+ * Renders the strips' compact form: a sheet of every strip, opened from a bar.
  */
 export function ArrangementSheet(
   properties: Readonly<ArrangementSheetProperties>,

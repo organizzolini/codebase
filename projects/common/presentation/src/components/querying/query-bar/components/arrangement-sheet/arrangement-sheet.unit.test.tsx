@@ -39,10 +39,10 @@ function draw(properties: Partial<ArrangementSheetProperties> = {}): void {
   );
 }
 
-/** The fourth button's entries, opened. */
+/** The ellipsis's list, opened. */
 async function openRest(): Promise<string[]> {
-  fireEvent.click(screen.getByRole("button", { name: /more:/u }));
-  const rest = await screen.findByTestId("sheet-rest");
+  fireEvent.click(screen.getByRole("button", { name: "All options" }));
+  const rest = await screen.findByTestId("sheet-list");
 
   return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
     (entry) => entry.dataset["entry"] ?? "",
@@ -103,7 +103,7 @@ describe(ArrangementSheet, () => {
     expect(screen.queryByText("The first facet only colors.")).toBeNull();
   });
 
-  it("leaves out the strips a page hides, and lists its own entries last", async () => {
+  it("leaves out the strips a page hides, and lists its own entries first on a phone", async () => {
     draw({
       entries: [{ label: "Sky", render: () => <p>Altitude</p> }],
       hidden: ["group", "sort", "page"],
@@ -111,9 +111,10 @@ describe(ArrangementSheet, () => {
 
     expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
     await expect(openRest()).resolves.toStrictEqual([
-      "Layout",
-      "Display",
       "Sky",
+      "Filter",
+      "Display",
+      "Layout",
     ]);
   });
 
