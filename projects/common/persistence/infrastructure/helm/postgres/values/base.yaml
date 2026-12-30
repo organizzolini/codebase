@@ -38,7 +38,9 @@ cluster:
   imagePullSecrets:
     - ghcr-pull
   storage:
-    size: 40Gi
+    # Room for a second copy of the largest project, which a `replace` sync writes
+    # before it drops the first. It can only grow.
+    size: 80Gi
     storageClass: linode-block-storage-retain
   resources:
     # Equal, so Postgres is the last pod the kernel kills under memory pressure.
