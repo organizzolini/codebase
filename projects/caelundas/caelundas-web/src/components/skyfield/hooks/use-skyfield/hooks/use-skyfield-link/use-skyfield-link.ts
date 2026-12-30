@@ -4,6 +4,10 @@ import { useEffect, useRef as useReference } from "react";
 import { readDates, readRules } from "@codebase/presentation";
 
 import { filteringSchema } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useConstellationName } from "../../../use-constellation-name/use-constellation-name";
 import { useSkyfieldOverrides } from "../../../use-skyfield-overrides/use-skyfield-overrides";
 import { useSkyfieldFraming } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
@@ -87,17 +91,19 @@ function describeSkyfieldProblems(
       normalizeConstellationName,
     ).map((name) => `The skyfield has no constellation named ${name}`),
   ];
-  const limit = Math.max(
-    2,
+  // The bottom edge stops where the map does, its lowest altitude.
+  const bottomPolar = Math.min(
+    90 - SKYFIELD_ALTITUDES[options.projection].minimum,
     Math.abs(options.latitudeDegrees) -
-      Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, options.bottomAltitudeDegrees) -
-      POLE_MARGIN_DEGREES,
+      Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, options.bottomAltitudeDegrees),
   );
+  const limit = Math.max(2, bottomPolar - POLE_MARGIN_DEGREES);
 
   // A cut of the margin alone is what every view of the pole has.
   if (
     !options.interactive &&
     !options.off &&
+    SKYFIELD_PROJECTION_FAMILIES[options.projection] === "polar" &&
     options.latitudeDegrees !== 0 &&
     Math.min(90, options.verticalFieldOfViewDegrees) - limit >
       POLE_MARGIN_DEGREES

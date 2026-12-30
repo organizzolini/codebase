@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 
@@ -33,6 +33,11 @@ vi.mock(
 );
 
 describe(useSkyfieldLink, () => {
+  afterEach(() => {
+    chosen.overrides = {};
+    vi.restoreAllMocks();
+  });
+
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({});
     const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
@@ -51,6 +56,50 @@ describe(useSkyfieldLink, () => {
       const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
 
       expect(result.current.options).toMatchObject(chosen.overrides);
+    },
+  );
+
+  it.each([
+    ["gnomonic", 90, "84.0"],
+    ["gnomonic", 40, "39.0"],
+    ["stereographic", 40, "39.0"],
+  ] as const)(
+    "names the field of view the %s map really has from latitude %d",
+    async (projection, latitudeDegrees, limit) => {
+      const warn = vi.spyOn(console, "warn").mockReturnValue();
+
+      chosen.overrides = {
+        latitudeDegrees,
+        projection,
+        verticalFieldOfViewDegrees: 90,
+      };
+
+      const { wrapper } = await createSearchWrapper({});
+
+      renderHook(() => useSkyfieldLink(), { wrapper });
+
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        `The skyfield's field of view was reduced to ${limit} degrees to keep the pole off screen`,
+      );
+    },
+  );
+
+  it.each(["equirectangular", "mercator"])(
+    "warns of no pole on a %s map",
+    async (projection) => {
+      const warn = vi.spyOn(console, "warn").mockReturnValue();
+
+      chosen.overrides = {
+        latitudeDegrees: 40,
+        projection,
+        verticalFieldOfViewDegrees: 90,
+      };
+
+      const { wrapper } = await createSearchWrapper({});
+
+      renderHook(() => useSkyfieldLink(), { wrapper });
+
+      expect(warn).not.toHaveBeenCalled();
     },
   );
 });

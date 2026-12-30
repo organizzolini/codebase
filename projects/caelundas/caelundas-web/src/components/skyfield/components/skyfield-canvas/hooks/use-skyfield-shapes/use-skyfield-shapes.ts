@@ -113,7 +113,7 @@ function figureShapes(
 }
 
 /**
- * The boundary circle, the ecliptic, the shared constellation borders and the
+ * The map edge, the ecliptic, the shared constellation borders and the
  * ticks or pie meridians between signs.
  */
 function groundShapes(
@@ -130,11 +130,10 @@ function groundShapes(
     dash: [6, 4],
     width: options.eclipticWidth,
   } as const;
-  const edge = view.mapEdgeRadius;
 
-  if (options.interactive && edge !== undefined) {
+  if (options.interactive) {
     shapes.push({
-      arcs: [{ ...view.frame.origin, radius: edge }],
+      ...outlineMap(view),
       kind: "path",
       stroke: scaleStroke(
         { ...ecliptic, alpha: Math.max(options.eclipticOpacity, 0.25) },
@@ -213,6 +212,41 @@ function groupByColor(
   STARS_BY_COLOR.set(stars, groups);
 
   return groups;
+}
+
+/** The outline a map ends at: a rectangle, or a circle or an ellipse. */
+function outlineMap({
+  frame: { origin },
+  mapEdge: { halfHeight, halfWidth, isRectangle },
+}: SkyfieldView): Pick<SkyfieldPath, "arcs" | "closed" | "runs"> {
+  if (!isRectangle) {
+    return {
+      arcs: [
+        {
+          ...origin,
+          radius: halfHeight,
+          ...(halfWidth !== halfHeight && { radiusX: halfWidth }),
+        },
+      ],
+    };
+  }
+
+  const left = origin.x - halfWidth;
+  const right = origin.x + halfWidth;
+  const top = origin.y - halfHeight;
+  const bottom = origin.y + halfHeight;
+
+  return {
+    closed: true,
+    runs: [
+      [
+        { x: left, y: top },
+        { x: right, y: top },
+        { x: right, y: bottom },
+        { x: left, y: bottom },
+      ],
+    ],
+  };
 }
 
 /** One color's stars on the canvas: a path of dots, then any Pleiades. */

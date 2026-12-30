@@ -244,7 +244,12 @@ async function settle(milliseconds = 500): Promise<void> {
 }
 
 const FOCUSED = { layout: "skyfield", "skyfield.focus": "body:mars" };
-const ON_SCREEN = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+const ON_SCREEN = {
+  altitudeDegrees: 20,
+  longitudeDegrees: 10,
+  projection: "stereographic",
+  zoom: 2,
+} as const;
 
 /** The explorer over a hit index of its own, as the layout wires them. */
 function useExplorer(): ReturnType<typeof useSkyfieldExplorer> {
@@ -856,6 +861,7 @@ describe(useSkyfieldExplorer, () => {
     publishSkyfieldCameraPose({
       altitudeDegrees: 30,
       longitudeDegrees: 20,
+      projection: "stereographic",
       zoom: 3,
     });
     fireEvent.wheel(surface, { deltaX: 0, deltaY: -30 });

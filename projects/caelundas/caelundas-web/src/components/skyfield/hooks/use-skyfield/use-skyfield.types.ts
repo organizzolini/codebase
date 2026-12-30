@@ -82,6 +82,8 @@ export interface SkyfieldOverrides {
   signPie: boolean;
   /** `skyfield.opacity`: how opaque the whole sky is drawn, from 0 to 1. */
   skyOpacity: number;
+  /** Declination an equirectangular map is true to scale at. */
+  standardParallelDegrees: number;
   /** Whether star hover info cards are enabled in the Skyfield layout. */
   starCards: boolean;
   /** Whether catalog stars are drawn on the skyfield. Defaults to true. */

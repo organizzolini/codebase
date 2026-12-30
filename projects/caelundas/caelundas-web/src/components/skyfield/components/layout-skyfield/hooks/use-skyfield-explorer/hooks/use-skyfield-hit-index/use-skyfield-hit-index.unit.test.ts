@@ -93,6 +93,30 @@ describe(useSkyfieldHitIndex, () => {
     });
   });
 
+  it("leaves out a planet beyond a Mercator map's cut-off", () => {
+    const { result } = renderHook(() => useSkyfieldHitIndex());
+    const body = { color: "#ffffff", radius: 7 };
+    const { items } = result.current.readHitIndex({
+      constellations: [],
+      lines: false,
+      view: createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            bodies: [
+              { ...body, name: "Mars", point: [6, 20], slug: "mars" },
+              { ...body, name: "Venus", point: [6, 89.5], slug: "venus" },
+            ],
+          },
+        ),
+        createSkyfieldFrame({ projection: "mercator" }),
+      ),
+      wheelShapes: [],
+    });
+
+    expect(items).toMatchObject([{ kind: "body", slug: "mars" }]);
+  });
+
   it("leaves out a body off a half-sky map", () => {
     const { result } = renderHook(() => useSkyfieldHitIndex());
     const body = { color: "#ffffff", radius: 7 };

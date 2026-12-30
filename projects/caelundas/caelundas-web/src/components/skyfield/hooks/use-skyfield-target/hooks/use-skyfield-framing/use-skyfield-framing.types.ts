@@ -19,7 +19,13 @@ export type FramingProjection = Pick<
   UseSkyfieldGeometryResult,
   "clampNumber" | "eclipticToEquatorial"
 > &
-  Pick<UseSkyfieldProjectionResult, "projectSkyPoint" | "unprojectScreenPoint">;
+  Pick<
+    UseSkyfieldProjectionResult,
+    | "centerPlaneFrame"
+    | "computeMapEdge"
+    | "projectSkyPoint"
+    | "unprojectScreenPoint"
+  >;
 
 /**
  * What useSkyfieldFraming returns.

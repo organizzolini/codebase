@@ -7,6 +7,10 @@ import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-s
 import { useSkyfieldFraming } from "./use-skyfield-framing";
 
 import type {
+  SkyfieldFrame,
+  SkyPoint,
+} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+import type {
   SkyfieldCameraPose,
   SkyfieldEquatorialPoint,
 } from "../../../use-skyfield/skyfield.types";
@@ -20,7 +24,8 @@ const { frameSkyfieldTarget, listTargetBodySlugs, locateSkyfieldTarget } =
 const { eclipticToEquatorial } = renderHook(() => useSkyfieldGeometry()).result
   .current;
 const {
-  computePolarView,
+  computeCameraView,
+  computeMapEdge,
   createPlaneFrame,
   projectSkyPoint,
   unprojectScreenPoint,
@@ -30,6 +35,21 @@ const VIEWPORT = { height: 800, width: 1280 };
 
 function atLongitude(longitude: number): { x: number; y: number } {
   return onPlane(eclipticToEquatorial(longitude));
+}
+
+/** Where the camera draws points of the sky. */
+function drawPoints(
+  pose: Readonly<SkyfieldCameraPose>,
+  points: readonly SkyPoint[],
+  context: Readonly<SkyfieldFramingContext>,
+): { x: number; y: number }[] {
+  return points.map(
+    (point) =>
+      projectSkyPoint(viewOf(pose, context), point) ?? {
+        x: Number.NaN,
+        y: Number.NaN,
+      },
+  );
 }
 
 function expectCentered(
@@ -150,15 +170,24 @@ function toScreen(
   const screen =
     sky &&
     projectSkyPoint(
-      computePolarView(pose, context.viewport, {
+      computeCameraView(pose, context.viewport, {
         pole: context.plane.pole,
         projection: context.plane.projection,
         siderealDegrees: context.siderealDegrees,
+        standardParallelDegrees: context.plane.standardParallelDegrees,
       }),
       sky,
     );
 
   return screen ?? { x: Number.NaN, y: Number.NaN };
+}
+
+/** The frame the camera draws a pose on. */
+function viewOf(
+  pose: Readonly<SkyfieldCameraPose>,
+  { plane, siderealDegrees, viewport }: Readonly<SkyfieldFramingContext>,
+): SkyfieldFrame {
+  return computeCameraView(pose, viewport, { ...plane, siderealDegrees });
 }
 
 const PAIR: SkyfieldTarget = {
@@ -427,6 +456,119 @@ describe(useSkyfieldFraming, () => {
         frameSkyfieldTarget({ hipparcosNumber: 1, kind: "star" }, context),
       ).toBeUndefined();
     });
+
+    it.each(["equirectangular", "mercator"] as const)(
+      "centers a star on the %s map, whichever pole is chosen",
+      (projection) => {
+        for (const point of [
+          [0.01, -60],
+          [23.99, 20],
+          [2.5, 89.3],
+        ] as const) {
+          const [rightAscensionHours, declinationDegrees] = point;
+          const context = makeContext({
+            findStar: () => ({ declinationDegrees, rightAscensionHours }),
+            plane: createPlaneFrame(VIEWPORT, { pole: "south", projection }),
+          });
+          const pose = frame({ hipparcosNumber: 1, kind: "star" }, context);
+          const [place] = drawPoints(pose, [point], context);
+
+          expect(pose.altitudeDegrees).toBeCloseTo(declinationDegrees, 6);
+          expect(place?.x).toBeCloseTo(640, 6);
+          expect(place?.y).toBeCloseTo(400, 6);
+        }
+      },
+    );
+
+    it.each<{
+      name: string;
+      points: readonly [SkyPoint, SkyPoint];
+      projection: "equirectangular" | "mercator";
+    }>(
+      (["equirectangular", "mercator"] as const).flatMap((projection) => [
+        {
+          name: "a pair across right ascension 0h",
+          points: [
+            [23, 10],
+            [1, -5],
+          ],
+          projection,
+        },
+        {
+          name: "a pair a third of the sky apart",
+          points: [
+            [20, 50],
+            [4, -30],
+          ],
+          projection,
+        },
+      ]),
+    )("fits $name on the $projection map", ({ points, projection }) => {
+      const [[firstHours, firstDegrees], [secondHours, secondDegrees]] = points;
+      const contextTurned = (hours: number): SkyfieldFramingContext =>
+        makeContext({
+          bodies: new Map<string, SkyPoint>([
+            ["mars", [(firstHours + hours) % 24, firstDegrees]],
+            ["venus", [(secondHours + hours) % 24, secondDegrees]],
+          ]),
+          plane: createPlaneFrame(VIEWPORT, { projection }),
+        });
+      const context = contextTurned(0);
+      const pose = frame(PAIR, context);
+      const places = drawPoints(pose, points, context);
+      const [middle] = drawPoints(pose, [[0, pose.altitudeDegrees]], context);
+
+      for (const { x, y } of places) {
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(1280);
+        expect(y).toBeGreaterThan(0);
+        expect(y).toBeLessThan(800);
+      }
+
+      // Framed the short way, about 0h, and as close as a pair about 12h.
+      expect(Math.abs((middle?.x ?? 0) - 640)).toBeLessThan(100);
+      expect(pose.zoom).toBeCloseTo(frame(PAIR, contextTurned(12)).zoom, 9);
+    });
+
+    it.each(["equirectangular", "mercator"] as const)(
+      "fits the whole %s map with a margin, centered on the equator",
+      (projection) => {
+        const context = makeContext({
+          plane: createPlaneFrame(VIEWPORT, {
+            projection,
+            standardParallelDegrees: 40,
+          }),
+        });
+        const pose = frame({ kind: "sky", slug: "whole" }, context);
+        const { halfHeight, halfWidth } = computeMapEdge(viewOf(pose, context));
+
+        expect(pose.altitudeDegrees).toBeCloseTo(0, 9);
+        expect(halfWidth).toBeLessThan(640);
+        expect(halfHeight).toBeLessThan(400);
+        // As large as fits, short of the margin or of the widest zoom.
+        expect(Math.max(halfWidth / 640, halfHeight / 400)).toBeGreaterThan(
+          0.8,
+        );
+      },
+    );
+
+    it.each([
+      ["orthographic", "north", 0.5, 0.5],
+      ["gnomonic", "south", -5.5, 5.5],
+      ["stereographic", "north", -60, -45],
+    ] as const)(
+      "stops the altitude at what the %s map shows about the %s pole",
+      (projection, pole, declinationDegrees, altitude) => {
+        const context = makeContext({
+          findStar: () => ({ declinationDegrees, rightAscensionHours: 2 }),
+          plane: createPlaneFrame(VIEWPORT, { pole, projection }),
+        });
+
+        expect(
+          frame({ hipparcosNumber: 1, kind: "star" }, context).altitudeDegrees,
+        ).toBeCloseTo(altitude, 6);
+      },
+    );
 
     it("wraps the longitude without rounding it", () => {
       const context = makeContext({

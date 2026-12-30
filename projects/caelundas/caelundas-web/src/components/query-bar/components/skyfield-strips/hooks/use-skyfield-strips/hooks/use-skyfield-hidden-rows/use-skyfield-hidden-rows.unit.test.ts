@@ -5,6 +5,7 @@ import {
   createListedBody,
   createListedConstellation,
 } from "../../../../../../../../../testing/browser/skyfield-scene";
+import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
@@ -15,8 +16,11 @@ import { useSkyfieldHiddenRows } from "./use-skyfield-hidden-rows";
 
 import type { SkyfieldDetailsSnapshot } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 
-const { findSkyfieldHiddenReason } = renderHook(() => useSkyfieldHiddenRows())
-  .result.current;
+const { listTargetBodySlugs } = renderHook(() => useSkyfieldFraming()).result
+  .current;
+const { findSkyfieldHiddenReason } = renderHook(() =>
+  useSkyfieldHiddenRows(listTargetBodySlugs),
+).result.current;
 
 /** A loaded sky: all listed, only Lyra's figure drawn. */
 const LYRA: SkyfieldDetailsSnapshot = {
@@ -42,7 +46,9 @@ const LYRA: SkyfieldDetailsSnapshot = {
 
 describe(useSkyfieldHiddenRows, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useSkyfieldHiddenRows());
+    const { result } = renderHook(() =>
+      useSkyfieldHiddenRows(listTargetBodySlugs),
+    );
 
     expect(result.current).toStrictEqual({
       findSkyfieldHiddenReason: expect.any(Function) as unknown,

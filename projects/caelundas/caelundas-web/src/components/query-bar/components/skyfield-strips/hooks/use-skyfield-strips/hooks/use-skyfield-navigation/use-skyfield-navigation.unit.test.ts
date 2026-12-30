@@ -57,6 +57,7 @@ const BASE_SETTINGS = {
   signPie: false,
   signs: undefined,
   skyOpacity: DEFAULT_OPTIONS.skyOpacity,
+  standardParallelDegrees: DEFAULT_OPTIONS.standardParallelDegrees,
   starCards: false,
   stars: true,
   starScale: DEFAULT_OPTIONS.starScale,
@@ -107,6 +108,33 @@ describe(useSkyfieldNavigation, () => {
         toValue(strip),
       ),
     ).toStrictEqual(["2026-12-01 00:00 · 1d/s", "45°", "-74°", "1×"]);
+  });
+
+  it.each([
+    ["orthographic", -45],
+    ["gnomonic", -40],
+    ["equirectangular", -90],
+  ] as const)("steps a %s map no lower than %d", (projection, lowest) => {
+    const change = vi.fn<(next: Record<string, unknown>) => void>();
+    const stepDown = (
+      bottomAltitudeDegrees: number,
+    ): (() => void) | undefined =>
+      renderHook(() =>
+        useSkyfieldNavigation({
+          centerAltitude: 0,
+          change,
+          controls: {
+            toSkyParameterChange: (key, value) => ({ [key]: value }),
+          },
+          playback: BASE_PLAYBACK,
+          settings: { ...BASE_SETTINGS, bottomAltitudeDegrees, projection },
+        }),
+      ).result.current.strips[0]?.facets[0]?.onPress;
+
+    stepDown(lowest + 1)?.();
+
+    expect(change).toHaveBeenCalledWith({ "skyfield.altBottom": lowest });
+    expect(stepDown(lowest)).toBeUndefined();
   });
 
   it("steps altitude, longitude, zoom, and playback speed, loop, and reset controls", () => {

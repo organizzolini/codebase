@@ -50,7 +50,9 @@ export interface SkyfieldCurve<Row> {
 /** How one frame maps the sky to the screen. */
 export interface SkyfieldFrame {
   center: ScreenPoint;
-  /** Where the chosen pole falls. */
+  /** Declination of a cylindrical map's center line, 0 on others. */
+  centerDeclinationDegrees: number;
+  /** Where the chosen pole, or the middle of a cylindrical map, falls. */
   origin: ScreenPoint;
   /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;
@@ -58,13 +60,23 @@ export interface SkyfieldFrame {
   projection: SkyfieldProjectionName;
   /** Screen turn of right ascension 0h, which points up at zero. */
   rotationDegrees: number;
-  /** Pixels at 90° from the pole. */
+  /** Two radians' pixels where the map is true to scale. */
   scale: number;
+  /** Declination an equirectangular map is true to scale at. */
+  standardParallelDegrees: number;
   /** Set in the zoomed-out tuning view alone. */
   tuning?: SkyfieldTuning;
   viewport: Viewport;
   /** Multiplies star dots. */
   zoom: number;
+}
+
+/** Where a map ends, as distances from its origin. */
+export interface SkyfieldMapEdge {
+  halfHeight: number;
+  halfWidth: number;
+  /** An ellipse otherwise. */
+  isRectangle: boolean;
 }
 
 /** A point of the sky that shows. */
@@ -95,8 +107,7 @@ export interface SkyfieldView {
   /** The frame it was projected on. */
   frame: SkyfieldFrame;
   hexadecans: readonly SkyfieldCurve<unknown>[];
-  /** Radius about the pole of the map edge. */
-  mapEdgeRadius: number | undefined;
+  mapEdge: SkyfieldMapEdge;
   /** The Moon's angle east of the Sun, if both show. */
   moonPhaseDegrees: number | undefined;
   seasonArc: readonly SkyfieldCurve<{ color: string }>[];
@@ -131,6 +142,7 @@ export interface UseSkyfieldViewResult {
 
 /** A frame, and how sky coordinates fall on it. */
 export interface ViewPlane {
+  crossesSeam: ViewProjection["crossesSeam"];
   frame: SkyfieldFrame;
   projectCoordinates: ViewProjection["projectCoordinates"];
 }
@@ -144,7 +156,10 @@ export interface Viewport {
 /** The projection a view is made with. */
 export type ViewProjection = Pick<
   UseSkyfieldProjectionResult,
-  "computeEclipticLongitude" | "projectCoordinates" | "projectSkyPoint"
+  | "computeEclipticLongitude"
+  | "computeMapEdge"
+  | "crossesSeam"
+  | "projectCoordinates"
 >;
 
 /** One row of one of the sky's lists. */

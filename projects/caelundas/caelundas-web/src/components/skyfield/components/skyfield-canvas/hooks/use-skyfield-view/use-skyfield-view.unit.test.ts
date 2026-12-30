@@ -154,7 +154,68 @@ describe(useSkyfieldView, () => {
         createSkyfieldFrame(frame),
       );
 
-      expect(view.mapEdgeRadius).toBeCloseTo(radius, 9);
+      expect(view.mapEdge).toStrictEqual({
+        halfHeight: expect.closeTo(radius, 9) as number,
+        halfWidth: expect.closeTo(radius, 9) as number,
+        isRectangle: false,
+      });
+    });
+
+    it.each([0, 40])(
+      "splits a curve at the side edge of a map centered at %d degrees",
+      (centerDeclinationDegrees) => {
+        const frame = createSkyfieldFrame({
+          centerDeclinationDegrees,
+          projection: "equirectangular",
+        });
+        // Right ascension 12h is in the middle, so 0h is at both edges.
+        const runs =
+          runsOf(
+            [
+              [22, 10],
+              [23, 10],
+              [1, 10],
+              [2, 10],
+            ],
+            frame,
+          )?.runs ?? [];
+
+        expect(runs.map((run) => run.length)).toStrictEqual([2, 2]);
+
+        for (const run of runs) {
+          const places = run.map(({ x }) => x);
+
+          // An hour and a half at most, of the 24 across.
+          expect(Math.max(...places) - Math.min(...places)).toBeLessThan(
+            (100 * Math.PI) / 16,
+          );
+        }
+      },
+    );
+
+    it("keeps a curve whole beside a pole at the top of the map", () => {
+      const curve = runsOf(
+        [
+          [7, 88],
+          [17, 88],
+        ],
+        createSkyfieldFrame({ projection: "equirectangular" }),
+      );
+
+      expect(curve?.runs.map((run) => run.length)).toStrictEqual([2]);
+    });
+
+    it("bounds a cylindrical map by a rectangle", () => {
+      const { mapEdge } = projectSkyfield(
+        createSkyfieldScene(),
+        createSkyfieldFrame({ projection: "equirectangular" }),
+      );
+
+      expect(mapEdge).toStrictEqual({
+        halfHeight: expect.closeTo(25 * Math.PI, 9) as number,
+        halfWidth: expect.closeTo(50 * Math.PI, 9) as number,
+        isRectangle: true,
+      });
     });
 
     it("shows nothing of a lone point or a curve off the canvas", () => {

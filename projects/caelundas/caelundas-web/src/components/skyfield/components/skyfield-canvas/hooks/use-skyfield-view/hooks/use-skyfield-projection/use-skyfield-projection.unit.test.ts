@@ -13,12 +13,16 @@ import type {
 
 const {
   blendFrames,
+  centerPlaneFrame,
   computeBackdropView,
+  computeCameraView,
   computeEclipticLongitude,
-  computePolarView,
+  computeMapEdge,
   computeTuningView,
   createPlaneFrame,
+  crossesSeam,
   isOnCanvas,
+  measureTurn,
   projectCoordinates,
   projectSkyPoint,
   unprojectScreenPoint,
@@ -32,17 +36,20 @@ const BACKDROP_SETTINGS: Parameters<typeof computeBackdropView>[0] = {
   pole: "north",
   projection: "stereographic",
   siderealDegrees: 0,
+  standardParallelDegrees: 0,
   verticalFieldOfViewDegrees: 90,
 };
 
 const FRAME: SkyfieldFrame = {
   center: { x: 0, y: 0 },
+  centerDeclinationDegrees: 0,
   origin: { x: 0, y: 0 },
   outerPolarDegrees: 135,
   pole: "north",
   projection: "stereographic",
   rotationDegrees: 0,
   scale: 100,
+  standardParallelDegrees: 0,
   viewport: VIEWPORT,
   zoom: 1,
 };
@@ -57,9 +64,29 @@ const PROJECTIONS = [
 
 const POLES = ["north", "south"] as const;
 
+/** A map about (600, 400), of 100 pixels a radian. */
+const CYLINDER: SkyfieldFrame = {
+  ...FRAME,
+  origin: { x: 600, y: 400 },
+  projection: "equirectangular",
+  // Right ascension 6h, or 90 degrees, in the middle.
+  rotationDegrees: 90,
+  scale: 200,
+};
+
+const CYLINDERS = [
+  { maximum: 90, projection: "equirectangular" },
+  { maximum: 89, projection: "mercator" },
+] as const;
+
 /** The declination some degrees from a pole. */
 function declinationFrom(pole: SkyfieldPole, polarDegrees: number): number {
   return pole === "north" ? 90 - polarDegrees : polarDegrees - 90;
+}
+
+/** A Mercator map's height at a declination, in radians. */
+function mercatorHeight(degrees: number): number {
+  return Math.log(Math.tan(Math.PI / 4 + (degrees * Math.PI) / 360));
 }
 
 function project(frame: SkyfieldFrame, point: SkyPoint): ScreenPoint {
@@ -88,12 +115,16 @@ describe(useSkyfieldProjection, () => {
 
     expect(result.current).toStrictEqual({
       blendFrames: expect.any(Function) as unknown,
+      centerPlaneFrame: expect.any(Function) as unknown,
       computeBackdropView: expect.any(Function) as unknown,
+      computeCameraView: expect.any(Function) as unknown,
       computeEclipticLongitude: expect.any(Function) as unknown,
-      computePolarView: expect.any(Function) as unknown,
+      computeMapEdge: expect.any(Function) as unknown,
       computeTuningView: expect.any(Function) as unknown,
       createPlaneFrame: expect.any(Function) as unknown,
+      crossesSeam: expect.any(Function) as unknown,
       isOnCanvas: expect.any(Function) as unknown,
+      measureTurn: expect.any(Function) as unknown,
       projectCoordinates: expect.any(Function) as unknown,
       projectSkyPoint: expect.any(Function) as unknown,
       unprojectScreenPoint: expect.any(Function) as unknown,
@@ -212,7 +243,13 @@ describe(useSkyfieldProjection, () => {
           rotationDegrees: -211.5,
         };
 
+        const polars: number[] = [maximum];
+
         for (let polar = 0.1; polar < maximum; polar += 0.7) {
+          polars.push(polar);
+        }
+
+        for (const polar of polars) {
           const point: SkyPoint = [
             (polar * 5) % 24,
             declinationFrom(pole, polar),
@@ -220,7 +257,8 @@ describe(useSkyfieldProjection, () => {
           const [hours, declination] = unproject(frame, project(frame, point));
 
           expect(((hours - point[0] + 36) % 24) - 12).toBeCloseTo(0, 9);
-          expect(declination).toBeCloseTo(point[1], 9);
+          // At the orthographic rim a rounding error grows to its square root.
+          expect(declination).toBeCloseTo(point[1], polar === maximum ? 4 : 9);
         }
       },
     );
@@ -266,12 +304,17 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
-  describe(computePolarView, () => {
+  describe(computeCameraView, () => {
     it("reproduces the camera translate at the default altitude and zoom", () => {
-      const frame = computePolarView(
+      const frame = computeCameraView(
         { altitudeDegrees: 45, longitudeDegrees: -74, zoom: 1 },
         VIEWPORT,
-        { pole: "north", projection: "stereographic", siderealDegrees: 120 },
+        {
+          pole: "north",
+          projection: "stereographic",
+          siderealDegrees: 120,
+          standardParallelDegrees: 0,
+        },
       );
 
       expect(frame.origin.x).toBe(600);
@@ -283,10 +326,15 @@ describe(useSkyfieldProjection, () => {
     });
 
     it("zooms about the screen centre and turns with the longitude", () => {
-      const frame = computePolarView(
+      const frame = computeCameraView(
         { altitudeDegrees: 45, longitudeDegrees: -64, zoom: 2 },
         VIEWPORT,
-        { pole: "north", projection: "stereographic", siderealDegrees: 0 },
+        {
+          pole: "north",
+          projection: "stereographic",
+          siderealDegrees: 0,
+          standardParallelDegrees: 0,
+        },
       );
 
       expect(frame.zoom).toBe(2);
@@ -298,15 +346,15 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
-  describe("computePolarView in every projection", () => {
+  describe("computeCameraView in every projection", () => {
     const viewAt = (
       altitudeDegrees: number,
       settings: Pick<SkyfieldFrame, "pole" | "projection">,
     ): SkyfieldFrame =>
-      computePolarView(
+      computeCameraView(
         { altitudeDegrees, longitudeDegrees: -74, zoom: 1 },
         VIEWPORT,
-        { ...settings, siderealDegrees: 0 },
+        { ...settings, siderealDegrees: 0, standardParallelDegrees: 0 },
       );
 
     it.each(PROJECTIONS)(
@@ -449,6 +497,347 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
+  describe("projectSkyPoint on a cylindrical map", () => {
+    it("draws an even grid with right ascension growing to the left", () => {
+      expect(project(CYLINDER, [6, 0])).toStrictEqual({ x: 600, y: 400 });
+      expect(project(CYLINDER, [9, 0]).x).toBeCloseTo(
+        600 - (100 * Math.PI) / 4,
+        9,
+      );
+      expect(project(CYLINDER, [6, 45]).y).toBeCloseTo(
+        400 - (100 * Math.PI) / 4,
+        9,
+      );
+    });
+
+    it("narrows the grid to be true to scale at the standard parallel", () => {
+      const frame = { ...CYLINDER, standardParallelDegrees: 60 };
+
+      expect(project(frame, [9, 0]).x).toBeCloseTo(
+        600 - (100 * Math.PI) / 8,
+        9,
+      );
+      expect(project(frame, [6, 45]).y).toBe(project(CYLINDER, [6, 45]).y);
+    });
+
+    it("stretches a Mercator map toward the poles, whatever the parallel", () => {
+      const frame = {
+        ...CYLINDER,
+        projection: "mercator",
+        standardParallelDegrees: 60,
+      } as const;
+      const { x, y } = project(frame, [9, 60]);
+
+      expect(x).toBeCloseTo(600 - (100 * Math.PI) / 4, 9);
+      expect(y).toBeCloseTo(400 - 100 * mercatorHeight(60), 9);
+    });
+
+    it("draws a Mercator map up to 89 degrees and no farther", () => {
+      const frame = { ...CYLINDER, projection: "mercator" } as const;
+
+      expect(project(frame, [6, 89]).y).toBeCloseTo(
+        400 - 100 * mercatorHeight(89),
+        6,
+      );
+      expect(project(frame, [6, -89]).y).toBeCloseTo(
+        400 + 100 * mercatorHeight(89),
+        6,
+      );
+      expect(projectSkyPoint(frame, [6, 89.001])).toBeUndefined();
+      expect(projectSkyPoint(frame, [6, -90])).toBeUndefined();
+      expect(projectSkyPoint(CYLINDER, [6, 90])).toBeDefined();
+    });
+
+    it.each(CYLINDERS)(
+      "slides the whole $projection map sideways as the sky turns",
+      ({ projection }) => {
+        const frame = { ...CYLINDER, projection };
+        const turned = { ...frame, rotationDegrees: 80 };
+        const step = (100 * 10 * Math.PI) / 180;
+
+        for (const point of [
+          [6, 0],
+          [2, 70],
+          [11, -45],
+        ] as const) {
+          const from = project(frame, point);
+          const to = project(turned, point);
+
+          expect(to.x - from.x).toBeCloseTo(step, 9);
+          expect(to.y).toBe(from.y);
+        }
+      },
+    );
+
+    it.each(CYLINDERS)(
+      "puts the center declination of an oblique $projection map in its middle",
+      ({ projection }) => {
+        const frame = {
+          ...CYLINDER,
+          centerDeclinationDegrees: 30,
+          projection,
+        };
+        const { x, y } = project(frame, [6, 30]);
+
+        expect(x).toBeCloseTo(600, 9);
+        expect(y).toBeCloseTo(400, 9);
+        // The meridian stays upright, and north stays up.
+        expect(project(frame, [6, 50]).x).toBeCloseTo(600, 9);
+        expect(project(frame, [6, 50]).y).toBeLessThan(400);
+        expect(project(frame, [7, 30]).x).toBeLessThan(600);
+      },
+    );
+
+    it.each(
+      CYLINDERS.flatMap((row) =>
+        [0, 30, -75, 90].map((centerDeclinationDegrees) => ({
+          ...row,
+          centerDeclinationDegrees,
+        })),
+      ),
+    )(
+      "returns every point of a $projection map centered at $centerDeclinationDegrees",
+      ({ centerDeclinationDegrees, projection }) => {
+        const frame = {
+          ...CYLINDER,
+          centerDeclinationDegrees,
+          projection,
+          rotationDegrees: -211.5,
+          standardParallelDegrees: 40,
+        };
+
+        // An oblique Mercator map leaves out the sky about its own poles.
+        const drawn = Array.from({ length: 200 }, (_, index): SkyPoint => [
+          (index * 5.3) % 24,
+          88 - index * 0.88,
+        ]).filter((point) => projectSkyPoint(frame, point) !== undefined);
+
+        expect(drawn.length).toBeGreaterThan(190);
+
+        for (const point of drawn) {
+          const [hours, declination] = unproject(frame, project(frame, point));
+
+          expect(((hours - point[0] + 36) % 24) - 12).toBeCloseTo(0, 7);
+          expect(declination).toBeCloseTo(point[1], 7);
+        }
+      },
+    );
+
+    it.each(CYLINDERS)(
+      "finds the $projection sky up to the map's edge and none past it",
+      ({ projection }) => {
+        const frame = { ...CYLINDER, projection };
+        const { halfHeight, halfWidth } = computeMapEdge(frame);
+
+        for (const [x, y] of [
+          [halfWidth, 0],
+          [-halfWidth, 0],
+          [0, halfHeight],
+          [0, -halfHeight],
+        ] as const) {
+          const at = (share: number): SkyPoint | undefined =>
+            unprojectScreenPoint(frame, {
+              x: 600 + x * share,
+              y: 400 + y * share,
+            });
+
+          expect(at(1)).toBeDefined();
+          expect(at(1.001)).toBeUndefined();
+        }
+      },
+    );
+  });
+
+  describe("computeCameraView on a cylindrical map", () => {
+    it.each(CYLINDERS)(
+      "centers the $projection view on the altitude as a declination",
+      ({ projection }) => {
+        const settings = {
+          pole: "south",
+          projection,
+          siderealDegrees: 120,
+          standardParallelDegrees: 20,
+        } as const;
+        const camera = { altitudeDegrees: 30, longitudeDegrees: -64, zoom: 2 };
+        const frame = computeCameraView(camera, VIEWPORT, settings);
+        const polar = computeCameraView(camera, VIEWPORT, {
+          ...settings,
+          projection: "stereographic",
+        });
+
+        expect(frame).toMatchObject({
+          center: { x: 600, y: 400 },
+          centerDeclinationDegrees: 30,
+          origin: { x: 600, y: 400 },
+          standardParallelDegrees: 20,
+          zoom: 2,
+        });
+        // One turn and one scale for every map.
+        expect(frame.rotationDegrees).toBe(polar.rotationDegrees);
+        expect(frame.scale).toBe(polar.scale);
+
+        const [hours, declination] = unproject(frame, frame.center);
+
+        // 180 + the sidereal angle of the place.
+        expect(hours * 15).toBeCloseTo(310, 9);
+        expect(declination).toBeCloseTo(30, 9);
+      },
+    );
+  });
+
+  describe("computeBackdropView on a cylindrical map", () => {
+    const TALL = { height: 1200, width: 400 };
+
+    it.each(CYLINDERS)(
+      "spans the window from the bottom declination of the $projection map",
+      ({ projection }) => {
+        const frame = computeBackdropView(
+          {
+            ...BACKDROP_SETTINGS,
+            bottomAltitudeDegrees: -20,
+            latitudeDegrees: 0,
+            projection,
+            siderealDegrees: 30,
+            verticalFieldOfViewDegrees: 50,
+          },
+          TALL,
+        );
+
+        // Right ascension 210 degrees is in the middle.
+        expect(project(frame, [14, -20])).toStrictEqual({
+          x: 200,
+          y: expect.closeTo(1200, 9) as number,
+        });
+        expect(project(frame, [14, 30]).y).toBeCloseTo(0, 9);
+        expect(frame.centerDeclinationDegrees).toBe(0);
+        expect(frame.zoom).toBe(1);
+      },
+    );
+
+    it.each([
+      ["equirectangular", { bottomAltitudeDegrees: 60 }, 60, 90],
+      ["mercator", { bottomAltitudeDegrees: 60 }, 60, 89],
+      ["equirectangular", { bottomAltitudeDegrees: 120 }, 89, 90],
+      ["mercator", { bottomAltitudeDegrees: 120 }, 88, 89],
+      ["mercator", { bottomAltitudeDegrees: -90 }, -89, 1],
+      ["equirectangular", { verticalFieldOfViewDegrees: 200 }, 0, 90],
+      ["equirectangular", { verticalFieldOfViewDegrees: 1 }, 0, 2],
+    ] as const)(
+      "keeps the %s band %o on the map",
+      (projection, set, low, high) => {
+        const frame = computeBackdropView(
+          { ...BACKDROP_SETTINGS, ...set, projection },
+          TALL,
+        );
+
+        expect(project(frame, [12, low]).y).toBeCloseTo(1200, 6);
+        expect(project(frame, [12, high]).y).toBeCloseTo(0, 6);
+      },
+    );
+
+    it.each(CYLINDERS)(
+      "fills a wide window with the $projection map, cropping the top",
+      ({ projection }) => {
+        const frame = computeBackdropView(
+          {
+            ...BACKDROP_SETTINGS,
+            bottomAltitudeDegrees: -80,
+            projection,
+            standardParallelDegrees: 50,
+          },
+          { height: 300, width: 3000 },
+        );
+
+        expect(2 * computeMapEdge(frame).halfWidth).toBeCloseTo(3000, 6);
+        expect(project(frame, [12, -80]).y).toBeCloseTo(300, 6);
+        expect(project(frame, [12, 10]).y).toBeLessThan(0);
+      },
+    );
+  });
+
+  describe(computeMapEdge, () => {
+    it.each(PROJECTIONS)(
+      "is a circle about the pole of a $projection map",
+      ({ maximum, projection }) => {
+        const frame = { ...FRAME, outerPolarDegrees: 179, projection };
+        const polar = Math.min(135, maximum);
+        const radius = Math.abs(project(frame, [0, 90 - polar]).y);
+
+        expect(computeMapEdge(frame)).toStrictEqual({
+          halfHeight: expect.closeTo(radius, 9) as number,
+          halfWidth: expect.closeTo(radius, 9) as number,
+          isRectangle: false,
+        });
+      },
+    );
+
+    it.each([
+      ["equirectangular", Math.PI / 2, 0.5],
+      ["mercator", mercatorHeight(89), 1],
+    ] as const)("is the rectangle of a %s map", (projection, height, width) => {
+      expect(
+        computeMapEdge({
+          ...CYLINDER,
+          centerDeclinationDegrees: 40,
+          projection,
+          standardParallelDegrees: 60,
+        }),
+      ).toStrictEqual({
+        halfHeight: expect.closeTo(100 * height, 6) as number,
+        halfWidth: expect.closeTo(100 * width * Math.PI, 9) as number,
+        isRectangle: true,
+      });
+    });
+  });
+
+  describe(crossesSeam, () => {
+    it("tells a line across the seam from one across the middle", () => {
+      const at = (hours: number): ScreenPoint => project(CYLINDER, [hours, 10]);
+
+      // The edges are 12 hours from the middle, at 18h.
+      expect(crossesSeam(CYLINDER, at(17), at(19))).toBe(true);
+      expect(crossesSeam(CYLINDER, at(19), at(17))).toBe(true);
+      expect(crossesSeam(CYLINDER, at(5), at(7))).toBe(false);
+    });
+
+    it("leaves a line near a map's pole whole", () => {
+      const at = (hours: number): ScreenPoint => project(CYLINDER, [hours, 88]);
+
+      expect(crossesSeam(CYLINDER, at(1), at(11))).toBe(false);
+    });
+
+    it("finds none on a polar map", () => {
+      expect(crossesSeam(FRAME, { x: -900, y: 0 }, { x: 900, y: 0 })).toBe(
+        false,
+      );
+    });
+  });
+
+  describe(measureTurn, () => {
+    it("is the pole's height above the middle, or a radian's width", () => {
+      const pole = { ...FRAME, origin: { x: 0, y: -250 } };
+
+      expect(measureTurn(pole)).toBe(250);
+      expect(
+        measureTurn({ ...CYLINDER, standardParallelDegrees: 60 }),
+      ).toBeCloseTo(50, 9);
+    });
+  });
+
+  describe(centerPlaneFrame, () => {
+    it("brings a sky point to the middle of a cylindrical plane alone", () => {
+      const plane = createPlaneFrame(VIEWPORT, { projection: "mercator" });
+      const { x, y } = project(centerPlaneFrame(plane, [23, 89.5]), [23, 89.5]);
+
+      expect(x).toBeCloseTo(0, 6);
+      expect(y).toBeCloseTo(0, 6);
+
+      const polar = createPlaneFrame(VIEWPORT);
+
+      expect(centerPlaneFrame(polar, [23, 60])).toBe(polar);
+    });
+  });
+
   describe(blendFrames, () => {
     const from = {
       ...FRAME,
@@ -499,6 +888,43 @@ describe(useSkyfieldProjection, () => {
       });
       expect(half.scale).toBeCloseTo(200, 9);
       expect(half.zoom).toBeCloseTo(2, 9);
+    });
+  });
+
+  describe("blendFrames between maps", () => {
+    const glideFrom = (from: SkyfieldFrame): SkyfieldTransition => ({
+      from,
+      progress: 0.5,
+      startedAt: 0,
+      turnDegrees: 0,
+    });
+
+    it("moves the center and the standard parallel along", () => {
+      const to = {
+        ...CYLINDER,
+        centerDeclinationDegrees: 40,
+        standardParallelDegrees: 30,
+      };
+
+      expect(blendFrames(glideFrom(CYLINDER), to)).toMatchObject({
+        centerDeclinationDegrees: 20,
+        standardParallelDegrees: 15,
+      });
+    });
+
+    it("never reaches farther than a half-sky map draws", () => {
+      const half = {
+        ...FRAME,
+        outerPolarDegrees: 90,
+        projection: "orthographic",
+      } as const;
+      const blended = blendFrames(
+        glideFrom({ ...FRAME, outerPolarDegrees: 179 }),
+        half,
+      );
+
+      expect(blended.outerPolarDegrees).toBe(90);
+      expect(computeMapEdge(blended).halfWidth).toBeCloseTo(50, 9);
     });
   });
 

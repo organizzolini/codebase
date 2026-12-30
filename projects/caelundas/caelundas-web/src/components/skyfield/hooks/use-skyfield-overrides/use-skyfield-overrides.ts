@@ -96,6 +96,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       OPACITY_RANGE,
       DEFAULT_OPTIONS.skyOpacity,
     ),
+    standardParallelDegrees: DEFAULT_OPTIONS.standardParallelDegrees,
     starCards: z.boolean().catch(false).parse(search["skyfield.starCards"]),
     stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
     starScale: readNumber(

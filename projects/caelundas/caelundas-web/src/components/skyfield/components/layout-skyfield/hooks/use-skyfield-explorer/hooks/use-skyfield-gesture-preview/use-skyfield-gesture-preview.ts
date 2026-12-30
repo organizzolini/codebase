@@ -3,18 +3,20 @@ import { useMemo } from "react";
 import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OPTIONS,
-  MAXIMUM_ALTITUDE_OFFSET_DEGREES,
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  MINIMUM_ALTITUDE_OFFSET_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../../skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import {
   EXPLORER_COMMIT_MILLISECONDS,
   POLE_FLIP_BLEND_PIXELS,
 } from "../../use-skyfield-explorer.constants";
 
+import type { SkyfieldProjectionName } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
@@ -36,6 +38,7 @@ import type {
  */
 export function useSkyfieldGesturePreview(
   toCameraPose: UseSkyfieldPendingWriteResult["toCameraPose"],
+  projection: SkyfieldProjectionName,
 ): UseSkyfieldGesturePreviewResult {
   // 🪝 Hooks
   const { clampNumber, roundAngle, wrapLongitude } = useSkyfieldGeometry();
@@ -49,6 +52,7 @@ export function useSkyfieldGesturePreview(
       clampNumber,
       getSkyfieldCameraPose,
       getSkyfieldProjection,
+      projection,
       publishLiveSkyfieldCamera,
       roundAngle,
       toCameraPose,
@@ -81,6 +85,7 @@ export function useSkyfieldGesturePreview(
     clampNumber,
     getSkyfieldCameraPose,
     getSkyfieldProjection,
+    projection,
     publishLiveSkyfieldCamera,
     roundAngle,
     toCameraPose,
@@ -122,11 +127,13 @@ function gestureStart(
     return state.pending;
   }
 
+  const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[pose.projection];
+
   return {
     bottomAltitudeDegrees: camera.clampNumber(
-      camera.roundAngle(pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES),
-      MINIMUM_ALTITUDE_OFFSET_DEGREES,
-      MAXIMUM_ALTITUDE_OFFSET_DEGREES,
+      camera.roundAngle(pose.altitudeDegrees - offset),
+      minimum - offset,
+      maximum - offset,
     ),
     longitudeDegrees: camera.wrapLongitude(pose.longitudeDegrees),
     verticalFieldOfViewDegrees: clampFieldOfView(
@@ -141,11 +148,12 @@ function hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean {
   return state.commitTimer !== undefined && state.panned;
 }
 
-/** Computes a panned skyfield camera position from pixel deltas, reversing rotation beyond the pole and about the south one. */
+/** Computes a panned camera position from pixel deltas, reversing rotation beyond a polar map's pole and about the south one. */
 function panPosition(
   {
     clampNumber,
     getSkyfieldProjection,
+    projection,
     roundAngle,
     wrapLongitude,
   }: Readonly<PreviewCamera>,
@@ -157,12 +165,15 @@ function panPosition(
 ): SkyfieldViewPosition {
   const height = Math.max(1, surface?.clientHeight ?? 800);
   const degreesPerPixel = current.verticalFieldOfViewDegrees / height;
-  const projection = getSkyfieldProjection();
+  const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[projection];
+  const drawn =
+    SKYFIELD_PROJECTION_FAMILIES[projection] === "polar"
+      ? getSkyfieldProjection()
+      : undefined;
   const poleY =
-    projection &&
-    projection.canvas.getBoundingClientRect().top +
-      projection.view.frame.origin.y;
-  const poleSign = projection?.view.frame.pole === "south" ? -1 : 1;
+    drawn &&
+    drawn.canvas.getBoundingClientRect().top + drawn.view.frame.origin.y;
+  const poleSign = drawn?.view.frame.pole === "south" ? -1 : 1;
   const horizontalDirection =
     poleY === undefined
       ? 1
@@ -174,8 +185,8 @@ function panPosition(
       roundAngle(
         current.bottomAltitudeDegrees + delta.deltaY * degreesPerPixel,
       ),
-      MINIMUM_ALTITUDE_OFFSET_DEGREES,
-      MAXIMUM_ALTITUDE_OFFSET_DEGREES,
+      minimum - offset,
+      maximum - offset,
     ),
     longitudeDegrees: wrapLongitude(
       current.longitudeDegrees +

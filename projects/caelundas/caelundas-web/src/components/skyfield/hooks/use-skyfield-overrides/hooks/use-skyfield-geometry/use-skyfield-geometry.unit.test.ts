@@ -93,7 +93,12 @@ describe(useSkyfieldGeometry, () => {
   });
 
   describe("toPoseSearch", () => {
-    const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+    const pose = {
+      altitudeDegrees: 20,
+      longitudeDegrees: 10,
+      projection: "stereographic",
+      zoom: 2,
+    } as const;
 
     it("writes a pose as link keys", () => {
       expect(toPoseSearch(pose)).toStrictEqual({
@@ -103,11 +108,21 @@ describe(useSkyfieldGeometry, () => {
       });
     });
 
+    it("counts the altitude of a cylindrical map from the equator", () => {
+      const map = { ...pose, projection: "mercator" } as const;
+
+      expect(toPoseSearch(map)["skyfield.altBottom"]).toBe(20);
+      expect(
+        toPoseSearch({ ...map, altitudeDegrees: 0 })["skyfield.altBottom"],
+      ).toBeUndefined();
+    });
+
     it("leaves a default out of the link", () => {
       expect(
         toPoseSearch({
           altitudeDegrees: 45,
           longitudeDegrees: -74,
+          projection: "stereographic",
           zoom: 1,
         }),
       ).toStrictEqual({

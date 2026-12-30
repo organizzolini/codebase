@@ -15,14 +15,13 @@ import {
 import { createElement } from "react";
 
 import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { SKYFIELD_ALTITUDES } from "../../../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import {
   ALTITUDE_STEP_FRACTION,
   DEFAULT_OPTIONS,
   LONGITUDE_STEP_FRACTION,
-  MAXIMUM_ALTITUDE_OFFSET_DEGREES,
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  MINIMUM_ALTITUDE_OFFSET_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
   SKYFIELD_PLAYBACK_SPEEDS,
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
@@ -108,11 +107,12 @@ function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
       Math.round(settings.verticalFieldOfViewDegrees * ALTITUDE_STEP_FRACTION),
     ),
   );
+  const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[settings.projection];
   const stepAltitude = (delta: number): void => {
     const next = clampNumber(
       roundAngle(settings.bottomAltitudeDegrees + delta),
-      MINIMUM_ALTITUDE_OFFSET_DEGREES,
-      MAXIMUM_ALTITUDE_OFFSET_DEGREES,
+      minimum - offset,
+      maximum - offset,
     );
 
     change(controls.toSkyParameterChange("skyfield.altBottom", next));
@@ -144,13 +144,13 @@ function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
     nextIcon: ChevronUp,
     nextLabel: "Pan up",
     onNext:
-      settings.bottomAltitudeDegrees >= MAXIMUM_ALTITUDE_OFFSET_DEGREES
+      settings.bottomAltitudeDegrees >= maximum - offset
         ? undefined
         : () => {
             stepAltitude(step);
           },
     onPrevious:
-      settings.bottomAltitudeDegrees <= MINIMUM_ALTITUDE_OFFSET_DEGREES
+      settings.bottomAltitudeDegrees <= minimum - offset
         ? undefined
         : () => {
             stepAltitude(-step);

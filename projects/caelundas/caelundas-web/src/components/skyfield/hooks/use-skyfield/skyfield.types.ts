@@ -173,6 +173,11 @@ export interface SkyfieldDignityStyle {
   reason: string;
 }
 
+/** The camera pose on screen, and its altitude's map. */
+export interface SkyfieldDrawnPose extends SkyfieldCameraPose {
+  projection: SkyfieldProjectionName;
+}
+
 /** A point on the celestial sphere. */
 export interface SkyfieldEquatorialPoint {
   declinationDegrees: number;
@@ -252,16 +257,25 @@ export interface SkyfieldPlaybackState {
   speed: SkyfieldPlaybackSpeed;
 }
 
-/** The celestial pole a sky is drawn about. */
-export type SkyfieldPole = "north" | "south";
-
-/** The map projections a sky is drawn in. */
-export type SkyfieldProjectionName =
+/** The map projections drawn about a pole. */
+export type SkyfieldPolarProjectionName =
   | "azimuthalEquidistant"
   | "gnomonic"
   | "lambertEqualArea"
   | "orthographic"
   | "stereographic";
+
+/** The celestial pole a sky is drawn about. */
+export type SkyfieldPole = "north" | "south";
+
+/** A disc about a pole, or an unrolled cylinder. */
+export type SkyfieldProjectionFamily = "cylindrical" | "polar";
+
+/** The map projections a sky is drawn in. */
+export type SkyfieldProjectionName =
+  | "equirectangular"
+  | "mercator"
+  | SkyfieldPolarProjectionName;
 
 /** How one synodic stage looks and reads. */
 export interface SkyfieldSynodicStyle {

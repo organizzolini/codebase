@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **1m**:
 - **6h**:
 - **abbreviate**: To write a duration's units by their short symbols, `8 y 11 mo 3 w`, rather than by name; every span under a day does, and a compact one always.
+- **about**: Around a pole: `projectAboutPole` and `unprojectAboutPole` map the sky around the chosen one.
 - **air**: One of the four sign elements used as a filter field, with a value of fire, earth, air or water.
 - **almanac**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
@@ -23,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **apside**: Stem of Apsides, the Moon's nearest and farthest points, in the glyph key for its Advancing and Retreating values.
 - **aquarius**: Zodiac sign and constellation name whose sign glyph maps to its icon file in the calendar glyphs.
 - **ascension**: Celestial east-west coordinate (`rightAscensionHours`) used for star, body, and focus calculations in `skyfield-details.utilities.ts`.
+- **asinh**: The inverse hyperbolic sine, which turns a latitude's tangent into its height on a Mercator map.
 - **aspect**: Angular relationship between two bodies, such as a conjunction or a harmonic, filtered and colored as an attribute.
 - **asteroid**:
 - **astraea**: The event glyph for the minor planet Astraea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -76,6 +78,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
+- **cylinder**: The surface a cylindrical map is unrolled from; `projectOntoCylinder` and `unprojectFromCylinder` map to and from it.
+- **cylindrical**: A map projection unrolled into a rectangle with north up (`equirectangular`, `mercator`), centered on any declination.
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
 - **darken**: The year's half of shortening days, value and event Darkening, drawn with its own glyph.
 - **darker**: The year's half from autumn to spring equinox, when nights outlast days, drawn with its own glyph.
@@ -116,11 +120,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equatorial**: Right ascension and declination coordinates converted from ecliptic longitude by `eclipticToEquatorial`.
 - **equidistant**: Part of azimuthal equidistant, the sky map whose distances from the pole are true to scale.
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle values.
+- **equirectangular**: The cylindrical projection with declinations evenly spaced, true to scale at its standard parallel.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **fall**: Weak dignity of a planet opposite its exaltation, drawn as an orange skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
+- **family**: The shape of map a projection draws, polar or cylindrical (`SkyfieldProjectionFamily`).
 - **fault**: Why a link's filter rule is refused, which the error screen then states.
 - **few**:
 - **filterable**:
@@ -192,6 +198,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **makemake**: The event glyph for the trans-Neptunian dwarf planet Makemake, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **malefic**:
 - **mantissa**:
+- **mercator**: The cylindrical projection that keeps angles true, drawn to 89° from its center line as the poles are endlessly far.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
 - **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
@@ -220,6 +227,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: The viewer position on Earth, from which local times, horizons and eclipses are measured.
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own SVG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
+- **onto**: To the surface a point is projected on, as in `projectOntoCylinder`.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own SVG icon in the glyph set.
 - **orcus**: The event glyph for the trans-Neptunian object Orcus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -274,6 +282,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **repeller**: The Dipole Repeller, a void that galaxies stream away from, a deep-sky point with its own mark in the attribute menus.
 - **retain**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
+- **rim**: The outermost line of a sky map, where `RIM_TOLERANCE` allows for rounding.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
 - **rotation**: The screen turn of right ascension 0h in a skyfield frame, in degrees, as in `rotationDegrees`.
 - **sagittarius**:
@@ -295,7 +304,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own SVG icon in the glyph set.
 - **shapley**: The Shapley Attractor, the supercluster of galaxies beyond the Great Attractor, named for the astronomer Harlow Shapley.
-- **sidereal**: Local sidereal time as an angle, which turns the sky; `computePolarView` and `computeBackdropView` take it.
+- **sidereal**: Local sidereal time as an angle, which turns the sky; `computeCameraView` and `computeBackdropView` take it.
+- **sinh**: The hyperbolic sine, which turns a height on a Mercator map back into a latitude's tangent.
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
 - **sizer**:

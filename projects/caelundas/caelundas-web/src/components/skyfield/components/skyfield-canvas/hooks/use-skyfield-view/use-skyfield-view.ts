@@ -1,10 +1,7 @@
 import { useMemo } from "react";
 
 import { useSkyfieldProjection } from "./hooks/use-skyfield-projection/use-skyfield-projection";
-import {
-  POLAR_VIEW_OUTER_DEGREES,
-  SKY_COORDINATES,
-} from "./skyfield-projection.constants";
+import { SKY_COORDINATES } from "./skyfield-projection.constants";
 
 import type {
   SkyfieldScene,
@@ -36,12 +33,21 @@ export function useSkyfieldView(
   const { almanac, bodies, sky } = scene;
 
   // 🪝 Hooks
-  const { computeEclipticLongitude, projectCoordinates, projectSkyPoint } =
-    useSkyfieldProjection();
+  const {
+    computeEclipticLongitude,
+    computeMapEdge,
+    crossesSeam,
+    projectCoordinates,
+  } = useSkyfieldProjection();
   const view = useMemo(
     () =>
       projectSkyfield(
-        { computeEclipticLongitude, projectCoordinates, projectSkyPoint },
+        {
+          computeEclipticLongitude,
+          computeMapEdge,
+          crossesSeam,
+          projectCoordinates,
+        },
         { almanac, bodies, sky },
         frame,
       ),
@@ -49,9 +55,10 @@ export function useSkyfieldView(
       almanac,
       bodies,
       computeEclipticLongitude,
+      computeMapEdge,
+      crossesSeam,
       frame,
       projectCoordinates,
-      projectSkyPoint,
       sky,
     ],
   );
@@ -153,9 +160,10 @@ function projectChords<Row extends object>(
 
 /** Each curve in runs of two points or more. */
 function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
-  { frame, projectCoordinates }: Readonly<ViewPlane>,
+  plane: Readonly<ViewPlane>,
   rows: readonly Row[],
 ): SkyfieldCurve<Row>[] {
+  const { frame, projectCoordinates } = plane;
   const curves: SkyfieldCurve<Row>[] = [];
 
   for (const row of rows) {
@@ -172,7 +180,7 @@ function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
       SKY_COORDINATES.set(row.points, coordinates);
     }
 
-    const runs = splitRuns(projectCoordinates(frame, coordinates));
+    const runs = splitRuns(plane, projectCoordinates(frame, coordinates));
 
     curves.push({ row, runs, visible: meetsCanvas(frame.viewport, runs) });
   }
@@ -222,14 +230,9 @@ function projectSkyfield(
   }: Readonly<Pick<SkyfieldScene, "almanac" | "bodies" | "sky">>,
   frame: SkyfieldFrame,
 ): SkyfieldView {
-  const { computeEclipticLongitude, projectCoordinates } = projection;
-  const plane = { frame, projectCoordinates };
-  // A glide from the backdrop draws farther than the map it arrives at.
-  const edgePolar = Math.min(frame.outerPolarDegrees, POLAR_VIEW_OUTER_DEGREES);
-  const edge = projection.projectSkyPoint(frame, [
-    0,
-    frame.pole === "north" ? 90 - edgePolar : edgePolar - 90,
-  ]);
+  const { computeEclipticLongitude, crossesSeam, projectCoordinates } =
+    projection;
+  const plane = { crossesSeam, frame, projectCoordinates };
   const placed = projectMarks(plane, bodies, "point");
   const arc = sky.activeSeasonArc;
 
@@ -252,8 +255,7 @@ function projectSkyfield(
     figures: projectCurves(plane, sky.constellationSegments),
     frame,
     hexadecans: projectCurves(plane, wrapCurves(sky.hexadecans)),
-    mapEdgeRadius:
-      edge && Math.hypot(edge.x - frame.origin.x, edge.y - frame.origin.y),
+    mapEdge: projection.computeMapEdge(frame),
     moonPhaseDegrees: computeMoonPhase(computeEclipticLongitude, bodies),
     seasonArc: projectCurves(plane, arc ? [arc] : []),
     seasonLabels: projectMarks(plane, sky.seasonLabels, "point"),
@@ -302,8 +304,11 @@ function selectBorders({
   );
 }
 
-/** Screen places split where the sky is not drawn; a lone point is no run. */
-function splitRuns(places: Float64Array): ScreenPoint[][] {
+/** Screen places split where the sky is not drawn and at the map's side edges; a lone point is no run. */
+function splitRuns(
+  { crossesSeam, frame }: Readonly<ViewPlane>,
+  places: Float64Array,
+): ScreenPoint[][] {
   const runs: ScreenPoint[][] = [];
   let run: ScreenPoint[] = [];
 
@@ -313,6 +318,12 @@ function splitRuns(places: Float64Array): ScreenPoint[][] {
     if (Number.isNaN(point.x)) {
       run = [];
       continue;
+    }
+
+    const previous = run.at(-1);
+
+    if (previous && crossesSeam(frame, previous, point)) {
+      run = [];
     }
 
     run.push(point);

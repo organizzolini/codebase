@@ -1,6 +1,10 @@
 import { POLE_MARGIN_DEGREES } from "../../../../hooks/use-skyfield/skyfield.constants";
 
-import type { SkyfieldProjectionName } from "../../../../hooks/use-skyfield/skyfield.types";
+import type {
+  SkyfieldPolarProjectionName,
+  SkyfieldProjectionFamily,
+  SkyfieldProjectionName,
+} from "../../../../hooks/use-skyfield/skyfield.types";
 import type { PolarProjection } from "./use-skyfield-view.types";
 
 // 🔐 Private Constants
@@ -10,12 +14,15 @@ import type { PolarProjection } from "./use-skyfield-view.types";
 /** A gnomonic map's farthest polar distance: at 90° its radius is endless. */
 export const GNOMONIC_OUTER_DEGREES = 85;
 
+/** A Mercator map's farthest latitude: at 90° it is endless. */
+export const MERCATOR_OUTER_DEGREES = 89;
+
 /** Farthest polar distance elsewhere, just short of the antipode. */
 export const OUTER_DEGREES = 179;
 
 /** Each polar map's radius. `Number` leaves an angle as it is. */
 export const POLAR_PROJECTIONS: Readonly<
-  Record<SkyfieldProjectionName, PolarProjection>
+  Record<SkyfieldPolarProjectionName, PolarProjection>
 > = {
   azimuthalEquidistant: {
     angleShare: 0.5,
@@ -59,8 +66,44 @@ export const REFERENCE_SPAN =
 /** Extra pixels the backdrop's star ring passes the farthest corner by. */
 export const RING_MARGIN_PIXELS = 24;
 
+/** The part of a map past its edge still counted on it. */
+export const RIM_TOLERANCE = 1e-9;
+
 /** A sky's star lists and curves as hours and degrees, read once. */
 export const SKY_COORDINATES = new WeakMap<object, Float64Array>();
+
+/** The camera altitudes each map can show, and the one `skyfield.altBottom=0` centers. */
+export const SKYFIELD_ALTITUDES: Readonly<
+  Record<
+    SkyfieldProjectionName,
+    Readonly<{ maximum: number; minimum: number; offset: number }>
+  >
+> = {
+  azimuthalEquidistant: { maximum: 135, minimum: -45, offset: 45 },
+  equirectangular: { maximum: 90, minimum: -90, offset: 0 },
+  gnomonic: {
+    maximum: 135,
+    minimum: 90 - GNOMONIC_OUTER_DEGREES,
+    offset: 45,
+  },
+  lambertEqualArea: { maximum: 135, minimum: -45, offset: 45 },
+  mercator: { maximum: 90, minimum: -90, offset: 0 },
+  orthographic: { maximum: 135, minimum: 0, offset: 45 },
+  stereographic: { maximum: 135, minimum: -45, offset: 45 },
+};
+
+/** Each map's shape. */
+export const SKYFIELD_PROJECTION_FAMILIES: Readonly<
+  Record<SkyfieldProjectionName, SkyfieldProjectionFamily>
+> = {
+  azimuthalEquidistant: "polar",
+  equirectangular: "cylindrical",
+  gnomonic: "polar",
+  lambertEqualArea: "polar",
+  mercator: "cylindrical",
+  orthographic: "polar",
+  stereographic: "polar",
+};
 
 /** Pixels around the ring in the tuning view. */
 export const TUNING_MARGIN_PIXELS = 30;

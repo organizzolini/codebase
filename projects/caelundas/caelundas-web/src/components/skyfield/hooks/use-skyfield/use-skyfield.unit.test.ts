@@ -43,6 +43,29 @@ const router = vi.hoisted(() => {
   return state;
 });
 
+const chosen = vi.hoisted(() => ({ overrides: {} }));
+
+// The link has no key for the projection yet, so the reader is given it.
+vi.mock(
+  import("../use-skyfield-overrides/use-skyfield-overrides"),
+  async (importOriginal) => {
+    const { useSkyfieldOverrides } = await importOriginal();
+
+    return {
+      useSkyfieldOverrides: () => {
+        const { readSkyfieldOverrides } = useSkyfieldOverrides();
+
+        return {
+          readSkyfieldOverrides: (search) => ({
+            ...readSkyfieldOverrides(search),
+            ...chosen.overrides,
+          }),
+        };
+      },
+    };
+  },
+);
+
 vi.mock(import("@tanstack/react-router"), () => ({
   useRouterState: ((options: {
     select: (state: {
@@ -83,6 +106,7 @@ async function renderSky(
 
 describe(useSkyfield, () => {
   afterEach(() => {
+    chosen.overrides = {};
     setSkyfieldPlaybackRange(0, 0);
     resetSkyfieldPlayback();
     vi.restoreAllMocks();
@@ -108,6 +132,15 @@ describe(useSkyfield, () => {
 
     expect(result.current.sky).toBeUndefined();
     expect(api.requests.skyfield).toHaveLength(0);
+  });
+
+  it("draws a cylindrical map whatever the latitude", async () => {
+    chosen.overrides = { projection: "mercator" };
+    serveCalendarApi();
+
+    await expect(renderSky({ "skyfield.lat": 0 })).resolves.toMatchObject({
+      interactive: false,
+    });
   });
 
   it("draws the sky for a southern latitude", async () => {

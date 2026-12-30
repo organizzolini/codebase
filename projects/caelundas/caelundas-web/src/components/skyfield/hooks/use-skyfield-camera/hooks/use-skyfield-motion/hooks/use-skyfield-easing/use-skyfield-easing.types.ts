@@ -10,6 +10,7 @@ export type EasingProjection = Pick<
   UseSkyfieldProjectionResult,
   | "computeBackdropView"
   | "createPlaneFrame"
+  | "measureTurn"
   | "projectSkyPoint"
   | "unprojectScreenPoint"
 >;
@@ -23,7 +24,7 @@ export interface UseSkyfieldEasingResult {
    */
   advanceTransition: (motion: SkyfieldMotionState, now: number) => void;
   /**
-   * Turns the backdrop about the pole.
+   * Turns or slides the backdrop.
    */
   driftSidereal: (motion: SkyfieldMotionState, seconds: number) => boolean;
   /**

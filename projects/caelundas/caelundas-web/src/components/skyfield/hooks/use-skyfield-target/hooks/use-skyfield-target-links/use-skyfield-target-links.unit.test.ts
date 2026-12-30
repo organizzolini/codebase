@@ -10,7 +10,12 @@ const { mergeSkyfieldChange, nameSkyfieldTarget, toLayoutViewSearch } =
   renderHook(() => useSkyfieldTargetLinks()).result.current;
 const { toPoseSearch } = renderHook(() => useSkyfieldGeometry()).result.current;
 
-const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+const pose = {
+  altitudeDegrees: 20,
+  longitudeDegrees: 10,
+  projection: "stereographic",
+  zoom: 2,
+} as const;
 
 describe(useSkyfieldTargetLinks, () => {
   it("returns its result", () => {

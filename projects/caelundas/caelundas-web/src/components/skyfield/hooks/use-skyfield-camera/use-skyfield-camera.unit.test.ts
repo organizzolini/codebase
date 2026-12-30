@@ -55,6 +55,29 @@ vi.mock(import("@tanstack/react-router"), () => ({
   }) => options.select({ location: { search: router.search } })) as never,
 }));
 
+const chosen = vi.hoisted(() => ({ overrides: {} }));
+
+// The link has no key for the projection yet, so the reader is given it.
+vi.mock(
+  import("../use-skyfield-overrides/use-skyfield-overrides"),
+  async (importOriginal) => {
+    const { useSkyfieldOverrides } = await importOriginal();
+
+    return {
+      useSkyfieldOverrides: () => {
+        const { readSkyfieldOverrides } = useSkyfieldOverrides();
+
+        return {
+          readSkyfieldOverrides: (search) => ({
+            ...readSkyfieldOverrides(search),
+            ...chosen.overrides,
+          }),
+        };
+      },
+    };
+  },
+);
+
 const PLAYBACK_START = Date.parse("2026-12-01T00:00:00.000Z");
 const DAY = 86_400_000;
 
@@ -235,6 +258,7 @@ describe(useSkyfieldCamera, () => {
       namedStars: [],
     });
     router.navigate.mockClear();
+    chosen.overrides = {};
     setSkyfieldPlaybackRange(0, 0);
     resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
@@ -251,6 +275,30 @@ describe(useSkyfieldCamera, () => {
 
     expect(result.current).toStrictEqual({});
   });
+
+  it.each([
+    ["stereographic", 10, 55],
+    ["stereographic", -90, -45],
+    ["orthographic", -90, 0],
+    ["gnomonic", -90, 5],
+    ["equirectangular", 0, 0],
+    ["mercator", -90, -90],
+  ] as const)(
+    "reads the link's altitude for a %s map: %d is %d",
+    (projection, linked, altitudeDegrees) => {
+      const run = controlFrames();
+
+      chosen.overrides = { projection };
+      router.search = { layout: "skyfield", "skyfield.altBottom": linked };
+      mountCamera(buildSky({}));
+      run();
+
+      expect(getSkyfieldCameraPose()?.altitudeDegrees).toBeCloseTo(
+        altitudeDegrees,
+        9,
+      );
+    },
+  );
 
   it("frames the dome, eases bodies and the turn across skies, and takes live previews", () => {
     const run = controlFrames();

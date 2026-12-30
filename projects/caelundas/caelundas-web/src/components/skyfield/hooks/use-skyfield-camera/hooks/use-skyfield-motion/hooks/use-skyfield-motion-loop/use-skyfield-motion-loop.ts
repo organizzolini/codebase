@@ -53,7 +53,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
   const {
     blendFrames,
     computeBackdropView,
-    computePolarView,
+    computeCameraView,
     computeTuningView,
     createPlaneFrame,
   } = useSkyfieldProjection();
@@ -75,7 +75,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
       blendFrames,
       clampNumber,
       computeBackdropView,
-      computePolarView,
+      computeCameraView,
       computeTuningView,
       createPlaneFrame,
       driftSidereal,
@@ -106,7 +106,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
     blendFrames,
     clampNumber,
     computeBackdropView,
-    computePolarView,
+    computeCameraView,
     computeTuningView,
     createPlaneFrame,
     driftSidereal,
@@ -206,7 +206,7 @@ function createFrameRenderer(
     const siderealDegrees =
       motion.currentSidereal ?? sky.sky.localSiderealDegrees;
     const view = options.interactive
-      ? steps.computePolarView(motion.camera, viewport, {
+      ? steps.computeCameraView(motion.camera, viewport, {
           ...options,
           siderealDegrees,
         })
@@ -234,6 +234,7 @@ function createFrameRenderer(
       steps.publishSkyfieldCameraPose({
         altitudeDegrees,
         longitudeDegrees,
+        projection: options.projection,
         zoom,
       });
     }

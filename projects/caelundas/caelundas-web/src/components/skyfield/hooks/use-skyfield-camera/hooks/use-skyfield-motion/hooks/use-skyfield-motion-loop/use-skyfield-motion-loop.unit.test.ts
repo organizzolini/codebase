@@ -22,6 +22,7 @@ const {
   setSkyfieldPlaybackRange,
 } = renderHook(() => useSkyfieldPlayback()).result.current;
 const {
+  getSkyfieldCameraPose,
   getSkyfieldDrawing,
   publishSkyfieldCameraPose,
   publishSkyfieldDrawing,
@@ -107,9 +108,40 @@ describe(useSkyfieldMotionLoop, () => {
     },
   );
 
+  it("draws a cylindrical map about the camera's declination, saying which map it is", () => {
+    const motion = createMotionState({
+      interactive: true,
+      projection: "equirectangular",
+      standardParallelDegrees: 30,
+    });
+
+    motion.camera = { ...motion.camera, altitudeDegrees: 25 };
+
+    expect(draw(motion)?.frame).toMatchObject({
+      centerDeclinationDegrees: 25,
+      origin: { x: 400, y: 300 },
+      projection: "equirectangular",
+      standardParallelDegrees: 30,
+    });
+    expect(getSkyfieldCameraPose()).toMatchObject({
+      altitudeDegrees: 25,
+      projection: "equirectangular",
+    });
+  });
+
+  it("has no tuning view of a cylindrical map", () => {
+    const map = { projection: "mercator" } as const;
+    const plain = draw(createMotionState(map));
+    const tuned = draw(createMotionState({ ...map, debug: true }));
+
+    expect(tuned?.frame).toStrictEqual(plain?.frame);
+    expect(tuned?.background).toBe(plain?.background);
+  });
+
   it.each([
     ["the Sun on the south pole's own map", "stereographic", -10],
     ["nothing off a half-sky map, holding the view", "orthographic", 90],
+    ["the Sun on a cylindrical map, whatever the pole", "mercator", 10],
   ] as const)("follows %s", (_case, projection, altitude) => {
     const motion = createMotionState({
       interactive: true,

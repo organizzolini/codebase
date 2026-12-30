@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useSyncExternalStore } from "react";
 
 import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 
 import { useSkyfieldLink } from "./hooks/use-skyfield-link/use-skyfield-link";
@@ -38,8 +39,11 @@ export function useSkyfield(): UseSkyfieldResult {
     getEmptySkyfieldPlayback,
   );
   const [lastSky, commitSky] = useReducer(keepSkyfield, null);
-  const hidden =
-    !options.interactive && (options.off || options.latitudeDegrees === 0);
+  // Only a polar map has a pole to raise by the latitude.
+  const flat =
+    options.latitudeDegrees === 0 &&
+    SKYFIELD_PROJECTION_FAMILIES[options.projection] === "polar";
+  const hidden = !options.interactive && (options.off || flat);
   const { almanac, baseInput, resolveSkyfieldTimeMs } = useSkyfieldRequestInput(
     { currentTimeMs: playback.currentTimeMs, hidden, options },
   );

@@ -1,5 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
+import { SKYFIELD_ALTITUDES } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
@@ -8,14 +9,11 @@ import { useSkyfieldCameraFollow } from "./hooks/use-skyfield-camera-follow/use-
 import { useSkyfieldCameraRedraw } from "./hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw";
 import { useSkyfieldMotionLoop } from "./hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop";
 import { useSkyfieldMotion } from "./hooks/use-skyfield-motion/use-skyfield-motion";
-import {
-  DEFAULT_CENTER_ALTITUDE_OFFSET,
-  MAXIMUM_ZOOM,
-  MINIMUM_ZOOM,
-} from "./use-skyfield-camera.constants";
+import { MAXIMUM_ZOOM, MINIMUM_ZOOM } from "./use-skyfield-camera.constants";
 
 import type { CalendarSymbols } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { UseSkyfieldGeometryResult } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
+import type { SkyfieldProjectionName } from "../use-skyfield/skyfield.types";
 import type {
   SkyfieldLinkCamera,
   UseSkyfieldCameraProperties,
@@ -90,11 +88,13 @@ function readTargetCamera(
     readSkyfieldOverrides: (parameters: Readonly<Record<string, unknown>>) => {
       bottomAltitudeDegrees: number;
       longitudeDegrees: number;
+      projection: SkyfieldProjectionName;
       verticalFieldOfViewDegrees: number;
     };
   }>,
 ): SkyfieldLinkCamera {
   const overrides = readSkyfieldOverrides(search);
+  const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[overrides.projection];
   const focus = search["skyfield.focus"];
   const zoom = clampNumber(
     DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
@@ -105,8 +105,11 @@ function readTargetCamera(
 
   return {
     active: search["layout"] === "skyfield",
-    altitudeDegrees:
-      overrides.bottomAltitudeDegrees + DEFAULT_CENTER_ALTITUDE_OFFSET,
+    altitudeDegrees: clampNumber(
+      overrides.bottomAltitudeDegrees + offset,
+      minimum,
+      maximum,
+    ),
     focus: typeof focus === "string" ? focus : undefined,
     focusZoom: typeof search["skyfield.vFov"] === "number" ? zoom : undefined,
     longitudeDegrees: overrides.longitudeDegrees,

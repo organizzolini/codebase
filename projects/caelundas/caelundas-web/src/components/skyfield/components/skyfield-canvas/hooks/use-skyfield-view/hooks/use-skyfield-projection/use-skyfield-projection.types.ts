@@ -1,11 +1,13 @@
 import type { SkyfieldTransition } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
+  SkyfieldCameraPose,
   SkyfieldPole,
   SkyfieldProjectionName,
 } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   ScreenPoint,
   SkyfieldFrame,
+  SkyfieldMapEdge,
   SkyPoint,
   Viewport,
 } from "../../use-skyfield-view.types";
@@ -24,7 +26,11 @@ export interface UseSkyfieldProjectionResult {
     to: SkyfieldFrame,
   ) => SkyfieldFrame;
   /**
-   * The backdrop's view, pole above.
+   * A plane with a sky point in its middle; a polar one stays about its pole.
+   */
+  centerPlaneFrame: (plane: SkyfieldFrame, point: SkyPoint) => SkyfieldFrame;
+  /**
+   * The backdrop's view.
    */
   computeBackdropView: (
     settings: Readonly<{
@@ -33,30 +39,32 @@ export interface UseSkyfieldProjectionResult {
       pole: SkyfieldPole;
       projection: SkyfieldProjectionName;
       siderealDegrees: number;
+      standardParallelDegrees: number;
       verticalFieldOfViewDegrees: number;
     }>,
     viewport: Viewport,
+  ) => SkyfieldFrame;
+  /**
+   * The camera's view.
+   */
+  computeCameraView: (
+    camera: Readonly<SkyfieldCameraPose>,
+    viewport: Viewport,
+    settings: Readonly<{
+      pole: SkyfieldPole;
+      projection: SkyfieldProjectionName;
+      siderealDegrees: number;
+      standardParallelDegrees: number;
+    }>,
   ) => SkyfieldFrame;
   /**
    * A sky point's ecliptic longitude in degrees.
    */
   computeEclipticLongitude: (point: SkyPoint) => number;
   /**
-   * The camera's view.
+   * Where a map ends about its origin.
    */
-  computePolarView: (
-    camera: Readonly<{
-      altitudeDegrees: number;
-      longitudeDegrees: number;
-      zoom: number;
-    }>,
-    viewport: Viewport,
-    settings: Readonly<{
-      pole: SkyfieldPole;
-      projection: SkyfieldProjectionName;
-      siderealDegrees: number;
-    }>,
-  ) => SkyfieldFrame;
+  computeMapEdge: (frame: SkyfieldFrame) => SkyfieldMapEdge;
   /**
    * The backdrop zoomed out to its ring.
    */
@@ -69,8 +77,20 @@ export interface UseSkyfieldProjectionResult {
    */
   createPlaneFrame: (
     viewport: Viewport,
-    map?: Readonly<Partial<Pick<SkyfieldFrame, "pole" | "projection">>>,
+    map?: Readonly<
+      Partial<
+        Pick<SkyfieldFrame, "pole" | "projection" | "standardParallelDegrees">
+      >
+    >,
   ) => SkyfieldFrame;
+  /**
+   * Whether a line would cross the whole map from one side edge to the other.
+   */
+  crossesSeam: (
+    frame: SkyfieldFrame,
+    from: ScreenPoint,
+    to: ScreenPoint,
+  ) => boolean;
   /**
    * Whether a place's reach meets the canvas.
    */
@@ -79,6 +99,10 @@ export interface UseSkyfieldProjectionResult {
     point: ScreenPoint,
     reach: number,
   ) => boolean;
+  /**
+   * Pixels the window's middle moves as the sky turns a radian.
+   */
+  measureTurn: (frame: SkyfieldFrame) => number;
   /**
    * Screen places of hour and degree pairs.
    */

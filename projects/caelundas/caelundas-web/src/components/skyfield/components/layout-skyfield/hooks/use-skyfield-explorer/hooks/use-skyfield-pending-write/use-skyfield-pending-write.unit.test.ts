@@ -6,15 +6,16 @@ import { DEFAULT_OPTIONS } from "../../../../../../hooks/use-skyfield/skyfield.c
 
 import { useSkyfieldPendingWrite } from "./use-skyfield-pending-write";
 
+import type { SkyfieldProjectionName } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldExplorerState } from "../../use-skyfield-explorer.types";
 
 /** The hook's result, over a link naming nothing. */
-async function renderPendingWrite(): Promise<
-  ReturnType<typeof useSkyfieldPendingWrite>
-> {
+async function renderPendingWrite(
+  projection: SkyfieldProjectionName = "stereographic",
+): Promise<ReturnType<typeof useSkyfieldPendingWrite>> {
   const { wrapper } = await createSearchWrapper({});
 
-  return renderHook(() => useSkyfieldPendingWrite(undefined), {
+  return renderHook(() => useSkyfieldPendingWrite(undefined, projection), {
     wrapper,
   }).result.current;
 }
@@ -26,7 +27,11 @@ describe(useSkyfieldPendingWrite, () => {
       "skyfield.focus": "body:mars",
     });
     const { result } = renderHook(
-      () => useSkyfieldPendingWrite({ kind: "body", slug: "mars" }),
+      () =>
+        useSkyfieldPendingWrite(
+          { kind: "body", slug: "mars" },
+          "stereographic",
+        ),
       { wrapper },
     );
     const position = {
@@ -102,6 +107,43 @@ describe(useSkyfieldPendingWrite, () => {
             DEFAULT_OPTIONS.verticalFieldOfViewDegrees / 2,
         }),
       ).toStrictEqual({ altitudeDegrees: 45, longitudeDegrees: 10, zoom: 2 });
+    });
+
+    it("starts a cylindrical map on the equator", async () => {
+      const { toCameraPose } = await renderPendingWrite("mercator");
+
+      expect(
+        toCameraPose({
+          bottomAltitudeDegrees: 0,
+          longitudeDegrees: 10,
+          verticalFieldOfViewDegrees: 90,
+        }),
+      ).toStrictEqual({ altitudeDegrees: 0, longitudeDegrees: 10, zoom: 1 });
+    });
+  });
+
+  describe("writeViewPosition", () => {
+    it("writes the altitude a drag of a cylindrical map ended at", async () => {
+      const { getSearch, wrapper } = await createSearchWrapper({});
+      const { result } = renderHook(
+        () => useSkyfieldPendingWrite(undefined, "equirectangular"),
+        { wrapper },
+      );
+
+      act(() => {
+        result.current.writeViewPosition(
+          {
+            bottomAltitudeDegrees: 10,
+            longitudeDegrees: 10,
+            verticalFieldOfViewDegrees: 45,
+          },
+          true,
+        );
+      });
+
+      await waitFor(() => {
+        expect(getSearch()).toMatchObject({ "skyfield.altBottom": 10 });
+      });
     });
   });
 });

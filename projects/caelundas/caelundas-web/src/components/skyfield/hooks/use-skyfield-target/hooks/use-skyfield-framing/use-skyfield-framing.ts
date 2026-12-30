@@ -1,14 +1,15 @@
 import { useMemo } from "react";
 
 import { useSkyfieldProjection } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
+import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { normalizeSlug } from "../../../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
-  MAXIMUM_ALTITUDE_OFFSET_DEGREES,
-  MINIMUM_ALTITUDE_OFFSET_DEGREES,
   ZODIAC_SIGNS,
 } from "../../../use-skyfield/skyfield.constants";
 import {
@@ -18,7 +19,10 @@ import {
   SKYFIELD_TARGET_FIELDS_OF_VIEW,
 } from "../../use-skyfield-target.constants";
 
-import type { SkyPoint } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+import type {
+  SkyfieldFrame,
+  SkyPoint,
+} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type {
   SkyfieldBodyPoint,
   SkyfieldCameraPose,
@@ -42,13 +46,20 @@ import type {
 export function useSkyfieldFraming(): UseSkyfieldFramingResult {
   // 🪝 Hooks
   const { clampNumber, eclipticToEquatorial } = useSkyfieldGeometry();
-  const { projectSkyPoint, unprojectScreenPoint } = useSkyfieldProjection();
+  const {
+    centerPlaneFrame,
+    computeMapEdge,
+    projectSkyPoint,
+    unprojectScreenPoint,
+  } = useSkyfieldProjection();
 
   // 🏗 Setup
   // Inline closures: a factory call here would pass the call depth limit.
   const framing = useMemo(() => {
     const projection = {
+      centerPlaneFrame,
       clampNumber,
+      computeMapEdge,
       eclipticToEquatorial,
       projectSkyPoint,
       unprojectScreenPoint,
@@ -64,10 +75,12 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
         target: SkyfieldTarget,
         context: SkyfieldLocateContext,
       ): readonly SkyfieldBodyPoint[] | undefined =>
-        locateTarget(projection, target, context),
+        locateTarget(projection, target, context)?.points,
     };
   }, [
+    centerPlaneFrame,
     clampNumber,
+    computeMapEdge,
     eclipticToEquatorial,
     projectSkyPoint,
     unprojectScreenPoint,
@@ -92,17 +105,18 @@ function frameTarget(
   target: SkyfieldTarget,
   context: SkyfieldFramingContext,
 ): SkyfieldCameraPose | undefined {
-  const points = locateTarget(projection, target, context);
+  const located = locateTarget(projection, target, context);
 
-  if (points === undefined) {
+  if (located === undefined) {
     return undefined;
   }
 
+  const { plane, points } = located;
   const center = {
     x: middle(points.map((point) => point.x)),
     y: middle(points.map((point) => point.y)),
   };
-  const middlePoint = projection.unprojectScreenPoint(context.plane, center);
+  const middlePoint = projection.unprojectScreenPoint(plane, center);
 
   if (middlePoint === undefined) {
     return undefined;
@@ -115,20 +129,25 @@ function frameTarget(
     180 -
     context.siderealDegrees;
 
+  const { maximum, minimum } = SKYFIELD_ALTITUDES[plane.projection];
+  const isAboutSouth =
+    SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "polar" &&
+    plane.pole === "south";
+
   return {
-    // Counted from the horizon up to the pole in the middle of the map.
+    // Counted up to the pole in the middle of the map, if there is one.
     altitudeDegrees: projection.clampNumber(
-      context.plane.pole === "north" ? declinationDegrees : -declinationDegrees,
-      MINIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
-      MAXIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
+      isAboutSouth ? -declinationDegrees : declinationDegrees,
+      minimum,
+      maximum,
     ),
     // Wrapped but not rounded: a view that follows would step visibly.
     longitudeDegrees: ((((longitude + 180) % 360) + 360) % 360) - 180,
     zoom: zoomFor(target, {
       center,
-      clampNumber: projection.clampNumber,
-      context,
+      plane,
       points,
+      projection,
     }),
   };
 }
@@ -204,14 +223,14 @@ function listTargetBodySlugs(
   return target?.kind === "aspect" ? target.bodySlugs : [];
 }
 
-/** A target's points on the sky's plane, or nothing unless all of it is there. */
+/** A target's points and the plane they are on, or nothing unless all of it is there. */
 function locateTarget(
   projection: Readonly<FramingProjection>,
   target: SkyfieldTarget,
   context: SkyfieldLocateContext,
-): readonly SkyfieldBodyPoint[] | undefined {
+): undefined | { plane: SkyfieldFrame; points: readonly SkyfieldBodyPoint[] } {
   if (target.kind === "sky") {
-    return [{ x: 0, y: 0 }];
+    return { plane: context.plane, points: [{ x: 0, y: 0 }] };
   }
 
   const slugs = listTargetBodySlugs(target);
@@ -229,18 +248,22 @@ function locateTarget(
           ],
         );
   const points: SkyfieldBodyPoint[] = [];
+  // Its first point in the middle, so no target lies across a map's side edges.
+  const plane = sky[0]
+    ? projection.centerPlaneFrame(context.plane, sky[0])
+    : context.plane;
 
   for (const place of sky) {
-    const point = projection.projectSkyPoint(context.plane, place);
+    const point = projection.projectSkyPoint(plane, place);
 
     if (point !== undefined) {
       points.push(point);
     }
   }
 
-  const complete = slugs.length === 0 || points.length === slugs.length;
-
-  return complete && points.length > 0 ? points : undefined;
+  return points.length >= Math.max(1, slugs.length)
+    ? { plane, points }
+    : undefined;
 }
 
 /** Halfway between the least and greatest of some coordinates. */
@@ -248,25 +271,29 @@ function middle(values: readonly number[]): number {
   return (Math.min(...values) + Math.max(...values)) / 2;
 }
 
-/** The target's set zoom, or the one fitting its farthest point with a margin. */
+/** The target's set zoom, or the one fitting its farthest point or a whole cylindrical map with a margin. */
 function zoomFor(
   target: SkyfieldTarget,
   {
     center,
-    clampNumber,
-    context,
+    plane,
     points,
+    projection,
   }: Readonly<{
     center: SkyfieldBodyPoint;
-    clampNumber: FramingProjection["clampNumber"];
-    context: SkyfieldFramingContext;
+    plane: SkyfieldFrame;
     points: readonly SkyfieldBodyPoint[];
+    projection: Readonly<FramingProjection>;
   }>,
 ): number {
   const full = DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
+  const { height, width } = plane.viewport;
+  const isWholeMap =
+    target.kind === "sky" &&
+    SKYFIELD_PROJECTION_FAMILIES[plane.projection] === "cylindrical";
   const fixed = SKYFIELD_TARGET_FIELDS_OF_VIEW[target.kind];
 
-  if (fixed !== undefined) {
+  if (fixed !== undefined && !isWholeMap) {
     return full / fixed;
   }
 
@@ -275,10 +302,12 @@ function zoomFor(
       Math.hypot(point.x - center.x, point.y - center.y),
     ),
   );
-  const { height, width } = context.viewport;
+  const { halfHeight, halfWidth } = isWholeMap
+    ? projection.computeMapEdge(plane)
+    : { halfHeight: radius, halfWidth: radius };
 
-  return clampNumber(
-    Math.min(width, height) / 2 / (1.2 * radius),
+  return projection.clampNumber(
+    Math.min(width / halfWidth, height / halfHeight) / (2 * 1.2),
     full / SKYFIELD_FITTED_FIELD_OF_VIEW.maximum,
     full / SKYFIELD_FITTED_FIELD_OF_VIEW.minimum,
   );

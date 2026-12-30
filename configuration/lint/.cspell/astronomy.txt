@@ -53,6 +53,7 @@ ephemerides
 ephemeris
 epimethean
 epimethian
+equirectangular
 ERFA
 Espenak
 FOPOINT

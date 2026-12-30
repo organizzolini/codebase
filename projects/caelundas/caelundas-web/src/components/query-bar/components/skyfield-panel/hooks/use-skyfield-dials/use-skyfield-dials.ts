@@ -1,13 +1,11 @@
 import { useSkyfieldGesturePreview } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview";
 import { useSkyfieldPendingWrite } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write";
+import { SKYFIELD_ALTITUDES } from "../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OPTIONS,
-  MAXIMUM_ALTITUDE_OFFSET_DEGREES,
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  MINIMUM_ALTITUDE_OFFSET_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
@@ -32,10 +30,14 @@ export function useSkyfieldDials(
   const { wrapLongitude } = useSkyfieldGeometry();
   const { target } = useSkyfieldTarget();
   const { stateReference, toCameraPose, writePending, writeViewPosition } =
-    useSkyfieldPendingWrite(target);
-  const { preview } = useSkyfieldGesturePreview(toCameraPose);
+    useSkyfieldPendingWrite(target, viewed.projection);
+  const { preview } = useSkyfieldGesturePreview(
+    toCameraPose,
+    viewed.projection,
+  );
 
   // 🏗 Setup
+  const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[viewed.projection];
   const pan = (moved: Partial<SkyfieldViewPosition>): void => {
     const state = stateReference.current;
 
@@ -49,14 +51,14 @@ export function useSkyfieldDials(
   };
   const sliders: Omit<SkyfieldDialModel, "onRelease" | "strip">[] = [
     {
-      maximum: MAXIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
-      minimum: MINIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
+      maximum,
+      minimum,
       onValueChange: (value) => {
-        pan({ bottomAltitudeDegrees: value - CENTER_ALTITUDE_OFFSET_DEGREES });
+        pan({ bottomAltitudeDegrees: value - offset });
       },
       step: 1,
       toText: (value) => `${Math.round(value)}°`,
-      value: viewed.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
+      value: viewed.bottomAltitudeDegrees + offset,
     },
     // Panning right lowers the longitude, so the slider runs backwards.
     // Its ends would be the same place, so it stops a degree short of one.

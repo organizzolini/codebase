@@ -4,14 +4,15 @@ import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overri
 import { useSkyfieldParameters } from "../../../../../../hooks/use-skyfield-parameters/use-skyfield-parameters";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import { useSkyfieldTargetLinks } from "../../../../../../hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
-import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
-  DEFAULT_OPTIONS,
-} from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import { DEFAULT_OPTIONS } from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import { SKYFIELD_ALTITUDES } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { SKYFIELD_GESTURE } from "../../use-skyfield-explorer.constants";
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
-import type { SkyfieldCameraPose } from "../../../../../../hooks/use-skyfield/skyfield.types";
+import type {
+  SkyfieldCameraPose,
+  SkyfieldProjectionName,
+} from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
@@ -26,6 +27,7 @@ import type { UseSkyfieldPendingWriteResult } from "./use-skyfield-pending-write
  */
 export function useSkyfieldPendingWrite(
   target: SkyfieldTarget | undefined,
+  projection: SkyfieldProjectionName,
 ): UseSkyfieldPendingWriteResult {
   // 🪝 Hooks
   const { change } = useSkyfieldParameters();
@@ -38,9 +40,20 @@ export function useSkyfieldPendingWrite(
   // 🏗 Setup
 
   // 💪 Handlers
+  const toCameraPose = useCallback(
+    (position: Readonly<SkyfieldViewPosition>): SkyfieldCameraPose => ({
+      altitudeDegrees:
+        position.bottomAltitudeDegrees + SKYFIELD_ALTITUDES[projection].offset,
+      longitudeDegrees: position.longitudeDegrees,
+      zoom:
+        DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
+        position.verticalFieldOfViewDegrees,
+    }),
+    [projection],
+  );
   const writeViewPosition = useCallback(
     (position: Readonly<SkyfieldViewPosition>, panned: boolean): void => {
-      const search = toPoseSearch(toCameraPose(position));
+      const search = toPoseSearch({ ...toCameraPose(position), projection });
 
       // This release is our own, not a change to drop a later gesture for.
       if (panned) {
@@ -50,7 +63,7 @@ export function useSkyfieldPendingWrite(
       // A zoom alone keeps the focus; anything naming the view releases it.
       change(panned ? search : { "skyfield.vFov": search["skyfield.vFov"] });
     },
-    [change, toPoseSearch],
+    [change, projection, toCameraPose, toPoseSearch],
   );
 
   // ♻️ Lifecycle
@@ -86,20 +99,6 @@ export function useSkyfieldPendingWrite(
 function cancelPendingWrite(state: SkyfieldExplorerState): void {
   clearTimeout(state.commitTimer);
   state.commitTimer = undefined;
-}
-
-/** The camera pose showing a view position. */
-function toCameraPose(
-  position: Readonly<SkyfieldViewPosition>,
-): SkyfieldCameraPose {
-  return {
-    altitudeDegrees:
-      position.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
-    longitudeDegrees: position.longitudeDegrees,
-    zoom:
-      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-      position.verticalFieldOfViewDegrees,
-  };
 }
 
 /** Writes what a gesture previewed now, rather than when its wait ends. */
