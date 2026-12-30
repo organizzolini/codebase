@@ -1,12 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
+import { ConditionOperator } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 
-import { TRAILING_NUMBER_PATTERN } from "../../attributes.constants";
+import { BODY_KEY, TRAILING_NUMBER_PATTERN } from "../../attributes.constants";
 
 import {
   CATEGORY_OPERATORS,
   COMPARISON_OPERATORS,
+  DEFAULT_BODY_KEYS,
   DERIVED_ROOT_KEY,
   DERIVED_ROWS,
   DURATION_FACTS,
@@ -25,7 +27,7 @@ import type {
   DerivedRow,
   EventTimeRow,
 } from "./attribute-rows.types";
-import type { ConditionOperator, GraphQLData } from "@codebase/interface";
+import type { GraphQLData } from "@codebase/interface";
 import type { Attribute } from "@codebase/interface/attributes";
 
 /**
@@ -124,6 +126,7 @@ export class AttributeRowsService {
         operators: this.toOperators(node, index),
         valueType: AttributeValueType.CATEGORY,
         ...(isDuration && DURATION_FACTS),
+        ...(node.key === BODY_KEY && this.toRequiredFacts(node, index)),
       });
     });
   }
@@ -146,15 +149,32 @@ export class AttributeRowsService {
   ): ConditionOperator[] {
     if (!node.isFilterable) return [];
 
-    const named = [
-      node,
-      ...this.toNodes(index, index.children.get(node.id) ?? []),
-    ];
+    const named = [node, ...this.toValues(node, index)];
     const isNumbered =
       node.key === DURATION_KEY ||
       named.some(({ name }) => TRAILING_NUMBER_PATTERN.test(name));
 
     return [...CATEGORY_OPERATORS, ...(isNumbered ? COMPARISON_OPERATORS : [])];
+  }
+
+  /**
+   * What makes the filter on the bodies required: it starts on the default
+   * ones stored, and a database with none of them requires nothing.
+   */
+  private toRequiredFacts(
+    node: AttributeNode,
+    index: AttributeRowsOptions["index"],
+  ): Partial<GraphQLData<Attribute>> {
+    const values = this.toValues(node, index)
+      .map(({ key }) => key)
+      .filter((key) => DEFAULT_BODY_KEYS.has(key));
+
+    return values.length === 0
+      ? {}
+      : {
+          defaultFilter: { operator: ConditionOperator.IS, values },
+          isFilteringRequired: true,
+        };
   }
 
   /** What a node says of itself, over what every row holds. */
@@ -185,7 +205,7 @@ export class AttributeRowsService {
     { counts, index }: AttributeRowsOptions,
   ): GraphQLData<Attribute>[] {
     return fields.flatMap(({ node: field }) =>
-      this.toNodes(index, index.children.get(field.id) ?? []).map((value, at) =>
+      this.toValues(field, index).map((value, at) =>
         // Nor is a value a sort.
         this.toRow(
           { ...value, isSortable: false },
@@ -202,6 +222,14 @@ export class AttributeRowsService {
   }
 
   // 🌎 Public Methods
+
+  /** The nodes of a field's values, in rank order. */
+  private toValues(
+    node: AttributeNode,
+    index: AttributeRowsOptions["index"],
+  ): AttributeNode[] {
+    return this.toNodes(index, index.children.get(node.id) ?? []);
+  }
 
   /** Nodes in their rank; one with no rank follows by name. */
   public rank(nodes: readonly AttributeNode[]): AttributeNode[] {

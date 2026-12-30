@@ -5,6 +5,7 @@ import { Attribute } from "@codebase/caelundas-db";
 import { AnalyticalAnswersService } from "@codebase/persistence";
 
 import {
+  BODY_KEY,
   FACET_FLAGS,
   PATH_SEPARATOR,
   RANK_WIDTH,
@@ -128,23 +129,28 @@ export class AttributesService {
   }
 
   /**
-   * Prefixes a value name that another value shares with its field's name.
+   * Prefixes a value name that another value shares with its field's name, but a body's never.
    */
   private labelRepeats({
     nodes,
     paths,
   }: Pick<AttributeIndex, "nodes" | "paths">): void {
-    const values = [...paths].filter(([, path]) => path.parentId !== null);
-    const uses = new Map<string, number>();
+    const values = [...paths].flatMap(([id, { name, names, parentId }]) =>
+      parentId === null ? [] : [{ id, name, names, parentId }],
+    );
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
 
-    for (const [, { name }] of values) {
-      uses.set(name, (uses.get(name) ?? 0) + 1);
+    for (const { name } of values) {
+      if (seen.has(name)) repeated.add(name);
+      seen.add(name);
     }
 
-    for (const [id, { name, names }] of values) {
+    for (const { id, name, names, parentId } of values) {
       const node = nodes.get(id);
+      const isBody = nodes.get(parentId)?.key === BODY_KEY;
 
-      if (node !== undefined && (uses.get(name) ?? 0) > 1) {
+      if (node !== undefined && !isBody && repeated.has(name)) {
         node.label = `${String(names[0])} ${name}`;
       }
     }

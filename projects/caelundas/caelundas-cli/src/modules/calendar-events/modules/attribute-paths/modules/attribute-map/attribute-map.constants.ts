@@ -11,6 +11,12 @@ import type { AttributePath } from "../../../attributes/attributes.types";
 /** The kinds of eclipse, as the eclipse detector tags them. */
 export const ECLIPSE_TYPE_NAMES = Object.values(eclipseTypeLabelByType);
 
+/** The Earth, where its turning, orbit, distance or shadow makes the event; one only seen from it is not its own. */
+export const EARTH_PATHS: readonly AttributePath[] = [
+  ["Body", "Earth"],
+  ["Body Type", "Planet"],
+];
+
 /** Raw tags with one meaning everywhere that name no body, sign or focal body. */
 export const SHARED_ATTRIBUTE_MAP: Readonly<
   Record<string, readonly AttributePath[]>
@@ -28,7 +34,7 @@ export const SHARED_ATTRIBUTE_MAP: Readonly<
 /** Raw tags whose meaning depends on event kind, by the raw tag naming that kind; the maps built from bodies, aspects and the solar year are added by `AttributeMapService`. */
 export const CONTEXT_ATTRIBUTE_MAPS = {
   "Daily Lunar Cycle": {
-    ...eventType("Daily Lunar Cycle", "Terrestrial"),
+    ...eventType("Daily Lunar Cycle", "Terrestrial", EARTH_PATHS),
     ...named("Lunar Day", [
       "Lunar Nadir",
       "Lunar Zenith",
@@ -39,7 +45,7 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
     ]),
   },
   "Daily Solar Cycle": {
-    ...eventType("Daily Solar Cycle", "Terrestrial"),
+    ...eventType("Daily Solar Cycle", "Terrestrial", EARTH_PATHS),
     ...named("Solar Day", ["Solar Nadir", "Solar Zenith", "Sunrise", "Sunset"]),
   },
   Direction: {
@@ -54,7 +60,7 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
     ],
   },
   Eclipse: {
-    ...eventType("Eclipse", "Eclipse"),
+    ...eventType("Eclipse", "Eclipse", EARTH_PATHS),
     // `AttributePathsService` joins these with Solar or Lunar.
     ...none(ECLIPSE_TYPE_NAMES),
     ...named("Eclipse Stage", ["Beginning", "Ending", "Maximum"]),
@@ -65,7 +71,7 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
   },
   Ingress: eventType("Ingress", "Sign"),
   "Lunar Apsides": {
-    ...eventType("Lunar Apsides", "Lunar"),
+    ...eventType("Lunar Apsides", "Lunar", EARTH_PATHS),
     ...named("Lunar Apsides", ["Advancing", "Apogee", "Perigee", "Retreating"]),
   },
   "Planetary Phase": eventType("Planetary Phase", "Planetary"),
@@ -77,7 +83,7 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
   },
   Twilight: {
     ...none(["Evening", "Morning"]),
-    ...eventType("Twilight", "Terrestrial"),
+    ...eventType("Twilight", "Terrestrial", EARTH_PATHS),
     ...named("Solar Day", ["Daylight", "Night"]),
     ...named("Twilight", [
       "Astronomical Dawn",

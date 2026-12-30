@@ -88,27 +88,40 @@ export class AttributeMetadataService {
         );
   }
 
-  /** Every body events carry, sectioned by its type. */
+  /** Every body events carry, sectioned by its type; the Earth, which no ephemeris places, follows Venus. */
   private bodyValues(): AttributeDefinition[] {
     const carried = new Set<Body>(aspectBodies);
 
-    return ORDERED_BODIES.filter((body) => carried.has(body)).map((body) => {
-      const name = this.ephemerisConstantsService.bodyDisplayName(body);
-      const [type, bodyClass = type] = BODY_TYPE_BY_BODY[body];
+    const values = ORDERED_BODIES.filter((body) => carried.has(body)).map(
+      (body) => {
+        const name = this.ephemerisConstantsService.bodyDisplayName(body);
+        const [type, bodyClass = type] = BODY_TYPE_BY_BODY[body];
 
-      return {
-        icon:
-          { Aphelion: "arrow-up-right", Perihelion: "arrow-down-left" }[
-            name.slice(name.lastIndexOf(" ") + 1)
-          ] ??
-          { Moon: "moon", Sun: "sun" }[name] ??
-          BODY_TYPE_ICON_BY_CLASS[bodyClass] ??
-          (type === "Asteroid" ? "mountain" : "map-pin"),
-        name,
-        note: this.bodyNote(body),
-        section: BODY_SECTION_BY_TYPE[type],
-      };
-    });
+        return {
+          icon:
+            { Aphelion: "arrow-up-right", Perihelion: "arrow-down-left" }[
+              name.slice(name.lastIndexOf(" ") + 1)
+            ] ??
+            { Moon: "moon", Sun: "sun" }[name] ??
+            BODY_TYPE_ICON_BY_CLASS[bodyClass] ??
+            (type === "Asteroid" ? "mountain" : "map-pin"),
+          name,
+          note: this.bodyNote(body),
+          section: BODY_SECTION_BY_TYPE[type],
+        };
+      },
+    );
+
+    return values.toSpliced(
+      values.findIndex(({ name }) => name === "Venus") + 1,
+      0,
+      {
+        icon: "earth",
+        name: "Earth",
+        note: BODY_NOTES["Earth"] ?? "",
+        section: BODY_SECTION_BY_TYPE.Planet,
+      },
+    );
   }
 
   /** What an attribute is stored with; only a field sorts and takes no heading. */

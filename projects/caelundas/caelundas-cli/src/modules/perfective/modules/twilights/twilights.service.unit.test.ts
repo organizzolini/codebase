@@ -181,12 +181,12 @@ describe(TwilightsService, () => {
       expect(service.detectProgressive(events)).toStrictEqual([]);
     });
 
-    it("puts the Sun, and only the Sun, on twilights, daylight and night", () => {
+    it("puts the Sun and the Earth on twilights, daylight and night", () => {
       const instants = buildDay();
       const events = [...instants, ...service.detectProgressive(instants)];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Sun"]),
+        events.map(() => ["Earth", "Sun"]),
       );
     });
   });
