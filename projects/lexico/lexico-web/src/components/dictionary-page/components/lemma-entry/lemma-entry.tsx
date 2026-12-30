@@ -1,11 +1,5 @@
-import { TableCell } from "@codebase/presentation";
-
-import { LexemeMatch } from "../../../lexeme-card/components/lexeme-header/components/lexeme-match/lexeme-match";
-import { useLexemeWords } from "../../../lexeme-card/hooks/use-lexeme-words/use-lexeme-words";
 import { LexemeCard } from "../../../lexeme-card/lexeme-card";
 import { useFormLoader } from "../../hooks/use-form-loader/use-form-loader";
-
-import { LemmaCell } from "./components/lemma-cell/lemma-cell";
 
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
 import type { ReactNode } from "react";
@@ -17,24 +11,22 @@ import type { ReactNode } from "react";
  */
 export interface LemmaEntryProperties {
   className?: string;
-  /** The selected parts, which are a table's columns. */
+  /** The selected parts. */
   columns: readonly string[];
-  layout: "list" | "table";
   result: LexemeResult;
 }
 
 // 🧩 Component
 
 /**
- * Renders a lemma as a table row's cells, or as its card, with the selected parts.
+ * Renders a lemma as its card, with the selected parts.
  */
 export function LemmaEntry(
   properties: Readonly<LemmaEntryProperties>,
 ): ReactNode {
-  const { className, columns, layout, result } = properties;
+  const { className, columns, result } = properties;
 
   // 🪝 Hooks
-  const { describePartOfSpeech } = useLexemeWords();
   const { loadForms } = useFormLoader();
 
   // 🏗 Setup
@@ -45,33 +37,6 @@ export function LemmaEntry(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (layout === "table") {
-    return (
-      <>
-        <th
-          className="p-2 text-left align-top"
-          scope="row"
-        >
-          <span className="font-medium">{result.lemma}</span>
-          <span className="block text-xs font-normal text-muted-foreground">
-            {describePartOfSpeech(result.partOfSpeech)}
-          </span>
-          {result.match !== undefined && <LexemeMatch match={result.match} />}
-        </th>
-        {columns.map((column) => (
-          <TableCell
-            key={column}
-            className="align-top whitespace-normal"
-          >
-            <LemmaCell
-              column={column}
-              result={result}
-            />
-          </TableCell>
-        ))}
-      </>
-    );
-  }
 
   // 🎨 Markup
   return (

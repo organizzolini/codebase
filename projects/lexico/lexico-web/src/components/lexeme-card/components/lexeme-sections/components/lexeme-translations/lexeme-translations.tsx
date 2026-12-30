@@ -17,8 +17,6 @@ import type { ReactNode } from "react";
  */
 export interface LexemeTranslationsProperties {
   className?: string;
-  /** Leaves the label to screen readers, where a header says it. */
-  isLabelHidden?: boolean;
   translations: string[];
 }
 
@@ -32,7 +30,6 @@ export function LexemeTranslations(
   properties: Readonly<LexemeTranslationsProperties>,
 ): ReactNode {
   const { className, translations } = properties;
-  const { isLabelHidden } = properties;
 
   // 🪝 Hooks
   const { countClipped } = useClippedCount();
@@ -87,7 +84,6 @@ export function LexemeTranslations(
     >
       <LexemeSection
         hint={hint}
-        isLabelHidden={isLabelHidden}
         label="Translations"
         onToggle={toggle}
         state={shown}
