@@ -1,3 +1,9 @@
+## 0.0.39 (2026-12-30)
+
+### 💅 Refactors
+
+- **persistence:** ♻️ share the condition of a query's filter and path ([#4369](https://github.com/organizzolini/codebase/pull/4369), [#4366](https://github.com/organizzolini/codebase/issues/4366))
+
 ## 0.0.38 (2026-12-30)
 
 ### 🚀 Features
