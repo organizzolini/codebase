@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.26.0](https://github.com/organizzolini/codebase/compare/v8.25.0...v8.26.0) (2026-12-30)
+
+### ✨ Features
+
+* **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/issues/4189)) ([007b559](https://github.com/organizzolini/codebase/commit/007b5591b55ee70fc4f113d9cc820a40f2d3fcac)), closes [#4051](https://github.com/organizzolini/codebase/issues/4051), references [#4156](https://github.com/organizzolini/codebase/issues/4156) [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4156](https://github.com/organizzolini/codebase/issues/4156)
+
 ## [8.25.0](https://github.com/organizzolini/codebase/compare/v8.24.0...v8.25.0) (2026-12-30)
 
 ### ✨ Features

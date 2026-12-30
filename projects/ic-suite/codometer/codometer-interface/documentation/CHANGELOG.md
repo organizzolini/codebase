@@ -1,3 +1,9 @@
+## 0.0.160 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
 ## 0.0.159 (2026-12-30)
 
 This was a version bump only for codometer-interface to align it with other projects, there were no code changes.
