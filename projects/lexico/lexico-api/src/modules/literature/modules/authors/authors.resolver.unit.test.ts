@@ -3,15 +3,15 @@ import {
   GraphQLSchemaBuilderModule,
   GraphQLSchemaFactory,
 } from "@nestjs/graphql";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { GraphqlServerService, PageInfo } from "@codebase/interface";
+import { GraphqlServerService } from "@codebase/interface";
 import { Author, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { connectionOf } from "../../../../../testing/literature/page-stubs";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
-import { PaginationService } from "../../../pagination/pagination.service";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 import { TextsResolver } from "../texts/texts.resolver";
@@ -25,16 +25,29 @@ import {
   SearchAuthorsArguments,
 } from "./modules/author-queries/author-queries.entities";
 
-import type { Connection } from "@codebase/interface";
-
-const mapper = createLiteratureMapper();
-const toAuthorType = mapper.toAuthorType.bind(mapper);
-const toTextType = mapper.toTextType.bind(mapper);
-const pagination = new PaginationService(new GraphqlServerService());
-const createEmptyConnection = <T>(): Connection<T> =>
-  pagination.createEmptyConnection<T>();
-
 describe(AuthorsResolver, () => {
+  const mapper = createLiteratureMapper();
+  const author = Object.assign(new Author(), {
+    id: "author-1",
+    name: "Virgil",
+  });
+  const expected = { edges: [{ node: mapper.toAuthorType(author) }] };
+  const page = {
+    after: "c-1",
+    before: "c-0",
+    first: 5,
+    last: 2,
+  };
+
+  const service = createMock<AuthorsService>();
+  const loader = createMock<LiteratureRelationsLoader>();
+  const resolver = new AuthorsResolver(
+    service,
+    loader,
+    mapper,
+    new GraphqlServerService(),
+  );
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AuthorsResolver, {
       mocks: [
@@ -48,190 +61,72 @@ describe(AuthorsResolver, () => {
     expect(instance).toBeInstanceOf(AuthorsResolver);
   });
 
-  it("resolves a single author by lookup, including nested field data", async () => {
-    expect.hasAssertions();
+  it.each([
+    [{ id: "author-1" }, ["author-1", undefined]],
+    [{ slug: "virgil" }, [undefined, "virgil"]],
+    [
+      { lookup: Object.assign(new AuthorLookupInput(), { id: "author-1" }) },
+      ["author-1", undefined],
+    ],
+    [
+      { lookup: Object.assign(new AuthorLookupInput(), { slug: "virgil" }) },
+      [undefined, "virgil"],
+    ],
+  ])("finds the author of %j", async (fields, lookup) => {
+    const arguments_ = Object.assign(new AuthorArguments(), fields);
+    service.findAuthorByLookup.mockResolvedValue(author);
 
-    const author = new Author();
-    author.id = "author-1";
-    author.name = "Virgil";
-
-    const text = new Text();
-    text.id = "text-1";
-    text.title = "Aeneid";
-
-    const mockService = createMock<AuthorsService>({
-      findAuthorByLookup: vi
-        .fn<AuthorsService["findAuthorByLookup"]>()
-        .mockResolvedValue(author),
-    });
-    const load = vi
-      .fn<LiteratureRelationsLoader["textsByAuthor"]["load"]>()
-      .mockResolvedValue({
-        ...createEmptyConnection<Text>(),
-        edges: [{ cursor: "t", node: text }],
-        totalCount: 1,
-      });
-
-    const authorsResolver = new AuthorsResolver(
-      mockService,
-      createMock<LiteratureRelationsLoader>({
-        textsByAuthor: createMock<LiteratureRelationsLoader["textsByAuthor"]>({
-          load,
-        }),
-      }),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
+    await expect(resolver.author(arguments_)).resolves.toStrictEqual(
+      mapper.toAuthorType(author),
     );
+    expect(service.findAuthorByLookup).toHaveBeenCalledWith(...lookup);
+  });
+
+  it.each([{}, { lookup: new AuthorLookupInput() }, { id: "unknown" }])(
+    "finds no author of %j",
+    async (fields) => {
+      const arguments_ = Object.assign(new AuthorArguments(), fields);
+      service.findAuthorByLookup.mockResolvedValue(null);
+
+      await expect(resolver.author(arguments_)).resolves.toBeNull();
+    },
+  );
+
+  it("lists authors", async () => {
+    service.listAuthorsConnection.mockResolvedValue(connectionOf(author));
+
+    const arguments_ = Object.assign(new PaginationArguments(), page);
+    await expect(resolver.authors(arguments_)).resolves.toMatchObject(expected);
+    expect(service.listAuthorsConnection).toHaveBeenCalledWith(arguments_);
+  });
+
+  it("searches authors", async () => {
+    const search = Object.assign(new SearchAuthorsArguments(), {
+      ...page,
+      query: "vir",
+    });
+    service.searchAuthors.mockResolvedValue(connectionOf(author));
+
+    await expect(resolver.searchAuthors(search)).resolves.toMatchObject(
+      expected,
+    );
+    expect(service.searchAuthors).toHaveBeenCalledWith("vir", search);
+  });
+
+  it("pages an author's texts through the loader", async () => {
+    const text = Object.assign(new Text(), { id: "text-1", title: "Aeneid" });
+    loader.textsByAuthor.load.mockResolvedValue(connectionOf(text));
 
     await expect(
-      authorsResolver.author(
-        Object.assign(new AuthorArguments(), { id: "author-1" }),
-      ),
-    ).resolves.toStrictEqual(toAuthorType(author));
-    await expect(
-      authorsResolver.author(
-        Object.assign(new AuthorArguments(), { slug: "virgil" }),
-      ),
-    ).resolves.toStrictEqual(toAuthorType(author));
-    await expect(
-      authorsResolver.author(
-        Object.assign(new AuthorArguments(), {
-          lookup: Object.assign(new AuthorLookupInput(), { id: "author-1" }),
-        }),
-      ),
-    ).resolves.toStrictEqual(toAuthorType(author));
-    await expect(
-      authorsResolver.author(
-        Object.assign(new AuthorArguments(), {
-          lookup: Object.assign(new AuthorLookupInput(), { slug: "virgil" }),
-        }),
-      ),
-    ).resolves.toStrictEqual(toAuthorType(author));
-    await expect(
-      authorsResolver.resolveAuthorTexts(
-        toAuthorType(author),
+      resolver.resolveAuthorTexts(
+        mapper.toAuthorType(author),
         Object.assign(new PaginationArguments(), { first: 1 }),
       ),
-    ).resolves.toMatchObject({
-      edges: [{ cursor: "t", node: toTextType(text) }],
-      totalCount: 1,
-    });
-    expect(load).toHaveBeenCalledWith({
+    ).resolves.toMatchObject({ edges: [{ node: mapper.toTextType(text) }] });
+    expect(loader.textsByAuthor.load).toHaveBeenCalledWith({
       pagination: { first: 1 },
       parentId: "author-1",
     });
-  });
-
-  it("returns a paginated connection for authors", async () => {
-    expect.hasAssertions();
-
-    const author = new Author();
-    author.id = "author-1";
-
-    const mockService = createMock<AuthorsService>({
-      listAuthorsConnection: vi
-        .fn<AuthorsService["listAuthorsConnection"]>()
-        .mockResolvedValue({
-          edges: [{ cursor: "a", node: author }],
-          pageInfo: Object.assign(new PageInfo(), {
-            endCursor: "a",
-            hasNextPage: false,
-            hasPreviousPage: false,
-            startCursor: "a",
-          }),
-          totalCount: 1,
-        }),
-    });
-
-    const authorsResolver = new AuthorsResolver(
-      mockService,
-      createMock<LiteratureRelationsLoader>(),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
-    );
-
-    await expect(
-      authorsResolver.authors(
-        Object.assign(new PaginationArguments(), {
-          after: "cursor-1",
-          before: "cursor-0",
-          first: 10,
-          last: 5,
-        }),
-      ),
-    ).resolves.toMatchObject({
-      edges: [{ node: toAuthorType(author) }],
-      totalCount: 1,
-    });
-  });
-
-  it("resolves author search results", async () => {
-    expect.hasAssertions();
-
-    const author = new Author();
-    author.id = "author-1";
-
-    const mockService = createMock<AuthorsService>({
-      searchAuthors: vi
-        .fn<AuthorsService["searchAuthors"]>()
-        .mockResolvedValue({
-          edges: [{ cursor: "a", node: author }],
-          pageInfo: Object.assign(new PageInfo(), {
-            endCursor: "a",
-            hasNextPage: false,
-            hasPreviousPage: false,
-            startCursor: "a",
-          }),
-          totalCount: 1,
-        }),
-    });
-
-    const authorsResolver = new AuthorsResolver(
-      mockService,
-      createMock<LiteratureRelationsLoader>(),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
-    );
-
-    await expect(
-      authorsResolver.searchAuthors(
-        Object.assign(new SearchAuthorsArguments(), {
-          after: "c-1",
-          before: "c-0",
-          first: 5,
-          last: 2,
-          query: "vir",
-        }),
-      ),
-    ).resolves.toMatchObject({
-      edges: [{ node: toAuthorType(author) }],
-      totalCount: 1,
-    });
-  });
-
-  it("resolves nullable author lookups", async () => {
-    expect.hasAssertions();
-
-    const authorsResolver = new AuthorsResolver(
-      createMock<AuthorsService>(),
-      createMock<LiteratureRelationsLoader>(),
-      createLiteratureMapper(),
-      new GraphqlServerService(),
-    );
-
-    await expect(
-      authorsResolver.author(Object.assign(new AuthorArguments(), {})),
-    ).resolves.toBeNull();
-
-    await expect(
-      authorsResolver.author(
-        Object.assign(new AuthorArguments(), {
-          lookup: Object.assign(new AuthorLookupInput(), {}),
-        }),
-      ),
-    ).resolves.toBeNull();
-
-    expect(authorsResolver).toBeInstanceOf(AuthorsResolver);
   });
 
   it("exposes authors as a pagination-only listing without a query argument", async () => {

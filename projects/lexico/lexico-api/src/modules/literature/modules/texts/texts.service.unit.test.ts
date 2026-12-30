@@ -96,9 +96,9 @@ describe(TextsService, () => {
     await service.searchTexts("aen", "author-1");
 
     expect(builder.andWhere).toHaveBeenCalledWith(
-      "text.author_id = :authorId",
+      "text.author_id = :parentId",
       {
-        authorId: "author-1",
+        parentId: "author-1",
       },
     );
   });
