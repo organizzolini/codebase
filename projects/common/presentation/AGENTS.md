@@ -272,6 +272,11 @@ its helpers are leaves that loop rather than take callbacks, as a row's are.
 `FacetActions`, `FacetOperator` or `RowActions` calls `indexAttributes` once and
 passes the index.
 
+The menu's columns have a fixed width, so whatever stands beside a row's note
+narrows it and makes it wrap. Only the box, the "⋮" and the arrow do, centered on
+the row; the icon, the facts and `PickedCount` go on the name's line. Judge a change
+to the row by the row heights with values picked, a number filter set and a "⋮" shown.
+
 **Facet actions.** `useFacetEdits` gives what each action does (`moveLevel`,
 `keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
 itself where it can do nothing; `useOperatorChoices`' `listChoices` lists the
