@@ -2,27 +2,19 @@
 
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type { QuerySqlMap, QuerySqlMeasure } from "../../query-sql.types";
+import type { QuerySqlKept } from "../query-sql-filtering/query-sql-filtering.types";
 
 /** What a facet's headings are compiled from. */
 export interface GroupingContext {
   readonly binder: QuerySqlBinder;
 
-  /** What the records kept match. */
-  readonly condition: string;
+  /** The records kept, by path. */
+  readonly kept: QuerySqlKept;
 
   readonly map: QuerySqlMap;
 
   /** The metrics' measures, each once. */
   readonly measures: readonly QuerySqlMeasure[];
-}
-
-/** One row per heading, before metrics and paging. */
-export interface HeadedSql {
-  /** Common table expressions, the last `"headed"`: slug, rank, count, measures. */
-  readonly clauses: readonly string[];
-
-  /** The kept records' number: a `select` list and its `from`. */
-  readonly items: string;
 }
 
 /** What an attribute's headings are joined to records from. */

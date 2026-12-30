@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **angle**: The hue angle in degrees that the color-picker converts between rectangular and polar colour coordinates.
 - **arm**: The part of the cascader predicate that decides whether a node may be committed, one arm of its commit rule.

@@ -2,7 +2,6 @@ import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
-  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
   OPACITY_RANGE,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
@@ -14,30 +13,34 @@ import type {
 
 // 🔐 Private Constants
 
+const LONGITUDE_SLIDER: SkySliderControl = {
+  field: "longitudeDegrees",
+  key: "skyfield.lon",
+  label: "Longitude",
+  maximum: 180,
+  minimum: -180,
+  step: 0.5,
+  unit: "°",
+};
+
+/** The skyfield opacity, for readable text. */
+const OPACITY_SLIDER: SkySliderControl = {
+  field: "skyOpacity",
+  key: "skyfield.opacity",
+  label: "Opacity",
+  maximum: OPACITY_RANGE.maximum,
+  minimum: OPACITY_RANGE.minimum,
+  step: 0.05,
+  unit: "",
+};
+
 // 🔑 Public Constants
 
 /**
- * Observer position and the window's view of the sky.
+ * Where the Skyfield layout looks: its Altitude, Longitude and Zoom sliders.
  */
 export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
-  {
-    field: "latitudeDegrees",
-    key: "skyfield.lat",
-    label: "Latitude",
-    maximum: 90,
-    minimum: 1,
-    step: 0.5,
-    unit: "°",
-  },
-  {
-    field: "longitudeDegrees",
-    key: "skyfield.lon",
-    label: "Longitude",
-    maximum: 180,
-    minimum: -180,
-    step: 0.5,
-    unit: "°",
-  },
+  LONGITUDE_SLIDER,
   {
     field: "verticalFieldOfViewDegrees",
     key: "skyfield.vFov",
@@ -52,27 +55,17 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
     key: "skyfield.altBottom",
     label: "Lowest altitude",
     maximum: 60,
-    minimum: MINIMUM_BOTTOM_ALTITUDE_DEGREES,
+    minimum: -45,
     step: 1,
     unit: "°",
   },
 ];
 
-/** The skyfield opacity, for readable text. */
-export const OPACITY_SLIDER: SkySliderControl = {
-  field: "skyOpacity",
-  key: "skyfield.opacity",
-  label: "Opacity",
-  maximum: OPACITY_RANGE.maximum,
-  minimum: OPACITY_RANGE.minimum,
-  step: 0.05,
-  unit: "",
-};
-
 /**
- * How the stars drift, how faint they are drawn, and how large.
+ * How the sky behind a layout moves and is framed.
  */
-export const STAR_SLIDERS: readonly SkySliderControl[] = [
+export const BACKDROP_SLIDERS: readonly SkySliderControl[] = [
+  OPACITY_SLIDER,
   {
     field: "pixelsPerSecond",
     key: "skyfield.pixelsPerSecond",
@@ -82,6 +75,23 @@ export const STAR_SLIDERS: readonly SkySliderControl[] = [
     step: 1,
     unit: " pixels/s",
   },
+  LONGITUDE_SLIDER,
+  {
+    dividend: DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
+    field: "verticalFieldOfViewDegrees",
+    key: "skyfield.vFov",
+    label: "Zoom",
+    maximum: 4,
+    minimum: 0.5,
+    step: 0.1,
+    unit: "×",
+  },
+];
+
+/**
+ * How faint the stars are drawn, and how large.
+ */
+export const STAR_SLIDERS: readonly SkySliderControl[] = [
   {
     field: "faintestMagnitude",
     key: "skyfield.maxMag",
@@ -175,11 +185,11 @@ export const ECLIPTIC_SLIDERS: readonly SkySliderControl[] = [
 ];
 
 /**
- * Every number the menu sets, within the link's wider ranges.
+ * Every number the menus set, within the link's wider ranges.
  */
 export const SKY_SLIDERS: readonly SkySliderControl[] = [
+  ...BACKDROP_SLIDERS,
   ...ANGLE_SLIDERS,
-  OPACITY_SLIDER,
   ...STAR_SLIDERS,
   ...LINE_SLIDERS,
   ...BOUNDARY_SLIDERS,
@@ -253,7 +263,6 @@ export const SKY_DEFAULTS: Readonly<
   "skyfield.eclipticColor": DEFAULT_OPTIONS.eclipticColor,
   "skyfield.eclipticOpacity": DEFAULT_OPTIONS.eclipticOpacity,
   "skyfield.eclipticWidth": DEFAULT_OPTIONS.eclipticWidth,
-  "skyfield.lat": DEFAULT_OBSERVER.latitudeDegrees,
   "skyfield.lineColor": DEFAULT_OPTIONS.lineColor,
   "skyfield.lineOpacity": DEFAULT_OPTIONS.lineOpacity,
   "skyfield.lineWidth": DEFAULT_OPTIONS.lineWidth,
@@ -267,14 +276,17 @@ export const SKY_DEFAULTS: Readonly<
 };
 
 /**
- * Keys the Default button removes; `skyfield.debug` stays.
+ * Keys the Default button removes, with `skyfield.lat` of old links; `skyfield.debug` stays.
  */
 export const RESET_SKY_KEYS: readonly SkyParameterKey[] = [
   "skyfield",
   "skyfield.boundaries",
   "skyfield.constellations",
   "skyfield.ecliptic",
+  "skyfield.lat",
   "skyfield.lines",
+  "skyfield.signPie",
+  "skyfield.stars",
   ...SKY_SLIDERS.map((slider) => slider.key),
   ...SKY_COLORS.map((color) => color.key),
 ];

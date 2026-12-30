@@ -29,13 +29,30 @@ export type {
   NxExecutorRun,
   NxTool,
 } from "./modules/nx/modules/nx-executor/nx-executor.types";
+export { ConfigurationFileMissingError } from "./modules/nx/modules/workspace-project/workspace-project.constants";
+export { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/workspace-project.module";
+export { WorkspaceProjectService } from "./modules/nx/modules/workspace-project/workspace-project.service";
 export { NxModule } from "./modules/nx/nx.module";
 export { NxService } from "./modules/nx/nx.service";
 export type { AffectedArguments, AffectedProject } from "./modules/nx/nx.types";
+export { ComparisonDeliveryModule } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.module";
+export { ComparisonDeliveryService } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.service";
+export type {
+  ComparisonDestination,
+  DeliverReportArguments,
+  ReadDestinationArguments,
+} from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.types";
+export { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
+export { EntriesService } from "./modules/snapshots/modules/entries/entries.service";
+export { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
+export { FileMovesService } from "./modules/snapshots/modules/file-moves/file-moves.service";
 export { NotInstalledError } from "./modules/snapshots/modules/links/links.constants";
 export { LinksModule } from "./modules/snapshots/modules/links/links.module";
 export { LinksService } from "./modules/snapshots/modules/links/links.service";
 export type { LinkArguments } from "./modules/snapshots/modules/links/links.types";
+export { ProjectMovesModule } from "./modules/snapshots/modules/project-moves/project-moves.module";
+export { ProjectMovesService } from "./modules/snapshots/modules/project-moves/project-moves.service";
+export type { Moves } from "./modules/snapshots/modules/project-moves/project-moves.types";
 export { InvalidPrefixError } from "./modules/snapshots/modules/scratch/scratch.constants";
 export { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
 export { ScratchService } from "./modules/snapshots/modules/scratch/scratch.service";
@@ -43,6 +60,7 @@ export {
   SideOutputError,
   SideRequestError,
   SidesFailedError,
+  UnmeasuredSideError,
 } from "./modules/snapshots/modules/sides/sides.constants";
 export { SidesModule } from "./modules/snapshots/modules/sides/sides.module";
 export { SidesService } from "./modules/snapshots/modules/sides/sides.service";
@@ -53,6 +71,7 @@ export type {
 } from "./modules/snapshots/modules/sides/sides.types";
 export {
   GIT_LOCATION_VARIABLES,
+  HeadNotCheckedOutError,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,
@@ -63,6 +82,7 @@ export type {
   Branch,
   ChangedFile,
   CompareArguments,
+  Deletions,
   Snapshot,
 } from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";

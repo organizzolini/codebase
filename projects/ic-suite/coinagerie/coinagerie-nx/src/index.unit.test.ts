@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
@@ -54,27 +55,15 @@ describe("coinagerie plugin", () => {
 
   it("exports its public surface", () => {
     expect.hasAssertions();
-    expect(Object.keys(pluginExports).toSorted()).toStrictEqual(
-      [
-        "COINAGERIE_NX_PLUGIN_NAME",
-        "DEFAULT_CHECK_TARGET_NAME",
-        "MainModule",
-        "OptionsModule",
-        "OptionsService",
-        "PluginModule",
-        "PluginService",
-        "default",
-        "resolvePluginService",
-      ].toSorted(),
-    );
+    expect(Object.keys(pluginExports)).toStrictEqual(["default"]);
   });
 
-  it("attaches the check target to the project that holds the configuration", async () => {
+  it("attaches both targets to the project that holds the configuration", async () => {
     expect.hasAssertions();
 
     const nodes = await createNodes({
       files: {
-        "packages/alpha/coinagerie.config.ts": "",
+        "packages/alpha/coinagerie.config.ts": "export default {};",
         "packages/alpha/project.json": "{}",
         "packages/beta/project.json": "{}",
       },
@@ -92,9 +81,19 @@ describe("coinagerie plugin", () => {
           projects: {
             "packages/alpha": {
               targets: {
-                "coinagerie-check": {
+                "coinagerie-compare": {
+                  cache: false,
+                  executor: "@coinagerie/nx:compare",
+                  options: {
+                    projectConfigurationPath: "coinagerie.config.ts",
+                    projectDirectory: "packages/alpha",
+                  },
+                },
+                "coinagerie-measure": {
                   cache: true,
-                  executor: "@coinagerie/nx:check",
+                  configurations: { check: {}, write: { write: true } },
+                  defaultConfiguration: "check",
+                  executor: "@coinagerie/nx:measure",
                   inputs: [
                     "{projectRoot}/coinagerie.config.ts",
                     "{projectRoot}/**/*",
@@ -103,6 +102,7 @@ describe("coinagerie plugin", () => {
                   options: {
                     projectConfigurationPath: "coinagerie.config.ts",
                   },
+                  outputs: [],
                 },
               },
             },
@@ -155,7 +155,17 @@ describe("coinagerie plugin", () => {
   });
 
   describe("registration in this workspace", () => {
-    /** The inputs `nx.json` adds to every inferred check, with the workspace root stripped. */
+    it("names the shared configuration as the workspace's", () => {
+      expect.hasAssertions();
+
+      const nxJson = readFileSync(path.join(workspaceRoot, "nx.json"), "utf8");
+
+      expect(nxJson).toContain(
+        '"configurationPath": "configuration/ic-suite/coinagerie.config.ts"',
+      );
+    });
+
+    /** The inputs `nx.json` adds to every inferred measure, with the workspace root stripped. */
     function registeredInputs(): string[] {
       const nxJson = readJsonFile<{
         plugins: (
@@ -175,7 +185,7 @@ describe("coinagerie plugin", () => {
       return inputs.map((input) => input.replace("{workspaceRoot}/", ""));
     }
 
-    it("makes a change to coinagerie-core's source invalidate every cached check", () => {
+    it("makes a change to coinagerie-core's source invalidate every cached measure", () => {
       expect.hasAssertions();
 
       const source =

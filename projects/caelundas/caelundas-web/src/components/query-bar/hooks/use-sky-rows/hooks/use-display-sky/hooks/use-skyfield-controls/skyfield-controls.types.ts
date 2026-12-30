@@ -27,7 +27,7 @@ export interface SkyColorControl {
 }
 
 /**
- * A link key the sky menu sets, such as `skyfield.lat`.
+ * A link key the sky menu sets, such as `skyfield.lon`.
  */
 export type SkyParameterKey = keyof SkyfieldParameters;
 
@@ -42,6 +42,8 @@ export type SkySearchChange = Partial<
  * A slider control: its link key, field, range, step, and unit.
  */
 export interface SkySliderControl {
+  /** What the setting is divided into, for a slider that runs the other way. */
+  dividend?: number;
   field: NumericSkySetting;
   key: SkyParameterKey;
   label: string;

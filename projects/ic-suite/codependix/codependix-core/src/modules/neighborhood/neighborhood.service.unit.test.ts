@@ -11,7 +11,6 @@ import { InvalidProjectGraphError } from "./neighborhood.constants";
 import { NeighborhoodService } from "./neighborhood.service";
 
 import type { NxProject } from "./neighborhood.types";
-import type { Neighborhood } from "@codependix/interface";
 import type { ProjectGraph } from "@nx/devkit";
 
 vi.mock("@nx/devkit", () => ({
@@ -62,20 +61,6 @@ function buildProjects(names: string[]): NxProject[] {
     name,
     tags: [],
   }));
-}
-
-/** Reads the neighborhood a graph is expected to hold for a project. */
-function readNeighborhood(
-  neighborhoods: Map<string, Neighborhood>,
-  projectName: string,
-): Neighborhood {
-  const neighborhood = neighborhoods.get(projectName);
-
-  if (neighborhood === undefined) {
-    throw new Error(`No neighborhood for ${projectName}`);
-  }
-
-  return neighborhood;
 }
 
 describe(NeighborhoodService, () => {
@@ -177,6 +162,7 @@ describe(NeighborhoodService, () => {
         {
           absoluteRoot: path.join("/workspace", "packages/logging"),
           name: "logger",
+          nestedRoots: undefined,
           tags: [],
         },
       ]);
@@ -223,33 +209,53 @@ describe(NeighborhoodService, () => {
       ).toStrictEqual([[]]);
     });
 
-    // The root project contains every other one rather than depending on them.
-    it("leaves out the workspace root project", () => {
+    it("reports the workspace root project, and that only it leaves out those of the projects beneath it", () => {
       const graph = buildGraph(
         {},
-        { codebase: ".", logger: "packages/logging" },
+        {
+          codebase: ".",
+          logger: "packages/logging",
+          plugin: "packages/logging/plugin",
+        },
       );
 
       expect(
         service
           .readProjects(graph, "/workspace")
-          .map((project) => project.name),
-      ).toStrictEqual(["logger"]);
+          .map(({ absoluteRoot, nestedRoots }) => ({
+            absoluteRoot,
+            nestedRoots,
+          })),
+      ).toStrictEqual([
+        {
+          absoluteRoot: "/workspace",
+          nestedRoots: [
+            "/workspace/packages/logging",
+            "/workspace/packages/logging/plugin",
+          ],
+        },
+        {
+          absoluteRoot: "/workspace/packages/logging",
+          nestedRoots: undefined,
+        },
+        {
+          absoluteRoot: "/workspace/packages/logging/plugin",
+          nestedRoots: undefined,
+        },
+      ]);
     });
   });
 
-  describe("buildNeighborhoods", () => {
+  describe("buildNeighborhood", () => {
     it("reports what a project depends on and what depends on it", () => {
       const graph = buildGraph({
         caelundas: [["logger", "static"]],
         codependixNx: [["logger", "static"]],
       });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["caelundas", "logger", "codependixNx"]),
-        ),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["caelundas", "logger", "codependixNx"]),
         "logger",
       );
 
@@ -263,11 +269,9 @@ describe(NeighborhoodService, () => {
     it("reports a project's own dependencies", () => {
       const graph = buildGraph({ caelundas: [["logger", "static"]] });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["caelundas", "logger"]),
-        ),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["caelundas", "logger"]),
         "caelundas",
       );
 
@@ -278,8 +282,9 @@ describe(NeighborhoodService, () => {
     it("leaves out edges to projects outside the workspace", () => {
       const graph = buildGraph({ caelundas: [["npm:rxjs", "static"]] });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(graph, buildProjects(["caelundas"])),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["caelundas"]),
         "caelundas",
       );
 
@@ -289,8 +294,9 @@ describe(NeighborhoodService, () => {
     it("leaves out a project's edge to itself", () => {
       const graph = buildGraph({ caelundas: [["caelundas", "static"]] });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(graph, buildProjects(["caelundas"])),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["caelundas"]),
         "caelundas",
       );
 
@@ -307,11 +313,9 @@ describe(NeighborhoodService, () => {
         ],
       });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["lexico", "lexico-components"]),
-        ),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["lexico", "lexico-components"]),
         "lexico",
       );
 
@@ -328,11 +332,9 @@ describe(NeighborhoodService, () => {
         ],
       });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["lexico", "lexico-components", "lexico-db"]),
-        ),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["lexico", "lexico-components", "lexico-db"]),
         "lexico",
       );
 
@@ -345,11 +347,9 @@ describe(NeighborhoodService, () => {
     it("marks an edge Nx only inferred from configuration as implicit", () => {
       const graph = buildGraph({ lexico: [["lexico-components", "implicit"]] });
 
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["lexico", "lexico-components"]),
-        ),
+      const neighborhood = service.buildNeighborhood(
+        graph,
+        buildProjects(["lexico", "lexico-components"]),
         "lexico",
       );
 

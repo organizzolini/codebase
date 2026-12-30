@@ -187,7 +187,7 @@ export class ProjectMetricsService {
       before: this.projects.list(branch.before, marker),
     };
     const pairs = this.projects.pair({
-      files: branch.files,
+      branch,
       marker,
       sides,
     });

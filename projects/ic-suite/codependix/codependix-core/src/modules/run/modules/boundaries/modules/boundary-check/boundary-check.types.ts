@@ -4,6 +4,7 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../../../../../neighborhood/neighborhood.types";
+import type { BuiltGraphs } from "../../../measurement/measurement.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryLevel,
@@ -23,6 +24,8 @@ export interface BoundaryCheckContext {
    * `--no-dependencies` — see `RunContextService.resolveBuildProjects`.
    */
   readonly buildProjects: NxProject[];
+  /** The project graphs this run has built so far. */
+  readonly builtGraphs: BuiltGraphs;
   readonly configuration: ResolvedCodependixConfiguration;
   /**
    * The graph types this run judges, resolved by
@@ -31,7 +34,7 @@ export interface BoundaryCheckContext {
    */
   readonly enabledGraphTypes: ReadonlySet<CodependixGraphType>;
   readonly graph: NxProjectGraph;
-  /** Every project the graph knows, apart from the workspace root. */
+  /** Every project the graph knows, the workspace root's included. */
   readonly projects: NxProject[];
   /**
    * Narrowed projects: a finding fails only when charged to one of these.
@@ -61,6 +64,12 @@ export interface CollectFailureArguments {
   /** Every project the workspace knows, for resolving the failure's owner. */
   readonly workspaceProjects: readonly NxProject[];
 }
+
+/** The levels whose graphs are file imports, one for each language. */
+export type FileImportsLevel = Exclude<
+  CodependixBoundaryLevel,
+  CodependixGraphType
+>;
 
 /** Arguments accepted when judging one graph level against its rules. */
 export interface LevelCheckArguments {

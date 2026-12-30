@@ -1,0 +1,132 @@
+import { ConfigurationService } from "@coinagerie/input";
+import { logger } from "@nx/devkit";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { ExecutionService } from "@codebase/processes";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
+import { IgnoredFilesService } from "../ignored-files/ignored-files.service";
+
+import { TargetsService } from "./targets.service";
+
+import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
+import type { InferredTarget } from "../../plugin.types";
+
+const CONFIGURATION_PATH = "configuration/coinagerie.config.mjs";
+
+/** What the TargetsService is built with. */
+const DEPENDENCIES = {
+  providers: [ConfigurationService, ExecutionService, IgnoredFilesService],
+};
+
+describe(TargetsService, () => {
+  let service: TargetsService;
+  let workspace: FakeWorkspace | undefined;
+
+  /** The measure of `packages/alpha`, whose configuration holds `source`. */
+  async function measureOf(
+    source: string,
+    files: Record<string, string> = {},
+  ): Promise<InferredTarget | undefined> {
+    workspace = createFakeWorkspace({
+      ...files,
+      [`packages/alpha/${CONFIGURATION_PATH}`]: source,
+    });
+
+    const targets = await service.buildTargets({
+      pluginOptions: {
+        compareTargetName: "compare",
+        configurationPath: undefined,
+        inputs: [],
+        measureTargetName: "measure",
+        projectConfigurationPath: CONFIGURATION_PATH,
+      },
+      projectRoots: ["packages/alpha"],
+      workspaceProject: undefined,
+      workspaceRoot: workspace.root,
+    });
+
+    return targets.get("packages/alpha")?.["measure"];
+  }
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      TargetsService,
+      DEPENDENCIES,
+    ));
+  });
+
+  afterEach(() => {
+    workspace?.remove();
+    workspace = undefined;
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(TargetsService, DEPENDENCIES);
+
+    expect(instance).toBeInstanceOf(TargetsService);
+  });
+
+  it("declares each glossary destination as an output, wherever in the workspace it is", async () => {
+    const measure = await measureOf(
+      [
+        "export default { outputs: [",
+        '  { path: "documentation/words.md", type: "markdown" },',
+        '  { path: "../words.json", type: "json" },',
+        '  { path: "../../../outside.json", type: "json" },',
+        "] };",
+      ].join("\n"),
+    );
+
+    expect(measure?.outputs).toStrictEqual([
+      "{projectRoot}/documentation/words.md",
+      "{workspaceRoot}/packages/words.json",
+    ]);
+  });
+
+  it("hashes a glossary kept outside its project, so no cached check restores an older one", async () => {
+    const measure = await measureOf(
+      [
+        "export default { outputs: [",
+        '  { path: "documentation/words.md", type: "markdown" },',
+        '  { path: "../words.json", type: "json" },',
+        "] };",
+      ].join("\n"),
+    );
+
+    expect(measure?.inputs).toStrictEqual([
+      `{projectRoot}/${CONFIGURATION_PATH}`,
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/packages/words.json",
+    ]);
+  });
+
+  it.each([
+    ["git", "in the project", "documentation/words.md", "words.md"],
+    ["git", "in the workspace", "../words.json", "packages/words.json"],
+    ["nx", "in the project", "documentation/words.md", "words.md"],
+    ["nx", "in the workspace", "../words.json", "packages/words.json"],
+  ])(
+    "caches no measure of a glossary %s ignores %s",
+    async (tool, _place, glossary, ignored) => {
+      const source = `export default { outputs: [{ path: "${glossary}", type: "json" }] };`;
+
+      await expect(
+        measureOf(source, { [`.${tool}ignore`]: `${ignored}\n` }),
+      ).resolves.toHaveProperty("cache", false);
+      await expect(measureOf(source)).resolves.toHaveProperty("cache", true);
+    },
+  );
+
+  it("warns, and declares no output, where a configuration cannot be read", async () => {
+    const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);
+
+    const measure = await measureOf("export default 7;");
+
+    expect(measure?.outputs).toStrictEqual([]);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("packages/alpha"),
+    );
+  });
+});

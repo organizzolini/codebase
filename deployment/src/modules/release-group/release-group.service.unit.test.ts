@@ -4,7 +4,10 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ExecutionService, NxService } from "@codebase/processes";
-import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import {
+  buildProcessesTestingModule,
+  nxCommandLine,
+} from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
@@ -20,8 +23,9 @@ import { ReleaseGroupService } from "./release-group.service";
 import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
 import type { ParallelOutcome } from "./release-group.types";
 
-const SHOW =
-  "pnpm exec nx show projects --projects projects/ic-suite/*/*,!codometer-examples --json";
+const SHOW = nxCommandLine(
+  "show projects --projects projects/ic-suite/*/*,!codometer-examples --json",
+);
 
 /** A project graph naming each given project's directory. */
 const graphOf = (roots: Record<string, string>): string =>
@@ -54,9 +58,9 @@ describe(ReleaseGroupService, () => {
 
     scriptCommands(
       fake,
-      { "pnpm exec nx graph *": succeeded(), ...script },
+      { [nxCommandLine("graph *")]: succeeded(), ...script },
       {
-        "pnpm exec nx graph *": (command): void => {
+        [nxCommandLine("graph *")]: (command): void => {
           fs.writeFileSync(
             String(command.at(-1)).replace("--file=", ""),
             graph,
@@ -123,11 +127,11 @@ describe(ReleaseGroupService, () => {
       expect.hasAssertions();
 
       const { service: subject } = await createService({
-        "pnpm exec nx graph *": failed("graph failed"),
+        [nxCommandLine("graph *")]: failed("graph failed"),
       });
 
       expect(() => subject.readGroup()).toThrow(
-        "❌ Could not read the Nx release group: ❌ pnpm exec nx graph exited 1: graph failed",
+        "❌ Could not read the Nx release group: ❌ nx graph exited 1: graph failed",
       );
     });
 
@@ -137,7 +141,7 @@ describe(ReleaseGroupService, () => {
       const { service: subject } = await createService({ [SHOW]: failed() });
 
       expect(() => subject.readGroup()).toThrow(
-        "❌ Could not read the Nx release group: ❌ pnpm exec nx show projects exited 1",
+        "❌ Could not read the Nx release group: ❌ nx show projects exited 1",
       );
     });
 

@@ -27,11 +27,11 @@ gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)/check-runs" \
   --jq '.check_runs[] | select(.conclusion == "failure") | "\(.name) \(.html_url)"'
 ```
 
-In a cloud session without `gh`, use the GitHub MCP `get_job_logs` tool. CI's Static leg runs `typecheck-code,format-code,deprecate-code`, its Lint leg `lint-code`, and its Guard leg `guard-code`, all with `--configuration=check` over `nx affected`. A `Comply` failure is pull request metadata: see [create-pull-request](../create-pull-request/SKILL.md), and fire a fresh event rather than re-running, since a re-run replays the old payload.
+In a cloud session without `gh`, use the GitHub MCP `get_job_logs` tool. CI's Static leg runs `typecheck-code,format-code,deprecate-code`, its Lint leg `lint-code`, and its Guard leg the sync checks of `guard-code`. `callidescope-measure`, `codependix-measure`, `codometer-measure`, `coinagerie-measure` and `conformetry-validate` each have a leg of their own. All run with `--configuration=check` over `nx affected`. A `Comply` failure is pull request metadata: see [create-pull-request](../create-pull-request/SKILL.md), and fire a fresh event rather than re-running, since a re-run replays the old payload.
 
 ## Step 2: Name the Failure
 
-From the output, name the **Nx target** (`oxfmt`, `eslint`, `typecheck`, `spell-check`, `codependix-bound`, …), the **project**, and the **tool's own message**. One import cycle can crash the Nx plugin worker and fail dozens of tasks at once; look for the first error, not the count.
+From the output, name the **Nx target** (`oxfmt`, `eslint`, `typecheck`, `spell-check`, `codependix-measure`, …), the **project**, and the **tool's own message**. One import cycle can crash the Nx plugin worker and fail dozens of tasks at once; look for the first error, not the count.
 
 ## Step 3: Fix It
 
@@ -41,7 +41,7 @@ Run the failing target's `write` configuration where it has one — formatting, 
 pnpm exec nx run-many --targets=<target> --projects=<project> --configuration=write
 ```
 
-Everything else is a manual fix. [tool-fixes.md](references/tool-fixes.md) has each tool's configuration, the manual fix for each, the sync checks and what they keep in step, and common symptoms. The IC-suite gates in `guard-code` each have their own triage skill, named there.
+Everything else is a manual fix. [tool-fixes.md](references/tool-fixes.md) has each tool's configuration, the manual fix for each, the sync checks and what they keep in step, and common symptoms. The IC-suite gates each have their own triage skill, named there.
 
 ## Step 4: Prove It
 

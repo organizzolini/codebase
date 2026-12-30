@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **anti**: The half of `podAntiAffinity` that keeps the pods of one Deployment on different nodes when the pool has more than one, in `helm/kubernetes-deployment/templates/deployment.yaml`.
 - **automount**: Whether Kubernetes mounts a service account's token into its pods, `automount_service_account_token`, turned off for `cluster-reader` in `terraform/modules/cluster-reader/main.tf`, since no pod runs as it.

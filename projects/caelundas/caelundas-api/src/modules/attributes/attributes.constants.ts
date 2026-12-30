@@ -25,6 +25,9 @@ export const WEEKDAY_NAMES: readonly string[] = [
 /** Joins an attribute path's slugs. */
 export const PATH_SEPARATOR = "_";
 
+/** The field whose values keep a name another shares: a body's name is its own. */
+export const BODY_KEY = "body";
+
 /** Width a rank is zero-padded to in a rank path. */
 export const RANK_WIDTH = 5;
 

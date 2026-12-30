@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { QueryPathsModule } from "@codebase/interface";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import {
   AnalyticalIngestModule,
@@ -17,7 +18,7 @@ import { MeandersMapModule } from "./modules/meanders-map/meanders-map.module";
 import { QueryLookupModule } from "./modules/query-lookup/query-lookup.module";
 
 /**
- * Serves the `meanders` query from the DuckLake copies, and, through
+ * Serves `meanders` and `meandersByPath` from the DuckLake copies, and, through
  * `MeandersModule`, each meander's drawing.
  */
 @Module({
@@ -30,6 +31,7 @@ import { QueryLookupModule } from "./modules/query-lookup/query-lookup.module";
     MeandersMapModule,
     MeandersModule,
     QueryLookupModule,
+    QueryPathsModule,
     AnalyticalIngestModule,
     QuerySqlGroupingModule,
     QuerySqlPaginationModule,

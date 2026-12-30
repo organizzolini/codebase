@@ -1,3 +1,11 @@
+## 0.0.40 (2026-12-30)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.39 (2026-12-30)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.38 (2026-12-30)
 
 ### 🩹 Fixes

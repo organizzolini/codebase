@@ -146,5 +146,4 @@ This decouples the release cycle of public npm packages from the monorepo's inte
 ## Related Pages
 
 - [ic-suite Architecture](../architecture/ic-suite.md) — the four toolchains and their publishable packages
-- [CI/CD Workflows](../workflows/ci-cd.md) — broader workflow context
 - [Development Workflow](../workflows/development.md) — commit conventions and PR process

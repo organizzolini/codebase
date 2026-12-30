@@ -22,42 +22,29 @@ export class BoundarySelectorService {
   // 🔏 Private Methods
 
   /**
-   * Whether a node attribute matches a list of globs. A selector naming an attribute the level lacks
+   * Whether any of a node's values matches a list of globs, as one tag of many suffices. A selector naming an attribute the level lacks
    * matches nothing, not everything.
    */
   private matchesGlobs(
-    value: string | undefined,
+    values: readonly (string | undefined)[],
     globs: readonly string[] | undefined,
   ): boolean {
-    if (globs === undefined) {
-      return true;
+    if (globs === undefined) return true;
+
+    for (const value of values) {
+      if (value === undefined) continue;
+
+      // Node's `**` skips a name starting with a dot, so not the root's.
+      const isMatched = globs.some(
+        (glob) =>
+          path.matchesGlob(value, glob) ||
+          (value === "." && path.matchesGlob("", glob)),
+      );
+
+      if (isMatched) return true;
     }
 
-    if (value === undefined) {
-      return false;
-    }
-
-    return globs.some((glob) => path.matchesGlob(value, glob));
-  }
-
-  /**
-   * Whether a node tag matches a list of globs. One matching tag suffices, as in an Nx tag list.
-   */
-  private matchesTags(
-    tags: readonly string[] | undefined,
-    globs: readonly string[] | undefined,
-  ): boolean {
-    if (globs === undefined) {
-      return true;
-    }
-
-    if (tags === undefined) {
-      return false;
-    }
-
-    return globs.some((glob) =>
-      tags.some((tag) => path.matchesGlob(tag, glob)),
-    );
+    return false;
   }
 
   // 🌎 Public Methods
@@ -71,10 +58,10 @@ export class BoundarySelectorService {
     selector: CodependixBoundarySelector,
   ): boolean {
     return (
-      this.matchesGlobs(node.id, selector.id) &&
-      this.matchesGlobs(node.path, selector.path) &&
-      this.matchesGlobs(node.project, selector.project) &&
-      this.matchesTags(node.tags, selector.tags)
+      this.matchesGlobs([node.id], selector.id) &&
+      this.matchesGlobs([node.path], selector.path) &&
+      this.matchesGlobs([node.project], selector.project) &&
+      this.matchesGlobs(node.tags ?? [], selector.tags)
     );
   }
 

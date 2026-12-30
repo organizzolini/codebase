@@ -4,12 +4,9 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
  * What database is held to, re-measured when it became a command line as
  * well as a package, and set at what was measured.
  *
- * Seven deep: `PostgresqlImportCommand.run` lists a dump through
- * `PostgresqlUtilitiesService.run`, which awaits
- * `ExecutionService.executeAsync` and raises a `PostgresClientError` when the
- * result is not a success. The frames below that call run inside Node, which
- * the trace does not follow. `PostgresqlExportCommand.run` reaches six down the
- * same path.
+ * Twelve deep: `QuerySqlPaginationService.compilePage`, which other packages
+ * call, compiles its sorting, then each sort term, the place of its values,
+ * the condition of a value, and which records of a link table hold it.
  *
  * Seven direct callees at the widest, where `PostgresqlExportCommand.plan` and
  * `PostgresqlImportCommand.plan` tie: each checks every option, parses the URI,
@@ -27,6 +24,6 @@ export default {
   ...projectDefaults,
   limits: {
     maximumCallableBreadth: 7,
-    maximumCallableDepth: 7,
+    maximumCallableDepth: 12,
   },
 };

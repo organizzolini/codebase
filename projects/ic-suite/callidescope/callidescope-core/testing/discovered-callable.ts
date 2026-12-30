@@ -31,7 +31,6 @@ function buildCallableNode(overrides: Partial<CallableNode>): CallableNode {
     displayName: "ExampleService.example",
     enclosingTypeName: "ExampleService",
     id: `${location.filePath}#0`,
-    isExported: true,
     kind: "method",
     location,
     memberName: "example",

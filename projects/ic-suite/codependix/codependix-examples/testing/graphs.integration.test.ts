@@ -18,11 +18,16 @@ import { resolveExample } from "./render/paths";
 
 describe("codependix example graphs", () => {
   describe("nx graphs", () => {
-    it("leaves the workspace root project out", () => {
+    it("lists the workspace root project with the others", () => {
       expect.hasAssertions();
       expect(
         readProjects(ATLAS_CHAIN).map((project) => project.name),
-      ).toStrictEqual(["atlas-application", "atlas-core", "atlas-service"]);
+      ).toStrictEqual([
+        "atlas-application",
+        "atlas-core",
+        "atlas-service",
+        "atlas-workspace",
+      ]);
     });
 
     it("holds one hop in each direction and no further", () => {
@@ -30,8 +35,8 @@ describe("codependix example graphs", () => {
 
       const neighborhood = buildNeighborhood(ATLAS_CHAIN, SUBJECT_PROJECT_NAME);
 
-      expect(neighborhood?.dependencies).toStrictEqual(["atlas-core"]);
-      expect(neighborhood?.dependents).toStrictEqual(["atlas-application"]);
+      expect(neighborhood.dependencies).toStrictEqual(["atlas-core"]);
+      expect(neighborhood.dependents).toStrictEqual(["atlas-application"]);
     });
 
     it("highlights the project the diagram is centered on", () => {

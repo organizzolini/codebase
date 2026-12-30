@@ -34,9 +34,17 @@ export interface CompareArguments {
   workingDirectory: string;
 }
 
+/** What `listDeletions` found. */
+export interface Deletions {
+  /** The ref compared with, the default resolved. */
+  base: string;
+  /** Paths relative to the working folder, limited to it. */
+  deleted: string[];
+}
+
 /** One git command. */
 export interface GitArguments {
-  args: string[];
+  args: readonly string[];
   directory: string;
   /** The index to use in place of the repository's own. */
   index?: string;

@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { QueryPathsService } from "@codebase/interface";
+
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
@@ -20,7 +22,7 @@ import type {
 } from "../../../events-query/events-query.types";
 import type {
   CalendarEventsAnswer,
-  CalendarEventsInput,
+  CalendarEventsInputs,
   ParsedCalendarEventsInput,
   ParsedSelection,
 } from "../../calendar-events.types";
@@ -41,6 +43,7 @@ export class CalendarEventsReadService {
     private readonly calendarEventsInputService: CalendarEventsInputService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
+    private readonly queryPathsService: QueryPathsService,
     private readonly selectionService: SelectionService,
     private readonly attributesService: AttributesService,
   ) {}
@@ -52,32 +55,39 @@ export class CalendarEventsReadService {
   // 🔏 Private Methods
 
   /**
-   * The page of events of the statement's rows, their records read for it alone.
+   * The page of events of each path's rows, their records read once each: an
+   * event may be on several paths' pages.
    */
-  private async buildEventPage(
-    rows: readonly EventsRow[],
+  private async buildEventPages(
+    paths: readonly (readonly EventsRow[])[],
     options: Readonly<{
       index: AttributeIndex;
       parsed: ParsedCalendarEventsInput;
     }>,
-  ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>> {
+  ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>[]> {
     const { index, parsed } = options;
-    const total = Number(rows[0]?.["total"] ?? 0);
     // A page with no event still answers one row, its id null.
-    const ids = rows.flatMap(({ id }) => (id === null ? [] : [String(id)]));
-    const records = await this.eventsService.findRecords(ids, index);
+    const pages = paths.map((rows) => ({
+      ids: rows.flatMap(({ id }) => (id === null ? [] : [String(id)])),
+      total: Number(rows[0]?.["total"] ?? 0),
+    }));
+    const records = await this.eventsService.findRecords(
+      [...new Set(pages.flatMap(({ ids }) => ids))],
+      index,
+    );
+    const byId = new Map(records.map((record) => [record.id, record]));
 
-    return {
+    return pages.map(({ ids, total }) => ({
       nodes: this.selectionService.apply(
-        records,
+        ids.flatMap((id) => byId.get(id) ?? []),
         parsed.selection.eventSelection,
       ),
       pageInfo: this.paginationService.place(total, parsed.page).info,
       totalCount: total,
-    };
+    }));
   }
 
-  /** The page of groups of the statement's rows, named and measured. */
+  /** The page of groups of a path's rows, named and measured. */
   private buildGroupPage(
     rows: readonly EventsRow[],
     options: Readonly<{
@@ -122,6 +132,19 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
+  /** The queries checked, and what their one statement compiles from. */
+  private async prepare(input: CalendarEventsInputs): Promise<{
+    index: AttributeIndex;
+    parsed: ParsedCalendarEventsInput;
+    query: EventsQuery;
+  }> {
+    const context = await this.loadContext();
+    const { catalog, index } = context;
+    const parsed = this.calendarEventsInputService.parse(input, index, catalog);
+
+    return { index, parsed, query: this.toQuery(parsed, context) };
+  }
+
   /** What the page's statement compiles from. */
   private toQuery(
     parsed: ParsedCalendarEventsInput,
@@ -141,6 +164,7 @@ export class CalendarEventsReadService {
       index,
       metrics: selection.metrics,
       page: parsed.page,
+      paths: parsed.paths,
       sort: parsed.sort,
       spanDates: parsed.spanDates,
       zone: TIMEZONE,
@@ -171,29 +195,32 @@ export class CalendarEventsReadService {
 
   // 🌎 Public Methods
 
-  /**
-   * Evaluates one calendarEvents query: its page of groups or events.
-   */
-  public async read(input: CalendarEventsInput): Promise<CalendarEventsAnswer> {
-    const context = await this.loadContext();
-    const { index } = context;
-    const parsed = this.calendarEventsInputService.parse(
-      input,
-      index,
-      context.catalog,
-    );
-    const query = this.toQuery(parsed, context);
+  /** An answer for each query, alike but for their paths, from one statement. */
+  public async read(
+    input: CalendarEventsInputs,
+  ): Promise<CalendarEventsAnswer[]> {
+    const { index, parsed, query } = await this.prepare(input);
     const rows = await this.eventsService.query<EventsRow>(
       await this.eventsQueryService.compile(query),
     );
+    const paths = this.queryPathsService.rowsOf(rows, query.paths.length);
     const options = { index, parsed };
-    const events =
-      query.grouping.length === 0 && parsed.selection.metrics.length === 0;
+    const timezone = TIMEZONE;
 
-    return {
-      eventPage: events ? await this.buildEventPage(rows, options) : null,
-      groupPage: events ? null : this.buildGroupPage(rows, options),
-      timezone: query.zone,
-    };
+    if (query.grouping.length === 0 && query.metrics.length === 0) {
+      const pages = await this.buildEventPages(paths, options);
+
+      return pages.map((eventPage) => ({
+        eventPage,
+        groupPage: null,
+        timezone,
+      }));
+    }
+
+    return paths.map((path) => ({
+      eventPage: null,
+      groupPage: this.buildGroupPage(path, options),
+      timezone,
+    }));
   }
 }

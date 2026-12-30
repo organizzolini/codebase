@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { QueryRootsService, SortOrder } from "@codebase/interface";
+import {
+  QueryPathsService,
+  QueryRootsService,
+  SortOrder,
+} from "@codebase/interface";
 import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -73,6 +77,7 @@ async function create(
     ...ATTRIBUTES_PROVIDERS,
     CalendarEventsInputService,
     CalendarEventsRootsService,
+    QueryPathsService,
     QueryRootsService,
     EventFilterMapService,
     EventFilterTimeKeysService,
@@ -121,16 +126,18 @@ describe(CalendarEventsReadService, () => {
     const { compile, events, service } = await create();
 
     await expect(
-      service.read({ query: { pagination: PAGE } }),
-    ).resolves.toStrictEqual({
-      eventPage: {
-        nodes: [],
-        pageInfo: { count: 1, page: 1, size: 100 },
-        totalCount: 0,
+      service.read({ queries: [{ pagination: PAGE }] }),
+    ).resolves.toStrictEqual([
+      {
+        eventPage: {
+          nodes: [],
+          pageInfo: { count: 1, page: 1, size: 100 },
+          totalCount: 0,
+        },
+        groupPage: null,
+        timezone: "America/New_York",
       },
-      groupPage: null,
-      timezone: "America/New_York",
-    });
+    ]);
     expect(compile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ zone: "America/New_York" }),
     );
@@ -143,17 +150,19 @@ describe(CalendarEventsReadService, () => {
     expect.hasAssertions();
 
     const { events, service } = await create(() => [
-      { id: "a", total: 12 },
-      { id: "b", total: 12 },
+      { id: "a", path: 0, total: 12 },
+      { id: "b", path: 0, total: 12 },
     ]);
-    const answer = await service.read({
-      query: {
-        pagination: { page: 2, size: 5 },
-        sorting: { facets: [{ field: "name", order: SortOrder.ASCENDING }] },
-      },
+    const [answer] = await service.read({
+      queries: [
+        {
+          pagination: { page: 2, size: 5 },
+          sorting: { facets: [{ field: "name", order: SortOrder.ASCENDING }] },
+        },
+      ],
     });
 
-    expect(answer.eventPage?.pageInfo).toStrictEqual({
+    expect(answer?.eventPage?.pageInfo).toStrictEqual({
       count: 3,
       page: 2,
       size: 5,
@@ -164,19 +173,58 @@ describe(CalendarEventsReadService, () => {
     );
   });
 
+  it("reads the records of several paths once, each path's in its own order", async () => {
+    expect.hasAssertions();
+
+    const { compile, events, service } = await create(() => [
+      { id: "a", path: 0, total: 2 },
+      { id: "b", path: 0, total: 2 },
+      { id: null, path: 1, total: 0 },
+      { id: "c", path: 2, total: 2 },
+      { id: "a", path: 2, total: 2 },
+    ]);
+    events["findRecords"]?.mockResolvedValue(
+      ["a", "b", "c"].map((id) => ({ attributes: [], id, name: id })),
+    );
+    const answers = await service.read({
+      queries: ["01", "02", "03"].map((month) => ({
+        grouping: { facets: ["month"] },
+        pagination: PAGE,
+        path: [`month/month-2026-${month}`],
+      })),
+    });
+
+    expect(
+      answers.map(({ eventPage }) => [
+        eventPage?.totalCount,
+        ...(eventPage?.nodes.map(({ id }) => id) ?? []),
+      ]),
+    ).toStrictEqual([[2, "a", "b"], [0], [2, "c", "a"]]);
+    expect(compile).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ grouping: [] }),
+    );
+    expect(events["query"]).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ sql: "0" }),
+    );
+    expect(events["findRecords"]).toHaveBeenCalledExactlyOnceWith(
+      ["a", "b", "c"],
+      expect.any(Object),
+    );
+  });
+
   it("measures the whole set as one group, its values under the names asked", async () => {
     expect.hasAssertions();
 
     const { compile, events, service } = await create(() => [
-      { duration: 90, events: 3, "first-start": null },
+      { duration: 90, events: 3, "first-start": null, path: 0 },
     ]);
-    const answer = await service.read({
+    const [answer] = await service.read({
       metrics: ["events", "first-start", "total-duration"],
-      query: { pagination: PAGE },
+      queries: [{ pagination: PAGE }],
     });
 
-    expect(answer.eventPage).toBeNull();
-    expect(answer.groupPage).toStrictEqual({
+    expect(answer?.eventPage).toBeNull();
+    expect(answer?.groupPage).toStrictEqual({
       nodes: [
         {
           facets: [],
@@ -200,19 +248,21 @@ describe(CalendarEventsReadService, () => {
     expect.hasAssertions();
 
     const { events, service } = await create(() => [
-      { distinct_start: 4, k0: "month-2026-03", total: 7 },
+      { distinct_start: 4, k0: "month-2026-03", path: 0, total: 7 },
     ]);
-    const answer = await service.read({
-      query: {
-        grouping: { facets: ["month"] },
-        pagination: PAGE,
-        selecting: { attributes: ["start"] },
-        sorting: { facets: [{ field: "name", order: SortOrder.ASCENDING }] },
-      },
+    const [answer] = await service.read({
+      queries: [
+        {
+          grouping: { facets: ["month"] },
+          pagination: PAGE,
+          selecting: { attributes: ["start"] },
+          sorting: { facets: [{ field: "name", order: SortOrder.ASCENDING }] },
+        },
+      ],
     });
 
-    expect(answer.eventPage).toBeNull();
-    expect(answer.groupPage).toStrictEqual({
+    expect(answer?.eventPage).toBeNull();
+    expect(answer?.groupPage).toStrictEqual({
       nodes: [
         {
           facets: [{ key: "month-2026-03", label: "March 2026" }],
@@ -229,13 +279,13 @@ describe(CalendarEventsReadService, () => {
     expect.hasAssertions();
 
     const { service } = await create(() => [
-      { k0: "month-2026-03", k1: "", total: 1 },
+      { k0: "month-2026-03", k1: "", path: 0, total: 1 },
     ]);
-    const answer = await service.read({
-      query: { grouping: { facets: ["month", "year"] }, pagination: PAGE },
+    const [answer] = await service.read({
+      queries: [{ grouping: { facets: ["month", "year"] }, pagination: PAGE }],
     });
 
-    expect(answer.groupPage?.nodes[0]?.facets).toStrictEqual([
+    expect(answer?.groupPage?.nodes[0]?.facets).toStrictEqual([
       { key: "month-2026-03", label: "March 2026" },
       { key: null, label: "Other" },
     ]);

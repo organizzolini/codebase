@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **closer**: The bracket an HCL value still waits for before it can end; `HCL_BRACKET_CLOSERS` pairs each opener with its own.
 - **decision**: What happened to one item between the two sides, with the changed files it owns; a `Decision`.

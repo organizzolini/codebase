@@ -7,23 +7,23 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "callidescope-measure": {
+      "computedHash": "63ec55b71885799e33d0bdf1c910a1dfaea58a828b6030d284c3b6e4c3b37832",
+      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure",
+      "sourceType": "local"
+    },
     "callidescope-review": {
-      "computedHash": "d33931b9d4647796cf3c227ee4ed6057f95f50be7b03b599cbfc93f4d888865b",
+      "computedHash": "39d6cde0af9f56496c75edfaf1e16dfb463e6fb7f41702c7568dd6ac47370975",
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local"
     },
-    "callidescope-trace": {
-      "computedHash": "7c42d4905ddc22b07d2f853f88d63a3392fa66bc48cebd028dad020b2d8d3cfc",
-      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
-      "sourceType": "local"
-    },
-    "codependix-map": {
-      "computedHash": "c790c3f6fa3db043105a1d2695d92b7839c0516ab55397aa136292e9c59d5664",
-      "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
+    "codependix-measure": {
+      "computedHash": "b28c662c9bcc3f89c2b98a598a2f8ced078ae37502273600a0c4f1f0d8eb5810",
+      "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-measure",
       "sourceType": "local"
     },
     "codependix-review": {
-      "computedHash": "82b980cae7c28c08bd7d86a52d0d42d39e1f286d5c9e23973841cc64e99f6d01",
+      "computedHash": "838e7b9be69c7eabc7ed5dcfbe913d64881949b3bd2aaa13a895a97c6d4e98b6",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-review",
       "sourceType": "local"
     },
@@ -38,12 +38,12 @@
       "sourceType": "local"
     },
     "coinagerie-define": {
-      "computedHash": "f0de8227033b08ed19770221c97917e83453e931e46868c9afb2c03b904262e1",
+      "computedHash": "2f87e6ce2d83130fef2ba92644db72f40f4065ae419bb3bd3c5762e0b941ede0",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
       "sourceType": "local"
     },
     "coinagerie-review": {
-      "computedHash": "b40eb5a4f392573562bd9537462ecdcce16cdc88c993039d6591c8434ab2ee7c",
+      "computedHash": "7f17afcbd789a294e79df21977575b75fece21da631ac7e326829ce5f672861e",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-review",
       "sourceType": "local"
     },

@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { ConfigurationService } from "@codependix/input";
 import {
   DeliveryService,
@@ -8,41 +6,31 @@ import {
   MermaidService,
   NESTJS_MODULES_MARKDOWN_SUBHEADING,
   NX_PROJECTS_MARKDOWN_SUBHEADING,
+  PYTHON_IMPORTS_MARKDOWN_SUBHEADING,
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
+import { describeRoot } from "../../../run-context/run-context.constants";
 import {
+  describeProjectFailure,
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
   NX_PROJECTS_GRAPH_TYPE,
 } from "../../graph-run.constants";
 
-import type { NxProject } from "../../../../../neighborhood/neighborhood.types";
-import type { NestjsProject } from "../../../../../nestjs-project/nestjs-project.types";
-import type { TypescriptProject } from "../../../../../typescript/typescript.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
-import type {
-  NestjsModuleGraphExport,
-  TypescriptImportGraphExport,
-} from "../../graph-run.types";
+import type { ExportProjectsArguments } from "../../graph-run.types";
 import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   CodependixGraphType,
-  CodependixRunMode,
   GraphRunOutcome,
-  MarkdownSectionArguments,
-  Neighborhood,
-  NxNeighborhoodExport,
   ProjectRunFailure,
-  ProjectRunResult,
 } from "@codependix/interface";
 
 /**
- * Builds, renders, and delivers each included project's graph for the three per-project graph types.
- * Each method isolates one project's failure: it is collected as a `ProjectRunFailure`.
+ * Builds, renders, and delivers each included project's own graph of every type.
+ * One project's failure is collected as a `ProjectRunFailure`, and the rest still run.
  */
 @Injectable()
 export class ProjectGraphsService {
@@ -51,10 +39,8 @@ export class ProjectGraphsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
+    private readonly measurementService: MeasurementService,
     private readonly mermaidService: MermaidService,
-    private readonly moduleGraphService: ModuleGraphService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly typescriptService: TypescriptService,
   ) {}
 
   // 🔐 Private Fields
@@ -63,122 +49,52 @@ export class ProjectGraphsService {
 
   // 🔏 Private Methods
 
-  /**
-   * Builds the section heading a graph type's anchored Markdown destination
-   * auto-creates when it is missing.
-   */
-  private buildMarkdownSection(subheading: string): MarkdownSectionArguments {
-    return { introLine: MARKDOWN_SECTION_INTRO_LINE, subheading };
-  }
+  /** Exports the graph of every project whose configuration names a destination. */
+  private async exportProjects<Graph>({
+    context,
+    graphType,
+    projects,
+    render,
+    subheading,
+  }: ExportProjectsArguments<Graph>): Promise<GraphRunOutcome> {
+    const results: GraphRunOutcome["results"] = [];
+    const failures: ProjectRunFailure[] = [];
 
-  /** Turns a neighborhood into the JSON shape it is exported as. */
-  private buildNeighborhoodJsonExport(
-    neighborhood: Neighborhood,
-  ): NxNeighborhoodExport {
-    return {
-      dependencies: neighborhood.dependencies,
-      dependents: neighborhood.dependents,
-      edges: neighborhood.edges,
-      projectName: neighborhood.projectName,
-    };
-  }
+    for (const project of projects) {
+      const resolvedOutput = this.resolveProjectOutput({
+        context,
+        graphType,
+        project,
+      });
 
-  /** Turns a raised error into a `ProjectRunFailure` for the given project. */
-  private collectProjectFailure(
-    projectName: string,
-    error: unknown,
-  ): ProjectRunFailure {
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      projectName,
-    };
-  }
+      if (resolvedOutput.target === "none") continue;
 
-  /** Builds, renders, and delivers one project's file-level import Graph. */
-  private exportImportProject(args: {
-    mode: CodependixRunMode;
-    project: TypescriptProject;
-    resolvedOutput: ResolvedCodependixGraphOutput;
-  }): ProjectRunResult {
-    const { mode, project, resolvedOutput } = args;
-    const projectProgram = this.typescriptService.buildProgram(project);
-    const importGraph = this.typescriptService.buildGraph(projectProgram);
-    const jsonExport: TypescriptImportGraphExport = importGraph;
+      try {
+        const graph = await project.read();
 
-    return this.deliveryService.deliverGraphOutput({
-      jsonContent:
-        resolvedOutput.json === undefined
-          ? undefined
-          : this.deliveryService.renderJson(jsonExport),
-      markdownContent:
-        resolvedOutput.markdown === undefined
-          ? undefined
-          : this.mermaidService.renderTypescriptImportGraph(importGraph),
-      markdownSection: this.buildMarkdownSection(
-        FILE_IMPORTS_MARKDOWN_SUBHEADING,
-      ),
-      mode,
-      project,
-      resolvedOutput,
-    });
-  }
+        results.push(
+          this.deliveryService.deliverGraphOutput({
+            jsonContent:
+              resolvedOutput.json === undefined
+                ? undefined
+                : this.deliveryService.renderJson(graph),
+            markdownContent:
+              resolvedOutput.markdown === undefined ? undefined : render(graph),
+            markdownSection: {
+              introLine: MARKDOWN_SECTION_INTRO_LINE,
+              subheading,
+            },
+            mode: context.mode,
+            project,
+            resolvedOutput,
+          }),
+        );
+      } catch (error) {
+        failures.push(describeProjectFailure(project.name, error));
+      }
+    }
 
-  /** Explores, renders, and delivers one NestJS project's module graph. */
-  private async exportNestjsProject(args: {
-    mode: CodependixRunMode;
-    project: NestjsProject;
-    resolvedOutput: ResolvedCodependixGraphOutput;
-  }): Promise<ProjectRunResult> {
-    const { mode, project, resolvedOutput } = args;
-    const tree = await this.nestjsProjectService.exploreProject(project);
-    const moduleGraph = this.moduleGraphService.buildGraph(tree, project.name);
-    const jsonExport: NestjsModuleGraphExport = moduleGraph;
-
-    return this.deliveryService.deliverGraphOutput({
-      jsonContent:
-        resolvedOutput.json === undefined
-          ? undefined
-          : this.deliveryService.renderJson(jsonExport),
-      markdownContent:
-        resolvedOutput.markdown === undefined
-          ? undefined
-          : this.mermaidService.renderModuleGraph(moduleGraph),
-      markdownSection: this.buildMarkdownSection(
-        NESTJS_MODULES_MARKDOWN_SUBHEADING,
-      ),
-      mode,
-      project,
-      resolvedOutput,
-    });
-  }
-
-  /** Renders and delivers one project's Nx Neighborhood. */
-  private exportNxProject(args: {
-    mode: CodependixRunMode;
-    neighborhood: Neighborhood;
-    project: NxProject;
-    resolvedOutput: ResolvedCodependixGraphOutput;
-  }): ProjectRunResult {
-    const { mode, neighborhood, project, resolvedOutput } = args;
-
-    return this.deliveryService.deliverGraphOutput({
-      jsonContent:
-        resolvedOutput.json === undefined
-          ? undefined
-          : this.deliveryService.renderJson(
-              this.buildNeighborhoodJsonExport(neighborhood),
-            ),
-      markdownContent:
-        resolvedOutput.markdown === undefined
-          ? undefined
-          : this.mermaidService.renderNeighborhood(neighborhood),
-      markdownSection: this.buildMarkdownSection(
-        NX_PROJECTS_MARKDOWN_SUBHEADING,
-      ),
-      mode,
-      project,
-      resolvedOutput,
-    });
+    return { failures, results };
   }
 
   /** Resolves one project's export target for a graph type, carrying its root/tags. */
@@ -194,10 +110,7 @@ export class ProjectGraphsService {
       graphType,
       projectConfiguration: context.projectConfigurations.get(project.name),
       projectName: project.name,
-      projectRoot: path.relative(
-        context.workingDirectory,
-        project.absoluteRoot,
-      ),
+      projectRoot: describeRoot(context.workingDirectory, project),
       projectTags: context.projects.find(
         (candidate) => candidate.name === project.name,
       )?.tags,
@@ -206,115 +119,73 @@ export class ProjectGraphsService {
 
   // 🌎 Public Methods
 
-  /** Builds, renders, and delivers every included TypeScript project's own file-level import graph. */
-  exportFileImportsProjects(context: GraphRunContext): GraphRunOutcome {
-    const typescriptProjects = this.typescriptService.discoverProjects(
-      context.projects,
-      context.configuration.projectTsconfigPath,
-    );
-    const results: GraphRunOutcome["results"] = [];
-    const failures: ProjectRunFailure[] = [];
-
-    for (const project of typescriptProjects) {
-      const resolvedOutput = this.resolveProjectOutput({
+  /** Exports the file imports of every included TypeScript project. */
+  async exportFileImportsProjects(
+    context: GraphRunContext,
+  ): Promise<GraphRunOutcome> {
+    return this.exportProjects({
+      context,
+      graphType: FILE_IMPORTS_GRAPH_TYPE,
+      projects: this.measurementService.listTypescriptProjects(
         context,
-        graphType: FILE_IMPORTS_GRAPH_TYPE,
-        project,
-      });
-
-      if (resolvedOutput.target === "none") {
-        continue;
-      }
-
-      try {
-        results.push(
-          this.exportImportProject({
-            mode: context.mode,
-            project,
-            resolvedOutput,
-          }),
-        );
-      } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
-      }
-    }
-
-    return { failures, results };
+        context.projects,
+      ),
+      render: (graph) => this.mermaidService.renderTypescriptImportGraph(graph),
+      subheading: FILE_IMPORTS_MARKDOWN_SUBHEADING,
+    });
   }
 
-  /** Explores, builds, renders, and delivers every included NestJS project's own module graph. */
+  /** Exports the module graph of every included NestJS project. */
   async exportNestjsModulesProjects(
     context: GraphRunContext,
   ): Promise<GraphRunOutcome> {
-    const nestjsProjects = this.nestjsProjectService.discoverProjects(
-      context.projects,
-      context.configuration.nestjsRootModules,
-    );
-    const results: GraphRunOutcome["results"] = [];
-    const failures: ProjectRunFailure[] = [];
+    return this.exportProjects({
+      context,
+      graphType: NESTJS_MODULES_GRAPH_TYPE,
+      projects: this.measurementService
+        .listNestjsProjects(context, context.projects)
+        .map((project) => ({
+          ...project,
+          read: async () => {
+            const { graph } = await project.read();
 
-    for (const project of nestjsProjects) {
-      const resolvedOutput = this.resolveProjectOutput({
-        context,
-        graphType: NESTJS_MODULES_GRAPH_TYPE,
-        project,
-      });
-
-      if (resolvedOutput.target === "none") {
-        continue;
-      }
-
-      try {
-        results.push(
-          await this.exportNestjsProject({
-            mode: context.mode,
-            project,
-            resolvedOutput,
-          }),
-        );
-      } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
-      }
-    }
-
-    return { failures, results };
+            return graph;
+          },
+        })),
+      render: (graph) => this.mermaidService.renderModuleGraph(graph),
+      subheading: NESTJS_MODULES_MARKDOWN_SUBHEADING,
+    });
   }
 
-  /** Renders and delivers every included project's own Nx Neighborhood. */
-  exportNxProjectsGraphs(args: {
-    context: GraphRunContext;
-    neighborhoods: Map<string, Neighborhood>;
-  }): GraphRunOutcome {
-    const { context, neighborhoods } = args;
-    const results: GraphRunOutcome["results"] = [];
-    const failures: ProjectRunFailure[] = [];
-
-    for (const project of context.projects) {
-      const neighborhood = neighborhoods.get(project.name);
-      const resolvedOutput = this.resolveProjectOutput({
+  /** Exports the Nx Neighborhood of every included project. */
+  async exportNxProjectsGraphs(
+    context: GraphRunContext,
+  ): Promise<GraphRunOutcome> {
+    return this.exportProjects({
+      context,
+      graphType: NX_PROJECTS_GRAPH_TYPE,
+      projects: this.measurementService.listNxProjects(
         context,
-        graphType: NX_PROJECTS_GRAPH_TYPE,
-        project,
-      });
+        context.projects,
+      ),
+      render: (graph) => this.mermaidService.renderNeighborhood(graph),
+      subheading: NX_PROJECTS_MARKDOWN_SUBHEADING,
+    });
+  }
 
-      if (neighborhood === undefined || resolvedOutput.target === "none") {
-        continue;
-      }
-
-      try {
-        results.push(
-          this.exportNxProject({
-            mode: context.mode,
-            neighborhood,
-            project,
-            resolvedOutput,
-          }),
-        );
-      } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
-      }
-    }
-
-    return { failures, results };
+  /** Exports the file imports of every included Python project. */
+  async exportPythonImportsProjects(
+    context: GraphRunContext,
+  ): Promise<GraphRunOutcome> {
+    return this.exportProjects({
+      context,
+      graphType: FILE_IMPORTS_GRAPH_TYPE,
+      projects: this.measurementService.listPythonProjects(
+        context,
+        context.projects,
+      ),
+      render: (graph) => this.mermaidService.renderPythonImportGraph(graph),
+      subheading: PYTHON_IMPORTS_MARKDOWN_SUBHEADING,
+    });
   }
 }

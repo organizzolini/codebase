@@ -22,6 +22,7 @@ import type {
 } from "../../query-sql.types";
 import type {
   ColumnStorage,
+  QuerySqlKept,
   ValuesContext,
   ValuesPart,
 } from "./query-sql-filtering.types";
@@ -385,20 +386,50 @@ export class QuerySqlFilteringService {
   }
 
   /**
-   * The condition of the records both a filter and an opened path keep.
+   * The records a filter keeps, once for each opened path they are under.
    * @throws RangeError as `compileFilter` does.
    */
-  public async compileKeptCondition(
-    { filter, path = [] }: Pick<QuerySqlPaginationQuery, "filter" | "path">,
+  public async compileKept(
+    { filter, paths = [[]] }: Pick<QuerySqlPaginationQuery, "filter" | "paths">,
     map: QuerySqlMap,
     binder: QuerySqlBinder,
-  ): Promise<string> {
-    const conditions = await Promise.all([
-      this.compileFilter(filter, map, binder),
-      ...path.map(async (heading) => this.compileHeading(heading, map, binder)),
-    ]);
+  ): Promise<QuerySqlKept> {
+    const kept = await this.compileFilter(filter, map, binder);
+    // Every path's headings at once, which keeps the call stacks shallow.
+    const headings = new Map(
+      await Promise.all(
+        paths
+          .flat()
+          .map(
+            async (heading) =>
+              [
+                heading,
+                await this.compileHeading(heading, map, binder),
+              ] as const,
+          ),
+      ),
+    );
+    const opened = paths.map((path) =>
+      path.length === 0
+        ? "true"
+        : path.map((heading) => headings.get(heading)).join(" and "),
+    );
+    const [only = "true"] = opened;
 
-    return conditions.join(" and ");
+    if (opened.length < 2) {
+      return { condition: `${kept} and ${only}`, join: "", path: "0" };
+    }
+
+    const places = opened.map((_condition, at) => `(${String(at)})`);
+    const cases = opened.map(
+      (condition, at) => `when ${String(at)} then ${condition}`,
+    );
+
+    return {
+      condition: `${kept} and case "opened"."path" ${cases.join(" ")} end`,
+      join: ` cross join (values ${places.join(", ")}) as "opened"("path")`,
+      path: `"opened"."path"`,
+    };
   }
 
   /**

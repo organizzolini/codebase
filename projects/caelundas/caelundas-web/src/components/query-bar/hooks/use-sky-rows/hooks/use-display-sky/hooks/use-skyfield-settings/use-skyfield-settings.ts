@@ -2,7 +2,6 @@ import { useRouterState } from "@tanstack/react-router";
 
 import { useSkyfieldOverrides } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides";
 import { useSkyfieldParameters } from "../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters";
-import { CONSTELLATIONS } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import type { UseSkyfieldSettingsResult } from "./use-skyfield-settings.types";
 
@@ -28,5 +27,5 @@ export function useSkyfieldSettings(): UseSkyfieldSettingsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { change, constellations: CONSTELLATIONS, settings };
+  return { change, settings };
 }

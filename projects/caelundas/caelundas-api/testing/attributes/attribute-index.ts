@@ -1,7 +1,10 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 
 import { Attribute } from "@codebase/caelundas-db";
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalAnswersService,
+  AnalyticalIngestService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../../src/modules/attributes/attributes.service";
@@ -25,11 +28,12 @@ type AttributeFlags = Partial<
 
 /** The attribute service and the repository it reads, for a test of a service that injects it. */
 export const ATTRIBUTES_PROVIDERS = [
+  AnalyticalAnswersService,
   AttributeRowsService,
   NaturalOrderService,
   AttributesService,
   { provide: AnalyticalIngestService, useValue: {} },
-  { provide: getRepositoryToken(Attribute), useValue: {} },
+  { provide: getRepositoryToken(Attribute), useValue: { manager: {} } },
 ];
 
 /** An attribute to put in a test's graph, with the attributes beneath it. */
@@ -80,6 +84,7 @@ export async function createAttributesService(
 ): Promise<AttributesService> {
   const { instance } = await buildTestingModule(AttributesService, {
     providers: [
+      AnalyticalAnswersService,
       AttributeRowsService,
       NaturalOrderService,
       {

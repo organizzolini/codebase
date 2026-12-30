@@ -3,8 +3,11 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import {
+  EntriesService,
   ExecutionService,
   GIT_LOCATION_VARIABLES,
+  LinksService,
+  ProjectMovesService,
   ScratchService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -150,7 +153,7 @@ export async function classify({
   change(repository);
 
   const { instance: snapshots } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService, ScratchService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
   const { instance: items } = await buildTestingModule(ItemsService, {
     providers: [
@@ -159,6 +162,9 @@ export async function classify({
       ProjectsService,
       ScriptSyntaxService,
       ExecutionService,
+      LinksService,
+      EntriesService,
+      ProjectMovesService,
       ScratchService,
       SnapshotsService,
       SyntaxService,
@@ -180,6 +186,9 @@ export async function classify({
         ProjectsService,
         ScriptSyntaxService,
         ExecutionService,
+        LinksService,
+        EntriesService,
+        ProjectMovesService,
         ScratchService,
         SnapshotsService,
         SyntaxService,

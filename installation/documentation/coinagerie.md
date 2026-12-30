@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **cred**: Docker's short form of "credential", as in its `credsStore` and `credHelpers` settings, which `PostgresImageService` leaves out of its copied configuration.
 - **infra**: Shortened name of SoftwareInfraService, which installs the DevOps command-line tools and prints their versions.

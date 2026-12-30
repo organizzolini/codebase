@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import { PythonProjectService } from "../python-project/python-project.service";
 
 import { PythonImportParserService } from "./modules/python-import-parser/python-import-parser.service";
@@ -35,13 +36,23 @@ describe(PythonImportGraphService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PythonImportGraphService,
-      { providers: [PythonImportParserService, PythonProjectService] },
+      {
+        providers: [
+          ProjectFilesService,
+          PythonImportParserService,
+          PythonProjectService,
+        ],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PythonImportGraphService, {
-      providers: [PythonImportParserService, PythonProjectService],
+      providers: [
+        ProjectFilesService,
+        PythonImportParserService,
+        PythonProjectService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PythonImportGraphService);

@@ -5,14 +5,19 @@
   },
   "dependencies": {
     "@coinagerie/core": "workspace:*",
+    "@coinagerie/input": "workspace:*",
     "@coinagerie/interface": "workspace:*",
+    "@coinagerie/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
-    "reflect-metadata": "catalog:"
+    "ignore": "catalog:",
+    "reflect-metadata": "catalog:",
+    "zod": "catalog:"
   },
-  "description": "Nx plugin that infers a coinagerie check target for every project with a coinagerie configuration",
+  "description": "Nx plugin that infers coinagerie measure and compare targets for every project with a coinagerie configuration",
   "devDependencies": {
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -76,5 +81,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.101"
+  "version": "0.0.103"
 }

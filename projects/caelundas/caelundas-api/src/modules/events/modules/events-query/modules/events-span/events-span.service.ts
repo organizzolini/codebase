@@ -35,12 +35,20 @@ export class EventsSpanService {
   // 🌎 Public Methods
 
   /**
-   * One row of the read's `first_day` and `last_day`: the dates, else the days
-   * the events of `filtering` cover.
+   * The read's `first_day` and `last_day`: its dates, else those the events of
+   * `filtering` cover, a row for the one `path` or, with none, for each.
    */
-  public compileDays(dates: DateRange | null, binder: EventsBinder): string {
+  public compileDays(
+    dates: DateRange | null,
+    path: null | number,
+    binder: EventsBinder,
+  ): string {
     if (dates === null) {
-      return `(select ${FIRST_DAY_SQL} as first_day, ${LAST_DAY_SQL} as last_day from filtering m)`;
+      const days = `${FIRST_DAY_SQL} as first_day, ${LAST_DAY_SQL} as last_day from filtering m`;
+
+      return path === null
+        ? `(select m.path, ${days} group by m.path)`
+        : `(select ${days} where m.path = ${String(path)})`;
     }
 
     const [first, last] = dates.map((day) => binder.bind(day, "date"));
@@ -53,8 +61,8 @@ export class EventsSpanService {
     return `${this.toEpoch("e.start")} as f, ${this.toEpoch('e."end"')} as t, case when isfinite(e.start) and isfinite(e."end") then cast(${toMinutesSql("e")} as bigint) end as minutes, e.start < e."end" as lasting`;
   }
 
-  /** One row of the epoch milliseconds the days of `days` span in the zone. */
+  /** Each row of `days`, and the epoch milliseconds it spans in the zone. */
   public compileSpan(days: string, zone: string): string {
-    return `(select coalesce(${this.toZonedStart("d.first_day", zone)}, 0) as span_start, coalesce(${this.toZonedStart("d.last_day + 1", zone)}, 0) as span_end from ${days} d)`;
+    return `(select d.*, coalesce(${this.toZonedStart("d.first_day", zone)}, 0) as span_start, coalesce(${this.toZonedStart("d.last_day + 1", zone)}, 0) as span_end from ${days} d)`;
   }
 }

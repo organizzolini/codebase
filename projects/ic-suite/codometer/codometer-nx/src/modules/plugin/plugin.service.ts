@@ -1,18 +1,17 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+
+import { WorkspaceProjectService } from "@codebase/processes";
 
 import { OptionsService } from "../options/options.service";
 
 import {
   BUILD_TARGET_NAME,
-  ConfigurationFileMissingError,
   MEASURE_BUILD_MARKDOWN_PATH,
   MEASURE_BUILD_REPORT_PATH,
   MEASURE_INPUT,
-  PACKAGE_JSON_FILENAME,
-  PROJECT_JSON_FILENAME,
 } from "./plugin.constants";
 
 import type { CodometerPluginOptions } from "../options/options.types";
@@ -20,7 +19,6 @@ import type {
   InferredTarget,
   InferredTargets,
   InferTargetsArguments,
-  WorkspaceProjectArguments,
   WorkspaceTargetArguments,
 } from "./plugin.types";
 
@@ -35,7 +33,10 @@ import type {
 export class PluginService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly optionsService: OptionsService) {}
+  constructor(
+    private readonly optionsService: OptionsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -46,24 +47,22 @@ export class PluginService {
   /** Puts the whole repository's compare target on the project holding its configuration. */
   private addWorkspaceTarget(
     targetsByProjectRoot: Map<string, InferredTargets>,
-    {
-      configurationPath,
-      projectRoots,
-      workspaceRoot,
-    }: WorkspaceTargetArguments,
+    { configurationPath, workspaceRoot }: WorkspaceTargetArguments,
     { compareTargetName }: CodometerPluginOptions,
   ): void {
-    const workspaceProject = this.findWorkspaceProject(projectRoots, {
+    const workspaceProject = this.workspaceProjectService.find({
       configurationPath,
       workspaceRoot,
     });
 
-    if (workspaceProject !== undefined) {
-      targetsByProjectRoot.set(workspaceProject, {
-        ...targetsByProjectRoot.get(workspaceProject),
-        [compareTargetName]: this.buildCompareTarget(configurationPath),
-      });
+    if (workspaceProject === undefined) {
+      return;
     }
+
+    targetsByProjectRoot.set(workspaceProject, {
+      ...targetsByProjectRoot.get(workspaceProject),
+      [compareTargetName]: this.buildCompareTarget(configurationPath),
+    });
   }
 
   /**
@@ -163,27 +162,9 @@ export class PluginService {
   }: InferTargetsArguments): string[] {
     return [
       ...new Set(projectFiles.map((file) => path.posix.dirname(file))),
-    ].filter((projectRoot) => this.isProject({ projectRoot, workspaceRoot }));
-  }
-
-  /**
-   * The deepest project holding the workspace configuration, which compares the whole repository.
-   */
-  private findWorkspaceProject(
-    projectRoots: readonly string[],
-    { configurationPath, workspaceRoot }: WorkspaceProjectArguments,
-  ): string | undefined {
-    const configuration = path.join(workspaceRoot, configurationPath);
-
-    if (!statSync(configuration, { throwIfNoEntry: false })?.isFile()) {
-      throw new ConfigurationFileMissingError(configurationPath);
-    }
-
-    return projectRoots
-      .filter(
-        (root) => root === "." || configurationPath.startsWith(`${root}/`),
-      )
-      .toSorted((left, right) => right.length - left.length)[0];
+    ].filter((projectRoot) =>
+      this.workspaceProjectService.isProject({ projectRoot, workspaceRoot }),
+    );
   }
 
   /** The measure targets, and compare's own, of each project holding a configuration. */
@@ -208,38 +189,6 @@ export class PluginService {
     );
   }
 
-  /** Whether a `package.json` names a package, which is what makes it a project. */
-  private isNamedPackage(manifestPath: string): boolean {
-    try {
-      const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
-
-      return (
-        typeof manifest === "object" &&
-        manifest !== null &&
-        "name" in manifest &&
-        typeof manifest.name === "string" &&
-        manifest.name !== ""
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Whether a folder is an Nx project. A `package.json` counts only if it names a package; an unnamed one would break the graph.
-   */
-  private isProject(args: {
-    projectRoot: string;
-    workspaceRoot: string;
-  }): boolean {
-    const folder = path.join(args.workspaceRoot, args.projectRoot);
-
-    return (
-      existsSync(path.join(folder, PROJECT_JSON_FILENAME)) ||
-      this.isNamedPackage(path.join(folder, PACKAGE_JSON_FILENAME))
-    );
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -254,9 +203,8 @@ export class PluginService {
     );
     const { configurationPath } = pluginOptions;
     const { workspaceRoot } = args;
-    const projectRoots = this.findProjects(args);
     const targetsByProjectRoot = this.inferProjectTargets(
-      projectRoots,
+      this.findProjects(args),
       workspaceRoot,
       pluginOptions,
     );
@@ -264,7 +212,7 @@ export class PluginService {
     if (configurationPath !== undefined) {
       this.addWorkspaceTarget(
         targetsByProjectRoot,
-        { configurationPath, projectRoots, workspaceRoot },
+        { configurationPath, workspaceRoot },
         pluginOptions,
       );
     }

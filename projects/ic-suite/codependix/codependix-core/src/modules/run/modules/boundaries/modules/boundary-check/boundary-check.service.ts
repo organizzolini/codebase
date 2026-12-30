@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
 import { BoundariesService } from "../../boundaries.service";
 
 import {
@@ -14,18 +10,18 @@ import {
 import { BoundaryFailureService } from "./modules/boundary-failure/boundary-failure.service";
 import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.service";
 
+import type { FileImportGraph } from "../../../../../project-files/project-files.types";
+import type { Measured } from "../../../measurement/measurement.types";
 import type { BoundaryGraph } from "../../boundaries.types";
 import type {
   BoundaryCheckContext,
   BoundaryLevelOutcome,
+  FileImportsLevel,
   LevelCheckArguments,
 } from "./boundary-check.types";
-import type { ResolvedCodependixBoundariesConfiguration } from "@codependix/input";
 import type {
   BoundaryVerdict,
   CodependixBoundaryLevel,
-  CodependixBoundaryRule,
-  CodependixGraphType,
 } from "@codependix/interface";
 import type {
   BoundaryCheckFailure,
@@ -46,11 +42,7 @@ export class BoundaryCheckService {
     private readonly boundariesService: BoundariesService,
     private readonly boundaryFailureService: BoundaryFailureService,
     private readonly boundaryGraphService: BoundaryGraphService,
-    private readonly moduleGraphService: ModuleGraphService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly pythonService: PythonService,
-    private readonly typescriptService: TypescriptService,
-    private readonly workspaceGraphService: WorkspaceGraphService,
+    private readonly measurementService: MeasurementService,
   ) {}
 
   // 🔐 Private Fields
@@ -59,99 +51,64 @@ export class BoundaryCheckService {
 
   // 🔏 Private Methods
 
-  /**
-   * The graph type each level is judged under. `python` and `typescript` both fall under
-   * `fileImports`, so `--no-file-imports` skips both.
-   */
-  private graphTypeForLevel(
+  /** Whether a level is one language's file imports. */
+  private isFileImports(
     level: CodependixBoundaryLevel,
-  ): CodependixGraphType {
-    const graphTypesByLevel: Record<
-      CodependixBoundaryLevel,
-      CodependixGraphType
-    > = {
-      nestjsModules: "nestjsModules",
-      nxProjects: "nxProjects",
-      python: "fileImports",
-      typescript: "fileImports",
-    };
-
-    return graphTypesByLevel[level];
+  ): level is FileImportsLevel {
+    return level === "python" || level === "typescript";
   }
 
-  /**
-   * Judges every charged finding: it fails the run when a charged project is judged, else it is a note.
-   */
-  private judge(
-    outcome: BoundaryLevelOutcome,
-    context: BoundaryCheckContext,
-  ): BoundaryCheckOutcome {
-    const judged = new Set(
-      context.selectedProjects.map((project) => project.name),
-    );
+  /** Gives every finding its verdict: `"fail"` when it charges a judged project, and `"note"` otherwise. */
+  private judge<Finding extends { projects: readonly string[] }>(
+    findings: readonly Finding[],
+    { selectedProjects }: BoundaryCheckContext,
+  ): (Finding & { verdict: BoundaryVerdict })[] {
+    const judged = new Set(selectedProjects.map((project) => project.name));
 
-    return {
-      failures: outcome.failures.map((failure) => ({
-        ...failure,
-        verdict: this.resolveVerdict(failure.projects, judged),
-      })),
-      violations: outcome.violations.map((violation) => ({
-        ...violation,
-        verdict: this.resolveVerdict(violation.projects, judged),
-      })),
-    };
+    return findings.map((finding) => ({
+      ...finding,
+      verdict: finding.projects.some((project) => judged.has(project))
+        ? "fail"
+        : "note",
+    }));
   }
 
-  /** `"fail"` when any charged project is judged, and `"note"` otherwise. */
-  private resolveVerdict(
-    projects: readonly string[],
-    judged: ReadonlySet<string>,
-  ): BoundaryVerdict {
-    return projects.some((project) => judged.has(project)) ? "fail" : "note";
+  /** Judges every project's file-level import graph in one language. */
+  private async runFileImportsLevel(
+    args: LevelCheckArguments,
+    level: FileImportsLevel,
+  ): Promise<BoundaryLevelOutcome> {
+    const { context } = args;
+    const projects: Measured<{ name: string }, FileImportGraph>[] =
+      level === "python"
+        ? this.measurementService.listPythonProjects(
+            context,
+            context.buildProjects,
+          )
+        : this.measurementService.listTypescriptProjects(
+            context,
+            context.buildProjects,
+          );
+
+    return this.runProjectLevel({
+      buildGraph: (project) =>
+        this.boundaryGraphService.buildFileImportsGraph(project.read(), level),
+      levelArguments: args,
+      projects,
+    });
   }
 
-  /**
-   * Resolves one level's rules from the nested shape. Keyed by level, so a new level fails to compile.
-   */
-  private rulesForLevel(
-    boundaries: ResolvedCodependixBoundariesConfiguration,
-    level: CodependixBoundaryLevel,
-  ): readonly CodependixBoundaryRule[] {
-    const rulesByLevel: Record<
-      CodependixBoundaryLevel,
-      readonly CodependixBoundaryRule[]
-    > = {
-      nestjsModules: boundaries.nestjsModules,
-      nxProjects: boundaries.nxProjects,
-      python: boundaries.fileImports.python,
-      typescript: boundaries.fileImports.typescript,
-    };
-
-    return rulesByLevel[level];
-  }
-
-  /**
-   * Builds one level's findings with whichever builder it needs.
-   */
+  /** Builds one level's findings with whichever builder it needs. */
   private async runLevel(
     args: LevelCheckArguments,
   ): Promise<BoundaryLevelOutcome> {
-    const runners: Record<
-      CodependixBoundaryLevel,
-      (
-        levelArguments: LevelCheckArguments,
-      ) => BoundaryLevelOutcome | Promise<BoundaryLevelOutcome>
-    > = {
-      nestjsModules: async (levelArguments) =>
-        this.runNestjsLevel(levelArguments),
-      nxProjects: (levelArguments) => this.runNxLevel(levelArguments),
-      python: async (levelArguments) =>
-        this.runPythonImportsLevel(levelArguments),
-      typescript: async (levelArguments) =>
-        this.runTypescriptImportsLevel(levelArguments),
-    };
+    const { level } = args;
 
-    return runners[args.level](args);
+    if (this.isFileImports(level)) return this.runFileImportsLevel(args, level);
+
+    return level === "nestjsModules"
+      ? this.runNestjsLevel(args)
+      : this.runNxLevel(args);
   }
 
   /** Judges every `framework:nestjs` project's module graph. */
@@ -159,17 +116,15 @@ export class BoundaryCheckService {
     args: LevelCheckArguments,
   ): Promise<BoundaryLevelOutcome> {
     return this.runProjectLevel({
-      buildGraph: async (project) =>
-        this.boundaryGraphService.buildNestjsGraph(
-          this.moduleGraphService.buildGraph(
-            await this.nestjsProjectService.exploreProject(project),
-            project.name,
-          ),
-        ),
+      buildGraph: async (project) => {
+        const { graph } = await project.read();
+
+        return this.boundaryGraphService.buildNestjsGraph(graph);
+      },
       levelArguments: args,
-      projects: this.nestjsProjectService.discoverProjects(
+      projects: this.measurementService.listNestjsProjects(
+        args.context,
         args.context.buildProjects,
-        args.context.configuration.nestjsRootModules,
       ),
     });
   }
@@ -186,8 +141,8 @@ export class BoundaryCheckService {
         projects: context.buildProjects,
         scope: WORKSPACE_SCOPE,
         workingDirectory: context.workingDirectory,
-        workspaceGraph: this.workspaceGraphService.buildWorkspaceGraph(
-          context.graph,
+        workspaceGraph: this.measurementService.measureNxProjects(
+          context,
           context.buildProjects,
         ),
       });
@@ -246,39 +201,6 @@ export class BoundaryCheckService {
     return { failures, violations };
   }
 
-  /** Judges every `language:python` project's file-level import graph. */
-  private async runPythonImportsLevel(
-    args: LevelCheckArguments,
-  ): Promise<BoundaryLevelOutcome> {
-    return this.runProjectLevel({
-      buildGraph: (project) =>
-        this.boundaryGraphService.buildPythonImportGraph(
-          this.pythonService.buildGraph(project),
-        ),
-      levelArguments: args,
-      projects: this.pythonService.discoverProjects(args.context.buildProjects),
-    });
-  }
-
-  /** Judges every TypeScript project's file-level import graph. */
-  private async runTypescriptImportsLevel(
-    args: LevelCheckArguments,
-  ): Promise<BoundaryLevelOutcome> {
-    return this.runProjectLevel({
-      buildGraph: (project) =>
-        this.boundaryGraphService.buildTypescriptImportGraph(
-          this.typescriptService.buildGraph(
-            this.typescriptService.buildProgram(project),
-          ),
-        ),
-      levelArguments: args,
-      projects: this.typescriptService.discoverProjects(
-        args.context.buildProjects,
-        args.context.configuration.projectTsconfigPath,
-      ),
-    });
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -292,23 +214,25 @@ export class BoundaryCheckService {
     const outcomes: BoundaryLevelOutcome[] = [];
 
     for (const level of BOUNDARY_LEVEL_ORDER) {
-      if (!context.enabledGraphTypes.has(this.graphTypeForLevel(level))) {
-        continue;
-      }
+      // `--no-file-imports` skips both languages.
+      const [graphType, rules] = this.isFileImports(level)
+        ? (["fileImports", boundaries.fileImports[level]] as const)
+        : ([level, boundaries[level]] as const);
 
-      const rules = this.rulesForLevel(boundaries, level);
-
-      if (rules.length > 0) {
+      if (context.enabledGraphTypes.has(graphType) && rules.length > 0) {
         outcomes.push(await this.runLevel({ context, level, rules }));
       }
     }
 
-    return this.judge(
-      {
-        failures: outcomes.flatMap((outcome) => outcome.failures),
-        violations: outcomes.flatMap((outcome) => outcome.violations),
-      },
-      context,
-    );
+    return {
+      failures: this.judge(
+        outcomes.flatMap((outcome) => outcome.failures),
+        context,
+      ),
+      violations: this.judge(
+        outcomes.flatMap((outcome) => outcome.violations),
+        context,
+      ),
+    };
   }
 }

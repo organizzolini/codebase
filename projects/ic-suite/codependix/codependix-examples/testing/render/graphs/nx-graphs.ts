@@ -121,10 +121,12 @@ export const ATLAS_CHAIN: ExampleWorkspace = {
 export function buildNeighborhood(
   workspace: ExampleWorkspace,
   projectName: string,
-): Neighborhood | undefined {
-  return neighborhoodService
-    .buildNeighborhoods(buildProjectGraph(workspace), readProjects(workspace))
-    .get(projectName);
+): Neighborhood {
+  return neighborhoodService.buildNeighborhood(
+    buildProjectGraph(workspace),
+    readProjects(workspace),
+    projectName,
+  );
 }
 
 /** Builds every Nx example document. */
@@ -184,12 +186,9 @@ export function renderNeighborhood(
   workspace: ExampleWorkspace,
   projectName: string,
 ): string {
-  const neighborhood = buildNeighborhood(workspace, projectName);
-
-  /* v8 ignore next -- every example names a project its own graph holds */
-  if (neighborhood === undefined) return "";
-
-  return mermaidService.renderNeighborhood(neighborhood);
+  return mermaidService.renderNeighborhood(
+    buildNeighborhood(workspace, projectName),
+  );
 }
 
 // 📄 Documents
@@ -216,13 +215,13 @@ function buildDriftDocument(): ExampleDocument {
         note: "`atlas-application` gained a direct dependency on `atlas-core`. Nothing inside `atlas-core` changed, and its Neighborhood did.",
       },
       {
-        body: "An export moves with the workspace it describes, not with the project it is written into. A `--check` run on a branch that changed any project graph therefore fails for projects the branch never touched — which is why `configuration:codependix` runs `write` on the default branch only, in a reporting workflow of its own.",
+        body: "An export moves with the workspace it describes, not with the project it is written into. A `--check` run on a branch that changed any project graph therefore fails for projects the branch never touched — which is why `configuration:codependix-measure:write` runs on the default branch only, in a reporting workflow of its own.",
         heading: "Why no pull request gates on this",
         note: "The failure above is real drift, and it is drift no reviewer of that branch can act on.",
       },
     ],
     summary:
-      "Why this repository runs `codependix map --write` on the default branch and gates no pull request on `codependix map --check`.",
+      "Why this repository runs `codependix measure --write` on the default branch and gates no pull request on `codependix measure --check`.",
     title: "An export moves with the workspace, not with the project",
   };
 }
@@ -262,7 +261,7 @@ function buildRuleSections(): ExampleSection[] {
           .join("\n"),
       ),
       heading: "The workspace root project",
-      note: "`atlas-workspace` is rooted at `.` and is absent from the projects list entirely: it contains every project rather than depending on them, so its Neighborhood would say nothing.",
+      note: "`atlas-workspace` is rooted at `.` and is a project like any other, told by the folder `.`. It contains the others without depending on them, and their files are never read as its own.",
     },
   ];
 }

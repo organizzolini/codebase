@@ -632,7 +632,7 @@ function createAttributes(
 
 /** A bare sky. */
 function drawBareSky(): SkyfieldQuery["skyfield"] {
-  return { sky: createBareSky(0) };
+  return { bodies: [], sky: createBareSky(0) };
 }
 
 /**
@@ -658,11 +658,15 @@ function toAttributeRow(
 
   return {
     count,
+    defaultFilter:
+      attribute.defaultValues === undefined
+        ? null
+        : { operator: "IS", values: [...attribute.defaultValues] },
     groupingSteps: [],
     icon: attribute.icon ?? null,
     isDisabled: false,
     isFilterable: flags.isFilterable,
-    isFilteringRequired: false,
+    isFilteringRequired: attribute.defaultValues !== undefined,
     isGroupable: flags.isGroupable,
     isGroupingDefault: flags.isDefaultGroup,
     isMultivalued: isField,

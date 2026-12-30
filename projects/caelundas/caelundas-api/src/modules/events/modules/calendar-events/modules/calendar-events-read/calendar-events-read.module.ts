@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { QueryPathsModule } from "@codebase/interface";
+
 import { AttributesModule } from "../../../../../attributes/attributes.module";
 import { MeasuresModule } from "../../../../../metrics/modules/measures/measures.module";
 import { EventsModule } from "../../../../events.module";
@@ -26,6 +28,7 @@ import { CalendarEventsReadService } from "./calendar-events-read.service";
     GroupingModule,
     MeasuresModule,
     PaginationModule,
+    QueryPathsModule,
     SelectionModule,
     SortingModule,
     AttributesModule,

@@ -191,6 +191,8 @@ describe(AttributePathsService, () => {
         ["Annual Solar Cycle", "Solar", "Vernal Equinox"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Solar",
           "Season: Spring",
           "Temporality: Perfective",
@@ -203,6 +205,8 @@ describe(AttributePathsService, () => {
         ["Annual Solar Cycle", "Solar", "Winter"],
         LATER,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Duration: Days",
           "Event Type: Solar",
           "Season: Winter",
@@ -216,6 +220,8 @@ describe(AttributePathsService, () => {
         ["Annual Solar Cycle", "Solar", "Perihelion"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Solar",
           "Solar Apsides: Perihelion",
           "Temporality: Perfective",
@@ -232,6 +238,8 @@ describe(AttributePathsService, () => {
         ["Lunar Apsides", "Lunar", "Apogee"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Lunar",
           "Lunar Apsides: Apogee",
           "Temporality: Perfective",
@@ -242,6 +250,8 @@ describe(AttributePathsService, () => {
         ["Daily Solar Cycle", "Solar", "Sunrise"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Terrestrial",
           "Solar Day: Sunrise",
           "Temporality: Perfective",
@@ -252,6 +262,8 @@ describe(AttributePathsService, () => {
         ["Daily Lunar Cycle", "Lunar", "Moonrise"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Terrestrial",
           "Lunar Day: Moonrise",
           "Temporality: Perfective",
@@ -262,6 +274,8 @@ describe(AttributePathsService, () => {
         ["Twilight", "Civil Dawn"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Terrestrial",
           "Temporality: Perfective",
           "Twilight: Civil Dawn",
@@ -272,6 +286,8 @@ describe(AttributePathsService, () => {
         ["Twilight", "Night", "Evening"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Event Type: Terrestrial",
           "Solar Day: Night",
           "Temporality: Perfective",
@@ -282,6 +298,8 @@ describe(AttributePathsService, () => {
         ["Eclipse", "Lunar", "Total", "Geocentric", "Maximum"],
         AT,
         [
+          "Body Type: Planet",
+          "Body: Earth",
           "Eclipse Stage: Maximum",
           "Eclipse Type: Total Lunar",
           "Eclipse Viewpoint: Geocentric",
@@ -387,6 +405,8 @@ describe(AttributePathsService, () => {
       expect(
         classify(["Twilight", "Night", "Night", "Twilight"]),
       ).toStrictEqual([
+        ["Body", "Earth"],
+        ["Body Type", "Planet"],
         ["Event Type", "Terrestrial"],
         ["Solar Day", "Night"],
         ["Temporality", "Perfective"],

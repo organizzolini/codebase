@@ -5,6 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService, GIT_LOCATION_VARIABLES } from "@codebase/processes";
 
 import { WorkspaceService } from "./workspace.service";
 
@@ -27,6 +28,7 @@ export class FileFilterService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly executionService: ExecutionService,
     private readonly workspaceService: WorkspaceService,
     private readonly logger: LoggerService,
   ) {
@@ -88,7 +90,14 @@ export class FileFilterService {
           "--ignored",
           `--exclude-from=${args.ignorePath}`,
         ],
-        { cwd: args.workspaceRoot, encoding: "utf8" },
+        {
+          cwd: args.workspaceRoot,
+          encoding: "utf8",
+          // A hook's `GIT_DIR` would list another tree than the one measured.
+          env: this.executionService.readEnvironmentWithout(
+            GIT_LOCATION_VARIABLES,
+          ),
+        },
       );
 
       return output.trim().split("\n").filter(Boolean);

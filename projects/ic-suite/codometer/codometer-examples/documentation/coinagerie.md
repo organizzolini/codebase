@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **border**: CSS property in the theme corpus sample whose bottom edge is set to none, measured as ordinary styling.
 - **corpus**: Sample repository of known contents under examples/corpus that every example measures, with its target named Corpus.

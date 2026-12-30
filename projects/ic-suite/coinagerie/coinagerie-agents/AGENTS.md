@@ -43,7 +43,7 @@ over 128. Front matter needs a `name` matching the directory and a
 Content rules specific to coinagerie:
 
 - **A passing check is not a defined glossary.** Empty definitions never fail
-  `--check`; every skill that touches a check says so.
+  `measure`; every skill that touches a check says so.
 - **`--write` deletes stale words with their definitions.** A rename is the case
   that costs hand-written text, so the define skill's failures reference carries the definition over
   before writing.

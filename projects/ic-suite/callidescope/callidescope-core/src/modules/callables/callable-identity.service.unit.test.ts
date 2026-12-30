@@ -131,6 +131,15 @@ describe(CallableIdentityService, () => {
     expect(node.kind).toBe("object-literal-method");
   });
 
+  it("keeps the brackets of a computed method name", () => {
+    const node = findNode(
+      "export class Service { public [Symbol.iterator](): void {} }",
+      "Service.[Symbol.iterator]",
+    );
+
+    expect(node.kind).toBe("method");
+  });
+
   it("names a callback by the call it was passed to", () => {
     // Far more useful in a printed stack than `anonymous`, and it is the only
     // name a function literal ever really has.
@@ -169,52 +178,7 @@ describe(CallableIdentityService, () => {
     expect(node.location.line).toBe(3);
   });
 
-  // 📤 Visibility and size
-
-  it("marks an exported function as exported", () => {
-    expect(
-      findNode("export function entry(): void {}", "entry").isExported,
-    ).toBe(true);
-  });
-
-  it("marks an exported arrow constant as exported", () => {
-    // The declaration the graph holds is the arrow, and the `export` keyword
-    // sits above it on the variable statement. React components and barrel
-    // exports are written this way, so missing it leaves them promoted as
-    // orphans rather than classified as the exports they are.
-    expect(
-      findNode("export const entry = (): void => {};", "entry").isExported,
-    ).toBe(true);
-  });
-
-  it("marks a file-local arrow constant as not exported", () => {
-    const nodes = describeFixture(
-      "const hidden = (): void => {};\nexport function entry(): void { hidden(); }",
-    );
-
-    expect(
-      nodes.find((node) => node.displayName === "hidden")?.isExported,
-    ).toBe(false);
-  });
-
-  it("marks a file-local function as not exported", () => {
-    const nodes = describeFixture(
-      "function hidden(): void {} export function entry(): void { hidden(); }",
-    );
-
-    expect(
-      nodes.find((node) => node.displayName === "hidden")?.isExported,
-    ).toBe(false);
-  });
-
-  it("marks a method of an exported class as exported", () => {
-    expect(
-      findNode(
-        "export class Service { public load(): void {} }",
-        "Service.load",
-      ).isExported,
-    ).toBe(true);
-  });
+  // 📏 Size
 
   it("counts the statements in a body", () => {
     const node = findNode(

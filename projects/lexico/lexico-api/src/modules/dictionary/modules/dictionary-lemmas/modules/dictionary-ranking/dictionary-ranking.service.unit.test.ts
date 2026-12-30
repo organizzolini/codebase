@@ -98,18 +98,26 @@ describe(DictionaryRankingService, () => {
       ],
     });
 
-    await instance.rank({
-      facets: ["gender"],
-      filtering: undefined,
-      pagination: { page: 3, size: 5 },
-      path: [{ field: "gender", value: "neuter" }],
-      sorts: [],
-    });
+    const path = [{ field: "gender", value: "neuter" }];
+    await instance.rank(
+      {
+        facets: ["gender"],
+        filtering: undefined,
+        pagination: { page: 3, size: 5 },
+        path,
+        sorts: [],
+      },
+      [path],
+    );
     const [, statement, parameters] =
       ANALYTICAL_INGEST.query.mock.lastCall ?? [];
 
     expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
-    expect(statement?.sort).toStrictEqual([`p."position"`, `p."id"`]);
+    expect(statement?.sort).toStrictEqual([
+      `p."path"`,
+      `p."position"`,
+      `p."id"`,
+    ]);
     expect(statement?.sql).toContain(`as "latin_score"`);
     expect(parameters).toStrictEqual([5, 10]);
   });

@@ -17,7 +17,7 @@ run ingestion separately.
 
 ## Modules
 
-- `dictionary/` — lists, groups, filters and searches the lemmas (`DictionaryService`); its `modules/search-matching` names how a lemma matched (`SearchMatchingService`), and its `modules/macrons` handles Latin vowel-length marks (`MacronsService`).
+- `dictionary/` — lists, groups, filters and searches the lemmas (`DictionaryService`): `dictionaryFacet` pages a facet's headings and `dictionaryLemmas` a path's lemmas, and `dictionaryFacetByPath` and `dictionaryLemmasByPath` answer the same for each of 1 to 32 opened paths, all different and equally deep, from one analytical statement; its `modules/search-matching` names how a lemma matched (`SearchMatchingService`), and its `modules/macrons` handles Latin vowel-length marks (`MacronsService`).
 - `health/` — the health check query (`HealthService`).
 - `lexemes/` — dictionary lexeme lookup queries (`LexemesService`).
 - `literature/` — author, text, line, and token literature resolution (`LiteratureService`).

@@ -14,8 +14,15 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
+import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
+import { createBuiltGraphs } from "../../../measurement/measurement.constants";
+import { MeasurementService } from "../../../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { WorkspaceGraphService } from "../../../measurement/modules/workspace-graph/workspace-graph.service";
 
 import { ProjectGraphsService } from "./project-graphs.service";
 
@@ -24,6 +31,7 @@ import type { GraphRunContext } from "../../../run-context/run-context.types";
 import type {
   Neighborhood,
   NestjsModuleGraph,
+  PythonImportGraph,
   TypescriptImportGraph,
 } from "@codependix/interface";
 
@@ -45,6 +53,13 @@ const MODULE_GRAPH: NestjsModuleGraph = {
   projectName: "codependix-cli",
 };
 
+const PYTHON_IMPORT_GRAPH: PythonImportGraph = {
+  edges: [{ source: "src/index.py", target: "src/helper.py" }],
+  fileNames: ["src/helper.py", "src/index.py"],
+  isolatedFileNames: [],
+  projectName: "affirmancy",
+};
+
 const TYPESCRIPT_IMPORT_GRAPH: TypescriptImportGraph = {
   edges: [{ source: "src/index.ts", target: "src/helper.ts" }],
   fileNames: ["src/helper.ts", "src/index.ts"],
@@ -57,7 +72,9 @@ describe(ProjectGraphsService, () => {
   let configurationService: ConfigurationService;
   let moduleGraphService: ModuleGraphService;
   let mermaidService: MermaidService;
+  let neighborhoodService: NeighborhoodService;
   let nestjsProjectService: NestjsProjectService;
+  let pythonService: PythonService;
   let typescriptService: TypescriptService;
   let projectRoot: string;
 
@@ -73,6 +90,7 @@ describe(ProjectGraphsService, () => {
 
     return {
       buildProjects: projects,
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
@@ -107,11 +125,19 @@ describe(ProjectGraphsService, () => {
     configurationService = createMock<ConfigurationService>();
     moduleGraphService = createMock<ModuleGraphService>();
     mermaidService = createMock<MermaidService>();
+    neighborhoodService = createMock<NeighborhoodService>();
     nestjsProjectService = createMock<NestjsProjectService>();
+    pythonService = createMock<PythonService>();
     typescriptService = createMock<TypescriptService>();
 
     ({ instance: service } = await buildTestingModule(ProjectGraphsService, {
       providers: [
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
+        NestjsModulesWorkspaceGraphService,
+        WorkspaceGraphService,
+        { provide: NeighborhoodService, useValue: neighborhoodService },
+        { provide: PythonService, useValue: pythonService },
         AnchorsService,
         DeliveryService,
         {
@@ -129,6 +155,9 @@ describe(ProjectGraphsService, () => {
   beforeEach(() => {
     projectRoot = createTemporaryDirectory("project-graphs-service");
 
+    vi.mocked(neighborhoodService.buildNeighborhood).mockImplementation(
+      (_graph, _projects, projectName) => ({ ...NEIGHBORHOOD, projectName }),
+    );
     vi.mocked(mermaidService.renderNeighborhood).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
@@ -144,6 +173,13 @@ describe(ProjectGraphsService, () => {
     vi.mocked(moduleGraphService.buildGraph).mockReturnValue(MODULE_GRAPH);
     vi.mocked(mermaidService.renderModuleGraph).mockReturnValue(
       "```mermaid\nflowchart LR\n```",
+    );
+    vi.mocked(pythonService.discoverProjects).mockReturnValue([
+      { absoluteRoot: projectRoot, name: "affirmancy" },
+    ]);
+    vi.mocked(pythonService.buildGraph).mockReturnValue(PYTHON_IMPORT_GRAPH);
+    vi.mocked(mermaidService.renderPythonImportGraph).mockReturnValue(
+      "```mermaid\ngraph LR\n```",
     );
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([
       {
@@ -166,6 +202,12 @@ describe(ProjectGraphsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProjectGraphsService, {
       providers: [
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
+        NestjsModulesWorkspaceGraphService,
+        WorkspaceGraphService,
+        { provide: NeighborhoodService, useValue: neighborhoodService },
+        { provide: PythonService, useValue: pythonService },
         AnchorsService,
         DeliveryService,
         {
@@ -183,22 +225,14 @@ describe(ProjectGraphsService, () => {
   });
 
   describe("exportNxProjectsGraphs", () => {
-    /** Neighborhoods built for the one fixture project. */
-    function neighborhoods(): Map<string, Neighborhood> {
-      return new Map([["codependix-nx", NEIGHBORHOOD]]);
-    }
-
-    it("skips a project whose resolved target is none", () => {
+    it("skips a project whose resolved target is none", async () => {
       vi.mocked(configurationService.resolveForProject).mockReturnValue({
         json: undefined,
         markdown: undefined,
         target: "none",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext(),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = await service.exportNxProjectsGraphs(buildContext());
 
       expect(outcome).toStrictEqual({ failures: [], results: [] });
     });
@@ -210,10 +244,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext(),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = await service.exportNxProjectsGraphs(buildContext());
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -239,17 +270,16 @@ describe(ProjectGraphsService, () => {
       });
     });
 
-    it("reports a missing JSON export as stale in check mode", () => {
+    it("reports a missing JSON export as stale in check mode", async () => {
       vi.mocked(configurationService.resolveForProject).mockReturnValue({
         json: { path: "codependix-nx.json" },
         markdown: undefined,
         target: "json",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext({ mode: "check" }),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = await service.exportNxProjectsGraphs(
+        buildContext({ mode: "check" }),
+      );
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -289,10 +319,7 @@ describe(ProjectGraphsService, () => {
         target: "markdown",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext(),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = await service.exportNxProjectsGraphs(buildContext());
 
       expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -308,11 +335,6 @@ describe(ProjectGraphsService, () => {
       await mkdir(otherProjectRoot, { recursive: true });
       // No README.md is written for `codependix-nx`'s root here, on purpose:
       // writing creates an absent file, so only a check still fails on one.
-      const twoNeighborhoods = new Map([
-        ["codependix-nx", NEIGHBORHOOD],
-        ["other-project", { ...NEIGHBORHOOD, projectName: "other-project" }],
-      ]);
-
       vi.mocked(configurationService.resolveForProject).mockImplementation(
         ({ projectName }) =>
           projectName === "codependix-nx"
@@ -328,16 +350,15 @@ describe(ProjectGraphsService, () => {
               },
       );
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext({
+      const outcome = await service.exportNxProjectsGraphs(
+        buildContext({
           mode: "check",
           projects: [
             { absoluteRoot: projectRoot, name: "codependix-nx", tags: [] },
             { absoluteRoot: otherProjectRoot, name: "other-project", tags: [] },
           ],
         }),
-        neighborhoods: twoNeighborhoods,
-      });
+      );
 
       expect(outcome.failures).toStrictEqual([
         {
@@ -584,26 +605,28 @@ describe(ProjectGraphsService, () => {
       });
     }
 
-    it("skips a project whose resolved target is none", () => {
+    it("skips a project whose resolved target is none", async () => {
       vi.mocked(configurationService.resolveForProject).mockReturnValue({
         json: undefined,
         markdown: undefined,
         target: "none",
       });
 
-      const outcome = service.exportFileImportsProjects(buildImportsContext());
+      const outcome = await service.exportFileImportsProjects(
+        buildImportsContext(),
+      );
 
       expect(outcome).toStrictEqual({ failures: [], results: [] });
     });
 
-    it("builds a program only for the discovered typescript projects", () => {
+    it("builds a program only for the discovered typescript projects", async () => {
       vi.mocked(configurationService.resolveForProject).mockReturnValue({
         json: { path: "codependix-imports.json" },
         markdown: undefined,
         target: "json",
       });
 
-      service.exportFileImportsProjects(buildImportsContext());
+      await service.exportFileImportsProjects(buildImportsContext());
 
       expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
         expect.anything(),
@@ -623,7 +646,9 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.exportFileImportsProjects(buildImportsContext());
+      const outcome = await service.exportFileImportsProjects(
+        buildImportsContext(),
+      );
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -647,14 +672,14 @@ describe(ProjectGraphsService, () => {
       expect(written).toStrictEqual(TYPESCRIPT_IMPORT_GRAPH);
     });
 
-    it("reports a missing JSON export as stale in check mode", () => {
+    it("reports a missing JSON export as stale in check mode", async () => {
       vi.mocked(configurationService.resolveForProject).mockReturnValue({
         json: { path: "codependix-imports.json" },
         markdown: undefined,
         target: "json",
       });
 
-      const outcome = service.exportFileImportsProjects(
+      const outcome = await service.exportFileImportsProjects(
         buildImportsContext({ mode: "check" }),
       );
 
@@ -696,7 +721,9 @@ describe(ProjectGraphsService, () => {
         target: "markdown",
       });
 
-      const outcome = service.exportFileImportsProjects(buildImportsContext());
+      const outcome = await service.exportFileImportsProjects(
+        buildImportsContext(),
+      );
 
       expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -713,7 +740,7 @@ describe(ProjectGraphsService, () => {
         target: "both",
       });
 
-      service.exportFileImportsProjects(buildImportsContext());
+      await service.exportFileImportsProjects(buildImportsContext());
 
       await expect(
         readFile(path.join(projectRoot, "codependix-imports.json"), "utf8"),
@@ -754,7 +781,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.exportFileImportsProjects(
+      const outcome = await service.exportFileImportsProjects(
         buildImportsContext({
           projects: [
             { absoluteRoot: projectRoot, name: "codependix-imports", tags: [] },
@@ -783,7 +810,7 @@ describe(ProjectGraphsService, () => {
       ]);
     });
 
-    it("records a non-Error rejection as its string form", () => {
+    it("records a non-Error rejection as its string form", async () => {
       const nonErrorFailure: unknown = "boom";
 
       vi.mocked(typescriptService.buildProgram).mockImplementation(() => {
@@ -795,10 +822,208 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.exportFileImportsProjects(buildImportsContext());
+      const outcome = await service.exportFileImportsProjects(
+        buildImportsContext(),
+      );
 
       expect(outcome.failures).toStrictEqual([
         { error: "boom", projectName: "codependix-imports" },
+      ]);
+    });
+  });
+
+  describe("exportPythonImportsProjects", () => {
+    /** Builds a context whose one project is `affirmancy`. */
+    function buildPythonContext(
+      overrides: Partial<GraphRunContext> = {},
+    ): GraphRunContext {
+      return buildContext({
+        projects: [{ absoluteRoot: projectRoot, name: "affirmancy", tags: [] }],
+        ...overrides,
+      });
+    }
+
+    it("skips a project whose resolved target is none", async () => {
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: undefined,
+        markdown: undefined,
+        target: "none",
+      });
+
+      const outcome =
+        await service.exportPythonImportsProjects(buildPythonContext());
+
+      expect(outcome).toStrictEqual({ failures: [], results: [] });
+    });
+
+    it("builds a graph only for the discovered python projects", async () => {
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: { path: "affirmancy.json" },
+        markdown: undefined,
+        target: "json",
+      });
+
+      await service.exportPythonImportsProjects(buildPythonContext());
+
+      expect(pythonService.buildGraph).toHaveBeenCalledWith({
+        absoluteRoot: projectRoot,
+        name: "affirmancy",
+      });
+    });
+
+    it("writes a project's JSON export", async () => {
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: { path: "affirmancy.json" },
+        markdown: undefined,
+        target: "json",
+      });
+
+      const outcome =
+        await service.exportPythonImportsProjects(buildPythonContext());
+
+      expect(outcome).toStrictEqual({
+        failures: [],
+        results: [
+          {
+            isCurrent: true,
+            projectName: "affirmancy",
+            staleExports: [],
+            stalePaths: [],
+          },
+        ],
+      });
+
+      const written = JSON.parse(
+        await readFile(path.join(projectRoot, "affirmancy.json"), "utf8"),
+      ) as unknown;
+
+      expect(written).toStrictEqual(PYTHON_IMPORT_GRAPH);
+    });
+
+    it("reports a missing JSON export as stale in check mode", async () => {
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: { path: "affirmancy.json" },
+        markdown: undefined,
+        target: "json",
+      });
+
+      const outcome = await service.exportPythonImportsProjects(
+        buildPythonContext({ mode: "check" }),
+      );
+
+      expect(outcome).toStrictEqual({
+        failures: [],
+        results: [
+          {
+            isCurrent: false,
+            projectName: "affirmancy",
+            staleExports: [
+              {
+                anchor: undefined,
+                difference: "graph",
+                path: "affirmancy.json",
+              },
+            ],
+            stalePaths: ["affirmancy.json"],
+          },
+        ],
+      });
+    });
+
+    it("splices a diagram into an existing anchor block", async () => {
+      const readmePath = path.join(projectRoot, "README.md");
+
+      await writeFile(
+        readmePath,
+        [
+          "# affirmancy",
+          '<!-- codependix:start name="python-imports" -->',
+          "stale",
+          '<!-- codependix:end name="python-imports" -->',
+        ].join("\n"),
+        "utf8",
+      );
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: undefined,
+        markdown: { anchor: "python-imports", path: "README.md" },
+        target: "markdown",
+      });
+
+      const outcome =
+        await service.exportPythonImportsProjects(buildPythonContext());
+
+      expect(outcome.results[0]?.isCurrent).toBe(true);
+
+      const written = await readFile(readmePath, "utf8");
+
+      expect(written).toContain("```mermaid\ngraph LR\n```");
+      expect(written).not.toContain("stale");
+    });
+
+    it("records a non-Error rejection as its string form", async () => {
+      const nonErrorFailure: unknown = "boom";
+
+      vi.mocked(pythonService.buildGraph).mockImplementation(() => {
+        throw nonErrorFailure;
+      });
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: { path: "affirmancy.json" },
+        markdown: undefined,
+        target: "json",
+      });
+
+      const outcome =
+        await service.exportPythonImportsProjects(buildPythonContext());
+
+      expect(outcome.failures).toStrictEqual([
+        { error: "boom", projectName: "affirmancy" },
+      ]);
+    });
+
+    it("records a project's failure without preventing other projects from being processed", async () => {
+      const otherProjectRoot = path.join(projectRoot, "other-python-project");
+
+      await mkdir(otherProjectRoot, { recursive: true });
+      vi.mocked(pythonService.discoverProjects).mockReturnValue([
+        { absoluteRoot: projectRoot, name: "affirmancy" },
+        { absoluteRoot: otherProjectRoot, name: "other-python-project" },
+      ]);
+      vi.mocked(pythonService.buildGraph).mockImplementation((project) => {
+        if (project.name === "affirmancy") {
+          throw new Error("failed to build graph");
+        }
+
+        return { ...PYTHON_IMPORT_GRAPH, projectName: project.name };
+      });
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: { path: "graph.json" },
+        markdown: undefined,
+        target: "json",
+      });
+
+      const outcome = await service.exportPythonImportsProjects(
+        buildPythonContext({
+          projects: [
+            { absoluteRoot: projectRoot, name: "affirmancy", tags: [] },
+            {
+              absoluteRoot: otherProjectRoot,
+              name: "other-python-project",
+              tags: [],
+            },
+          ],
+        }),
+      );
+
+      expect(outcome.failures).toStrictEqual([
+        { error: "failed to build graph", projectName: "affirmancy" },
+      ]);
+      expect(outcome.results).toStrictEqual([
+        {
+          isCurrent: true,
+          projectName: "other-python-project",
+          staleExports: [],
+          stalePaths: [],
+        },
       ]);
     });
   });

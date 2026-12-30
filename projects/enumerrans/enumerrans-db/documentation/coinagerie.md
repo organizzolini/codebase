@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **abundance**: Whether s(n) is below, equal to or above n: the deficient, perfect or abundant classification. Not `abundancy`, the ratio.
 - **abundancy**: sigma(n) / n, how abundant a number is, stored as a double for sorting and as a reduced fraction.

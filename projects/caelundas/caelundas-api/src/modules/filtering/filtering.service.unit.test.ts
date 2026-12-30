@@ -90,6 +90,32 @@ describe(FilteringService, () => {
       });
     });
 
+    it("covers the days of every path, and none once a path opens none", () => {
+      expect.hasAssertions();
+
+      const april = [{ field: "month", value: "month-2026-06" }];
+      const march = [
+        { field: "body", value: "body-mars" },
+        { field: "month", value: "month-2026-03" },
+      ];
+      const days = ["2026-03-02", "2026-03-09"];
+
+      expect(service.readDates(null, [april, march])).toStrictEqual({
+        dates: ["2026-03-01", "2026-06-30"],
+        spanDates: null,
+      });
+      expect(service.readDates(null, [april, []]).dates).toBeNull();
+      // The filter's own bound every path.
+      expect(service.readDates(APRIL, [april, []]).dates).toStrictEqual([
+        "2026-04-01",
+        "2026-04-30",
+      ]);
+      expect(service.readDates(MARCH, [april, []])).toStrictEqual({
+        dates: days,
+        spanDates: days,
+      });
+    });
+
     it.each<[string, null | QuerySqlNode]>([
       ["no filter", null],
       ["an or", { or: [MARCH, APRIL] }],
@@ -115,8 +141,12 @@ describe(FilteringService, () => {
       const index = await createAttributeIndex([]);
 
       await expect(
-        service.compile(null, index, new EventsBinder(null)),
-      ).resolves.toBe("true");
+        service.compile({ filter: null }, index, new EventsBinder(null)),
+      ).resolves.toStrictEqual({
+        condition: "true and true",
+        join: "",
+        path: "0",
+      });
     });
 
     it("refuses a node that filters nothing, as the reader's fault", async () => {
@@ -125,7 +155,7 @@ describe(FilteringService, () => {
       const index = await createAttributeIndex([]);
 
       await expect(
-        service.compile({}, index, new EventsBinder(null)),
+        service.compile({ filter: {} }, index, new EventsBinder(null)),
       ).rejects.toThrow(BadRequestException);
     });
   });

@@ -1,3 +1,6 @@
+import type { ProjectFolder } from "../project-files/project-files.types";
+import type { Type } from "@nestjs/common";
+
 // 🏷️ Types
 
 /** A module in an explored NestJS container. */
@@ -7,18 +10,18 @@ export interface NestjsExploredModule {
    * root. Undefined for a module the project imports rather than declares.
    */
   readonly declaringFile?: string | undefined;
+  /** The classes behind `imports`, in the same order. */
+  readonly importedClasses?: readonly Type<unknown>[];
   /** Class names of the modules this one imports, in the container's order. */
   readonly imports: string[];
+  /** The class itself, telling same names apart. */
+  readonly moduleClass?: Type<unknown>;
   /** The module class name. */
   readonly name: string;
 }
 
 /** A workspace project tagged `framework:nestjs`. */
-export interface NestjsProject {
-  /** Absolute path of the project directory. */
-  readonly absoluteRoot: string;
-  /** Project directory name, which is also the Nx project name. */
-  readonly name: string;
+export interface NestjsProject extends ProjectFolder {
   /**
    * Name of the class the root module file exports, when it has one.
    *

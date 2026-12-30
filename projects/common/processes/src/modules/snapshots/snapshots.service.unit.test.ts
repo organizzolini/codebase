@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import { UnknownRevisionError } from "./snapshots.constants";
 import { SnapshotsService } from "./snapshots.service";
@@ -16,29 +17,16 @@ import type { MockInstance } from "vitest";
 /** The names the temporary folder lists. */
 const listing = vi.hoisted(() => vi.fn<() => string[]>(() => []));
 
-/** What reading a link and opening a path give. */
-const links = vi.hoisted(() => ({
-  open: vi.fn<() => number>(() => 3),
-  read: vi.fn<() => string>(),
-}));
-
-// A system with no flag against following a link, as Windows is.
 vi.mock("node:fs", () => ({
-  closeSync: vi.fn<() => void>(),
-  constants: { O_NONBLOCK: 2048, O_RDONLY: 0 },
   cpSync: vi.fn<() => void>(),
   existsSync: vi.fn<() => boolean>(() => false),
-  fstatSync: vi.fn<() => object>(() => ({ isFile: () => true })),
   lstatSync: vi.fn<() => object>(() => ({
     isDirectory: () => true,
     mtimeMs: 0,
   })),
   mkdirSync: vi.fn<() => void>(),
   mkdtempSync: vi.fn<() => string>(),
-  openSync: links.open,
   readdirSync: listing,
-  readFileSync: vi.fn<() => string>(() => "bytes"),
-  readlinkSync: links.read,
   realpathSync: vi.fn<() => string>(),
   rmSync: vi.fn<() => void>(),
 }));
@@ -49,7 +37,7 @@ async function build(): Promise<{
   instance: SnapshotsService;
 }> {
   const { instance, module } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService, ScratchService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
   const execute = vi
     .spyOn(module.get(ExecutionService), "execute")
@@ -66,7 +54,7 @@ function exited(stdout: string, status = 0): ExecutionResult {
 describe(SnapshotsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SnapshotsService, {
-      providers: [ExecutionService, ScratchService],
+      providers: [ExecutionService, LinksService, ScratchService],
     });
 
     expect(instance).toBeInstanceOf(SnapshotsService);
@@ -218,26 +206,5 @@ describe(SnapshotsService, () => {
         workingDirectory: "/r",
       }),
     ).not.toThrow();
-  });
-
-  it("gives a link's target unopened where no flag refuses one", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    links.read.mockReturnValueOnce("a.txt");
-
-    expect(instance.readEntry("/side", "link")).toBe("link to a.txt");
-    expect(links.open).not.toHaveBeenCalled();
-  });
-
-  it("opens what is no link where no flag refuses one", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    links.read.mockImplementationOnce(() => {
-      throw new Error("not a link");
-    });
-
-    expect(instance.readEntry("/side", "a.txt")).toBe("bytes");
   });
 });

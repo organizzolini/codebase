@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { QueryPathsService } from "@codebase/interface";
+
 import { DictionaryTextService } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 import {
@@ -39,6 +41,7 @@ export class DictionaryLemmasService {
     private readonly selectionService: DictionarySelectionService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
+    private readonly queryPathsService: QueryPathsService,
   ) {}
 
   // 🔐 Private Fields
@@ -81,31 +84,65 @@ export class DictionaryLemmasService {
     };
   }
 
-  /** The ranked rows as lemmas with their parts and matches. */
+  /** A page for each query, alike but for their paths. */
+  private async pagesOf(
+    inputs: readonly GraphQLData<QueryInput>[],
+  ): Promise<GraphQLData<DictionaryLemmaPageEntity>[]> {
+    const requests = inputs.map((input) => this.requestsService.read(input));
+    const request = this.queryPathsService.firstOf(requests);
+    const selection = this.selectionService.selectionOf(
+      this.queryPathsService.firstOf(inputs),
+    );
+    const rows = await this.rankingService.rank(
+      request,
+      requests.map(({ path }) => path),
+    );
+    const toLemmas = await this.rankedLemmasOf(
+      request.filtering,
+      rows,
+      selection,
+    );
+
+    return this.queryPathsService.rowsOf(rows, requests.length).map((own) => ({
+      lemmas: toLemmas(own),
+      pageInfo: {
+        ...request.pagination,
+        total: own[0]?.total ?? 0,
+      },
+    }));
+  }
+
+  /** Reads the ranked rows' lemmas, to give each page its own with their matches. */
   private async rankedLemmasOf(
     filtering: DictionaryFiltering | undefined,
     rows: readonly DictionaryPageRow[],
     selection: ReadonlySet<string>,
-  ): Promise<GraphQLData<DictionaryLemmaEntity>[]> {
-    const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
+  ): Promise<
+    (page: readonly DictionaryPageRow[]) => GraphQLData<DictionaryLemmaEntity>[]
+  > {
+    // Once each: a lemma may be on several paths' pages.
+    const ids = [
+      ...new Set(rows.flatMap(({ id }) => (id === null ? [] : [id]))),
+    ];
     const lemmas = await this.selectionService.lemmasOf(ids, selection);
     const hosts = rows.some(({ score }) => score !== null)
       ? await this.textService.hostsOf(filtering, ids)
       : new Map<string, string>();
 
     // A lemma deleted since the copies were made is left out.
-    return rows.flatMap((row) => {
-      const lemma = lemmas.get(String(row.id));
+    return (page) =>
+      page.flatMap((row) => {
+        const lemma = lemmas.get(String(row.id));
 
-      return lemma
-        ? [
-            {
-              ...lemma,
-              match: this.matchOf(row, lemma.lemma, hosts.get(lemma.id)),
-            },
-          ]
-        : [];
-    });
+        return lemma
+          ? [
+              {
+                ...lemma,
+                match: this.matchOf(row, lemma.lemma, hosts.get(lemma.id)),
+              },
+            ]
+          : [];
+      });
   }
 
   // 🌎 Public Methods
@@ -117,16 +154,17 @@ export class DictionaryLemmasService {
   public async lemmas(
     input: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<DictionaryLemmaPageEntity>> {
-    const request = this.requestsService.read(input);
-    const selection = this.selectionService.selectionOf(input);
-    const rows = await this.rankingService.rank(request);
+    return this.queryPathsService.firstOf(await this.pagesOf([input]));
+  }
 
-    return {
-      lemmas: await this.rankedLemmasOf(request.filtering, rows, selection),
-      pageInfo: {
-        ...request.pagination,
-        total: rows[0]?.total ?? 0,
-      },
-    };
+  /**
+   * What `lemmas` answers for each path, all ranked by one statement.
+   * @throws as `lemmas` does, or BAD_USER_INPUT for bad paths.
+   */
+  public async lemmasByPath(
+    input: GraphQLData<QueryInput>,
+    paths: readonly (readonly string[])[],
+  ): Promise<GraphQLData<DictionaryLemmaPageEntity>[]> {
+    return this.pagesOf(this.queryPathsService.queriesOf(input, paths));
   }
 }

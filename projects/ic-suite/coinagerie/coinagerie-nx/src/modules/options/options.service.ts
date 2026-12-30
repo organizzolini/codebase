@@ -3,7 +3,9 @@ import { Injectable } from "@nestjs/common";
 
 import {
   CommandOptionRemovedError,
-  DEFAULT_CHECK_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
+  OptionRenamedError,
 } from "./options.constants";
 
 import type { CoinageriePluginOptions, PluginInput } from "./options.types";
@@ -70,20 +72,29 @@ export class OptionsService {
       : undefined;
   }
 
+  /** Refuses a registration that sets an option this plugin no longer has. */
+  private refuseRemoved(record: Record<string, unknown>): void {
+    if (record["command"] !== undefined) {
+      throw new CommandOptionRemovedError();
+    }
+
+    if (record["checkTargetName"] !== undefined) {
+      throw new OptionRenamedError();
+    }
+  }
+
   // 🌎 Public Methods
 
   /**
    * Resolves the effective plugin options from an untrusted value, throwing
    * when the registration names no `projectConfigurationPath` or still sets
-   * the removed `command`.
+   * a removed or renamed option.
    */
   public resolvePluginOptions(options: unknown): CoinageriePluginOptions {
     const record: Record<string, unknown> =
       typeof options === "object" && options !== null ? { ...options } : {};
 
-    if (record["command"] !== undefined) {
-      throw new CommandOptionRemovedError();
-    }
+    this.refuseRemoved(record);
 
     const projectConfigurationPath = this.readString({
       key: "projectConfigurationPath",
@@ -97,10 +108,17 @@ export class OptionsService {
     }
 
     return {
-      checkTargetName:
-        this.readString({ key: "checkTargetName", options: record }) ??
-        DEFAULT_CHECK_TARGET_NAME,
+      compareTargetName:
+        this.readString({ key: "compareTargetName", options: record }) ??
+        DEFAULT_COMPARE_TARGET_NAME,
+      configurationPath: this.readString({
+        key: "configurationPath",
+        options: record,
+      }),
       inputs: this.readInputs(record),
+      measureTargetName:
+        this.readString({ key: "measureTargetName", options: record }) ??
+        DEFAULT_MEASURE_TARGET_NAME,
       projectConfigurationPath,
     };
   }

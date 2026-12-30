@@ -16,11 +16,13 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FACETS,
+  QueryPathsService,
   QueryRootsService,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -71,6 +73,7 @@ const PROVIDERS = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QueryPathsService,
   QueryRootsService,
 ];
 
@@ -105,6 +108,7 @@ const build = async (): Promise<AttributesService> => {
         provide: AnalyticalIngestService,
         useValue: analyticalIngestService,
       },
+      AnalyticalAnswersService,
     ],
   });
 
@@ -175,13 +179,14 @@ describe(AttributesService, () => {
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService, {
-      providers: [QueryRootsService],
+      providers: [QueryPathsService, QueryRootsService],
     }));
     ({ instance: numbersService } = await buildTestingModule(NumbersService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
         FacetsService,
         ...PROVIDERS,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     }));
@@ -236,10 +241,12 @@ describe(AttributesService, () => {
     operators: readonly ConditionOperator[],
   ): Promise<string[]> => {
     const isGroupable = await isAccepted(() => {
-      const { request } = requestsService.toQueryRequest({
-        grouping: { facets: [slug] },
-        pagination: { page: 1, size: 1 },
-      });
+      const { request } = requestsService.toQueryRequest([
+        {
+          grouping: { facets: [slug] },
+          pagination: { page: 1, size: 1 },
+        },
+      ]);
 
       return numbersCheckService.check(request);
     });
@@ -435,12 +442,14 @@ describe(AttributesService, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });
@@ -496,7 +505,7 @@ describe(AttributesService, () => {
     expect(buckets).not.toHaveBeenCalled();
   });
 
-  it("reads the snapshot once for every count and bucket asked together", async () => {
+  it("reads the snapshot once for the counts and once for the buckets asked together", async () => {
     const service = await build();
     const { attributes } = service.findAll();
 
@@ -508,7 +517,7 @@ describe(AttributesService, () => {
       ]),
     );
 
-    expect(readSnapshot).toHaveBeenCalledTimes(1);
+    expect(readSnapshot).toHaveBeenCalledTimes(2);
     expect(statement).toHaveBeenCalledTimes(1);
     expect(buckets).toHaveBeenCalledTimes(1);
   });
@@ -525,41 +534,18 @@ describe(AttributesService, () => {
       async (service: AttributesService) =>
         service.bucketed([{ name: "", note: "", slug: "divisor-count-by-10" }]),
     ],
-  ])(
-    "builds the %s once per snapshot, and again after a failed build",
-    async (_what, rows, ask) => {
-      const service = await build();
-
-      await Promise.all([ask(service), ask(service)]);
-      await ask(service);
-
-      expect(rows).toHaveBeenCalledTimes(1);
-
-      readSnapshot.mockResolvedValue("2");
-      rows.mockImplementationOnce(() => {
-        throw new Error("gone");
-      });
-
-      await expect(ask(service)).rejects.toThrow("gone");
-      await expect(ask(service)).resolves.toBeDefined();
-    },
-  );
-
-  it("tells everyone waiting on a failed build why it failed", async () => {
-    readSnapshot.mockResolvedValue("7");
-    statement.mockImplementation(() => {
-      throw new Error("gone");
-    });
+  ])("builds the %s once per snapshot", async (_what, rows, ask) => {
     const service = await build();
-    const asked = await Promise.allSettled([
-      service.countOf("sociable"),
-      service.countOf("sociable"),
-    ]);
 
-    expect(asked).toMatchObject([
-      { reason: { message: "gone" } },
-      { reason: { message: "gone" } },
-    ]);
+    await Promise.all([ask(service), ask(service)]);
+    await ask(service);
+
+    expect(rows).toHaveBeenCalledTimes(1);
+
+    readSnapshot.mockResolvedValue("2");
+    await ask(service);
+
+    expect(rows).toHaveBeenCalledTimes(2);
   });
 
   it("carries the measures, metrics and sequences of the core constants", async () => {

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ProjectMovesService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ProjectsService } from "./projects.service";
@@ -8,12 +9,16 @@ describe(ProjectsService, () => {
   let service: ProjectsService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(ProjectsService);
+    const { instance } = await buildTestingModule(ProjectsService, {
+      mocks: [ProjectMovesService],
+    });
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ProjectsService);
+    const { instance } = await buildTestingModule(ProjectsService, {
+      mocks: [ProjectMovesService],
+    });
 
     expect(instance).toBeInstanceOf(ProjectsService);
   });
