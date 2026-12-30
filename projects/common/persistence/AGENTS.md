@@ -247,7 +247,7 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   (`@Graph({ edge, nodes: () => Itself })`) is also a `render-tree-data` pick, the way
   a `@Tree` is, for a tree whose nodes may have several parents. `treeTable` reads its
   edge table: a row's `parentId` is its lowest parent id and `otherParentIds` the rest
-  (`GraphTreeRow`), so the facet-by-facet read still finds every row by one parent and
+  (`GraphTreeRow`), so the level-by-level read still finds every row by one parent and
   `buildTreeGraph`, the match walks, paging and the caps follow all of them. A node with
   two parents is one node with two edges in the flowchart, and the file tree lists it once, under
   the first parent that reaches it, marked `(also under X, Y)`.

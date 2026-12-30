@@ -1254,7 +1254,7 @@ Every option is shared by the three commands unless the table says otherwise;
 | `--sort <expression>`      | Sorts by `column[:asc\|desc]`; repeatable, applied in order. Applied before the caps cut the diagram                                                                                                  |
 | `--limit <n>`              | Roots per page, a positive integer; without `--page` every page is its own diagram                                                                                                                    |
 | `--page <n>`               | A page of `--limit` roots to draw, from 1; repeat for several, each its own diagram. Needs `--limit`                                                                                                  |
-| `--truncate-depth <n>`     | The deepest facet drawn, a positive integer. Roots are facet 1; the children below a cut facet become one `… K more` node                                                                             |
+| `--truncate-depth <n>`     | The deepest level drawn, a positive integer. Roots are level 1; the children below a cut level become one `… K more` node                                                                             |
 | `--truncate-breadth <n>`   | The most children drawn under one node, a positive integer, in sort order. The rest become one `… K more` node. Roots are never capped                                                                |
 | `--output-markdown <path>` | Writes the diagram as Markdown, creating its folders: a fenced block, or an index and a small diagram per section. Warnings last. Not printed                                                         |
 | `--output-json <path>`     | Writes the drawn graph as pretty JSON, creating its folders. The diagram is not printed                                                                                                               |
@@ -1513,7 +1513,7 @@ it is counted in one warning per command run.
 - **Undirected graphs** draw plain links, `---`. A link read from both ends is
   one link: the first row in sort order is kept, with its label and weight, and
   the other is dropped.
-- **Caps** count a node's facet as its shortest distance from a root, so a node
+- **Caps** count a node's level as its shortest distance from a root, so a node
   reached by several paths is drawn once.
 - `render-directed-acyclic-graph-data` refuses a `@Graph` entity, and `render-graph-data` refuses a
   `@DirectedAcyclicGraph` one, each pointing to the other command.
@@ -1586,7 +1586,7 @@ the whole drawing in one piece.
   10,000 rows; this was not measured.
 - **The whole tree is read** before roots are paged. `--limit` reduces the
   drawing, never the rows read. The rows are read level by level from the roots
-  in batches of 500, and then any row no facet reached is read by id.
+  in batches of 500, and then any row no level reached is read by id.
 - **A cycle in a tree** raises no warning. Under `--limit` its rows have no
   root and are left out; without `--limit` they are drawn as they are.
 - **A weight that is not finite**, such as NaN or Infinity, is read as NULL and
