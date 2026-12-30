@@ -5,7 +5,7 @@ import { QueryRootsService, SortOrder } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ATTRIBUTE_LEVEL_SQL } from "../../../../meanderaw-api.constants";
+import { ATTRIBUTE_KIND_SQL } from "../../../../meanderaw-api.constants";
 
 import { QueryLookupService } from "./query-lookup.service";
 
@@ -19,7 +19,7 @@ const ROW = {
   is_groupable: true,
   is_selectable: true,
   is_sortable: false,
-  level: "attribute",
+  kind: "attribute",
   name: "Rows",
   note: null,
   parent_id: null,
@@ -33,7 +33,7 @@ const VALUE_ROW = {
   ...ROW,
   id: "r4",
   is_filter_required: false,
-  level: "value",
+  kind: "value",
   parent_id: "r",
   slug: "rows-4",
   value: 4,
@@ -47,7 +47,7 @@ const ROWS: NamedAttribute = {
   isRequired: true,
   isSelectable: true,
   isSortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: "Rows",
   note: null,
   parentId: null,
@@ -58,7 +58,7 @@ const ROWS: NamedAttribute = {
 const FOURS: NamedAttribute = {
   ...ROWS,
   id: "4",
-  level: "value",
+  kind: "value",
   parentId: "r",
 };
 
@@ -133,7 +133,7 @@ describe(QueryLookupService, () => {
     expect(catalog.bySlug.get("rows")).toMatchObject({
       id: "r",
       isRequired: true,
-      level: "attribute",
+      kind: "attribute",
       name: "Rows",
       note: null,
       parentId: null,
@@ -141,7 +141,7 @@ describe(QueryLookupService, () => {
     });
     expect(catalog.required.map(({ slug }) => slug)).toStrictEqual(["rows"]);
     expect(query).toHaveBeenCalledWith(
-      expect.stringContaining(`${ATTRIBUTE_LEVEL_SQL} as level`),
+      expect.stringContaining(`${ATTRIBUTE_KIND_SQL} as kind`),
       ["rows", "rows-5"],
     );
     // A number's values are apart, but for one that is named.
@@ -190,7 +190,7 @@ describe(QueryLookupService, () => {
     expect(service.attributeOf(CATALOG, "rows")).toBe(ROWS);
   });
 
-  it("reads an attribute by its level, under a parent or not", () => {
+  it("reads an attribute by its kind, under a parent or not", () => {
     const bind = vi.fn<(id: string) => string>((id) => `$${id}`);
     const rooted = { ...ROWS, parentId: "size" };
 
@@ -220,13 +220,13 @@ describe(QueryLookupService, () => {
   const ROOTED: AttributeCatalog = {
     bySlug: new Map(
       [
-        field("size", { level: "root" }),
+        field("size", { kind: "root" }),
         field("width", { isSortable: false, parentId: "size" }),
         field("height", { isGroupable: false, parentId: "size" }),
         field("area", { parentId: "size" }),
         // Under a root not read, so no root itself.
         field("trait", { parentId: "unread" }),
-        field("loop", { level: "value", parentId: "trait" }),
+        field("loop", { kind: "value", parentId: "trait" }),
       ].map((attribute) => [attribute.slug, attribute]),
     ),
     numbers: new Map(),

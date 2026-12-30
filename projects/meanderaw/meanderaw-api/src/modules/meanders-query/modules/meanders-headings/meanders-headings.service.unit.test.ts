@@ -33,7 +33,7 @@ const attribute = (
   isRequired: false,
   isSelectable: true,
   isSortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: slug,
   note: null,
   parentId: null,
@@ -45,7 +45,7 @@ const attribute = (
 const value = (slug: string, note: null | string = null): NamedAttribute =>
   attribute(slug, {
     isGroupable: false,
-    level: "value",
+    kind: "value",
     name: slug.toUpperCase(),
     note,
     parentId: "letter",
@@ -61,8 +61,8 @@ const ATTRIBUTES = [
   value("alef"),
   attribute("trait"),
   attribute("mute", { isGroupable: false }),
-  // Every flag set, so only its level refuses it.
-  attribute("size", { level: "root" }),
+  // Every flag set, so only its kind refuses it.
+  attribute("size", { kind: "root" }),
 ];
 const CATALOG: AttributeCatalog = {
   bySlug: new Map(ATTRIBUTES.map((entry) => [entry.slug, entry])),

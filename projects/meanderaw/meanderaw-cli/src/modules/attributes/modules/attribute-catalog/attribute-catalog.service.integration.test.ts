@@ -301,7 +301,7 @@ describe(AttributeCatalogService, () => {
     const definitions = database.module
       .get(AttributeDefinitionsService, { strict: false })
       .definitions()
-      .filter(({ level }) => level === "attribute");
+      .filter(({ kind }) => kind === "attribute");
     /** Fields newer than the roots' migration, which cannot place them. */
     const added = new Set<unknown>(["running-piece-count"]);
     /** Every older attribute and tree node, less its timestamps. */

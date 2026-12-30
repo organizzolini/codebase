@@ -9,7 +9,7 @@ import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
   ANALYTICAL_QUERY_THREADS,
-  ATTRIBUTE_LEVEL_SQL,
+  ATTRIBUTE_KIND_SQL,
 } from "../../../../meanderaw-api.constants";
 
 import type {
@@ -52,14 +52,14 @@ export class QueryLookupService {
     { bySlug }: AttributeCatalog,
     can: "isGroupable" | "isSortable",
   ): string[] {
-    if (levels.every((slug) => bySlug.get(slug)?.level !== "root")) {
+    if (levels.every((slug) => bySlug.get(slug)?.kind !== "root")) {
       return [...levels];
     }
     const rows = [...bySlug.values()];
     const slugOf = new Map(rows.map(({ id, slug }) => [id, slug]));
     // Rows are in menu order, so a place among them is an order.
     const offered = rows.flatMap((row, order) => {
-      if (row.level === "root") return [{ parents: [], slug: row.slug }];
+      if (row.kind === "root") return [{ parents: [], slug: row.slug }];
       if (!row[can]) return [];
       const parent = slugOf.get(row.parentId ?? "") ?? "";
 
@@ -111,10 +111,10 @@ export class QueryLookupService {
     // Rows are in menu order, so a place among them is an order. A row whose
     // parent was not read keeps its id, so it is never taken for a root.
     const offered = rows.map(
-      ({ isFilterable, level, parentId, slug }, order) => ({
+      ({ isFilterable, kind, parentId, slug }, order) => ({
         isFilterable,
         parents:
-          level === "root"
+          kind === "root"
             ? []
             : [{ order, slug: slugOf.get(parentId ?? "") ?? parentId ?? "" }],
         slug,
@@ -185,8 +185,8 @@ export class QueryLookupService {
     table = "",
   ): string {
     const terms = picks.map(
-      ({ id, level }) =>
-        `${table}${level === "attribute" ? "parent_id" : "id"} = ${bind(id)}`,
+      ({ id, kind }) =>
+        `${table}${kind === "attribute" ? "parent_id" : "id"} = ${bind(id)}`,
     );
 
     return `(${terms.join(" or ")})`;
@@ -223,7 +223,7 @@ export class QueryLookupService {
       this.dataSource,
       {
         sort: ["rank", `"value"`, "slug", "id"],
-        sql: `select id, slug, "name", note, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, "value", value_type, ${ATTRIBUTE_LEVEL_SQL} as level
+        sql: `select id, slug, "name", note, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, "value", value_type, ${ATTRIBUTE_KIND_SQL} as kind
 from attributes where ${terms.join(" or ")}`,
         threads: ANALYTICAL_QUERY_THREADS,
       },
@@ -249,7 +249,7 @@ from attributes where ${terms.join(" or ")}`,
           isRequired: row.is_filter_required,
           isSelectable: row.is_selectable,
           isSortable: row.is_sortable,
-          level: row.level,
+          kind: row.kind,
           name: row.name,
           note: row.note,
           parentId: row.parent_id,

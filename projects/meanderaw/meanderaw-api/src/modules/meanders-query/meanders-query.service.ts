@@ -142,7 +142,7 @@ export class MeandersQueryService {
   ): NamedAttribute[] {
     return [...new Set(slugs)].map((slug) => {
       const attribute = this.queryLookupService.attributeOf(catalog, slug);
-      if (!attribute.isSelectable || attribute.level === "root") {
+      if (!attribute.isSelectable || attribute.kind === "root") {
         throw this.queryLookupService.badInput(`${slug} cannot be selected.`);
       }
 
@@ -220,7 +220,7 @@ export class MeandersQueryService {
 
     return levels.map(({ field, order }) => {
       const attribute = this.queryLookupService.attributeOf(catalog, field);
-      if (!attribute.isSortable || attribute.level !== "attribute") {
+      if (!attribute.isSortable || attribute.kind !== "attribute") {
         throw this.queryLookupService.badInput(`${field} cannot be sorted by.`);
       }
 

@@ -42,7 +42,7 @@ export class MeandersHeadingsService {
   ): NamedAttribute[] {
     return levels.map((slug) => {
       const field = this.queryLookupService.attributeOf(catalog, slug);
-      if (!field.isGroupable || field.level !== "attribute") {
+      if (!field.isGroupable || field.kind !== "attribute") {
         throw this.queryLookupService.badInput(`${slug} cannot be grouped by.`);
       }
 

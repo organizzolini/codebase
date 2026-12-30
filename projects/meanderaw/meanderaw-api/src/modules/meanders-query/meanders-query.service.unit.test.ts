@@ -32,7 +32,7 @@ const lookup = (slug: string, overrides: object = {}): object => ({
   is_groupable: true,
   is_selectable: true,
   is_sortable: true,
-  level: "attribute",
+  kind: "attribute",
   name: slug,
   note: null,
   parent_id: null,
@@ -45,9 +45,9 @@ const LOOKUP = [
   lookup("rows", { is_filter_required: true, value_type: "number" }),
   lookup("dot-count"),
   lookup("mute", { is_selectable: false, is_sortable: false }),
-  // Every flag set, so only its level refuses it.
-  lookup("size", { level: "root" }),
-  lookup("crowd", { level: "root" }),
+  // Every flag set, so only its kind refuses it.
+  lookup("size", { kind: "root" }),
+  lookup("crowd", { kind: "root" }),
   ...Array.from({ length: 13 }, (_unused, index) =>
     lookup(`crowd-${String(index)}`, { parent_id: "crowd" }),
   ),
