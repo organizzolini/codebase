@@ -54,7 +54,7 @@ export function describeCommandMain(main: CommandMain): void {
 
       expect(readExitCode()).toBe(1);
       expect(log).toHaveBeenCalledTimes(1);
-      expect(log.mock.calls[0]).toContain(error.stack);
+      expect(log.mock.calls[0]?.[1]).toBe(error.stack);
       expect(JSON.stringify(log.mock.calls[0]?.toSpliced(1, 1))).toContain(
         error.message,
       );

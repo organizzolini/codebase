@@ -1,5 +1,5 @@
 import { ConsoleLogger, Module } from "@nestjs/common";
-import { describe, expect, it, vi } from "vitest";
+import { vi } from "vitest";
 
 import { describeCommandMain } from "./command-main.utilities";
 
@@ -36,10 +36,4 @@ describeCommandMain({
   importMain,
   logsToStandardError: true,
   rootModuleName: SampleModule.name,
-});
-
-describe(describeCommandMain, () => {
-  it("registers its checks against a main file that meets them", () => {
-    expect(describeCommandMain).toBeTypeOf("function");
-  });
 });
