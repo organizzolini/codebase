@@ -96,6 +96,20 @@ describe(MeasureTaskService, () => {
     expect(scopeService.resolveScope).not.toHaveBeenCalled();
   });
 
+  it("checks the whole workspace without reading a scope", async () => {
+    await expect(
+      service.selectCheck({
+        context,
+        options: { configuration: CONFIGURATION, workspace: true },
+      }),
+    ).resolves.toStrictEqual({
+      configurationPath: CONFIGURATION,
+      directories: [],
+      judgedProjectNames: undefined,
+    });
+    expect(scopeService.resolveScope).not.toHaveBeenCalled();
+  });
+
   it("publishes the whole workspace without reading a scope", async () => {
     await service.publishReports({
       context,

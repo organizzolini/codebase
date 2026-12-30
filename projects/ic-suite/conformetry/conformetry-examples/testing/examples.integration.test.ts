@@ -80,12 +80,14 @@ const EXPECTATIONS: Record<string, ExampleExpectation> = {
     present: ["Generated 1 file(s) into", "All checked files conform."],
   },
   "hosts/nx-host": {
+    // A run that found no instance checked nothing, so it is no pass.
+    absent: ["All checked files conform."],
     exitCode: 0,
     present: [
       "No instances were found.",
-      "All checked files conform.",
-      // A narrowed run names the host that can locate what this one cannot,
-      // rather than rendering an empty findings list as a clean report.
+      "No instances were found, so nothing was checked.",
+      "No instances belong to nx-module, so nothing was checked.",
+      // Both name the host that can locate what this one cannot.
       "locates instances by project tag, which this host cannot resolve",
     ],
   },
@@ -222,7 +224,7 @@ const runExample = (target: string): { exitCode: number; output: string } => {
       env: { ...process.env, ...COMMAND_ENVIRONMENT },
     });
 
-    output += `${result.stdout}${result.stderr}`;
+    output += `${result.stdout}\n${result.stderr}`;
 
     if (result.status !== 0) {
       return { exitCode: result.status ?? 1, output };
@@ -277,7 +279,7 @@ const runHooksExample = async (
 
   return {
     exitCode: result.exitCode,
-    output: `${result.stdout}${result.stderr}`,
+    output: `${result.stdout}\n${result.stderr}`,
   };
 };
 
@@ -352,7 +354,7 @@ describe("the examples this package ships", () => {
           tsconfig: CONFORMETRY_TSCONFIG,
         });
 
-        expect(`${result.stdout}${result.stderr}`).toContain(outputDirectory);
+        expect(`${result.stdout}\n${result.stderr}`).toContain(outputDirectory);
         expect(result.exitCode).toBe(0);
         expect(
           readFileTree(path.join(outputDirectory, instance)),

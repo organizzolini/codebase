@@ -2,6 +2,7 @@
 export type { Command, CommandResult } from "./modules/command/command.types";
 export {
   createCommand,
+  readTaskOutput,
   sanitizeEnvironment,
   withoutNodeWarnings,
 } from "./modules/command/command.utilities";

@@ -258,6 +258,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **polarity**:
 - **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
 - **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
+- **portion**: One decan or half of a zodiac sign, as in the Sign Portion field, whose glyph `SKYFIELD_PORTION_SYMBOLS` draws on the sky.
 - **pose**: Where the camera stands, as altitude, longitude and zoom, published by `useSkyfieldCamera` for the controls.
 - **predicate**:
 - **prime**: To start a link's page load before the page asks for it, so the router can await it (`primeCalendarPage`).

@@ -37,7 +37,7 @@ at an existing configuration file of a supported type.
 path, spreading `projectDefaults` and overriding what it means to:
 
 ```ts
-import { projectDefaults } from "../../configuration/callidescope.config.js";
+import { projectDefaults } from "../../callidescope.config.ts";
 
 export default { ...projectDefaults };
 ```

@@ -5,9 +5,16 @@ codependix compare --config <path> --base origin/main
 nx run <project>:codependix-compare --base=origin/main --output-style=static
 ```
 
-`--base` is compared at the point where the branch left it: `main`, else
-`origin/main`, when omitted. A shallow clone may share no commit with `main`:
-fetch more history, or name a ref that does.
+`--base` is compared at the point where the branch left it. It defaults to
+origin's default branch, else `main`; in the Nx target, to `defaultBase` in
+`nx.json` first. A local branch wins over origin's of that name, even a stale
+one: name `origin/main` to avoid that. A shallow clone may share no commit with it: fetch more
+history, or name a ref that does.
+
+Packages come from the nearest `node_modules` at or above the working directory;
+Yarn Plug'n'Play is not supported. Each side's heap is 30% of the memory there
+is, not counting what other programs use:
+`NODE_OPTIONS=--max-old-space-size=<megabytes>` sets a smaller one.
 
 | Flag                       | Meaning                                                  |
 | -------------------------- | -------------------------------------------------------- |

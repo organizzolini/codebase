@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@conformetry/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/interface)
 
-The shared contract every other [Conformetry](../conformetry-cli/README.md)
+The shared contract every other [Conformetry](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-cli/README.md)
 package builds on. It is the contracts leaf of the six-package shape: `input`,
 `output`, `core`, `cli`, and `nx` all import it, and it imports none of them.
 Its only runtime values are constants and the error classes a user sees, plus a
@@ -18,27 +18,27 @@ npm install --save-dev @conformetry/interface
 
 ## What it owns
 
-| File | Responsibility |
-| ---- | -------------- |
-| `conformetry-interface.types.ts` | The configuration and generator shapes, the structured `ConformetryDifference` and its unions, the file results a report prints, the inventory shapes (templates, instances, pairings), and `InstanceScore` |
-| `conformetry-interface.constants.ts` | `DEFAULT_ERROR_WEIGHT`, `PERFECT_SCORE`, and the errors a user is refused with: `InputError`, `ConfigurationPathRequiredError`, `MissingTemplateError`, `UnknownConfigurationFileTypeError` |
+| File                                 | Responsibility                                                                                                                                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conformetry-interface.types.ts`     | The configuration and generator shapes, the structured `ConformetryDifference` and its unions, the file results a report prints, the inventory shapes (templates, instances, pairings), and `InstanceScore` |
+| `conformetry-interface.constants.ts` | `DEFAULT_ERROR_WEIGHT`, `PERFECT_SCORE`, and the errors a user is refused with: `InputError`, `ConfigurationPathRequiredError`, `MissingTemplateError`, `UnknownConfigurationFileTypeError`                 |
 
 The behavior these types describe lives above them. The difference and scoring
 primitives, the file-existence pass, and every per-format validator, and the
 envelope that wraps a validator, are in
-[`@conformetry/core`](../conformetry-core/README.md); rendering is in
-[`@conformetry/output`](../conformetry-output/README.md).
+[`@conformetry/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-core/README.md); rendering is in
+[`@conformetry/output`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-output/README.md).
 
 "Language" here means a validator for one file format — TypeScript, JSON,
 markdown, Python. The word "plugin" is reserved for the Nx plugin in
-[`@conformetry/nx`](../conformetry-nx/README.md), and is deliberately not used
+[`@conformetry/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-nx/README.md), and is deliberately not used
 for these.
 
 ## Writing a language validator
 
 A validator supplies a descriptor and a single-document comparison. The
 `ConformetryLanguageValidator` contract, with the document and result shapes it
-speaks, lives in [`@conformetry/core`](../conformetry-core/README.md), beside
+speaks, lives in [`@conformetry/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-core/README.md), beside
 the validators that implement it: no user writes one, so it is not part of this
 package. Extension filtering, grouping differences under their file, and
 assembling the result are handled once by `RunnerService`, so a validator
@@ -67,7 +67,7 @@ the two cases worth getting right once: the default weight of a finding that
 declares none, and an empty template whose denominator is zero and which
 therefore conforms perfectly.
 
-[`@conformetry/core`](../conformetry-core/README.md) drives the
+[`@conformetry/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-core/README.md) drives the
 registered validators; they are never responsible for discovering files or
 loading configuration.
 
@@ -90,19 +90,6 @@ Values: `ConfigurationPathRequiredError`, `DEFAULT_ERROR_WEIGHT`, `InputError`,
 `GeneratorHooks`, `InstanceScore`, `InventoriedInstance`, `InventoriedPairing`,
 `InventoriedTemplate`, and `ValidationFileResult`, among others.
 
-## Test
-
-```bash
-nx run conformetry-interface:vitest
-```
-
-The index test pins the export list, so a new export is a deliberate change,
-and the constants test covers the error classes.
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

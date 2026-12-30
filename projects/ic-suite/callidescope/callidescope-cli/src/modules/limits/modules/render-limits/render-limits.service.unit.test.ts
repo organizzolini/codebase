@@ -67,14 +67,6 @@ describe(RenderLimitsService, () => {
     );
   });
 
-  it("names the project rooted at the workspace root rather than leaving it blank", () => {
-    const document = service.render([{ ...WORKSPACE_DEPTH_ROW, project: "" }]);
-
-    expect(document).toContain(
-      "| . | `maximumCallableDepth` | 17 | `configuration/callidescope.config.ts` |",
-    );
-  });
-
   it("says a limit nothing declares is none rather than inventing a number", () => {
     expect(service.render([UNDECLARED_BREADTH_ROW])).toContain(
       "| packages/logging | `maximumCallableBreadth` | none | — |",

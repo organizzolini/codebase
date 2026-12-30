@@ -10,9 +10,10 @@ import {
   missingDirectoryError,
 } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
-import { getProjects, readProjectConfiguration } from "@nx/devkit";
+import { getProjects } from "@nx/devkit";
 
 import { InstancesService } from "../instances/instances.service";
+import { ProjectsService } from "../plugin/modules/projects/projects.service";
 import { ScopeService } from "../scope/scope.service";
 
 import { PatternsService } from "./modules/patterns/patterns.service";
@@ -49,6 +50,7 @@ export class PathsService {
     private readonly scopeService: ScopeService,
     private readonly patternsService: PatternsService,
     private readonly parentService: ParentService,
+    private readonly projectsService: ProjectsService,
   ) {}
 
   // 🔐 Private Fields
@@ -135,7 +137,7 @@ export class PathsService {
         args.configurationPath,
       );
     const patterns = (
-      configuration.find((generator) => {
+      configuration.generators.find((generator) => {
         return generator.name === args.generatorName;
       })?.instances ?? []
     )
@@ -398,7 +400,7 @@ export class PathsService {
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
       );
-    const definition = configuration.find((generator) => {
+    const definition = configuration.generators.find((generator) => {
       return generator.name === args.generatorName;
     });
 
@@ -473,15 +475,17 @@ export class PathsService {
       });
     }
 
-    const project = readProjectConfiguration(args.tree, projectName);
+    const project = this.projectsService.findProject({
+      name: projectName,
+      tree: args.tree,
+    });
     const projectRootPath = path.resolve(args.workspaceRoot, project.root);
-    const instances = await this.instancesService.findProjectInstances({
-      configurationPath: args.configurationPath,
-      project: {
-        name: projectName,
-        root: project.root,
-        tags: project.tags ?? [],
-      },
+    const instances = this.instancesService.findProjectInstances({
+      configuration:
+        await this.configurationService.loadConformetryConfiguration(
+          args.configurationPath,
+        ),
+      project,
       workspaceRoot: args.workspaceRoot,
     });
     const unitPath = await this.resolveNamedUnitPath({

@@ -1,5 +1,7 @@
 // 🏷️ Types
 
+import type { PythonInterpreter } from "../../../../languages.types";
+
 /** One bridge error in snake_case, `unknown` until narrowed. */
 export type PythonBridgeError = Readonly<Record<string, unknown>>;
 
@@ -17,6 +19,7 @@ export interface PythonBridgeResponse {
 export interface RunPythonBridgeArguments {
   readonly filename: string;
   readonly instance: string;
+  readonly python: PythonInterpreter;
   /** Template source, already rendered on the TypeScript side. */
   readonly template: string;
 }

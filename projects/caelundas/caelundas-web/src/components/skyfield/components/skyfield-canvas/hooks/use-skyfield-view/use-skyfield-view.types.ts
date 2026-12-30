@@ -87,6 +87,7 @@ export interface SkyfieldView {
   seasonLabels: readonly SkyfieldMarked<SkyRow<"seasonLabels">>[];
   signBoundaries: readonly SkyfieldCurve<unknown>[];
   signLabels: readonly SkyfieldMarked<SkyRow<"signLabels">>[];
+  signPortionLabels: readonly SkyfieldMarked<SkyRow<"signPortionLabels">>[];
   spokes: readonly SkyfieldCurve<SkyRow<"wheelDivisions">>[];
   stars: {
     /** Interleaved x and y, NaN where a star is not drawn. */

@@ -4,18 +4,21 @@ import type { MeasuredCallStacks } from "../../../callidescope/modules/call-stac
 import type { ComparedSide } from "../../comparison.types";
 import type { Side } from "@codebase/processes";
 
+/** What was read of a side. */
+export interface MeasuredSide {
+  /** The directories asked for that hold no project on this side. */
+  readonly absent: readonly string[];
+  readonly callStacks: MeasuredCallStacks;
+  /** Declared entry-point addresses that named no callable here. */
+  readonly unresolved: ComparedSide["unresolved"];
+}
+
 /** A side's call stacks, or why it could not be read. */
 export type SideOutcome =
+  | MeasuredSide
   | {
       /** Names the project that could not be read. */
       readonly failure: string;
-    }
-  | {
-      /** The directories asked for that hold no project on this side. */
-      readonly absent: readonly string[];
-      readonly callStacks: MeasuredCallStacks;
-      /** Declared entry-point addresses that named no callable here. */
-      readonly unresolved: ComparedSide["unresolved"];
     };
 
 /** What one side is asked to measure. */

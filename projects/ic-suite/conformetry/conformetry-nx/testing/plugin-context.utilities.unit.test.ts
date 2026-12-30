@@ -3,6 +3,8 @@ import { NestFactory } from "@nestjs/core";
 import { Test } from "@nestjs/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { LoggerService } from "@codebase/observability";
+
 import { GeneratorService } from "../src/modules/generator/generator.service";
 import { BootstrapService } from "../src/modules/generator/modules/bootstrap/bootstrap.service";
 import { OptionsService } from "../src/modules/options/options.service";
@@ -171,5 +173,17 @@ describe("plugin context", () => {
 
       expect(warn).toHaveBeenCalledWith("thrown as a string");
     });
+  });
+
+  it("logs to standard error, leaving standard output to the report", async () => {
+    const redirect = vi
+      .spyOn(LoggerService, "logToStandardError")
+      .mockReturnValue(undefined);
+
+    await resolvePluginService();
+
+    expect(redirect).toHaveBeenCalledTimes(1);
+
+    redirect.mockRestore();
   });
 });

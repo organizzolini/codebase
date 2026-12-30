@@ -4,17 +4,19 @@ import type { ConformetryConfiguration } from "@conformetry/interface";
 const EXAMPLE_PATH =
   "projects/ic-suite/conformetry/conformetry-examples/examples/validation/structural-not-textual";
 
-const conformetryConfiguration: ConformetryConfiguration = [
-  {
-    description:
-      "Two instances of one template: reformatting passes, a lost export does not",
-    inputs: {
-      name: { description: "Report name in kebab-case", type: "string" },
+const conformetryConfiguration: ConformetryConfiguration = {
+  generators: [
+    {
+      description:
+        "Two instances of one template: reformatting passes, a lost export does not",
+      inputs: {
+        name: { description: "Report name in kebab-case", type: "string" },
+      },
+      instances: [{ patterns: [`${EXAMPLE_PATH}/instances/*`] }],
+      name: "report",
+      templatePath: `${EXAMPLE_PATH}/templates/report`,
     },
-    instances: [{ patterns: [`${EXAMPLE_PATH}/instances/*`] }],
-    name: "report",
-    templatePath: `${EXAMPLE_PATH}/templates/report`,
-  },
-];
+  ],
+};
 
 export default conformetryConfiguration;

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureExitCode } from "@codebase/testing";
 
+import type { MockInstance } from "vitest";
+
 interface CommandFactoryRunOptions {
   readonly bufferLogs?: boolean;
   readonly logger?: unknown;
@@ -66,10 +68,21 @@ function getRunOptions(): CommandFactoryRunOptions {
 }
 
 describe("main", () => {
+  let exit: MockInstance<typeof process.exit>;
   let readExitCode: () => typeof process.exitCode;
+
+  /** Runs the command until it ends the process. */
+  async function runMain(): Promise<void> {
+    await import("../src/codependix-cli.main");
+    await vi.waitFor(() => {
+      expect(exit).toHaveBeenCalledExactlyOnceWith();
+    });
+  }
 
   beforeEach(() => {
     vi.resetModules();
+    exit = vi.spyOn(process, "exit").mockImplementation(vi.fn<() => never>());
+    exit.mockClear();
     mockLoggerError.mockClear();
     mockLoggerSetContext.mockClear();
     mockLogToStandardError.mockClear();
@@ -78,7 +91,7 @@ describe("main", () => {
   });
 
   it("bootstraps the command factory with a buffered stderr logger", async () => {
-    await import("../src/codependix-cli.main");
+    await runMain();
 
     expect(mockLogToStandardError).toHaveBeenCalledTimes(1);
     expect(mockLoggerSetContext).toHaveBeenCalledWith("CommandFactory");
@@ -90,8 +103,14 @@ describe("main", () => {
     expect(options.logger).toBeDefined();
   });
 
+  it("ends the process once the command has run and its output is written", async () => {
+    await runMain();
+
+    expect(mockCommandFactoryRun).toHaveBeenCalledBefore(exit);
+  });
+
   it("exits non-zero and logs when a command throws", async () => {
-    await import("../src/codependix-cli.main");
+    await runMain();
 
     const { serviceErrorHandler } = getRunOptions();
 

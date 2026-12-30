@@ -1,7 +1,7 @@
 import { rmSync } from "node:fs";
 import path from "node:path";
 
-import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
+import { DEFAULT_DESCRIPTION } from "@codependix/input";
 
 import { anchorsService } from "../builders";
 import { fence } from "../document";
@@ -182,7 +182,7 @@ export function insert(args: {
     anchorName: args.anchorName,
     content: SAMPLE_DIAGRAM,
     fileContent: args.fileContent,
-    introLine: MARKDOWN_SECTION_INTRO_LINE,
+    introLine: DEFAULT_DESCRIPTION,
     subheading: args.subheading,
   });
 }

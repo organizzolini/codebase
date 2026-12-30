@@ -33,3 +33,6 @@ export interface TemplateDefinition {
    */
   readonly threshold?: number;
 }
+
+/** Names in template paths, each with those beneath; files have none. */
+export type TemplateTree = Map<string, TemplateTree>;

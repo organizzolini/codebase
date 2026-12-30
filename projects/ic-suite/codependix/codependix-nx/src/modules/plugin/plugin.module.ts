@@ -1,7 +1,10 @@
 import { ConfigurationModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
-import { WorkspaceProjectModule } from "@codebase/processes";
+import {
+  ConfigurationInputsModule,
+  WorkspaceProjectModule,
+} from "@codebase/processes";
 
 import { TargetsModule } from "./modules/targets/targets.module";
 import { ToolInputsModule } from "./modules/tool-inputs/tool-inputs.module";
@@ -13,6 +16,7 @@ import { PluginService } from "./plugin.service";
   controllers: [],
   exports: [PluginService],
   imports: [
+    ConfigurationInputsModule,
     ConfigurationModule,
     TargetsModule,
     ToolInputsModule,

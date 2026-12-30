@@ -24,7 +24,7 @@ export interface ChangedFile {
 
 /** What `open` reads. */
 export interface CompareArguments {
-  /** The ref the branch left: `main`, else `origin/main`, when undefined. */
+  /** The ref the branch left, or origin's of that name; origin's default, else `main`, when undefined. */
   base?: string | undefined;
   /** The ref of the after side; the working tree when undefined. */
   head?: string | undefined;
@@ -34,20 +34,30 @@ export interface CompareArguments {
   workingDirectory: string;
 }
 
-/** What `listDeletions` found. */
-export interface Deletions {
-  /** The ref compared with, the default resolved. */
-  base: string;
-  /** Paths relative to the working folder, limited to it. */
-  deleted: string[];
-}
-
 /** One git command. */
 export interface GitArguments {
   args: readonly string[];
   directory: string;
   /** The index to use in place of the repository's own. */
   index?: string;
+}
+
+/** What `prepare` reads. */
+export interface PrepareArguments {
+  branch: Branch;
+  /** The nearest `node_modules` at or above it holds the packages. */
+  workingDirectory: string;
+}
+
+/** The commits a comparison is between. */
+export interface Revisions {
+  /** The ref compared with, the default resolved. */
+  baseName: string;
+  headCommit: string;
+  /** Where the head left the base. */
+  mergeBase: string;
+  /** The repository's root. */
+  root: string;
 }
 
 /** One side of a branch, written out as plain files. */

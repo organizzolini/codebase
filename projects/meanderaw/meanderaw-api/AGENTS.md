@@ -30,7 +30,7 @@ src/
   meanderaw-api.constants.ts  # environmentSchema
   modules/
     attributes/               # `attributes`: every attribute with its count, and the limits
-    meanders-query/           # `meanders`: a page of meanders by their attributes
+    meanders-query/           # `meanders`, `meandersByPath`: pages of meanders by their attributes
       modules/
         meanders-check/       #   refuses a filter no statement answers
         meanders-headings/    #   what a path opens, and a facet's headings
@@ -66,11 +66,12 @@ A root heads fields, and a field has values, whose `parent` it is: three levels 
 
 - **Filter**: a condition names a filterable field. A number compares numbers (`"4"`, never `rows-4`), `BETWEEN` with both ends in, and a count not stored reads as 0. A category takes its values' slugs, `IS` also `other` for holding none. `ANY`'s values are its exceptions. "Is not" is a `not` node. `ANY` on a root is written as its attributes once the limits have counted the tree as sent (`QueryRootsService.expandRootFilters` from `@codebase/interface`); a root of numbers alone lists no values and is refused.
 - **Required fields** (`is_filter_required`, today `rows`): a filter on one can be changed, never removed. Every way of meeting the filter needs a condition on the field, including or excluding values: `and` needs one child to have it, `or` every child, and under `not` the two swap.
-- **One an operation**: an operation asks for `meanders` once and `attributes` once, whatever aliases or fragments it uses, since each scan holds the pod's one analytical connection in turn.
+- **One an operation**: an operation asks for `meanders`, `meandersByPath` and `attributes` once each, whatever aliases or fragments it uses, since each scan holds one of the [four places](../../common/persistence/README.md) all the APIs' analytical queries share.
 - **Selected values**: `Meander.attributes` answers a number attribute with its number as text, `0` where none is stored, and anything else with value slugs.
 - **Views**: none are kept, so `viewing` is refused.
 - **Groups**: while `path` is shorter than the grouping, the answer holds `groups` and no `meanders`; `pageInfo.total` counts the meanders under the path, and `groups.pageInfo.total` the headings. A grouping names groupable fields.
 - **Roots**: a root as a facet of a grouping or a sorting stands for its fields that can be grouped or sorted by, in order, once each (`QueryRootsService` from `@codebase/interface`). The query's limits count the facets sent, but a sorting may stand for at most 12 fields (`SORTING_MAXIMUM_ATTRIBUTES`): any one root alone, about 10 s at full size, while 21 took 20 s and 39 timed out. A path names the fields.
+- **Paths**: `meandersByPath(query, paths)` answers what `meanders` does for each of 1 to 32 opened paths, all different and equally deep, in their order, several times the page's size at most 25,000 rows; the query then has no `path`. One statement finds every path's page, and one each their meanders' columns and selected values. `meanders` is the same read of one path.
 - **Headings**: those holding any meander. A number's is the number, ascending, a dot written `-` (`rows/4`, `density/0-125`), with no note; a count not stored is under 0, so a number has no `other`. A category's are its values, in rank, value then slug order, with their names and notes, then `<field>/other`, named Other, for meanders holding none.
 - **Order**: meanders only; headings keep theirs. Each sort facet reads the field's number, missing as 0 (`rows` and `columns` read the meander's own), then rows, columns and Code.
 - **SQL**: `QuerySqlGroupingService` and `QuerySqlPaginationService` from `@codebase/persistence` write both statements over `meanders-map`; this project writes only the map, the attribute lookup and the reads of a page's meanders and selected values, whose order TypeScript keeps. `rows` and `columns` are the meander's own columns. The other attributes are the builder's `link` (a category) and `number` (a number, 0 where none is stored) storages, over the ids and numbers of the values the lookup reads, so the builder answers them all in one pass over `meander_attributes`.

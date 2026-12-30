@@ -15,6 +15,7 @@ import { ReportBuilderModule } from "../src/modules/callidescope/modules/report-
 import { ClassesModule } from "../src/modules/classes/classes.module";
 import { ProgramModule } from "../src/modules/program/program.module";
 import { SignaturesModule } from "../src/modules/signatures/signatures.module";
+import { TracedProjectsModule } from "../src/modules/workspace/modules/traced-projects/traced-projects.module";
 import { WorkspaceModule } from "../src/modules/workspace/workspace.module";
 
 /** Every published analysis module, so tests need not restate dependencies. */
@@ -39,4 +40,5 @@ export const RUN_MODULES = [
   ProjectReportsModule,
   ReportBuilderModule,
   ReportModule,
+  TracedProjectsModule,
 ];

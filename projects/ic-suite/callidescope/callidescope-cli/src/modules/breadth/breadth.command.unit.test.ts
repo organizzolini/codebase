@@ -38,6 +38,7 @@ const CONFIGURATION_PATH = "callidescope.config.ts";
 /** A resolved configuration with the defaults these tests assume. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -57,6 +58,8 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,

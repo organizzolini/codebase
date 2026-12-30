@@ -1,6 +1,6 @@
 # @coinagerie/agents
 
-Agent skills for the [coinagerie](../coinagerie-cli) toolchain.
+Agent skills for the [coinagerie](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/coinagerie/coinagerie-cli) toolchain.
 
 Coinagerie lists the words a codebase uses and keeps a glossary of them in step
 with the code. This package documents it for coding agents: how to run it, define
@@ -47,18 +47,6 @@ same way it consumes any installed skill, through `skills-lock.json`, so a copy
 also appears under the repository's agent skills directory — edit the copy in
 this package, never that one.
 
-## Validating
-
-```bash
-pnpm exec nx run coinagerie-agents:lint-code --configuration=write
-pnpm exec nx run coinagerie-agents:lint-code --configuration=check
-pnpm exec nx run coinagerie-agents:test-code
-```
-
-Coverage is empty by nature here — there is no source to instrument — so the
-corpus test in `testing/skills.unit.test.ts` and the portability test in
-`testing/portability.unit.test.ts` are what protect the shipped output.
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

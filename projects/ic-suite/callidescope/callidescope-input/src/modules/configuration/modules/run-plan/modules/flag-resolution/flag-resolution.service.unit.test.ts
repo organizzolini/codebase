@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DEFAULT_EXCLUDE_GLOBS } from "../../../../configuration.constants";
 import { ConfigurationFileService } from "../../../configuration-file/configuration-file.service";
 
 import { FlagResolutionService } from "./flag-resolution.service";
@@ -24,7 +23,9 @@ describe(FlagResolutionService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       FlagResolutionService,
-      { providers: [ConfigurationFileService] },
+      {
+        providers: [ConfigurationFileService],
+      },
     );
 
     configurationService = await module.resolve(ConfigurationFileService);
@@ -179,7 +180,10 @@ describe(FlagResolutionService, () => {
       expectation: (resolved): void => {
         expect(resolved.errors).toStrictEqual([]);
         expect(resolved.configuration.exclude).toStrictEqual([
-          ...DEFAULT_EXCLUDE_GLOBS,
+          "**/node_modules/**",
+          "**/.nx/**",
+          "**/coverage/**",
+          "**/dist/**",
           "src/**",
         ]);
       },
@@ -334,13 +338,30 @@ describe(FlagResolutionService, () => {
 
   it("keeps the default exclusions through an exclude override", () => {
     // The defect this exists for: `--exclude` replaced the resolved array,
-    // which is the authored globs *and* the six directories no repository
-    // wants traced, so narrowing the exclusions quietly started tracing
-    // `node_modules` and `dist`.
+    // authored globs and defaults alike, so narrowing the exclusions quietly
+    // started tracing `node_modules` and `dist`.
     const resolved = resolve({ flags: { exclude: ["src/**"] } });
 
     expect(resolved.configuration.exclude).toStrictEqual([
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/node_modules/**",
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
+      "src/**",
+    ]);
+  });
+
+  it("keeps the defaults a configuration chose through an exclude override", () => {
+    const resolved = service.resolveRunFlags({
+      configuration: configurationService.resolveConfiguration({
+        defaultExclude: ["**/generated/**"],
+      }),
+      flags: { exclude: ["src/**"] },
+    });
+
+    expect(resolved.configuration.exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/generated/**",
       "src/**",
     ]);
   });
@@ -351,7 +372,10 @@ describe(FlagResolutionService, () => {
     });
 
     expect(resolved.configuration.exclude).toStrictEqual([
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/node_modules/**",
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
       "src/**",
     ]);
   });

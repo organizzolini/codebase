@@ -1,12 +1,15 @@
 // 🏷️ Types
 
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
+import type { ConfigurationInputs } from "@codebase/processes";
 import type { INestApplicationContext } from "@nestjs/common";
 
 /** Arguments for building the targets of one project. */
 export interface BuildTargetsArguments {
   /** The analysis's own cache inputs, shared by every project. */
   readonly cacheInputs: readonly InferredInput[];
+  /** The configurations its targets read, and what those import. */
+  readonly configurations: ConfigurationInputs;
   /** Whether it holds the workspace configuration. */
   readonly isWorkspace: boolean;
   /** Where a configuration that cannot be read is named. */

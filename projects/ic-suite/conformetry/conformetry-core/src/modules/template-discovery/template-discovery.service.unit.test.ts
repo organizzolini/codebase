@@ -101,14 +101,16 @@ describe(TemplateDiscoveryService, () => {
       );
 
       const templates = service.collectTemplates({
-        configuration: [
-          {
-            inputs: {},
-            instances: [],
-            name: "example",
-            templatePath: path.basename(templatePath),
-          },
-        ],
+        configuration: {
+          generators: [
+            {
+              inputs: {},
+              instances: [],
+              name: "example",
+              templatePath: path.basename(templatePath),
+            },
+          ],
+        },
         workingDirectory: path.dirname(templatePath),
       });
 
@@ -124,14 +126,16 @@ describe(TemplateDiscoveryService, () => {
       );
 
       const templates = service.collectTemplates({
-        configuration: [
-          {
-            inputs: {},
-            instances: [],
-            name: "example",
-            templatePath: path.basename(templatePath),
-          },
-        ],
+        configuration: {
+          generators: [
+            {
+              inputs: {},
+              instances: [],
+              name: "example",
+              templatePath: path.basename(templatePath),
+            },
+          ],
+        },
         workingDirectory: path.dirname(templatePath),
       });
 
@@ -144,15 +148,17 @@ describe(TemplateDiscoveryService, () => {
       );
 
       const templates = service.collectTemplates({
-        configuration: [
-          {
-            inputs: {},
-            instances: [],
-            name: "example",
-            templatePath,
-            threshold: 0.8,
-          },
-        ],
+        configuration: {
+          generators: [
+            {
+              inputs: {},
+              instances: [],
+              name: "example",
+              templatePath,
+              threshold: 0.8,
+            },
+          ],
+        },
         workingDirectory: path.dirname(templatePath),
       });
 
@@ -277,7 +283,7 @@ describe(TemplateDiscoveryService, () => {
 
       expect(() => {
         service.assertTemplatesExist({
-          configuration: [GENERATOR],
+          configuration: { generators: [GENERATOR] },
           workingDirectory,
         });
       }).not.toThrow();
@@ -288,7 +294,7 @@ describe(TemplateDiscoveryService, () => {
 
       expect(() => {
         service.assertTemplatesExist({
-          configuration: [GENERATOR],
+          configuration: { generators: [GENERATOR] },
           workingDirectory,
         });
       }).toThrow(

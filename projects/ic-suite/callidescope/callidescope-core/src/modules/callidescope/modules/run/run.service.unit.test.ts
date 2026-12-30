@@ -34,6 +34,7 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: ["packages/one"],
     entryPoints: {
       addresses: [],
@@ -53,6 +54,8 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: { json: undefined, markdown: undefined, mermaid: undefined },
     ...overrides,
   };
@@ -301,6 +304,9 @@ describe(RunService, () => {
   it("resolves a relative configuration path against the workspace root", async () => {
     const configuration = buildConfiguration();
 
+    configurationService.resolveDirectories.mockImplementation(
+      ({ configured, named }) => [...(named ?? configured)],
+    );
     configurationService.loadConfigurationFile.mockResolvedValue({
       authored: {},
       configuration,
@@ -328,6 +334,25 @@ describe(RunService, () => {
         "configuration/callidescope.config.ts",
       ),
     });
+  });
+
+  it("plans the configured directories when none is named", async () => {
+    configurationService.loadConfigurationFile.mockResolvedValue({
+      authored: {},
+      configuration: buildConfiguration({ directories: ["packages/two"] }),
+      path: "/workspace/a.ts",
+    });
+    configurationService.resolveDirectories.mockImplementation(
+      ({ configured, named }) => [...(named ?? configured)],
+    );
+
+    await expect(
+      service.plan({
+        configurationPath: "a.ts",
+        directories: [],
+        workspaceRoot: "/workspace",
+      }),
+    ).resolves.toMatchObject({ trace: { directories: ["packages/two"] } });
   });
 
   it("returns a configuration rejection for a missing configuration file", async () => {

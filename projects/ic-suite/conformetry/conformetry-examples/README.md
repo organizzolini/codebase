@@ -26,20 +26,20 @@ Each directory under a group folder of [`examples/`](examples) (`generation`,
 `validation`, `attribution`, `hosts`, `contracts`) is one example. Read in this
 order for a walkthrough; jump straight in for an answer.
 
-| Example | Answers |
-| ------- | ------- |
-| [hello-template](examples/generation/hello-template/README.md) | What is the smallest thing a generator can be? |
-| [case-variants](examples/generation/case-variants/README.md) | What does a template get for free from a name, and how do I override it? |
-| [structural-not-textual](examples/validation/structural-not-textual/README.md) | What does the comparison actually weigh? |
-| [drift-catalogue](examples/validation/drift-catalogue/README.md) | What does every kind of finding look like, and how do I read a report? |
-| [scoring-thresholds](examples/validation/scoring-thresholds/README.md) | How do I adopt a template without migrating everything today? |
-| [language-validators](examples/validation/language-validators/README.md) | What gets compared in each file format? |
-| [two-directions](examples/attribution/two-directions/README.md) | How do I ask what a path owes, or what a template governs? |
-| [ambiguous-attribution](examples/attribution/ambiguous-attribution/README.md) | Why does one path list two templates? |
-| [nx-host](examples/hosts/nx-host/README.md) | What does `@conformetry/nx` add over the command line? |
-| [embedding](examples/hosts/embedding/README.md) | How do I drive conformetry from my own tool? |
-| [hooks](examples/contracts/hooks/README.md) | How do I run my own code before and after a generator writes? |
-| [failure-modes](examples/contracts/failure-modes/README.md) | What does conformetry refuse, and what does it let through? |
+| Example                                                                        | Answers                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| [hello-template](examples/generation/hello-template/README.md)                 | What is the smallest thing a generator can be?                           |
+| [case-variants](examples/generation/case-variants/README.md)                   | What does a template get for free from a name, and how do I override it? |
+| [structural-not-textual](examples/validation/structural-not-textual/README.md) | What does the comparison actually weigh?                                 |
+| [drift-catalogue](examples/validation/drift-catalogue/README.md)               | What does every kind of finding look like, and how do I read a report?   |
+| [scoring-thresholds](examples/validation/scoring-thresholds/README.md)         | How do I adopt a template without migrating everything today?            |
+| [language-validators](examples/validation/language-validators/README.md)       | What gets compared in each file format?                                  |
+| [two-directions](examples/attribution/two-directions/README.md)                | How do I ask what a path owes, or what a template governs?               |
+| [ambiguous-attribution](examples/attribution/ambiguous-attribution/README.md)  | Why does one path list two templates?                                    |
+| [nx-host](examples/hosts/nx-host/README.md)                                    | What does `@conformetry/nx` add over the command line?                   |
+| [embedding](examples/hosts/embedding/README.md)                                | How do I drive conformetry from my own tool?                             |
+| [hooks](examples/contracts/hooks/README.md)                                    | How do I run my own code before and after a generator writes?            |
+| [failure-modes](examples/contracts/failure-modes/README.md)                    | What does conformetry refuse, and what does it let through?              |
 
 ## Start to finish
 
@@ -50,8 +50,9 @@ pnpm add --save-dev @conformetry/cli
 ```
 
 Node.js 20 or newer. Validating Python or Jupyter instances additionally needs
-`python3` on `PATH` — the Python validator compares through Python's own `ast`
-module rather than reimplementing a parser.
+Python 3 — the Python validator compares through Python's own `ast` module rather
+than reimplementing a parser. It runs `python3` unless the configuration sets
+`python: { command }`.
 
 In an Nx workspace, add [`@conformetry/nx`](../conformetry-nx/README.md) too;
 [nx-host](examples/hosts/nx-host/README.md) covers what it adds and how to register
@@ -59,24 +60,26 @@ it.
 
 ### 2. Write a generator
 
-A single `conformetry.config.ts` default-exports an array of generator
-definitions. The smallest useful one names a template folder, the inputs it
+A single `conformetry.config.ts` default-exports an object holding the
+generator definitions. The smallest useful one names a template folder, the inputs it
 substitutes, and where its output already lives:
 
 ```ts
 import { type ConformetryConfiguration } from "@conformetry/interface";
 
-const conformetryConfiguration: ConformetryConfiguration = [
-  {
-    description: "The smallest generator there is: one template file",
-    inputs: {
-      name: { description: "Greeting name in kebab-case", type: "string" },
+const conformetryConfiguration: ConformetryConfiguration = {
+  generators: [
+    {
+      description: "The smallest generator there is: one template file",
+      inputs: {
+        name: { description: "Greeting name in kebab-case", type: "string" },
+      },
+      instances: [{ patterns: ["packages/*/src/greetings/*"] }],
+      name: "hello",
+      templatePath: "templates/hello",
     },
-    instances: [{ patterns: ["packages/*/src/greetings/*"] }],
-    name: "hello",
-    templatePath: "templates/hello",
-  },
-];
+  ],
+};
 
 export default conformetryConfiguration;
 ```
@@ -226,15 +229,15 @@ pnpm exec nx run conformetry-examples:vitest
 An examples package collides with gates written for ordinary source, and each
 collision is answered rather than suppressed:
 
-| Gate | Why it does not apply here | How that is expressed |
-| ---- | -------------------------- | --------------------- |
-| Test coverage 96% | Every example is either a configuration a reader copies or a script a reader runs, and the suite runs each as a child process. There is no imported library source to instrument. | `coverage.include: []` in `vitest.config.ts`, the same as [`conformetry-agents`](../conformetry-agents) |
-| `knip` | Example code exists to be read, not imported. Unused files and exports are the norm. | An explicit workspace entry in `configuration/typescript/knip.config.ts` naming the example configurations as entry points |
-| `jscpd` duplication | Twelve parallel examples are near-identical by design. | The fixture trees are excluded, exactly as `configuration/ic-suite/conformetry-templates/**` already is |
-| ESLint, `oxfmt`, `tsc` | A template file holds mustache where an identifier belongs, and is not parseable as the language its extension names. | `examples/*/*/templates/**` and `examples/*/*/instances/**` are excluded; each example's `conformetry.config.ts` and `embed.ts` are **not**, and are linted and type-checked like any other source |
-| Project structure | `examples/` is not one of the fixed set of project subfolders. | Declared in `configuration/lint/codebase-structure.json` |
-| `codometer` `sizeLimit` | Nothing here is built or shipped, so there is no compiled output to size. | A `codometer-measure` target with no `PROJECT_LIMITS` entry, the same as the two `*-agents` packages |
-| Project tags | `framework:nestjs` is accurate — the embedding example boots a real Nest container — and it is safe because every tag-scoped instance glob in `configuration/ic-suite/conformetry.config.ts` is under `src/modules/`, which this package does not have. Carrying the tag under a `src/modules/` layout would sweep the drifted fixtures into this repository's own conformance run. | `framework:nestjs`, `language:typescript`, `name:conformetry-examples`, `type:package` — and no `src/`, which is what keeps the tag free to be accurate |
+| Gate                    | Why it does not apply here                                                                                                                                                                                                                                                                                                                                                          | How that is expressed                                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test coverage 96%       | Every example is either a configuration a reader copies or a script a reader runs, and the suite runs each as a child process. There is no imported library source to instrument.                                                                                                                                                                                                   | `coverage.include: []` in `vitest.config.ts`, the same as [`conformetry-agents`](../conformetry-agents)                                                                                            |
+| `knip`                  | Example code exists to be read, not imported. Unused files and exports are the norm.                                                                                                                                                                                                                                                                                                | An explicit workspace entry in `configuration/typescript/knip.config.ts` naming the example configurations as entry points                                                                         |
+| `jscpd` duplication     | Twelve parallel examples are near-identical by design.                                                                                                                                                                                                                                                                                                                              | The fixture trees are excluded, exactly as `configuration/ic-suite/conformetry-templates/**` already is                                                                                            |
+| ESLint, `oxfmt`, `tsc`  | A template file holds mustache where an identifier belongs, and is not parseable as the language its extension names.                                                                                                                                                                                                                                                               | `examples/*/*/templates/**` and `examples/*/*/instances/**` are excluded; each example's `conformetry.config.ts` and `embed.ts` are **not**, and are linted and type-checked like any other source |
+| Project structure       | `examples/` is not one of the fixed set of project subfolders.                                                                                                                                                                                                                                                                                                                      | Declared in `configuration/lint/codebase-structure.json`                                                                                                                                           |
+| `codometer` `sizeLimit` | Nothing here is built or shipped, so there is no compiled output to size.                                                                                                                                                                                                                                                                                                           | A `codometer-measure` target with no `PROJECT_LIMITS` entry, the same as the two `*-agents` packages                                                                                               |
+| Project tags            | `framework:nestjs` is accurate — the embedding example boots a real Nest container — and it is safe because every tag-scoped instance glob in `configuration/ic-suite/conformetry.config.ts` is under `src/modules/`, which this package does not have. Carrying the tag under a `src/modules/` layout would sweep the drifted fixtures into this repository's own conformance run. | `framework:nestjs`, `language:typescript`, `name:conformetry-examples`, `type:package` — and no `src/`, which is what keeps the tag free to be accurate                                            |
 
 ## Layout
 

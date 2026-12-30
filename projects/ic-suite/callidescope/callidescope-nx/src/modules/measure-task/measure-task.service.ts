@@ -130,11 +130,24 @@ export class MeasureTaskService {
     options: MeasureExecutorOptions;
   }): Promise<CheckSelection> {
     const { context, options } = args;
+    const configurationPath = this.optionsService.readConfiguration(
+      options.configuration,
+    );
 
-    if (options.covered === false && this.namesNoProject(options)) {
-      return {
-        answer: { success: true, terminalOutput: NOT_COVERED_REPORT },
-      };
+    if (this.namesNoProject(options)) {
+      if (options.workspace === true) {
+        return {
+          configurationPath,
+          directories: [],
+          judgedProjectNames: undefined,
+        };
+      }
+
+      if (options.covered === false) {
+        return {
+          answer: { success: true, terminalOutput: NOT_COVERED_REPORT },
+        };
+      }
     }
 
     const scope = await this.scopeService.resolveScope({
@@ -150,9 +163,7 @@ export class MeasureTaskService {
     }
 
     return {
-      configurationPath: this.optionsService.readConfiguration(
-        options.configuration,
-      ),
+      configurationPath,
       directories: scope.directories,
       judgedProjectNames: scope.selectedDirectories,
     };

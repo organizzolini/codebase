@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
+import { LoggerService } from "@codebase/observability";
+
 import { MainModule } from "./callidescope-nx.module";
 import { AddressService } from "./modules/address/address.service";
 import { CompareTaskService } from "./modules/compare-task/compare-task.service";
@@ -60,6 +62,9 @@ export async function resolveProjectsService(): Promise<ProjectsService> {
  */
 async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
+
+  // An executor prints its report to standard output, so log lines go elsewhere.
+  LoggerService.logToStandardError();
 
   globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
     NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);

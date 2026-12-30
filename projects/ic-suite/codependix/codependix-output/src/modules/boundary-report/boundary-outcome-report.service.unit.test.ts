@@ -43,7 +43,13 @@ function buildViolation(
   };
 }
 
-const NO_FINDINGS: BoundaryCheckOutcome = { failures: [], violations: [] };
+const NO_FINDINGS: BoundaryCheckOutcome = {
+  failures: [],
+  judgedLevels: ["nxProjects"],
+  judgedProjects: [],
+  unjudgedLevels: [],
+  violations: [],
+};
 
 describe(BoundaryOutcomeReportService, () => {
   let service: BoundaryOutcomeReportService;
@@ -65,6 +71,21 @@ describe(BoundaryOutcomeReportService, () => {
   });
 
   describe("buildReport", () => {
+    it("names the levels no judged project has a graph at, and only then", () => {
+      const report = service.buildReport({
+        judgedProjects: ["a"],
+        outcome: { ...NO_FINDINGS, unjudgedLevels: ["python", "typescript"] },
+      });
+
+      expect(report.unjudgedLevels).toStrictEqual(["python", "typescript"]);
+      expect(service.renderMarkdown(report)).toBe(
+        "Judged projects: a.\n\nLevels with rules and no judged project: python, typescript.\n\nNo boundary findings.",
+      );
+      expect(
+        service.buildReport({ judgedProjects: ["a"], outcome: NO_FINDINGS }),
+      ).not.toHaveProperty("unjudgedLevels");
+    });
+
     it("lists the judged projects sorted, and no findings for a clean run", () => {
       expect(
         service.buildReport({
@@ -83,6 +104,9 @@ describe(BoundaryOutcomeReportService, () => {
         judgedProjects: ["a"],
         outcome: {
           failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
           violations: [
             buildViolation({
               cycle: ["a", "b", "a"],
@@ -112,7 +136,13 @@ describe(BoundaryOutcomeReportService, () => {
     it("reports an absent cycle as null so the key survives JSON", () => {
       const report = service.buildReport({
         judgedProjects: ["a"],
-        outcome: { failures: [], violations: [buildViolation()] },
+        outcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [buildViolation()],
+        },
       });
 
       expect(report.violations[0]?.cycle).toBeNull();
@@ -126,6 +156,9 @@ describe(BoundaryOutcomeReportService, () => {
             buildFailure({ ownerProject: "lexico-db" }),
             buildFailure({ projects: ["lexico-api"] }),
           ],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
           violations: [],
         },
       });
@@ -152,6 +185,9 @@ describe(BoundaryOutcomeReportService, () => {
         judgedProjects: ["c"],
         outcome: {
           failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
           violations: [buildViolation({ projects: ["a"], verdict: "note" })],
         },
       });
@@ -218,7 +254,13 @@ describe(BoundaryOutcomeReportService, () => {
       return service.renderMarkdown(
         service.buildReport({
           judgedProjects: ["lexico-cli"],
-          outcome: { failures: [buildFailure({ error })], violations: [] },
+          outcome: {
+            failures: [buildFailure({ error })],
+            judgedLevels: ["nxProjects"],
+            judgedProjects: [],
+            unjudgedLevels: [],
+            violations: [],
+          },
         }),
       );
     }
@@ -263,6 +305,9 @@ describe(BoundaryOutcomeReportService, () => {
         judgedProjects: ["lexico-cli"],
         outcome: {
           failures: [buildFailure({ error: "a\nb --> c" })],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
           violations: [],
         },
       });
@@ -282,6 +327,9 @@ describe(BoundaryOutcomeReportService, () => {
                 projects: ["a", "b", "c"],
               }),
             ],
+            judgedLevels: ["nxProjects"],
+            judgedProjects: [],
+            unjudgedLevels: [],
             violations: [buildViolation({ projects: ["b"] })],
           },
         }),
@@ -330,6 +378,9 @@ describe(BoundaryOutcomeReportService, () => {
           judgedProjects: ["a", "b"],
           outcome: {
             failures: [],
+            judgedLevels: ["nxProjects"],
+            judgedProjects: [],
+            unjudgedLevels: [],
             violations: [
               buildViolation({
                 message: "no-cycles: a → b → a is a cycle.",
@@ -362,6 +413,9 @@ describe(BoundaryOutcomeReportService, () => {
           judgedProjects: ["c"],
           outcome: {
             failures: [],
+            judgedLevels: ["nxProjects"],
+            judgedProjects: [],
+            unjudgedLevels: [],
             violations: [buildViolation({ projects: ["a"], verdict: "note" })],
           },
         }),
@@ -390,6 +444,9 @@ describe(BoundaryOutcomeReportService, () => {
                 verdict: "note",
               }),
             ],
+            judgedLevels: ["nxProjects"],
+            judgedProjects: [],
+            unjudgedLevels: [],
             violations: [buildViolation({ projects: ["lexico-cli"] })],
           },
         }),

@@ -169,13 +169,13 @@ export class PackageExportsService {
 
   /** The source files a project's `exports` names, patterns expanded. */
   private listExportedFiles(args: ListExportedFilesArguments): string[] {
-    const { hasPackageManifest, name, root } = args.projectProgram.project;
+    const { name, root } = args.projectProgram.project;
+    const projectRoot = path.join(args.workspaceRoot, root);
 
-    if (!hasPackageManifest) {
+    if (!existsSync(path.join(projectRoot, PACKAGE_MANIFEST_NAME))) {
       return [];
     }
 
-    const projectRoot = path.join(args.workspaceRoot, root);
     const manifest = this.readManifest(projectRoot, name);
     const realRoot = this.programService.toRealPath(projectRoot);
     const owned = new Set(
@@ -203,7 +203,10 @@ export class PackageExportsService {
           this.logger.warn(
             "🔬 Skipped an exported file the tsconfig leaves out",
             undefined,
-            { file, projectName: name },
+            {
+              file,
+              projectName: name,
+            },
           );
         }
 

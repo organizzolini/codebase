@@ -65,7 +65,12 @@ describe(ReportOutputsService, () => {
 
   it("reads the reports of each covered project but the workspace's own", async () => {
     const built = await build();
-    const covered = { holdsProgram: true, isCovered: true, isWorkspace: false };
+    const covered = {
+      checksWorkspace: false,
+      holdsProgram: true,
+      isCovered: true,
+      isWorkspace: false,
+    };
 
     const collected = await built.instance.collectReports({
       projectConfigurationPath: project.projectConfigurationPath,

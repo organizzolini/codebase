@@ -9,6 +9,9 @@ export const LEADING_EMOJI_PATTERN =
 /** File descriptor for diagnostics; stdout log lines corrupt results. */
 export const STANDARD_ERROR_DESCRIPTOR = 2;
 
+/** `globalThis` key every bundled copy of the logger reads. */
+export const STANDARD_ERROR_KEY = "codebase:logs-to-standard-error";
+
 /** The file descriptor standard output is opened on, and the default. */
 export const STANDARD_OUTPUT_DESCRIPTOR = 1;
 

@@ -62,6 +62,7 @@ function createBranch(): string {
   git("config", "commit.gpgsign", "false");
   writeFileTree(root, {
     "codometer.config.json": CONFIGURATION,
+    "packages/logging/project.json": "{}",
     "plain.config.json": '{ "format": "markdown" }',
   });
   commit("main");

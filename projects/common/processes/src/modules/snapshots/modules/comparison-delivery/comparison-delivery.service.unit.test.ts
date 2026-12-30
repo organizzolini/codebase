@@ -81,7 +81,7 @@ describe(ComparisonDeliveryService, () => {
   );
 
   it.each([{ named: false }, { named: true }])(
-    "leaves an empty report when nothing was compared (file: $named)",
+    "says no project is affected, leaving an empty report (file: $named)",
     async ({ named }) => {
       const file = path.join(directory, "comparison.md");
 
@@ -91,7 +91,7 @@ describe(ComparisonDeliveryService, () => {
       });
 
       expect(existsSync(file)).toBe(named);
-      expect(output.stdout()).toBe("");
+      expect(output.stdout()).toBe("No affected projects to compare.\n");
     },
   );
 

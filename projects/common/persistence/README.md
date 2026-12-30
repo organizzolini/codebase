@@ -117,8 +117,6 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
-- `allowAnalyticalQueries`: From `@codebase/persistence/testing`: lets a test run
-  several analytical queries at once, where a process runs one
 - `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
   `uninstall` keep a project's [analytical tables](#analytical-ingest) in step
   with its transactional ones
@@ -126,11 +124,14 @@ Key exports and responsibilities:
   `QuerySqlPaginationService`, `QuerySqlSelectingService`,
   `QuerySqlSortingService`, each from its module: Turn a part of a query into
   [SQL](#query-sql) over a project's attribute map
-- `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, one query
-  at a time per process, so an API's two replicas run two at once, each statement
-  bounded at 30 s. It then frees the query's memory, since each pooled session would
-  otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
-  when a query fails, or drops it when the repair fails. It takes
+- `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, four
+  queries at a time across every API and replica. The rest wait: each query first takes
+  one of four advisory locks in the `cron` database, the one all of them share, so
+  Postgres slows down under load rather than running out of memory. Sixteen clients
+  repeating the heaviest queries beside three ingests peaked at 1.2 GB of its 3 GB,
+  where all at once they crashed it. Each statement is bounded at 60 s. It then frees
+  the query's memory, since each pooled session would otherwise keep it, and repairs the
+  session when a query fails, or drops it when the repair fails. It takes
   `{ sort, sql, threads }`: `sort` is the statement's [final
   `order by`](#why-a-statement-needs-a-sort), and `threads` its DuckLake threads,
   `ducklake.threads` when unset
@@ -685,7 +686,7 @@ One service writes each part of a query. Import its module and inject it:
 
 | Service                     | Writes                                                  |
 | --------------------------- | ------------------------------------------------------- |
-| `QuerySqlFilteringService`  | Which records a filter and an opened path keep          |
+| `QuerySqlFilteringService`  | Which records a filter and the opened paths keep        |
 | `QuerySqlGroupingService`   | A page of headings, with their counts and metrics       |
 | `QuerySqlPaginationService` | A page of records                                       |
 | `QuerySqlSelectingService`  | The columns, measures and metrics those two pages read  |
@@ -715,8 +716,15 @@ does not take, or a value not of its type throws a `RangeError`.
 
 `binder` binds every value, so none reaches the SQL text. Pass its
 `parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
-condition of one opened heading, and `compileKeptCondition` that of a `filter` and
-a `path` of them together, which the facet and page statements both read.
+condition of one opened heading, and `compileKept` the records a `filter` keeps under
+each of the opened `paths`, which the facet and page statements both read.
+
+**One statement reads every opened path.** `compileFacet` and `compilePage` take
+`paths`, a list of the headings opened on the way to each page, and read the
+records once for all of them. Each row says which path it answers by `path`, its
+place in the list. A record under several paths is on each one's page, and every
+path has at least one row, its `id` or `slug` null when its page holds nothing.
+Measured on 1.5 million records: eight paths take 90 ms, and eight statements 500 ms.
 
 **A statement reads a link table once**, whatever it asks. `binder.holds(table, ids)`
 is whether a record holds any of the ids, a bit of one `bit_or`, and
@@ -741,7 +749,7 @@ rules over 20 million links; the bits answer 1,000 in under a second. The pass
 names its ids twice, joined and in a `where`, as the join alone reads every file.
 
 `QuerySqlGroupingService.compileFacet(query, map, binder)` is a page of the
-headings of `query.field` among the records `filter` and `path` keep. Its
+headings of `query.field` among the records `filter` and `paths` keep. Its
 statement's rows hold `total` (headings with records), `items` (records kept),
 `slug`, `count` and one column per metric; a page with no heading keeps one row,
 its `slug` and `count` null.
@@ -784,7 +792,7 @@ groups by several facets or its own measures: `join` follows the records'
 nulls. A `flags` attribute is refused, as it is grouped by `compileFacet` alone.
 
 `QuerySqlPaginationService.compilePage(query, map, binder)` is a page of the
-records `filter` and `path` keep, ordered by each facet of `sorting`, then by
+records `filter` and `paths` keep, ordered by each facet of `sorting`, then by
 `ties`. Its rows hold `total`, `id` and one column per entry of `columns`; a
 page with no record keeps one row, its `id` and `columns` null.
 

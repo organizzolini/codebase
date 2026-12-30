@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -6,7 +6,10 @@ import { preparedDocument } from "../../../../../testing/documents";
 
 import { RunnerService } from "./runner.service";
 
-import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type {
+  ConformetryLanguageValidator,
+  PythonInterpreter,
+} from "../../../languages/languages.types";
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 
 function createDocument(filename: string): PreparedValidationDocument {
@@ -44,6 +47,11 @@ function createValidator(args: {
   };
 }
 
+const PYTHON: PythonInterpreter = {
+  command: "python3",
+  workingDirectory: process.cwd(),
+};
+
 describe(RunnerService, () => {
   let service: RunnerService;
 
@@ -69,6 +77,7 @@ describe(RunnerService, () => {
         createDocument("b.md"),
         createDocument("c.ts"),
       ],
+      python: PYTHON,
       validator: createValidator({ extensions: [".ts"], seen }),
     });
 
@@ -80,6 +89,7 @@ describe(RunnerService, () => {
     const result = service.runValidator({
       checkedPaths: ["/project"],
       documents: [createDocument("a.ts")],
+      python: PYTHON,
       validator: createValidator({ extensions: [".ts"] }),
     });
 
@@ -98,6 +108,7 @@ describe(RunnerService, () => {
     const result = service.runValidator({
       checkedPaths: ["/project"],
       documents: [createDocument("clean.ts"), createDocument("dirty.ts")],
+      python: PYTHON,
       validator: createValidator({
         cleanFilenames: ["clean.ts"],
         extensions: [".ts"],
@@ -112,6 +123,7 @@ describe(RunnerService, () => {
     const result = service.runValidator({
       checkedPaths: ["/project"],
       documents: [createDocument("clean.ts"), createDocument("dirty.ts")],
+      python: PYTHON,
       validator: createValidator({
         cleanFilenames: ["clean.ts"],
         extensions: [".ts"],
@@ -127,6 +139,7 @@ describe(RunnerService, () => {
     const result = service.runValidator({
       checkedPaths: ["/project"],
       documents: [createDocument("only.md")],
+      python: PYTHON,
       validator: createValidator({ extensions: [".ts"] }),
     });
 
@@ -137,6 +150,7 @@ describe(RunnerService, () => {
     const result = service.runValidator({
       checkedPaths: ["/project"],
       documents: [createDocument("only.md")],
+      python: PYTHON,
       validator: createValidator({ extensions: [".ts"] }),
     });
 
@@ -148,11 +162,26 @@ describe(RunnerService, () => {
     const result = service.runValidator({
       checkedPaths: ["/project", "/other"],
       documents: [createDocument("a.ts")],
+      python: PYTHON,
       validator: createValidator({ extensions: [".ts"] }),
     });
 
     expect(result.ok).toBe(false);
     expect(result.languageName).toBe("example");
     expect(result.checkedPaths).toStrictEqual(["/project", "/other"]);
+  });
+
+  it("hands every document the interpreter the run was given", () => {
+    const validator = createValidator({ extensions: [".ts"] });
+    const validateDocument = vi.spyOn(validator, "validateDocument");
+
+    service.runValidator({
+      checkedPaths: ["/project"],
+      documents: [createDocument("a.ts")],
+      python: PYTHON,
+      validator,
+    });
+
+    expect(validateDocument).toHaveBeenCalledWith(expect.anything(), PYTHON);
   });
 });

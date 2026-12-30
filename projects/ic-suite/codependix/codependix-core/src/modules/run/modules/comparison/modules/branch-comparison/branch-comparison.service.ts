@@ -16,8 +16,8 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 
 import {
   isolateNxEnvironment,
+  NothingComparedError,
   refuseEmptySelection,
-  SIDE_NODE_FLAGS,
   SIDE_PREFIX,
   SIDE_SCRIPT,
   unionMatches,
@@ -83,7 +83,6 @@ export class BranchComparisonService {
           environment,
           path.join(realpathSync(directory), folder),
         ),
-      nodeFlags: SIDE_NODE_FLAGS,
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,
       requestFor: ({ directory }, side): SideRequest => {
@@ -127,9 +126,15 @@ export class BranchComparisonService {
       directories: await this.selectDirectories(branch, args, moves),
     });
 
-    return this.sidesService.readSides(outcomes, (outcome) =>
+    const sides = this.sidesService.readSides(outcomes, (outcome) =>
       "measurement" in outcome ? outcome.measurement : undefined,
     );
+
+    if (sides.after.projects.length + sides.before.projects.length === 0) {
+      throw new NothingComparedError();
+    }
+
+    return sides;
   }
 
   /**
@@ -178,16 +183,12 @@ export class BranchComparisonService {
     const workingDirectory = realpathSync(args.workingDirectory);
     const located = { ...args, workingDirectory };
     const branch = this.snapshotsService.open({
-      base: args.base,
-      head: args.head,
+      ...located,
       prefix: SIDE_PREFIX,
-      workingDirectory,
     });
 
     try {
-      for (const { directory } of [branch.before, branch.after]) {
-        this.snapshotsService.prepare({ directory, root: branch.root });
-      }
+      this.snapshotsService.prepare({ branch, workingDirectory });
 
       const moves = this.projectMovesService.pairProjects({
         branch,

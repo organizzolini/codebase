@@ -47,7 +47,7 @@ export const projectConfiguration = (
     outputs: [{ path: "codometer-report.json", type: "json" }],
     python: {
       // Each run says which folder it ran in, beside the projects.
-      command: `sh -c 'pwd >> ../python.log; exec python3 "$0"'`,
+      command: `sh -c 'pwd >> ../python.log; exec python3 "$0" "$@"'`,
     },
     ...extra,
   });

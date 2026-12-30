@@ -5,7 +5,7 @@
 **Reads `callidescope.config.ts` and resolves the limits callidescope enforces.**
 
 This package is the configuration reader for
-[`@callidescope/cli`](../callidescope-cli/README.md). It reads the configuration
+[`@callidescope/cli`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-cli/README.md). It reads the configuration
 file it is given, validates it, and fills in every field the file left out, so that no
 analyzer has to know which options are optional.
 
@@ -30,7 +30,7 @@ searched for, so no file name is assumed and nothing is found by walking up.
 import { type CallidescopeConfiguration } from "@callidescope/interface";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
-  excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
+  excludeFrom: [".callidescopeignore"],
   limits: { maximumCallableBreadth: 5, maximumCallableDepth: 6 },
   projectConfigurationPath: "callidescope.config.ts",
   projectTsconfigPath: "tsconfig.json",
@@ -89,13 +89,13 @@ project only. With neither value set, that metric is not gated.
 These are separate measurements: DOM elements do not add to component counts,
 components do not add to DOM counts, and fragments add to neither. A render
 finding is reported only when a configured limit is exceeded. See
-[`@callidescope/core`](../callidescope-core/README.md#render-trees) for how
+[`@callidescope/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-core/README.md) for how
 the static JSX tree is measured and how opaque vendored components produce
 lower bounds.
 
 The **implementation-candidate cap** is deliberately not here. It decides where
 structural interface resolution stops guessing rather than what a run judges, so
-it is a constant in [`@callidescope/core`](../callidescope-core/README.md)
+it is a constant in [`@callidescope/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-core/README.md)
 instead.
 
 ## Entry Points
@@ -117,8 +117,8 @@ exported function, and each public method of an exported class or function held
 by an exported object, is a root even when something calls it. Re-exports are
 followed, but only to callables of the same project. A project without
 `exports` exports nothing; `main`, `types`, and `publishConfig` are not read.
-Files the project's tsconfig leaves out, and test files (`testing/` included)
-unless `includeTests`, are never traced.
+Files the project's tsconfig leaves out, and test files (those in
+[`testFolders`](#test-files) included) unless `includeTests`, are never traced.
 
 `addresses` takes the same `<file>#<qualified-name>` form the `depth` and
 `breadth` commands accept and every stack frame prints, so an address can be
@@ -141,12 +141,33 @@ orphan is either dead code or a rule that needs adding.
 
 ## Exclusions
 
-`exclude` globs are **additive** to the built-in defaults (`node_modules`,
-`dist`, `coverage`, `output`, `.nx`, `.conformetry`), so a configuration naming
-its own noise does not have to restate them.
+`exclude` globs are **additive** to the defaults, so a configuration naming its
+own noise does not have to restate them. Every default can be changed in the
+workspace configuration, except `node_modules`, the dependency cache, which is
+never traced.
+
+| Option           | Default                                                     | Meaning                                                            |
+| ---------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| `defaultExclude` | `["**/.*/**", "**/.nx/**", "**/coverage/**", "**/dist/**"]` | Globs excluded beside `exclude`. `[]` turns every one of them off  |
+| `testFolders`    | `["testing"]`                                               | Folder names whose files are tests. `[]` leaves that to file names |
+
+Both belong to the workspace configuration; a project's own file may not set
+them. A folder named `output` is source like any other: exclude it when a tool
+writes generated code there.
+
+`**/.*/**` keeps projects in folders whose name starts with a dot out of a run.
+In `defaultExclude` it bars projects, not files: a `.storybook` folder that a
+project's own tsconfig includes is traced, apart from what another glob matches,
+such as `.storybook/dist/`. In `exclude` it bars the files too.
 
 `excludeFrom` names gitignore-syntax files, which is how a long exclusion list
 stays out of the configuration file itself.
+
+### Test files
+
+A JavaScript or TypeScript file whose name ends in `.test` or `.spec` before its
+extension, or that is in one of the `testFolders`, is a test, and is traced only
+under `includeTests`.
 
 ### An exclusion drops the callables, not the file
 
@@ -378,7 +399,7 @@ A project spreads it and overrides what it means to, which is what makes a
 complete file cost one line:
 
 ```ts
-import { projectDefaults } from "../../configuration/callidescope.config.js";
+import { projectDefaults } from "../../callidescope.config.ts";
 
 export default {
   ...projectDefaults,
@@ -545,14 +566,14 @@ a trace raises those.
 ### Worked examples
 
 Three runnable examples in
-[`@callidescope/examples`](../callidescope-examples/README.md) demonstrate the
+[`@callidescope/examples`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-examples/README.md) demonstrate the
 whole of this, each against real traced code:
 
-| Example                                                                                      | What it shows                                                                        |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [`declared-entry-points`](../callidescope-examples/examples/declared-entry-points/README.md) | `entryPoints.addresses`, what declaring adds, and the refusals                       |
-| [`project-depth-limit`](../callidescope-examples/examples/project-depth-limit/README.md)     | One run, two depth limits, and why the two files at that package's root are separate |
-| [`gated-leaf`](../callidescope-examples/examples/gated-leaf/README.md)                       | A leaf gated at three, and both halves of the `--check breadth` rule side by side    |
+| Example                                                                                                                                                                            | What it shows                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`declared-entry-points`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-examples/examples/roots/declared-entry-points/README.md) | `entryPoints.addresses`, what declaring adds, and the refusals                       |
+| [`project-depth-limit`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-examples/examples/limits/project-depth-limit/README.md)    | One run, two depth limits, and why the two files at that package's root are separate |
+| [`gated-leaf`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/README.md)                      | A leaf gated at three, and both halves of the `--check breadth` rule side by side    |
 
 ## Call Graph Types
 
@@ -573,7 +594,7 @@ schema and every default constant, and the types of what a run resolves
 `RunMode`). The
 configuration types, hook types, `--check` and format names, errors, and the
 `CallGraphResult` types that define the JSON report's shape live in
-[`@callidescope/interface`](../callidescope-interface/README.md).
+[`@callidescope/interface`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-interface/README.md).
 
 `loadConfiguration` does the file I/O; `resolveConfiguration` is pure
 defaulting. They are split so that a host embedding callidescope can hand over a
@@ -589,19 +610,9 @@ and a listing that each read a flag override its own way could disagree about
 the same number, and a limit two answers can be given for is worse than no
 limit.
 
-## Test
-
-```bash
-nx run callidescope-input:vitest
-```
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).
 
 <!-- A deliberate misspelling: the example of a `--format` value nobody
 recognizes, which is exactly what this refusal is about.

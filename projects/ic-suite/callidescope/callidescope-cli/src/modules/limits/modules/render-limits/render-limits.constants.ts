@@ -23,8 +23,5 @@ export const LIMITS_SUMMARY =
 /** Shown when nothing declares the limit, since breadth has no default. */
 export const NO_LIMIT_LABEL = "none";
 
-/** Names the workspace-root project, whose empty root would print blank. */
-export const ROOT_PROJECT_LABEL = ".";
-
 /** Names the row carrying the defaults every project's file spreads. */
 export const WORKSPACE_LABEL = "workspace";

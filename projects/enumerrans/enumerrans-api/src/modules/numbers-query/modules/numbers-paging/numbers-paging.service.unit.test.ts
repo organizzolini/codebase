@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -8,7 +8,7 @@ import { RequestsService } from "../../../requests/requests.service";
 
 import { NumbersPagingService } from "./numbers-paging.service";
 
-const PROVIDERS = [RequestsService, QueryRootsService];
+const PROVIDERS = [RequestsService, QueryPathsService, QueryRootsService];
 
 describe(NumbersPagingService, () => {
   let service: NumbersPagingService;

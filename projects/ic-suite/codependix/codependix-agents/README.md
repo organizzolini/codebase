@@ -1,6 +1,6 @@
 # @codependix/agents
 
-Agent skills for the [codependix](../codependix-cli) toolchain.
+Agent skills for the [codependix](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-cli) toolchain.
 
 Codependix reads what each project in an Nx workspace depends on and exports it
 as JSON and Mermaid diagrams. This package documents that for coding agents, so
@@ -64,18 +64,6 @@ way it consumes any installed skill, through `skills-lock.json`, so a copy also
 appears under the repository's agent skills directory — edit the copy in this
 package, never that one.
 
-## Validating
-
-```bash
-pnpm exec nx run codependix-agents:lint-code --configuration=write
-pnpm exec nx run codependix-agents:lint-code --configuration=check
-pnpm exec nx run codependix-agents:test-code
-```
-
-Coverage is empty by nature here — there is no source to instrument — so the
-corpus test in `testing/skills.unit.test.ts` is what protects the shipped
-output.
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

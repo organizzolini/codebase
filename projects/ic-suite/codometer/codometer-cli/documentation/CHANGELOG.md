@@ -1,3 +1,16 @@
+## 0.0.167 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.161
+- Updated codometer-output to 0.0.166
+- Updated codometer-input to 0.0.164
+- Updated codometer-core to 0.0.165
+
 ## 0.0.166 (2026-12-30)
 
 ### 🚀 Features

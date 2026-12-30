@@ -13,6 +13,7 @@ import { MissingChangesError } from "./changes.constants";
 import { ChangesService } from "./changes.service";
 import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
+import { ProjectReportsService } from "./modules/bundle-sizes/modules/project-reports/project-reports.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
@@ -42,6 +43,7 @@ const MOCKS = [
   EntriesService,
   ProjectMovesService,
   ProjectsService,
+  ProjectReportsService,
   ScratchService,
   SnapshotsService,
 ];

@@ -86,7 +86,12 @@ export interface CodependixConfiguration {
    * fails the run; it is never written to an export.
    */
   boundaries?: CodependixBoundariesConfiguration | undefined;
-  /** Project names or roots excluded from every graph, as globs. */
+  /**
+   * The line codependix writes under the heading it adds to a Markdown file.
+   * Names `codependix measure --write` when unset.
+   */
+  description?: string | undefined;
+  /** Project names or roots whose modules and files are never read, as globs. */
   exclude?: string[] | undefined;
   /** Project names or roots participating in graph export, as globs. */
   include?: string[] | undefined;
@@ -100,6 +105,8 @@ export interface CodependixConfiguration {
    * Required: nothing is searched for.
    */
   projectConfigurationPath: string;
+  /** What makes a project a NestJS or Python one. `contents` when omitted. */
+  projectDetection?: CodependixProjectDetection | undefined;
   /**
    * Path, relative to the workspace root, of an `nx graph --file` JSON to read
    * instead of resolving the working directory's graph.
@@ -112,7 +119,7 @@ export interface CodependixConfiguration {
   projectTsconfigPath: string;
   /**
    * Export configuration for the Workspace Graph, exported once for the whole
-   * repository. Unaffected by `include`/`exclude`; a `--projects`/`--tags` run never writes or checks it.
+   * repository. Unaffected by `include`; a `--projects`/`--tags` run never writes or checks it.
    */
   workspace?: CodependixWorkspaceConfiguration | undefined;
 }
@@ -156,9 +163,14 @@ export interface CodependixJsonOutput {
 export interface CodependixNestjsModulesConfiguration {
   /**
    * The root module of each NestJS application, keyed by Nx project name.
-   * A `framework:nestjs` project not named here is a library.
+   * A NestJS project not named here is a library.
    */
   rootModules?: Record<string, CodependixNestjsRootModule> | undefined;
+  /**
+   * Folder of each project whose modules are read. `src` when omitted, or the
+   * whole project where it has no `src`.
+   */
+  sourceFolder?: string | undefined;
 }
 
 /** Where one NestJS application's root module lives. */
@@ -175,6 +187,9 @@ export interface CodependixProjectConfiguration {
   nestjsModules?: CodependixGraphOutput | undefined;
   nxProjects?: CodependixGraphOutput | undefined;
 }
+
+/** How a project is known as NestJS or Python; tags always count. */
+export type CodependixProjectDetection = "contents" | "tags";
 
 /** What delivery does to a destination: `check` or `write`. */
 export type CodependixRunMode = "check" | "write";

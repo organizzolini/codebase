@@ -3,17 +3,15 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { GIT_LOCATION_VARIABLES } from "../execution/execution.constants";
 import { ExecutionService } from "../execution/execution.service";
 
 import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
-  DELETION_ARGUMENTS,
   DIFF_ARGUMENTS,
-  GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
-  HeadNotCheckedOutError,
   INDEX_COMMANDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
@@ -23,13 +21,13 @@ import {
 } from "./snapshots.constants";
 
 import type { ExecutionResult } from "../execution/execution.types";
-import type { LinkArguments } from "./modules/links/links.types";
 import type {
   Branch,
   ChangedFile,
   CompareArguments,
-  Deletions,
   GitArguments,
+  PrepareArguments,
+  Revisions,
   Snapshot,
 } from "./snapshots.types";
 
@@ -110,21 +108,14 @@ export class SnapshotsService {
     return [...files.values()];
   }
 
-  /** The commit two others grew from, if any. */
-  private findMergeBase(
-    root: string,
-    base: string,
-    head: string,
-  ): string | undefined {
-    const result = this.run({
-      args: ["merge-base", base, head],
-      directory: root,
-    });
+  /** The commit git answers with, if any. */
+  private findCommit(root: string, args: string[]): string | undefined {
+    const result = this.run({ args, directory: root });
 
     // 1 is git saying there is none; a git that failed says nothing.
     if (result.status === 1 && result.failure === undefined) return undefined;
 
-    return this.execution.requireSuccess(result, "git merge-base").trim();
+    return this.execution.requireSuccess(result, `git ${args[0]}`).trim();
   }
 
   /** The root of the working tree holding a folder. */
@@ -147,62 +138,36 @@ export class SnapshotsService {
       .replace(/\n$/, "");
   }
 
-  /** Runs git and returns what it printed, throwing unless it exits 0. */
-  private git(args: GitArguments): string {
-    return this.execution.requireSuccess(
-      this.run(args),
-      `git ${args.args.join(" ")}`,
-    );
-  }
-
-  /** Whether the repository has a local branch of this name. */
-  private hasBranch(root: string, name: string): boolean {
-    const args = ["show-ref", "--verify", "--quiet", `refs/heads/${name}`];
-
-    const result = this.run({ args, directory: root });
-
-    // 1 is git saying there is none; a git that failed says nothing.
-    if (result.status === 1 && result.failure === undefined) {
-      return false;
-    }
-
-    this.execution.requireSuccess(result, "git show-ref");
-
-    return true;
-  }
-
-  /** The commit a ref names. A leading `-` would read as an option. */
-  private resolveCommit(root: string, reference: string): string {
-    if (reference.startsWith("-")) {
-      throw new UnknownRevisionError(reference);
-    }
-
-    const result = this.run({
-      args: ["rev-parse", "--verify", "--quiet", `${reference}^{commit}`],
-      directory: root,
-    });
-
-    if (result.status !== 0 && result.failure === undefined) {
-      throw new UnknownRevisionError(reference);
-    }
-
-    return this.execution.requireSuccess(result, "git rev-parse").trim();
-  }
-
-  /** The head commit, the base's name, and where the head left it. */
-  private resolveSides(
+  /** The base's name and commit: the one named, or origin's of that name. */
+  private resolveBase(
     root: string,
-    { base, head = "HEAD" }: Omit<CompareArguments, "prefix">,
-  ): { baseName: string; headCommit: string; mergeBase: string } {
-    const baseName =
-      base ?? (this.hasBranch(root, "main") ? "main" : "origin/main");
-    const baseCommit = this.resolveCommit(root, baseName);
-    const headCommit = this.resolveCommit(root, head);
-    const mergeBase = this.findMergeBase(root, baseCommit, headCommit);
+    base: string | undefined,
+  ): { baseCommit: string; baseName: string } {
+    const named = base ?? "main";
+    // What a CI checkout has of a branch is often origin's alone.
+    const names = [named, `origin/${named}`];
 
-    if (mergeBase === undefined) throw new NoSharedCommitError(baseName, head);
+    for (const baseName of base === undefined
+      ? ["origin/HEAD", ...names]
+      : names) {
+      const baseCommit = this.resolveCommit(root, baseName);
 
-    return { baseName, headCommit, mergeBase };
+      if (baseCommit !== undefined) return { baseCommit, baseName };
+    }
+
+    throw new UnknownRevisionError(named, "--base");
+  }
+
+  /** The commit a ref names, if any. A leading `-` would read as an option. */
+  private resolveCommit(root: string, reference: string): string | undefined {
+    return reference.startsWith("-")
+      ? undefined
+      : this.findCommit(root, [
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          `${reference}^{commit}`,
+        ]);
   }
 
   /** Runs git with an argument list, never a shell. Never throws. */
@@ -288,41 +253,19 @@ export class SnapshotsService {
 
   // 🌎 Public Methods
 
-  /**
-   * The base ref and files deleted since the branch left it, renamed ones included. Refuses a head that is not checked out.
-   */
-  listDeletions(args: Omit<CompareArguments, "prefix">): Deletions {
-    const root = this.findRoot(args.workingDirectory);
-    const { baseName, headCommit, mergeBase } = this.resolveSides(root, args);
-
-    // A caller takes its projects from the checked-out files, so it could miss one.
-    if (
-      args.head !== undefined &&
-      headCommit !== this.resolveCommit(root, "HEAD")
-    ) {
-      throw new HeadNotCheckedOutError(args.head);
-    }
-
-    const deleted = this.git({
-      args: [
-        ...DELETION_ARGUMENTS,
-        mergeBase,
-        ...(args.head === undefined ? [] : [headCommit]),
-      ],
-      directory: args.workingDirectory,
-    })
-      .split("\0")
-      .filter((file) => file !== "");
-
-    return { base: baseName, deleted };
+  /** Runs git and returns what it printed, throwing unless it exits 0. */
+  git(args: GitArguments): string {
+    return this.execution.requireSuccess(
+      this.run(args),
+      `git ${args.args.join(" ")}`,
+    );
   }
 
   /**
    * Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller gives back to `remove`.
    */
   open(args: CompareArguments): Branch {
-    const root = this.findRoot(args.workingDirectory);
-    const { headCommit, mergeBase } = this.resolveSides(root, args);
+    const { headCommit, mergeBase, root } = this.resolve(args);
     // Resolved first, so no failure can leave a folder behind.
     const scratch = this.scratchService.create(args.prefix);
 
@@ -358,17 +301,48 @@ export class SnapshotsService {
   }
 
   /**
-   * Makes a side ready to run: a repository of its own, so its tools ignore the checkout around it, then the installed links.
+   * Makes both sides ready to run: each a repository of its own, so its tools ignore the checkout around it, then the installed links.
    */
-  prepare({ directory, root }: LinkArguments): void {
-    for (const args of INDEX_COMMANDS) this.git({ args, directory });
+  prepare({ branch, workingDirectory }: PrepareArguments): void {
+    for (const { directory } of [branch.before, branch.after]) {
+      for (const args of INDEX_COMMANDS) this.git({ args, directory });
 
-    // Linked last, so no link is among the repository's files.
-    this.linksService.link({ directory, root });
+      // Linked last, so no link is among the repository's files.
+      this.linksService.link({
+        directory,
+        root: branch.root,
+        workingDirectory,
+      });
+    }
   }
 
   /** Deletes the folders `open` wrote both sides into. */
   remove({ after }: Branch): void {
     rmSync(path.dirname(after.directory), { force: true, recursive: true });
+  }
+
+  /** The commits to compare: the head's, and where it left the base. */
+  resolve({
+    base,
+    head = "HEAD",
+    workingDirectory,
+  }: Omit<CompareArguments, "prefix">): Revisions {
+    const root = this.findRoot(workingDirectory);
+    const { baseCommit, baseName } = this.resolveBase(root, base);
+    const headCommit = this.resolveCommit(root, head);
+
+    if (headCommit === undefined) {
+      throw new UnknownRevisionError(head, "--head");
+    }
+
+    const mergeBase = this.findCommit(root, [
+      "merge-base",
+      baseCommit,
+      headCommit,
+    ]);
+
+    if (mergeBase === undefined) throw new NoSharedCommitError(baseName, head);
+
+    return { baseName, headCommit, mergeBase, root };
   }
 }

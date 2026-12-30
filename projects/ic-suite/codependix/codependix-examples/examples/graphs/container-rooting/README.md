@@ -46,7 +46,7 @@ flowchart LR
 ```text
 explored rooted-application — 3 module(s)
 explored library-package — 3 module(s)
-failed   failing-container: Error: This project's container cannot be loaded.
+failed   failing-container: ProjectLoadError: Could not load failing-container, at src/broken.module.ts: This project's container cannot be loaded. Name the project in `exclude` to leave it out.
 ```
 
 ## Next

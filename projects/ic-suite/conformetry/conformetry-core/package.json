@@ -36,7 +36,8 @@
     "dist",
     "documentation/CHANGELOG.md",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "src/python/*.py"
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/conformetry/conformetry-core#readme",
   "keywords": [
@@ -74,5 +75,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.166"
+  "version": "0.0.167"
 }

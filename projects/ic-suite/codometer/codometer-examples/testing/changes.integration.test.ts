@@ -23,6 +23,7 @@ import {
 
 /** What `main` holds beside the corpus. */
 const FIRST_COMMIT = {
+  "package.json": '{ "name": "shop" }\n',
   "skills/shipping/SKILL.md": "# Shipping\n\nSend an order.\n",
   "sql/reporting.down.sql": "DROP TABLE order_lines;\n",
   "typescript/codometer.config.ts": 'export default { format: "markdown" };\n',
@@ -137,10 +138,10 @@ describe("every example configuration this package ships", () => {
           [
             "| Change | Type | What | Where |",
             "| --- | --- | --- | --- |",
-            "| 🟢 Created | 🧭 1 Skill | `returns` | `codebase` |",
+            "| 🟢 Created | 🧭 1 Skill | `returns` | `shop` |",
             "| 🟢 Created | 🔷 1 Interface | `Refund` | `typescript` |",
             "| 🟡 Updated | 🔷 1 Interface | `CatalogItem` | `typescript` |",
-            "| 🟡 Updated | 📊 1 Report | `reporting.sql` | `codebase` |",
+            "| 🟡 Updated | 📊 1 Report | `reporting.sql` | `shop` |",
             "| 🔴 Deleted | 🧮 1 Utility | `tax.utilities.ts` | `typescript` |",
             "| 🔵 Moved | 🧮 1 Utility | `pricing.utilities.ts` | `typescript` |",
             "",
@@ -158,9 +159,7 @@ describe("every example configuration this package ships", () => {
         );
         expect(plain.standardOutput).not.toContain("handbook.md");
 
-        expect(plain.standardOutput).toContain(
-          "<summary><code>codebase</code>",
-        );
+        expect(plain.standardOutput).toContain("<summary><code>shop</code>");
         expect(plain.standardOutput).toContain(
           "<summary><code>typescript</code>",
         );
@@ -186,7 +185,7 @@ describe("every example configuration this package ships", () => {
 
         expect(linked.standardOutput).toContain(quoted[9]);
         expect(linked.standardOutput).toContain(
-          "| 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `codebase` |",
+          "| 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `shop` |",
         );
       });
     });

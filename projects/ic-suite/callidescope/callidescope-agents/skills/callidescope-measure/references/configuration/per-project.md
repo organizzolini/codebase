@@ -23,7 +23,7 @@ can leave more out but never put back what the run left out.
 ### Spread the defaults, then override
 
 ```ts
-import { projectDefaults } from "../../configuration/callidescope.config.js";
+import { projectDefaults } from "../../callidescope.config.ts";
 
 export default {
   ...projectDefaults,

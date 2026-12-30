@@ -14,6 +14,8 @@ export interface ExecutorScopeOptions {
 
 /** A project this plugin infers targets onto. */
 export interface InferredProject {
+  /** Whether its check reads every project a run traces, as no project's own check would. */
+  readonly checksWorkspace: boolean;
   readonly holdsProgram: boolean;
   /** Whether the workspace configuration traces it. */
   readonly isCovered: boolean;
@@ -87,9 +89,10 @@ export interface ResolveTraceScopeArguments {
 export interface RunCheckArguments {
   /** The workspace configuration file, as this plugin's registration names it. */
   readonly configurationPath: string;
+  /** Workspace-relative directories to trace. Every project when empty. */
   readonly directories: readonly string[];
-  /** Projects whose findings decide the verdict: a subset of `directories`, named by callidescope's own project roots, not Nx names. */
-  readonly judgedProjectNames: readonly string[];
+  /** Projects whose findings decide the verdict, named by callidescope's own project roots, not Nx names. Every one traced when undefined. */
+  readonly judgedProjectNames: readonly string[] | undefined;
   readonly workspaceRoot: string;
 }
 
@@ -103,12 +106,12 @@ export interface RunCheckBatchArguments {
 
 /** Check batch task: projects read, and projects answered for. */
 export interface RunCheckBatchTask {
-  /** Workspace-relative directories the task's trace reads. */
+  /** Workspace-relative directories the task's trace reads. Every project when empty. */
   readonly directories: readonly string[];
   /** Nx's id for the task, which the result is keyed by. */
   readonly id: string;
-  /** What the task judges, a subset of its `directories`. */
-  readonly judgedProjectNames: readonly string[];
+  /** What the task judges, a subset of its `directories`. Every project traced when undefined. */
+  readonly judgedProjectNames: readonly string[] | undefined;
 }
 
 /** The outcome of tracing one selection. */

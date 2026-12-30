@@ -89,7 +89,6 @@
       "options": {
         "configurationPath": "configuration/ic-suite/callidescope.config.ts",
         "inputs": [
-          "{workspaceRoot}/configuration/ic-suite/.callidescopeignore",
           "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/callidescope/*/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-nx/executors.json"
@@ -115,8 +114,6 @@
         "inputs": [
           "{workspaceRoot}/.gitignore",
           "{workspaceRoot}/configuration/ic-suite/.codometerignore",
-          "{workspaceRoot}/configuration/ic-suite/codometer.config.ts",
-          "{workspaceRoot}/configuration/ic-suite/codometer-changes.config.ts",
           "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/codometer/*/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/codometer/codometer-nx/executors.json"
@@ -130,7 +127,6 @@
       "options": {
         "configurationPath": "configuration/ic-suite/coinagerie.config.ts",
         "inputs": [
-          "{workspaceRoot}/configuration/ic-suite/coinagerie.config.ts",
           "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/coinagerie/*/src/**/!(*.test.*|*.spec.*)"
         ],
