@@ -11,8 +11,13 @@ import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs
 import { BoundaryCyclesService } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
 import { createBuiltGraphs } from "../../../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../../../measurement/measurement.service";
+import { describeRoot } from "../../../../../run-context/run-context.constants";
 import { RunContextService } from "../../../../../run-context/run-context.service";
-import { compareNodes, identifyNode } from "../../../../comparison.constants";
+import {
+  compareEdges,
+  compareNodes,
+  identifyNode,
+} from "../../../../comparison.constants";
 
 import { ModuleImportsService } from "./modules/module-imports/module-imports.service";
 import { describeError, nodeOfProject } from "./side-graphs.constants";
@@ -90,7 +95,7 @@ export class SideGraphsService {
     context: SideContext,
     project: ProjectImports,
   ): MeasuredEdges {
-    const root = this.describeRoot(context.workingDirectory, project);
+    const root = describeRoot(context.workingDirectory, project);
     const node = (file: string): MeasuredNode => ({
       name: path.posix.join(root, file),
       project: project.name,
@@ -129,20 +134,8 @@ export class SideGraphsService {
           .map(([, node]) => node)
           .toSorted(compareNodes),
       ),
-      edges: [...unique.values()].toSorted(
-        (first, second) =>
-          compareNodes(first.source, second.source) ||
-          compareNodes(first.target, second.target),
-      ),
+      edges: [...unique.values()].toSorted(compareEdges),
     };
-  }
-
-  /** A project's folder, from the workspace root. */
-  private describeRoot(
-    workingDirectory: string,
-    { absoluteRoot }: { readonly absoluteRoot: string },
-  ): string {
-    return path.relative(workingDirectory, absoluteRoot).replaceAll("\\", "/");
   }
 
   /**
@@ -189,17 +182,13 @@ export class SideGraphsService {
     };
   }
 
-  /** The workspace's projects, and those of them the directories name. */
+  /** The workspace's projects, and those of them the directories name, if given. */
   private async readContext(args: MeasureSideArguments): Promise<SideContext> {
     const { directories, workingDirectory } = args;
     const { graph, projects } = await this.readWorkspace(workingDirectory);
-    const named = new Set(
-      directories.map((directory) => path.resolve(workingDirectory, directory)),
-    );
-
     const covered = projects.filter(
-      ({ absoluteRoot }) =>
-        named.size === 0 || named.has(path.resolve(absoluteRoot)),
+      (project) =>
+        directories?.includes(describeRoot(workingDirectory, project)) ?? true,
     );
 
     return {
@@ -284,7 +273,7 @@ export class SideGraphsService {
       .map((match) => ({
         entry: match.entry,
         roots: match.projects.map((project) =>
-          this.describeRoot(workingDirectory, project),
+          describeRoot(workingDirectory, project),
         ),
       }));
   }
@@ -304,7 +293,7 @@ export class SideGraphsService {
       },
       projects: context.covered.map((project) => ({
         name: project.name,
-        root: this.describeRoot(context.workingDirectory, project),
+        root: describeRoot(context.workingDirectory, project),
       })),
     };
   }

@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **cut**: A part of the changes section replaced by something shorter, so the
   section fits its character limit. Made by `SectionFitService.shorten` in

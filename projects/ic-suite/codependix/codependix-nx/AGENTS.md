@@ -4,7 +4,8 @@
 NestJS application context
 
 **Purpose**: Infers `codependix-measure` and `codependix-compare` onto every
-`project.json` project but the workspace root. `nx affected -t
+`project.json` project but the workspace root, and onto the project holding the
+workspace configuration when one does. `nx affected -t
 codependix-measure` checks codependix boundaries per project and fails the task
 named after the project whose boundary broke.
 

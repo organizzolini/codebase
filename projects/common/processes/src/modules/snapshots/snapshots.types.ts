@@ -44,7 +44,7 @@ export interface Deletions {
 
 /** One git command. */
 export interface GitArguments {
-  args: string[];
+  args: readonly string[];
   directory: string;
   /** The index to use in place of the repository's own. */
   index?: string;

@@ -58,7 +58,7 @@ A root heads fields, and a field has values, whose `parent` it is: three levels 
 - **Shape**: every field of the shared `Attribute` is answered. A value's `parents.order` is its place among its field's values, from 1, in the answer's order: by stored rank (a letter's turnings; 0 otherwise), number, then slug. `defaultFilter` is null without a `default_value`, else `IS` the value of that number, or the field's first value where none has it: a number's is the number (`"4"`), a category's the slug. `operators` lists what a condition may compare with, on fields alone: `IS`, `BETWEEN`, `AT_LEAST`, `AT_MOST`, `GREATER_THAN`, `LESS_THAN` and `ANY` for a number, `IS`, `ALL_OF` and `ANY` for a category. A category is multivalued; a number, a value and a root are not. `groupingSteps` and `implies` are empty.
 
 - **Counts**: a number (`value_type`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). A category counts distinct meanders.
-- **Kept answer**: in memory until the copies' latest DuckLake snapshot changes.
+- **Kept answer**: in memory until the copies' latest DuckLake snapshot changes, built as the API starts (`AnalyticalAnswersService`).
 
 ## Meanders
 

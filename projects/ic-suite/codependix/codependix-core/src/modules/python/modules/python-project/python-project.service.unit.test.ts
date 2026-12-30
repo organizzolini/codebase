@@ -7,6 +7,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ProjectFilesService } from "../../../project-files/project-files.service";
+
 import { PythonProjectService } from "./python-project.service";
 
 /** Writes a project holding the given files under a fresh temp directory. */
@@ -37,25 +39,17 @@ describe(PythonProjectService, () => {
   let service: PythonProjectService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(PythonProjectService));
+    ({ instance: service } = await buildTestingModule(PythonProjectService, {
+      providers: [ProjectFilesService],
+    }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PythonProjectService);
+    const { instance } = await buildTestingModule(PythonProjectService, {
+      providers: [ProjectFilesService],
+    });
 
     expect(instance).toBeInstanceOf(PythonProjectService);
-  });
-
-  it("describes a project by its root and Nx name", () => {
-    expect(
-      service.describeProject(
-        "/workspace/applications/affirmancy",
-        "affirmancy",
-      ),
-    ).toStrictEqual({
-      absoluteRoot: "/workspace/applications/affirmancy",
-      name: "affirmancy",
-    });
   });
 
   describe("isPythonProject", () => {
@@ -96,13 +90,17 @@ describe(PythonProjectService, () => {
 
     it("describes each discovered project", () => {
       const discovered = service.discoverProjects([
-        buildTaggedProject("affirmancy", ["language:python"]),
+        {
+          ...buildTaggedProject("affirmancy", ["language:python"]),
+          nestedRoots: ["/workspace/nested"],
+        },
       ]);
 
       expect(discovered).toStrictEqual([
         {
           absoluteRoot: "/workspace/applications/affirmancy",
           name: "affirmancy",
+          nestedRoots: ["/workspace/nested"],
         },
       ]);
     });

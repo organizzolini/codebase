@@ -139,10 +139,10 @@ function roundToStep(value: number, step: number): number {
 }
 
 /**
- * The change that draws the constellation boundaries, with `skyfield.boundaries=true`, or removes the key to hide them, its default.
+ * The change that hides the constellation boundaries, with `skyfield.boundaries=false`, or removes the key to draw them, its default.
  */
 function toBoundariesChange(visible: boolean): SkySearchChange {
-  return { "skyfield.boundaries": visible ? true : undefined };
+  return { "skyfield.boundaries": visible ? undefined : false };
 }
 
 /**

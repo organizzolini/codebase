@@ -37,7 +37,7 @@ export interface ReportChangesArguments {
   configurationPath: string;
   /** The ref of the after side; the working tree when undefined. */
   head: string | undefined;
-  /** The one project to report, its folder relative to `workingDirectory`; all when undefined. */
+  /** The one project to report, its folder now or before relative to `workingDirectory`; all when undefined. */
   project?: string | undefined;
   /** Any folder of the repository. */
   workingDirectory: string;

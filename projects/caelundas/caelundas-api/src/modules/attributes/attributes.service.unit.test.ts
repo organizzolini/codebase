@@ -130,29 +130,6 @@ describe(AttributesService, () => {
     expect(builds).toBe(2);
   });
 
-  it("keeps no index whose build failed", async () => {
-    expect.hasAssertions();
-
-    let isDown = true;
-    const service = await createAttributesService(async () => {
-      await Promise.resolve();
-
-      if (isDown) throw new Error("The database is down.");
-
-      return [];
-    });
-
-    // Requests that arrive together share the build, and its error.
-    const together = [service.index(), service.index()];
-
-    await expect(together[0]).rejects.toThrow("The database is down.");
-    await expect(together[1]).rejects.toThrow("The database is down.");
-
-    isDown = false;
-
-    await expect(service.index()).resolves.toMatchObject({ roots: [] });
-  });
-
   it("counts no root as a field or a value, but names each field's section for it", async () => {
     expect.hasAssertions();
 

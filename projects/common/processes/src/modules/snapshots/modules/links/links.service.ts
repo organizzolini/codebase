@@ -109,30 +109,29 @@ export class LinksService {
 
   /** Links what only the snapshot declares to the checkout's copy, if any. */
   private linkDeclared(
-    { checkout, snapshot }: Workspace,
+    workspace: Workspace,
     { dependencies, folder }: Manifest,
   ): void {
-    const installed = path.join(checkout, "node_modules");
-
     for (const [name, range] of dependencies) {
       if (range.startsWith("workspace:")) {
         continue;
       }
 
       // The root's own, else the one pnpm hoisted.
-      const target =
-        this.resolveTarget(
-          { checkout, snapshot },
-          path.join(installed, name),
-        ) ??
-        this.resolveTarget(
-          { checkout, snapshot },
-          path.join(installed, ".pnpm/node_modules", name),
-        );
+      const [target] = [
+        "node_modules",
+        "node_modules/.pnpm/node_modules",
+      ].flatMap(
+        (installed) =>
+          this.resolveTarget(
+            workspace,
+            path.join(workspace.checkout, installed, name),
+          ) ?? [],
+      );
 
       if (target !== undefined) {
         this.createLink(
-          path.join(snapshot, folder, "node_modules"),
+          path.join(workspace.snapshot, folder, "node_modules"),
           name,
           target,
         );

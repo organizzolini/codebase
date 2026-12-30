@@ -110,12 +110,15 @@ describe(BoundaryGraphService, () => {
   });
 
   it("gives a TypeScript file its path and its project", () => {
-    const graph = service.buildTypescriptImportGraph({
-      edges: [{ source: "src/a.ts", target: "src/b.ts" }],
-      fileNames: ["src/a.ts", "src/b.ts"],
-      isolatedFileNames: [],
-      projectName: "codependix-cli",
-    });
+    const graph = service.buildFileImportsGraph(
+      {
+        edges: [{ source: "src/a.ts", target: "src/b.ts" }],
+        fileNames: ["src/a.ts", "src/b.ts"],
+        isolatedFileNames: [],
+        projectName: "codependix-cli",
+      },
+      "typescript",
+    );
 
     expect(graph).toStrictEqual({
       edges: [{ source: "src/a.ts", target: "src/b.ts" }],
@@ -129,12 +132,15 @@ describe(BoundaryGraphService, () => {
   });
 
   it("gives a Python file the same shape at its own level", () => {
-    const graph = service.buildPythonImportGraph({
-      edges: [],
-      fileNames: ["main.py"],
-      isolatedFileNames: ["main.py"],
-      projectName: "affirmancy",
-    });
+    const graph = service.buildFileImportsGraph(
+      {
+        edges: [],
+        fileNames: ["main.py"],
+        isolatedFileNames: ["main.py"],
+        projectName: "affirmancy",
+      },
+      "python",
+    );
 
     expect(graph.level).toBe("python");
     expect(graph.nodes).toStrictEqual([

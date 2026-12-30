@@ -65,7 +65,6 @@ async function measured(
 
   return service.measure({
     configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-    directories: [],
     workingDirectory: root,
     ...overrides,
   });
@@ -334,7 +333,6 @@ describe(SideGraphsService, () => {
 
     const measurement = await service.measure({
       configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-      directories: [],
       ownConfigurationPath: `${root}/own.json`,
       workingDirectory: root,
     });
@@ -360,7 +358,6 @@ describe(SideGraphsService, () => {
       await expect(
         service.measure({
           configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-          directories: [],
           ownConfigurationPath: `${root}/${own}`,
           workingDirectory: root,
         }),
@@ -460,7 +457,6 @@ describe(SideGraphsService, () => {
     await expect(
       failing.measure({
         configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-        directories: [],
         workingDirectory: root,
       }),
     ).rejects.toThrow(
@@ -512,7 +508,6 @@ describe(SideGraphsService, () => {
     await expect(
       service.measure({
         configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-        directories: [],
         workingDirectory: root,
       }),
     ).rejects.toThrow(

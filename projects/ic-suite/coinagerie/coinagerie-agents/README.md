@@ -24,10 +24,10 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                  | Reach for it when                                                                                                                |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| [coinagerie-define](skills/coinagerie-define/SKILL.md) | Listing, checking, or writing a glossary and defining its words; a failed check; excluded words and families (its `references/`) |
-| [coinagerie-review](skills/coinagerie-review/SKILL.md) | Reviewing a change by the glossary words it added: define them, reuse an existing word, or fix an accident                       |
+| Skill                                                  | Reach for it when                                                                                                           |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| [coinagerie-define](skills/coinagerie-define/SKILL.md) | Measuring or comparing glossaries and defining their words; a failed check; excluded words and families (its `references/`) |
+| [coinagerie-review](skills/coinagerie-review/SKILL.md) | Reviewing a change by the words `compare` reports: define them, reuse an existing word, or fix an accident                  |
 
 Collecting words is automatic bookkeeping, so it is only the first step of
 defining the new terms coinagerie finds; failures and configuration are

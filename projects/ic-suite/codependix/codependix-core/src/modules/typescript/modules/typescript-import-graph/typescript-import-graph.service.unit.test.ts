@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildFixtureProgram } from "../../../../../testing/programs";
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import { TypescriptProjectService } from "../typescript-project/typescript-project.service";
 
 import { TypescriptImportGraphService } from "./typescript-import-graph.service";
@@ -12,6 +13,7 @@ function buildGraph(
   files: Record<string, string>,
 ): ReturnType<TypescriptImportGraphService["buildGraph"]> {
   const service = new TypescriptImportGraphService(
+    new ProjectFilesService(),
     new TypescriptProjectService(),
   );
 
@@ -22,7 +24,7 @@ describe(TypescriptImportGraphService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       TypescriptImportGraphService,
-      { providers: [TypescriptProjectService] },
+      { providers: [ProjectFilesService, TypescriptProjectService] },
     );
 
     expect(instance).toBeInstanceOf(TypescriptImportGraphService);

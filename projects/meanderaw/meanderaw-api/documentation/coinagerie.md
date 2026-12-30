@@ -2,14 +2,13 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **admin**: The database's own role, which tests use to run an ingest that only it may run.
 - **analytical**: The DuckLake copies of the tables, which `attributes` and `meanders` read.
 - **binder**: Collects the values a statement binds, so none reaches the SQL text.
 - **db**:
 - **filterable**: Said of an attribute a filter may name.
-- **forget**: Drops a kept answer that failed to build, so the next request builds again.
 - **golden**:
 - **groupable**: Said of a field a grouping may name.
 - **imply**: What one value does when it holds wherever another does; no meander value does.

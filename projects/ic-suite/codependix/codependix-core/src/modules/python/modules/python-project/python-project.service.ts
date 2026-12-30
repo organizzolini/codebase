@@ -1,14 +1,13 @@
-import { readdirSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import {
   PYTHON_FILE_EXTENSION,
   PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
   PYTHON_PROJECT_TAG,
 } from "../../python.constants";
 
+import type { ProjectFolder } from "../../../project-files/project-files.types";
 import type { PythonProject } from "../../python.types";
 
 /**
@@ -20,7 +19,7 @@ import type { PythonProject } from "../../python.types";
 export class PythonProjectService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly projectFilesService: ProjectFilesService) {}
 
   // 🔐 Private Fields
 
@@ -28,42 +27,21 @@ export class PythonProjectService {
 
   // 🔏 Private Methods
 
-  /** Recursively lists every `.py` file beneath a directory, depth first. */
-  private listSourceFilesInDirectory(directory: string): string[] {
-    const sourceFileNames: string[] = [];
-
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const entryPath = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        if (PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES.has(entry.name)) continue;
-        sourceFileNames.push(...this.listSourceFilesInDirectory(entryPath));
-      } else if (entry.name.endsWith(PYTHON_FILE_EXTENSION)) {
-        sourceFileNames.push(entryPath);
-      }
-    }
-
-    return sourceFileNames;
-  }
-
   // 🌎 Public Methods
-
-  /** Describes a project by its directory and Nx project name. */
-  describeProject(absoluteRoot: string, name: string): PythonProject {
-    return { absoluteRoot, name };
-  }
 
   /**
    * Keeps the Nx projects tagged `language:python`, in input order, and describes each one.
    */
   discoverProjects(
-    projects: { absoluteRoot: string; name: string; tags: string[] }[],
+    projects: (ProjectFolder & { tags: string[] })[],
   ): PythonProject[] {
     return projects
       .filter((project) => this.isPythonProject(project))
-      .map((project) =>
-        this.describeProject(project.absoluteRoot, project.name),
-      );
+      .map(({ absoluteRoot, name, nestedRoots }) => ({
+        absoluteRoot,
+        name,
+        nestedRoots,
+      }));
   }
 
   /** Reports whether a project's Nx tags mark it as a Python project. */
@@ -73,8 +51,11 @@ export class PythonProjectService {
 
   /** Lists a project's own source files, absolute and sorted. */
   listSourceFileNames(project: PythonProject): string[] {
-    return this.listSourceFilesInDirectory(project.absoluteRoot).toSorted(
-      (first, second) => first.localeCompare(second),
-    );
+    return this.projectFilesService.listFiles({
+      directory: project.absoluteRoot,
+      excludedNames: PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
+      nestedRoots: project.nestedRoots,
+      suffix: PYTHON_FILE_EXTENSION,
+    });
   }
 }

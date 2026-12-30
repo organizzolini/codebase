@@ -1,10 +1,14 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 
 import { ConfigurationModule } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { logger as devkitLogger } from "@nx/devkit";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  WorkspaceProjectModule,
+  WorkspaceProjectService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TargetsModule } from "./modules/targets/targets.module";
@@ -16,10 +20,24 @@ import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs
 import { PluginService } from "./plugin.service";
 
 import type { InferenceLogger, InferredTargets } from "./plugin.types";
+import type { Stats } from "node:fs";
 
 vi.mock("node:fs", () => ({
+  existsSync: vi.fn<() => boolean>(),
   readFileSync: vi.fn<() => string>(() => "{}"),
+  statSync: vi.fn<() => undefined>(),
 }));
+
+/** The folders of the fake workspace that are projects. */
+const PROJECTS = new Set(
+  [
+    "",
+    "/configuration",
+    "/packages/alpha",
+    "/tools",
+    "/tools/configuration",
+  ].map((folder) => `/workspace${folder}/project.json`),
+);
 
 /** The two targets of one project, hashing `cacheInputs` last. */
 function targetsOf(
@@ -66,6 +84,7 @@ describe(PluginService, () => {
       imports: [ConfigurationModule],
       providers: [
         TargetsService,
+        WorkspaceProjectService,
         { provide: ToolInputsService, useValue: toolInputsService },
         { provide: TsconfigInputsService, useValue: tsconfigInputsService },
       ],
@@ -74,6 +93,13 @@ describe(PluginService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(readFileSync).mockReturnValue("{}");
+    vi.mocked(existsSync).mockImplementation((file) =>
+      PROJECTS.has(String(file)),
+    );
+    vi.mocked(statSync).mockReturnValue(
+      createMock<Stats>({ isFile: () => true }),
+    );
     logger = createMock<InferenceLogger>();
     toolInputsService.resolveToolInputs.mockReturnValue([
       "{workspaceRoot}/tool/src/**/*",
@@ -92,6 +118,7 @@ describe(PluginService, () => {
         TargetsModule,
         ToolInputsModule,
         TsconfigInputsModule,
+        WorkspaceProjectModule,
       ],
     });
 
@@ -272,24 +299,152 @@ describe(PluginService, () => {
       });
     });
 
-    it("skips the workspace root, whose closure is the whole workspace", async () => {
+    it.each([
+      ["packages/alpha", "configuration/codependix.config.ts"],
+      [".,packages/alpha", "codependix.config.ts"],
+    ])(
+      "gives targets to %s, the root only where it holds the configuration",
+      async (projectRoots, configurationPath) => {
+        expect.hasAssertions();
+
+        const targets = await service.inferTargets({
+          logger,
+          options: {
+            configurationPath,
+            projectConfigurationPath: "codependix.config.ts",
+            projectTsconfigPath: "configuration/tsconfig.json",
+          },
+          projectConfigurationFiles: [
+            "project.json",
+            "packages/alpha/project.json",
+          ],
+          workspaceRoot: "/workspace",
+        });
+
+        expect([...targets.keys()].join(",")).toBe(projectRoots);
+        // Its own closure is the whole workspace, so it stands for it.
+        expect(
+          [...targets.values()].map(
+            (inferred) => inferred["codependix-measure"]?.cache,
+          ),
+        ).toStrictEqual(
+          projectRoots === "packages/alpha" ? [true] : [false, true],
+        );
+      },
+    );
+
+    it("refuses a workspace configuration that names no file", async () => {
+      expect.hasAssertions();
+
+      vi.mocked(statSync).mockReturnValue(undefined);
+
+      await expect(
+        service.inferTargets({
+          logger,
+          options: {
+            configurationPath: "tools/codependix.config.ts",
+            projectConfigurationPath: "codependix.config.ts",
+            projectTsconfigPath: "configuration/tsconfig.json",
+          },
+          projectConfigurationFiles: ["packages/alpha/project.json"],
+          workspaceRoot: "/workspace",
+        }),
+      ).rejects.toThrow(
+        `"tools/codependix.config.ts", which is not a file of the workspace`,
+      );
+    });
+
+    it.each([
+      ["at the root, without a root project", "codependix.config.ts"],
+      ["in a plain folder", "shared/codependix.config.ts"],
+    ])(
+      "infers the projects' own targets alone for a configuration %s",
+      async (_place, configurationPath) => {
+        expect.hasAssertions();
+
+        vi.mocked(existsSync).mockImplementation(
+          (file) => String(file) === "/workspace/packages/alpha/project.json",
+        );
+
+        const targets = await service.inferTargets({
+          logger,
+          options: {
+            configurationPath,
+            projectConfigurationPath: "codependix.config.ts",
+            projectTsconfigPath: "configuration/tsconfig.json",
+          },
+          projectConfigurationFiles: ["packages/alpha/project.json"],
+          workspaceRoot: "/workspace",
+        });
+        const alpha = targets.get("packages/alpha");
+
+        expect([...targets.keys()]).toStrictEqual(["packages/alpha"]);
+        expect(alpha?.["codependix-measure"]?.cache).toBe(true);
+        expect(alpha?.["codependix-compare"]?.options).toStrictEqual({
+          projectDirectory: "packages/alpha",
+        });
+      },
+    );
+
+    it("gives a package.json project holding the configuration the workspace's targets", async () => {
+      expect.hasAssertions();
+
+      vi.mocked(existsSync).mockImplementation((file) =>
+        [
+          "/workspace/fixtures/package.json",
+          "/workspace/packages/alpha/project.json",
+          "/workspace/tools/package.json",
+        ].includes(String(file)),
+      );
+      vi.mocked(readFileSync).mockImplementation((file) =>
+        String(file).endsWith("tools/package.json") ||
+        String(file).endsWith("fixtures/package.json")
+          ? '{"name":"tools"}'
+          : "{}",
+      );
+
+      const targets = await service.inferTargets({
+        logger,
+        options: {
+          configurationPath: "tools/codependix.config.ts",
+          projectConfigurationPath: "codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: [
+          "packages/alpha/project.json",
+          "tools/package.json",
+          "fixtures/package.json",
+        ],
+        workspaceRoot: "/workspace",
+      });
+
+      // A `package.json` alone gives a project no targets of its own.
+      expect([...targets.keys()]).toStrictEqual(["packages/alpha", "tools"]);
+      expect(targets.get("tools")?.["codependix-measure"]?.cache).toBe(false);
+      expect(
+        targets.get("tools")?.["codependix-compare"]?.options,
+      ).toStrictEqual({});
+    });
+
+    it("reads a configuration path written with a leading ./", async () => {
       expect.hasAssertions();
 
       const targets = await service.inferTargets({
         logger,
         options: {
-          configurationPath: "codependix.config.ts",
+          configurationPath: "./tools/codependix.config.ts",
           projectConfigurationPath: "codependix.config.ts",
           projectTsconfigPath: "configuration/tsconfig.json",
         },
-        projectConfigurationFiles: [
-          "project.json",
-          "packages/alpha/project.json",
-        ],
+        projectConfigurationFiles: ["tools/project.json"],
         workspaceRoot: "/workspace",
       });
+      const measure = targets.get("tools")?.["codependix-measure"];
 
-      expect([...targets.keys()]).toStrictEqual(["packages/alpha"]);
+      expect(measure?.cache).toBe(false);
+      expect(measure?.inputs).toContain(
+        "{workspaceRoot}/tools/codependix.config.ts",
+      );
     });
 
     it("infers nothing from a matched codependix configuration file", async () => {
@@ -358,14 +513,19 @@ describe(PluginService, () => {
       expect(workspace?.["codependix-measure"]?.cache).toBe(false);
       expect(
         workspace?.["codependix-measure"]?.configurations?.["write"],
-      ).toStrictEqual({ workspace: true, write: true });
+      ).toStrictEqual({
+        workspace: true,
+        write: true,
+      });
       expect(workspace?.["codependix-measure"]).not.toHaveProperty("outputs");
 
       for (const root of ["tools", "packages/alpha"]) {
         expect(targets.get(root)?.["codependix-measure"]?.cache).toBe(true);
         expect(
           targets.get(root)?.["codependix-compare"]?.options,
-        ).toStrictEqual({ projectDirectory: root });
+        ).toStrictEqual({
+          projectDirectory: root,
+        });
       }
     });
 

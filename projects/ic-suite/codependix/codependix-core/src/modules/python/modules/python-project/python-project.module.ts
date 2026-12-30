@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ProjectFilesModule } from "../../../project-files/project-files.module";
+
 import { PythonProjectService } from "./python-project.service";
 
 /**
@@ -8,7 +10,7 @@ import { PythonProjectService } from "./python-project.service";
 @Module({
   controllers: [],
   exports: [PythonProjectService],
-  imports: [],
+  imports: [ProjectFilesModule],
   providers: [PythonProjectService],
 })
 export class PythonProjectModule {}

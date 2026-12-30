@@ -1,12 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  compareEdges,
   compareNodes,
-  followProject,
   identifyNode,
 } from "./comparison.constants";
 
-import type { CompareArguments, EarlierCycle } from "./comparison.types";
+import type {
+  CompareArguments,
+  EarlierCycle,
+  IdentifyNode,
+} from "./comparison.types";
 import type {
   CodependixComparison,
   CodependixGraphType,
@@ -38,9 +42,10 @@ export class ComparisonService {
   private compareCycles(
     after: MeasuredGraph["cycles"],
     before: MeasuredGraph["cycles"],
+    identify: IdentifyNode,
   ): ComparedGraph["cycles"] {
     const earlier = before.map((members) => ({
-      keys: new Set(members.map((node) => identifyNode(node))),
+      keys: new Set(members.map((node) => identify(node))),
       members,
     }));
     const matched = new Set<ReadonlySet<string>>();
@@ -48,7 +53,7 @@ export class ComparisonService {
     const created: (readonly MeasuredNode[])[] = [];
 
     for (const members of after) {
-      const keys = new Set(members.map((node) => identifyNode(node)));
+      const keys = new Set(members.map((node) => identify(node)));
       const overlaps = this.listOverlaps(keys, earlier);
       const [closest] = overlaps;
 
@@ -61,10 +66,8 @@ export class ComparisonService {
         closest.shared !== keys.size
       ) {
         changed.push({
-          joined: members.filter(
-            (node) => !closest.keys.has(identifyNode(node)),
-          ),
-          left: closest.members.filter((node) => !keys.has(identifyNode(node))),
+          joined: members.filter((node) => !closest.keys.has(identify(node))),
+          left: closest.members.filter((node) => !keys.has(identify(node))),
           members,
         });
       }
@@ -83,30 +86,33 @@ export class ComparisonService {
   private compareGraph(
     after: MeasuredGraph,
     before: MeasuredGraph,
+    identify: IdentifyNode,
   ): ComparedGraph {
     return {
-      created: this.listMissing(after.edges, before.edges),
-      cycles: this.compareCycles(after.cycles, before.cycles),
-      deleted: this.listMissing(before.edges, after.edges),
+      created: this.listMissing(after.edges, before.edges, identify),
+      cycles: this.compareCycles(after.cycles, before.cycles, identify),
+      deleted: this.listMissing(before.edges, after.edges, identify),
     };
+  }
+
+  /** Both ends of each edge. */
+  private listEnds(edges: readonly MeasuredEdge[]): MeasuredNode[] {
+    return edges.flatMap(({ source, target }) => [source, target]);
   }
 
   /** The edges of one side the other lacks, sorted by source then target. */
   private listMissing(
     edges: readonly MeasuredEdge[],
     others: readonly MeasuredEdge[],
+    identify: IdentifyNode,
   ): MeasuredEdge[] {
-    const identify = ({ source, target }: MeasuredEdge): string =>
-      JSON.stringify([identifyNode(source), identifyNode(target)]);
-    const known = new Set(others.map((edge) => identify(edge)));
+    const identifyEdge = ({ source, target }: MeasuredEdge): string =>
+      JSON.stringify([identify(source), identify(target)]);
+    const known = new Set(others.map((edge) => identifyEdge(edge)));
 
     return edges
-      .filter((edge) => !known.has(identify(edge)))
-      .toSorted(
-        (first, second) =>
-          compareNodes(first.source, second.source) ||
-          compareNodes(first.target, second.target),
-      );
+      .filter((edge) => !known.has(identifyEdge(edge)))
+      .toSorted(compareEdges);
   }
 
   /** The earlier sets sharing two or more members, most shared first. */
@@ -135,19 +141,13 @@ export class ComparisonService {
         ...[...fileImports.created, ...fileImports.deleted].map(
           ({ source }) => source,
         ),
-        ...[...created, ...deleted].flatMap(({ source, target }) => [
-          source,
-          target,
-        ]),
+        ...this.listEnds([...created, ...deleted]),
         ...[...cycles.created, ...cycles.deleted].flat(),
         ...cycles.changed.flatMap(({ left, members }) => [...left, ...members]),
       ].map(({ project }) => project),
     );
     const files = sides.flatMap(({ graphs }) =>
-      graphs.fileImports.edges.flatMap(({ source, target }) => [
-        source,
-        target,
-      ]),
+      this.listEnds(graphs.fileImports.edges),
     );
     // A later side's root wins, so a moved project is named where it is now.
     const roots = sides.flatMap(({ projects }) =>
@@ -166,31 +166,40 @@ export class ComparisonService {
     );
   }
 
-  /** The before measurement under the after side's paths and project names. */
-  private rename(
-    before: CodependixMeasurement,
-    after: CodependixMeasurement,
-    renames: ReadonlyMap<string, string>,
-  ): CodependixMeasurement {
+  /** The before measurement under the after side's paths and project names, and its nodes whose file is gone with its project. */
+  private rename({ after, before, moves, renames }: CompareArguments): {
+    before: CodependixMeasurement;
+    gone: ReadonlySet<MeasuredNode>;
+  } {
+    const gone = new Set<MeasuredNode>();
     const byRoot = new Map(
       after.projects.map(({ name, root }) => [root, name]),
     );
     const names = new Map(
-      before.projects.map((project) => [
-        project.name,
-        byRoot.get(followProject(project, renames)) ?? project.name,
+      before.projects.map(({ name, root }) => [
+        name,
+        byRoot.get(moves.get(root) ?? "") ?? name,
       ]),
     );
     const renameGraph = (graph: CodependixGraphType): MeasuredGraph => {
       const nameOf = graph === "nxProjects" ? names : renames;
-      const node = ({ file, name, project }: MeasuredNode): MeasuredNode => ({
-        ...(file === undefined ? {} : { file: renames.get(file) ?? file }),
-        // A module's name is its class, which no rename of git's touches.
-        name: graph === "nestjsModules" ? name : (nameOf.get(name) ?? name),
-        ...(project === undefined
-          ? {}
-          : { project: names.get(project) ?? project }),
-      });
+      const node = ({ file, name, project }: MeasuredNode): MeasuredNode => {
+        const renamed = {
+          ...(file === undefined ? {} : { file: renames.get(file) ?? file }),
+          // A module's name is its class, which no rename of git's touches.
+          name: graph === "nestjsModules" ? name : (nameOf.get(name) ?? name),
+          ...(project === undefined
+            ? {}
+            : { project: names.get(project) ?? project }),
+        };
+        const location = file ?? name;
+
+        if (renames.has(location) && renames.get(location) === undefined) {
+          gone.add(renamed);
+        }
+
+        return renamed;
+      };
       const { cycles, edges } = before.graphs[graph];
 
       return {
@@ -206,15 +215,18 @@ export class ComparisonService {
     };
 
     return {
-      graphs: {
-        fileImports: renameGraph("fileImports"),
-        nestjsModules: renameGraph("nestjsModules"),
-        nxProjects: renameGraph("nxProjects"),
+      before: {
+        graphs: {
+          fileImports: renameGraph("fileImports"),
+          nestjsModules: renameGraph("nestjsModules"),
+          nxProjects: renameGraph("nxProjects"),
+        },
+        projects: before.projects.map(({ name, root }) => ({
+          name: names.get(name) ?? name,
+          root,
+        })),
       },
-      projects: before.projects.map(({ name, root }) => ({
-        name: names.get(name) ?? name,
-        root,
-      })),
+      gone,
     };
   }
 
@@ -223,11 +235,14 @@ export class ComparisonService {
   /** What the after side's dependencies and cycles differ from the before's. */
   public compare(args: CompareArguments): CodependixComparison {
     const { after } = args;
-    const before = this.rename(args.before, after, args.renames);
+    const { before, gone } = this.rename(args);
+    // A file gone with its project is not the one another has at its path.
+    const identify = (node: MeasuredNode): string =>
+      `${identifyNode(node)}${gone.has(node) ? "\n" : ""}`;
     const now = new Set(after.projects.map(({ name }) => name));
     const then = new Set(before.projects.map(({ name }) => name));
     const diff = (graph: CodependixGraphType): ComparedGraph =>
-      this.compareGraph(after.graphs[graph], before.graphs[graph]);
+      this.compareGraph(after.graphs[graph], before.graphs[graph], identify);
 
     const graphs = {
       fileImports: diff("fileImports"),

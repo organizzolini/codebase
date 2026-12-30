@@ -12,6 +12,7 @@ import {
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
   PathQueryService,
+  ProjectFilesService,
   PythonImportGraphService,
   PythonImportParserService,
   PythonProjectService,
@@ -62,8 +63,14 @@ export const workspaceGraphService = new WorkspaceGraphService(
   neighborhoodService,
 );
 
+/** Lists a project's files and joins their imports into a graph. */
+const projectFilesService = new ProjectFilesService();
+
 /** Explores a NestJS project's container in preview mode. */
-export const nestjsProjectService = new NestjsProjectService(logger);
+export const nestjsProjectService = new NestjsProjectService(
+  logger,
+  projectFilesService,
+);
 
 /** Reduces an explored container to a module graph and renders it. */
 export const moduleGraphService = new ModuleGraphService();
@@ -73,16 +80,22 @@ export const typescriptProjectService = new TypescriptProjectService();
 
 /** Builds and renders a project's TypeScript file-level import graph. */
 export const typescriptService = new TypescriptService(
-  new TypescriptImportGraphService(typescriptProjectService),
+  new TypescriptImportGraphService(
+    projectFilesService,
+    typescriptProjectService,
+  ),
   typescriptProjectService,
 );
 
 /** Discovers Python projects and lists each one's source files. */
-export const pythonProjectService = new PythonProjectService();
+export const pythonProjectService = new PythonProjectService(
+  projectFilesService,
+);
 
 /** Builds and renders a project's Python file-level import graph. */
 export const pythonService = new PythonService(
   new PythonImportGraphService(
+    projectFilesService,
     new PythonImportParserService(),
     pythonProjectService,
   ),

@@ -5,6 +5,8 @@ import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
 
+import { WorkspaceProjectService } from "@codebase/processes";
+
 import { TargetsService } from "./modules/targets/targets.service";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
@@ -44,6 +46,7 @@ export class PluginService {
     private readonly targetsService: TargetsService,
     private readonly toolInputsService: ToolInputsService,
     private readonly tsconfigInputsService: TsconfigInputsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
   ) {}
 
   // 🔐 Private Fields
@@ -51,16 +54,6 @@ export class PluginService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The deepest project holding the workspace configuration, which stands for the workspace. */
-  private findWorkspaceProject(args: {
-    configurationPath: string;
-    projectRoots: readonly string[];
-  }): string | undefined {
-    return args.projectRoots
-      .filter((root) => args.configurationPath.startsWith(`${root}/`))
-      .toSorted((first, second) => second.length - first.length)[0];
-  }
 
   /** Narrows an untrusted value to an array without widening it to `any`. */
   private isUnknownArray(value: unknown): value is unknown[] {
@@ -116,20 +109,25 @@ export class PluginService {
   }
 
   /**
-   * The project roots among the files Nx matched: each `project.json`'s
-   * directory, the workspace root excepted.
+   * The `project.json` projects Nx matched, the root excepted, and the one standing for the
+   * workspace, however it is declared.
    */
   private selectProjectRoots(
     projectConfigurationFiles: readonly string[],
+    workspaceProject: string | undefined,
   ): string[] {
-    return projectConfigurationFiles
-      .filter(
-        (projectConfigurationFile) =>
-          path.basename(projectConfigurationFile) ===
-          PROJECT_CONFIGURATION_FILENAME,
-      )
-      .map((projectConfigurationFile) => path.dirname(projectConfigurationFile))
-      .filter((projectRoot) => projectRoot !== WORKSPACE_PROJECT_ROOT);
+    const roots = new Set(
+      projectConfigurationFiles.map((file) => path.dirname(file)),
+    );
+
+    return [...roots].filter(
+      (root) =>
+        root === workspaceProject ||
+        (root !== WORKSPACE_PROJECT_ROOT &&
+          projectConfigurationFiles.includes(
+            path.posix.join(root, PROJECT_CONFIGURATION_FILENAME),
+          )),
+    );
   }
 
   /** The registration's options, refusing the renamed one. */
@@ -150,7 +148,7 @@ export class PluginService {
 
   // 🌎 Public Methods
 
-  /** Builds the targets of every project Nx matched, keyed by project root. */
+  /** Builds the targets of every `project.json` project and of the workspace's, keyed by root. */
   public async inferTargets(
     args: InferTargetsArguments,
   ): Promise<Map<string, InferredTargets>> {
@@ -158,13 +156,14 @@ export class PluginService {
       options: args.options,
     });
     const cacheInputs = this.resolveCacheInputs(args);
+    const workspaceProject = this.workspaceProjectService.find({
+      configurationPath: pluginOptions.configurationPath,
+      workspaceRoot: args.workspaceRoot,
+    });
     const projectRoots = this.selectProjectRoots(
       args.projectConfigurationFiles,
+      workspaceProject,
     );
-    const workspaceProject = this.findWorkspaceProject({
-      configurationPath: pluginOptions.configurationPath,
-      projectRoots,
-    });
 
     return new Map(
       await Promise.all(
@@ -245,7 +244,7 @@ export class PluginService {
       compareTargetName:
         this.readString({ key: "compareTargetName", record }) ??
         DEFAULT_COMPARE_TARGET_NAME,
-      configurationPath,
+      configurationPath: path.posix.normalize(configurationPath),
       measureTargetName:
         this.readString({ key: "measureTargetName", record }) ??
         DEFAULT_MEASURE_TARGET_NAME,

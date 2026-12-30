@@ -654,7 +654,7 @@ input SkyfieldInput {
   signPie: Boolean
 
   """
-  Zodiac signs to place along the ecliptic: sign names, all, decans, halves, or none. Defaults to none.
+  Zodiac signs to place along the ecliptic: sign names, all, decans, halves, a portion such as first_decan, or none. Defaults to none.
   """
   signs: [String!]
 
@@ -702,6 +702,14 @@ type SkyfieldSignLabel {
   sign: String!
 }
 
+type SkyfieldSignPortionLabel {
+  """Where the glyph sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """Slug of the portion, such as first_decan."""
+  portion: String!
+}
+
 type SkyfieldSky {
   """The active season's arc; null when no season is active."""
   activeSeasonArc: SkyfieldSeasonArc
@@ -734,6 +742,9 @@ type SkyfieldSky {
 
   """Glyph places of the requested signs."""
   signLabels: [SkyfieldSignLabel!]!
+
+  """Glyph places of the requested portions, in each sign drawn."""
+  signPortionLabels: [SkyfieldSignPortionLabel!]!
 
   """Decan and half-sign ticks, each as [hours, degrees] pairs."""
   signSubdivisions: [[[Float!]!]!]!

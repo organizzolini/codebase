@@ -2,9 +2,10 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **admin**: The throwaway benchmark server's superuser, named by the root `.env`, as whom `benchmark.sh` loads and times.
+- **alphabetical**: The lexeme column lists sort by: its lemma in lower case, without macrons, ligatures or a leading hyphen.
 - **analytical**: The `lexico_analytical` schema of DuckLake copies that dictionary searches read, built by migration `1798200000000` and, in a throwaway database, by the benchmark's `ingest.sql`.
 - **archaic**: Era value for the earliest period of Latin, one of the author era enum values.
 - **awk**: The `awk` program, which `benchmark.sh` uses to reduce psql's timings and result rows to the summary table.
@@ -39,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lexeme**: The Lexeme entity, a lexical entry joined to words, which holds part of speech, etymology, and lemma.
 - **literature**: The literature module: Author, Text, Line, and Token entities that tie classical texts to dictionary words.
 - **love**: The English term the dictionary search benchmark times, matched against translations.
+- **ltrim**: The Postgres function that drops a lemma's leading hyphen from its `alphabetical` key.
 - **material**: Column on the texts table holding what an inscription is made of, such as stone or bronze.
 - **median**: The middle warm run's time, reported for each benchmarked search.
 - **medieval**: Era value for the Medieval period of Latin, one of the author era enum values.
@@ -62,7 +64,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **similarity**: How near a form or embedding is to what was searched, as `pg_trgm` or cosine measures it.
 - **spot**: Second word of find-spot, the place an inscription was found, recorded on the texts table.
 - **stem**: An English word reduced by Postgres full-text search, so that _loved_ matches _love_.
-- **strpo**: Part of `strpos`, the function that tells whether a translation holds the search term.
+- **strpo**: Part of `strpos`, the function with which the benchmark's queries tell whether a translation holds the search term.
 - **subscriber**: TypeORM's listener for entity events; the cron database connection is given none.
 - **tee**: The `tee` program, which `benchmark.sh` uses to print and keep its output at once.
 - **translation**: Entity for one English sense of a lexeme, held in the translations table with its full-text search column.

@@ -155,7 +155,7 @@ pnpm nx affected --target=vitest --base=main
 | **Architecture** | [Overview](architecture/overview.md) • [Common Packages](architecture/common-packages.md) • [IC-Suite](architecture/ic-suite.md) • [Infrastructure](architecture/infrastructure.md) |
 | **Domains** | [Overview](domain/overview.md) • [Affirmancy](domain/affirmancy.md) • [Caelundas](domain/caelundas.md) • [Lexico](domain/lexico.md) • [Meanderaw](domain/meanderaw.md) • [Callidescope](domain/callidescope.md) • [Codependix](domain/codependix.md) • [Codometer](domain/codometer.md) • [Conformetry](domain/conformetry.md) • [Coinagerie](domain/coinagerie.md) |
 | **Operations** | [Local Development](operations/local-development.md) • [Database Management](operations/database-management.md) |
-| **Workflows** | [Development](workflows/development.md) • [CI/CD](workflows/ci-cd.md) • [Code Quality Gates](workflows/code-quality.md) • [Release](workflows/release.md) • [Scaffolding](workflows/scaffolding.md) |
+| **Workflows** | [Development](workflows/development.md) • [Code Quality Gates](workflows/code-quality.md) • [Release](workflows/release.md) • [Scaffolding](workflows/scaffolding.md) |
 | **Testing** | [Strategy](testing/overview.md) • [Affirmancy](testing/affirmancy.md) • [Caelundas](testing/caelundas.md) • [Lexico](testing/lexico.md) • [Meanderaw](testing/meanderaw.md) • [Coinagerie](testing/coinagerie.md) • [Integration](testing/integration.md) |
 | **Integrations** | [External Services](integrations/external-services.md) • [Ollama & SearxNG](integrations/ollama-searxng.md) • [Swiss Ephemeris](integrations/swiss-ephemeris.md) |
 | **Concepts** | [Generator Template Instance](concepts/generator-template-instance.md) • [Meander Theory](concepts/meander-theory.md) |

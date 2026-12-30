@@ -23,11 +23,3 @@ export class MissingComparedProjectError extends Error {
     this.name = "MissingComparedProjectError";
   }
 }
-
-/** Raised when a project of a side could not be measured. */
-export class UnmeasuredSideError extends Error {
-  constructor(failures: readonly string[]) {
-    super(failures.join("\n"));
-    this.name = "UnmeasuredSideError";
-  }
-}
