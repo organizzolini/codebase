@@ -1,3 +1,13 @@
+## 0.0.102 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.99
+
 ## 0.0.101 (2026-12-30)
 
 ### 🧱 Updated Dependencies

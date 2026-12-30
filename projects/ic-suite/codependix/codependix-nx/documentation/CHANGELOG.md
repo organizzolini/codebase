@@ -1,3 +1,16 @@
+## 0.0.152 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.159
+- Updated codependix-output to 0.0.165
+- Updated codependix-input to 0.0.164
+- Updated codependix-core to 0.0.163
+
 ## 0.0.151 (2026-12-30)
 
 ### 🧱 Updated Dependencies
