@@ -1,8 +1,8 @@
 import { cn } from "cn";
 
-import { Skeleton } from "../../../../../../ui/skeleton";
-import { TableCell, TableRow } from "../../../../../../ui/table";
-import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
+import { Skeleton } from "../../../../ui/skeleton";
+import { TableCell, TableRow } from "../../../../ui/table";
+import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
 
 import {
   BAR_CLASS_NAME,

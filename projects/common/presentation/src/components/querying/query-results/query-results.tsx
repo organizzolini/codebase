@@ -7,7 +7,7 @@ import {
 } from "../query-bar/query-bar.utilities";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
-import { LevelSkeleton } from "./components/level-footer/components/level-skeleton/level-skeleton";
+import { LevelSkeleton } from "./components/level-skeleton/level-skeleton";
 import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
 import { toRequest } from "./query-results.utilities";
