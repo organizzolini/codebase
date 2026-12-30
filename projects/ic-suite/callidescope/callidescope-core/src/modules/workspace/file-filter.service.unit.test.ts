@@ -1,9 +1,11 @@
+import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { ExecutionModule, ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -52,7 +54,7 @@ const PERMISSIVE_FILTER: FileFilter = { isExcluded: (): boolean => false };
 describe(FileFilterService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(FileFilterService, {
-      imports: [...ANALYSIS_MODULES],
+      imports: [...ANALYSIS_MODULES, ExecutionModule],
     });
 
     expect(instance).toBeInstanceOf(FileFilterService);
@@ -60,6 +62,7 @@ describe(FileFilterService, () => {
 
   const subjectLogger: DeepMocked<LoggerService> = createMock<LoggerService>();
   const subject = new FileFilterService(
+    new ExecutionService(),
     new WorkspaceService(createMock<LoggerService>()),
     subjectLogger,
   );
@@ -153,6 +156,24 @@ describe(FileFilterService, () => {
         "projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts",
       ),
     ).toBe(false);
+  });
+
+  it("asks git about the tree measured, whatever a hook pointed git at", async () => {
+    const root = createTemporaryDirectory("callidescope-hooked");
+    execFileSync("git", ["init", "--quiet"], { cwd: root });
+    await writeFile(path.join(root, "ignored.ts"), "", "utf8");
+    await writeFile(path.join(root, ".ignore"), "ignored.ts\n", "utf8");
+    execFileSync("git", ["add", "--all"], { cwd: root });
+    vi.stubEnv("GIT_DIR", path.join(root, "nowhere"));
+
+    const filter = subject.buildFileFilter({
+      exclude: [],
+      excludeFrom: [".ignore"],
+      workspaceRoot: root,
+    });
+    vi.unstubAllEnvs();
+
+    expect(filter.isExcluded("ignored.ts")).toBe(true);
   });
 
   // 🏠 Per-project exclusions

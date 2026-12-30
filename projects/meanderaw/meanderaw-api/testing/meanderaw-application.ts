@@ -1,7 +1,10 @@
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
-import { CorsService, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
+import {
+  ApiBootstrapService,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 import {
   MEANDERAW_DATABASE_ENTITIES,
   MEANDERAW_DATABASE_MIGRATIONS,
@@ -84,7 +87,7 @@ export async function startMeanderawApplication(
       database.module.createNestApplication<INestApplication<Server>>();
 
     if (origins !== undefined) {
-      application.enableCors(new CorsService().getOptions(origins));
+      application.enableCors(new ApiBootstrapService().getCorsOptions(origins));
     }
 
     await application.listen(0, "127.0.0.1");

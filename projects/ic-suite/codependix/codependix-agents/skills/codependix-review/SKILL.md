@@ -6,7 +6,7 @@ license: MIT
 
 # Reviewing a change through its dependency graph
 
-`codependix map --check boundaries` answers "does every edge obey a declared
+`codependix measure --check boundaries` answers "does every edge obey a declared
 rule?". This skill answers a different question: **does each new dependency
 between files, modules, and packages make sense?** A rule can allow an edge
 that has no reason to exist, so the gate is a floor. If an edge does not read
@@ -18,52 +18,39 @@ plus what they newly expose.
 ## 1. Start from a green floor
 
 ```bash
-codependix map --check boundaries --projects <changed>,<changed2> --format json --config <path>
+codependix measure --check boundaries --projects <changed>,<changed2> --format json --config <path>
 ```
 
-Read the `fail` rows first; fixing them is the `codependix-map` skill's job
+Read the `fail` rows first; fixing them is the `codependix-measure` skill's job
 (`references/failures.md`). `note` rows belong to a dependency's own gate. Everything below assumes
 the floor is green.
 
 ## 2. Find the new edges
 
-An edge only in the fresh graph is a **new dependency**; one only in the older
-graph was **removed**. Both matter: a removal can orphan a file or module.
-
-Print the current whole-workspace graphs without changing any file (this needs
-a `workspace` destination configured for the type, and the exit code only says
-whether committed exports are stale, so ignore it):
-
 ```bash
-# Nx level: cheap, so leave it unscoped
-codependix map --check reports --format json --no-file-imports --no-nestjs-modules --config <path> > head-nx.json
-
-# File imports and NestJS: costly, so scope them to the changed projects
-codependix map --check reports --format json --no-nx-projects --projects <changed> --config <path> > head-deep.json
+codependix compare --config <path> --base origin/main
 ```
 
-Take the older graph from a checkout of the base ref (run the same command
-there), not only from committed exports: committed exports may be stale
-relative to their own commit. Compare edge lists:
+It lists the cycles new, changed, or gone, then every dependency **added and
+removed** since the branch left the base: Nx projects, then each project's
+NestJS modules and file imports. Both matter: a removal can orphan a file or
+module. Test files' imports are only counted. How to read it is in the
+`codependix-measure` skill.
+
+A new or deleted project's file imports are only a count too. To read a new
+project's, check the branch out and run:
 
 ```bash
-edges() { jq -r '.nxProjects.edges[] | "\(.source) --> \(.target)"' "$1" | sort; }
-comm -13 <(edges base-nx.json) <(edges head-nx.json)   # new
-comm -23 <(edges base-nx.json) <(edges head-nx.json)   # removed
+codependix measure --config <path> --projects <project> --check reports --no-nx-projects --no-nestjs-modules
 ```
 
-For `fileImports` and `nestjsModules` read `.fileImports.edges` and
-`.nestjsModules.edges`; nodes are qualified `project/name`.
+It writes nothing and prints the project's imports as a diagram, one arrow each,
+if the configuration names a workspace destination for `fileImports`. It exits
+`1` while the project has no committed report, which is not a finding.
 
-- A `--projects` selection draws only edges **between selected projects**, so
-  to see a changed project's new edge into an unselected one, select both.
-- Never `--write` with a selection when a `workspace` destination exists: the
-  narrowed graph overwrites the committed one.
-- Without a workspace destination, `--write` regenerates each project's
-  committed exports; read `git diff` of them, then restore the files.
 - A multi-hop question ("can A now reach B through the new edge?") is
   `codependix path A B --config <path>` run at both refs; see
-  `codependix-map`. A new path between nodes that had none is a bigger
+  `codependix-measure`. A new path between nodes that had none is a bigger
   event than the single edge.
 
 ## 3. Read each edge as a sentence

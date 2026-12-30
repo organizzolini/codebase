@@ -11,14 +11,11 @@ import {
   Word,
 } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { promptsMock } from "@codebase/testing";
+import { mockStandardInputTerminal, promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
-import {
-  createRepositoryMock,
-  mockStandardInputTerminal,
-} from "../../../../../testing/mocks";
+import { createRepositoryMock } from "../../../../../testing/mocks";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 

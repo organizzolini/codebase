@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   ExecutionService,
+  LinksService,
   ScratchService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -21,6 +22,7 @@ const PROVIDERS = [
   HclSyntaxService,
   ScriptSyntaxService,
   ExecutionService,
+  LinksService,
   ScratchService,
   SnapshotsService,
   SyntaxService,

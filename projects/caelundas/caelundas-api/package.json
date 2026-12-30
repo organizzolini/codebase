@@ -16,7 +16,6 @@
     "astronomy-engine": "catalog:",
     "compression": "catalog:",
     "graphql": "catalog:",
-    "lightship": "catalog:",
     "reflect-metadata": "catalog:",
     "sweph": "catalog:",
     "tslib": "catalog:",
@@ -44,10 +43,9 @@
     "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
-      "**/*.test.ts",
-      "src/caelundas-api.ts"
+      "**/*.test.ts"
     ],
     "strict": true
   },
-  "version": "0.0.102"
+  "version": "0.0.105"
 }

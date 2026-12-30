@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ExecutionService,
+  LinksService,
   ScratchService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -33,6 +34,7 @@ const MOCKS = {
     ScriptSyntaxService,
     ProjectsService,
     ExecutionService,
+    LinksService,
     ScratchService,
     SnapshotsService,
   ],

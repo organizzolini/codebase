@@ -153,8 +153,8 @@ function withBusyEvents(
   };
 }
 
-// Tested through the `/` route, as the page uses it; each test needs up to 30 seconds on a loaded CI runner.
-vi.setConfig({ testTimeout: 30_000 });
+// Tested through the `/` route, as the page uses it; the first took 33 seconds on a loaded CI runner.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe("calendar timeline", () => {
   it("switches to the timeline from the toolbar", async () => {

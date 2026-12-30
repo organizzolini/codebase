@@ -33,9 +33,9 @@ const createWorkspace = (): string => {
     "skills-lock.json",
     JSON.stringify({
       skills: {
-        "callidescope-trace": {
+        "callidescope-measure": {
           skillPath:
-            "projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace/SKILL.md",
+            "projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure/SKILL.md",
           source: "Organizzolini/codebase",
         },
         "codometer-measure": {
@@ -64,13 +64,13 @@ const createWorkspace = (): string => {
   );
   writeWorkspaceFile(
     workspaceRoot,
-    ".agents/skills/callidescope-trace/SKILL.md",
-    renderSkill("callidescope-trace", "Installed copy."),
+    ".agents/skills/callidescope-measure/SKILL.md",
+    renderSkill("callidescope-measure", "Installed copy."),
   );
   writeWorkspaceFile(
     workspaceRoot,
-    "projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace/SKILL.md",
-    renderSkill("callidescope-trace", "Trace call stacks."),
+    "projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure/SKILL.md",
+    renderSkill("callidescope-measure", "Trace call stacks."),
   );
   writeWorkspaceFile(
     workspaceRoot,
@@ -118,7 +118,7 @@ describe(SkillDescriptionsService, () => {
 
       expect(service.resolveAuthoredSkillPaths(workspaceRoot)).toStrictEqual([
         ".agents/skills/commit-code/SKILL.md",
-        "projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace/SKILL.md",
+        "projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure/SKILL.md",
         "projects/ic-suite/codometer/codometer-agents/skills/codometer-measure/SKILL.md",
       ]);
     });

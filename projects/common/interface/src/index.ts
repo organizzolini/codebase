@@ -1,5 +1,6 @@
-export { CorsModule } from "./modules/cors/cors.module";
-export { CorsService } from "./modules/cors/cors.service";
+export { corsOriginsSchema } from "./modules/api-bootstrap/api-bootstrap.constants";
+export { ApiBootstrapModule } from "./modules/api-bootstrap/api-bootstrap.module";
+export { ApiBootstrapService } from "./modules/api-bootstrap/api-bootstrap.service";
 export { GRAPHQL_SERVER_OPTIONS } from "./modules/graphql-server/graphql-server.constants";
 export {
   NumberedPageInfo,

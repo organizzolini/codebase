@@ -1,5 +1,4 @@
-import type { NestApplicationOptions } from "@nestjs/common";
-
+import type { NestApplicationOptions, Type } from "@nestjs/common";
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -31,3 +30,8 @@ export const NESTJS_PROJECT_IGNORED_MODULES: RegExp[] = [
 export const NESTJS_PROJECT_SYNTHETIC_IGNORED_MODULES: RegExp[] = [
   /^ConfigModule$/,
 ];
+
+/** The class behind a module, narrower than NestJS types it. */
+export const classOf = (module: {
+  readonly metatype: Type<unknown>;
+}): Type<unknown> => module.metatype;

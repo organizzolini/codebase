@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import type {
   BoundaryCycle,
   BoundaryEdge,
+  ComponentWalkState,
   CycleWalkState,
   FindCyclesArguments,
 } from "../../boundaries.types";
@@ -56,6 +57,38 @@ export class BoundaryCyclesService {
     return [...new Set(path)].toSorted().join(">");
   }
 
+  /**
+   * Tarjan's step: the earliest node this one reaches, gathering a component where none is earlier.
+   */
+  private connect(node: string, state: ComponentWalkState): number {
+    const order = state.orders.size;
+    let low = order;
+
+    state.orders.set(node, order);
+    state.open.add(node);
+
+    for (const next of state.adjacency.get(node) ?? []) {
+      const seen = state.orders.get(next);
+
+      if (seen === undefined) {
+        low = Math.min(low, this.connect(next, state));
+      } else if (state.open.has(next)) {
+        low = Math.min(low, seen);
+      }
+    }
+
+    if (low === order) {
+      const nodes = [...state.open];
+      const members = nodes.slice(nodes.indexOf(node));
+
+      for (const member of members) state.open.delete(member);
+
+      if (members.length > 1) state.components.push(members.toSorted());
+    }
+
+    return low;
+  }
+
   /** Records the cycle closed by walking back to a node already on the path. */
   private recordCycle(args: {
     source: string;
@@ -102,6 +135,29 @@ export class BoundaryCyclesService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Every strongly connected set of two or more nodes, members sorted, in the order of their first member.
+   */
+  public findComponents(edges: readonly BoundaryEdge[]): string[][] {
+    const nodeIds = new Set(
+      edges.flatMap(({ source, target }) => [source, target]),
+    );
+    const state: ComponentWalkState = {
+      adjacency: this.buildAdjacency({ edges, nodeIds }),
+      components: [],
+      open: new Set(),
+      orders: new Map(),
+    };
+
+    for (const node of [...nodeIds].toSorted()) {
+      if (!state.orders.has(node)) this.connect(node, state);
+    }
+
+    return state.components.toSorted(([first = ""], [second = ""]) =>
+      first.localeCompare(second),
+    );
+  }
 
   /**
    * Every cycle inside the given node set. Nodes are walked in sorted order, so output is stable.
