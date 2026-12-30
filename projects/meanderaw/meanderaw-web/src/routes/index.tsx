@@ -5,15 +5,19 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 
+import { useCatalogQuery } from "@codebase/presentation";
+
 import { GalleryError } from "../components/gallery-error/gallery-error";
 import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
 import { MeanderResults } from "../components/meanders-page/components/meander-results/meander-results";
 import { useMeandersQuery } from "../components/meanders-page/hooks/use-meanders-query/use-meanders-query";
 import { MeandersPage } from "../components/meanders-page/meanders-page";
-import { DEFAULT_LAYOUT } from "../components/meanders-page/meanders-page.constants";
 import {
-  readAttributes,
-  toQueryCatalog,
+  DEFAULT_LAYOUT,
+  EMPTY_ATTRIBUTES,
+} from "../components/meanders-page/meanders-page.constants";
+import {
+  toCatalogOptions,
   validateMeandersSearch,
 } from "../components/meanders-page/meanders-page.utilities";
 
@@ -33,8 +37,11 @@ export const Route = createFileRoute("/")({
   component: IndexPage,
   errorComponent: IndexError,
   head: () => ({ meta: [{ title: "Meanderaw" }] }),
-  loader: async ({ context: { queryClient } }) =>
-    toQueryCatalog(await readAttributes(queryClient)),
+  // Started early and not awaited: the page shows its query bar meanwhile.
+  loader: ({ context: { queryClient } }) => {
+    // The page reads it too, and shows why it failed.
+    void queryClient.query(toCatalogOptions()).catch(() => {});
+  },
   search: {
     middlewares: [
       stripSearchParameters({ display: [], layout: DEFAULT_LAYOUT }),
@@ -73,8 +80,12 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
  */
 function IndexPage(): ReactNode {
   // 🪝 Hooks
-  const catalog = Route.useLoaderData();
   const search = Route.useSearch();
+  const catalog = useCatalogQuery({
+    empty: EMPTY_ATTRIBUTES,
+    options: toCatalogOptions(),
+    query: search,
+  });
   const navigate = Route.useNavigate();
 
   const query = useMeandersQuery(
