@@ -8,6 +8,7 @@ import {
   createSkyfieldView,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
+import { URL_BY_FILE } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 
 import { useSkyfieldWheel } from "./use-skyfield-wheel";
 
@@ -132,6 +133,39 @@ describe(useSkyfieldWheel, () => {
         icons: [{ size: 15, x: -7.5, y: -7.5 }],
         texts: [],
       });
+    });
+  });
+
+  describe("sign portion labels", () => {
+    const portionView = createSkyfieldView(
+      createSkyfieldScene({
+        signPortionLabels: [
+          { point: [0, 0], portion: "first_decan" },
+          { point: [0, 0], portion: "second_half" },
+          { point: [0, 0], portion: "third_half" },
+        ],
+      }),
+    );
+
+    it("draws each portion's own icon, which nothing can click", () => {
+      const marks = drawWheel(portionView, { symbols: "glyphs" });
+
+      expect(marks).toMatchObject([
+        {
+          icons: [{ url: URL_BY_FILE["first-decan-icon.svg"] }],
+          key: undefined,
+          point: { x: 400, y: 200 },
+          texts: [],
+        },
+        { icons: [{ url: URL_BY_FILE["second-half-icon.svg"] }] },
+      ]);
+    });
+
+    it("draws each portion's emoji under the emojis setting", () => {
+      expect(drawWheel(portionView)).toMatchObject([
+        { icons: [], texts: [{ text: "1\uFE0F\u20E3" }] },
+        { icons: [], texts: [{ text: "⛰→" }] },
+      ]);
     });
   });
 

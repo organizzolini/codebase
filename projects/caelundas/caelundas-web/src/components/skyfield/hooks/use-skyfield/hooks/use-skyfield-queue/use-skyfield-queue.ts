@@ -101,6 +101,7 @@ function carrySkyfield(
       seasonLabels: [],
       signBoundaries: [],
       signLabels: [],
+      signPortionLabels: [],
       signSubdivisions: [],
       solarApsides: [],
       wheelDivisions: [],

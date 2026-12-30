@@ -160,6 +160,9 @@ which cannot be told from the color it was meant to be, so a number is refused.
   like the figures' keys, `ffffff`, `0.12` and `1` by default. It lies within
   23.44° of the celestial equator, so it shows only where the window reaches
   that far south; the default band holds its northern half.
+- In the Skyfield layout, filtering by Sign Portion draws each decan or half the
+  filter names in every sign shown: its glyph (its emoji under Emojis) and the
+  ticks of its kind.
 - In the Skyfield layout the nine named Pleiades stars are tinted and outlined.
   Those fainter than `skyfield.maxMag` are not drawn, nor any with `skyfield.stars=false`;
   `skyfield.starCards=true` names a star under the pointer.

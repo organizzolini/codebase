@@ -182,6 +182,10 @@ data (`use-sky-rows.constants.ts`): checkbox, slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
+A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
+for `sign-portion`, each decan or half it names (`first_decan` in the query's `signs`), whose glyph places are
+`signPortionLabels`. An event under way in a decan or half adds only that kind's ticks.
+
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
 `aspect:trine:mars:venus`) is the only record of what the view is centered on;
 `use-skyfield-target` parses, names, writes and clears it. A click on the sky or

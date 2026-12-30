@@ -7,6 +7,7 @@ import {
 import { useSkyfieldMarks } from "../use-skyfield-marks/use-skyfield-marks";
 
 import {
+  SKYFIELD_PORTION_SYMBOLS,
   SKYFIELD_SIGN_EMOJIS,
   SKYFIELD_SYMBOL_FONT,
   SKYFIELD_WHEEL_EMOJIS,
@@ -277,9 +278,9 @@ function shapeSpokes(
   return shapes;
 }
 
-/** The zodiac signs' glyphs beside their boundaries. */
+/** The zodiac signs' glyphs beside their boundaries, then those of the decans and halves asked for. */
 function signMarks(
-  { frame, signLabels }: SkyfieldView,
+  { frame, signLabels, signPortionLabels }: SkyfieldView,
   { eclipticColor: color, eclipticOpacity }: SkyfieldOptions,
   {
     brush,
@@ -289,16 +290,28 @@ function signMarks(
   const alpha = Math.min(1, Math.max(eclipticOpacity * 3, 0.72));
   const scale = brush.computeMarkScale(frame.zoom);
   const marks: SkyfieldMark[] = [];
+  const labels = [
+    ...signLabels.map(({ point, row }) => ({
+      emoji: SKYFIELD_SIGN_EMOJIS[row.sign],
+      file: undefined,
+      key: `sign:${row.sign}`,
+      point,
+    })),
+    // No key: a portion is nothing the view can center on.
+    ...signPortionLabels.map(({ point, row }) => ({
+      ...SKYFIELD_PORTION_SYMBOLS[row.portion],
+      key: undefined,
+      point,
+    })),
+  ];
 
-  for (const { point, row } of signLabels) {
-    const emoji = SKYFIELD_SIGN_EMOJIS[row.sign];
-
+  for (const { emoji, file, key, point } of labels) {
     if (emoji === undefined) {
       continue;
     }
 
     const icons =
-      symbols === "glyphs" ? brush.resolveSkyfieldIconFiles(emoji) : [];
+      symbols === "glyphs" ? brush.resolveSkyfieldIconFiles(emoji, file) : [];
 
     marks.push({
       alpha,
@@ -309,7 +322,7 @@ function signMarks(
         x: -7.5 + index * 15,
         y: -7.5,
       })),
-      key: `sign:${row.sign}`,
+      key,
       kind: "mark",
       point,
       scale,
