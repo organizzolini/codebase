@@ -106,7 +106,7 @@ describe(LayoutTimeline, () => {
     );
   });
 
-  it("shows its skeleton, not its rows, when it is grouped and the load's tree has not landed", () => {
+  it("shows its dates over a skeleton of its rows when it is grouped and the load's tree has not landed", () => {
     render(
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
@@ -123,6 +123,7 @@ describe(LayoutTimeline, () => {
     expect(
       screen.getByTestId("layout-timeline").getAttribute("aria-busy"),
     ).toBe("true");
-    expect(screen.queryByText("Groups")).toBeNull();
+    expect(screen.getByTestId("layout-timeline-skeleton")).toBeDefined();
+    expect(screen.getByText("Sun 15")).toBeDefined();
   });
 });

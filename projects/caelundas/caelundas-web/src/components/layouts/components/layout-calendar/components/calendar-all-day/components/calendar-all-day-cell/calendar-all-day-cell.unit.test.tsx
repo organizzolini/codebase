@@ -44,9 +44,7 @@ describe(CalendarAllDayCell, () => {
       />,
     );
 
-    expect(
-      screen.getByTestId("layout-group-placeholder").children,
-    ).toHaveLength(3);
+    expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);
   });
 
   it("draws icon pills when contracted, and named ones otherwise", () => {

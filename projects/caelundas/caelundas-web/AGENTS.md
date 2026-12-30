@@ -354,7 +354,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the level's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the level's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's pill (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - The year is drawn by the app too (`LayoutCalendarYear`): three columns by four rows of months, with
@@ -362,7 +362,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   span. A bar draws the groups of the events running through its whole span, less those a wider bar
   draws, and one with none disappears. A month's cell (`CalendarYearCell`) draws every other event it
   holds, with no bar for one running through the month alone, so an event crossing months counts in
-  each. The figures are `spanCounts` (`toYearSpans`) and `periodCounts` keyed by month, counted from
+  each. Unread, each bar and month draws three placeholder pills, as the month layout's do. The figures are `spanCounts` (`toYearSpans`) and `periodCounts` keyed by month, counted from
   `month` and `end-month` as the month layout counts days, and its bars from a second read by day, of the
   events running through a quarter alone.
   A group's levels are read once for every place, but its events for the place it is open in alone
@@ -658,9 +658,12 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   it because an open edge is on no day to group or filter by. "Ongoing" is another thing: a list row that
   began before the first day shown.
 
-- While the API answers, `LayoutSkeleton` stands in for the page: a
-  grid of days from a tablet's width, a list of rows on a phone, which opens
-  on the table.
+- While the API answers, `LayoutsSkeleton` stands in for the page in the shape of the layout the link
+  names. It knows no events but does know the dates, so the year, month, week, day and timeline write
+  theirs (`useSkeletonDays` reads the link's date rule) and draw blocks only for events. The build's
+  shell names no dates, as its day is not the reader's: they appear once the page hydrates.
+  `LayoutTimelineSkeleton` also stands in a loaded timeline whose tree is unread. It writes the Gantt's
+  header itself (`useTimelineAxis`), since importing the Gantt would put it in the first load.
 - A failed load, including an API that cannot be reached, shows
   `LayoutError`, announced as an alert, with Retry. An answer that is not GraphQL, such as a gateway's
   error page, is named by its HTTP status (`queryApi`). A read that fails in a page load fails the
