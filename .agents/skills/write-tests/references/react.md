@@ -30,6 +30,8 @@ describe(UserCard, () => {
 });
 ```
 
+A test of what `__root.tsx` draws before the browser takes over goes beside the router, in `src/router.integration.test.ts`: beside `__root.tsx`, it makes `conformetry-validate` check the root against the page template. Draw the router with `renderToString` at several paths and expect one `<body>`; titles may differ.
+
 A web application's unit tests share a module registry per worker, so one that uses `vi.mock` or `vi.doMock` also calls `vi.resetModules()` in a `vi.hoisted`. Read the [shared registry rules](../../../../projects/common/testing/AGENTS.md#shared-module-registry) before writing one.
 
 ## Browser APIs
