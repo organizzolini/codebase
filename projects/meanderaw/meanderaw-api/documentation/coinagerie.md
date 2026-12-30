@@ -9,7 +9,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **binder**: Collects the values a statement binds, so none reaches the SQL text.
 - **db**:
 - **filterable**: Said of an attribute a filter may name.
-- **forget**: Drops a kept answer that failed to build, so the next request builds again.
 - **golden**:
 - **groupable**: Said of a field a grouping may name.
 - **imply**: What one value does when it holds wherever another does; no meander value does.

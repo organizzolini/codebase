@@ -1,7 +1,10 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalAnswersService,
+  AnalyticalIngestService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "./attributes.service";
@@ -34,6 +37,7 @@ const build = async (attributes: unknown[]): Promise<AttributesService> => {
           query: snapshot,
         },
       },
+      AnalyticalAnswersService,
       AnalyticalIngestService,
     ],
   });
@@ -88,6 +92,7 @@ describe(AttributesService, () => {
     const { instance } = await buildTestingModule(AttributesService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     });
