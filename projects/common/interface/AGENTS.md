@@ -5,13 +5,15 @@
 **Type**: NestJS library package (`@codebase/interface`)
 
 **Purpose**: The one place a GraphQL API and its clients keep shared symbols
-and logic, as `@codebase/persistence` is for Postgres. Four modules: `api-bootstrap` starts an
+and logic, as `@codebase/persistence` is for Postgres. Five modules: `api-bootstrap` starts an
 API with its CORS options and health probes; `graphql-server`
 holds the Relay connection, edge, and page info types, offset cursor and
 relation-mapping helpers, and the type contract that ties a GraphQL object to
 its TypeORM entity; `query-roots` reads a root in a grouping or sorting as its
-attributes, and its `query-paths` several opened paths as one query; `graphql-client` holds the code generation configuration web
-clients share. A fifth, `graphql-schema`, is a command line the APIs' `schema`
+attributes, and its `query-paths` several opened paths as one query;
+`query-properties` finds the grouping facet a property acts on;
+`graphql-client` holds the code generation configuration web
+clients share. A sixth, `graphql-schema`, is a command line the APIs' `schema`
 targets run by path to write or check each API's committed `src/schema.gql`.
 See the [README](README.md) for the exports.
 
@@ -46,6 +48,7 @@ src/
       graphql-server.service.ts     # Cursors, connections, mapRelation* helpers, injectable
     query-inputs/                   # The QueryInput shape and its Zod schema
     query-outputs/                  # Heading, facet page and catalog object types; attributes (./attributes entry)
+      modules/query-properties/     # QueryPropertiesService: the grouping facet a property acts on
     query-roots/                    # QueryRootsService: a root in a grouping or sorting as its attributes
       modules/query-paths/          # QueryPathsService: a query of several opened paths, and their rows
     graphql-client/

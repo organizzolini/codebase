@@ -2,8 +2,8 @@
 
 Shared GraphQL package for the workspace's APIs and their clients, as
 [persistence](../persistence) is for Postgres. Modules for each side of the
-wire (`api-bootstrap`, `graphql-server` and `query-roots` for the API, `graphql-client` for its
-client), each side behind its own entry so a client never imports the Nest
+wire (`api-bootstrap`, `graphql-server`, `query-properties` and `query-roots` for the API,
+`graphql-client` for its client), each side behind its own entry so a client never imports the Nest
 decorators a server needs, and a command line that writes each API's schema.
 
 ## api-bootstrap
@@ -118,7 +118,7 @@ heading:
 ## query-outputs
 
 The object types every query API answers with: `Heading`, `HeadingMetric`,
-`FacetPage` and `FacetPageInfo` for a facet of a grouping, and `CatalogAttribute`
+`HeadingProperty`, `FacetPage` and `FacetPageInfo` for a facet of a grouping, and `CatalogAttribute`
 and `CatalogLimits` for a catalog.
 
 From `@codebase/interface/attributes`, `Attributes` answers everything a query
@@ -128,6 +128,9 @@ it, its `groupingSteps`, the defaults and whether it is disabled or required),
 each `AttributeMetric` and the limits.
 An `Attribute`'s `count`, `value`, `valueType`, `icon`, `link`, `section` and
 `defaultFilter` are null where it has none.
+`properties` lists the attributes each of its headings has one value of, and a
+`Heading`'s own `properties` are the selected ones' values, written as filters
+write them. Both may be left out.
 These have their own entry because NestJS adds every
 type a registered class refers to into the schema, used or not.
 
@@ -166,6 +169,15 @@ whose rows are heavy sets a lower limit itself. The statements of `@codebase/per
 path at once and say each row's place by `path`; `rowsOf(rows, count)` gives each path its
 rows. `firstOf(parts)` is the first path's part, all there is for a query of one path, so an API's field that takes
 one path and its `ByPath` sibling run the same code.
+
+## query-properties
+
+`QueryPropertiesService.facetOf`, from `QueryPropertiesModule`, gives the index
+of the outermost grouping facet that fixes a property: the facet is the property
+itself, or its attribute lists it in `properties`. Sorting and selecting a
+property act on that facet's headings, or on the rows when it is undefined. Pass
+it the facets after `expandRoots` below, so that a root's attributes are found and
+the index is of a facet the records are grouped by.
 
 ## query-roots
 

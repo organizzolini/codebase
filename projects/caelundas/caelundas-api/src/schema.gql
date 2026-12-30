@@ -62,6 +62,11 @@ type Attribute {
   """What it is directly under; a root has none."""
   parents: [AttributeParent!]!
 
+  """
+  The slugs of the attributes each of its headings has one value of; null when none.
+  """
+  properties: [String!]
+
   """The heading it is listed under; null when none."""
   section: String
   slug: String!
@@ -366,6 +371,9 @@ type Heading {
   metrics: [HeadingMetric!]!
   name: String!
   note: String
+
+  """The properties selected of what it stands for; null when it has none."""
+  properties: [HeadingProperty!]
 }
 
 type HeadingMetric {
@@ -374,6 +382,14 @@ type HeadingMetric {
 
   """Null when the metric is undefined, as a division by zero."""
   value: Float
+}
+
+type HeadingProperty {
+  """The property's slug."""
+  slug: String!
+
+  """Its values as filters write them: two for a period, empty for none."""
+  values: [String!]!
 }
 
 type Measure {

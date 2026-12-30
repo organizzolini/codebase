@@ -43,8 +43,10 @@ describe("query outputs schema", () => {
         "metrics: [HeadingMetric!]!",
         "name: String!",
         "note: String\n",
+        "properties: [HeadingProperty!]\n",
       ],
     ],
+    ["HeadingProperty", ["slug: String!", "values: [String!]!"]],
     ["FacetPageInfo", ["page: Int!", "size: Int!", "total: Int!"]],
     ["FacetPage", ["headings: [Heading!]!", "pageInfo: FacetPageInfo!"]],
     [

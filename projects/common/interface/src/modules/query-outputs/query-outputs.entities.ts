@@ -76,6 +76,19 @@ export class HeadingMetric {
   value?: null | number;
 }
 
+/** A property of what a heading stands for. */
+@ObjectType("HeadingProperty")
+export class HeadingProperty {
+  @Field(() => String, { description: "The property's slug." })
+  slug!: string;
+
+  @Field(() => [String], {
+    description:
+      "Its values as filters write them: two for a period, empty for none.",
+  })
+  values!: string[];
+}
+
 /** One heading of a facet: a filter, its name, its note and how many items it holds. */
 @ObjectType("Heading")
 export class Heading {
@@ -95,6 +108,13 @@ export class Heading {
 
   @Field(() => String, { nullable: true })
   note?: null | string;
+
+  @Field(() => [HeadingProperty], {
+    description:
+      "The properties selected of what it stands for; null when it has none.",
+    nullable: true,
+  })
+  properties?: HeadingProperty[] | null | undefined;
 }
 
 /** One page of a facet's headings. */

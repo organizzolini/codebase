@@ -84,6 +84,8 @@ export type Attribute = {
   operators: Array<ConditionOperator>;
   /** What it is directly under; a root has none. */
   parents: Array<AttributeParent>;
+  /** The slugs of the attributes each of its headings has one value of; null when none. */
+  properties?: Maybe<Array<Scalars['String']['output']>>;
   /** The heading it is listed under; null when none. */
   section?: Maybe<Scalars['String']['output']>;
   slug: Scalars['String']['output'];
@@ -274,6 +276,8 @@ export type DictionaryAttribute = {
   operators: Array<ConditionOperator>;
   /** What it is directly under; a root has none. */
   parents: Array<AttributeParent>;
+  /** The slugs of the attributes each of its headings has one value of; null when none. */
+  properties?: Maybe<Array<Scalars['String']['output']>>;
   /** How the search box looks in it; null when it does not. */
   searchOperator?: Maybe<ConditionOperator>;
   /** The heading it is listed under; null when none. */
@@ -419,6 +423,8 @@ export type Heading = {
   metrics: Array<HeadingMetric>;
   name: Scalars['String']['output'];
   note?: Maybe<Scalars['String']['output']>;
+  /** The properties selected of what it stands for; null when it has none. */
+  properties?: Maybe<Array<HeadingProperty>>;
 };
 
 export type HeadingMetric = {
@@ -427,6 +433,14 @@ export type HeadingMetric = {
   slug: Scalars['String']['output'];
   /** Null when the metric is undefined, as a division by zero. */
   value?: Maybe<Scalars['Float']['output']>;
+};
+
+export type HeadingProperty = {
+  __typename?: 'HeadingProperty';
+  /** The property's slug. */
+  slug: Scalars['String']['output'];
+  /** Its values as filters write them: two for a period, empty for none. */
+  values: Array<Scalars['String']['output']>;
 };
 
 export type InfinitiveForm = Form & {
