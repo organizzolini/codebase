@@ -2,23 +2,22 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../testing/documents";
+
 import { LanguagesModule } from "./languages.module";
 import { LanguagesService } from "./languages.service";
 
 import type { PreparedValidationDocument } from "../template-discovery/template-discovery.types";
 
-function createDocument(args: {
+function createDocument({
+  filename,
+  ...texts
+}: {
   filename: string;
   instance: string;
   renderedTemplate: string;
 }): PreparedValidationDocument {
-  return {
-    filename: args.filename,
-    instance: args.instance,
-    instanceFilePath: `/instance/${args.filename}`,
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: `/template/${args.filename}`,
-  };
+  return preparedDocument(filename, texts);
 }
 
 function readNames(validators: { descriptor: { name: string } }[]): string[] {

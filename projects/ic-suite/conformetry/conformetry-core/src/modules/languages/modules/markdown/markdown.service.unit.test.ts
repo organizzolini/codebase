@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
 import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
@@ -9,21 +10,7 @@ import { MarkdownService } from "./markdown.service";
 import { MarkdownNodesService } from "./modules/markdown-nodes/markdown-nodes.service";
 import { MarkdownTreeService } from "./modules/markdown-tree/markdown-tree.service";
 
-import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
-
-function createDocument(args: {
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return {
-    filename: "README.md",
-    instance: args.instance,
-    instanceFilePath: "/project/README.md",
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: "/templates/README.md",
-  };
-}
 
 describe(MarkdownService, () => {
   let service: MarkdownService;
@@ -33,7 +20,7 @@ describe(MarkdownService, () => {
     instance: string,
   ): ConformetryDifference[] {
     return service.validateDocument(
-      createDocument({ instance, renderedTemplate }),
+      preparedDocument("README.md", { instance, renderedTemplate }),
     ).differences;
   }
 
@@ -183,7 +170,7 @@ describe(MarkdownService, () => {
   it("captures a heading a placeholder value stands in for", () => {
     const value = new RenderingService().createPlaceholderValue();
     const result = service.validateDocument(
-      createDocument({
+      preparedDocument("README.md", {
         instance: "# Intro\n\n## Alpha Widget\n",
         renderedTemplate: `# Intro\n\n## ${value} Widget\n`,
       }),

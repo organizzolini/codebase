@@ -152,27 +152,12 @@ describe(InstanceDiscoveryService, () => {
   });
 
   describe("prepareDocuments", () => {
-    it("pairs each template file with the instance file it governs", () => {
-      const { templates } = service.takeInventory(inventoryArguments());
-      const { matched } = service.matchInstances({
-        instances: service.findInstances({
-          patterns: [INSTANCE_PATTERN],
-          workingDirectory,
-        }),
-        templates,
-      });
-
-      const [prepared] = service.prepareDocuments({
-        fileExtensions: [".ts"],
-        instances: matched,
-      });
-
-      expect(prepared?.documents).toHaveLength(2);
-    });
-
     // A language claims the extensions it can compare; preparing anything else
     // would hand it a document it has no reader for.
-    it("prepares nothing for an extension no language claims", () => {
+    it.each([
+      ["pairs each template file with the instance file it governs", ".ts", 2],
+      ["prepares nothing for an extension no language claims", ".md", 0],
+    ])("%s", (_title, extension, count) => {
       const { templates } = service.takeInventory(inventoryArguments());
       const { matched } = service.matchInstances({
         instances: service.findInstances({
@@ -183,11 +168,11 @@ describe(InstanceDiscoveryService, () => {
       });
 
       const [prepared] = service.prepareDocuments({
-        fileExtensions: [".md"],
+        fileExtensions: [extension],
         instances: matched,
       });
 
-      expect(prepared?.documents).toStrictEqual([]);
+      expect(prepared?.documents).toHaveLength(count);
     });
   });
 

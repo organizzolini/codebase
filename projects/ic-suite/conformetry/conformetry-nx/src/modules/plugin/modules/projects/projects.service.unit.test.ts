@@ -134,4 +134,22 @@ describe(ProjectsService, () => {
       ).toStrictEqual(["keep", "name:mixed"]);
     });
   });
+
+  describe("readNxConfiguration", () => {
+    it("reads the workspace's nx.json, or nothing when there is none", async () => {
+      expect(service.readNxConfiguration(workspaceRoot)).toBeUndefined();
+
+      const nxConfiguration = { plugins: ["@conformetry/nx"] };
+
+      await writeFile(
+        path.join(workspaceRoot, "nx.json"),
+        JSON.stringify(nxConfiguration),
+        "utf8",
+      );
+
+      expect(service.readNxConfiguration(workspaceRoot)).toStrictEqual(
+        nxConfiguration,
+      );
+    });
+  });
 });

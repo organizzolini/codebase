@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { NX_CONFIGURATION_FILENAME } from "../../../options/options.constants";
+
 import {
   DEPENDENCIES_DIRECTORY_NAME,
   NX_IGNORE_FILENAME,
@@ -118,6 +120,24 @@ export class ProjectsService {
         });
       })
       .toSorted((left, right) => left.name.localeCompare(right.name));
+  }
+
+  /** Reads the workspace's `nx.json`, or nothing when there is none. */
+  public readNxConfiguration(workspaceRoot: string): unknown {
+    const nxConfigurationPath = path.resolve(
+      workspaceRoot,
+      NX_CONFIGURATION_FILENAME,
+    );
+
+    if (!existsSync(nxConfigurationPath)) {
+      return undefined;
+    }
+
+    const parsed: unknown = JSON.parse(
+      readFileSync(nxConfigurationPath, "utf8"),
+    );
+
+    return parsed;
   }
 
   /** Reads one project's name, root, and tags from its `project.json`. */
