@@ -441,7 +441,7 @@ tests:
     asserts:
       - equal:
           path: spec.postgresql.parameters["duckdb.max_memory"]
-          value: "384"
+          value: "256"
       - equal:
           path: spec.postgresql.parameters["duckdb.threads"]
           value: "2"

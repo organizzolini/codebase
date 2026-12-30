@@ -24,17 +24,19 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
-/** Per process, so two replicas run two on the shared Postgres. */
-export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 1;
+/** Across every API; the README adds up their memory. */
+export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 4;
 
-/** This process's places for analytical queries, and who waits, in order. */
-export const ANALYTICAL_QUERY_QUEUE: {
-  running: number;
-  waiting: (() => void)[];
-} = { running: 0, waiting: [] };
+/** Waits for the transaction's place among them, in the shortest line. */
+export const TAKE_ANALYTICAL_QUERY_PLACE_SQL = `SELECT pg_advisory_xact_lock(1, place) FROM (
+  SELECT place FROM generate_series(1, ${String(MAX_CONCURRENT_ANALYTICAL_QUERIES)}) AS place
+  LEFT JOIN pg_locks ON locktype = 'advisory' AND classid = 1 AND objid = place
+    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+  GROUP BY place ORDER BY count(locktype), random() LIMIT 1
+) AS shortest`;
 
-/** How long one analytical statement may run; the slowest takes 13 s. */
-export const ANALYTICAL_STATEMENT_TIMEOUT = "30s";
+/** Bounds one analytical statement; four of the slowest take 43 s. */
+export const ANALYTICAL_STATEMENT_TIMEOUT = "60s";
 
 /** Bounds each statement of the query's transaction. */
 export const SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL = `SET LOCAL statement_timeout = '${ANALYTICAL_STATEMENT_TIMEOUT}'`;

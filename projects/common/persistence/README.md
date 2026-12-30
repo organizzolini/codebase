@@ -117,8 +117,6 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
-- `allowAnalyticalQueries`: From `@codebase/persistence/testing`: lets a test run
-  several analytical queries at once, where a process runs one
 - `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
   `uninstall` keep a project's [analytical tables](#analytical-ingest) in step
   with its transactional ones
@@ -126,10 +124,13 @@ Key exports and responsibilities:
   `QuerySqlPaginationService`, `QuerySqlSelectingService`,
   `QuerySqlSortingService`, each from its module: Turn a part of a query into
   [SQL](#query-sql) over a project's attribute map
-- `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, one query
-  at a time per process, so an API's two replicas run two at once, each statement
-  bounded at 30 s. It then frees the query's memory, since each pooled session would
-  otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
+- `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, four
+  queries at a time across every API and replica. The rest wait: each query first takes
+  one of four advisory locks in the `cron` database, the one all of them share, so
+  Postgres slows down under load rather than running out of memory. Four queries and
+  the four ingests at 256 MB each, beside 350 MB for Postgres itself, stay under its
+  3 GB. Each statement is bounded at 60 s. It then frees the query's memory, since each
+  pooled session would otherwise keep it, and repairs the session
   when a query fails, or drops it when the repair fails. It takes
   `{ sort, sql, threads }`: `sort` is the statement's [final
   `order by`](#why-a-statement-needs-a-sort), and `threads` its DuckLake threads,
