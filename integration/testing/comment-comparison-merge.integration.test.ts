@@ -5,11 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
-import { MERGE_CHECK_COMMAND } from "../src/modules/report-codometer-changes/report-codometer-changes.constants";
+import { MERGE_CHECK_COMMAND } from "../src/modules/comment-comparison/comment-comparison.constants";
 
 import { environmentWithoutGit, TEMPORARY_ROOT } from "./mocks";
 
-describe("the merge check of `report-codometer-changes`", () => {
+describe("the merge check of `comment-comparison`", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });

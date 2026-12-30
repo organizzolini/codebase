@@ -93,14 +93,14 @@ describe(TargetGroupsService, () => {
   it("does not take a check's own dependencies for members", async () => {
     expect.hasAssertions();
 
-    const { expansion } = await expand("codometer-weigh", {
+    const { expansion } = await expand("codometer-measure-build", {
       lexico: {
         build: CHECK,
-        "codometer-weigh": { ...CHECK, dependsOn: ["build"] },
+        "codometer-measure-build": { ...CHECK, dependsOn: ["build"] },
       },
     });
 
-    expect(expansion.targets).toStrictEqual(["codometer-weigh"]);
+    expect(expansion.targets).toStrictEqual(["codometer-measure-build"]);
   });
 
   it("ignores a dependency on other projects", async () => {

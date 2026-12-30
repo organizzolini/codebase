@@ -1,9 +1,8 @@
+import { CODOMETER_BASELINE } from "../../comment-comparison.constants";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** Where the baseline of codometer reports is gathered and downloaded to. */
-export const BASELINE_DIRECTORY = "codometer-baseline";
 
 /** The report every measured project writes beside its sources. */
 export const REPORT_FILE_NAME = "codometer-report.json";
@@ -12,12 +11,9 @@ export const REPORT_FILE_NAME = "codometer-report.json";
 export const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
   ".git",
   ".nx",
-  BASELINE_DIRECTORY,
+  CODOMETER_BASELINE.directory,
   "node_modules",
 ]);
-
-/** The artifact the baseline is uploaded as, and later downloaded by name. */
-export const BASELINE_ARTIFACT = "codometer-reports-main";
 
 /** The file that makes a folder a project. */
 export const PROJECT_FILE_NAME = "project.json";
@@ -27,7 +23,7 @@ export const NO_REPORTS_MESSAGE =
 
 /** Reports how many reports were gathered. */
 export const collectedMessage = (count: number): string =>
-  `📦 Gathered ${count} codometer ${count === 1 ? "report" : "reports"} into ${BASELINE_DIRECTORY}`;
+  `📦 Gathered ${count} codometer ${count === 1 ? "report" : "reports"} into ${CODOMETER_BASELINE.directory}`;
 
 /** Says no earlier baseline was found, so this run's reports stand alone. */
 export const NO_PREVIOUS_BASELINE_MESSAGE =
@@ -40,13 +36,6 @@ export const previousBaselineSkippedMessage = (reason: string): string =>
 /** Says how many reports the earlier baseline carried forward. */
 export const restoredMessage = (count: number): string =>
   `♻️ Carried ${count} ${count === 1 ? "report" : "reports"} forward from the earlier baseline`;
-
-/** Arguments querying `gh` for the newest unexpired `main` baseline run. */
-export const buildFindBaselineArguments = (repository: string): string[] => [
-  "api",
-  `repos/${repository}/actions/artifacts?name=${BASELINE_ARTIFACT}&per_page=30`,
-  '--jq=[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id',
-];
 
 /** Says how many carried-forward reports belong to projects that are gone. */
 export const prunedMessage = (count: number): string =>

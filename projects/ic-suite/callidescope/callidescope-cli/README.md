@@ -169,7 +169,7 @@ Those two configurations are the whole target — there is no third one for the
 release, because nothing forwards a configuration to it. `lint-code` does
 not depend on `callidescope`: Nx forwards an explicit configuration down
 `dependsOn`, so if it did, `lint-code --configuration=write` would publish
-the report from a branch. `configuration:codometer` sits outside that list for the
+the report from a branch. `configuration:codometer-measure` sits outside that list for the
 same reason. The depth gate is therefore named directly, alongside
 `lint-code` and inside the same `nx affected` invocation, in both places
 that gate: the

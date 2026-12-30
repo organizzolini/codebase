@@ -7,9 +7,11 @@ import { ConfigService } from "@nestjs/config";
 import { ExecutionService, GithubService } from "@codebase/processes";
 
 import {
-  BASELINE_ARTIFACT,
-  BASELINE_DIRECTORY,
   buildFindBaselineArguments,
+  CODOMETER_BASELINE,
+} from "../../comment-comparison.constants";
+
+import {
   collectedMessage,
   NO_PREVIOUS_BASELINE_MESSAGE,
   NO_REPORTS_MESSAGE,
@@ -98,7 +100,7 @@ export class CollectCodometerBaselineService {
    * Drops carried-forward reports whose project folder is gone, so a removed or renamed project does not linger in the baseline forever.
    */
   private prune(root: string): number {
-    const baselineRoot = path.join(root, BASELINE_DIRECTORY);
+    const baselineRoot = path.join(root, CODOMETER_BASELINE.directory);
     let dropped = 0;
 
     for (const report of this.findBaselineReports(baselineRoot)) {
@@ -130,7 +132,7 @@ export class CollectCodometerBaselineService {
 
     const listed = this.execution.execute([
       "gh",
-      ...buildFindBaselineArguments(repository),
+      ...buildFindBaselineArguments(repository, CODOMETER_BASELINE.artifact),
     ]);
 
     if (listed.status !== 0) {
@@ -147,8 +149,8 @@ export class CollectCodometerBaselineService {
 
     const downloaded = this.github.downloadRunArtifact(
       runId,
-      BASELINE_ARTIFACT,
-      path.join(root, BASELINE_DIRECTORY),
+      CODOMETER_BASELINE.artifact,
+      path.join(root, CODOMETER_BASELINE.directory),
     );
 
     if (downloaded.status !== 0) {
@@ -158,7 +160,8 @@ export class CollectCodometerBaselineService {
     }
 
     return restoredMessage(
-      this.findBaselineReports(path.join(root, BASELINE_DIRECTORY)).length,
+      this.findBaselineReports(path.join(root, CODOMETER_BASELINE.directory))
+        .length,
     );
   }
 
@@ -170,13 +173,15 @@ export class CollectCodometerBaselineService {
    * @returns Summary lines.
    */
   public collect(root = process.cwd()): CollectCodometerBaselineReport {
-    fs.mkdirSync(path.join(root, BASELINE_DIRECTORY), { recursive: true });
+    fs.mkdirSync(path.join(root, CODOMETER_BASELINE.directory), {
+      recursive: true,
+    });
 
     const restored = this.restorePrevious(root);
     const reports = this.findReports(root);
 
     for (const report of reports) {
-      const destination = path.join(root, BASELINE_DIRECTORY, report);
+      const destination = path.join(root, CODOMETER_BASELINE.directory, report);
 
       fs.mkdirSync(path.dirname(destination), { recursive: true });
       fs.copyFileSync(path.join(root, report), destination);
