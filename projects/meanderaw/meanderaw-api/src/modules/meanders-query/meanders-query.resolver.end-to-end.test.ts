@@ -964,7 +964,33 @@ describe("meanders query end-to-end suite", () => {
 
     expect(body.data).toBeUndefined();
     expect(body.errors?.map(({ message }) => message)).toStrictEqual([
-      "One operation may ask for meanders once. Send each in its own request.",
+      "One operation may ask for meanders once. Send each in an operation of its own.",
+    ]);
+  });
+
+  it("answers each meanders operation of a list, refusing only one that asks twice", async () => {
+    expect.hasAssertions();
+
+    const field = "meanders(query: $query) { pageInfo { total } }";
+    const variables = { query: where(EVERY_ROW) };
+    const response = await fetch(application.endpoint, {
+      body: JSON.stringify(
+        [field, `a: ${field} b: ${field}`, field].map((fields) => ({
+          query: `query ($query: QueryInput!) { ${fields} }`,
+          variables,
+        })),
+      ),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    });
+    const total = {
+      data: { meanders: { pageInfo: { total: expect.any(Number) as number } } },
+    };
+
+    await expect(response.json()).resolves.toStrictEqual([
+      total,
+      { errors: [expect.anything()] },
+      total,
     ]);
   });
 

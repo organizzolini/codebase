@@ -1,10 +1,8 @@
-import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
-import { CorsModule } from "@codebase/interface";
+import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import { LoggerModule } from "@codebase/observability";
 
@@ -12,6 +10,8 @@ import { environmentSchema, singleScanRule } from "./meanderaw-api.constants";
 import { AttributesModule } from "./modules/attributes/attributes.module";
 import { MeandersQueryModule } from "./modules/meanders-query/meanders-query.module";
 import { MeandersModule } from "./modules/meanders/meanders.module";
+
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 
 /**
  * Root NestJS application module for the MeanderawApi GraphQL API.
@@ -25,11 +25,7 @@ import { MeandersModule } from "./modules/meanders/meanders.module";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: true,
-      driver: ApolloDriver,
-      playground: false,
-      plugins: [ApolloServerPluginLandingPageLocalDefault()],
-      sortSchema: true,
+      ...GRAPHQL_SERVER_OPTIONS,
       validationRules: [singleScanRule],
     }),
     MeanderawDatabaseModule,

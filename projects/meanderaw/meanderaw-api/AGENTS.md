@@ -66,7 +66,7 @@ A root heads fields, and a field has values, whose `parent` it is: three levels 
 
 - **Filter**: a condition names a filterable field. A number compares numbers (`"4"`, never `rows-4`), `BETWEEN` with both ends in, and a count not stored reads as 0. A category takes its values' slugs, `IS` also `other` for holding none. `ANY`'s values are its exceptions. "Is not" is a `not` node. `ANY` on a root is written as its attributes once the limits have counted the tree as sent (`QueryRootsService.expandRootFilters` from `@codebase/interface`); a root of numbers alone lists no values and is refused.
 - **Required fields** (`is_filter_required`, today `rows`): a filter on one can be changed, never removed. Every way of meeting the filter needs a condition on the field, including or excluding values: `and` needs one child to have it, `or` every child, and under `not` the two swap.
-- **One a request**: an operation asks for `meanders` once and `attributes` once, whatever aliases or fragments it uses, since each scan holds the pod's one analytical connection in turn.
+- **One an operation**: an operation asks for `meanders` once and `attributes` once, whatever aliases or fragments it uses, since each scan holds the pod's one analytical connection in turn.
 - **Selected values**: `Meander.attributes` answers a number attribute with its number as text, `0` where none is stored, and anything else with value slugs.
 - **Views**: none are kept, so `viewing` is refused.
 - **Groups**: while `path` is shorter than the grouping, the answer holds `groups` and no `meanders`; `pageInfo.total` counts the meanders under the path, and `groups.pageInfo.total` the headings. A grouping names groupable fields.
