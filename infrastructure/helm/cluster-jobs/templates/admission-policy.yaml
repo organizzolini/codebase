@@ -90,7 +90,7 @@ spec:
         && !variables.pod.?hostNetwork.orValue(false)
         && !variables.pod.?hostPID.orValue(false)
         && !variables.pod.?hostIPC.orValue(false)
-    - message: The container may mount /tmp alone, by no subpath, since a subpath can carry the password into the pod's events.
+    - message: The container may mount only its scratch folder, by no subpath, since a subpath can carry the password into the pod's events.
       expression: >-
         variables.container.?volumeMounts.orValue([]).all(mount,
           mount.mountPath == '/tmp'
