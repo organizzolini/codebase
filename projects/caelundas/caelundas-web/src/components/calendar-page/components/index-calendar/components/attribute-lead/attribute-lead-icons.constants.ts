@@ -195,6 +195,7 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Typhon: "⬟",
   Vesta: "⚶",
   // Points of the Earth and the Moon; ≈ marks the mean and interpolated ones
+  Earth: "🌍",
   "Earth Aphelion": "🌍❄️",
   "Earth Perihelion": "🌍🔥",
   "Interpolated Lunar Apogee": "🌚≈",
@@ -277,10 +278,9 @@ export const GLYPH_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   Forming: "➡️",
   // Elements, modalities and polarities
   Air: "🜁",
-  "Body / Earth": "🌍",
+  "Element / Earth": "🜃",
   "Body Class / Lunar": "🌙",
   Cardinal: "✚",
-  Earth: "🜃",
   Fire: "🜂",
   Fixed: "■",
   Mutable: "∿",
