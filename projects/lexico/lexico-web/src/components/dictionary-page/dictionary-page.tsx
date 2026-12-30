@@ -10,8 +10,15 @@ import { NOUN } from "./dictionary-page.constants";
 import { useDictionaryFailure } from "./hooks/use-dictionary-failure/use-dictionary-failure";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
 import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-reads";
+import {
+  PrototypeSwitcher,
+  TABLE_CLASS,
+  toHeaders,
+  VariantCells,
+} from "./prototype/lexeme-rows.prototype";
 
 import type { DictionaryCatalog } from "./dictionary-page.types";
+import type { Variant } from "./prototype/lexeme-rows.prototype";
 import type {
   QueryNavigationOptions,
   QueryState,
@@ -27,6 +34,8 @@ export interface DictionaryPageProperties {
   catalog: DictionaryCatalog;
   className?: string;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
+  onVariantChange?: (variant: Variant) => void;
+  variant?: Variant;
   value: QueryState;
 }
 
@@ -39,6 +48,7 @@ export function DictionaryPage(
   properties: Readonly<DictionaryPageProperties>,
 ): ReactNode {
   const { catalog, className, onChange, value } = properties;
+  const { onVariantChange, variant = "now" } = properties;
 
   // 🪝 Hooks
   const { describeFailure } = useDictionaryFailure();
@@ -79,8 +89,8 @@ export function DictionaryPage(
           <QueryResults
             cardMinimumWidth="18rem"
             catalog={catalog}
-            className="mt-4"
-            columns={query.headers}
+            className={variant === "now" ? "mt-4" : `mt-4 ${TABLE_CLASS}`}
+            columns={toHeaders(variant, query.headers)}
             depth={query.depth}
             describeFailure={describeFailure}
             noun={NOUN}
@@ -96,10 +106,10 @@ export function DictionaryPage(
               />
             )}
             renderCells={(result) => (
-              <LemmaEntry
+              <VariantCells
                 columns={columns}
-                layout="table"
                 result={result}
+                variant={variant}
               />
             )}
             results={query.results}
@@ -108,6 +118,12 @@ export function DictionaryPage(
           />
         )}
       </QueryBar>
+      {onVariantChange === undefined ? null : (
+        <PrototypeSwitcher
+          onChange={onVariantChange}
+          variant={variant}
+        />
+      )}
     </div>
   );
 }

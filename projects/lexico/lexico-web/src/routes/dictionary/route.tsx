@@ -15,6 +15,9 @@ import {
   validateDictionarySearch,
 } from "../../components/dictionary-page/dictionary-page.utilities";
 
+import { toVariant } from "../../components/dictionary-page/prototype/lexeme-rows.prototype";
+
+import type { Variant } from "../../components/dictionary-page/prototype/lexeme-rows.prototype";
 import type {
   QueryNavigationOptions,
   QueryState,
@@ -60,7 +63,13 @@ export const Route = createFileRoute("/dictionary")({
     ],
   },
   staleTime: Number.POSITIVE_INFINITY,
-  validateSearch: validateDictionarySearch,
+  // PROTOTYPE: keeps `variant` beside the query.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): QueryState & { variant?: Variant } => ({
+    ...validateDictionarySearch(search),
+    variant: toVariant(search["variant"]),
+  }),
 });
 
 // 🧩 Component
@@ -71,7 +80,7 @@ export const Route = createFileRoute("/dictionary")({
 function RoutePage(): ReactNode {
   // 🪝 Hooks
   const { data: catalog } = useSuspenseQuery(toCatalogOptions());
-  const search = Route.useSearch();
+  const { variant = "heading", ...search } = Route.useSearch();
   const navigate = Route.useNavigate();
 
   // 🏗 Setup
@@ -81,7 +90,7 @@ function RoutePage(): ReactNode {
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    void navigate({ ...options, search: next });
+    void navigate({ ...options, search: { ...next, variant } });
   };
 
   // ♻️ Lifecycle
@@ -97,6 +106,13 @@ function RoutePage(): ReactNode {
       <DictionaryPage
         catalog={catalog}
         onChange={handleChange}
+        onVariantChange={(next) => {
+          void navigate({
+            replace: true,
+            search: { ...search, variant: next },
+          });
+        }}
+        variant={variant}
         value={search}
       />
     </section>
