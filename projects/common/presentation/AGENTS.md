@@ -305,8 +305,16 @@ step, never in the index.
 ### Query Client
 
 `querying/query-client/` is how a web application reads a GraphQL API:
-`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
-signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createApiReader({ name?, url })` makes `queryApi(document, variables, {
+isBatched?, schema?, signal? })`, which throws an `ApiError` with `message`,
+`code` and `status`; `name` is what a reader is told is unavailable.
+
+Reads with `isBatched` that start within a few milliseconds of each other share
+one request, each keeping its own answer, error and cancellation, up to 10 reads
+or 90 KB. All are answered when the slowest is, so batch only what is shown
+together. Ten groups of Meanderaw, whose API reads them in turn, finished no
+sooner in one request (1.6 s), and the first showed after 1.6 s, not 0.35 s.
+
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
 more, never what the API refuses. `isPassingFailure(error)` is that rule, for code

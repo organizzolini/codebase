@@ -1,9 +1,12 @@
 import { z } from "zod";
 
+import { createApiReader } from "@codebase/presentation";
+
 import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated/operations";
-import type { WaitingOperation } from "./events-api.types";
 
 // 🔐 Private Constants
+
+const environment: Record<string, unknown> = import.meta.env;
 
 // 🔑 Public Constants
 
@@ -33,55 +36,15 @@ export const OPEN_EDGE_TIMES: ReadonlySet<number> = new Set([
  */
 export const DEFAULT_CAELUNDAS_API_URL = "http://localhost:6173/graphql";
 
-/** How long the query client keeps a read nothing uses. */
-export const KEPT_READ_MILLISECONDS = 30 * 60_000;
-
-/** How often a read that may pass is sent again. */
-export const MAXIMUM_RETRIES = 2;
-
-/** The statuses a gateway answers while the API is down or restarting. */
-export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
-  502, 503, 504,
-]);
-
-/** How long a batched operation waits for others to share its request. */
-export const BATCH_MILLISECONDS = 5;
-
-/** The most operations one request holds, well within the API's 100 KB. */
-export const MAXIMUM_BATCH_SIZE = 10;
-
-/** The operations the next batched requests take. */
-export const WAITING_OPERATIONS: WaitingOperation[] = [];
-
-/** One operation's data and first error. */
-const operationSchema = z
-  .object({
-    data: z.unknown().optional(),
-    errors: z.array(z.object({ message: z.string() })).optional(),
-  })
-  .transform(({ data, errors }) => ({ data, message: errors?.[0]?.message }));
-
-/**
- * Reads each operation a response answers, none when not GraphQL.
- */
-export const responseSchema = z
-  .string()
-  .transform((text, context): unknown => {
-    try {
-      return JSON.parse(text);
-    } catch {
-      context.addIssue("Not JSON");
-
-      return z.NEVER;
-    }
-  })
-  .pipe(
-    z.union([
-      z.array(operationSchema),
-      operationSchema.transform((answer) => [answer]),
-    ]),
-  )
-  .catch([]);
+/** Posts a typed document to the Caelundas API. */
+export const queryApi = createApiReader({
+  name: "The calendar service",
+  url: z
+    .string()
+    .min(1)
+    .catch(DEFAULT_CAELUNDAS_API_URL)
+    .parse(environment["VITE_CAELUNDAS_API_URL"]),
+});
 
 /**
  * Validates a `calendarEvents` response's data.

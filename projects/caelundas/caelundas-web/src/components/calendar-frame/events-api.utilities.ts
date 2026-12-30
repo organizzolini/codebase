@@ -1,6 +1,4 @@
-import { noop, QueryClient, QueryObserver } from "@tanstack/react-query";
-import { print } from "graphql";
-import { z } from "zod";
+import { noop, QueryObserver } from "@tanstack/react-query";
 
 import { DATE_FIELD } from "@codebase/presentation";
 
@@ -20,17 +18,7 @@ import {
   PERIODS_BY_SLUG,
 } from "../query-bar/hooks/use-group-query/event-groups.constants";
 
-import {
-  BATCH_MILLISECONDS,
-  calendarEventsSchema,
-  DEFAULT_CAELUNDAS_API_URL,
-  KEPT_READ_MILLISECONDS,
-  MAXIMUM_BATCH_SIZE,
-  MAXIMUM_RETRIES,
-  responseSchema,
-  UNAVAILABLE_STATUSES,
-  WAITING_OPERATIONS,
-} from "./events-api.constants";
+import { calendarEventsSchema, queryApi } from "./events-api.constants";
 
 import type {
   AttributeFieldsFragment,
@@ -39,7 +27,6 @@ import type {
 } from "../../graphql/generated/operations";
 import type { DerivedPeriodId } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
-  ApiOperation,
   AttributeAnswer,
   CalendarEventsCall,
   CalendarEventsRead,
@@ -51,7 +38,7 @@ import type {
   PageQuery,
   ReadOptions,
 } from "./events-api.types";
-import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -62,8 +49,8 @@ export function calendarEventsOptions(
   return {
     queryFn: async ({ signal }): Promise<CalendarEventsRead> => {
       const { calendarEvents } = await queryApi(CalendarEventsDocument, call, {
+        isBatched: true,
         schema: calendarEventsSchema,
-        send: sendTogether,
         signal,
       });
 
@@ -71,23 +58,6 @@ export function calendarEventsOptions(
     },
     queryKey: ["calendarEvents", call],
   };
-}
-
-/** Makes the client that keeps each read, shares those in flight and retries what may pass. */
-export function createQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        gcTime: KEPT_READ_MILLISECONDS,
-        // A browser calling itself offline still sends, so the read fails and Retry shows.
-        networkMode: "always",
-        refetchOnReconnect: false,
-        refetchOnWindowFocus: false,
-        retry: isRetried,
-        staleTime: Number.POSITIVE_INFINITY,
-      },
-    },
-  });
 }
 
 /** Reads the rows `attributes` answers, and the facets they fold into, counting events in `days` or across all events. */
@@ -139,27 +109,6 @@ export function metricCatalogOptions(): ReadOptions<MetricsQuery["metrics"]> {
     },
     queryKey: ["metrics"],
   };
-}
-
-/** Runs a typed GraphQL operation, alone unless `send` says otherwise, throwing the error it answers. */
-export async function queryApi<
-  TResult,
-  TVariables extends Record<string, unknown>,
->(
-  document: TypedDocumentNode<TResult, TVariables>,
-  variables: TVariables,
-  read: Readonly<{
-    schema?: z.ZodType<TResult>;
-    send?: typeof sendAlone;
-    signal?: AbortSignal;
-  }> = {},
-): Promise<TResult> {
-  const { schema = z.custom<TResult>(), send = sendAlone, signal } = read;
-  const answer = await send({ query: print(document), variables }, signal);
-
-  if (answer instanceof Error) throw answer;
-
-  return schema.parse(answer);
 }
 
 /** Reads each `calendarEvents` call through the client, together. */
@@ -285,96 +234,6 @@ function isEventAttribute(row: AttributeFieldsFragment): boolean {
     row.valueType !== "DATE" &&
     (row.isGroupable || row.isSortable || row.isSelectable)
   );
-}
-
-/** Whether to send again: a network failure or a server error, never what the API reports. */
-function isRetried(failureCount: number, error: Error): boolean {
-  return (
-    failureCount < MAXIMUM_RETRIES &&
-    (error instanceof TypeError ||
-      (error.cause instanceof Response && error.cause.status >= 500))
-  );
-}
-
-/** Sends operations to `VITE_CAELUNDAS_API_URL` in one request, answering each with its data or its error. */
-async function postOperations(
-  operations: readonly ApiOperation[],
-  signal?: AbortSignal,
-): Promise<unknown[]> {
-  const environment: Record<string, unknown> = import.meta.env;
-  const url = z
-    .string()
-    .min(1)
-    .catch(DEFAULT_CAELUNDAS_API_URL)
-    .parse(environment["VITE_CAELUNDAS_API_URL"]);
-  const response = await fetch(url, {
-    body: JSON.stringify(operations.length === 1 ? operations[0] : operations),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-    signal: signal ?? null,
-  });
-  const answers = responseSchema.parse(await response.text());
-
-  return operations.map((_operation, at) => {
-    const { data, message } = answers[at] ?? {};
-
-    return response.status < 500 && message === undefined && data !== undefined
-      ? data
-      : new Error(
-          message ??
-            (UNAVAILABLE_STATUSES.has(response.status)
-              ? `The calendar service is unavailable (${response.status}). It may be restarting — try again in a moment.`
-              : `The calendar service did not answer as expected (${response.status}).`),
-          { cause: response },
-        );
-  });
-}
-
-/** Sends one operation in a request of its own. */
-async function sendAlone(
-  operation: ApiOperation,
-  signal?: AbortSignal,
-): Promise<unknown> {
-  const [answer] = await postOperations([operation], signal);
-
-  return answer;
-}
-
-/** Sends one operation in the request of every other sent at about the same time. */
-async function sendTogether(
-  operation: ApiOperation,
-  signal?: AbortSignal,
-): Promise<unknown> {
-  // The first timer sends all that wait; the others then find nothing.
-  setTimeout(sendWaiting, BATCH_MILLISECONDS);
-
-  return new Promise((resolve) => {
-    WAITING_OPERATIONS.push({ operation, resolve, signal });
-  });
-}
-
-/** Sends the operations waiting, in as few requests as the API takes; a request stops once nothing in it is wanted. */
-function sendWaiting(): void {
-  // An aborted one goes unanswered: the query client has already rejected its read.
-  const wanted = WAITING_OPERATIONS.splice(0).filter(
-    ({ signal }) => !signal?.aborted,
-  );
-
-  while (wanted.length > 0) {
-    const batch = wanted.splice(0, MAXIMUM_BATCH_SIZE);
-    const stop = new AbortController();
-    const answers = postOperations(
-      batch.map(({ operation }) => operation),
-      stop.signal,
-    );
-
-    for (const [at, { resolve, signal }] of batch.entries()) {
-      signal?.addEventListener("abort", () => {
-        if (batch.every((sent) => sent.signal?.aborted)) stop.abort();
-      });
-      resolve(answers.then((answered) => answered[at]));
-    }
-  }
 }
 
 /**

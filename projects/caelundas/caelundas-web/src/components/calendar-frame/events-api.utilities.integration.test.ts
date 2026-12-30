@@ -13,10 +13,10 @@ import {
   SkyfieldDocument,
 } from "../../graphql/generated/operations";
 
+import { queryApi } from "./events-api.constants";
 import {
   findEventPage,
   findFacets,
-  queryApi,
   readCalendarEvents,
 } from "./events-api.utilities";
 
