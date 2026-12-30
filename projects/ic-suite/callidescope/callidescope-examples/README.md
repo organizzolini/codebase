@@ -317,8 +317,8 @@ dependency, and the `examples` target names those packages' sources in its
 named there, because this run does not write into them.
 
 `{workspaceRoot}/configuration/**/*.config.ts` is in those `inputs` too, and it
-is not redundant with `shared-globals` — which holds
-`configuration/tsconfig.json` and nothing else. Some reached packages are in the
+is not redundant with `shared-globals` — which holds only the two shared
+TypeScript configurations. Some reached packages are in the
 closure only because a project's own configuration file spreads a root one, and
 the root one imports `@codebase/observability/eslint` or a toolchain's
 `-interface` package. Delete an import there and these reports can lose a whole

@@ -39,49 +39,14 @@ export class MainTipService {
 
   // 🔏 Private Methods
 
-  /** Whether the merge queue holds a group, or cannot be read just now. */
-  private isQueueBusy(): boolean {
-    const listed = this.execution.execute([
-      "git",
-      "ls-remote",
-      "origin",
-      MERGE_QUEUE_BRANCHES,
-    ]);
-
-    if (listed.status !== 0) {
-      console.error(this.execution.stderrOf(listed).trim());
-
-      return true;
-    }
-
-    return listed.stdout.trim() !== "";
-  }
-
   // 🌎 Public Methods
 
   /**
-   * Waits until the merge queue empties, `main` moves, or a group would have
-   * timed out, then reports whether `main` moved.
-   */
-  public async hasMovedAfterQueueWait(base: string): Promise<boolean> {
-    for (let look = 0; look < QUEUE_POLL_LIMIT; look += 1) {
-      if (!this.isQueueBusy() || this.hasMovedFrom(base)) {
-        break;
-      }
-
-      if (look === 0) console.info(WAITING_MESSAGE);
-      await setTimeout(QUEUE_POLL_MILLISECONDS);
-    }
-
-    return this.hasMovedFrom(base);
-  }
-
-  /**
-   * Reports whether the remote's `main` has moved off `base`.
+   * Fetches the remote's `main` and returns its tip.
    *
-   * A failed fetch is not fatal: the comparison against `FETCH_HEAD` decides.
+   * A failed fetch is not fatal: the last fetched tip stands.
    */
-  public hasMovedFrom(base: string): boolean {
+  public fetchTip(): string {
     const fetched = this.execution.execute([
       "git",
       "fetch",
@@ -94,9 +59,26 @@ export class MainTipService {
       console.error(this.execution.stderrOf(fetched).trim());
     }
 
-    const tip = this.execution.execute(["git", "rev-parse", "FETCH_HEAD"]);
+    return this.execution
+      .execute(["git", "rev-parse", "FETCH_HEAD"])
+      .stdout.trim();
+  }
 
-    return tip.stdout.trim() !== base;
+  /**
+   * Waits until the merge queue empties, `main` moves, or a group would have
+   * timed out, then reports whether `main` moved.
+   */
+  public async hasMovedAfterQueueWait(base: string): Promise<boolean> {
+    for (let look = 0; look < QUEUE_POLL_LIMIT; look += 1) {
+      if (!this.isQueueBusy() || this.fetchTip() !== base) {
+        break;
+      }
+
+      if (look === 0) console.info(WAITING_MESSAGE);
+      await setTimeout(QUEUE_POLL_MILLISECONDS);
+    }
+
+    return this.fetchTip() !== base;
   }
 
   /**
@@ -111,6 +93,24 @@ export class MainTipService {
         "git rev-parse HEAD",
       )
       .trim();
+  }
+
+  /** Whether the merge queue holds a group, or cannot be read just now. */
+  public isQueueBusy(): boolean {
+    const listed = this.execution.execute([
+      "git",
+      "ls-remote",
+      "origin",
+      MERGE_QUEUE_BRANCHES,
+    ]);
+
+    if (listed.status !== 0) {
+      console.error(this.execution.stderrOf(listed).trim());
+
+      return true;
+    }
+
+    return listed.stdout.trim() !== "";
   }
 
   /**

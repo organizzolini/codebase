@@ -9,7 +9,9 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   coinagerie_agents["coinagerie-agents"]
   configuration["configuration"]
+  testing["testing"]
   coinagerie_agents --> configuration
+  coinagerie_agents --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class coinagerie_agents subject
 ```

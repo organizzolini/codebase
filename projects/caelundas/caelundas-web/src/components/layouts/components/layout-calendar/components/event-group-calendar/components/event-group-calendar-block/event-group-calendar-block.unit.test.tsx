@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -12,26 +12,26 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const GROUPING = { levels: ["event-subtype", "element"] };
+const GROUPING = { facets: ["event-type", "element"] };
 const FIELDS = createEventGroupFields([
-  facet({
-    id: "event-subtype",
-    name: "Event Subtype",
+  valuedAttribute({
+    id: "event-type",
+    name: "Event Type",
     values: [
-      facetValue({
+      attributeValue({
         count: 1,
-        id: "event-subtype-direction",
-        name: "Direction",
+        id: "event-type-planetary",
+        name: "Planetary",
       }),
-      facetValue({ count: 1, id: "event-subtype-eclipse", name: "Eclipse" }),
+      attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
     ],
   }),
-  facet({
+  valuedAttribute({
     id: "element",
     name: "Element",
     values: [
-      facetValue({ count: 1, id: "Fire", name: "Fire" }),
-      facetValue({ count: 1, id: "Earth", name: "Earth" }),
+      attributeValue({ count: 1, id: "Fire", name: "Fire" }),
+      attributeValue({ count: 1, id: "Earth", name: "Earth" }),
     ],
   }),
 ]);
@@ -41,7 +41,7 @@ function nested(id: string, sub: string): CalendarEventRecord {
     id,
     "2026-03-04T10:00:00Z",
     "2026-03-04T11:00:00Z",
-    ["Direction", "Eclipse"],
+    ["Planetary", "Eclipse"],
   );
 
   return {
@@ -133,7 +133,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         fields={FIELDS}
-        group={{ id: "any", key: "event-subtype-eclipse", label: "Eclipse" }}
+        group={{ id: "any", key: "event-type-eclipse", label: "Eclipse" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}
         timeZone="UTC"

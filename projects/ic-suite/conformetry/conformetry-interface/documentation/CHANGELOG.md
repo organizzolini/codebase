@@ -1,3 +1,19 @@
+## 0.0.160 (2026-12-30)
+
+This was a version bump only for conformetry-interface to align it with other projects, there were no code changes.
+
+## 0.0.159 (2026-12-30)
+
+This was a version bump only for conformetry-interface to align it with other projects, there were no code changes.
+
+## 0.0.158 (2026-12-30)
+
+This was a version bump only for conformetry-interface to align it with other projects, there were no code changes.
+
+## 0.0.157 (2026-12-29)
+
+This was a version bump only for conformetry-interface to align it with other projects, there were no code changes.
+
 ## 0.0.156 (2026-12-27)
 
 This was a version bump only for conformetry-interface to align it with other projects, there were no code changes.

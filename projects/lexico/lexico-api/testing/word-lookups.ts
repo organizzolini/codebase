@@ -1,11 +1,9 @@
 /* cspell:words rosae rosarum */
 
 import {
-  FiniteVerbForm,
   type Form,
   type Inflection,
   Lexeme,
-  NominalForm,
   NounInflection,
   type PartOfSpeech,
   Translation,
@@ -13,6 +11,8 @@ import {
   WordForm,
   WordLexeme,
 } from "@codebase/lexico-db";
+
+import { createNominalForm, createPresentSingular } from "./fixtures/forms";
 
 import type { ObjectLiteral, Repository } from "typeorm";
 
@@ -60,14 +60,14 @@ export async function seedWordLookups(
     partOfSpeech: "noun",
   });
 
-  const sumForm = createThirdPersonSingular();
+  const sumForm = createPresentSingular("third");
   const sum = await seedLexeme(repository, {
     forms: [sumForm],
     lemma: "sum",
     meaning: "to be",
     partOfSpeech: "verb",
   });
-  const edoForm = createThirdPersonSingular();
+  const edoForm = createPresentSingular("third");
   const edo = await seedLexeme(repository, {
     forms: [edoForm],
     lemma: "edo",
@@ -90,28 +90,6 @@ export async function seedWordLookups(
   await repository(Word).softRemove(deleted);
 
   return { deleted, edo, est, rosa, rosae, sum };
-}
-
-/** Builds a nominal form for the given case and number. */
-function createNominalForm(
-  case_: NominalForm["case"],
-  number: NominalForm["number"],
-): NominalForm {
-  const form = new NominalForm();
-  form.case = case_;
-  form.number = number;
-  return form;
-}
-
-/** Builds the third-person singular present indicative active form. */
-function createThirdPersonSingular(): FiniteVerbForm {
-  const form = new FiniteVerbForm();
-  form.mood = "indicative";
-  form.number = "singular";
-  form.person = "third";
-  form.tense = "present";
-  form.voice = "active";
-  return form;
 }
 
 /** Saves a lexeme with its forms and translations, cascading both. */

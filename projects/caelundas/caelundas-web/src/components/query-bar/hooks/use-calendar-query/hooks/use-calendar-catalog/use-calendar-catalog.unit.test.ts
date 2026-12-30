@@ -1,14 +1,14 @@
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { renderHook } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
   SAMPLE_ROWS,
+  valuedAttribute,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import {
   CATALOG,
@@ -34,29 +34,23 @@ const WITHOUT_MOON_OR_MINOR = [
   ["body", "not IS", ["body-moon"]],
 ];
 
-/** The rule keeping events of some kinds. */
-function kinds(...names: string[]): unknown[] {
-  return ["event-subtype", "IS", names.map((name) => `event-subtype-${name}`)];
+/** The rule keeping events of a type. */
+function type(name: string): unknown[] {
+  return ["event-type", "IS", [`event-type-${name}`]];
 }
 
 /** What each view but All Events holds: its rules, groups and sorts. */
 const LINKS = [
   {
-    fields: ["event-subtype", "body"],
+    fields: ["aspect-type", "body"],
     id: "aspects",
-    rules: [
-      kinds("simple-aspect", "compound-aspect"),
-      ...WITHOUT_MOON_OR_MINOR,
-    ],
-    sort: ["event-subtype"],
+    rules: [type("aspect"), ...WITHOUT_MOON_OR_MINOR],
+    sort: ["aspect-type"],
   },
   {
     fields: ["sign", "body"],
     id: OPENING_VIEW_ID,
-    rules: [
-      kinds("sign-transit"),
-      ["sign-portion", "IS", ["sign-portion-whole"]],
-    ],
+    rules: [type("sign"), ["sign-portion", "IS", ["sign-portion-whole"]]],
   },
   {
     fields: ["direction"],
@@ -64,29 +58,29 @@ const LINKS = [
     rules: [["direction", "IS", ["direction"]]],
   },
   {
-    fields: ["event-subtype", "year-division"],
+    fields: ["year-division"],
     id: "solar",
-    rules: [kinds("solar-year", "solar-apsis")],
+    rules: [type("solar")],
   },
   {
-    fields: ["event-subtype"],
+    fields: ["body"],
     id: "terrestrial",
-    rules: [kinds("solar-day", "lunar-day", "twilight")],
+    rules: [type("terrestrial")],
   },
   {
-    fields: ["event-subtype"],
+    fields: ["lunar-phase"],
     id: "lunar",
-    rules: [kinds("lunar-phase", "lunar-apsis")],
+    rules: [type("lunar")],
   },
   {
-    fields: ["synodic-stage", "body"],
+    fields: ["synodic-phase", "body"],
     id: "synodic",
-    rules: [kinds("synodic-phase")],
+    rules: [["synodic-phase", "IS", ["synodic-phase"]]],
   },
   {
-    fields: ["eclipse"],
+    fields: ["eclipse-type"],
     id: "eclipses",
-    rules: [["eclipse", "IS", ["eclipse"]]],
+    rules: [type("eclipse")],
   },
 ];
 
@@ -111,11 +105,11 @@ const slug = (name: string): string =>
 /** The hook's catalog of the sample rows, under a metric catalog. */
 function toCatalog(
   {
-    facets = [],
     grouping,
     layout = "timeline",
     selected,
     sorting,
+    valuedAttributes = [],
   }: Readonly<
     Partial<UseCalendarCatalogProperties> & { selected?: readonly string[] }
   > = {},
@@ -125,11 +119,11 @@ function toCatalog(
     () =>
       useCalendarCatalog({
         attributes: SAMPLE_ROWS,
-        facets,
         grouping,
         layout,
         selecting: selected && { attributes: [], metrics: selected },
         sorting,
+        valuedAttributes,
       }),
     {
       wrapper: ({ children }: PropsWithChildren) =>
@@ -149,7 +143,11 @@ describe(useCalendarCatalog, () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
       () =>
-        useCalendarCatalog({ attributes: [], facets: [], layout: "timeline" }),
+        useCalendarCatalog({
+          attributes: [],
+          layout: "timeline",
+          valuedAttributes: [],
+        }),
       { wrapper },
     );
 
@@ -183,8 +181,8 @@ describe(useCalendarCatalog, () => {
           ...rules,
           ["temporality", "not IS", ["temporality-boundary"]],
         ]);
-        expect(search?.grouping?.levels).toStrictEqual(fields);
-        expect(search?.sorting?.levels).toStrictEqual(
+        expect(search?.grouping?.facets).toStrictEqual(fields);
+        expect(search?.sorting?.facets).toStrictEqual(
           sort.map((field) => ({ field, order: "ASCENDING" })),
         );
       },
@@ -227,9 +225,7 @@ describe(useCalendarCatalog, () => {
       );
 
       expect(keys.size).toBeGreaterThan(0);
-      expect(written(/["'`](event-subtype-[a-z-]+)["'`]/gu)).not.toStrictEqual(
-        [],
-      );
+      expect(written(/["'`](event-type-[a-z-]+)["'`]/gu)).not.toStrictEqual([]);
       expect(unknown).toStrictEqual([]);
     });
 
@@ -306,7 +302,7 @@ describe(useCalendarCatalog, () => {
 
     it("offers the layout's displays, comparing disabled while grouped by dates", () => {
       const compare = toCatalog({
-        grouping: { levels: ["end-day"] },
+        grouping: { facets: ["end-day"] },
         layout: "charts",
       }).displays[2];
 
@@ -317,11 +313,28 @@ describe(useCalendarCatalog, () => {
   describe("its view options", () => {
     it("writes what a view holds, leaving out a filter of no rules", () => {
       const [eclipses, everything] = toCatalog({
-        facets: [
-          facet({
-            id: "eclipse",
-            name: "Eclipse",
-            values: [facetValue({ count: 1, id: "eclipse", name: "Eclipse" })],
+        valuedAttributes: [
+          valuedAttribute({
+            id: "event-type",
+            name: "Event Type",
+            values: [
+              attributeValue({
+                count: 1,
+                id: "event-type-eclipse",
+                name: "Eclipse",
+              }),
+            ],
+          }),
+          valuedAttribute({
+            id: "eclipse-type",
+            name: "Eclipse Type",
+            values: [
+              attributeValue({
+                count: 1,
+                id: "eclipse-type-total-solar",
+                name: "Total Solar",
+              }),
+            ],
           }),
         ],
       }).views.toSorted((left, right) => right.slug.localeCompare(left.slug));
@@ -333,13 +346,33 @@ describe(useCalendarCatalog, () => {
       });
       expect(everything?.query).not.toHaveProperty("filtering");
       expect(eclipses).toMatchObject({
-        query: { grouping: { levels: ["eclipse"] } },
+        query: { grouping: { facets: ["eclipse-type"] } },
         slug: "eclipses",
       });
     });
   });
 
   describe("its icons", () => {
+    it.each([
+      ["calendar-year", "years-icon.svg"],
+      ["calendar-month", "months-icon.svg"],
+      ["calendar-week", "weeks-icon.svg"],
+      ["calendar-day", "days-icon.svg"],
+      ["timeline-year", "years-icon.svg"],
+      ["timeline-month", "months-icon.svg"],
+      ["timeline-week", "weeks-icon.svg"],
+      ["timeline-day", "days-icon.svg"],
+    ])("draws the layout %s with its period's glyph", (layout, iconFile) => {
+      const option = toCatalog()
+        .layouts.flatMap(({ children = [] }) => children)
+        .find(({ slug }) => slug === layout);
+      const { container } = render(createElement("div", null, option?.icon));
+
+      expect(
+        container.querySelector<HTMLElement>("[data-icon]")?.dataset["icon"],
+      ).toBe(iconFile);
+    });
+
     it("draws a sort's own icon, else the attribute's, and none for a bare root", () => {
       const catalog = toCatalog({ layout: "calendar-month" });
       const attributes = catalog.attributes;

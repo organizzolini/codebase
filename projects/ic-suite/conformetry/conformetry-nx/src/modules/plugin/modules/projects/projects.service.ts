@@ -6,6 +6,8 @@ import { readJsonFile, readProjectConfiguration } from "@nx/devkit";
 
 import { WorkspaceProjectService } from "@codebase/processes";
 
+import { NX_CONFIGURATION_FILENAME } from "../../../options/options.constants";
+
 import {
   PACKAGE_JSON_FILENAME,
   packageJsonSchema,
@@ -22,7 +24,7 @@ import type {
 } from "./projects.types";
 
 /**
- * Reads the workspace's projects straight from their manifests.
+ * Reads the workspace's `nx.json`, and its projects straight from their manifests.
  *
  * Not from the project graph, which some callers cannot build. Sharing one implementation keeps the emitted plugin byte-identical however it was produced.
  */
@@ -80,6 +82,18 @@ export class ProjectsService {
       .listProjects(workspaceRoot)
       .map((root) => this.readProject({ root, workspaceRoot }))
       .toSorted((left, right) => left.name.localeCompare(right.name));
+  }
+
+  /** Reads the workspace's `nx.json`, or nothing when there is none. */
+  public readNxConfiguration(workspaceRoot: string): unknown {
+    const nxConfigurationPath = path.resolve(
+      workspaceRoot,
+      NX_CONFIGURATION_FILENAME,
+    );
+
+    return existsSync(nxConfigurationPath)
+      ? readJsonFile(nxConfigurationPath)
+      : undefined;
   }
 
   /**

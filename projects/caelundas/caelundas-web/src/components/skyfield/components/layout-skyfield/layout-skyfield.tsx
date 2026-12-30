@@ -24,6 +24,8 @@ import type { ReactNode } from "react";
 export interface LayoutSkyfieldProperties {
   anchor?: Date | undefined;
   className?: string;
+  /** Covers a phone's whole screen, as the sky behind it does. */
+  compact?: boolean;
   events?: readonly CalendarEventRecord[] | undefined;
   lastDay?: string | undefined;
   onNavigationChange?: ((navigation: DateRangeNavigation) => void) | undefined;
@@ -42,6 +44,7 @@ export function LayoutSkyfield(
   const {
     anchor = DEFAULT_SKYFIELD_ANCHOR,
     className,
+    compact,
     events = [],
     lastDay,
     onNavigationChange,
@@ -110,7 +113,7 @@ export function LayoutSkyfield(
       <div
         ref={surfaceReference}
         aria-label="Interactive skyfield"
-        className={`relative size-full touch-none select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`${compact ? "fixed inset-0" : "relative size-full"} touch-none select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
         data-testid="skyfield-explorer-surface"
         onPointerCancel={onPointerCancel}
         onPointerDown={onPointerDown}

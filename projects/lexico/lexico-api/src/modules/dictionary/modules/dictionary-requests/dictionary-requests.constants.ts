@@ -4,7 +4,7 @@ import { ATTRIBUTE_ROWS } from "../attributes/attributes.constants";
 
 // 🔑 Public Constants
 
-/** The roots, and the attributes each stands for as a grouping level. */
+/** The roots, and the attributes each stands for as a grouping facet. */
 export const ROOT_ROWS = ATTRIBUTE_ROWS.filter(
   ({ isGroupable, parents }) => isGroupable || parents.length === 0,
 );

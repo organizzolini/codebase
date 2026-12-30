@@ -1,5 +1,5 @@
 import type {
-  SortLevelInput,
+  SortingFacetInput,
   SortOrder,
 } from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
@@ -19,9 +19,9 @@ export interface UseTableColumnHeadsResult {
    * The sorts without the column's.
    */
   clearColumnSort: (
-    sort: readonly SortLevelInput[],
+    sort: readonly SortingFacetInput[],
     column: TableColumn,
-  ) => SortLevelInput[] | undefined;
+  ) => SortingFacetInput[] | undefined;
   /**
    * What a header's menu does: sort, move, and deselect the column.
    */
@@ -37,15 +37,15 @@ export interface UseTableColumnHeadsResult {
    * The direction the column is the primary sort in.
    */
   getSortDirection: (
-    sort: readonly SortLevelInput[],
+    sort: readonly SortingFacetInput[],
     column: TableColumn,
   ) => SortOrder | undefined;
   /**
    * The sorts with the column's put first in a direction.
    */
   setColumnSort: (
-    sort: readonly SortLevelInput[],
+    sort: readonly SortingFacetInput[],
     column: TableColumn,
     direction: SortOrder,
-  ) => SortLevelInput[];
+  ) => SortingFacetInput[];
 }

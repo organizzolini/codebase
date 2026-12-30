@@ -184,14 +184,6 @@ export class PostgresqlErdRenderService {
 
   // 🌎 Public Methods
 
-  /** Returns whether the current markdown exactly matches the generated block. */
-  isPostgresqlErdMarkdownCurrent(
-    content: string,
-    model: PostgresqlErdModel,
-  ): boolean {
-    return this.splicePostgresqlErdMarkdown(content, model) === content;
-  }
-
   /** Renders the validated model as Mermaid ER diagram source. */
   renderPostgresqlErdModel(model: PostgresqlErdModel): string {
     const entities = model.entities.filter((entity) =>

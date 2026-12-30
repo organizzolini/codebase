@@ -1,6 +1,6 @@
-import { noop, QueryClient, QueryObserver } from "@tanstack/react-query";
-import { print } from "graphql";
-import { z } from "zod";
+import { noop, QueryObserver } from "@tanstack/react-query";
+
+import { DATE_FIELD } from "@codebase/presentation";
 
 import {
   AttributesDocument,
@@ -10,27 +10,15 @@ import {
 import {
   mapCalendarEventsResult,
   toCalendarEventsInput,
-} from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
-import {
-  BASE_COLUMNS,
-  DEFAULT_COLUMN_IDS,
-} from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+} from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import {
   DERIVED_PERIOD_DESCRIPTIONS,
   DERIVED_PERIOD_ICONS,
   EVENT_TIME_LOOKS,
   PERIODS_BY_SLUG,
 } from "../query-bar/hooks/use-group-query/event-groups.constants";
-import { DATE_FIELD } from "../query-bar/query-string.constants";
 
-import {
-  calendarEventsSchema,
-  DEFAULT_CAELUNDAS_API_URL,
-  KEPT_READ_MILLISECONDS,
-  MAXIMUM_RETRIES,
-  responseSchema,
-  UNAVAILABLE_STATUSES,
-} from "./events-api.constants";
+import { calendarEventsSchema, queryApi } from "./events-api.constants";
 
 import type {
   AttributeFieldsFragment,
@@ -40,29 +28,63 @@ import type {
 import type { DerivedPeriodId } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   AttributeAnswer,
+  AttributeValue,
   CalendarEventsCall,
   CalendarEventsRead,
   EventFieldFragment,
   EventPageRead,
-  EventsDataset,
-  EventSelectionInput,
   EventsReadQuery,
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
   PageQuery,
   ReadOptions,
+  ValuedAttribute,
 } from "./events-api.types";
-import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
-/** One `calendarEvents` call, keyed by what it sends. */
+/** The attributes, counted over `days` or across all events. */
+export function attributesOptions(
+  days?: readonly [string, string],
+): ReadOptions<AttributeAnswer> {
+  return {
+    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
+      const { attributes }: AttributesQuery = await queryApi(
+        AttributesDocument,
+        days === undefined
+          ? {}
+          : {
+              filtering: {
+                root: {
+                  condition: {
+                    field: DATE_FIELD,
+                    operator: "BETWEEN",
+                    values: [...days],
+                  },
+                },
+              },
+            },
+        { signal },
+      );
+
+      // Folded once a read, and kept with the rows.
+      return {
+        attributes: attributes.attributes,
+        timezone: attributes.timezone,
+        valuedAttributes: toValuedAttributes(attributes.attributes),
+      };
+    },
+    queryKey: ["attributes", days],
+  };
+}
+
+/** One `calendarEvents` call, keyed by what it sends, in one request with those made beside it. */
 export function calendarEventsOptions(
   call: CalendarEventsCall,
 ): ReadOptions<CalendarEventsRead> {
   return {
     queryFn: async ({ signal }): Promise<CalendarEventsRead> => {
       const { calendarEvents } = await queryApi(CalendarEventsDocument, call, {
+        isBatched: true,
         schema: calendarEventsSchema,
         signal,
       });
@@ -73,66 +95,13 @@ export function calendarEventsOptions(
   };
 }
 
-/** Makes the client that keeps each read, shares those in flight and retries what may pass. */
-export function createQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        gcTime: KEPT_READ_MILLISECONDS,
-        // A browser calling itself offline still sends, so the read fails and Retry shows.
-        networkMode: "always",
-        refetchOnReconnect: false,
-        refetchOnWindowFocus: false,
-        retry: isRetried,
-        staleTime: Number.POSITIVE_INFINITY,
-      },
-    },
-  });
-}
-
-/** Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when empty. */
-export async function describeDataset(
-  client: QueryClient,
-  signal?: AbortSignal,
-): Promise<EventsDataset | null> {
-  const [answer] = await readCalendarEvents(
-    client,
-    [
-      {
-        metrics: ["events", "first-start", "last-start"],
-        query: { pagination: { page: 1, size: 1 } },
-      },
-    ],
-    signal,
-  );
-  const values = new Map(
-    answer?.values.map((item) => [item.metric, item.value]),
-  );
-  const count = values.get("events");
-  const firstStart = values.get("first-start");
-  const lastStart = values.get("last-start");
-
-  return answer &&
-    typeof count === "number" &&
-    count > 0 &&
-    typeof firstStart === "number" &&
-    typeof lastStart === "number"
-    ? {
-        count,
-        end: new Date(lastStart),
-        start: new Date(firstStart),
-        timezone: answer.timezone,
-      }
-    : null;
-}
-
-/** Reads the rows `attributes` answers, and the facets they fold into, counting events in `days` or across all events. */
+/** Reads the rows `attributes` answers, and the valued attributes they fold into, counting events in `days` or across all events. */
 export async function findAttributes(
   client: QueryClient,
   days?: readonly [string, string],
   signal?: AbortSignal,
 ): Promise<AttributeAnswer> {
-  return readShared(client, facetsOptions(days), signal);
+  return readShared(client, attributesOptions(days), signal);
 }
 
 /** Reads one page of events through `calendarEvents`. */
@@ -155,23 +124,14 @@ export async function findEventPage(
 }
 
 /** Reads attributes and their values through `attributes`, counting events in `days` or across all events. */
-export async function findFacets(
+export async function findValuedAttributes(
   client: QueryClient,
   days?: readonly [string, string],
   signal?: AbortSignal,
-): Promise<FacetFieldsFragment[]> {
-  const { facets } = await findAttributes(client, days, signal);
+): Promise<ValuedAttribute[]> {
+  const { valuedAttributes } = await findAttributes(client, days, signal);
 
-  return facets;
-}
-
-/** The ids of the columns the table shows: the link's, else the defaults. */
-export function getSelectedColumnIds(
-  columns: readonly string[] | undefined,
-): readonly string[] {
-  return columns === undefined || columns.length === 0
-    ? DEFAULT_COLUMN_IDS
-    : columns;
+  return valuedAttributes;
 }
 
 /** The metric catalog, as `metrics` answers it. */
@@ -184,45 +144,6 @@ export function metricCatalogOptions(): ReadOptions<MetricsQuery["metrics"]> {
     },
     queryKey: ["metrics"],
   };
-}
-
-/** Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports, else what its status says. */
-export async function queryApi<
-  TResult,
-  TVariables extends Record<string, unknown>,
->(
-  document: TypedDocumentNode<TResult, TVariables>,
-  variables: TVariables,
-  read: Readonly<{ schema?: z.ZodType<TResult>; signal?: AbortSignal }> = {},
-): Promise<TResult> {
-  // What is left of `read` goes to `fetch`: its signal.
-  const { schema = z.custom<TResult>(), ...init } = read;
-  const environment: Record<string, unknown> = import.meta.env;
-  const url = z
-    .string()
-    .min(1)
-    .catch(DEFAULT_CAELUNDAS_API_URL)
-    .parse(environment["VITE_CAELUNDAS_API_URL"]);
-  const response = await fetch(url, {
-    ...init,
-    body: JSON.stringify({ query: print(document), variables }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  });
-
-  const { data, message } = responseSchema.parse(await response.text());
-
-  if (response.ok && message === undefined && data !== undefined) {
-    return schema.parse(data);
-  }
-
-  throw new Error(
-    message ??
-      (UNAVAILABLE_STATUSES.has(response.status)
-        ? `The calendar service is unavailable (${response.status}). It may be restarting — try again in a moment.`
-        : `The calendar service did not answer as expected (${response.status}).`),
-    { cause: response },
-  );
 }
 
 /** Reads each `calendarEvents` call through the client, together. */
@@ -272,31 +193,14 @@ export async function readShared<TData>(
   }
 }
 
-/** The table's selection: the columns shown and, unless colors read every attribute, the values of the attribute columns shown. */
-export function toEventSelectInput(
-  columns: readonly string[] | undefined,
-  isColored: boolean,
-): EventSelectionInput {
-  const selected = getSelectedColumnIds(columns);
-  const baseIds = new Set<string>(BASE_COLUMNS.map((column) => column.id));
-  const chosen = selected.filter((id) => baseIds.has(id));
-
-  return isColored
-    ? { columns: chosen }
-    : {
-        attributes: selected.filter((id) => !baseIds.has(id)),
-        columns: chosen,
-      };
-}
-
 /** Folds the answer's flat rows into each attribute with its values, then each date's groups. */
-export function toFacets(
+export function toValuedAttributes(
   rows: readonly AttributeFieldsFragment[],
-): FacetFieldsFragment[] {
+): ValuedAttribute[] {
   const roots = new Set<string>();
   const groupable = new Set<string>();
-  const values = new Map<string, FacetValueFieldsFragment[]>();
-  const facets: FacetFieldsFragment[] = [];
+  const values = new Map<string, AttributeValue[]>();
+  const valuedAttributes: ValuedAttribute[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow. Roots come first, then attributes, then values.
   for (const row of rows) {
@@ -307,56 +211,22 @@ export function toFacets(
     } else if (!roots.has(parent.slug)) {
       values
         .get(parent.slug)
-        ?.push(toFacetValue(row, groupable.has(parent.slug)));
+        ?.push(toAttributeValue(row, groupable.has(parent.slug)));
     } else if (isEventAttribute(row)) {
-      const list: FacetValueFieldsFragment[] = [];
+      const list: AttributeValue[] = [];
 
       values.set(row.slug, list);
       if (row.isGroupable) groupable.add(row.slug);
-      facets.push(toFacet(row, list));
+      valuedAttributes.push(toValuedAttribute(row, list));
     }
   }
 
-  facets.push(...toDateFacets(rows));
+  valuedAttributes.push(...toDateAttributes(rows));
 
-  return facets;
+  return valuedAttributes;
 }
 
 // 🔏 Private Functions
-
-/** The attributes, counted over `days` or across all events. */
-function facetsOptions(
-  days?: readonly [string, string],
-): ReadOptions<AttributeAnswer> {
-  return {
-    queryFn: async ({ signal }): Promise<AttributeAnswer> => {
-      const { attributes }: AttributesQuery = await queryApi(
-        AttributesDocument,
-        days === undefined
-          ? {}
-          : {
-              filtering: {
-                root: {
-                  condition: {
-                    field: DATE_FIELD,
-                    operator: "BETWEEN",
-                    values: [...days],
-                  },
-                },
-              },
-            },
-        { signal },
-      );
-
-      // Folded once a read, and kept with the rows.
-      return {
-        attributes: attributes.attributes,
-        facets: toFacets(attributes.attributes),
-      };
-    },
-    queryKey: ["attributes", days],
-  };
-}
 
 /** Whether a row is an attribute of an event: one only a filter takes, such as Text, is not. */
 function isEventAttribute(row: AttributeFieldsFragment): boolean {
@@ -366,23 +236,22 @@ function isEventAttribute(row: AttributeFieldsFragment): boolean {
   );
 }
 
-/** Whether to send again: a network failure or a server error, never what the API reports. */
-function isRetried(failureCount: number, error: Error): boolean {
-  return (
-    failureCount < MAXIMUM_RETRIES &&
-    (error instanceof TypeError ||
-      (error.cause instanceof Response && error.cause.status >= 500))
-  );
+/** A row in the shape menus read a value in: its attribute groups by it. */
+function toAttributeValue(
+  row: AttributeFieldsFragment,
+  isGroupable: boolean,
+): AttributeValue {
+  return { ...toSharedFields(row), count: row.count ?? 0, isGroupable };
 }
 
 /**
  * A date group: always groupable, never selected or sorted by, nor filtered by.
  */
-function toDateFacet(
+function toDateAttribute(
   eventField: EventFieldFragment,
   { name: periodName, slug: id }: Readonly<{ name: string; slug: string }>,
   period: DerivedPeriodId,
-): FacetFieldsFragment {
+): ValuedAttribute {
   const verb = EVENT_TIME_LOOKS[eventField.slug]?.verb;
 
   return {
@@ -408,10 +277,10 @@ function toDateFacet(
 }
 
 /** The date groups of the rows that are dates: each step the site can key, in the answer's order. */
-function toDateFacets(
+function toDateAttributes(
   rows: readonly AttributeFieldsFragment[],
-): FacetFieldsFragment[] {
-  const facets: FacetFieldsFragment[] = [];
+): ValuedAttribute[] {
+  const valuedAttributes: ValuedAttribute[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const row of rows) {
@@ -423,12 +292,12 @@ function toDateFacets(
       const period = PERIODS_BY_SLUG.get(step.slug);
 
       if (period !== undefined) {
-        facets.push(toDateFacet(eventField, step, period));
+        valuedAttributes.push(toDateAttribute(eventField, step, period));
       }
     }
   }
 
-  return facets;
+  return valuedAttributes;
 }
 
 /** What a row says of a field of the event itself. */
@@ -443,28 +312,10 @@ function toEventField(row: AttributeFieldsFragment): EventFieldFragment {
   };
 }
 
-/** An attribute's row, holding its values; a stepped one is also a field of the event. */
-function toFacet(
-  row: AttributeFieldsFragment,
-  values: FacetValueFieldsFragment[],
-): FacetFieldsFragment {
-  const facet = { ...toFacetFields(row), isDerived: false, values };
-
-  // The event's own column and sort stand for it in Select and Sort.
-  return row.groupingSteps.length > 0 || row.valueType === "DURATION"
-    ? {
-        ...facet,
-        eventField: toEventField(row),
-        isSelectable: false,
-        isSortable: false,
-      }
-    : facet;
-}
-
 /** What a field and a value alike take from their row. */
-function toFacetFields(
+function toSharedFields(
   row: AttributeFieldsFragment,
-): Omit<FacetValueFieldsFragment, "count"> {
+): Omit<AttributeValue, "count"> {
   return {
     icon: row.icon,
     id: row.slug,
@@ -479,10 +330,20 @@ function toFacetFields(
   };
 }
 
-/** A row in the shape menus read a value in: its attribute groups by it. */
-function toFacetValue(
+/** An attribute's row, holding its values; a stepped one is also a field of the event. */
+function toValuedAttribute(
   row: AttributeFieldsFragment,
-  isGroupable: boolean,
-): FacetValueFieldsFragment {
-  return { ...toFacetFields(row), count: row.count ?? 0, isGroupable };
+  values: AttributeValue[],
+): ValuedAttribute {
+  const valuedAttribute = { ...toSharedFields(row), isDerived: false, values };
+
+  // The event's own column and sort stand for it in Select and Sort.
+  return row.groupingSteps.length > 0 || row.valueType === "DURATION"
+    ? {
+        ...valuedAttribute,
+        eventField: toEventField(row),
+        isSelectable: false,
+        isSortable: false,
+      }
+    : valuedAttribute;
 }

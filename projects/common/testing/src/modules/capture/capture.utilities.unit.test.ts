@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   captureExitCode,
   captureOutput,
+  captureStandardOutput,
   expectProcessExitOne,
   mockProcessExit,
+  mockStandardInputTerminal,
   overrideEnvironment,
 } from "./capture.utilities";
 
@@ -49,6 +51,33 @@ describe("capture", () => {
     });
   });
 
+  describe(captureStandardOutput, () => {
+    it("returns what the action wrote to standard output, then hands the stream back", async () => {
+      const write = process.stdout.write;
+      const output = await captureStandardOutput(async () => {
+        process.stdout.write("first ");
+        process.stdout.write(Buffer.from("second"));
+        await Promise.resolve();
+      });
+
+      expect(output).toBe("first second");
+      expect(process.stdout.write).toBe(write);
+    });
+
+    it("hands the stream back when the action fails, and lets the error through", async () => {
+      const write = process.stdout.write;
+
+      await expect(
+        captureStandardOutput(async () => {
+          await Promise.resolve();
+          throw new Error("boom");
+        }),
+      ).rejects.toThrow("boom");
+
+      expect(process.stdout.write).toBe(write);
+    });
+  });
+
   describe(captureExitCode, () => {
     const realExitCode = process.exitCode;
 
@@ -84,6 +113,50 @@ describe("capture", () => {
 
       expect(() => process.exit(1)).toThrow("process.exit:1");
       expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+  });
+
+  describe(mockStandardInputTerminal, () => {
+    const original = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+    const setStandardInputTerminal = mockStandardInputTerminal();
+
+    it.each([true, false])("reads as a terminal: %s", (isTerminal) => {
+      setStandardInputTerminal(isTerminal);
+
+      expect(process.stdin.isTTY).toBe(isTerminal);
+    });
+
+    it("is back to the original afterwards", () => {
+      expect(
+        Object.getOwnPropertyDescriptor(process.stdin, "isTTY"),
+      ).toStrictEqual(original);
+    });
+  });
+
+  describe("standard input that already reads as a terminal", () => {
+    let setStandardInputTerminal: (isTerminal: boolean) => void;
+
+    beforeAll(() => {
+      Object.defineProperty(process.stdin, "isTTY", {
+        configurable: true,
+        value: true,
+        writable: true,
+      });
+      setStandardInputTerminal = mockStandardInputTerminal();
+    });
+
+    afterAll(() => {
+      Reflect.deleteProperty(process.stdin, "isTTY");
+    });
+
+    it("reads as set for the test", () => {
+      setStandardInputTerminal(false);
+
+      expect(process.stdin.isTTY).toBe(false);
+    });
+
+    it("reads as it did afterwards", () => {
+      expect(process.stdin.isTTY).toBe(true);
     });
   });
 

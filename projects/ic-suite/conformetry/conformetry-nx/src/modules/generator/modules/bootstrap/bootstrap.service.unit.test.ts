@@ -25,6 +25,7 @@ import { BootstrapService } from "./bootstrap.service";
 // tested there; what this service owns is putting them where Nx looks.
 
 const emitPlugin = vi.fn<GeneratorService["emitPlugin"]>();
+const readNxConfiguration = vi.fn<ProjectsService["readNxConfiguration"]>();
 const resolveConfigurationPath =
   vi.fn<OptionsService["resolveConfigurationPath"]>();
 
@@ -59,6 +60,7 @@ describe(BootstrapService, () => {
           provide: ProjectsService,
           useValue: createMock<ProjectsService>({
             listWorkspaceProjects: () => [],
+            readNxConfiguration,
           }),
         },
       ],
@@ -189,11 +191,7 @@ describe(BootstrapService, () => {
         ],
       };
 
-      writeFileSync(
-        path.join(workspaceRoot, "nx.json"),
-        JSON.stringify(nxConfiguration),
-        "utf8",
-      );
+      readNxConfiguration.mockReturnValue(nxConfiguration);
       resolveConfigurationPath.mockReturnValue(
         "elsewhere/conformetry.config.ts",
       );
@@ -201,6 +199,7 @@ describe(BootstrapService, () => {
       await service.bootstrap(workspaceRoot);
 
       // A postinstall gets no options from Nx, so the registration is read.
+      expect(readNxConfiguration).toHaveBeenCalledWith(workspaceRoot);
       expect(resolveConfigurationPath).toHaveBeenCalledWith(
         expect.objectContaining({ nxConfiguration }),
       );
@@ -216,6 +215,7 @@ describe(BootstrapService, () => {
     });
 
     it("refuses to emit when the workspace has no nx.json to read a path from", async () => {
+      readNxConfiguration.mockReturnValue(undefined);
       resolveConfigurationPath.mockImplementation(() => {
         throw new Error('The "configurationPath" option is required');
       });

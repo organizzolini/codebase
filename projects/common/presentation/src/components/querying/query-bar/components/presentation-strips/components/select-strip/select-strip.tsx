@@ -1,9 +1,8 @@
-import { ListChecks } from "lucide-react";
-
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
+import { STRIP_ICONS, STRIP_MENUS } from "../../../../query-bar.constants";
 import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
@@ -20,7 +19,7 @@ import type { ReactNode } from "react";
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, icon = ListChecks } = properties;
+  const { catalog, className, icon = STRIP_ICONS.select } = properties;
 
   // 🪝 Hooks
   const attributeIndex = useAttributeIndex();
@@ -98,7 +97,7 @@ export function SelectStrip(
     <QueryStrip
       added={properties.facets}
       className={className}
-      menus={properties.menus}
+      menus={{ ...STRIP_MENUS.select, ...properties.menus }}
       model={{
         facets,
         icon,

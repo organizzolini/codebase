@@ -29,6 +29,15 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
+/** Writes a listing to standard output, or reports why there is none. */
+export const reportListing = (
+  logger: LoggerService,
+  listing: string | { rejection: RunRejection },
+): void => {
+  if (typeof listing === "string") console.info(listing);
+  else reportRejection(logger, listing.rejection);
+};
+
 /** Logs why a run was refused, and fails the command. */
 export const reportRejection = (
   logger: LoggerService,

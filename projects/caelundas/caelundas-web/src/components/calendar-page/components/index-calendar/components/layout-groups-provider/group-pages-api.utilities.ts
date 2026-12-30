@@ -1,209 +1,142 @@
-import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
+import { COUNT_PAGE_SIZE } from "../../../../../calendar-frame/events-api.constants";
+import {
+  calendarEventsOptions,
+  readCalendarEvents,
+  readShared,
+} from "../../../../../calendar-frame/events-api.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { toPlacedRead } from "../calendar-providers/hooks/use-open-query/open-places.utilities";
 
+import { toCalendarEventsInput } from "./hooks/use-group-facets/calendar-events-api.utilities";
 import {
-  listClauses,
-  toCalendarEventsInput,
-} from "./hooks/use-group-levels/calendar-events-api.utilities";
-import {
-  applyExtraAnswers,
-  buildExtraCalls,
+  applyCounts,
   parseGroupPath,
+  toCountCalls,
   toPathSlugs,
-} from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-extras.utilities";
-import { appendCountCalls } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
-import { toGroupPages } from "./hooks/use-group-levels/use-group-levels.utilities";
+} from "./hooks/use-group-facets/hooks/use-open-group-reads/calendar-group-extras.utilities";
+import { toGroupPage } from "./hooks/use-group-facets/use-group-facets.utilities";
 
 import type {
   BatchTarget,
   CalendarEventsCall,
-  CalendarEventsRead,
+  CalendarGroupRead,
   EventPageRead,
   GroupBatchRead,
+  GroupPageRead,
   OpenGroupCallContext,
   OpenGroupStep,
 } from "../../../../../calendar-frame/events-api.types";
-import type { GroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupFacetsQuery } from "./hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
+/** Reads one page of the groups beneath a parent, with the period before when compared, and their counts. */
+export async function readFacet(
+  client: QueryClient,
+  query: GroupFacetsQuery,
+  { page, parent, signal }: BatchTarget,
+): Promise<GroupPageRead> {
+  const { extras } = query;
+  const pagination = { page, size: query.pageSize ?? DEFAULT_PAGE_SIZE };
+  const base = toCalendarEventsInput(query);
+  const call = toOpenGroupCall({ base, pagination }, parent);
+  const calls = [call];
+  const counts: Promise<CalendarGroupRead[]>[] = [];
+
+  for (const count of toCountCalls(call, extras)) {
+    counts.push(readCountRows(client, count, signal));
+  }
+
+  if (extras?.compareToPrevious) {
+    const before = toCalendarEventsInput({ ...query, previousPeriod: true });
+
+    calls.push(toOpenGroupCall({ base: before, pagination }, parent));
+  }
+
+  const [[current, previous], rows] = await Promise.all([
+    readCalendarEvents(client, calls, signal),
+    Promise.all(counts),
+  ]);
+  const facet = toGroupPage({ current, previous }, parent, query);
+
+  applyCounts(facet.nodes, rows, extras);
+
+  return facet;
+}
+
 /**
- * Reads group levels and leaf event pages together through `calendarEvents`,
- * with a follow-up for further counts.
+ * Reads pages of group facets, with what each group counts, and of open groups' events, together.
  */
 export async function readGroupBatch(
   client: QueryClient,
-  query: GroupLevelsQuery,
+  query: GroupFacetsQuery,
   options: Readonly<{
     events: readonly BatchTarget[];
-    levels: readonly BatchTarget[];
+    facets: readonly BatchTarget[];
     signal?: AbortSignal | undefined;
   }>,
 ): Promise<GroupBatchRead> {
-  const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
-  const bases = {
-    current: toCalendarEventsInput(query),
-    previous: query.extras?.compareToPrevious
-      ? toCalendarEventsInput({
-          ...query,
-          previousPeriod: true,
-        })
-      : undefined,
-  };
-  const plan = {
-    calls: [] as CalendarEventsCall[],
-    counts: [] as CalendarEventsCall[],
-    eventSlots: [] as { index: number; parent: string }[],
-    levelSlots: [] as {
-      countFrom: number;
-      countTo: number;
-      currentIndex: number;
-      parent: string;
-      previousIndex?: number;
-    }[],
-  };
+  const { signal } = options;
+  const facets: Promise<GroupPageRead>[] = [];
+  const events: Promise<GroupBatchRead["events"][number]>[] = [];
 
-  for (const target of options.levels) {
-    const at = {
-      countFrom: plan.counts.length,
-      currentIndex: plan.calls.length,
-    };
-
-    plan.calls.push(
-      toOpenGroupCall(
-        {
-          ...query,
-          base: bases.current,
-          extras: query.extras,
-          pagination: { page: target.page, size },
-        },
-        target.parent,
-        plan.counts,
-      ),
-      ...(bases.previous
-        ? [
-            toOpenGroupCall(
-              {
-                ...query,
-                base: bases.previous,
-                pagination: { page: target.page, size },
-              },
-              target.parent,
-            ),
-          ]
-        : []),
-    );
-    plan.levelSlots.push({
-      ...at,
-      countTo: plan.counts.length,
-      parent: target.parent,
-      ...(bases.previous ? { previousIndex: at.currentIndex + 1 } : {}),
-    });
+  // Loops rather than mapping callbacks keep the call stacks shallow.
+  for (const target of options.facets) {
+    facets.push(readFacet(client, query, { ...target, signal }));
   }
 
   for (const target of options.events) {
-    plan.eventSlots.push({
-      index:
-        plan.calls.push(
-          toOpenGroupCall(
-            {
-              ...query,
-              base: toCalendarEventsInput({
-                ...query,
-                extras: undefined,
-                ...query.leaf,
-                // A group's own id starts at its first slash, after its place.
-                ...toPlacedRead(
-                  target.parent.slice(0, target.parent.indexOf("/")),
-                  query.filter,
-                ),
-              }),
-              isLeaf: true,
-              pagination: { page: target.page, size },
-            },
-            target.parent,
-          ),
-        ) - 1,
-      parent: target.parent,
-    });
+    events.push(readOpenEvents(client, query, { ...target, signal }));
   }
 
-  const answers = await readCalendarEvents(
-    client,
-    [...plan.calls, ...plan.counts],
-    options.signal,
-  );
-  const levels = toGroupPages(answers, plan.levelSlots, query);
-  const extraBatch = buildExtraCalls(
-    { extras: query.extras, levels },
-    {
-      answers: answers.slice(plan.calls.length),
-      calls: plan.counts,
-      slots: plan.levelSlots,
-    },
-  );
+  const [readFacets, readEvents] = await Promise.all([
+    Promise.all(facets),
+    Promise.all(events),
+  ]);
 
-  applyExtraAnswers(
-    extraBatch,
-    await readCalendarEvents(client, extraBatch.calls, options.signal),
-  );
-
-  return { events: collectEventPages(answers, plan.eventSlots), levels };
+  return { events: readEvents, facets: readFacets };
 }
 
-/** Builds one `calendarEvents` call for an opened path, adding to any `counts` the reads that count its groups. */
+/** Builds one `calendarEvents` call for an opened path: its next facet, or its events at a leaf. */
 export function toOpenGroupCall(
   context: Readonly<OpenGroupCallContext>,
   path: readonly OpenGroupStep[] | string,
-  counts?: CalendarEventsCall[],
 ): CalendarEventsCall {
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
-  const grouping = context.base.query.grouping ?? { levels: [] };
+  const grouping = context.base.query.grouping ?? { facets: [] };
   const depth = steps.length + (context.isLeaf === true ? 0 : 1);
-  const levels = grouping.levels.slice(0, depth);
-  const opened = toPathSlugs(levels, steps.slice(0, levels.length));
-  const isGrouped = levels.length > opened.length;
-  const call = assembleOpenCall(context.base, {
+  const facets = grouping.facets.slice(0, depth);
+  const opened = toPathSlugs(facets, steps.slice(0, facets.length));
+
+  return assembleOpenCall(context.base, {
     // Every group is counted, though the strips ask other metrics or none.
-    counted: toCountedMetrics(context.base.metrics, isGrouped),
-    levels,
+    counted: toCountedMetrics(
+      context.base.metrics,
+      facets.length > opened.length,
+    ),
+    facets,
     pagination: context.pagination,
     path: opened,
   });
-
-  if (counts && isGrouped && call.query.grouping) {
-    appendCountCalls(
-      {
-        ...call.query,
-        clauses: listClauses(call.query.filtering?.root),
-        grouping: call.query.grouping,
-      },
-      context.extras,
-      counts,
-    );
-  }
-
-  return call;
 }
 
 // 🔏 Private Functions
 
 /**
- * The call for one opened path: the levels down to the next, or, at a leaf, to
+ * The call for one opened path: the facets down to the next, or, at a leaf, to
  * the path alone, which answers its events.
  */
 function assembleOpenCall(
   base: OpenGroupCallContext["base"],
   parts: Readonly<{
     counted: string[];
-    levels: string[];
+    facets: string[];
     pagination: OpenGroupCallContext["pagination"];
     path: string[];
   }>,
 ): CalendarEventsCall {
-  const { counted, levels, path } = parts;
+  const { counted, facets, path } = parts;
   const query = { ...base.query };
 
   delete query.grouping;
@@ -212,29 +145,62 @@ function assembleOpenCall(
     ...(counted.length > 0 ? { metrics: counted } : {}),
     query: {
       ...query,
-      ...(levels.length > 0 ? { grouping: { levels } } : {}),
+      ...(facets.length > 0 ? { grouping: { facets } } : {}),
       pagination: { ...base.query.pagination, ...parts.pagination },
       ...(path.length > 0 ? { path } : {}),
     },
   };
 }
 
-/** Collects returned event pages from a wave's answers. */
-function collectEventPages(
-  answers: readonly CalendarEventsRead[],
-  eventSlots: readonly { index: number; parent: string }[],
-): { parent: string; read: EventPageRead }[] {
-  const events: { parent: string; read: EventPageRead }[] = [];
+/** Reads every row of one count read. */
+async function readCountRows(
+  client: QueryClient,
+  call: CalendarEventsCall,
+  signal: AbortSignal | undefined,
+): Promise<CalendarGroupRead[]> {
+  const rows: CalendarGroupRead[] = [];
 
-  for (const slot of eventSlots) {
-    const page = answers[slot.index]?.eventPage;
+  for (let count = 1, page = 1; page <= count; page += 1) {
+    const pagination = { page, size: COUNT_PAGE_SIZE };
+    const query = { ...call.query, pagination };
+    const { groupPage } = await readShared(
+      client,
+      calendarEventsOptions({ ...call, query }),
+      signal,
+    );
 
-    if (page !== null && page !== undefined) {
-      events.push({ parent: slot.parent, read: page });
-    }
+    rows.push(...(groupPage?.nodes ?? []));
+    count = groupPage?.page.count ?? 1;
   }
 
-  return events;
+  return rows;
+}
+
+/** Reads one page of the events of a last-facet group, in the place it is open in. */
+async function readOpenEvents(
+  client: QueryClient,
+  query: GroupFacetsQuery,
+  { page, parent, signal }: BatchTarget,
+): Promise<{ parent: string; read: EventPageRead }> {
+  const base = toCalendarEventsInput({
+    ...query,
+    extras: undefined,
+    ...query.leaf,
+    // A group's own id starts at its first slash, after its place.
+    ...toPlacedRead(parent.slice(0, parent.indexOf("/")), query.filter),
+  });
+  const pagination = { page, size: query.pageSize ?? DEFAULT_PAGE_SIZE };
+  const [answer] = await readCalendarEvents(
+    client,
+    [toOpenGroupCall({ base, isLeaf: true, pagination }, parent)],
+    signal,
+  );
+
+  if (!answer?.eventPage) {
+    throw new Error("Missing eventPage in calendarEvents response.");
+  }
+
+  return { parent, read: answer.eventPage };
 }
 
 /** The metrics a call asks, with `events` among them when it answers groups. */

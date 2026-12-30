@@ -38,8 +38,8 @@ const SORTS = [
 /** Both directions. */
 const DIRECTIONS = ["ASC", "DESC"];
 
-/** Two levels, the first of which ties often. */
-const LEVELS = [
+/** Two facets, the first of which ties often. */
+const FACETS = [
   [
     { metric: "count", sortDirection: "DESC", sortKey: "METRIC" },
     { metric: "name", sortKey: "METRIC" },
@@ -73,38 +73,38 @@ export function listGroupRequests(): ComparisonRequest[] {
       ...variables,
     },
   ];
-  const sorted = GROUPINGS.flatMap((level) =>
+  const sorted = GROUPINGS.flatMap((facet) =>
     SORTS.flatMap((sort) =>
       DIRECTIONS.map((sortDirection) =>
         read(
-          `groups ${level.join("+")} by ${JSON.stringify(sort)} ${sortDirection}`,
+          `groups ${facet.join("+")} by ${JSON.stringify(sort)} ${sortDirection}`,
           {
             // One year is one group: the year groupings read every event.
-            ...(level.join("").endsWith("year") && { filtering: [] }),
-            grouping: [level],
+            ...(facet.join("").endsWith("year") && { filtering: [] }),
+            grouping: [facet],
             sorting: [{ ...sort, sortDirection }],
           },
         ),
       ),
     ),
   );
-  const twice = ["body", "month", "week"].flatMap((level) =>
-    LEVELS.map((sorting) =>
-      read(`groups ${level} by ${JSON.stringify(sorting)}`, {
-        grouping: [[level]],
+  const twice = ["body", "month", "week"].flatMap((facet) =>
+    FACETS.map((sorting) =>
+      read(`groups ${facet} by ${JSON.stringify(sorting)}`, {
+        grouping: [[facet]],
         sorting,
       }),
     ),
   );
   const byCount = { metric: "count", sortDirection: "DESC", sortKey: "METRIC" };
-  const paged = ["body", "week"].flatMap((level) =>
+  const paged = ["body", "week"].flatMap((facet) =>
     [
       { page: 2, size: 3 },
       { page: 999, size: 3 },
       { page: 1, size: 1 },
     ].map((pagination) =>
-      read(`groups ${level} paged ${JSON.stringify(pagination)}`, {
-        grouping: [[level]],
+      read(`groups ${facet} paged ${JSON.stringify(pagination)}`, {
+        grouping: [[facet]],
         pagination,
         selection: [
           { days: true },
@@ -127,11 +127,11 @@ export function listGroupRequests(): ComparisonRequest[] {
     sorting: [byCount],
   });
 
-  const centuries = CENTURY_GROUPINGS.flatMap((level) =>
+  const centuries = CENTURY_GROUPINGS.flatMap((facet) =>
     DIRECTIONS.map((sortDirection) =>
-      read(`groups ${level.join("+")} of every year by name ${sortDirection}`, {
+      read(`groups ${facet.join("+")} of every year by name ${sortDirection}`, {
         filtering: [],
-        grouping: [level],
+        grouping: [facet],
         sorting: [{ metric: "name", sortDirection, sortKey: "METRIC" }],
       }),
     ),

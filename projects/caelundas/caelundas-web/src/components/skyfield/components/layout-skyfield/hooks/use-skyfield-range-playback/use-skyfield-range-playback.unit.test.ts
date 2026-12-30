@@ -1,11 +1,24 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldPlayback } from "../use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 
 import { useSkyfieldRangePlayback } from "./use-skyfield-range-playback";
 
+const {
+  clearSkyfieldPlaybackKeyframes,
+  getSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  toggleSkyfieldPlayback,
+} = renderHook(() => useSkyfieldPlayback()).result.current;
+
 describe(useSkyfieldRangePlayback, () => {
+  // The playback store is module-level, so it would reach later test files.
+  afterEach(() => {
+    setSkyfieldPlaybackRange(0, 0);
+    clearSkyfieldPlaybackKeyframes();
+  });
+
   it("returns its result", () => {
     const frames: FrameRequestCallback[] = [];
     const request = vi
@@ -15,9 +28,6 @@ describe(useSkyfieldRangePlayback, () => {
     const clock = vi.spyOn(performance, "now").mockReturnValue(0);
     // The state follows the clock ten times a second.
     const wall = vi.spyOn(Date, "now").mockReturnValue(1000);
-    const { getSkyfieldPlayback, toggleSkyfieldPlayback } = renderHook(() =>
-      useSkyfieldPlayback(),
-    ).result.current;
     const start = Date.parse("2026-01-01T00:00:00.000Z");
     const { rerender, result, unmount } = renderHook(
       (playing) =>

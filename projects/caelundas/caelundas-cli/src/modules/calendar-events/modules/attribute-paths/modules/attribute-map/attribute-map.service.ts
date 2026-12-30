@@ -41,7 +41,6 @@ import {
   NATURE_BY_DECLINATION_ASPECT,
   POLARITY_BY_ELEMENT,
   POLARITY_BY_PLANET,
-  SYNODIC_STAGE_BY_PHASE,
 } from "../../attribute-values.constants";
 
 import {
@@ -88,17 +87,6 @@ export class AttributeMapService {
 
   // 🔏 Private Methods
 
-  /** The rank of a simple aspect, the one its class names. */
-  private aspectRank(aspect: string): string {
-    if ((majorAspects as readonly string[]).includes(aspect)) {
-      return "Major";
-    }
-
-    return (minorAspects as readonly string[]).includes(aspect)
-      ? "Minor"
-      : "Specialty";
-  }
-
   /** An aspect stage, which the raw `Perfective` names Exact. */
   private aspectStages(): AttributeMap {
     return {
@@ -108,17 +96,28 @@ export class AttributeMapService {
     };
   }
 
-  /** A simple or declination aspect's name, rank, nature and harmonic. */
+  /** The type of a simple aspect, the one its class names. */
+  private aspectType(aspect: string): string {
+    if ((majorAspects as readonly string[]).includes(aspect)) {
+      return "Major";
+    }
+
+    return (minorAspects as readonly string[]).includes(aspect)
+      ? "Minor"
+      : "Specialty";
+  }
+
+  /** A simple or declination aspect's name, type, nature and harmonic. */
   private aspectValues(
     aspect: string,
-    rank: string,
+    type: string,
     natureAndHarmonic: AttributePath[],
   ): [string, AttributePath[]] {
     return [
       _.startCase(aspect),
       [
         ["Simple Aspect", _.startCase(aspect)],
-        ["Aspect Rank", rank],
+        ["Aspect Type", type],
         ...natureAndHarmonic,
       ],
     ];
@@ -143,7 +142,10 @@ export class AttributeMapService {
     ];
 
     return {
-      "Compound Aspect": [["Event Subtype", "Compound Aspect"]],
+      "Compound Aspect": [
+        ["Event Type", "Aspect"],
+        ["Aspect Type", "Compound"],
+      ],
       ...this.aspectStages(),
       ...Object.fromEntries(
         classes.map(([className, , size]): [string, AttributePath[]] => [
@@ -172,11 +174,11 @@ export class AttributeMapService {
   /** The Moon's phases. */
   private buildLunarPhaseAttributeMap(): AttributeMap {
     return {
-      "Monthly Lunar Cycle": [["Event Subtype", "Lunar Phase"]],
+      "Monthly Lunar Cycle": [["Event Type", "Lunar"]],
       ...Object.fromEntries(
         lunarPhases.map((phase): [string, AttributePath[]] => [
           _.startCase(phase),
-          [["Moon Phase", _.startCase(phase)]],
+          [["Lunar Phase", _.startCase(phase)]],
         ]),
       ),
     };
@@ -217,14 +219,11 @@ export class AttributeMapService {
       cycles.map(([marker, planet, phases]): [string, AttributeMap] => [
         marker,
         {
-          [marker]: [["Synodic Cycle", marker], ...this.bodyPaths(planet)],
+          [marker]: this.bodyPaths(planet),
           ...Object.fromEntries(
             phases.map((phase): [string, AttributePath[]] => [
               _.startCase(phase),
-              [
-                ["Synodic Stage", SYNODIC_STAGE_BY_PHASE[phase] ?? phase],
-                ["Synodic Phase", _.startCase(phase)],
-              ],
+              [["Synodic Phase", _.startCase(phase)]],
             ]),
           ),
         },
@@ -261,13 +260,13 @@ export class AttributeMapService {
   /** Simple aspects by name and class, with nature, harmonic, stage. */
   private buildSimpleAspectAttributeMap(): AttributeMap {
     return {
-      "Simple Aspect": [["Event Subtype", "Simple Aspect"]],
+      "Simple Aspect": [["Event Type", "Aspect"]],
       ...this.aspectStages(),
       ...Object.fromEntries(
         ["Major", "Minor", "Specialty", "Declination"].map(
-          (rank): [string, AttributePath[]] => [
-            `${rank} Aspect`,
-            [["Aspect Rank", rank]],
+          (type): [string, AttributePath[]] => [
+            `${type} Aspect`,
+            [["Aspect Type", type]],
           ],
         ),
       ),
@@ -275,7 +274,7 @@ export class AttributeMapService {
         aspects.map((aspect) =>
           this.aspectValues(
             aspect,
-            this.aspectRank(aspect),
+            this.aspectType(aspect),
             this.natureAndHarmonic(NATURE_AND_HARMONIC_BY_ASPECT[aspect]),
           ),
         ),
@@ -295,15 +294,12 @@ export class AttributeMapService {
    */
   private buildSolarYearAttributeMap(): AttributeMap {
     return {
-      "Annual Solar Cycle": [],
+      "Annual Solar Cycle": [["Event Type", "Solar"]],
       ...Object.fromEntries(
         ["Advancing", "Aphelion", "Perihelion", "Retreating"].map(
           (name): [string, AttributePath[]] => [
             name,
-            [
-              ["Event Subtype", "Solar Apsis"],
-              ["Solar Apsis", name],
-            ],
+            [["Solar Apsides", name]],
           ],
         ),
       ),
@@ -314,11 +310,9 @@ export class AttributeMapService {
       ),
       ...Object.fromEntries([
         ...SOLAR_LIGHT_NAMES.map((name) => this.yearEvent(name, "Halves")),
-        ...SOLAR_WHEEL_NAMES.map((name) =>
-          this.yearEvent(name, "Wheel Eighths"),
-        ),
+        ...SOLAR_WHEEL_NAMES.map((name) => this.yearEvent(name, "Eighths")),
         ...SOLAR_INTERVAL_NAMES.map((name) =>
-          this.yearEvent(name, "Wheel Sixteenths"),
+          this.yearEvent(name, "Sixteenths"),
         ),
       ]),
       ..._.mapValues(
@@ -348,7 +342,6 @@ export class AttributeMapService {
     return [
       name,
       [
-        ["Event Subtype", "Solar Year"],
         ["Year Event", name],
         ["Year Division", division],
       ],

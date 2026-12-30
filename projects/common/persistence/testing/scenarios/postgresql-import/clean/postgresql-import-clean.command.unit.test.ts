@@ -3,14 +3,14 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { processFailure, useTemporaryDirectory } from "@codebase/testing";
+import {
+  mockStandardInputTerminal,
+  processFailure,
+  useTemporaryDirectory,
+} from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../command-line-runner";
-import {
-  mockDataSource,
-  mockProcesses,
-  mockStandardInputTerminal,
-} from "../../../mocks";
+import { mockDataSource, mockProcesses } from "../../../mocks";
 
 import type { SpawnedProcess } from "../../../mocks";
 
@@ -98,7 +98,19 @@ describe("postgresql-import --clean", () => {
     expect(restoresOf(spawned)).toStrictEqual([]);
   });
 
+  it("says nothing changed when it cannot look up the views to put back", async () => {
+    mockProcesses({ list: { stdout: LISTING } });
+    mockDataSource().mockRejectedValue(new Error("connection lost"));
+
+    const result = await run(argv("--clean"));
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain("connection lost");
+    expect(result.stderr).toContain("was left unchanged");
+  });
+
   it("says a failed clean restore rolled back", async () => {
+    mockDataSource();
     mockProcesses({
       error: processFailure(1),
       list: { stdout: LISTING },

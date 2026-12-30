@@ -5,6 +5,7 @@ import { AttributesService } from "../../../attributes/attributes.service";
 
 import {
   ATTRIBUTE_PREFIX,
+  DATE_HEADINGS,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   HOURS_PER_HALF_DAY,
@@ -14,8 +15,8 @@ import {
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type {
-  EventGroupLevel,
-  EventGroupLevelInput,
+  EventGroupFacet,
+  EventGroupFacetInput,
   GroupHeading,
 } from "./grouping.types";
 
@@ -50,23 +51,15 @@ export class GroupingService {
     }
 
     if (period === "month" && /^\d{4}-\d{2}$/u.test(raw)) {
-      return this.writeDay(`${raw}-15`, {
-        month: "long",
-        year: "numeric",
-      });
+      return this.writeDay(`${raw}-15`, "month");
     }
 
     if (period === "week" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
-      return `Week of ${this.writeDay(raw, { day: "numeric", month: "long", year: "numeric" })}`;
+      return `Week of ${this.writeDay(raw, "week")}`;
     }
 
     if (period === "day" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
-      return this.writeDay(raw, {
-        day: "numeric",
-        month: "long",
-        weekday: "long",
-        year: "numeric",
-      });
+      return this.writeDay(raw, "day");
     }
 
     return null;
@@ -101,21 +94,21 @@ export class GroupingService {
     );
   }
 
-  /** Maps the attribute keys a level names to their ids; an unknown key becomes empty. */
-  private resolveLevel(
-    level: EventGroupLevelInput,
+  /** Maps the attribute keys a facet names to their ids; an unknown key becomes empty. */
+  private resolveFacet(
+    facet: EventGroupFacetInput,
     index: AttributeIndex,
-  ): EventGroupLevelInput {
-    const field = level.field.startsWith(ATTRIBUTE_PREFIX)
-      ? `${ATTRIBUTE_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_PREFIX.length)) ?? ""}`
-      : level.field;
+  ): EventGroupFacetInput {
+    const field = facet.field.startsWith(ATTRIBUTE_PREFIX)
+      ? `${ATTRIBUTE_PREFIX}${index.idByKey.get(facet.field.slice(ATTRIBUTE_PREFIX.length)) ?? ""}`
+      : facet.field;
     return {
       field,
-      ...(level.attributes === undefined
+      ...(facet.attributes === undefined
         ? {}
         : {
             attributes:
-              level.attributes?.map(
+              facet.attributes?.map(
                 (attribute) => index.idByKey.get(attribute) ?? "",
               ) ?? null,
           }),
@@ -138,29 +131,26 @@ export class GroupingService {
   }
 
   /** Writes a `YYYY-MM-DD` day, read as noon UTC so any zone gives that day. */
-  private writeDay(day: string, options: Intl.DateTimeFormatOptions): string {
-    return new Date(`${day}T12:00:00.000Z`).toLocaleDateString("en-US", {
-      ...options,
-      timeZone: "UTC",
-    });
+  private writeDay(day: string, period: keyof typeof DATE_HEADINGS): string {
+    return DATE_HEADINGS[period].format(new Date(`${day}T12:00:00.000Z`));
   }
 
   // 🌎 Public Methods
 
   /**
-   * The heading of a level's group key, as the grouping SQL gives it; the empty
-   * key is the group of the events the level names none of.
+   * The heading of a facet's group key, as the shared builder gives it; the empty
+   * key is the group of the events the facet names none of.
    */
   public describe(
-    level: EventGroupLevel | undefined,
+    facet: EventGroupFacet | undefined,
     key: string,
     index: AttributeIndex,
   ): GroupHeading {
-    if (level === undefined || key === "") {
+    if (facet === undefined || key === "") {
       return { key: null, label: OTHER_GROUP_LABEL, rank: NO_GROUP_RANK };
     }
 
-    const id = level.field.startsWith(ATTRIBUTE_PREFIX)
+    const id = facet.field.startsWith(ATTRIBUTE_PREFIX)
       ? index.idByKey.get(key)
       : undefined;
     const path = id === undefined ? undefined : index.paths.get(id);
@@ -202,68 +192,68 @@ export class GroupingService {
     return key;
   }
 
-  /** Checks a level's field, when it names one, against isGroupable. */
-  public keepLevel(
-    level: EventGroupLevelInput | null | undefined,
+  /** Checks a facet's field, when it names one, against isGroupable. */
+  public keepFacet(
+    facet: EventGroupFacetInput | null | undefined,
     blocked: ReadonlySet<string>,
     keyById?: ReadonlyMap<string, string>,
-  ): EventGroupLevelInput | undefined {
-    if (level === null || level === undefined) {
+  ): EventGroupFacetInput | undefined {
+    if (facet === null || facet === undefined) {
       return undefined;
     }
 
     // A field is picked by its own flag, not by its values'.
-    const named = level.field.startsWith(ATTRIBUTE_PREFIX)
-      ? level.field.slice(ATTRIBUTE_PREFIX.length)
+    const named = facet.field.startsWith(ATTRIBUTE_PREFIX)
+      ? facet.field.slice(ATTRIBUTE_PREFIX.length)
       : undefined;
 
     if (named !== undefined && blocked.has(named)) {
       this.rejectBlocked(named, keyById);
     }
 
-    return level;
+    return facet;
   }
 
-  /** Validates a grouping. Throws a `ZodError` for more than the maximum levels. */
-  public parse(grouping: unknown): EventGroupLevel[] {
-    const { levels } = eventGroupingSchema.parse(grouping ?? {});
+  /** Validates a grouping. Throws a `ZodError` for more than the maximum facets. */
+  public parse(grouping: unknown): EventGroupFacet[] {
+    const { facets } = eventGroupingSchema.parse(grouping ?? {});
 
-    return levels;
+    return facets;
   }
 
-  /** Resolves attribute keys to ids and rejects levels kept out by isGroupable. */
+  /** Resolves attribute keys to ids and rejects facets kept out by isGroupable. */
   public sanitize(
     index: AttributeIndex,
-    levels: null | readonly EventGroupLevelInput[] | undefined,
-  ): { levels: EventGroupLevelInput[] | null | undefined } {
-    if (levels === null || levels === undefined) {
-      return { levels };
+    facets: null | readonly EventGroupFacetInput[] | undefined,
+  ): { facets: EventGroupFacetInput[] | null | undefined } {
+    if (facets === null || facets === undefined) {
+      return { facets };
     }
 
     const blocked = this.attributesService.findBlocked(index, "group");
-    const resolvedLevels = levels.map((level) =>
-      this.resolveLevel(level, index),
+    const resolvedFacets = facets.map((facet) =>
+      this.resolveFacet(facet, index),
     );
 
     return {
-      levels: this.sanitizeLevels(resolvedLevels, blocked, index.keyById),
+      facets: this.sanitizeFacets(resolvedFacets, blocked, index.keyById),
     };
   }
 
-  /** Checks each level against isGroupable, rejecting any that name a blocked attribute. */
-  public sanitizeLevels(
-    levels: null | readonly EventGroupLevelInput[] | undefined,
+  /** Checks each facet against isGroupable, rejecting any that name a blocked attribute. */
+  public sanitizeFacets(
+    facets: null | readonly EventGroupFacetInput[] | undefined,
     blocked: ReadonlySet<string>,
     keyById?: ReadonlyMap<string, string>,
-  ): EventGroupLevelInput[] | null | undefined {
-    if (levels === null || levels === undefined) {
-      return levels;
+  ): EventGroupFacetInput[] | null | undefined {
+    if (facets === null || facets === undefined) {
+      return facets;
     }
 
-    const kept: EventGroupLevelInput[] = [];
+    const kept: EventGroupFacetInput[] = [];
 
-    for (const level of levels) {
-      const next = this.keepLevel(level, blocked, keyById);
+    for (const facet of facets) {
+      const next = this.keepFacet(facet, blocked, keyById);
 
       if (next !== undefined) {
         kept.push(next);

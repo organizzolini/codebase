@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { act, render } from "@testing-library/react";
 import { createContext, use } from "react";
+import { onTestFinished, vi } from "vitest";
 
 import { validateCalendarSearch } from "../src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
@@ -18,6 +19,7 @@ import { MetricCatalogFixture } from "./metrics/metric-catalog";
 
 import type { CalendarSearch } from "../src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { ReactNode } from "react";
+import type { MockInstance } from "vitest";
 
 /**
  * What a test reads back: the link the hooks wrote.
@@ -35,6 +37,8 @@ export interface RenderedSearch {
 export interface RenderWithSearchOptions {
   /** Whether the metric catalog is already loaded; it is by default. */
   hasCatalog?: boolean;
+  /** Whether the router moves the page's scroll, as the site's does; off by default. */
+  hasScroll?: boolean;
 }
 
 /**
@@ -59,7 +63,7 @@ export async function createSearchWrapper(
   search: Readonly<Record<string, unknown>> = {},
   options: Readonly<RenderWithSearchOptions> = {},
 ): Promise<SearchWrapper> {
-  const { hasCatalog = true } = options;
+  const { hasCatalog = true, hasScroll = false } = options;
   const root = createRootRoute({ component: Outlet });
   const Slot = (): ReactNode => {
     const children = use(SlotContext);
@@ -82,6 +86,7 @@ export async function createSearchWrapper(
   const router = createRouter({
     history,
     routeTree: root.addChildren([index]),
+    scrollRestoration: hasScroll,
   });
 
   await router.load();
@@ -127,4 +132,16 @@ export async function renderWithSearch(
   });
 
   return { getSearch, setSearch };
+}
+
+/**
+ * Watches the page's scroll until the test ends; a router moves it only with `hasScroll`.
+ */
+export function watchScroll(): MockInstance<typeof globalThis.scrollTo> {
+  const scrollTo = vi.spyOn(globalThis, "scrollTo").mockReturnValue();
+  onTestFinished(() => {
+    scrollTo.mockRestore();
+  });
+
+  return scrollTo;
 }

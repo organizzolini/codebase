@@ -1,14 +1,20 @@
+import { hashKey } from "@tanstack/react-query";
+
+import { readRules, toKnownQuery } from "@codebase/presentation";
+
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
-import type { ViewLink } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
+import type {
+  ViewLink,
+  ViewSearch,
+} from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
 /** The key of every attribute there is: each field and each of its values. */
 export function listAttributeKeys(
-  facets: readonly Readonly<{
+  valuedAttributes: readonly Readonly<{
     id: string;
     isDerived: boolean;
     values: readonly Readonly<{ id: string }>[];
@@ -16,7 +22,7 @@ export function listAttributeKeys(
 ): ReadonlySet<string> {
   const keys = new Set<string>();
 
-  for (const { id, isDerived, values } of facets) {
+  for (const { id, isDerived, values } of valuedAttributes) {
     if (isDerived) continue;
 
     keys.add(id);
@@ -31,70 +37,77 @@ export function listAttributeKeys(
  * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
  */
 export function listKnownViews(
-  facets: Parameters<typeof listAttributeKeys>[0],
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
 ): ViewLink[] {
-  const known = listAttributeKeys(facets);
+  const known = listAttributeKeys(valuedAttributes);
   const views: ViewLink[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const view of VIEWS) {
-    const { filtering, grouping, sorting } = view.search;
-    const rules = toKnownRules(filtering?.rules ?? [], known);
+    const search = toKnownQuery(view.search, known);
 
-    if (rules === undefined) continue;
-
-    const sorts = sorting?.levels.filter(({ field }) => known.has(field)) ?? [];
-
-    views.push({
-      ...view,
-      search: {
-        filtering: { rules },
-        grouping: toKnownGrouping(grouping, known),
-        sorting: sorts.length === 0 ? undefined : { levels: sorts },
-      },
-    });
+    if (search !== undefined) views.push({ ...view, search });
   }
 
   return views;
 }
 
-// 🔏 Private Functions
+/**
+ * What the database has of the view a link holds; none where it holds none, or has all of it.
+ */
+export function toKnownView(
+  search: Readonly<ViewSearch>,
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
+): undefined | ViewSearch {
+  const held = hashView(search);
+  const views = new Map<string, ViewSearch>();
 
-/** A grouping's levels naming only known attributes; none when none is left. */
-function toKnownGrouping(
-  grouping: LevelsGrouping | undefined,
-  known: ReadonlySet<string>,
-): LevelsGrouping | undefined {
-  const levels: string[] = [];
-
-  // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const level of grouping?.levels ?? []) {
-    if (known.has(level)) levels.push(level);
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const offered of VIEWS) {
+    views.set(hashView(offered.search), offered.search);
   }
 
-  return levels.length === 0 ? undefined : { levels };
+  const view = views.get(held);
+
+  if (view === undefined) return undefined;
+
+  const known = toKnownQuery(view, listAttributeKeys(valuedAttributes)) ?? {};
+
+  if (hashView(known) === held) return undefined;
+
+  const rules = listShownRules(search, known);
+
+  return {
+    filtering: rules.length > 0 ? { rules } : undefined,
+    grouping: known.grouping,
+    sorting: known.sorting,
+  };
 }
 
-/** A view's rules naming only known attributes; none when nothing could meet them. */
-function toKnownRules(
-  rules: readonly QueryFilterRule[],
-  known: ReadonlySet<string>,
-): QueryFilterRule[] | undefined {
-  const kept: QueryFilterRule[] = [];
+// 🔏 Private Functions
 
-  for (const rule of rules) {
-    const values: string[] = [];
+/** What a view narrows, groups and sorts by, as one key. */
+function hashView({ filtering, grouping, sorting }: ViewSearch): string {
+  const rules: unknown[] = [];
 
-    for (const value of rule.values) {
-      if (known.has(value)) values.push(value);
-    }
-
-    if (known.has(rule.field) && values.length > 0) {
-      kept.push({ ...rule, values });
-    } else if (rule.negated !== true) {
-      return undefined;
-    }
+  // A rule may write out that it is not negated.
+  for (const { negated, ...rule } of readRules(filtering?.rules)) {
+    rules.push([rule, negated === true]);
   }
 
-  return kept;
+  return hashKey([rules, grouping?.facets ?? [], sorting?.facets ?? []]);
+}
+
+/** The days a link shows, which are no part of its view, then a view's rules. */
+function listShownRules(
+  { filtering }: ViewSearch,
+  view: ViewSearch,
+): QueryFilterRule[] {
+  const rules = filtering?.rules ?? [];
+  const narrowing = new Set(readRules(rules));
+
+  return [
+    ...rules.filter((rule) => !narrowing.has(rule)),
+    ...(view.filtering?.rules ?? []),
+  ];
 }

@@ -16,7 +16,7 @@ export function useSheetView({ filtering }: QueryState): UseSheetViewResult {
   const [carried, setCarried] = useState<string>();
 
   // 🏗 Setup
-  const either = view && view.menu !== "rest" ? view.either : undefined;
+  const either = view && view.menu !== "list" ? view.either : undefined;
   let isCarried = false;
 
   for (const rule of filtering?.rules ?? []) {

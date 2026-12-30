@@ -1,7 +1,7 @@
-import type { SortLevelInput } from "../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../graphql/generated/operations";
 import type {
   EventsReadQuery,
-  LevelsGrouping,
+  FacetsGrouping,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -23,7 +23,7 @@ export interface LoadQueries {
    * The filter as the API reads it; null when none.
    */
   filter: null | QueryFilterNode;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   selected: EventsReadQuery;
 }
 
@@ -53,12 +53,8 @@ export interface TreeInputs {
   compare: boolean;
   days: readonly [string, string];
   filter: null | QueryFilterNode;
-  grouping: LevelsGrouping;
-  /**
-   * The open groups the layout reads.
-   */
-  open: readonly string[];
+  grouping: FacetsGrouping;
   scale: TimelineScale;
-  sort: readonly SortLevelInput[];
+  sort: readonly SortingFacetInput[];
   table: TableInputs;
 }

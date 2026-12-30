@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
+
 import { RunnerService } from "./runner.service";
 
 import type {
@@ -11,13 +13,10 @@ import type {
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 
 function createDocument(filename: string): PreparedValidationDocument {
-  return {
-    filename,
+  return preparedDocument(filename, {
     instance: "instance",
-    instanceFilePath: `/project/${filename}`,
     renderedTemplate: "template",
-    templateFilePath: `/templates/${filename}`,
-  };
+  });
 }
 
 function createValidator(args: {

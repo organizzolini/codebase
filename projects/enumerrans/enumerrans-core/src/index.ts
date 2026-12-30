@@ -33,9 +33,6 @@ export {
   CARRIED_BRANCHES,
   childrenOf,
   FRIENDLINESS_TAG,
-  NO_KNOWN_MEMBERS,
-  NO_MEMBERS_IN_RANGE,
-  TAG_ANCESTORS,
   TAGS,
 } from "./modules/catalog/modules/tags/tags.constants";
 export { ClassifyModule } from "./modules/classify/classify.module";

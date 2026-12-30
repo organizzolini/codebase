@@ -42,6 +42,15 @@ describe(SymmetryService, () => {
       expect(service.canonicalTile(flipped)).toStrictEqual(
         service.canonicalTile(singleColumn),
       );
+      expect(service.canonicalTile(buildTile([".e", ".."]))).toStrictEqual(
+        service.canonicalTile(buildTile(["e.", ".."])),
+      );
+    });
+
+    it("keeps two genuinely different tiles apart", () => {
+      expect(
+        service.canonicalTile(buildTile(["e.", "e.", ".."])),
+      ).not.toStrictEqual(service.canonicalTile(buildTile(["e.", ".e", ".."])));
     });
 
     it("is idempotent, so the representative of a class represents itself", () => {
@@ -64,39 +73,16 @@ describe(SymmetryService, () => {
     });
   });
 
-  describe("variants", () => {
-    it("holds every distinct tile that draws the same pattern, itself included", () => {
-      const variants = service.variants(singleColumn);
-
-      expect(variants).toContainEqual(singleColumn);
-      expect(new Set(variants.map((tile) => service.edgeKey(tile))).size).toBe(
-        variants.length,
-      );
-    });
-
-    it("is smaller than the group where a tile is symmetric under one of its elements", () => {
-      // Every point bare is fixed by every element of the group.
-      expect(service.variants(buildTile([".", ".", "."]))).toHaveLength(1);
-      expect(
-        service.variants(buildTile(["e.", ".e", ".."])).length,
-      ).toBeGreaterThan(1);
-    });
-  });
-
   describe("reflections", () => {
     it("holds the tile's mirror, its flip, and both at once, each a member of its symmetry class", () => {
       const tile = buildTile(["s.", ".e", ".."]);
-      const members = new Set(
-        service.variants(tile).map((variant) => service.edgeKey(variant)),
-      );
+      const canonical = service.canonicalTile(tile);
       const reflections = service.reflections(tile);
 
       expect(reflections).toHaveLength(3);
       expect(
-        reflections.every((reflection) =>
-          members.has(service.edgeKey(reflection)),
-        ),
-      ).toBe(true);
+        reflections.map((reflection) => service.canonicalTile(reflection)),
+      ).toStrictEqual([canonical, canonical, canonical]);
     });
 
     it("turns a single column upside down, which no shift of it reaches", () => {
@@ -134,9 +120,16 @@ describe(SymmetryService, () => {
         ),
       ).toBe(true);
       expect(new Set(permuted)).toStrictEqual(
-        new Set(
-          service.variants(tile).map((variant) => service.edgeKey(variant)),
-        ),
+        new Set([
+          "0001000001",
+          "0001000010",
+          "0001000100",
+          "0001001000",
+          "0010000001",
+          "0010000010",
+          "0010000100",
+          "0010001000",
+        ]),
       );
     });
   });

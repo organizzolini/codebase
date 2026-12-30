@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
 import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
 import { PythonModule } from "../python/python.module";
@@ -9,7 +10,6 @@ import { PythonModule } from "../python/python.module";
 import { JupyterService } from "./jupyter.service";
 import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
 
-import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { PythonInterpreter } from "../../languages.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
@@ -31,19 +31,6 @@ function buildNotebook(cells: CellSpec[]): string {
   });
 }
 
-function createDocument(args: {
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return {
-    filename: "analysis.ipynb",
-    instance: args.instance,
-    instanceFilePath: "/project/analysis.ipynb",
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: "/templates/analysis.ipynb",
-  };
-}
-
 const TEMPLATE_CELLS: CellSpec[] = [
   { kind: "markdown", source: "# Analysis\n" },
   { kind: "code", source: "import os\n\n\ndef run():\n    pass\n" },
@@ -59,7 +46,7 @@ describe(JupyterService, () => {
 
   function validate(instanceCells: CellSpec[]): ConformetryDifference[] {
     return service.validateDocument(
-      createDocument({
+      preparedDocument("analysis.ipynb", {
         instance: buildNotebook(instanceCells),
         renderedTemplate: buildNotebook(TEMPLATE_CELLS),
       }),
@@ -130,7 +117,7 @@ describe(JupyterService, () => {
     const python = { ...PYTHON, command: "no-such-python" };
     const [present, missing] = [TEMPLATE_CELLS, []].map((cells) =>
       service.validateDocument(
-        createDocument({
+        preparedDocument("analysis.ipynb", {
           instance: buildNotebook(cells),
           renderedTemplate: buildNotebook(TEMPLATE_CELLS),
         }),
@@ -170,7 +157,7 @@ describe(JupyterService, () => {
 
   it("reports an envelope difference", () => {
     const differences = service.validateDocument(
-      createDocument({
+      preparedDocument("analysis.ipynb", {
         instance: JSON.stringify({ cells: [], nbformat: 3 }),
         renderedTemplate: JSON.stringify({ cells: [], nbformat: 4 }),
       }),
@@ -185,7 +172,7 @@ describe(JupyterService, () => {
   describe("malformed and unrecognized notebooks", () => {
     it("compares an empty envelope when a notebook is not an object", () => {
       const { differences } = service.validateDocument(
-        createDocument({
+        preparedDocument("analysis.ipynb", {
           instance: JSON.stringify([]),
           renderedTemplate: JSON.stringify([]),
         }),
@@ -200,7 +187,10 @@ describe(JupyterService, () => {
         cells: [{ cell_type: "heading", source: ["hi\n"] }],
       });
       const { differences } = service.validateDocument(
-        createDocument({ instance: raw, renderedTemplate: raw }),
+        preparedDocument("analysis.ipynb", {
+          instance: raw,
+          renderedTemplate: raw,
+        }),
         PYTHON,
       );
 

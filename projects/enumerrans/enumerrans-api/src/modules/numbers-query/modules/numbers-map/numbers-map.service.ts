@@ -143,12 +143,12 @@ export class NumbersMapService {
   }
 
   /**
-   * An attribute's or a grouping step's storage. The `level` grouped by reads
+   * An attribute's or a grouping step's storage. The `facet` grouped by reads
    * the carried columns, which its headings share.
    */
   private storageOf(
     slug: string,
-    level: string | undefined,
+    facet: string | undefined,
   ): QuerySqlStorage | undefined {
     const bucket = BUCKETS.find((candidate) => candidate.slug === slug);
     if (bucket !== undefined) return this.bucketStorage(bucket);
@@ -158,7 +158,7 @@ export class NumbersMapService {
     if (attribute === undefined) return undefined;
 
     return "values" in attribute
-      ? this.valuesStorage(slug, attribute.values, slug === level)
+      ? this.valuesStorage(slug, attribute.values, slug === facet)
       : this.fieldStorage(this.requestsService.fieldOf(attribute.field).column);
   }
 
@@ -172,16 +172,6 @@ export class NumbersMapService {
     }
 
     return bounds;
-  }
-
-  /** The rank of the bucket at `start`, as `bucketRankSql` computes it. */
-  public bucketKeyOf(bucket: BucketDefinition, start: string): number {
-    const bounds = this.boundsAt(bucket, start);
-
-    // `below-1` has no start, and ranks 0.
-    return Math.round(
-      (bounds.start ?? 0) * (this.isFractional(bucket) ? 10 : 1),
-    );
   }
 
   /** The start of a number `n`'s bucket, in tenths for a fraction. */
@@ -277,12 +267,12 @@ export class NumbersMapService {
     return !TAGS.some((tag) => tag.slug === slug && tag.isDisabled);
   }
 
-  /** The map over `relation`, aliased `n`, for a query grouping by `level`. */
-  public mapOf(relation: NumbersRelation, level?: string): QuerySqlMap {
+  /** The map over `relation`, aliased `n`, for a query grouping by `facet`. */
+  public mapOf(relation: NumbersRelation, facet?: string): QuerySqlMap {
     return {
       items: { from: `${relation} as n`, id: `n."value"` },
       paging: (request) => this.numbersPagingService.page(request),
-      read: (slug) => this.storageOf(slug, level),
+      read: (slug) => this.storageOf(slug, facet),
       ties: [`n."value"`],
     };
   }

@@ -7,20 +7,18 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  coinagerie_cli["coinagerie-cli"]
-  coinagerie_configuration["coinagerie-configuration"]
+  coinagerie_core["coinagerie-core"]
+  coinagerie_interface["coinagerie-interface"]
   coinagerie_nx["coinagerie-nx"]
   configuration["configuration"]
   testing["testing"]
-  coinagerie_nx -.-> coinagerie_cli
-  coinagerie_nx --> coinagerie_configuration
+  coinagerie_nx --> coinagerie_core
+  coinagerie_nx --> coinagerie_interface
   coinagerie_nx --> configuration
   coinagerie_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class coinagerie_nx subject
 ```
-
-_Dashed edges are dependencies Nx inferred from configuration rather than from code._
 <!-- codependix:end name="codependix-nx-projects" -->
 
 ### NestJS Module Graph
@@ -28,11 +26,46 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  CheckModule
+  ComparisonModule
+  ConfigurationModule
+  DeliveryModule
+  DiscoveryModule
+  FoldingModule
+  JsonModule
+  LanguagesModule
+  LexicalLanguagesModule
   MainModule
+  MarkdownModule
   OptionsModule
   PluginModule
+  RunModule
+  ScannerModule
+  TypescriptModule
+  VocabularyModule
+  WordsModule
+  YamlModule
+  DeliveryModule --> ComparisonModule
+  DeliveryModule --> JsonModule
+  DeliveryModule --> MarkdownModule
+  LanguagesModule --> LexicalLanguagesModule
+  LanguagesModule --> TypescriptModule
+  LanguagesModule --> YamlModule
+  LexicalLanguagesModule --> ScannerModule
+  MainModule --> CheckModule
   MainModule --> PluginModule
+  MainModule --> RunModule
   PluginModule --> OptionsModule
+  RunModule --> ComparisonModule
+  RunModule --> ConfigurationModule
+  RunModule --> DeliveryModule
+  RunModule --> JsonModule
+  RunModule --> MarkdownModule
+  RunModule --> VocabularyModule
+  VocabularyModule --> DiscoveryModule
+  VocabularyModule --> FoldingModule
+  VocabularyModule --> LanguagesModule
+  VocabularyModule --> WordsModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -49,18 +82,18 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_coinagerie_nx_module_ts["src/coinagerie-nx.module.ts"]
-  file_src_coinagerie_nx_module_unit_test_ts["src/coinagerie-nx.module.unit.test.ts"]
   file_src_executors_check_batch_executor_ts["src/executors/check/batch-executor.ts"]
   file_src_executors_check_batch_executor_unit_test_ts["src/executors/check/batch-executor.unit.test.ts"]
   file_src_executors_check_executor_ts["src/executors/check/executor.ts"]
-  file_src_executors_check_executor_types_ts["src/executors/check/executor.types.ts"]
   file_src_executors_check_executor_unit_test_ts["src/executors/check/executor.unit.test.ts"]
-  file_src_executors_check_executor_utilities_ts["src/executors/check/executor.utilities.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
+  file_src_modules_check_check_module_ts["src/modules/check/check.module.ts"]
+  file_src_modules_check_check_service_ts["src/modules/check/check.service.ts"]
+  file_src_modules_check_check_service_unit_test_ts["src/modules/check/check.service.unit.test.ts"]
+  file_src_modules_check_check_types_ts["src/modules/check/check.types.ts"]
   file_src_modules_options_options_constants_ts["src/modules/options/options.constants.ts"]
   file_src_modules_options_options_module_ts["src/modules/options/options.module.ts"]
-  file_src_modules_options_options_module_unit_test_ts["src/modules/options/options.module.unit.test.ts"]
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
@@ -68,35 +101,37 @@ graph LR
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts["src/modules/plugin/plugin-context.utilities.unit.test.ts"]
   file_src_modules_plugin_plugin_constants_ts["src/modules/plugin/plugin.constants.ts"]
   file_src_modules_plugin_plugin_module_ts["src/modules/plugin/plugin.module.ts"]
-  file_src_modules_plugin_plugin_module_unit_test_ts["src/modules/plugin/plugin.module.unit.test.ts"]
   file_src_modules_plugin_plugin_service_ts["src/modules/plugin/plugin.service.ts"]
   file_src_modules_plugin_plugin_service_unit_test_ts["src/modules/plugin/plugin.service.unit.test.ts"]
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
   file_testing_coinagerie_nx_packed_test_ts["testing/coinagerie-nx.packed.test.ts"]
-  file_testing_fake_command_line_ts["testing/fake-command-line.ts"]
   file_testing_fake_workspace_ts["testing/fake-workspace.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_run_spies_ts["testing/run-spies.ts"]
+  file_src_coinagerie_nx_module_ts --> file_src_modules_check_check_module_ts
   file_src_coinagerie_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
-  file_src_coinagerie_nx_module_unit_test_ts --> file_src_coinagerie_nx_module_ts
-  file_src_executors_check_batch_executor_ts --> file_src_executors_check_executor_types_ts
-  file_src_executors_check_batch_executor_ts --> file_src_executors_check_executor_utilities_ts
+  file_src_executors_check_batch_executor_ts --> file_src_modules_check_check_service_ts
+  file_src_executors_check_batch_executor_ts --> file_src_modules_check_check_types_ts
+  file_src_executors_check_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_executors_check_batch_executor_unit_test_ts --> file_src_executors_check_batch_executor_ts
-  file_src_executors_check_batch_executor_unit_test_ts --> file_src_executors_check_executor_types_ts
-  file_src_executors_check_batch_executor_unit_test_ts --> file_testing_fake_command_line_ts
-  file_src_executors_check_executor_ts --> file_src_executors_check_executor_types_ts
-  file_src_executors_check_executor_ts --> file_src_executors_check_executor_utilities_ts
+  file_src_executors_check_batch_executor_unit_test_ts --> file_src_modules_check_check_types_ts
+  file_src_executors_check_batch_executor_unit_test_ts --> file_testing_run_spies_ts
+  file_src_executors_check_executor_ts --> file_src_modules_check_check_service_ts
+  file_src_executors_check_executor_ts --> file_src_modules_check_check_types_ts
+  file_src_executors_check_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_executors_check_executor_unit_test_ts --> file_src_executors_check_executor_ts
-  file_src_executors_check_executor_unit_test_ts --> file_src_executors_check_executor_types_ts
-  file_src_executors_check_executor_unit_test_ts --> file_testing_fake_command_line_ts
-  file_src_executors_check_executor_utilities_ts --> file_src_executors_check_executor_types_ts
+  file_src_executors_check_executor_unit_test_ts --> file_src_modules_check_check_types_ts
+  file_src_executors_check_executor_unit_test_ts --> file_testing_run_spies_ts
   file_src_index_ts --> file_src_modules_options_options_constants_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_testing_fake_workspace_ts
+  file_src_modules_check_check_module_ts --> file_src_modules_check_check_service_ts
+  file_src_modules_check_check_service_ts --> file_src_modules_check_check_types_ts
+  file_src_modules_check_check_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_check_check_service_unit_test_ts --> file_src_modules_check_check_service_ts
   file_src_modules_options_options_module_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_options_options_module_unit_test_ts --> file_src_modules_options_options_module_ts
-  file_src_modules_options_options_module_unit_test_ts --> file_src_modules_options_options_service_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
@@ -108,9 +143,6 @@ graph LR
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_module_unit_test_ts --> file_src_modules_options_options_module_ts
-  file_src_modules_plugin_plugin_module_unit_test_ts --> file_src_modules_plugin_plugin_module_ts
-  file_src_modules_plugin_plugin_module_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts

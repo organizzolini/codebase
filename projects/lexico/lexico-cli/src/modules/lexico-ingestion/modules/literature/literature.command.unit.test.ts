@@ -3,14 +3,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { promptsMock } from "@codebase/testing";
+import { mockStandardInputTerminal, promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   resetCommandTestHarness,
   runCommandLine,
 } from "../../../../../testing/command-harness";
-import { mockStandardInputTerminal } from "../../../../../testing/mocks";
 import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
@@ -264,6 +263,19 @@ describe(LiteratureCommand, () => {
         texts.map((text) => text.path),
       );
     }
+
+    it("ingests everything under --all in a terminal without prompting", async () => {
+      await runLiterature();
+      const everything = ingestedPaths();
+      literatureService.ingestAllAuthors.mockClear();
+      setStandardInputTerminal(true);
+
+      await runLiterature("--all");
+
+      expect(promptsMock).not.toHaveBeenCalled();
+      expect(everything).not.toStrictEqual([]);
+      expect(ingestedPaths()).toStrictEqual(everything);
+    });
 
     it("ingests only the text named by --provider, --author and --text without prompting", async () => {
       await runLiterature(

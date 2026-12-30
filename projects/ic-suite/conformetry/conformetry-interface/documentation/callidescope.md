@@ -2,17 +2,17 @@
 
 ## 🔬 Callidescope
 
-Call stacks traced through `projects/ic-suite/conformetry/conformetry-core`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
+Call stacks traced through `projects/ic-suite/conformetry/conformetry-interface`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1 |
-| Files | 11 |
+| Callables | 5 |
+| Files | 12 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 0 |
+| Unfollowable calls | 4 |
 
 ### Limits
 

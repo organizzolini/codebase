@@ -35,8 +35,8 @@ const PICKED: QueryState = {
       { either: "or-1", field: "color", operator: "IS", values: ["red"] },
     ],
   },
-  grouping: { levels: ["color", "shape"] },
-  sorting: { levels: [{ field: "place", order: "DESCENDING" }] },
+  grouping: { facets: ["color", "shape"] },
+  sorting: { facets: [{ field: "place", order: "DESCENDING" }] },
 };
 
 const EXTRAS: Readonly<Record<string, Partial<Attribute>>> = {
@@ -199,7 +199,7 @@ describe(QuerySheet, () => {
       expect(button(/^Group/u).textContent).toBe("Group2");
       expect(button(/^Filter/u).textContent).toBe("Filter2");
       expect(button(/^Sort/u).textContent).toBe("Sort1");
-      expect(screen.queryByRole("button", { name: /more/u })).toBeNull();
+      expect(button("All options")).toBeDefined();
     });
 
     it("applies its class name and floats at the bottom with room beneath", () => {
@@ -244,6 +244,22 @@ describe(QuerySheet, () => {
       await closed();
 
       expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("leaves its height to the drawer, as tall as its content up to a limit", async () => {
+      show();
+      await openTab("Group");
+
+      const heights = sheet().className.match(
+        /\[--drawer-content-(?:max-)?height:[^\]]+\]/gu,
+      );
+
+      expect(heights).toStrictEqual([
+        "[--drawer-content-height:var(--drawer-height,auto)]",
+        "[--drawer-content-max-height:calc(100dvh-6rem)]",
+        // Only for a drawer with snap points.
+        "[--drawer-content-height:100dvh]",
+      ]);
     });
 
     it("switches tabs without closing", async () => {
@@ -325,7 +341,7 @@ describe(QuerySheet, () => {
       fireEvent.click(within(picked).getByRole("button", { name: "color" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
 
-      expect(last()?.grouping?.levels).toStrictEqual(["shape", "color"]);
+      expect(last()?.grouping?.facets).toStrictEqual(["shape", "color"]);
     });
 
     it("says which way a sort goes", async () => {
@@ -337,7 +353,7 @@ describe(QuerySheet, () => {
       ).toContain("descending");
     });
 
-    it("draws the parts of an or together, with or between them", async () => {
+    it("draws the parts of an or together, the word joining each filter", async () => {
       show({ query: PICKED });
       await openTab("Filter");
 
@@ -347,9 +363,16 @@ describe(QuerySheet, () => {
 
       expect(items).toStrictEqual([
         ["status", "is any of", "open"].join(""),
-        ["shape", "is any of", "round", "or", "color", "is any of", "red"].join(
-          "",
-        ),
+        [
+          "and",
+          "shape",
+          "is any of",
+          "round",
+          "or",
+          "color",
+          "is any of",
+          "red",
+        ].join(""),
       ]);
     });
 
@@ -402,11 +425,11 @@ describe(QuerySheet, () => {
 
       fireEvent.click(check("All of look"));
 
-      expect(last()?.grouping?.levels).toStrictEqual(["look"]);
+      expect(last()?.grouping?.facets).toStrictEqual(["look"]);
 
       fireEvent.click(check(/^place/u));
 
-      expect(last()?.grouping?.levels).toStrictEqual(["look", "place"]);
+      expect(last()?.grouping?.facets).toStrictEqual(["look", "place"]);
     });
 
     it("opens an attribute's values as chips, each ticked in place", async () => {
@@ -459,7 +482,7 @@ describe(QuerySheet, () => {
 
     it("says why a limit blocks a row, and tries nothing", async () => {
       const { onChange } = show({
-        limits: { sortingLevels: 1 },
+        limits: { sortingFacets: 1 },
         query: PICKED,
       });
       await openTab("Sort");
@@ -859,7 +882,7 @@ describe(QuerySheet, () => {
     });
 
     it("describes a blocked box by why, and names a heading by itself", async () => {
-      show({ limits: { sortingLevels: 1 }, query: PICKED });
+      show({ limits: { sortingFacets: 1 }, query: PICKED });
       await openTab("Sort");
       const box = check("All of look");
       const described = box.getAttribute("aria-describedby") ?? "";
@@ -894,14 +917,20 @@ describe(QuerySheet, () => {
       {
         label: "View",
         render: () => createElement("p", null, "Every view"),
+        strip: "view" as const,
         value: "Signs",
       },
-      { label: "Layout", render: () => null },
+      { label: "Layout", render: () => null, strip: "layout" as const },
+      {
+        keepsPage: true,
+        label: "Sky",
+        render: () => createElement("p", null, "Every star"),
+      },
     ];
 
-    it("lists the entries behind the fourth button and draws the one picked", () => {
+    it("lists every strip behind the ellipsis and draws the one picked", () => {
       show({ entries });
-      press("2 more: View, Layout");
+      press("All options");
 
       expect(button(/^View/u).textContent).toBe("ViewSigns");
 
@@ -914,9 +943,64 @@ describe(QuerySheet, () => {
       expect(button(/^Layout/u)).toBeDefined();
     });
 
+    it("lists the attribute strips too, in a phone's order, and comes back to them", () => {
+      show({ entries, query: PICKED });
+      press("All options");
+
+      expect(
+        within(screen.getByTestId("sheet-list"))
+          .getAllByRole("button")
+          .map((row) => row.textContent),
+      ).toStrictEqual([
+        "Sky",
+        "Filter2 picked",
+        "Sort1 picked",
+        "Group2 picked",
+        "ViewSigns",
+        "Layout",
+      ]);
+
+      fireEvent.click(
+        within(screen.getByTestId("sheet-list")).getByRole("button", {
+          name: /^Filter/u,
+        }),
+      );
+
+      expect(screen.getByRole("list", { name: "Picked" })).toBeDefined();
+
+      press("All options");
+
+      expect(document.activeElement?.textContent).toBe("Filter2 picked");
+    });
+
+    it("opens an entry from its own button, and closes it there again", async () => {
+      show({ entries, variant: "bottom" });
+      press("View");
+
+      expect(screen.getByText("Every view")).toBeDefined();
+
+      press("Close");
+      await closed();
+    });
+
+    it("leaves the page in use beside an entry that asks for it", async () => {
+      show({ entries });
+      press("Sky");
+
+      const box = screen.getByLabelText<HTMLInputElement>("Page box");
+      fireEvent.pointerDown(box);
+      fireEvent.click(box);
+
+      expect(screen.getByText("Every star")).toBeDefined();
+      expect(box.closest('[aria-hidden="true"], [inert]')).toBeNull();
+
+      press("Close");
+      await closed();
+    });
+
     it("goes back to the list on Escape before closing", async () => {
       show({ entries });
-      press("2 more: View, Layout");
+      press("All options");
       press(/^View/u);
       button("All options").focus();
       escape();
@@ -937,7 +1021,7 @@ describe(QuerySheet, () => {
       expect(button(/^Filter/u)).toBeDefined();
     });
 
-    it("lists the levels a page sets itself, locked, around the picks", async () => {
+    it("lists the facets a page sets itself, locked, around the picks", async () => {
       show({
         locked: {
           after: [{ key: "b", label: "Later", lockedReason: "Set below" }],

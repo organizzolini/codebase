@@ -80,7 +80,9 @@ async function sweep(
 ): Promise<PipelineWindow> {
   const input = inputSchema.parse(request);
   const context = await getContext();
-  const perfective = context.get(PerfectiveService).detect(input, { families });
+  const perfective = [
+    ...context.get(PerfectiveService).detectByDay(input, { families }),
+  ].flat();
   const progressive = context
     .get(ProgressiveService)
     .detect(perfective, input, { families: spanFamilies });

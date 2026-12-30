@@ -1,5 +1,4 @@
 import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { ALL_DAY_MODES } from "./calendar-all-day.constants";
 
 // 🏷️ Types
 
@@ -15,11 +14,6 @@ export interface AllDayColumn {
    */
   place: string;
 }
-
-/**
- * How much of the all-day row shows: slim, groups, or all.
- */
-export type AllDayMode = (typeof ALL_DAY_MODES)[number];
 
 /**
  * What runs through the whole week: its groups, and where they open.

@@ -1,7 +1,8 @@
 import { cn } from "cn";
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 
 import { AttributeRow } from "../attribute-row/attribute-row";
+import { ValueHeading } from "../value-heading/value-heading";
 
 import type {
   Attribute,
@@ -139,29 +140,31 @@ export function AttributeTree(
         const key = row.path.join("-");
 
         return (
-          <AttributeRow
-            key={key}
-            end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
-            highlighted={highlighted === position}
-            icon={toIcon?.(row.attribute)}
-            id={id === undefined ? undefined : `${id}-${key}`}
-            itemReference={itemReference}
-            onFocus={() => {
-              setActive({ at: position, key });
-            }}
-            onKeyDown={(event) => {
-              handleKeyDown(event, row);
-            }}
-            onOpen={(byKey) => {
-              actions.onOpen(row, byKey);
-            }}
-            onTick={() => {
-              actions.onTick(row);
-            }}
-            row={row}
-            tabIndex={position === stop ? 0 : -1}
-            view={view}
-          />
+          <Fragment key={key}>
+            <ValueHeading row={row} />
+            <AttributeRow
+              end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
+              highlighted={highlighted === position}
+              icon={toIcon?.(row.attribute)}
+              id={id === undefined ? undefined : `${id}-${key}`}
+              itemReference={itemReference}
+              onFocus={() => {
+                setActive({ at: position, key });
+              }}
+              onKeyDown={(event) => {
+                handleKeyDown(event, row);
+              }}
+              onOpen={(byKey) => {
+                actions.onOpen(row, byKey);
+              }}
+              onTick={() => {
+                actions.onTick(row);
+              }}
+              row={row}
+              tabIndex={position === stop ? 0 : -1}
+              view={view}
+            />
+          </Fragment>
         );
       })}
     </div>

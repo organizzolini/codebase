@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   UNMEASURED_HEIGHT,
   UNMEASURED_WIDTH,
@@ -66,12 +68,6 @@ describe(useViewportSize, () => {
   });
 
   it("returns the same size across a rerender", () => {
-    const { rerender, result } = renderHook(() => useViewportSize(null));
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.viewportHeight).toBe(first.viewportHeight);
-    expect(result.current.viewportWidth).toBe(first.viewportWidth);
+    expect(readChangedMembers(() => useViewportSize(null))).toStrictEqual([]);
   });
 });

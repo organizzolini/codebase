@@ -248,4 +248,17 @@ describe(ProjectsService, () => {
       ).resolves.toMatchObject({ name: "widget" });
     });
   });
+
+  describe("readNxConfiguration", () => {
+    it("reads the workspace's nx.json, comments and all, or nothing when there is none", () => {
+      expect(service.readNxConfiguration(createWorkspace({}))).toBeUndefined();
+      expect(
+        service.readNxConfiguration(
+          createWorkspace({
+            "nx.json": '{\n  // Ours\n  "plugins": ["@conformetry/nx"]\n}',
+          }),
+        ),
+      ).toStrictEqual({ plugins: ["@conformetry/nx"] });
+    });
+  });
 });

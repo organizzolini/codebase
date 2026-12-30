@@ -13,6 +13,8 @@ export interface QueryFacetModel extends QueryFacetSegmentModel {
    * its `menu` is what Replace opens.
    */
   actions?: FacetSource | undefined;
+  /** The word drawn between this facet and the one before. */
+  join?: QueryJoinWord | undefined;
   /**
    * Why the facet cannot change; it draws locked, without menus or segments.
    */
@@ -68,7 +70,7 @@ export interface QueryFacetSegmentModel {
    * What a press does, for a button that opens nothing.
    */
   onPress?: (() => void) | undefined;
-  /** Opens a filter's operators, or a group level's steps, from the button. */
+  /** Opens a filter's operators, or a group facet's steps, from the button. */
   operator?: Omit<FacetOperatorProperties, "trigger"> | undefined;
   /**
    * What the button opens in place of a menu; it may close itself.
@@ -80,6 +82,9 @@ export interface QueryFacetSegmentModel {
   title?: string | undefined;
 }
 
+/** How a filter joins the one before: "or" binds tighter. */
+export type QueryJoinWord = "and" | "or";
+
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
 
@@ -89,7 +94,7 @@ export type QueryMenuOptions = Pick<
   "noteBranches" | "pickOnEnter" | "placeholder" | "revealPicks"
 >;
 
-/** Which way a sort level orders, named as the GraphQL enum is. */
+/** Which way a sort facet orders, named as the GraphQL enum is. */
 export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 
 /** Facets a caller draws around a strip's own. */

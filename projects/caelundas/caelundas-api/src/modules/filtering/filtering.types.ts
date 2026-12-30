@@ -8,13 +8,6 @@ export type DatePeriod = (typeof DATE_PERIODS)[number];
 /** The local days a date filter spans, first and last, as YYYY-MM-DD. */
 export type DateRange = readonly [string, string];
 
-/** A filter as SQL, with the values its placeholders name. */
-export interface FilterSql {
-  /** Null when there is no filter. */
-  condition: null | string;
-  parameters: unknown[];
-}
-
 /** A parsed time key and the value or date range it tests. */
 export type ParsedTimeKey =
   | { edge: TimeEdge; period: "hour"; value: number }

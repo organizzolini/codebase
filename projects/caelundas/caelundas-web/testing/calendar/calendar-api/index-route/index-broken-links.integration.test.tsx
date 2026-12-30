@@ -21,7 +21,7 @@ describe("a link that cannot be read", () => {
     ["a skyfield focus that names nothing", "skyfield.focus=mars"],
     [
       "a date group the month cannot draw",
-      `grouping=${encodeURIComponent('{"levels":["end-month"]}')}`,
+      `grouping=${encodeURIComponent('{"facets":["end-month"]}')}`,
     ],
   ])("shows the error screen for %s and fetches nothing", async (_, query) => {
     const api = serveCalendarApi();
@@ -59,7 +59,7 @@ describe("a link that cannot be read", () => {
 
   it("opens the table sorted by a hyphenated attribute", async () => {
     await renderCalendarRoute(
-      `/?layout=table&${monthParameter("2026-03-04")}&${sortingParameter([{ field: "event-subtype", order: "ASCENDING" }])}`,
+      `/?layout=table&${monthParameter("2026-03-04")}&${sortingParameter([{ field: "event-type", order: "ASCENDING" }])}`,
     );
 
     await expect(

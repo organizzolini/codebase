@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryRootsService, SortOrder } from "@codebase/interface";
-import { QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -78,7 +78,7 @@ async function create(
     EventFilterTimeKeysService,
     EventFilterValuesService,
     FilteringService,
-    QuerySqlFilterService,
+    QuerySqlFilteringService,
     GroupingService,
     NaturalOrderService,
     PaginationService,
@@ -149,7 +149,7 @@ describe(CalendarEventsReadService, () => {
     const answer = await service.read({
       query: {
         pagination: { page: 2, size: 5 },
-        sorting: { levels: [{ field: "name", order: SortOrder.ASCENDING }] },
+        sorting: { facets: [{ field: "name", order: SortOrder.ASCENDING }] },
       },
     });
 
@@ -179,7 +179,7 @@ describe(CalendarEventsReadService, () => {
     expect(answer.groupPage).toStrictEqual({
       nodes: [
         {
-          levels: [],
+          facets: [],
           values: [
             { field: "events", value: 3 },
             { field: "first-start", value: null },
@@ -204,10 +204,10 @@ describe(CalendarEventsReadService, () => {
     ]);
     const answer = await service.read({
       query: {
-        grouping: { levels: ["month"] },
+        grouping: { facets: ["month"] },
         pagination: PAGE,
         selecting: { attributes: ["start"] },
-        sorting: { levels: [{ field: "name", order: SortOrder.ASCENDING }] },
+        sorting: { facets: [{ field: "name", order: SortOrder.ASCENDING }] },
       },
     });
 
@@ -215,7 +215,7 @@ describe(CalendarEventsReadService, () => {
     expect(answer.groupPage).toStrictEqual({
       nodes: [
         {
-          levels: [{ key: "month-2026-03", label: "March 2026" }],
+          facets: [{ key: "month-2026-03", label: "March 2026" }],
           values: [{ field: "start", value: 4 }],
         },
       ],
@@ -225,17 +225,17 @@ describe(CalendarEventsReadService, () => {
     expect(events["findRecords"]).not.toHaveBeenCalled();
   });
 
-  it("keys every grouping level, an unmatched one as Other", async () => {
+  it("keys every grouping facet, an unmatched one as Other", async () => {
     expect.hasAssertions();
 
     const { service } = await create(() => [
       { k0: "month-2026-03", k1: "", total: 1 },
     ]);
     const answer = await service.read({
-      query: { grouping: { levels: ["month", "year"] }, pagination: PAGE },
+      query: { grouping: { facets: ["month", "year"] }, pagination: PAGE },
     });
 
-    expect(answer.groupPage?.nodes[0]?.levels).toStrictEqual([
+    expect(answer.groupPage?.nodes[0]?.facets).toStrictEqual([
       { key: "month-2026-03", label: "March 2026" },
       { key: null, label: "Other" },
     ]);

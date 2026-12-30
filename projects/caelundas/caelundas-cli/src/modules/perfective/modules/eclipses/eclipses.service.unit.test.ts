@@ -78,52 +78,6 @@ describe(EclipsesService, () => {
     expect(instance).toBeInstanceOf(EclipsesService);
   });
 
-  describe("buildLunarEclipseEvent", () => {
-    it("delegates lunar event building", () => {
-      const timestamp = moment.utc("2024-09-18T02:00:00.000Z");
-      const expectedEvent = createEvent("Lunar Eclipse begins", ["Eclipse"]);
-      eclipseEventService.buildLunarEclipseEvent.mockReturnValue(expectedEvent);
-
-      const result = service.buildLunarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "beginning",
-        type: "total",
-      });
-
-      expect(eclipseEventService.buildLunarEclipseEvent).toHaveBeenCalledWith({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "beginning",
-        type: "total",
-      });
-      expect(result).toStrictEqual(expectedEvent);
-    });
-  });
-
-  describe("buildSolarEclipseEvent", () => {
-    it("delegates solar event building", () => {
-      const timestamp = moment.utc("2024-04-08T18:00:00.000Z");
-      const expectedEvent = createEvent("Solar Eclipse begins", ["Eclipse"]);
-      eclipseEventService.buildSolarEclipseEvent.mockReturnValue(expectedEvent);
-
-      const result = service.buildSolarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "beginning",
-        type: "annular",
-      });
-
-      expect(eclipseEventService.buildSolarEclipseEvent).toHaveBeenCalledWith({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "beginning",
-        type: "annular",
-      });
-      expect(result).toStrictEqual(expectedEvent);
-    });
-  });
-
   describe("detect", () => {
     it("combines geocentric and topocentric events when visibility ephemeris is provided", () => {
       const coordinates = {

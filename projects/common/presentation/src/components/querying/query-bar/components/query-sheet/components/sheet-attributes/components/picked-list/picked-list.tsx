@@ -6,7 +6,10 @@ import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attri
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
-import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QueryJoinWord,
+} from "../../../../../../../query-strip/query-strip.types";
 import type { QueryState } from "../../../../../../query-bar.types";
 import type {
   AttributeIndex,
@@ -53,12 +56,18 @@ export interface PickedListProperties extends Pick<
 export function PickedList(
   properties: Readonly<PickedListProperties>,
 ): ReactNode {
-  const { className = "bg-muted/30 mb-2 rounded-lg border", date } = properties;
-  const { either, hint, locked, ...shared } = properties;
+  const {
+    className = "bg-muted/30 mb-2 rounded-lg border",
+    date,
+    either,
+    hint,
+    locked,
+    ...shared
+  } = properties;
   const { query, strip } = shared;
 
   // 🪝 Hooks
-  const { toLevels } = useAttributePicks();
+  const { toFacets } = useAttributePicks();
   const list = useReference<HTMLElement>(null);
   /** The facet the focus goes to once the query chosen on changes. */
   const pending = useReference<null | {
@@ -72,12 +81,13 @@ export function PickedList(
   const rules =
     strip === "filter"
       ? (query.filtering?.rules ?? [])
-      : toLevels(query, strip);
+      : toFacets(query, strip);
   const groups = toGroups(rules, either);
   /** The picks in the order drawn. */
   const drawn = groups.flatMap(({ picks }) => picks);
-  const isDated =
-    strip === "filter" && either === undefined && date !== undefined;
+  /** Words, not plain lines, part the filters. */
+  const isParted = strip === "filter" && either === undefined;
+  const isDated = isParted && date !== undefined;
   const { after = [], before = [] } = (strip === "group" && locked) || {};
   const said = strip === "group" ? hint : undefined;
   const isEmpty =
@@ -138,19 +148,16 @@ export function PickedList(
         date={isDated ? date : undefined}
         said={said}
       />
-      {before.map((level) => toLocked(level))}
-      {groups.map(({ key, picks }) => (
+      {before.map((facet) => toLocked(facet))}
+      {groups.map(({ key, picks }, place) => (
         <li
           key={key}
-          className="border-b px-2 last:border-b-0"
+          className={cn("px-2", !isParted && "border-b last:border-b-0")}
         >
+          {isParted && (place > 0 || isDated) ? <JoinWord word="and" /> : null}
           {picks.map((pick, part) => (
             <Fragment key={pick.key}>
-              {part === 0 ? null : (
-                <span className="text-primary block text-sm font-semibold">
-                  or
-                </span>
-              )}
+              {part === 0 ? null : <JoinWord word="or" />}
               <PickedFacet
                 {...shared}
                 onOnly={() => {
@@ -169,12 +176,26 @@ export function PickedList(
           ))}
         </li>
       ))}
-      {after.map((level) => toLocked(level))}
+      {after.map((facet) => toLocked(facet))}
     </ul>
   );
 }
 
 // 🔏 Private Functions
+
+/** The word that joins two filters, on the line between them. */
+function JoinWord({ word }: Readonly<{ word: QueryJoinWord }>): ReactNode {
+  return (
+    <span
+      className="flex items-center px-2 before:border-border after:border-border before:flex-1 before:border-t after:flex-1 after:border-t"
+      data-testid="join-word"
+    >
+      <span className="rounded-md border px-2 py-0.5 text-xs font-medium uppercase">
+        {word}
+      </span>
+    </span>
+  );
+}
 
 /** What leads the picks: the days shown, and the strip's hint. */
 function PickedNotes({
@@ -187,7 +208,7 @@ function PickedNotes({
   return (
     <>
       {date === undefined ? null : (
-        <li className="border-b last:border-b-0">
+        <li>
           <DateRow date={date} />
         </li>
       )}
@@ -221,7 +242,7 @@ function toGroups(
   return listed;
 }
 
-/** A level the page sets, which nothing here changes, and why. */
+/** A facet the page sets, which nothing here changes, and why. */
 function toLocked({ key, label, lockedReason }: QueryFacetModel): ReactElement {
   return (
     <li
@@ -243,7 +264,7 @@ function toNext(drawn: readonly SheetPick[], removed: SheetPick): string {
   return `[data-at="${at > removed.at ? at - 1 : at}"]`;
 }
 
-/** Each rule or level as a pick, keyed so that moving keeps it. */
+/** Each rule or facet as a pick, keyed so that moving keeps it. */
 function toPicks(
   rules: readonly { either?: string | undefined; field: string }[],
 ): SheetPick[] {

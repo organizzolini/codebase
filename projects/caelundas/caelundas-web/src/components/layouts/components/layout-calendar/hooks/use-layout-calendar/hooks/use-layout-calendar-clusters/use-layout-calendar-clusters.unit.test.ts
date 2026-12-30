@@ -2,11 +2,16 @@ import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
-  facet,
-  facetValue,
+  attributeValue,
+  valuedAttribute,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
-import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import {
+  createEventRecord,
+  createRecord,
+} from "../../../../../../../../../testing/calendar/calendar-records";
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { isOpenAt } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -27,17 +32,14 @@ function event(
   start: Date,
   end: Date = start,
 ): CalendarEventRecord {
-  return {
-    attributes: [],
-    color: null,
+  return createEventRecord({
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
     end,
     id,
     name: id,
     note: id,
     start,
-    timezone: "UTC",
-  };
+  });
 }
 
 const at = (id: string, minute: number): CalendarEventRecord =>
@@ -46,25 +48,25 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 // Five events within ten minutes of the first, on 4 March: more than a week takes.
 const EVENTS = [at("a", 0), at("b", 2), at("c", 5), at("d", 7), at("e", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
-const GROUPING = { levels: [] };
+const GROUPING = { facets: [] };
 const OPENING = {
   expanded: new Set<string>(),
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = { levels: ["event-subtype"] };
+const EVENT_TYPES = { facets: ["event-type"] };
 const ATTRIBUTES = createAttributeIndex(
   createEventGroupFields([
-    facet({
-      id: "event-subtype",
-      name: "Event Subtype",
+    valuedAttribute({
+      id: "event-type",
+      name: "Event Type",
       values: [
-        facetValue({
+        attributeValue({
           count: 1,
-          id: "event-subtype-direction",
-          name: "Direction",
+          id: "event-type-planetary",
+          name: "Planetary",
         }),
-        facetValue({ count: 1, id: "event-subtype-eclipse", name: "Eclipse" }),
+        attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
       ],
     }),
   ]),
@@ -74,7 +76,7 @@ const ATTRIBUTES = createAttributeIndex(
 function between(
   id: string,
   [from, to]: readonly [string, string],
-  types: readonly string[] = ["Direction"],
+  types: readonly string[] = ["Planetary"],
 ): CalendarEventRecord {
   return createRecord(
     id,
@@ -88,7 +90,7 @@ function between(
 function crowd(
   count: number,
   prefix = "a",
-  types: readonly string[] = ["Direction"],
+  types: readonly string[] = ["Planetary"],
 ): CalendarEventRecord[] {
   return Array.from({ length: count }, (_, index) =>
     between(`${prefix}${String(index)}`, ["10:00", "11:00"], types),
@@ -166,7 +168,7 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      grouping: { levels: [] },
+      grouping: { facets: [] },
       layout,
       opening: OPENING,
       timeZone: "UTC",
@@ -192,7 +194,7 @@ describe(useLayoutCalendarClusters, () => {
         anchor: new Date(Date.UTC(2026, 2, 4)),
         crowdingLimit: CROWDING_LIMITS.week,
         events: [],
-        grouping: { levels: [] },
+        grouping: { facets: [] },
         layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",
@@ -210,27 +212,19 @@ describe(useLayoutCalendarClusters, () => {
   });
 
   it("keeps its members the same across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useLayoutCalendarClusters({
-        anchor: ANCHOR,
-        crowdingLimit: CROWDING_LIMITS.week,
-        events: EVENTS,
-        grouping: GROUPING,
-        layout: "calendar-week",
-        opening: OPENING,
-        timeZone: "UTC",
-      }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.events).toBe(first.events);
-    expect(result.current.groups).toBe(first.groups);
-    expect(result.current.members).toBe(first.members);
-    expect(result.current.origins).toBe(first.origins);
-    expect(result.current.expanded).toBe(first.expanded);
-    expect(result.current.handleEventClick).toBe(first.handleEventClick);
+    expect(
+      readChangedMembers(() =>
+        useLayoutCalendarClusters({
+          anchor: ANCHOR,
+          crowdingLimit: CROWDING_LIMITS.week,
+          events: EVENTS,
+          grouping: GROUPING,
+          layout: "calendar-week",
+          opening: OPENING,
+          timeZone: "UTC",
+        }),
+      ),
+    ).toStrictEqual([]);
   });
 
   describe("where a week is crowded", () => {
@@ -248,7 +242,7 @@ describe(useLayoutCalendarClusters, () => {
 
       expect(draw("calendar-week", events)).toStrictEqual({
         alone: [],
-        blocks: { "5 Direction": ids(events) },
+        blocks: { "5 Planetary": ids(events) },
       });
     });
 
@@ -259,7 +253,7 @@ describe(useLayoutCalendarClusters, () => {
         draw("calendar-week", [...events, ...crowd(1, "s", ["Eclipse"])]),
       ).toStrictEqual({
         alone: ["s0"],
-        blocks: { "4 Direction": ids(events) },
+        blocks: { "4 Planetary": ids(events) },
       });
     });
 
@@ -272,7 +266,7 @@ describe(useLayoutCalendarClusters, () => {
 
       expect(draw("calendar-week", [...morning, ...later])).toStrictEqual({
         alone: ["b", "c"],
-        blocks: { "5 Direction": ids(morning) },
+        blocks: { "5 Planetary": ids(morning) },
       });
     });
 
@@ -304,7 +298,7 @@ describe(useLayoutCalendarClusters, () => {
       ];
 
       expect(draw("calendar-week", instants).blocks).toStrictEqual({
-        "5 Direction": ids(instants),
+        "5 Planetary": ids(instants),
       });
       expect(draw("calendar-week", past).blocks).toStrictEqual({});
     });
@@ -319,29 +313,29 @@ describe(useLayoutCalendarClusters, () => {
       expect(
         draw("calendar-week", [long, ...early, ...late]).blocks,
       ).toStrictEqual({
-        "9 Direction": ["long", ...ids(early), ...ids(late)],
+        "9 Planetary": ["long", ...ids(early), ...ids(late)],
       });
     });
 
     it("puts an event of two groups in the first one's block alone", () => {
-      const both = crowd(3, "b", ["Direction", "Eclipse"]);
+      const both = crowd(3, "b", ["Planetary", "Eclipse"]);
       const signs = crowd(2, "s", ["Eclipse"]);
 
       expect(draw("calendar-week", [...both, ...signs])).toStrictEqual({
         alone: [],
-        blocks: { "2 Eclipse": ids(signs), "3 Direction": ids(both) },
+        blocks: { "2 Eclipse": ids(signs), "3 Planetary": ids(both) },
       });
     });
 
     it("takes the first group in the order the group tree has them", () => {
-      const both = crowd(3, "b", ["Direction", "Eclipse"]);
+      const both = crowd(3, "b", ["Planetary", "Eclipse"]);
       const signs = crowd(2, "s", ["Eclipse"]);
 
       expect(
         draw(
           "calendar-week",
           [...both, ...signs],
-          ["event-subtype-eclipse", "event-subtype-direction"],
+          ["event-type-eclipse", "event-type-planetary"],
         ),
       ).toStrictEqual({
         alone: [],
@@ -354,12 +348,12 @@ describe(useLayoutCalendarClusters, () => {
         "long",
         "2026-03-04T10:00:00Z",
         "2026-03-06T10:00:00Z",
-        ["Direction"],
+        ["Planetary"],
       );
       const events = crowd(4);
 
       expect(draw("calendar-week", [long, ...events]).blocks).toStrictEqual({
-        "5 Direction": [...ids(events), "edge:start:long"],
+        "5 Planetary": [...ids(events), "edge:start:long"],
       });
     });
   });
@@ -379,18 +373,18 @@ describe(useLayoutCalendarClusters, () => {
 
       expect(draw("calendar-day", events)).toStrictEqual({
         alone: [],
-        blocks: { "13 Direction": ids(events) },
+        blocks: { "13 Planetary": ids(events) },
       });
     });
   });
 
-  it("merges the events of each Event Subtype into a block of its own", () => {
-    const aspects = crowd(3, "a", ["Direction"]);
+  it("merges the events of each Event Type into a block of its own", () => {
+    const aspects = crowd(3, "a", ["Planetary"]);
     const signs = crowd(2, "s", ["Eclipse"]);
 
     expect(draw("calendar-week", [...aspects, ...signs]).blocks).toStrictEqual({
       "2 Eclipse": ids(signs),
-      "3 Direction": ids(aspects),
+      "3 Planetary": ids(aspects),
     });
   });
 

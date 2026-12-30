@@ -1,21 +1,4 @@
-import {
-  Calendar,
-  CalendarDays,
-  CalendarMinus2,
-  ChartColumn,
-  ChartGantt,
-  Database,
-  Galaxy,
-  Orbit,
-  Sigma,
-  Sunrise,
-  Table,
-} from "lucide-react";
-import { createElement } from "react";
 import { z } from "zod";
-
-import type { QueryCatalogOption } from "@codebase/presentation";
-import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants
 
@@ -31,6 +14,7 @@ export const LAYOUT_NAMES = [
   "calendar-day",
   "timeline",
   "table",
+  "list",
   "charts",
   "totals",
   "skyfield",
@@ -47,6 +31,7 @@ export const LAYOUT_LABELS: Readonly<
   "calendar-week": "Week",
   "calendar-year": "Year",
   charts: "Charts",
+  list: "List",
   skyfield: "Skyfield",
   table: "Table",
   timeline: "Timeline",
@@ -66,27 +51,11 @@ export const LAYOUT_NOTES: Readonly<
   "calendar-year":
     "Every month of the year in a grid, with its events as pills.",
   charts: "Bar charts of metrics over the groups, stacked by subgroup.",
+  list: "Events as cards nested under the cards of their groups.",
   skyfield: "Explore the skyfield directly, with controls to pan and zoom.",
   table: "Events as rows nested under their groups, with the columns you pick.",
   timeline: "Events along a time axis, in rows by group.",
   totals: "Cards of totals and unique counts over the filtered events.",
-};
-
-/**
- * The icon each layout carries beside its name.
- */
-export const LAYOUT_ICONS: Readonly<
-  Record<(typeof LAYOUT_NAMES)[number], LucideIcon>
-> = {
-  "calendar-day": Sunrise,
-  "calendar-month": CalendarDays,
-  "calendar-week": CalendarMinus2,
-  "calendar-year": Orbit,
-  charts: ChartColumn,
-  skyfield: Galaxy,
-  table: Table,
-  timeline: ChartGantt,
-  totals: Sigma,
 };
 
 /**
@@ -107,89 +76,6 @@ export const TIMELINE_NOTES: Readonly<
 };
 
 /**
- * The layout menu's rows: layouts and branches.
- */
-export const LAYOUT_MENU = [
-  {
-    icon: Calendar,
-    layouts: [
-      "calendar-year",
-      "calendar-month",
-      "calendar-week",
-      "calendar-day",
-    ],
-    name: "Calendar",
-    note: "Days in a grid or by the hour.",
-    slug: "calendar",
-  },
-  {
-    icon: LAYOUT_ICONS.timeline,
-    name: LAYOUT_LABELS.timeline,
-    note: LAYOUT_NOTES.timeline,
-    scales: ["year", "month", "week", "day"],
-    slug: "timeline",
-  },
-  {
-    icon: Database,
-    layouts: ["table", "charts", "totals"],
-    name: "Database",
-    note: "The events as rows, charts or totals.",
-    slug: "database",
-  },
-  "skyfield",
-] as const;
-
-/** What the layout search asks for. */
-export const LAYOUT_PLACEHOLDER = "Search layouts...";
-
-/**
- * A layout as a row of the Layout menu.
- */
-const toLayoutOption = (
-  name: (typeof LAYOUT_NAMES)[number],
-): QueryCatalogOption => ({
-  icon: createElement(LAYOUT_ICONS[name], { "aria-hidden": "true" }),
-  name: LAYOUT_LABELS[name],
-  note: LAYOUT_NOTES[name],
-  slug: name,
-});
-
-/**
- * A timeline scale as a row of the Layout menu.
- */
-const toScaleOption = (
-  scale: (typeof TIMELINE_SCALES)[number],
-): QueryCatalogOption => ({
-  icon: createElement(LAYOUT_ICONS[`calendar-${scale}`], {
-    "aria-hidden": "true",
-  }),
-  name: LAYOUT_LABELS[`calendar-${scale}`],
-  note: TIMELINE_NOTES[scale],
-  slug: `timeline-${scale}`,
-});
-
-/**
- * The Layout menu's rows, the same for every link.
- */
-export const LAYOUT_OPTIONS: readonly QueryCatalogOption[] = LAYOUT_MENU.map(
-  (row) =>
-    typeof row === "string"
-      ? toLayoutOption(row)
-      : {
-          children:
-            "scales" in row
-              ? row.scales.map((scale) => toScaleOption(scale))
-              : row.layouts.map((name) => toLayoutOption(name)),
-          defaultOpen: true,
-          folder: true,
-          icon: createElement(row.icon, { "aria-hidden": "true" }),
-          name: row.name,
-          note: row.note,
-          slug: row.slug,
-        },
-);
-
-/**
  * How an empty notice names the days each layout shows.
  */
 export const LAYOUT_PERIODS: Readonly<
@@ -200,6 +86,7 @@ export const LAYOUT_PERIODS: Readonly<
   "calendar-week": "this week",
   "calendar-year": "this year",
   charts: "in these days",
+  list: "in these days",
   skyfield: "in these days",
   table: "in these days",
   timeline: "in this period",
@@ -210,6 +97,11 @@ export const LAYOUT_PERIODS: Readonly<
  * The layouts that measure the table's days instead of listing them.
  */
 export const METRIC_LAYOUTS = ["charts", "totals"] as const;
+
+/**
+ * The layouts listing events a page at a time, with picked columns.
+ */
+export const PAGED_LAYOUTS = ["table", "list"] as const;
 
 /**
  * The span a timeline link naming none shows.

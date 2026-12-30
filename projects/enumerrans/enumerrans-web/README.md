@@ -39,7 +39,7 @@ The public host `enumerrans.organizzolini.net`, its DNS record and tunnel routes
 ## Results
 
 The results are one table, or nested cards, by the layout. A grouped query draws headings;
-opening one draws the next level, or its numbers, inside it. A heading with more than one
+opening one draws the next facet, or its numbers, inside it. A heading with more than one
 page ends with its own pager. Every number is drawn in a box that links to its page;
 attribute values are plain text. A heading's caret shows whether it is open: in a table
 it takes the first column, and on a card it sits in a box opposite the count's. A card lists its attributes in the selection's order, as
@@ -55,7 +55,7 @@ order: divisor count, divisor sum and aliquot sum.
 The link keeps the whole query, including which headings are open and their pages (`open`,
 keyed by the headings' filters joined by `>`).
 `open` takes at most 6,000 characters of the link: further headings are not opened, which
-the page says, and a longer link keeps its first. An empty level says "No results".
+the page says, and a longer link keeps its first. An empty facet says "No results".
 
 The most filters a query holds is the API's to say (`attributes.limits`); picks past it are
 disabled.
@@ -78,7 +78,7 @@ appears, and is ticked, under each. Each value shows its count of numbers; one n
 holds is greyed and cannot be picked. A number cites its OEIS sequences as links.
 
 On a phone, or with Compact query controls picked under Display, one sheet holds the
-strips.
+strips. A phone's bar names Filter, Sort, Group, View and Layout, and its ellipsis lists them all.
 
 ## Select menu
 
@@ -89,8 +89,8 @@ picks all its values. Metrics show nothing in a query without groups, and are se
 
 ## Group menu
 
-A level is an attribute or a root, which stands for each of its groupable attributes, so
-the results nest one heading level for each. A number groups by one of its grouping steps,
+A facet is an attribute or a root, which stands for each of its groupable attributes, so
+the results nest one facet of headings for each. A number groups by one of its grouping steps,
 which its facet changes.
 
 ## Filter menu
@@ -109,7 +109,7 @@ that are not attributes: `count`, which orders headings, and `value`, which orde
 numbers. Numbers are ordered by one of them, so picking another replaces it. The menu
 names `value` "Number", and the strip shows it ascending, the API's own order, until
 another sort of the numbers replaces it: it can be reversed, never removed. A view's own
-sort is shown too, and removing it is kept in the link as no levels.
+sort is shown too, and removing it is kept in the link as no facets.
 
 A link naming a group, field or value the API lacks shows "Not found", with the way
 back to the defaults.

@@ -33,6 +33,7 @@ export interface SheetStripsProperties
       | "closeLabel"
       | "date"
       | "entries"
+      | "icons"
       | "locked"
       | "strips"
       | "variant"
@@ -81,6 +82,8 @@ export function SheetStrips(
       entries={entries}
       failedAttributes={properties.failedAttributes}
       hint={properties.hint}
+      icons={properties.icons}
+      isLoading={catalog.isLoading}
       limits={catalog.limits}
       locked={properties.locked}
       onChange={(next) => {

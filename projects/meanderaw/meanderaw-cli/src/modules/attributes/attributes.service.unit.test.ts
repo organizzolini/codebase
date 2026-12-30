@@ -15,6 +15,7 @@ import { AttributesService } from "./attributes.service";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
 import { AttributeExpressionsService } from "./modules/attribute-expressions/attribute-expressions.service";
 import { CombinedAttributesService } from "./modules/attribute-expressions/modules/combined-attributes/combined-attributes.service";
+import { PatternAttributesService } from "./modules/attribute-expressions/modules/combined-attributes/modules/pattern-attributes/pattern-attributes.service";
 import { ConnectivityService } from "./modules/path-utilities/modules/connectivity/connectivity.service";
 
 import type { Matrix } from "@codebase/meanderaw-core";
@@ -24,7 +25,7 @@ import type { TestingModule } from "@nestjs/testing";
 
 /** The keys no evaluator may claim, since a tree defines them. */
 const COMBINED_KEYS: ReadonlySet<string> = new Set(
-  new CombinedAttributesService()
+  new CombinedAttributesService(new PatternAttributesService())
     .definitions()
     .map(({ metadata }) => metadata.key),
 );
@@ -47,6 +48,7 @@ function collaborators(
     AttributeContextService,
     AttributeExpressionsService,
     CombinedAttributesService,
+    PatternAttributesService,
     { provide: DiscoveryService, useValue: { getProviders } },
     {
       provide: ConnectivityService,
@@ -318,12 +320,12 @@ describe(AttributesService, () => {
     ).toBe(false);
   });
 
-  it("describes every key in key-list order, eighteen of them patterns", () => {
+  it("describes every key in key-list order, fifty-eight of them patterns", () => {
     const metadata = service.metadata();
 
     expect(metadata.map(({ key }) => key)).toStrictEqual([...ATTRIBUTE_KEYS]);
     expect(metadata.filter(({ field }) => field === "pattern")).toHaveLength(
-      18,
+      58,
     );
   });
 

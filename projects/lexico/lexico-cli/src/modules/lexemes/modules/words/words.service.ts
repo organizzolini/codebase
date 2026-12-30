@@ -170,6 +170,16 @@ export class WordsService {
     });
   }
 
+  /** Removes a lexeme's links to its words, so ones its page dropped do not outlive a rerun. */
+  async unlinkLexemeWords(
+    lexeme: Lexeme,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await (
+      manager?.getRepository(WordLexeme) ?? this.wordLexemeRepository
+    ).delete({ lexeme: { id: lexeme.id } });
+  }
+
   /** Upserts words into the `Word` table, then links them to the lexeme and their forms via junction rows. */
   async upsertWordsAndJunctions(
     formsByWord: Map<string, Set<Form>>,

@@ -101,7 +101,7 @@ describe(useAttributeLead, () => {
     });
   });
 
-  it("has a symbol for each moon phase and for the apsides", () => {
+  it("has a symbol for each lunar phase and for the apsides", () => {
     for (const name of [
       "New",
       "Waxing Crescent",

@@ -2,9 +2,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { LibraryTextTree } from "./library-text-tree";
+import { row } from "../../../../../../../../../testing/library-text-row";
 
-import type { LibraryTextRow } from "../../../../../../library-page.types";
+import { LibraryTextTree } from "./library-text-tree";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -45,29 +45,6 @@ vi.mock("@tanstack/react-router", () => ({
     </a>
   ),
 }));
-
-/** A leaf Text row with a title. */
-function row(title: string, childCount = 0): LibraryTextRow {
-  return {
-    childCount,
-    matches: [],
-    text: {
-      collection: null,
-      edition: null,
-      editors: null,
-      findSpot: null,
-      id: title,
-      inscriptionType: null,
-      lineCount: null,
-      material: null,
-      province: null,
-      slug: title.toLowerCase().replaceAll(" ", "-"),
-      title,
-      type: "text",
-      wordCount: null,
-    },
-  };
-}
 
 describe(LibraryTextTree, () => {
   it("applies its class name", () => {

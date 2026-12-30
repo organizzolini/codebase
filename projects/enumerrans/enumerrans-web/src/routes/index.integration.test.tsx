@@ -58,7 +58,7 @@ describe("index", () => {
 
   it("keeps open headings in the link, replacing history as they open", async () => {
     const { api, router } = await renderNumbersRoute(
-      link({ grouping: { levels: ["parity"] } }),
+      link({ grouping: { facets: ["parity"] } }),
     );
     const even = await screen.findByRole("button", { name: /^even /u });
     const entries = router.history.length;
@@ -83,7 +83,7 @@ describe("index", () => {
   it("draws the headings a shared link opens", async () => {
     const { api } = await renderNumbersRoute(
       link({
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         open: { "parity/odd": 1 },
       }),
     );
@@ -99,7 +99,9 @@ describe("index", () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Layout" })).getByRole(
         "button",
-        { name: /Layout/u },
+        {
+          name: /Layout/u,
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
@@ -115,20 +117,20 @@ describe("index", () => {
     ["aliquot-fates", ["aliquot-fate", "aliquot-length-by-10"], undefined],
   ])(
     "asks the API for what %s sets, and keeps the link as it was",
-    async (view, levels, order) => {
+    async (view, facets, order) => {
       const { api, router } = await renderNumbersRoute(
         link({ viewing: { view } }),
       );
 
       await screen.findAllByTestId("heading-item");
 
-      expect(api.levelRequests[0]?.query).toStrictEqual({
-        grouping: { levels },
+      expect(api.facetRequests[0]?.query).toStrictEqual({
+        grouping: { facets },
         pagination: { page: 1, size: 50 },
         selecting: {
           attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
         },
-        ...(order && { sorting: { levels: [{ field: "count", order }] } }),
+        ...(order && { sorting: { facets: [{ field: "count", order }] } }),
       });
       expect({ ...router.state.location.search }).toStrictEqual({
         viewing: { view },
@@ -148,7 +150,7 @@ describe("index", () => {
       screen.getByRole("link", { name: "Back to the defaults" }),
     ).toBeDefined();
     await settleGraphqlMockServer();
-    expect(api.levelRequests).toHaveLength(0);
+    expect(api.facetRequests).toHaveLength(0);
     expect(api.numbersRequests).toHaveLength(0);
   });
 
@@ -216,7 +218,7 @@ describe("index", () => {
       filtering: { rules },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "odd" }));
+    fireEvent.click(await screen.findByRole("button", { name: "odd" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: "odd" }));
 
     await waitFor(() => {
@@ -243,7 +245,7 @@ describe("index", () => {
 
   it("round-trips the query state through the URL", async () => {
     const state = {
-      grouping: { levels: ["parity"] },
+      grouping: { facets: ["parity"] },
       layout: "table",
       selecting: {
         attributes: ["digit-sum"],
@@ -270,13 +272,13 @@ describe("index", () => {
 
   it("asks for nothing under a closed heading, and one read when it opens", async () => {
     const { api } = await renderNumbersRoute(
-      link({ grouping: { levels: ["parity"] } }),
+      link({ grouping: { facets: ["parity"] } }),
     );
 
     await screen.findByRole("button", { name: /even/u });
     await settleGraphqlMockServer();
-    expect(api.levelRequests).toHaveLength(1);
-    expect(api.levelRequests[0]?.query.path ?? []).toStrictEqual([]);
+    expect(api.facetRequests).toHaveLength(1);
+    expect(api.facetRequests[0]?.query.path ?? []).toStrictEqual([]);
     expect(api.numbersRequests).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("button", { name: /even/u }));
@@ -285,7 +287,7 @@ describe("index", () => {
       expect(api.numbersRequests).toHaveLength(1);
     });
     expect(api.numbersRequests[0]?.query.path).toStrictEqual(["parity/even"]);
-    expect(api.levelRequests).toHaveLength(1);
+    expect(api.facetRequests).toHaveLength(1);
   });
 
   it("shows the last page and total, and stops Next at the last page", async () => {
@@ -313,7 +315,7 @@ describe("index", () => {
   it("pages an opened heading on its own, leaving the URL's page alone", async () => {
     const { api, router } = await renderNumbersRoute(
       link({
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         pagination: { page: 1, size: 25 },
       }),
       (apiHandle) => {
@@ -332,23 +334,23 @@ describe("index", () => {
       path: ["parity/even"],
     });
     expect(
-      api.levelRequests.every(({ query }) => query.pagination.page === 1),
+      api.facetRequests.every(({ query }) => query.pagination.page === 1),
     ).toBe(true);
     expect(router.state.location.search).toMatchObject({
       pagination: { page: 1, size: 25 },
     });
   });
 
-  it("opens a heading into a level while grouping levels remain", async () => {
+  it("opens a heading into another facet while any remain", async () => {
     const { api } = await renderNumbersRoute(
-      link({ grouping: { levels: ["parity", "size"] } }),
+      link({ grouping: { facets: ["parity", "size"] } }),
     );
 
     fireEvent.click(await screen.findByRole("button", { name: /odd/u }));
 
     await screen.findByRole("button", { name: /large/u });
-    expect(api.levelRequests).toHaveLength(2);
-    expect(api.levelRequests[1]?.query.path).toStrictEqual(["parity/odd"]);
+    expect(api.facetRequests).toHaveLength(2);
+    expect(api.facetRequests[1]?.query.path).toStrictEqual(["parity/odd"]);
     expect(api.numbersRequests).toHaveLength(0);
   });
 
@@ -434,7 +436,9 @@ describe("index", () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Layout" })).getByRole(
         "button",
-        { name: /Layout/u },
+        {
+          name: /Layout/u,
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
@@ -450,7 +454,7 @@ describe("index", () => {
     const { api } = await renderNumbersRoute(
       link({
         display: ["compact"],
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         layout: "table",
       }),
     );
@@ -460,7 +464,7 @@ describe("index", () => {
       expect(api.numbersRequests).toHaveLength(1);
     });
 
-    for (const { query } of [...api.levelRequests, ...api.numbersRequests]) {
+    for (const { query } of [...api.facetRequests, ...api.numbersRequests]) {
       expect(Object.keys(query)).not.toContain("layout");
       expect(Object.keys(query)).not.toContain("display");
     }
@@ -533,5 +537,51 @@ describe("index", () => {
       screen.findByRole("heading", { name: "Not found" }),
     ).resolves.toBeDefined();
     expect(screen.getByText("This page does not exist.")).toBeDefined();
+  });
+
+  it("shows and changes a link's query while the attributes are read", async () => {
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { api, router } = await renderNumbersRoute(
+      link({
+        filtering: {
+          rules: [{ field: "parity", operator: "IS", values: ["even"] }],
+        },
+        grouping: { facets: ["parity"] },
+      }),
+      () => {
+        serveGraphqlApi(
+          enumerransApi.query(AttributesDocument, async () => {
+            await held;
+
+            return HttpResponse.json({
+              data: { attributes: FIXTURE_ATTRIBUTES },
+            });
+          }),
+        );
+      },
+    );
+
+    const filter = await screen.findByRole("group", { name: "Filter" });
+    expect(within(filter).getByText(/Even/u)).toBeDefined();
+    const group = screen.getByRole("group", { name: "Group" });
+
+    // Removed before anything is read, so that it is never asked for.
+    fireEvent.click(within(group).getByRole("button", { name: "Parity" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Remove/u }));
+    await waitFor(() => {
+      expect(router.state.location.search.grouping?.facets).toStrictEqual([]);
+    });
+    expect(api.facetRequests).toHaveLength(0);
+    expect(api.numbersRequests).toHaveLength(0);
+
+    release?.();
+
+    await screen.findByRole("link", { name: "4" });
+    expect(screen.getByRole("group", { name: "Filter" })).toBe(filter);
+    expect(api.facetRequests).toHaveLength(0);
+    expect(api.numbersRequests).toHaveLength(1);
   });
 });

@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  createListedBody,
+  createListedConstellation,
+} from "../../../../../../../../../testing/browser/skyfield-scene";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
@@ -14,55 +18,15 @@ import type { SkyfieldDetailsSnapshot } from "../../../../../../../skyfield/hook
 const { findSkyfieldHiddenReason } = renderHook(() => useSkyfieldHiddenRows())
   .result.current;
 
-/** A plotted body of the loaded details. */
-function body(slug: string): SkyfieldDetailsSnapshot["bodies"][number] {
-  return {
-    color: "#fff",
-    declinationDegrees: 0,
-    eclipticLongitudeDegrees: 0,
-    glyph: "☉",
-    name: slug,
-    radius: 7,
-    rightAscensionHours: 0,
-    signDegrees: 4,
-    signName: "Aries",
-    slug,
-  };
-}
-
-/** A listed constellation, with one star unless it has no figure. */
-function constellation(
-  name: string,
-  designation: string,
-  starCount = 1,
-): SkyfieldDetailsSnapshot["constellations"][number] {
-  const star = {
-    colorIndex: 0,
-    declinationDegrees: 28,
-    hipparcosNumber: 677,
-    magnitude: 2,
-    rightAscensionHours: 0.1,
-  };
-
-  return {
-    designation,
-    edgeCount: starCount,
-    isZodiac: false,
-    name,
-    starCount,
-    stars: starCount === 0 ? [] : [star],
-  };
-}
-
 /** A loaded sky: all listed, only Lyra's figure drawn. */
 const LYRA: SkyfieldDetailsSnapshot = {
   bodies: ["sun", "venus", "north_lunar_node", "lunar_apogee"].map((slug) =>
-    body(slug),
+    createListedBody(slug),
   ),
   constellations: [
-    constellation("Lyra", "Lyr"),
-    constellation("Orion", "Ori"),
-    constellation("Antlia", "Ant", 0),
+    createListedConstellation("Lyra", "Lyr"),
+    createListedConstellation("Orion", "Ori"),
+    createListedConstellation("Antlia", "Ant", 0),
   ],
   drawnConstellations: new Set(["lyra"]),
   drawnStars: new Set([677]),

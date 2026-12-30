@@ -38,8 +38,8 @@ const introspectedTypeSchema = z.object({
   fields: z.array(z.object({ name: z.string() })),
 });
 
-/** A page of headings, as `dictionaryLevel` returns it. */
-const levelSchema = z.object({
+/** A page of headings, as `dictionaryFacet` returns it. */
+const facetSchema = z.object({
   headings: z.array(z.object({ count: z.number(), filter: z.string() })),
   pageInfo: z.object({ total: z.number() }),
 });
@@ -47,8 +47,8 @@ const levelSchema = z.object({
 /** The total of a `dictionaryLemmas` page. */
 const totalSchema = z.object({ pageInfo: z.object({ total: z.number() }) });
 
-/** The levels the dictionary tests group by. */
-const GROUPING = { levels: ["part-of-speech", "declension"] };
+/** The facets the dictionary tests group by. */
+const GROUPING = { facets: ["part-of-speech", "declension"] };
 
 /** The id and audit columns every soft-deletable type exposes. */
 const AUDIT_FIELDS = [
@@ -191,12 +191,12 @@ describe("lexico api graphql end-to-end suite", () => {
   let seeded: Seeded;
 
   /** One page of the headings a path opens. */
-  async function levelAt(
+  async function facetAt(
     path: readonly string[],
-  ): Promise<z.infer<typeof levelSchema>> {
-    const response = await application.query(
+  ): Promise<z.infer<typeof facetSchema>> {
+    const response = await application.execute(
       `query ($query: QueryInput!) {
-        dictionaryLevel(query: $query) {
+        dictionaryFacet(query: $query) {
           headings { count filter }
           pageInfo { total }
         }
@@ -212,12 +212,12 @@ describe("lexico api graphql end-to-end suite", () => {
 
     expect(response.errors).toBeUndefined();
 
-    return levelSchema.parse(response.data?.["dictionaryLevel"]);
+    return facetSchema.parse(response.data?.["dictionaryFacet"]);
   }
 
   /** How many lemmas a path holds. */
   async function totalAt(path: readonly string[]): Promise<number> {
-    const response = await application.query(
+    const response = await application.execute(
       `query ($query: QueryInput!) {
         dictionaryLemmas(query: $query) { pageInfo { total } }
       }`,
@@ -255,7 +255,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns a lexeme with each relation and resolves its interface types", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(
+    const response = await application.execute(
       `query ($id: ID!) {
         lexeme(id: $id) {
           __typename
@@ -317,7 +317,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns a word with its forms and lexemes", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       word(data: "puellam") {
         __typename
         data
@@ -361,7 +361,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns the words behind a lexeme's forms", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(
+    const response = await application.execute(
       `query ($id: ID!) {
         lexeme(id: $id) {
           wordForms { edges { node {
@@ -401,7 +401,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("resolves the word on the other side of each of a word's links", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       word(data: "puellam") {
         wordForms { edges { node { word { data } } } }
         wordLexemes { edges { node { word { data } } } }
@@ -420,7 +420,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns an author's texts, lines, and tokens down to the dictionary word", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       author(slug: "vergil") {
         __typename
         name
@@ -499,7 +499,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns literature search results and paginated connections", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       searchLiterature(query: "vergil") { authors { edges { node { slug } } } }
       authors(first: 1) { totalCount edges { node { __typename slug } } }
     }`);
@@ -517,7 +517,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("exposes exactly each type's API fields, and no database-only column", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       author: __type(name: "Author") { fields { name } }
       form: __type(name: "NominalForm") { fields { name } }
       inflection: __type(name: "NounInflection") { fields { name } }
@@ -609,13 +609,13 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns the attributes a query names", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       attributes {
         attributes {
           slug valueType operators searchOperator parents { slug order }
         }
         metrics { slug }
-        limits { filterNodes groupingLevels selectingAttributes sortingLevels }
+        limits { filterNodes groupingFacets selectingAttributes sortingFacets }
       }
     }`);
 
@@ -660,19 +660,19 @@ describe("lexico api graphql end-to-end suite", () => {
         ]),
         limits: {
           filterNodes: expect.any(Number),
-          groupingLevels: expect.any(Number),
+          groupingFacets: expect.any(Number),
           selectingAttributes: expect.any(Number),
-          sortingLevels: expect.any(Number),
+          sortingFacets: expect.any(Number),
         },
         metrics: [],
       },
     });
   });
 
-  it("counts each heading two levels deep as the lemmas at its path", async () => {
+  it("counts each heading two facets deep as the lemmas at its path", async () => {
     expect.hasAssertions();
 
-    const parts = await levelAt([]);
+    const parts = await facetAt([]);
 
     expect(parts).toStrictEqual({
       headings: [
@@ -682,7 +682,7 @@ describe("lexico api graphql end-to-end suite", () => {
       pageInfo: { total: 2 },
     });
 
-    const declensions = await levelAt(["part-of-speech/noun"]);
+    const declensions = await facetAt(["part-of-speech/noun"]);
 
     expect(declensions.headings).toStrictEqual([
       { count: 2, filter: "declension/first-declension" },
@@ -702,7 +702,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns a filtered page of lemmas with only the selected parts", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(
+    const response = await application.execute(
       `query ($query: QueryInput!) {
         dictionaryLemmas(query: $query) {
           lemmas {
@@ -730,7 +730,7 @@ describe("lexico api graphql end-to-end suite", () => {
           pagination: { page: 2, size: 2 },
           selecting: { attributes: ["translations"] },
           sorting: {
-            levels: [{ field: "lemma", order: "ASCENDING" }],
+            facets: [{ field: "lemma", order: "ASCENDING" }],
           },
         },
       },
@@ -767,15 +767,15 @@ describe("lexico api graphql end-to-end suite", () => {
       },
     ],
     [
-      "a path that does not match its level",
+      "a path that does not match its facet",
       "BAD_USER_INPUT",
       { grouping: GROUPING, path: ["declension/first-declension"] },
     ],
   ])("answers %s with %s", async (_case, code, input) => {
     expect.hasAssertions();
 
-    for (const field of ["dictionaryLemmas", "dictionaryLevel"]) {
-      const response = await application.query(
+    for (const field of ["dictionaryLemmas", "dictionaryFacet"]) {
+      const response = await application.execute(
         `query ($query: QueryInput!) {
           ${field}(query: $query) { pageInfo { total } }
         }`,

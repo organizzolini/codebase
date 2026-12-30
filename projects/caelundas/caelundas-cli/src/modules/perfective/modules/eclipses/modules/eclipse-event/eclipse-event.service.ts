@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
@@ -24,7 +24,8 @@ export class EclipseEventService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly logger: LoggerService,
+    @Inject(LoggerService) private readonly logger: LoggerService,
+    @Inject(ProgressiveUtilitiesService)
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
   ) {
     this.logger.setContext(EclipseEventService.name);

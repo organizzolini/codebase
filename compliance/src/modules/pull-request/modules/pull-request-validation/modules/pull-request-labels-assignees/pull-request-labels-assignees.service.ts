@@ -181,11 +181,6 @@ export class PullRequestLabelsAssigneesService {
     return { failures, remediationCommands };
   }
 
-  /** Whatever went wrong, as the one line a report can carry. */
-  public describeError(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
-  }
-
   /** Sorts one pull request's labels into the families the checks ask about. */
   public groupLabels(labelNames: readonly string[]): GroupedLabels {
     return {

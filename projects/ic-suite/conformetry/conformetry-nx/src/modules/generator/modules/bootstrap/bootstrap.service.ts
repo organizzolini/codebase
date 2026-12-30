@@ -10,9 +10,7 @@ import {
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
-import { readJsonFile } from "@nx/devkit";
 
-import { NX_CONFIGURATION_FILENAME } from "../../../options/options.constants";
 import { OptionsService } from "../../../options/options.service";
 import { ProjectsService } from "../../../plugin/modules/projects/projects.service";
 import {
@@ -53,7 +51,8 @@ export class BootstrapService {
       configurationPath: path.resolve(
         workspaceRoot,
         this.optionsService.resolveConfigurationPath({
-          nxConfiguration: this.readNxConfiguration(workspaceRoot),
+          nxConfiguration:
+            this.projectsService.readNxConfiguration(workspaceRoot),
         }),
       ),
       outputPath: DEFAULT_OUTPUT_PATH,
@@ -110,22 +109,6 @@ export class BootstrapService {
       linkPath,
       "dir",
     );
-  }
-
-  /**
-   * Reads `nx.json`, or nothing when there is none.
-   *
-   * `resolveConfigurationPath` then refuses for want of a registered path.
-   */
-  private readNxConfiguration(workspaceRoot: string): unknown {
-    const nxConfigurationPath = path.resolve(
-      workspaceRoot,
-      NX_CONFIGURATION_FILENAME,
-    );
-
-    return existsSync(nxConfigurationPath)
-      ? readJsonFile(nxConfigurationPath)
-      : undefined;
   }
 
   /**

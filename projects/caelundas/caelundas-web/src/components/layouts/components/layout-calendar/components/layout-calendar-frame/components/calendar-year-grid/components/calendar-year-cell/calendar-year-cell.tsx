@@ -1,17 +1,13 @@
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 
-import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
-import { useGridViews } from "../../../../../calendar-month-grid/hooks/use-grid-views/use-grid-views";
+import { usePlaceOpening } from "../../../../../../hooks/use-place-opening/use-place-opening";
+import { useSpanGroups } from "../../../../../../hooks/use-span-groups/use-span-groups";
+import { CalendarPeriodButton } from "../../../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
 import { CalendarOpenGroups } from "../../../../../calendar-open-groups/calendar-open-groups";
-import { usePlacedGroups } from "../../../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
-import { TimeLabel } from "../../../../../time-label/time-label";
-import {
-  DAY_PILL_CLASS_NAME,
-  MONTH_CELL_CLASS_NAME,
-} from "../../../layout-calendar-month/layout-calendar-month.constants";
+import { MONTH_CELL_CLASS_NAME } from "../../../layout-calendar-month/layout-calendar-month.constants";
 
 import type { EventSpan } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { DayOpener } from "../../../../../time-label/time-label.types";
+import type { DayOpener } from "../../../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -38,7 +34,7 @@ export interface CalendarYearCellProperties {
 // 🧩 Component
 
 /**
- * Renders a month of the year: its name, which opens it, over all its groups, which open in place and scroll.
+ * Renders a month of the year: a button opening and closing its groups, over the groups, which open in place, placeholders until counted.
  */
 export function CalendarYearCell(
   properties: Readonly<CalendarYearCellProperties>,
@@ -54,43 +50,12 @@ export function CalendarYearCell(
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorOf,
-    expanded,
-    failed,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
-  const { toCellView } = useGridViews();
-  const { toPlacedGroups } = usePlacedGroups();
+  const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
   const groups = useMemo(
-    () =>
-      toPlacedGroups(
-        loaded ?? [],
-        toCellView(month, {
-          colorOf,
-          colors: groupColors,
-          expanded,
-          failed,
-          leftOut: quarter,
-          spans,
-          timeZone,
-        }),
-      ),
-    [
-      colorOf,
-      expanded,
-      failed,
-      groupColors,
-      loaded,
-      month,
-      quarter,
-      spans,
-      timeZone,
-      toCellView,
-      toPlacedGroups,
-    ],
+    () => toCellGroups(month, quarter),
+    [month, quarter, toCellGroups],
   );
+  const { isOpen, toggle } = usePlaceOpening([{ groups, place: month }]);
 
   // 🏗 Setup
   const firstDay = `${month}-01`;
@@ -99,13 +64,6 @@ export function CalendarYearCell(
     timeZone: "UTC",
     year: "numeric",
   });
-  const name = (
-    <span
-      className={`${DAY_PILL_CLASS_NAME} ${isCurrent ? "bg-primary text-primary-foreground border-transparent" : ""}`}
-    >
-      {title.replace(/ \d+$/u, "")}
-    </span>
-  );
 
   // 💪 Handlers
 
@@ -122,20 +80,16 @@ export function CalendarYearCell(
       data-today={isCurrent || undefined}
       role="gridcell"
     >
-      <div className="flex justify-end">
-        {onOpenDay === undefined ? (
-          name
-        ) : (
-          <TimeLabel
-            day={firstDay}
-            label={`Open ${title}`}
-            level="year"
-            opener={onOpenDay}
-          >
-            {name}
-          </TimeLabel>
-        )}
-      </div>
+      <CalendarPeriodButton
+        className="max-w-full self-end"
+        isCurrent={isCurrent}
+        isOpen={isOpen}
+        label={title}
+        onToggle={toggle}
+        target={{ current: "year", day: firstDay, onOpenDay }}
+      >
+        {title.replace(/ \d+$/u, "")}
+      </CalendarPeriodButton>
       <CalendarOpenGroups
         groups={groups}
         place={month}

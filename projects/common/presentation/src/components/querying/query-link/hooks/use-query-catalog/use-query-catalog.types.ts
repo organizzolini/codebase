@@ -58,8 +58,8 @@ export interface UseQueryCatalogResult {
     counts: readonly [number, number],
   ) => string | undefined;
   toRankedQuery: (next: QueryState) => QueryState;
-  toStatedLevels: <TLevel>(
-    levels?: readonly TLevel[],
-    standard?: readonly TLevel[],
-  ) => undefined | { levels: TLevel[] };
+  toStatedFacets: <TFacet>(
+    facets?: readonly TFacet[],
+    standard?: readonly TFacet[],
+  ) => undefined | { facets: TFacet[] };
 }

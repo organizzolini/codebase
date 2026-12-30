@@ -83,7 +83,7 @@ describe(AttributeRow, () => {
       createElement(AttributeRow, {
         onOpen: vi.fn<() => void>(),
         onTick: vi.fn<() => void>(),
-        row: { ...ROW, beneath: "3 picked", place: 1 },
+        row: { ...ROW, beneath: 3, place: 1 },
         view: VIEW,
       }),
     );
@@ -91,6 +91,30 @@ describe(AttributeRow, () => {
     expect(screen.getByTestId("row-facts").parentElement).toBe(
       screen.getByText("Shape").parentElement,
     );
+  });
+
+  it("draws its icon, name and what is picked beneath on one line, apart from its box", () => {
+    render(
+      createElement(AttributeRow, {
+        icon: "Icon",
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: { ...ROW, beneath: 3 },
+        view: VIEW,
+      }),
+    );
+
+    const count = screen.getByTestId("picked-count");
+    const item = screen.getByRole("treeitem", { name: "Shape" });
+
+    const line = screen.getByText("Shape").parentElement;
+
+    expect(line?.firstElementChild?.textContent).toBe("Icon");
+    expect(line?.lastElementChild).toBe(count);
+    expect(line?.contains(screen.getByTestId("query-option-check"))).toBe(
+      false,
+    );
+    expect(item.getAttribute("aria-describedby")).toContain(count.id);
   });
 
   it.each([
@@ -128,8 +152,8 @@ describe(AttributeRow, () => {
 
   it.each([
     [4, ""],
-    [3, "Grouping limit reached: levels 3."],
-  ])("counts a root's levels against a limit of %i", (limit, reason) => {
+    [3, "Grouping limit reached: facets 3."],
+  ])("counts a root's facets against a limit of %i", (limit, reason) => {
     render(
       createElement(AttributeRow, {
         onOpen: vi.fn<() => void>(),
@@ -141,7 +165,7 @@ describe(AttributeRow, () => {
           path: ["look"],
           trail: undefined,
         },
-        view: { ...VIEW, limits: { groupingLevels: limit }, strip: "group" },
+        view: { ...VIEW, limits: { groupingFacets: limit }, strip: "group" },
       }),
     );
 

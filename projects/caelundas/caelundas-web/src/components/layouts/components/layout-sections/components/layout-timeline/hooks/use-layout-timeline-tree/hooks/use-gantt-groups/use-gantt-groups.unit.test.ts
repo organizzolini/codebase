@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useLayoutOpen } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useGanttGroups } from "./use-gantt-groups";
@@ -32,7 +34,7 @@ const ROWS: TimelineRows = {
 describe(useGanttGroups, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(ROWS, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current).toStrictEqual({
@@ -44,7 +46,7 @@ describe(useGanttGroups, () => {
 
   it("opens no group at first, and follows the Gantt's toggles", () => {
     const { result } = renderHook(() =>
-      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(ROWS, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
@@ -82,7 +84,7 @@ describe(useGanttGroups, () => {
       ],
     };
     const { result } = renderHook(() =>
-      useGanttGroups(nested, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(nested, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([
@@ -101,23 +103,17 @@ describe(useGanttGroups, () => {
       resources: [{ id: "all", title: "All events" }],
     };
     const { result } = renderHook(() =>
-      useGanttGroups(flat, { levels: [] }, useLayoutOpen()),
+      useGanttGroups(flat, { facets: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
   });
 
   it("keeps its change handler and labels across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.onCollapsedGroupsChange).toBe(
-      first.onCollapsedGroupsChange,
-    );
-    expect(result.current.renderResourceLabel).toBe(first.renderResourceLabel);
+    expect(
+      readChangedMembers(() =>
+        useGanttGroups(ROWS, { facets: [] }, useLayoutOpen()),
+      ),
+    ).toStrictEqual([]);
   });
 });

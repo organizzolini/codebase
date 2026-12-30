@@ -76,43 +76,26 @@ module.exports = {
     [
       "@semantic-release/git",
       {
-        // Markdown a report is spliced into rides along, since earlier steps regenerate it.
-        // Publishing on a branch would make every pull request rewrite the same blocks; on main they are release artifacts.
         // The ic-suite versions and changelogs ride along too, so a release is one commit.
         assets: [
           "CHANGELOG.md",
-          "README.md",
           "package.json",
           "pnpm-lock.yaml",
-          "projects/*/AGENTS.md",
-          "projects/*/README.md",
           // One glob per grouping folder. The plugin skips ignored files only
           // through its patch in `patches/`; unpatched, it lists the whole Nx
-          // cache, and `projects/*/*/README.md` would match a built `dist`.
-          "projects/caelundas/*/AGENTS.md",
+          // cache, and `projects/*/*/package.json` would match a built `dist`.
           "projects/caelundas/*/documentation/CHANGELOG.md",
-          "projects/caelundas/*/README.md",
           "projects/caelundas/*/package.json",
-          "projects/caelundas/*/documentation/entity-relationship-diagram.md",
           // The Postgres image reads its tag from this version. Left out, the next
           // release writes the old tag back and Postgres loses its new extensions.
           "projects/common/persistence/documentation/CHANGELOG.md",
           "projects/common/persistence/package.json",
-          "projects/enumerrans/*/AGENTS.md",
           "projects/enumerrans/*/documentation/CHANGELOG.md",
-          "projects/enumerrans/*/README.md",
           "projects/enumerrans/*/package.json",
-          "projects/enumerrans/*/documentation/entity-relationship-diagram.md",
-          "projects/lexico/*/AGENTS.md",
           "projects/lexico/*/documentation/CHANGELOG.md",
-          "projects/lexico/*/README.md",
           "projects/lexico/*/package.json",
-          "projects/lexico/*/documentation/entity-relationship-diagram.md",
-          "projects/meanderaw/*/AGENTS.md",
           "projects/meanderaw/*/documentation/CHANGELOG.md",
           "projects/meanderaw/*/package.json",
-          "projects/meanderaw/*/README.md",
-          "projects/meanderaw/*/documentation/entity-relationship-diagram.md",
           "projects/ic-suite/*/*/documentation/CHANGELOG.md",
           "projects/ic-suite/*/*/package.json",
           // Image tags 🐳 Push Images wrote, so Argo CD syncs to images that exist. The same glob picks the files in push-images.

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { eventSubtype, named, none, renamed } from "./attribute-map.utilities";
+import { eventType, named, none, renamed } from "./attribute-map.utilities";
 
 describe("attribute map utilities", () => {
-  it("maps raw tags to a kind of event", () => {
-    expect(eventSubtype({ Ingress: "Sign Transit" })).toStrictEqual({
-      Ingress: [["Event Subtype", "Sign Transit"]],
+  it("maps a raw tag to a type of event", () => {
+    expect(eventType("Ingress", "Sign")).toStrictEqual({
+      Ingress: [["Event Type", "Sign"]],
     });
   });
 
@@ -20,8 +20,8 @@ describe("attribute map utilities", () => {
   });
 
   it("maps raw tags to renamed values of a field", () => {
-    expect(renamed("Station", { Direct: "Stations Prograde" })).toStrictEqual({
-      Direct: [["Station", "Stations Prograde"]],
+    expect(renamed("Direction", { Direct: "Prograde" })).toStrictEqual({
+      Direct: [["Direction", "Prograde"]],
     });
   });
 });

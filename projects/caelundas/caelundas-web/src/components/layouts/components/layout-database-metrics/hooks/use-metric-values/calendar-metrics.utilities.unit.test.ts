@@ -23,7 +23,7 @@ function createOptions(
     compare: false,
     days: DAYS,
     filter: null,
-    grouping: { levels: ["body"] },
+    grouping: { facets: ["body"] },
     ...change,
   };
 }
@@ -90,7 +90,7 @@ describe("calendar metrics", () => {
           sort: [
             { field: "count", order: "ASCENDING" },
             { field: "unique-names", order: "DESCENDING" },
-            { field: "event-subtype", order: "ASCENDING" },
+            { field: "event-type", order: "ASCENDING" },
             { field: "name", order: "ASCENDING" },
           ],
         }),
@@ -176,11 +176,11 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
       const comparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: { levels: ["weekday"] } }),
+        createOptions({ compare: true, grouping: { facets: ["weekday"] } }),
       );
       const nonComparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: { levels: ["month"] } }),
+        createOptions({ compare: true, grouping: { facets: ["month"] } }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(2);
@@ -223,7 +223,7 @@ describe("calendar metrics", () => {
       const whole = (values: { field: string; value: number }[]): object => ({
         eventPage: null,
         groupPage: {
-          nodes: [{ levels: [], values }],
+          nodes: [{ facets: [], values }],
           pageInfo: { count: 1, page: 1, size: 1 },
           totalCount: 1,
         },
@@ -236,8 +236,8 @@ describe("calendar metrics", () => {
             { field: "events", value: 4 },
             { field: "total-duration", value: 120 },
           ]),
+          whole([{ field: "events", value: 1 }]),
         ),
-        toReadResponse(whole([{ field: "events", value: 1 }])),
       );
 
       const loaded = await readLayoutMetrics(
@@ -248,7 +248,7 @@ describe("calendar metrics", () => {
             readMetrics: ["events", "duration"],
           },
           compare: true,
-          grouping: { levels: ["weekday"] },
+          grouping: { facets: ["weekday"] },
         }),
       );
 
@@ -266,7 +266,7 @@ describe("calendar metrics", () => {
 
       await readLayoutMetrics(
         client,
-        createOptions({ grouping: { levels: ["weekday"] } }),
+        createOptions({ grouping: { facets: ["weekday"] } }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(1);

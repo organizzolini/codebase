@@ -84,10 +84,8 @@ describe(AttributePathsService, () => {
           "Dignity: Domicile",
           "Duration: Days",
           "Element: Fire",
-          "Event Subtype: Sign Transit",
           "Event Type: Sign",
           "Modality: Cardinal",
-          "Sign Division: Whole Sign",
           "Sign Polarity: Positive",
           "Sign Portion: Whole",
           "Sign: Aries",
@@ -100,12 +98,11 @@ describe(AttributePathsService, () => {
         AT,
         [
           "Aspect Nature: Soft",
-          "Aspect Rank: Major",
           "Aspect Stage: Exact",
+          "Aspect Type: Major",
           "Body Type: Luminary",
           "Body: Moon",
           "Body: Sun",
-          "Event Subtype: Simple Aspect",
           "Event Type: Aspect",
           "Harmonic: Harmonic 3",
           "Simple Aspect: Trine",
@@ -126,11 +123,11 @@ describe(AttributePathsService, () => {
         [
           "Aspect Nature: Hard",
           "Aspect Stage: Forming",
+          "Aspect Type: Compound",
           "Body Type: Luminary",
           "Body: Sun",
           "Compound Aspect: T Square",
           "Compound Size: 3 Bodies",
-          "Event Subtype: Compound Aspect",
           "Event Type: Aspect",
           "Focal Body: Sun Focal",
           "Harmonic: Harmonic 4",
@@ -143,9 +140,9 @@ describe(AttributePathsService, () => {
         AT,
         [
           "Aspect Nature: Neutral",
+          "Aspect Type: Compound",
           "Compound Aspect: Stellium",
           "Compound Size: 4 Bodies",
-          "Event Subtype: Compound Aspect",
           "Event Type: Aspect",
           "Harmonic: Harmonic 1",
           "Temporality: Perfective",
@@ -159,10 +156,9 @@ describe(AttributePathsService, () => {
           "Body Class: Centaur",
           "Body Type: Asteroid",
           "Body: Chiron",
-          "Event Subtype: Direction",
+          "Direction: Retrograde",
           "Event Type: Planetary",
-          "Station: Stations Retrograde",
-          "Temporality: Perfective",
+          "Temporality: Boundary",
         ],
       ],
       [
@@ -172,7 +168,6 @@ describe(AttributePathsService, () => {
         [
           "Direction: Retrograde",
           "Duration: Days",
-          "Event Subtype: Direction",
           "Event Type: Planetary",
           "Temporality: Progressive",
         ],
@@ -186,11 +181,8 @@ describe(AttributePathsService, () => {
           "Body Polarity: Benefic",
           "Body Type: Planet",
           "Body: Venus",
-          "Event Subtype: Synodic Phase",
           "Event Type: Planetary",
-          "Synodic Cycle: Venusian",
           "Synodic Phase: Morning Rise",
-          "Synodic Stage: Rise and Set",
           "Temporality: Perfective",
         ],
       ],
@@ -199,7 +191,6 @@ describe(AttributePathsService, () => {
         ["Annual Solar Cycle", "Solar", "Vernal Equinox"],
         AT,
         [
-          "Event Subtype: Solar Year",
           "Event Type: Solar",
           "Season: Spring",
           "Temporality: Perfective",
@@ -213,7 +204,6 @@ describe(AttributePathsService, () => {
         LATER,
         [
           "Duration: Days",
-          "Event Subtype: Solar Year",
           "Event Type: Solar",
           "Season: Winter",
           "Temporality: Progressive",
@@ -226,9 +216,8 @@ describe(AttributePathsService, () => {
         ["Annual Solar Cycle", "Solar", "Perihelion"],
         AT,
         [
-          "Event Subtype: Solar Apsis",
           "Event Type: Solar",
-          "Solar Apsis: Perihelion",
+          "Solar Apsides: Perihelion",
           "Temporality: Perfective",
         ],
       ],
@@ -236,21 +225,15 @@ describe(AttributePathsService, () => {
         "a lunar phase",
         ["Monthly Lunar Cycle", "Lunar", "Full"],
         AT,
-        [
-          "Event Subtype: Lunar Phase",
-          "Event Type: Lunar",
-          "Moon Phase: Full",
-          "Temporality: Perfective",
-        ],
+        ["Event Type: Lunar", "Lunar Phase: Full", "Temporality: Perfective"],
       ],
       [
         "a lunar apsis",
         ["Lunar Apsides", "Lunar", "Apogee"],
         AT,
         [
-          "Event Subtype: Lunar Apsis",
           "Event Type: Lunar",
-          "Lunar Apsis: Apogee",
+          "Lunar Apsides: Apogee",
           "Temporality: Perfective",
         ],
       ],
@@ -259,7 +242,6 @@ describe(AttributePathsService, () => {
         ["Daily Solar Cycle", "Solar", "Sunrise"],
         AT,
         [
-          "Event Subtype: Solar Day",
           "Event Type: Terrestrial",
           "Solar Day: Sunrise",
           "Temporality: Perfective",
@@ -270,7 +252,6 @@ describe(AttributePathsService, () => {
         ["Daily Lunar Cycle", "Lunar", "Moonrise"],
         AT,
         [
-          "Event Subtype: Lunar Day",
           "Event Type: Terrestrial",
           "Lunar Day: Moonrise",
           "Temporality: Perfective",
@@ -281,7 +262,6 @@ describe(AttributePathsService, () => {
         ["Twilight", "Civil Dawn"],
         AT,
         [
-          "Event Subtype: Twilight",
           "Event Type: Terrestrial",
           "Temporality: Perfective",
           "Twilight: Civil Dawn",
@@ -292,7 +272,6 @@ describe(AttributePathsService, () => {
         ["Twilight", "Night", "Evening"],
         AT,
         [
-          "Event Subtype: Solar Day",
           "Event Type: Terrestrial",
           "Solar Day: Night",
           "Temporality: Perfective",
@@ -303,11 +282,9 @@ describe(AttributePathsService, () => {
         ["Eclipse", "Lunar", "Total", "Geocentric", "Maximum"],
         AT,
         [
-          "Eclipse Frame: Geocentric",
           "Eclipse Stage: Maximum",
-          "Eclipse Type: Total",
-          "Eclipse: Lunar Eclipse",
-          "Event Subtype: Eclipse",
+          "Eclipse Type: Total Lunar",
+          "Eclipse Viewpoint: Geocentric",
           "Event Type: Eclipse",
           "Temporality: Perfective",
         ],
@@ -386,54 +363,30 @@ describe(AttributePathsService, () => {
       expect(() => classify(["moon phase"])).toThrow('"moon phase"');
     });
 
-    it("refuses a subtype no Event Type is implied by", () => {
-      const ephemerisConstantsService = new EphemerisConstantsService();
-      const attributeMapService = Object.assign(
-        new AttributeMapService(ephemerisConstantsService),
-        { sharedAttributeMap: { Odd: [["Event Subtype", "Odd"]] } },
-      );
-      const service = new AttributePathsService(
-        ephemerisConstantsService,
-        attributeMapService,
-      );
-
-      expect(() =>
-        service.classifyEvent({
-          end: moment.utc(LATER),
-          start: moment.utc(AT),
-          tags: ["Odd"],
-        }),
-      ).toThrow('Nothing is implied by "Odd".');
+    it.each([
+      [["Eclipse", "Solar", "Annular"], ["Annular Solar"]],
+      [["Eclipse", "Lunar", "Penumbral"], ["Penumbral Lunar"]],
+      [["Eclipse", "Lunar"], []],
+      [["Annual Solar Cycle", "Solar"], []],
+    ])("gives %j the eclipse types %j", (tags, types) => {
+      expect(under(classify(tags), "Eclipse Type")).toStrictEqual(types);
     });
 
     it.each(DETECTOR_TAGS)(
       "types every %s event a detector emits as %s",
-      (subtype, type, tagSets) => {
+      (_kind, type, tagSets) => {
         for (const tags of tagSets) {
           const paths = classify(["Astronomy", "Astrology", ...tags]);
 
-          expect([
-            under(paths, "Event Subtype"),
-            under(paths, "Event Type"),
-          ]).toStrictEqual([[subtype], [type]]);
+          expect(under(paths, "Event Type")).toStrictEqual([type]);
         }
       },
     );
-
-    it.each([
-      [["Ingress"], "Whole Sign"],
-      [["Ingress", "Decan", "Third Decan"], "Decans"],
-      [["Ingress", "Peak", "Before Peak"], "Halves"],
-      [["Ingress", "Peak"], "Halves"],
-    ])("gives %j the %s division", (tags, division) => {
-      expect(under(classify(tags), "Sign Division")).toStrictEqual([division]);
-    });
 
     it("links each value once", () => {
       expect(
         classify(["Twilight", "Night", "Night", "Twilight"]),
       ).toStrictEqual([
-        ["Event Subtype", "Solar Day"],
         ["Event Type", "Terrestrial"],
         ["Solar Day", "Night"],
         ["Temporality", "Perfective"],
@@ -461,10 +414,10 @@ describe(AttributePathsService, () => {
   });
 
   it.each([
-    ["Ostara to Beltane", "Wheel Eighths"],
-    ["Post-Beltane", "Wheel Sixteenths"],
+    ["Ostara to Beltane", "Eighths"],
+    ["Post-Beltane", "Sixteenths"],
     ["Imbolc", "Eighths"],
-    ["First Hexadecan", "Hexadecans"],
+    ["First Hexadecan", "Sixteenths"],
   ])("gives %s the one division %s", (name, division) => {
     expect(
       under(classify(["Annual Solar Cycle", name]), "Year Division"),

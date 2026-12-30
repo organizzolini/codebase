@@ -1,17 +1,14 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
 import {
   seedMorpheme,
   seedReading,
   seedSurvey,
-} from "../../../../../testing/coinages";
+} from "../../../../../testing/database/coinages";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
 
 import { ImportReviewModule } from "./import-review.module";
 import { ImportReviewService } from "./import-review.service";
@@ -19,9 +16,6 @@ import { ExportCoinagesModule } from "./modules/export-coinages/export-coinages.
 import { ExportCoinagesService } from "./modules/export-coinages/export-coinages.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** One marked-up section: its reading id, decision and definition. */
 interface Mark {
@@ -103,16 +97,12 @@ describe(ImportReviewService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [ExportCoinagesModule, ImportReviewModule],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      ExportCoinagesModule,
+      ImportReviewModule,
+    );
     service = database.module.get(ImportReviewService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -124,7 +114,7 @@ describe(ImportReviewService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("records an approval and its definition on the reading", async () => {
     expect.hasAssertions();

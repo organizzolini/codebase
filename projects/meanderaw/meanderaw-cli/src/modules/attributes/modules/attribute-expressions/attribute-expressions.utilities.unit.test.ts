@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  anyOf,
+  atLeast,
   combined,
   equals,
   negation,
+  pattern,
   sum,
 } from "./attribute-expressions.utilities";
 
@@ -40,6 +43,31 @@ describe("attribute expression builders", () => {
     expect(combined(metadata, "rows")).toStrictEqual({
       expression: { attribute: "rows", kind: "attribute" },
       metadata,
+    });
+  });
+
+  it("spells either operand holding as their sum reaching one", () => {
+    expect(anyOf("isDots", "isLines")).toStrictEqual(
+      atLeast(sum("isDots", "isLines"), 1),
+    );
+  });
+
+  it("files a pattern as a yes-or-no compound attribute", () => {
+    expect(
+      pattern(
+        { description: "Bare points.", key: "isDots", name: "Is Dots" },
+        equals("inkPointCount", 0),
+      ),
+    ).toStrictEqual({
+      expression: equals("inkPointCount", 0),
+      metadata: {
+        category: "compound",
+        description: "Bare points.",
+        field: "pattern",
+        key: "isDots",
+        name: "Is Dots",
+        valueType: "boolean",
+      },
     });
   });
 });

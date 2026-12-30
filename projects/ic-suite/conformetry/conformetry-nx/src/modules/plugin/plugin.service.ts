@@ -5,7 +5,7 @@ import { RunService, TemplateDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
-import { logger as nxLogger, readJsonFile } from "@nx/devkit";
+import { logger as nxLogger } from "@nx/devkit";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -18,7 +18,6 @@ import { GeneratorService } from "../generator/generator.service";
 import { InstancesService } from "../instances/instances.service";
 import {
   CONFORMETRY_NX_PLUGIN_NAME,
-  NX_CONFIGURATION_FILENAME,
   PLUGIN_OPTION_SURFACE,
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
@@ -176,15 +175,8 @@ export class PluginService {
 
   /** The configuration that `nx.json` registers this plugin with first, if any. */
   private readRegisteredPath(workspaceRoot: string): string | undefined {
-    const nxConfigurationPath = path.resolve(
-      workspaceRoot,
-      NX_CONFIGURATION_FILENAME,
-    );
-
     return this.optionsService.readRegisteredConfigurationPath(
-      existsSync(nxConfigurationPath)
-        ? readJsonFile(nxConfigurationPath)
-        : undefined,
+      this.projectsService.readNxConfiguration(workspaceRoot),
     );
   }
 

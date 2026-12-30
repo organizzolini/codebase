@@ -8,12 +8,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   configuration["configuration"]
+  inference["inference"]
   lexico_cli["lexico-cli"]
   lexico_db["lexico-db"]
   observability["observability"]
   persistence["persistence"]
   testing["testing"]
   lexico_cli --> configuration
+  lexico_cli --> inference
   lexico_cli --> lexico_db
   lexico_cli --> observability
   lexico_cli --> persistence
@@ -34,39 +36,87 @@ flowchart LR
   DatabaseModule
   DictionaryModule
   DiscoveryModule
+  EmbeddingsModule
   EpigraphikDatenbankClaussSlabyModule
   EtymologyModule
+  FormsBuilderModule
   FormsModule
+  FormsTransientWordsModule
+  InferenceFailuresModule
+  InferenceModule
+  IngestionOptionsModule
+  IngestionRunModule
+  LatinLibraryCrawlModule
   LatinLibraryModule
+  LexemeFrequencyModule
   LexemesModule
   LexicoIngestionModule
   LibraryModule
+  LibrarySourcesModule
+  LibraryTextsModule
+  LiteratureAttributesModule
+  LiteratureAuthorEraModule
+  LiteratureLineParsingModule
   LiteratureModule
+  LiteratureTextIngestionModule
+  LiteratureWordLinkingModule
+  LiteratureWordNormalizationModule
   LoggerModule([LoggerModule])
   MainModule
   ManualModule
   NumeralsModule
+  OpenGreekAndLatinModule
   PartOfSpeechModule
+  PerseusLibraryTextExtractionModule
   PerseusModule
+  PostgresqlConnectionModule
   PostgresqlModule
   PrincipalPartsModule
+  PronunciationClassicalModule
+  PronunciationClassifierModule
+  PronunciationEcclesiasticalModule
   PronunciationModule
+  PronunciationPhonemesModule
+  RateLimiterModule
+  StoredTextModule
+  TeiSourcesModule
   TranslationsModule
   TypeOrmModule
   WiktionaryModule
+  WiktionaryPagesModule
   WordsModule
   ClearModule --> DatabaseModule
+  ClearModule --> IngestionOptionsModule
+  ClearModule --> LexemeFrequencyModule
   ClearModule --> TypeOrmModule
+  CorpusScriptorumEcclesiasticorumLatinorumModule --> TeiSourcesModule
   DatabaseModule --> PostgresqlModule
   DictionaryModule --> FormsModule
+  DictionaryModule --> IngestionOptionsModule
+  DictionaryModule --> IngestionRunModule
+  DictionaryModule --> LexemeFrequencyModule
   DictionaryModule --> LexemesModule
   DictionaryModule --> ManualModule
   DictionaryModule --> PrincipalPartsModule
   DictionaryModule --> PronunciationModule
   DictionaryModule --> TranslationsModule
+  DictionaryModule --> WiktionaryPagesModule
   DictionaryModule --> WordsModule
+  EmbeddingsModule --> InferenceModule
+  EmbeddingsModule --> RateLimiterModule
+  EpigraphikDatenbankClaussSlabyModule --> IngestionRunModule
+  EpigraphikDatenbankClaussSlabyModule --> LibrarySourcesModule
+  FormsBuilderModule --> FormsTransientWordsModule
+  FormsModule --> FormsBuilderModule
+  FormsModule --> FormsTransientWordsModule
   FormsModule --> TypeOrmModule
   FormsModule --> WordsModule
+  InferenceModule --> EmbeddingsModule
+  InferenceModule --> InferenceFailuresModule
+  InferenceModule --> RateLimiterModule
+  LatinLibraryModule --> IngestionRunModule
+  LatinLibraryModule --> LatinLibraryCrawlModule
+  LatinLibraryModule --> LibrarySourcesModule
   LexemesModule --> EtymologyModule
   LexemesModule --> FormsModule
   LexemesModule --> PartOfSpeechModule
@@ -79,27 +129,68 @@ flowchart LR
   LexicoIngestionModule --> CorpusScriptorumEcclesiasticorumLatinorumModule
   LexicoIngestionModule --> DatabaseModule
   LexicoIngestionModule --> DictionaryModule
+  LexicoIngestionModule --> EmbeddingsModule
   LexicoIngestionModule --> EpigraphikDatenbankClaussSlabyModule
+  LexicoIngestionModule --> IngestionRunModule
   LexicoIngestionModule --> LatinLibraryModule
+  LexicoIngestionModule --> LexemeFrequencyModule
   LexicoIngestionModule --> LibraryModule
   LexicoIngestionModule --> LiteratureModule
   LexicoIngestionModule --> ManualModule
   LexicoIngestionModule --> PerseusModule
   LexicoIngestionModule --> WiktionaryModule
   LexicoIngestionModule --> WordsModule
+  LibraryModule --> IngestionOptionsModule
+  LibraryModule --> IngestionRunModule
+  LibraryModule --> LibrarySourcesModule
+  LibraryModule --> LibraryTextsModule
+  LibraryModule --> OpenGreekAndLatinModule
+  LibraryModule --> PerseusLibraryTextExtractionModule
+  LibraryModule --> StoredTextModule
+  LibraryModule --> TeiSourcesModule
+  LibrarySourcesModule --> StoredTextModule
+  LibrarySourcesModule --> TypeOrmModule
+  LibraryTextsModule --> IngestionRunModule
+  LibraryTextsModule --> StoredTextModule
+  LibraryTextsModule --> TypeOrmModule
+  LiteratureAuthorEraModule --> TypeOrmModule
+  LiteratureLineParsingModule --> NumeralsModule
   LiteratureModule --> DatabaseModule
-  LiteratureModule --> NumeralsModule
+  LiteratureModule --> IngestionOptionsModule
+  LiteratureModule --> IngestionRunModule
+  LiteratureModule --> LexemeFrequencyModule
+  LiteratureModule --> LibraryTextsModule
+  LiteratureModule --> LiteratureAttributesModule
+  LiteratureModule --> LiteratureAuthorEraModule
+  LiteratureModule --> LiteratureLineParsingModule
+  LiteratureModule --> LiteratureTextIngestionModule
+  LiteratureModule --> LiteratureWordLinkingModule
   LiteratureModule --> TypeOrmModule
+  LiteratureTextIngestionModule --> IngestionRunModule
+  LiteratureTextIngestionModule --> LibraryTextsModule
+  LiteratureWordLinkingModule --> LiteratureWordNormalizationModule
+  LiteratureWordLinkingModule --> TypeOrmModule
   MainModule --> DiscoveryModule
   MainModule --> LexicoIngestionModule
   ManualModule --> NumeralsModule
   ManualModule --> TypeOrmModule
   ManualModule --> WordsModule
+  PerseusModule --> TeiSourcesModule
+  PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
   PrincipalPartsModule --> TypeOrmModule
+  PronunciationClassifierModule --> PronunciationClassicalModule
+  PronunciationClassifierModule --> PronunciationEcclesiasticalModule
+  PronunciationEcclesiasticalModule --> PronunciationPhonemesModule
+  PronunciationModule --> PronunciationClassifierModule
   PronunciationModule --> TypeOrmModule
+  TeiSourcesModule --> IngestionRunModule
+  TeiSourcesModule --> LibrarySourcesModule
   TranslationsModule --> TypeOrmModule
-  WiktionaryModule --> TypeOrmModule
+  WiktionaryModule --> IngestionRunModule
+  WiktionaryModule --> StoredTextModule
+  WiktionaryModule --> WiktionaryPagesModule
+  WiktionaryPagesModule --> TypeOrmModule
   WordsModule --> TypeOrmModule
 ```
 
@@ -116,6 +207,7 @@ graph LR
   file_configuration_codometer_config_ts["configuration/codometer.config.ts"]
   file_configuration_coinagerie_config_ts["configuration/coinagerie.config.ts"]
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
+  file_configuration_rolldown_config_ts["configuration/rolldown.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_lexico_cli_constants_ts["src/lexico-cli.constants.ts"]
   file_src_lexico_cli_main_end_to_end_test_ts["src/lexico-cli.main.end-to-end.test.ts"]
@@ -124,18 +216,19 @@ graph LR
   file_src_lexico_cli_module_ts["src/lexico-cli.module.ts"]
   file_src_lexico_cli_repl_ts["src/lexico-cli.repl.ts"]
   file_src_lexico_cli_repl_unit_test_ts["src/lexico-cli.repl.unit.test.ts"]
+  file_src_modules_ingestion_run_ingestion_run_constants_ts["src/modules/ingestion-run/ingestion-run.constants.ts"]
+  file_src_modules_ingestion_run_ingestion_run_module_ts["src/modules/ingestion-run/ingestion-run.module.ts"]
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts["src/modules/ingestion-run/ingestion-run.service.integration.test.ts"]
+  file_src_modules_ingestion_run_ingestion_run_service_ts["src/modules/ingestion-run/ingestion-run.service.ts"]
+  file_src_modules_ingestion_run_ingestion_run_service_unit_test_ts["src/modules/ingestion-run/ingestion-run.service.unit.test.ts"]
   file_src_modules_lexemes_lexemes_constants_ts["src/modules/lexemes/lexemes.constants.ts"]
   file_src_modules_lexemes_lexemes_module_ts["src/modules/lexemes/lexemes.module.ts"]
   file_src_modules_lexemes_lexemes_service_ts["src/modules/lexemes/lexemes.service.ts"]
   file_src_modules_lexemes_lexemes_service_unit_test_ts["src/modules/lexemes/lexemes.service.unit.test.ts"]
-  file_src_modules_lexemes_lexemes_types_ts["src/modules/lexemes/lexemes.types.ts"]
-  file_src_modules_lexemes_modules_etymology_etymology_constants_ts["src/modules/lexemes/modules/etymology/etymology.constants.ts"]
   file_src_modules_lexemes_modules_etymology_etymology_module_ts["src/modules/lexemes/modules/etymology/etymology.module.ts"]
   file_src_modules_lexemes_modules_etymology_etymology_service_ts["src/modules/lexemes/modules/etymology/etymology.service.ts"]
   file_src_modules_lexemes_modules_etymology_etymology_service_unit_test_ts["src/modules/lexemes/modules/etymology/etymology.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_etymology_etymology_types_ts["src/modules/lexemes/modules/etymology/etymology.types.ts"]
   file_src_modules_lexemes_modules_forms_forms_constants_ts["src/modules/lexemes/modules/forms/forms.constants.ts"]
-  file_src_modules_lexemes_modules_forms_forms_constants_unit_test_ts["src/modules/lexemes/modules/forms/forms.constants.unit.test.ts"]
   file_src_modules_lexemes_modules_forms_forms_module_ts["src/modules/lexemes/modules/forms/forms.module.ts"]
   file_src_modules_lexemes_modules_forms_forms_service_ts["src/modules/lexemes/modules/forms/forms.service.ts"]
   file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts["src/modules/lexemes/modules/forms/forms.service.unit.test.ts"]
@@ -144,30 +237,33 @@ graph LR
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_unit_test_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-guards.service.unit.test.ts"]
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.ts"]
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_unit_test_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder-verb.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_module_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.module.ts"]
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.ts"]
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_unit_test_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-builder.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-transient-words.service.ts"]
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_unit_test_ts["src/modules/lexemes/modules/forms/modules/forms-builder/forms-transient-words.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_module_ts["src/modules/lexemes/modules/forms/modules/forms-transient-words/forms-transient-words.module.ts"]
+  file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts["src/modules/lexemes/modules/forms/modules/forms-transient-words/forms-transient-words.service.ts"]
+  file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_unit_test_ts["src/modules/lexemes/modules/forms/modules/forms-transient-words/forms-transient-words.service.unit.test.ts"]
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.ts"]
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_unit_test_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech-forms.service.unit.test.ts"]
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_constants_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech.constants.ts"]
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_module_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech.module.ts"]
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech.service.ts"]
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_unit_test_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_part_of_speech_part_of_speech_types_ts["src/modules/lexemes/modules/part-of-speech/part-of-speech.types.ts"]
-  file_src_modules_lexemes_modules_principal_parts_principal_parts_constants_ts["src/modules/lexemes/modules/principal-parts/principal-parts.constants.ts"]
   file_src_modules_lexemes_modules_principal_parts_principal_parts_module_ts["src/modules/lexemes/modules/principal-parts/principal-parts.module.ts"]
   file_src_modules_lexemes_modules_principal_parts_principal_parts_service_ts["src/modules/lexemes/modules/principal-parts/principal-parts.service.ts"]
   file_src_modules_lexemes_modules_principal_parts_principal_parts_service_unit_test_ts["src/modules/lexemes/modules/principal-parts/principal-parts.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_principal_parts_principal_parts_types_ts["src/modules/lexemes/modules/principal-parts/principal-parts.types.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-classical.service.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-classical.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-classifier.service.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-classifier.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-ecclesiastical.service.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-ecclesiastical.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-phonemes.service.ts"]
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-rules/pronunciation-phonemes.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_module_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-classical/pronunciation-classical.module.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-classical/pronunciation-classical.service.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-classical/pronunciation-classical.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_module_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-classifier/pronunciation-classifier.module.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-classifier/pronunciation-classifier.service.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-classifier/pronunciation-classifier.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_module_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-ecclesiastical/pronunciation-ecclesiastical.module.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-ecclesiastical/pronunciation-ecclesiastical.service.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-ecclesiastical/pronunciation-ecclesiastical.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_module_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-phonemes/pronunciation-phonemes.module.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-phonemes/pronunciation-phonemes.service.ts"]
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_unit_test_ts["src/modules/lexemes/modules/pronunciation/modules/pronunciation-phonemes/pronunciation-phonemes.service.unit.test.ts"]
   file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts["src/modules/lexemes/modules/pronunciation/pronunciation.constants.ts"]
   file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts["src/modules/lexemes/modules/pronunciation/pronunciation.module.ts"]
   file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts["src/modules/lexemes/modules/pronunciation/pronunciation.service.ts"]
@@ -177,29 +273,39 @@ graph LR
   file_src_modules_lexemes_modules_translations_translations_module_ts["src/modules/lexemes/modules/translations/translations.module.ts"]
   file_src_modules_lexemes_modules_translations_translations_service_ts["src/modules/lexemes/modules/translations/translations.service.ts"]
   file_src_modules_lexemes_modules_translations_translations_service_unit_test_ts["src/modules/lexemes/modules/translations/translations.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_translations_translations_types_ts["src/modules/lexemes/modules/translations/translations.types.ts"]
-  file_src_modules_lexemes_modules_words_words_constants_ts["src/modules/lexemes/modules/words/words.constants.ts"]
   file_src_modules_lexemes_modules_words_words_module_ts["src/modules/lexemes/modules/words/words.module.ts"]
   file_src_modules_lexemes_modules_words_words_service_ts["src/modules/lexemes/modules/words/words.service.ts"]
   file_src_modules_lexemes_modules_words_words_service_unit_test_ts["src/modules/lexemes/modules/words/words.service.unit.test.ts"]
-  file_src_modules_lexemes_modules_words_words_types_ts["src/modules/lexemes/modules/words/words.types.ts"]
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts["src/modules/lexico-ingestion/lexico-ingestion.command.ts"]
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts["src/modules/lexico-ingestion/lexico-ingestion.command.unit.test.ts"]
   file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts["src/modules/lexico-ingestion/lexico-ingestion.constants.ts"]
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts["src/modules/lexico-ingestion/lexico-ingestion.module.ts"]
   file_src_modules_lexico_ingestion_lexico_ingestion_types_ts["src/modules/lexico-ingestion/lexico-ingestion.types.ts"]
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts["src/modules/lexico-ingestion/lexico-ingestion.utilities.ts"]
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_unit_test_ts["src/modules/lexico-ingestion/lexico-ingestion.utilities.unit.test.ts"]
   file_src_modules_lexico_ingestion_modules_clear_clear_command_ts["src/modules/lexico-ingestion/modules/clear/clear.command.ts"]
   file_src_modules_lexico_ingestion_modules_clear_clear_command_unit_test_ts["src/modules/lexico-ingestion/modules/clear/clear.command.unit.test.ts"]
-  file_src_modules_lexico_ingestion_modules_clear_clear_constants_ts["src/modules/lexico-ingestion/modules/clear/clear.constants.ts"]
   file_src_modules_lexico_ingestion_modules_clear_clear_module_ts["src/modules/lexico-ingestion/modules/clear/clear.module.ts"]
   file_src_modules_lexico_ingestion_modules_clear_clear_types_ts["src/modules/lexico-ingestion/modules/clear/clear.types.ts"]
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_integration_test_ts["src/modules/lexico-ingestion/modules/dictionary/dictionary.command.integration.test.ts"]
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts["src/modules/lexico-ingestion/modules/dictionary/dictionary.command.ts"]
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts["src/modules/lexico-ingestion/modules/dictionary/dictionary.command.unit.test.ts"]
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_constants_ts["src/modules/lexico-ingestion/modules/dictionary/dictionary.constants.ts"]
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts["src/modules/lexico-ingestion/modules/dictionary/dictionary.module.ts"]
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_types_ts["src/modules/lexico-ingestion/modules/dictionary/dictionary.types.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_integration_test_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.command.integration.test.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.command.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_unit_test_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.command.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_constants_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.constants.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_module_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.module.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.service.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_unit_test_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_types_ts["src/modules/lexico-ingestion/modules/embeddings/embeddings.types.ts"]
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_module_ts["src/modules/lexico-ingestion/modules/ingestion-options/ingestion-options.module.ts"]
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts["src/modules/lexico-ingestion/modules/ingestion-options/ingestion-options.service.ts"]
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_unit_test_ts["src/modules/lexico-ingestion/modules/ingestion-options/ingestion-options.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_module_ts["src/modules/lexico-ingestion/modules/lexeme-frequency/lexeme-frequency.module.ts"]
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_integration_test_ts["src/modules/lexico-ingestion/modules/lexeme-frequency/lexeme-frequency.service.integration.test.ts"]
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts["src/modules/lexico-ingestion/modules/lexeme-frequency/lexeme-frequency.service.ts"]
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_unit_test_ts["src/modules/lexico-ingestion/modules/lexeme-frequency/lexeme-frequency.service.unit.test.ts"]
   file_src_modules_lexico_ingestion_modules_literature_literature_command_ts["src/modules/lexico-ingestion/modules/literature/literature.command.ts"]
   file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts["src/modules/lexico-ingestion/modules/literature/literature.command.unit.test.ts"]
   file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts["src/modules/lexico-ingestion/modules/literature/literature.constants.ts"]
@@ -207,12 +313,37 @@ graph LR
   file_src_modules_lexico_ingestion_modules_literature_literature_service_ts["src/modules/lexico-ingestion/modules/literature/literature.service.ts"]
   file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/literature.service.unit.test.ts"]
   file_src_modules_lexico_ingestion_modules_literature_literature_types_ts["src/modules/lexico-ingestion/modules/literature/literature.types.ts"]
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_ts["src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-library-scan.service.ts"]
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-library-scan.service.unit.test.ts"]
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_ts["src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-text-ingestion.service.ts"]
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-text-ingestion.service.unit.test.ts"]
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_ts["src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.ts"]
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/text-ingestion/literature-word-normalization.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_module_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-attributes/literature-attributes.module.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-attributes/literature-attributes.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-attributes/literature-attributes.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_module_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-author-era/literature-author-era.module.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-author-era/literature-author-era.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-author-era/literature-author-era.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_module_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-line-parsing/literature-line-parsing.module.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-line-parsing/literature-line-parsing.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-line-parsing/literature-line-parsing.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-text-ingestion/literature-library-scan.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-text-ingestion/literature-library-scan.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_module_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-text-ingestion/literature-text-ingestion.module.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-text-ingestion/literature-text-ingestion.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-text-ingestion/literature-text-ingestion.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_command_integration_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-text-ingestion/literature.command.integration.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_constants_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/literature-word-linking.constants.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_module_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/literature-word-linking.module.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/literature-word-linking.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/literature-word-linking.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_types_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/literature-word-linking.types.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_constants_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.constants.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_module_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.module.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.service.ts"]
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_unit_test_ts["src/modules/lexico-ingestion/modules/literature/modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_constants_ts["src/modules/lexico-ingestion/modules/wiktionary-pages/wiktionary-pages.constants.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_module_ts["src/modules/lexico-ingestion/modules/wiktionary-pages/wiktionary-pages.module.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_integration_test_ts["src/modules/lexico-ingestion/modules/wiktionary-pages/wiktionary-pages.service.integration.test.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts["src/modules/lexico-ingestion/modules/wiktionary-pages/wiktionary-pages.service.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_unit_test_ts["src/modules/lexico-ingestion/modules/wiktionary-pages/wiktionary-pages.service.unit.test.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_types_ts["src/modules/lexico-ingestion/modules/wiktionary-pages/wiktionary-pages.types.ts"]
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_integration_test_ts["src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.integration.test.ts"]
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts["src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.ts"]
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_unit_test_ts["src/modules/lexico-ingestion/modules/wiktionary/wiktionary.command.unit.test.ts"]
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_constants_ts["src/modules/lexico-ingestion/modules/wiktionary/wiktionary.constants.ts"]
@@ -222,16 +353,15 @@ graph LR
   file_src_modules_library_library_command_unit_test_ts["src/modules/library/library.command.unit.test.ts"]
   file_src_modules_library_library_constants_ts["src/modules/library/library.constants.ts"]
   file_src_modules_library_library_module_ts["src/modules/library/library.module.ts"]
+  file_src_modules_library_library_service_ts["src/modules/library/library.service.ts"]
+  file_src_modules_library_library_service_unit_test_ts["src/modules/library/library.service.unit.test.ts"]
   file_src_modules_library_library_types_ts["src/modules/library/library.types.ts"]
-  file_src_modules_library_library_utilities_ts["src/modules/library/library.utilities.ts"]
-  file_src_modules_library_library_utilities_unit_test_ts["src/modules/library/library.utilities.unit.test.ts"]
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.ts"]
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service.unit.test.ts"]
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command.ts"]
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command.unit.test.ts"]
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_constants_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.constants.ts"]
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_module_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.module.ts"]
-  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_types_ts["src/modules/library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.types.ts"]
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts["src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.ts"]
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts["src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service.unit.test.ts"]
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts["src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command.ts"]
@@ -241,41 +371,80 @@ graph LR
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_types_ts["src/modules/library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.types.ts"]
   file_src_modules_library_modules_latin_library_latin_library_builder_service_ts["src/modules/library/modules/latin-library/latin-library-builder.service.ts"]
   file_src_modules_library_modules_latin_library_latin_library_builder_service_unit_test_ts["src/modules/library/modules/latin-library/latin-library-builder.service.unit.test.ts"]
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts["src/modules/library/modules/latin-library/latin-library-provider.service.ts"]
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts["src/modules/library/modules/latin-library/latin-library-provider.service.unit.test.ts"]
   file_src_modules_library_modules_latin_library_latin_library_command_ts["src/modules/library/modules/latin-library/latin-library.command.ts"]
   file_src_modules_library_modules_latin_library_latin_library_command_unit_test_ts["src/modules/library/modules/latin-library/latin-library.command.unit.test.ts"]
-  file_src_modules_library_modules_latin_library_latin_library_constants_ts["src/modules/library/modules/latin-library/latin-library.constants.ts"]
   file_src_modules_library_modules_latin_library_latin_library_module_ts["src/modules/library/modules/latin-library/latin-library.module.ts"]
-  file_src_modules_library_modules_latin_library_latin_library_service_ts["src/modules/library/modules/latin-library/latin-library.service.ts"]
-  file_src_modules_library_modules_latin_library_latin_library_service_unit_test_ts["src/modules/library/modules/latin-library/latin-library.service.unit.test.ts"]
-  file_src_modules_library_modules_latin_library_latin_library_types_ts["src/modules/library/modules/latin-library/latin-library.types.ts"]
-  file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts["src/modules/library/modules/perseus/perseus-library-text-extraction.service.ts"]
-  file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_unit_test_ts["src/modules/library/modules/perseus/perseus-library-text-extraction.service.unit.test.ts"]
+  file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_module_ts["src/modules/library/modules/latin-library/modules/latin-library-crawl/latin-library-crawl.module.ts"]
+  file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_ts["src/modules/library/modules/latin-library/modules/latin-library-crawl/latin-library-crawl.service.ts"]
+  file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_unit_test_ts["src/modules/library/modules/latin-library/modules/latin-library-crawl/latin-library-crawl.service.unit.test.ts"]
+  file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_types_ts["src/modules/library/modules/latin-library/modules/latin-library-crawl/latin-library-crawl.types.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts["src/modules/library/modules/library-sources/library-sources.command.integration.test.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_constants_ts["src/modules/library/modules/library-sources/library-sources.constants.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_module_ts["src/modules/library/modules/library-sources/library-sources.module.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_service_integration_test_ts["src/modules/library/modules/library-sources/library-sources.service.integration.test.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_service_ts["src/modules/library/modules/library-sources/library-sources.service.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_service_unit_test_ts["src/modules/library/modules/library-sources/library-sources.service.unit.test.ts"]
+  file_src_modules_library_modules_library_sources_library_sources_types_ts["src/modules/library/modules/library-sources/library-sources.types.ts"]
+  file_src_modules_library_modules_library_texts_library_texts_constants_ts["src/modules/library/modules/library-texts/library-texts.constants.ts"]
+  file_src_modules_library_modules_library_texts_library_texts_module_ts["src/modules/library/modules/library-texts/library-texts.module.ts"]
+  file_src_modules_library_modules_library_texts_library_texts_service_ts["src/modules/library/modules/library-texts/library-texts.service.ts"]
+  file_src_modules_library_modules_library_texts_library_texts_service_unit_test_ts["src/modules/library/modules/library-texts/library-texts.service.unit.test.ts"]
+  file_src_modules_library_modules_library_texts_library_texts_types_ts["src/modules/library/modules/library-texts/library-texts.types.ts"]
+  file_src_modules_library_modules_library_texts_library_command_integration_test_ts["src/modules/library/modules/library-texts/library.command.integration.test.ts"]
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_module_ts["src/modules/library/modules/open-greek-and-latin/open-greek-and-latin.module.ts"]
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_ts["src/modules/library/modules/open-greek-and-latin/open-greek-and-latin.service.ts"]
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_unit_test_ts["src/modules/library/modules/open-greek-and-latin/open-greek-and-latin.service.unit.test.ts"]
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_module_ts["src/modules/library/modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.module.ts"]
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts["src/modules/library/modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.service.ts"]
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_unit_test_ts["src/modules/library/modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.service.unit.test.ts"]
   file_src_modules_library_modules_perseus_perseus_library_service_ts["src/modules/library/modules/perseus/perseus-library.service.ts"]
   file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts["src/modules/library/modules/perseus/perseus-library.service.unit.test.ts"]
   file_src_modules_library_modules_perseus_perseus_command_ts["src/modules/library/modules/perseus/perseus.command.ts"]
   file_src_modules_library_modules_perseus_perseus_command_unit_test_ts["src/modules/library/modules/perseus/perseus.command.unit.test.ts"]
   file_src_modules_library_modules_perseus_perseus_constants_ts["src/modules/library/modules/perseus/perseus.constants.ts"]
   file_src_modules_library_modules_perseus_perseus_module_ts["src/modules/library/modules/perseus/perseus.module.ts"]
-  file_src_modules_library_modules_perseus_perseus_types_ts["src/modules/library/modules/perseus/perseus.types.ts"]
-  file_src_modules_library_providers_types_ts["src/modules/library/providers.types.ts"]
+  file_src_modules_library_modules_tei_sources_tei_sources_constants_ts["src/modules/library/modules/tei-sources/tei-sources.constants.ts"]
+  file_src_modules_library_modules_tei_sources_tei_sources_module_ts["src/modules/library/modules/tei-sources/tei-sources.module.ts"]
+  file_src_modules_library_modules_tei_sources_tei_sources_service_ts["src/modules/library/modules/tei-sources/tei-sources.service.ts"]
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts["src/modules/library/modules/tei-sources/tei-sources.service.unit.test.ts"]
+  file_src_modules_library_modules_tei_sources_tei_sources_types_ts["src/modules/library/modules/tei-sources/tei-sources.types.ts"]
   file_src_modules_manual_manual_constants_ts["src/modules/manual/manual.constants.ts"]
   file_src_modules_manual_manual_module_ts["src/modules/manual/manual.module.ts"]
   file_src_modules_manual_manual_service_ts["src/modules/manual/manual.service.ts"]
   file_src_modules_manual_manual_service_unit_test_ts["src/modules/manual/manual.service.unit.test.ts"]
   file_src_modules_manual_manual_types_ts["src/modules/manual/manual.types.ts"]
-  file_src_modules_manual_manual_utilities_ts["src/modules/manual/manual.utilities.ts"]
   file_src_modules_numerals_numerals_constants_ts["src/modules/numerals/numerals.constants.ts"]
   file_src_modules_numerals_numerals_module_ts["src/modules/numerals/numerals.module.ts"]
   file_src_modules_numerals_numerals_service_ts["src/modules/numerals/numerals.service.ts"]
   file_src_modules_numerals_numerals_service_unit_test_ts["src/modules/numerals/numerals.service.unit.test.ts"]
-  file_src_modules_numerals_numerals_types_ts["src/modules/numerals/numerals.types.ts"]
+  file_src_modules_stored_text_stored_text_module_ts["src/modules/stored-text/stored-text.module.ts"]
+  file_src_modules_stored_text_stored_text_service_ts["src/modules/stored-text/stored-text.service.ts"]
+  file_src_modules_stored_text_stored_text_service_unit_test_ts["src/modules/stored-text/stored-text.service.unit.test.ts"]
   file_testing_command_harness_ts["testing/command-harness.ts"]
+  file_testing_database_server_ts["testing/database-server.ts"]
+  file_testing_library_sources_ts["testing/library-sources.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_wiktionary_ts["testing/wiktionary.ts"]
   file_src_lexico_cli_main_end_to_end_test_ts --> file_src_lexico_cli_constants_ts
+  file_src_lexico_cli_main_ts --> file_src_lexico_cli_constants_ts
   file_src_lexico_cli_main_ts --> file_src_lexico_cli_module_ts
   file_src_lexico_cli_module_ts --> file_src_lexico_cli_constants_ts
   file_src_lexico_cli_module_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_module_ts
   file_src_lexico_cli_repl_ts --> file_src_lexico_cli_module_ts
+  file_src_modules_ingestion_run_ingestion_run_module_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_command_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_module_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_service_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_testing_database_server_ts
+  file_src_modules_ingestion_run_ingestion_run_service_integration_test_ts --> file_testing_wiktionary_ts
+  file_src_modules_ingestion_run_ingestion_run_service_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
+  file_src_modules_ingestion_run_ingestion_run_service_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_ingestion_run_ingestion_run_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_lexemes_service_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_etymology_etymology_module_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_forms_forms_module_ts
@@ -284,6 +453,7 @@ graph LR
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_translations_translations_module_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_words_words_module_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
   file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_lexemes_constants_ts
   file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_etymology_etymology_service_ts
   file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
@@ -293,8 +463,6 @@ graph LR
   file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts
   file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_translations_translations_service_ts
   file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_words_words_service_ts
-  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
-  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_lexemes_service_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_etymology_etymology_service_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
@@ -304,20 +472,17 @@ graph LR
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_translations_translations_service_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_words_words_service_ts
-  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexemes_modules_etymology_etymology_module_ts --> file_src_modules_lexemes_modules_etymology_etymology_service_ts
   file_src_modules_lexemes_modules_etymology_etymology_service_unit_test_ts --> file_src_modules_lexemes_modules_etymology_etymology_service_ts
   file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
-  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
-  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts
-  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts
-  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_module_ts
+  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_module_ts
   file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_words_words_module_ts
-  file_src_modules_lexemes_modules_forms_forms_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_forms_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
   file_src_modules_lexemes_modules_forms_forms_service_ts --> file_src_modules_lexemes_modules_words_words_service_ts
   file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
-  file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
   file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_words_words_service_ts
   file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts --> file_src_modules_lexemes_modules_forms_forms_constants_ts
@@ -325,20 +490,25 @@ graph LR
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_module_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts --> file_src_modules_lexemes_modules_forms_forms_constants_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_guards_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_verb_service_ts
   file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_ts
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
-  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_builder_forms_builder_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_module_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
+  file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_modules_forms_transient_words_forms_transient_words_service_ts
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_ts --> file_src_modules_lexemes_modules_part_of_speech_part_of_speech_constants_ts
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_ts
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_unit_test_ts --> file_testing_mocks_ts
@@ -349,40 +519,46 @@ graph LR
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_unit_test_ts --> file_src_modules_lexemes_modules_part_of_speech_part_of_speech_forms_service_ts
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_unit_test_ts --> file_src_modules_lexemes_modules_part_of_speech_part_of_speech_module_ts
   file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_unit_test_ts --> file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_ts
+  file_src_modules_lexemes_modules_part_of_speech_part_of_speech_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexemes_modules_principal_parts_principal_parts_module_ts --> file_src_modules_lexemes_modules_principal_parts_principal_parts_service_ts
   file_src_modules_lexemes_modules_principal_parts_principal_parts_service_unit_test_ts --> file_src_modules_lexemes_modules_principal_parts_principal_parts_service_ts
   file_src_modules_lexemes_modules_principal_parts_principal_parts_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_module_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_module_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_module_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
+  file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts
+  file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_module_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_module_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts
+  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_constants_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_classifier_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_ecclesiastical_service_ts
-  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_rules_pronunciation_phonemes_service_ts
+  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classical_pronunciation_classical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_classifier_pronunciation_classifier_service_ts
+  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_ecclesiastical_pronunciation_ecclesiastical_service_ts
+  file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_modules_pronunciation_phonemes_pronunciation_phonemes_service_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_service_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_src_modules_lexemes_modules_pronunciation_pronunciation_types_ts
   file_src_modules_lexemes_modules_pronunciation_pronunciation_service_unit_test_ts --> file_testing_mocks_ts
@@ -391,10 +567,11 @@ graph LR
   file_src_modules_lexemes_modules_translations_translations_service_unit_test_ts --> file_src_modules_lexemes_modules_translations_translations_service_ts
   file_src_modules_lexemes_modules_translations_translations_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexemes_modules_words_words_module_ts --> file_src_modules_lexemes_modules_words_words_service_ts
-  file_src_modules_lexemes_modules_words_words_service_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
+  file_src_modules_lexemes_modules_words_words_service_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
+  file_src_modules_lexemes_modules_words_words_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
   file_src_modules_lexemes_modules_words_words_service_unit_test_ts --> file_src_modules_lexemes_modules_words_words_service_ts
-  file_src_modules_lexemes_modules_words_words_service_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
   file_src_modules_lexemes_modules_words_words_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_command_ts
@@ -403,9 +580,10 @@ graph LR
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_library_modules_latin_library_latin_library_command_ts
+  file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_ts --> file_src_modules_library_modules_perseus_perseus_command_ts
+  file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_command_ts
-  file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts
@@ -414,10 +592,13 @@ graph LR
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_command_unit_test_ts --> file_src_modules_library_modules_perseus_perseus_command_ts
+  file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexemes_modules_words_words_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_command_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_clear_clear_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts
+  file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_module_ts
+  file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_library_library_module_ts
@@ -426,29 +607,45 @@ graph LR
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_library_modules_latin_library_latin_library_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_library_modules_perseus_perseus_module_ts
   file_src_modules_lexico_ingestion_lexico_ingestion_module_ts --> file_src_modules_manual_manual_module_ts
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts
-  file_src_modules_lexico_ingestion_lexico_ingestion_utilities_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexico_ingestion_modules_clear_clear_command_ts --> file_src_modules_lexico_ingestion_modules_clear_clear_types_ts
+  file_src_modules_lexico_ingestion_modules_clear_clear_command_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_clear_clear_command_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
   file_src_modules_lexico_ingestion_modules_clear_clear_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_clear_clear_command_ts
+  file_src_modules_lexico_ingestion_modules_clear_clear_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_clear_clear_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
   file_src_modules_lexico_ingestion_modules_clear_clear_command_unit_test_ts --> file_testing_command_harness_ts
   file_src_modules_lexico_ingestion_modules_clear_clear_command_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexico_ingestion_modules_clear_clear_module_ts --> file_src_modules_lexico_ingestion_modules_clear_clear_command_ts
+  file_src_modules_lexico_ingestion_modules_clear_clear_module_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_module_ts
+  file_src_modules_lexico_ingestion_modules_clear_clear_module_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_module_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_integration_test_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_integration_test_ts --> file_src_modules_lexemes_modules_translations_translations_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_integration_test_ts --> file_testing_wiktionary_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexemes_lexemes_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexemes_modules_translations_translations_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
-  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_constants_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_types_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_constants_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts --> file_src_modules_manual_manual_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexemes_lexemes_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexemes_modules_translations_translations_service_ts
-  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_constants_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_src_modules_manual_manual_service_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_testing_command_harness_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexemes_lexemes_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexemes_modules_forms_forms_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexemes_modules_principal_parts_principal_parts_module_ts
@@ -456,109 +653,374 @@ graph LR
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexemes_modules_translations_translations_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexemes_modules_words_words_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexico_ingestion_modules_dictionary_dictionary_command_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_module_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_module_ts
+  file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_module_ts --> file_src_modules_manual_manual_module_ts
   file_src_modules_lexico_ingestion_modules_dictionary_dictionary_types_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_module_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_module_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_command_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_module_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_constants_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_types_ts
+  file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_embeddings_embeddings_service_ts
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_module_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_unit_test_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_constants_ts
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_module_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
+  file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_command_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_testing_command_harness_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_command_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_lexeme_frequency_lexeme_frequency_module_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_command_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_numerals_numerals_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_module_ts --> file_src_modules_library_modules_library_texts_library_texts_module_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_numerals_numerals_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_src_modules_numerals_numerals_service_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_lexico_ingestion_modules_literature_literature_types_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_library_scan_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_text_ingestion_service_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts
-  file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_text_ingestion_literature_word_normalization_service_ts
-  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_types_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_literature_types_ts --> file_src_modules_library_modules_library_texts_library_texts_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_author_era_literature_author_era_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_module_ts --> file_src_modules_numerals_numerals_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts --> file_src_modules_numerals_numerals_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_line_parsing_literature_line_parsing_service_unit_test_ts --> file_src_modules_numerals_numerals_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_unit_test_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_library_scan_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_module_ts --> file_src_modules_library_modules_library_texts_library_texts_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_text_ingestion_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_command_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_text_ingestion_literature_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_attributes_literature_attributes_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_module_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_constants_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_types_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_literature_word_linking_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_module_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_constants_ts
+  file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_literature_modules_literature_word_linking_modules_literature_word_normalization_literature_word_normalization_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_module_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_module_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_integration_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_types_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_unit_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_integration_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_module_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_constants_ts
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_types_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_service_ts
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_unit_test_ts --> file_src_modules_stored_text_stored_text_service_ts
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_module_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_pages_wiktionary_pages_module_ts
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_module_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_command_ts
+  file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_module_ts --> file_src_modules_stored_text_stored_text_module_ts
   file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_types_ts --> file_src_modules_lexico_ingestion_modules_wiktionary_wiktionary_constants_ts
+  file_src_modules_library_library_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_library_library_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
-  file_src_modules_library_library_command_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_utilities_ts
+  file_src_modules_library_library_command_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
   file_src_modules_library_library_command_ts --> file_src_modules_library_library_constants_ts
   file_src_modules_library_library_command_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_library_command_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_library_command_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
+  file_src_modules_library_library_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_library_command_unit_test_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_service_ts
   file_src_modules_library_library_command_unit_test_ts --> file_src_modules_library_library_command_ts
   file_src_modules_library_library_command_unit_test_ts --> file_src_modules_library_library_constants_ts
   file_src_modules_library_library_command_unit_test_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_library_command_unit_test_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
+  file_src_modules_library_library_command_unit_test_ts --> file_src_modules_library_modules_library_texts_library_texts_types_ts
   file_src_modules_library_library_command_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_library_library_command_unit_test_ts --> file_testing_library_sources_ts
   file_src_modules_library_library_command_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_lexico_ingestion_modules_ingestion_options_ingestion_options_module_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_library_command_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_library_constants_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_library_service_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_library_types_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_modules_latin_library_latin_library_builder_service_ts
-  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_latin_library_latin_library_service_ts
-  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_latin_library_latin_library_provider_service_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_library_sources_library_sources_module_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_library_texts_library_texts_module_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_module_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_module_ts
   file_src_modules_library_library_module_ts --> file_src_modules_library_modules_perseus_perseus_library_service_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_library_modules_tei_sources_tei_sources_module_ts
+  file_src_modules_library_library_module_ts --> file_src_modules_stored_text_stored_text_module_ts
+  file_src_modules_library_library_service_ts --> file_src_modules_library_library_constants_ts
+  file_src_modules_library_library_service_unit_test_ts --> file_src_modules_library_library_service_ts
   file_src_modules_library_library_types_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_types_ts
-  file_src_modules_library_library_utilities_unit_test_ts --> file_src_modules_library_library_utilities_ts
-  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_library_utilities_ts
+  file_src_modules_library_library_types_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_constants_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_src_modules_library_library_types_ts
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_unit_test_ts --> file_testing_library_sources_ts
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_constants_ts
-  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_types_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_constants_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_constants_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
   file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_module_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts
-  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_library_providers_types_ts
+  file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_module_ts --> file_src_modules_library_modules_tei_sources_tei_sources_module_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_constants_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_types_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts --> file_src_modules_library_library_types_ts
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_constants_ts
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_types_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_unit_test_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
   file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_module_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_module_ts --> file_src_modules_library_modules_library_sources_library_sources_module_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_types_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_types_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_constants_ts
   file_src_modules_library_modules_latin_library_latin_library_builder_service_ts --> file_src_modules_lexico_ingestion_modules_literature_literature_constants_ts
-  file_src_modules_library_modules_latin_library_latin_library_builder_service_ts --> file_src_modules_library_library_utilities_ts
+  file_src_modules_library_modules_latin_library_latin_library_builder_service_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_builder_service_unit_test_ts --> file_src_modules_library_library_service_ts
   file_src_modules_library_modules_latin_library_latin_library_builder_service_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_builder_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts --> file_src_modules_library_modules_latin_library_latin_library_builder_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_builder_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_provider_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_provider_service_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_ts --> file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_ts --> file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_types_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
   file_src_modules_library_modules_latin_library_latin_library_command_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_command_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_unit_test_ts --> file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_command_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
   file_src_modules_library_modules_latin_library_latin_library_command_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_library_modules_latin_library_latin_library_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
   file_src_modules_library_modules_latin_library_latin_library_module_ts --> file_src_modules_library_modules_latin_library_latin_library_command_ts
-  file_src_modules_library_modules_latin_library_latin_library_service_ts --> file_src_modules_library_library_utilities_ts
-  file_src_modules_library_modules_latin_library_latin_library_service_ts --> file_src_modules_library_modules_latin_library_latin_library_builder_service_ts
-  file_src_modules_library_modules_latin_library_latin_library_service_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_builder_service_ts
-  file_src_modules_library_modules_latin_library_latin_library_service_unit_test_ts --> file_src_modules_library_modules_latin_library_latin_library_service_ts
-  file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts --> file_src_modules_library_library_utilities_ts
-  file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts --> file_src_modules_library_providers_types_ts
-  file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_unit_test_ts --> file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts
-  file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_unit_test_ts --> file_src_modules_library_providers_types_ts
-  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts
-  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_providers_types_ts
-  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_modules_perseus_perseus_library_text_extraction_service_ts
+  file_src_modules_library_modules_latin_library_latin_library_module_ts --> file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_module_ts
+  file_src_modules_library_modules_latin_library_latin_library_module_ts --> file_src_modules_library_modules_library_sources_library_sources_module_ts
+  file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_module_ts --> file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_ts
+  file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_unit_test_ts --> file_src_modules_library_modules_latin_library_modules_latin_library_crawl_latin_library_crawl_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_library_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_library_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_command_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_corpus_scriptorum_ecclesiasticorum_latinorum_corpus_scriptorum_ecclesiasticorum_latinorum_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_library_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_command_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_epigraphik_datenbank_clauss_slaby_epigraphik_datenbank_clauss_slaby_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_latin_library_latin_library_provider_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_latin_library_latin_library_command_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_latin_library_latin_library_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_perseus_perseus_library_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_perseus_perseus_command_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_src_modules_library_modules_perseus_perseus_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_command_integration_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_library_sources_library_sources_module_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_module_ts --> file_src_modules_stored_text_stored_text_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_integration_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_integration_test_ts --> file_src_modules_library_modules_library_sources_library_sources_module_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_integration_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_library_sources_library_sources_service_unit_test_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
+  file_src_modules_library_modules_library_texts_library_texts_module_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_module_ts --> file_src_modules_stored_text_stored_text_module_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_ts --> file_src_modules_ingestion_run_ingestion_run_constants_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_ts --> file_src_modules_library_modules_library_texts_library_texts_constants_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_ts --> file_src_modules_library_modules_library_texts_library_texts_types_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_src_modules_library_modules_library_texts_library_texts_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_src_modules_library_modules_library_texts_library_texts_types_ts
+  file_src_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_library_modules_library_texts_library_texts_types_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_modules_library_texts_library_command_integration_test_ts --> file_src_modules_library_library_command_ts
+  file_src_modules_library_modules_library_texts_library_command_integration_test_ts --> file_src_modules_library_library_module_ts
+  file_src_modules_library_modules_library_texts_library_command_integration_test_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_library_texts_library_command_integration_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_module_ts --> file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_ts
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_unit_test_ts --> file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_ts
+  file_src_modules_library_modules_open_greek_and_latin_open_greek_and_latin_service_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_module_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_module_ts --> file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_unit_test_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_unit_test_ts --> file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts
+  file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_modules_perseus_perseus_constants_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_library_service_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_modules_perseus_modules_perseus_library_text_extraction_perseus_library_text_extraction_service_ts
   file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_modules_perseus_perseus_library_service_ts
-  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_providers_types_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_perseus_perseus_library_service_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_perseus_perseus_command_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
   file_src_modules_library_modules_perseus_perseus_command_ts --> file_src_modules_library_modules_perseus_perseus_constants_ts
-  file_src_modules_library_modules_perseus_perseus_command_ts --> file_src_modules_library_modules_perseus_perseus_types_ts
+  file_src_modules_library_modules_perseus_perseus_command_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_perseus_perseus_command_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_perseus_perseus_command_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
   file_src_modules_library_modules_perseus_perseus_command_unit_test_ts --> file_src_modules_library_modules_perseus_perseus_command_ts
+  file_src_modules_library_modules_perseus_perseus_command_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
   file_src_modules_library_modules_perseus_perseus_command_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_library_modules_perseus_perseus_command_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_perseus_perseus_constants_ts --> file_src_modules_library_modules_library_sources_library_sources_constants_ts
+  file_src_modules_library_modules_perseus_perseus_constants_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
   file_src_modules_library_modules_perseus_perseus_module_ts --> file_src_modules_library_modules_perseus_perseus_command_ts
+  file_src_modules_library_modules_perseus_perseus_module_ts --> file_src_modules_library_modules_tei_sources_tei_sources_module_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_module_ts --> file_src_modules_ingestion_run_ingestion_run_module_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_module_ts --> file_src_modules_library_modules_library_sources_library_sources_module_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_module_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_ts --> file_src_modules_library_modules_library_sources_library_sources_types_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_constants_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_src_modules_ingestion_run_ingestion_run_service_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_src_modules_library_library_types_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_src_modules_library_modules_library_sources_library_sources_service_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_service_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_src_modules_library_modules_tei_sources_tei_sources_types_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_testing_command_harness_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_service_unit_test_ts --> file_testing_library_sources_ts
+  file_src_modules_library_modules_tei_sources_tei_sources_types_ts --> file_src_modules_library_library_types_ts
   file_src_modules_manual_manual_constants_ts --> file_src_modules_manual_manual_types_ts
   file_src_modules_manual_manual_module_ts --> file_src_modules_lexemes_modules_words_words_module_ts
   file_src_modules_manual_manual_module_ts --> file_src_modules_manual_manual_service_ts
@@ -566,17 +1028,18 @@ graph LR
   file_src_modules_manual_manual_service_ts --> file_src_modules_lexemes_modules_words_words_service_ts
   file_src_modules_manual_manual_service_ts --> file_src_modules_manual_manual_constants_ts
   file_src_modules_manual_manual_service_ts --> file_src_modules_manual_manual_types_ts
-  file_src_modules_manual_manual_service_ts --> file_src_modules_manual_manual_utilities_ts
   file_src_modules_manual_manual_service_ts --> file_src_modules_numerals_numerals_service_ts
   file_src_modules_manual_manual_service_unit_test_ts --> file_src_modules_lexemes_modules_words_words_service_ts
   file_src_modules_manual_manual_service_unit_test_ts --> file_src_modules_manual_manual_constants_ts
   file_src_modules_manual_manual_service_unit_test_ts --> file_src_modules_manual_manual_service_ts
   file_src_modules_manual_manual_service_unit_test_ts --> file_src_modules_manual_manual_types_ts
-  file_src_modules_manual_manual_service_unit_test_ts --> file_src_modules_manual_manual_utilities_ts
   file_src_modules_manual_manual_service_unit_test_ts --> file_src_modules_numerals_numerals_service_ts
   file_src_modules_manual_manual_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_numerals_numerals_module_ts --> file_src_modules_numerals_numerals_service_ts
   file_src_modules_numerals_numerals_service_ts --> file_src_modules_numerals_numerals_constants_ts
   file_src_modules_numerals_numerals_service_unit_test_ts --> file_src_modules_numerals_numerals_service_ts
+  file_src_modules_stored_text_stored_text_module_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_src_modules_stored_text_stored_text_service_unit_test_ts --> file_src_modules_stored_text_stored_text_service_ts
+  file_testing_library_sources_ts --> file_src_modules_library_library_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

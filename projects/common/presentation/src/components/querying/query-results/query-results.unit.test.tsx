@@ -17,7 +17,6 @@ import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
 import { OpenNoticeRegion } from "./components/open-notice-region/open-notice-region";
-import { toRowsOptions } from "./hooks/use-query-read/use-query-read.utilities";
 import { useResults } from "./hooks/use-results/use-results";
 import { QueryResults } from "./query-results";
 import {
@@ -26,12 +25,14 @@ import {
   renderCard,
   renderCells,
   serveReads,
+  toRowsOptions,
   withClient,
 } from "./query-results.fixtures";
 
 import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
+import type { QueryResultsDetail } from "./query-results.types";
 import type { ReactNode } from "react";
 
 // A loaded CI runner can take over a second, the default, to draw a hundred headings; a wait that succeeds ends at once either way.
@@ -97,15 +98,15 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
   return (
     <>
       <output data-testid="total">{total ?? "unknown"}</output>
-      {[0, 1].map((level) => (
+      {[0, 1].map((facet) => (
         <button
-          key={level}
+          key={facet}
           onClick={() => {
-            expandAll(level);
+            expandAll(facet);
           }}
           type="button"
         >
-          Expand {level}
+          Expand {facet}
         </button>
       ))}
       <button
@@ -132,13 +133,13 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
       <QueryResults
         catalog={CATALOG}
         columns={COLUMNS}
-        depth={value.grouping?.levels.length ?? 0}
+        depth={value.grouping?.facets.length ?? 0}
         noun="items"
         onChange={changeQuery}
         onTotal={onTotal}
         // New functions on every render, as inline ones would be.
-        readLevel={async (query, path, read) =>
-          reads.readLevel(query, path, read)
+        readFacet={async (query, path, read) =>
+          reads.readFacet(query, path, read)
         }
         readRows={async (query, path, read) =>
           reads.readRows(query, path, read)
@@ -177,6 +178,28 @@ function renderPage(
   return reads;
 }
 
+/** Draws a table whose rows open, and returns what sorts it anew. */
+function renderSortable(state: Partial<QueryState>, reads: Reads): () => void {
+  const value: QueryState = { display: [], layout: "table", ...state };
+  const draw = (shown: QueryState): ReactNode => (
+    <Page
+      initial={value}
+      overrides={{ detail: DETAIL, value: shown }}
+      reads={reads}
+    />
+  );
+  const { rerender } = render(draw(value), { wrapper: withClient() });
+
+  return () => {
+    rerender(
+      draw({
+        ...value,
+        sorting: { facets: [{ field: "weight", order: "DESCENDING" }] },
+      }),
+    );
+  };
+}
+
 /** The text of each row, in order. */
 function rowTexts(): string[] {
   return screen.getAllByRole("row").map((row) => row.textContent.trim());
@@ -192,8 +215,17 @@ async function settle(): Promise<void> {
   );
 }
 
-const NESTED = { grouping: { levels: ["color", "shape"] } };
-const GROUPED = { grouping: { levels: ["color"] } };
+const DETAIL: QueryResultsDetail<Item> = {
+  nameOf: ({ id }) => id,
+  render: ({ id }) => `About ${id}`,
+};
+const SORTED_ITEMS: Item[] = [
+  { id: "item-3", weight: 2 },
+  { id: "item-2", weight: 1 },
+  { id: "item-1", weight: 0 },
+];
+const NESTED = { grouping: { facets: ["color", "shape"] } };
+const GROUPED = { grouping: { facets: ["color"] } };
 
 describe(QueryResults, () => {
   // jsdom does not scroll, and a resized heading is scrolled back into view.
@@ -203,7 +235,7 @@ describe(QueryResults, () => {
 
   it.each([
     ["rows", {}, "rowRequests"],
-    ["headings", GROUPED, "levelRequests"],
+    ["headings", GROUPED, "facetRequests"],
   ] as const)(
     "reads %s by the catalog's default page size",
     async (_, state, asked) => {
@@ -274,6 +306,109 @@ describe(QueryResults, () => {
     expect(screen.getAllByRole("rowgroup")[0]?.className).toContain("sticky");
   });
 
+  it("spans headings, skeletons, footers and details across the end column", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    renderPage(GROUPED, reads, { detail: DETAIL });
+    const heading = await findHeading("red");
+    const release = reads.hold();
+    fireEvent.click(heading);
+    const skeleton = document.querySelector('[data-skeleton="rows"]');
+
+    expect(skeleton?.children).toHaveLength(4);
+
+    release();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Details of item-1" }),
+    );
+    const pager = screen.getByRole("group", { name: "red pager" });
+
+    expect(rowTexts()[0]).toBe("OpenItemWeightDetails");
+    expect(
+      [
+        heading.closest("tr")?.querySelector("th"),
+        screen.getByText("About item-1").closest("td"),
+        pager.closest("td"),
+      ].map((cell) => cell?.colSpan),
+    ).toStrictEqual([3, 3, 3]);
+  });
+
+  it("keeps a row open with its item while a re-sort is read", async () => {
+    const reads = serveReads();
+    const sortAgain = renderSortable(
+      {},
+      {
+        ...reads,
+        readRows: async (query, path, read) => {
+          const answer = await reads.readRows(query, path, read);
+
+          return query.sorting ? { rows: SORTED_ITEMS, total: 3 } : answer;
+        },
+      },
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Details of item-1" }),
+    );
+    const release = reads.hold();
+    sortAgain();
+
+    expect(countSkeletons("rows")).toBeGreaterThan(0);
+    expect(screen.queryByText("About item-1")).toBeNull();
+
+    release();
+    await screen.findByText("About item-1");
+
+    expect(rowTexts()).toStrictEqual([
+      "ItemWeightDetails",
+      "item-32",
+      "item-21",
+      "item-10",
+      "About item-1",
+    ]);
+  });
+
+  it("opens a row under one heading alone, and keeps a closed one closed", async () => {
+    const reads = serveReads();
+    const sortAgain = renderSortable(
+      { ...GROUPED, open: { "color/blue": 1, "color/red": 1 } },
+      reads,
+    );
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("button", { name: /^Details of/u }),
+      ).toHaveLength(6);
+    });
+    const [red] = screen.getAllByRole("button", { name: "Details of item-1" });
+    const [closed] = screen.getAllByRole("button", {
+      name: "Details of item-2",
+    });
+    for (const caret of [red, closed, closed])
+      if (caret) fireEvent.click(caret);
+    const release = reads.hold();
+    sortAgain();
+    await waitFor(() => {
+      expect(countSkeletons()).toBeGreaterThan(0);
+    });
+    release();
+    await screen.findByText("About item-1");
+    await waitFor(() => {
+      expect(isBusy()).toBe(false);
+    });
+
+    expect(rowTexts()).toStrictEqual([
+      "OpenItemWeightDetails",
+      "red 2",
+      "item-10",
+      "About item-1",
+      "item-21",
+      "item-32",
+      "blue 2",
+      "item-10",
+      "item-21",
+      "item-32",
+    ]);
+  });
+
   it("draws cards in a grid as wide at least as the application says", async () => {
     renderPage({ layout: "list" }, serveReads(), {
       cardMinimumWidth: "30rem",
@@ -292,7 +427,7 @@ describe(QueryResults, () => {
     const reads = renderPage(NESTED);
     await findHeading("red");
 
-    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.facetRequests).toHaveLength(1);
     expect(reads.rowRequests).toHaveLength(0);
 
     await press("blue");
@@ -309,7 +444,7 @@ describe(QueryResults, () => {
       "item-21",
       "item-32",
     ]);
-    expect(reads.levelRequests).toHaveLength(2);
+    expect(reads.facetRequests).toHaveLength(2);
     expect(reads.rowRequests[0]?.path).toStrictEqual([
       "color/blue",
       "shape/square",
@@ -418,10 +553,10 @@ describe(QueryResults, () => {
       query: { pagination: { page: 2, size: 50 } },
     });
     // The headings' own page did not turn, so they are not read again.
-    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.facetRequests).toHaveLength(1);
   });
 
-  it("changes every level's page size from a heading's pager", async () => {
+  it("changes every facet's page size from a heading's pager", async () => {
     const reads = serveReads();
     reads.counts.rows = 120;
     renderPage({ ...GROUPED, open: { "color/red": 2 } }, reads);
@@ -436,7 +571,7 @@ describe(QueryResults, () => {
       page: 1,
       size: 25,
     });
-    expect(reads.levelRequests.at(-1)?.query.pagination?.size).toBe(25);
+    expect(reads.facetRequests.at(-1)?.query.pagination?.size).toBe(25);
   });
 
   it("lets a reader back from a page past the last", async () => {
@@ -456,15 +591,15 @@ describe(QueryResults, () => {
     ).resolves.toBeDefined();
   });
 
-  it("opens every drawn heading of a level, and closes them", async () => {
+  it("opens every drawn heading of a facet, and closes them", async () => {
     const reads = renderPage(NESTED);
     await findHeading("red");
 
     fireEvent.click(screen.getByRole("button", { name: "Expand 1" }));
     await settle();
 
-    // The second level's headings are not drawn, so there is nothing to open.
-    expect(reads.levelRequests).toHaveLength(1);
+    // The second facet's headings are not drawn, so there is nothing to open.
+    expect(reads.facetRequests).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Expand 0" }));
     await waitFor(() => {
@@ -510,7 +645,7 @@ describe(QueryResults, () => {
     await screen.findByRole("rowheader", { name: "item-1" });
     await settle();
 
-    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.facetRequests).toHaveLength(1);
     expect(reads.rowRequests).toHaveLength(1);
   });
 
@@ -545,7 +680,7 @@ describe(QueryResults, () => {
   it.each([
     // Fifty rows of 37 pixels, twelve of them drawn.
     ["table", "tr[data-skeleton='gap'] td", "height", "1406px"],
-    ["list", "[data-testid='level-skeleton']", "minHeight", "800px"],
+    ["list", "[data-testid='facet-skeleton']", "minHeight", "800px"],
   ] as const)(
     "holds a heading's height in a %s while its next page is read",
     async (layout, selector, property, held) => {
@@ -587,7 +722,7 @@ describe(QueryResults, () => {
     // No entries are drawn to measure this time.
     fireEvent.click(next);
 
-    expect(screen.getByTestId("level-skeleton").style.minHeight).toBe("800px");
+    expect(screen.getByTestId("facet-skeleton").style.minHeight).toBe("800px");
 
     release();
     await screen.findByText("item-101");
@@ -671,7 +806,7 @@ describe(QueryResults, () => {
   );
 
   it.each(["list", "table"] as const)(
-    "draws heading skeletons in a %s until the level is read",
+    "draws heading skeletons in a %s until the facet is read",
     async (layout) => {
       renderPage({ ...GROUPED, layout });
 
@@ -798,15 +933,15 @@ describe(QueryResults, () => {
     ],
   ])(
     "keeps %s drawn and in view at a smaller page",
-    async (_what, levels, names) => {
+    async (_what, facets, names) => {
       const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
       Element.prototype.scrollIntoView = scrollIntoView;
       const reads = serveReads();
       reads.counts.headings = 120;
       reads.counts.rows = 120;
       const open: Record<string, number> = { "color/color29": 1 };
-      if (levels.length > 1) open["color/color29>shape/shape40"] = 1;
-      renderPage({ grouping: { levels }, layout: "list", open }, reads);
+      if (facets.length > 1) open["color/color29>shape/shape40"] = 1;
+      renderPage({ grouping: { facets }, layout: "list", open }, reads);
 
       fireEvent.click(
         await screen.findByRole("button", {
@@ -838,7 +973,7 @@ describe(QueryResults, () => {
     },
   );
 
-  it("sends one request for two readers of one level", async () => {
+  it("sends one request for two readers of one facet", async () => {
     const reads = serveReads();
     const client = createQueryClient();
     const value: QueryState = { display: [], layout: "list" };
@@ -912,7 +1047,7 @@ describe(QueryResults, () => {
     await settle();
   });
 
-  it("asks again only for the level that failed, the others drawn", async () => {
+  it("asks again only for the facet that failed, the others drawn", async () => {
     const reads = serveReads();
     let isDown = true;
     renderPage(
@@ -940,11 +1075,29 @@ describe(QueryResults, () => {
         2,
       );
     });
-    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.facetRequests).toHaveLength(1);
     expect(reads.rowRequests.map(({ path }) => path[0])).toStrictEqual([
       "color/red",
       "color/blue",
       "color/red",
     ]);
   });
+
+  it.each([
+    ["rows", {}, "rows"],
+    ["headings", GROUPED, "headings"],
+    ["cards", { layout: "list" }, "cards"],
+  ])(
+    "holds the place of %s, reading nothing, until its catalog is read",
+    async (_, state, shape) => {
+      const catalog = { ...CATALOG, isLoading: true };
+      const reads = renderPage(state, serveReads(), { catalog });
+      await settle();
+
+      expect(countSkeletons(shape)).toBeGreaterThan(0);
+      expect(isBusy()).toBe(true);
+      expect(countAnnounced()).toBe(1);
+      expect([...reads.facetRequests, ...reads.rowRequests]).toHaveLength(0);
+    },
+  );
 });

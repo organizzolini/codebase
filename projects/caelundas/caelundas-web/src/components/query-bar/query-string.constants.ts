@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { SortLevelInput } from "../../graphql/generated/operations";
-import type { EventFieldLook } from "./components/select-strip/select-strip.types";
+import type { SortingFacetInput } from "../../graphql/generated/operations";
+import type { EventFieldLook } from "./hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
 // 🔐 Private Constants
@@ -9,7 +9,7 @@ import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-param
 // 🔑 Public Constants
 
 /** The sort a link naming none stands for. */
-export const DEFAULT_SORT: readonly SortLevelInput[] = [
+export const DEFAULT_SORT: readonly SortingFacetInput[] = [
   { field: "group", order: "ASCENDING" },
 ];
 
@@ -29,34 +29,24 @@ export const DISPLAY_SLUGS = [
   "colors",
   "compare",
   "emojis",
-  "all-day-contracted",
-  "all-day-expanded",
+  "icons",
   "compact",
 ] as const;
-
-/** The all-day names, of which a link holds one at most. */
-export const ALL_DAY_SLUGS: ReadonlySet<string> = new Set<DisplaySlug>([
-  "all-day-contracted",
-  "all-day-expanded",
-]);
 
 /** The displays the month, week and day offer. */
 const CALENDAR_DISPLAYS: readonly DisplaySlug[] = [
   "emojis",
   "colors",
-  "all-day-contracted",
-  "all-day-expanded",
+  "icons",
   "compact",
 ];
 
-/** The link's `display`: each name once, and one all-day state at most. */
+/** The link's `display`: each name once. */
 export const displaySchema = z
   .array(z.enum(DISPLAY_SLUGS))
   .refine(
-    (slugs) =>
-      new Set(slugs).size === slugs.length &&
-      slugs.filter((slug) => ALL_DAY_SLUGS.has(slug)).length <= 1,
-    "Each display once, and one all-day state at most.",
+    (slugs) => new Set(slugs).size === slugs.length,
+    "Each display once.",
   );
 
 /** The displays each layout offers. */
@@ -68,6 +58,7 @@ export const OFFERED_DISPLAYS: Readonly<
   "calendar-week": CALENDAR_DISPLAYS,
   "calendar-year": CALENDAR_DISPLAYS,
   charts: ["emojis", "colors", "compare", "compact"],
+  list: ["emojis", "colors", "compact"],
   skyfield: ["emojis", "compact"],
   table: ["emojis", "colors", "compact"],
   timeline: ["emojis", "colors", "compact"],
@@ -97,24 +88,11 @@ export const DISPLAY_OPTIONS = [
   },
   {
     icon: "shapes",
-    name: "All-day icons",
-    note: "Shrink the all-day rows to one row of icons.",
-    slug: "all-day-contracted",
-  },
-  {
-    icon: "rectangle-horizontal",
-    name: "All-day cards",
-    note: "Open every event of the all-day rows as a card.",
-    slug: "all-day-expanded",
+    name: "Icons",
+    note: "Show closed cards as icons instead of names.",
+    slug: "icons",
   },
 ] as const;
-
-/** How the Display menu searches. */
-export const DISPLAY_MENUS = {
-  noteBranches: true,
-  pickOnEnter: true,
-  placeholder: "Search displays...",
-} as const;
 
 /** How the skyfield's menus take picks. */
 export const SKYFIELD_MENUS = {
@@ -122,19 +100,9 @@ export const SKYFIELD_MENUS = {
   pickOnEnter: true,
 } as const;
 
-/** How the Select, Group and Sort menus take and show picks. */
-export const PICKER_MENUS = {
-  noteBranches: true,
-  pickOnEnter: true,
-  revealPicks: true,
-} as const;
-
 /** Why the comparison cannot be ticked while grouped by dates. */
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
-
-/** The filter's field of the days shown. */
-export const DATE_FIELD = "date";
 
 /** What every root of the attributes starts its slug with. */
 export const ROOT_PREFIX = "root-";
@@ -142,24 +110,24 @@ export const ROOT_PREFIX = "root-";
 /** Most attributes a sort may name, roots written out. */
 export const MAXIMUM_SORTED_ATTRIBUTES = 8;
 
-/** A link filter's nodes: 64, less the site's 19. */
-export const FILTER_NODE_LIMIT = 45;
+/** A link filter's nodes: the API's 256, less the site's 23. */
+export const FILTER_NODE_LIMIT = 233;
 
 /** The most days the table, Charts and Totals show at once. */
 export const MAXIMUM_DAYS = 366;
 
-/** The API's most entries in a level, filter or rule's values. */
+/** The API's most entries in a facet, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
 
 /** The link's `grouping`: slugs, outermost first. */
 export const groupingSchema = z
-  .strictObject({ levels: z.array(z.string().min(1)).min(1).max(16) })
+  .strictObject({ facets: z.array(z.string().min(1)).min(1).max(16) })
   .refine(
-    ({ levels }) => new Set(levels).size === levels.length,
-    "Each group level names one attribute of its own.",
+    ({ facets }) => new Set(facets).size === facets.length,
+    "Each group facet names one attribute of its own.",
   );
 
-/** The link's `sort` levels, spelled as the API takes them. */
+/** The link's `sort` facets, spelled as the API takes them. */
 export const sortSchema = z.array(
   z.strictObject({
     field: z.string().min(1),

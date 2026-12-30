@@ -10,9 +10,11 @@ graph LR
   compliance["compliance"]
   configuration["configuration"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   compliance --> configuration
   compliance --> observability
+  compliance --> processes
   compliance --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class compliance subject
@@ -25,21 +27,118 @@ graph LR
 ```mermaid
 flowchart LR
   AuditFilesModule
-  DiscoveryModule
-  IssueModule
-  LoggerModule([LoggerModule])
   ComplianceModule
+  DiscoveryModule
+  ExecutionModule
+  GithubCliModule
+  GithubModule
+  GitModule
+  HelmModule
+  IssueAssigningModule
+  IssueAuditModule
+  IssueFieldsModule
+  IssueGithubModule
+  IssueHierarchyModule
+  IssueLabelsModule
+  IssueMetadataModule
+  IssueModule
+  LinksModule
+  LocatorModule
+  LoggerModule([LoggerModule])
+  NxExecutorModule
+  NxModule
   OrganizationProjectModule
+  ProcessesModule
+  PullRequestBodyModule
+  PullRequestContextModule
+  PullRequestDescendantIssuesModule
+  PullRequestLabelsAssigneesModule
+  PullRequestLabelsModule
+  PullRequestLinkedIssuesModule
+  PullRequestMergeabilityModule
   PullRequestModule
+  PullRequestReleaseSignificanceModule
+  PullRequestStatusModule
+  PullRequestSweepModule
   PullRequestTemplateModule
+  PullRequestTitleModule
+  PullRequestValidationModule
+  SidesModule
+  SnapshotsModule
+  StepSummaryModule
+  SupervisorModule
   ComplianceModule --> AuditFilesModule
   ComplianceModule --> DiscoveryModule
   ComplianceModule --> IssueModule
   ComplianceModule --> OrganizationProjectModule
   ComplianceModule --> PullRequestModule
+  ComplianceModule --> PullRequestStatusModule
   ComplianceModule --> PullRequestTemplateModule
-  OrganizationProjectModule --> PullRequestModule
-  PullRequestModule --> IssueModule
+  GithubCliModule --> ProcessesModule
+  GithubModule --> ExecutionModule
+  GitModule --> ExecutionModule
+  HelmModule --> ExecutionModule
+  IssueAssigningModule --> IssueGithubModule
+  IssueAuditModule --> IssueGithubModule
+  IssueAuditModule --> IssueMetadataModule
+  IssueGithubModule --> ProcessesModule
+  IssueHierarchyModule --> IssueGithubModule
+  IssueLabelsModule --> IssueGithubModule
+  IssueMetadataModule --> IssueFieldsModule
+  IssueModule --> IssueAssigningModule
+  IssueModule --> IssueAuditModule
+  IssueModule --> IssueFieldsModule
+  IssueModule --> IssueHierarchyModule
+  IssueModule --> IssueLabelsModule
+  IssueModule --> IssueMetadataModule
+  IssueModule --> StepSummaryModule
+  NxExecutorModule --> ExecutionModule
+  NxModule --> ExecutionModule
+  OrganizationProjectModule --> GithubCliModule
+  ProcessesModule --> ExecutionModule
+  ProcessesModule --> GithubModule
+  ProcessesModule --> GitModule
+  ProcessesModule --> HelmModule
+  ProcessesModule --> LinksModule
+  ProcessesModule --> LocatorModule
+  ProcessesModule --> NxExecutorModule
+  ProcessesModule --> NxModule
+  ProcessesModule --> SidesModule
+  ProcessesModule --> SnapshotsModule
+  ProcessesModule --> SupervisorModule
+  PullRequestContextModule --> GithubCliModule
+  PullRequestDescendantIssuesModule --> GithubCliModule
+  PullRequestLabelsModule --> GithubCliModule
+  PullRequestLinkedIssuesModule --> GithubCliModule
+  PullRequestLinkedIssuesModule --> IssueModule
+  PullRequestLinkedIssuesModule --> PullRequestBodyModule
+  PullRequestLinkedIssuesModule --> PullRequestDescendantIssuesModule
+  PullRequestMergeabilityModule --> GithubCliModule
+  PullRequestMergeabilityModule --> ProcessesModule
+  PullRequestModule --> PullRequestContextModule
+  PullRequestModule --> PullRequestLabelsModule
+  PullRequestModule --> PullRequestLinkedIssuesModule
+  PullRequestModule --> PullRequestValidationModule
+  PullRequestModule --> StepSummaryModule
+  PullRequestStatusModule --> IssueModule
+  PullRequestStatusModule --> PullRequestBodyModule
+  PullRequestStatusModule --> PullRequestContextModule
+  PullRequestStatusModule --> PullRequestMergeabilityModule
+  PullRequestStatusModule --> PullRequestModule
+  PullRequestStatusModule --> PullRequestSweepModule
+  PullRequestStatusModule --> StepSummaryModule
+  PullRequestSweepModule --> GithubCliModule
+  PullRequestSweepModule --> PullRequestBodyModule
+  PullRequestTitleModule --> ProcessesModule
+  PullRequestValidationModule --> GithubCliModule
+  PullRequestValidationModule --> PullRequestBodyModule
+  PullRequestValidationModule --> PullRequestLabelsAssigneesModule
+  PullRequestValidationModule --> PullRequestLinkedIssuesModule
+  PullRequestValidationModule --> PullRequestReleaseSignificanceModule
+  PullRequestValidationModule --> PullRequestTitleModule
+  SidesModule --> ExecutionModule
+  SnapshotsModule --> ExecutionModule
+  SupervisorModule --> ExecutionModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -65,110 +164,148 @@ graph LR
   file_src_modules_audit_files_audit_files_command_unit_test_ts["src/modules/audit-files/audit-files.command.unit.test.ts"]
   file_src_modules_audit_files_audit_files_constants_ts["src/modules/audit-files/audit-files.constants.ts"]
   file_src_modules_audit_files_audit_files_module_ts["src/modules/audit-files/audit-files.module.ts"]
-  file_src_modules_audit_files_audit_files_module_unit_test_ts["src/modules/audit-files/audit-files.module.unit.test.ts"]
   file_src_modules_audit_files_audit_files_service_ts["src/modules/audit-files/audit-files.service.ts"]
   file_src_modules_audit_files_audit_files_service_unit_test_ts["src/modules/audit-files/audit-files.service.unit.test.ts"]
   file_src_modules_audit_files_audit_files_types_ts["src/modules/audit-files/audit-files.types.ts"]
+  file_src_modules_github_cli_github_cli_constants_ts["src/modules/github-cli/github-cli.constants.ts"]
+  file_src_modules_github_cli_github_cli_module_ts["src/modules/github-cli/github-cli.module.ts"]
+  file_src_modules_github_cli_github_cli_service_ts["src/modules/github-cli/github-cli.service.ts"]
+  file_src_modules_github_cli_github_cli_service_unit_test_ts["src/modules/github-cli/github-cli.service.unit.test.ts"]
+  file_src_modules_github_cli_github_cli_types_ts["src/modules/github-cli/github-cli.types.ts"]
   file_src_modules_issue_issue_report_service_ts["src/modules/issue/issue-report.service.ts"]
   file_src_modules_issue_issue_report_service_unit_test_ts["src/modules/issue/issue-report.service.unit.test.ts"]
   file_src_modules_issue_issue_command_ts["src/modules/issue/issue.command.ts"]
   file_src_modules_issue_issue_command_unit_test_ts["src/modules/issue/issue.command.unit.test.ts"]
   file_src_modules_issue_issue_constants_ts["src/modules/issue/issue.constants.ts"]
   file_src_modules_issue_issue_module_ts["src/modules/issue/issue.module.ts"]
-  file_src_modules_issue_issue_module_unit_test_ts["src/modules/issue/issue.module.unit.test.ts"]
   file_src_modules_issue_issue_types_ts["src/modules/issue/issue.types.ts"]
-  file_src_modules_issue_modules_assignees_issue_assignees_constants_ts["src/modules/issue/modules/assignees/issue-assignees.constants.ts"]
-  file_src_modules_issue_modules_assignees_issue_assignees_types_ts["src/modules/issue/modules/assignees/issue-assignees.types.ts"]
-  file_src_modules_issue_modules_assignees_issue_assigning_service_ts["src/modules/issue/modules/assignees/issue-assigning.service.ts"]
-  file_src_modules_issue_modules_assignees_issue_assigning_service_unit_test_ts["src/modules/issue/modules/assignees/issue-assigning.service.unit.test.ts"]
-  file_src_modules_issue_modules_audit_issue_audit_service_ts["src/modules/issue/modules/audit/issue-audit.service.ts"]
-  file_src_modules_issue_modules_audit_issue_audit_service_unit_test_ts["src/modules/issue/modules/audit/issue-audit.service.unit.test.ts"]
-  file_src_modules_issue_modules_audit_issue_plan_service_ts["src/modules/issue/modules/audit/issue-plan.service.ts"]
-  file_src_modules_issue_modules_audit_issue_plan_service_unit_test_ts["src/modules/issue/modules/audit/issue-plan.service.unit.test.ts"]
-  file_src_modules_issue_modules_fields_issue_fields_constants_ts["src/modules/issue/modules/fields/issue-fields.constants.ts"]
-  file_src_modules_issue_modules_fields_issue_fields_service_ts["src/modules/issue/modules/fields/issue-fields.service.ts"]
-  file_src_modules_issue_modules_fields_issue_fields_service_unit_test_ts["src/modules/issue/modules/fields/issue-fields.service.unit.test.ts"]
-  file_src_modules_issue_modules_fields_issue_fields_types_ts["src/modules/issue/modules/fields/issue-fields.types.ts"]
-  file_src_modules_issue_modules_github_issue_github_service_ts["src/modules/issue/modules/github/issue-github.service.ts"]
-  file_src_modules_issue_modules_github_issue_github_service_unit_test_ts["src/modules/issue/modules/github/issue-github.service.unit.test.ts"]
-  file_src_modules_issue_modules_labels_issue_labeling_service_ts["src/modules/issue/modules/labels/issue-labeling.service.ts"]
-  file_src_modules_issue_modules_labels_issue_labeling_service_unit_test_ts["src/modules/issue/modules/labels/issue-labeling.service.unit.test.ts"]
-  file_src_modules_issue_modules_labels_issue_labels_service_ts["src/modules/issue/modules/labels/issue-labels.service.ts"]
-  file_src_modules_issue_modules_labels_issue_labels_service_unit_test_ts["src/modules/issue/modules/labels/issue-labels.service.unit.test.ts"]
-  file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts["src/modules/issue/modules/metadata/issue-metadata-type.service.ts"]
-  file_src_modules_issue_modules_metadata_issue_metadata_type_service_unit_test_ts["src/modules/issue/modules/metadata/issue-metadata-type.service.unit.test.ts"]
-  file_src_modules_issue_modules_metadata_issue_metadata_constants_ts["src/modules/issue/modules/metadata/issue-metadata.constants.ts"]
-  file_src_modules_issue_modules_metadata_issue_metadata_service_ts["src/modules/issue/modules/metadata/issue-metadata.service.ts"]
-  file_src_modules_issue_modules_metadata_issue_metadata_service_unit_test_ts["src/modules/issue/modules/metadata/issue-metadata.service.unit.test.ts"]
-  file_src_modules_issue_modules_metadata_issue_metadata_types_ts["src/modules/issue/modules/metadata/issue-metadata.types.ts"]
+  file_src_modules_issue_modules_issue_assigning_issue_assignees_constants_ts["src/modules/issue/modules/issue-assigning/issue-assignees.constants.ts"]
+  file_src_modules_issue_modules_issue_assigning_issue_assignees_types_ts["src/modules/issue/modules/issue-assigning/issue-assignees.types.ts"]
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_module_ts["src/modules/issue/modules/issue-assigning/issue-assigning.module.ts"]
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts["src/modules/issue/modules/issue-assigning/issue-assigning.service.ts"]
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_unit_test_ts["src/modules/issue/modules/issue-assigning/issue-assigning.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_audit_issue_audit_module_ts["src/modules/issue/modules/issue-audit/issue-audit.module.ts"]
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_ts["src/modules/issue/modules/issue-audit/issue-audit.service.ts"]
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_unit_test_ts["src/modules/issue/modules/issue-audit/issue-audit.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_audit_issue_plan_service_ts["src/modules/issue/modules/issue-audit/issue-plan.service.ts"]
+  file_src_modules_issue_modules_issue_audit_issue_plan_service_unit_test_ts["src/modules/issue/modules/issue-audit/issue-plan.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts["src/modules/issue/modules/issue-fields/issue-fields.constants.ts"]
+  file_src_modules_issue_modules_issue_fields_issue_fields_module_ts["src/modules/issue/modules/issue-fields/issue-fields.module.ts"]
+  file_src_modules_issue_modules_issue_fields_issue_fields_service_ts["src/modules/issue/modules/issue-fields/issue-fields.service.ts"]
+  file_src_modules_issue_modules_issue_fields_issue_fields_service_unit_test_ts["src/modules/issue/modules/issue-fields/issue-fields.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_fields_issue_fields_types_ts["src/modules/issue/modules/issue-fields/issue-fields.types.ts"]
+  file_src_modules_issue_modules_issue_github_issue_github_constants_ts["src/modules/issue/modules/issue-github/issue-github.constants.ts"]
+  file_src_modules_issue_modules_issue_github_issue_github_module_ts["src/modules/issue/modules/issue-github/issue-github.module.ts"]
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts["src/modules/issue/modules/issue-github/issue-github.service.ts"]
+  file_src_modules_issue_modules_issue_github_issue_github_service_unit_test_ts["src/modules/issue/modules/issue-github/issue-github.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_constants_ts["src/modules/issue/modules/issue-hierarchy/issue-hierarchy.constants.ts"]
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_module_ts["src/modules/issue/modules/issue-hierarchy/issue-hierarchy.module.ts"]
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts["src/modules/issue/modules/issue-hierarchy/issue-hierarchy.service.ts"]
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_unit_test_ts["src/modules/issue/modules/issue-hierarchy/issue-hierarchy.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_types_ts["src/modules/issue/modules/issue-hierarchy/issue-hierarchy.types.ts"]
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts["src/modules/issue/modules/issue-labels/issue-labeling.service.ts"]
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_unit_test_ts["src/modules/issue/modules/issue-labels/issue-labeling.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_labels_issue_labels_module_ts["src/modules/issue/modules/issue-labels/issue-labels.module.ts"]
+  file_src_modules_issue_modules_issue_labels_issue_labels_service_ts["src/modules/issue/modules/issue-labels/issue-labels.service.ts"]
+  file_src_modules_issue_modules_issue_labels_issue_labels_service_unit_test_ts["src/modules/issue/modules/issue-labels/issue-labels.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts["src/modules/issue/modules/issue-metadata/issue-metadata-type.service.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_unit_test_ts["src/modules/issue/modules/issue-metadata/issue-metadata-type.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_constants_ts["src/modules/issue/modules/issue-metadata/issue-metadata.constants.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_module_ts["src/modules/issue/modules/issue-metadata/issue-metadata.module.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts["src/modules/issue/modules/issue-metadata/issue-metadata.service.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_unit_test_ts["src/modules/issue/modules/issue-metadata/issue-metadata.service.unit.test.ts"]
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts["src/modules/issue/modules/issue-metadata/issue-metadata.types.ts"]
+  file_src_modules_issue_modules_step_summary_step_summary_constants_ts["src/modules/issue/modules/step-summary/step-summary.constants.ts"]
+  file_src_modules_issue_modules_step_summary_step_summary_module_ts["src/modules/issue/modules/step-summary/step-summary.module.ts"]
+  file_src_modules_issue_modules_step_summary_step_summary_service_ts["src/modules/issue/modules/step-summary/step-summary.service.ts"]
+  file_src_modules_issue_modules_step_summary_step_summary_service_unit_test_ts["src/modules/issue/modules/step-summary/step-summary.service.unit.test.ts"]
   file_src_modules_organization_project_organization_project_command_ts["src/modules/organization-project/organization-project.command.ts"]
   file_src_modules_organization_project_organization_project_command_unit_test_ts["src/modules/organization-project/organization-project.command.unit.test.ts"]
   file_src_modules_organization_project_organization_project_constants_ts["src/modules/organization-project/organization-project.constants.ts"]
   file_src_modules_organization_project_organization_project_module_ts["src/modules/organization-project/organization-project.module.ts"]
-  file_src_modules_organization_project_organization_project_module_unit_test_ts["src/modules/organization-project/organization-project.module.unit.test.ts"]
-  file_src_modules_organization_project_organization_project_types_ts["src/modules/organization-project/organization-project.types.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_constants_ts["src/modules/pull-request-status/modules/pull-request-mergeability/pull-request-mergeability.constants.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_module_ts["src/modules/pull-request-status/modules/pull-request-mergeability/pull-request-mergeability.module.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts["src/modules/pull-request-status/modules/pull-request-mergeability/pull-request-mergeability.service.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_unit_test_ts["src/modules/pull-request-status/modules/pull-request-mergeability/pull-request-mergeability.service.unit.test.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_types_ts["src/modules/pull-request-status/modules/pull-request-mergeability/pull-request-mergeability.types.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_constants_ts["src/modules/pull-request-status/modules/pull-request-sweep/pull-request-sweep.constants.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_module_ts["src/modules/pull-request-status/modules/pull-request-sweep/pull-request-sweep.module.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts["src/modules/pull-request-status/modules/pull-request-sweep/pull-request-sweep.service.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_unit_test_ts["src/modules/pull-request-status/modules/pull-request-sweep/pull-request-sweep.service.unit.test.ts"]
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_types_ts["src/modules/pull-request-status/modules/pull-request-sweep/pull-request-sweep.types.ts"]
+  file_src_modules_pull_request_status_pull_request_status_command_ts["src/modules/pull-request-status/pull-request-status.command.ts"]
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts["src/modules/pull-request-status/pull-request-status.command.unit.test.ts"]
+  file_src_modules_pull_request_status_pull_request_status_constants_ts["src/modules/pull-request-status/pull-request-status.constants.ts"]
+  file_src_modules_pull_request_status_pull_request_status_module_ts["src/modules/pull-request-status/pull-request-status.module.ts"]
+  file_src_modules_pull_request_status_pull_request_status_types_ts["src/modules/pull-request-status/pull-request-status.types.ts"]
   file_src_modules_pull_request_template_pull_request_template_command_ts["src/modules/pull-request-template/pull-request-template.command.ts"]
   file_src_modules_pull_request_template_pull_request_template_command_unit_test_ts["src/modules/pull-request-template/pull-request-template.command.unit.test.ts"]
   file_src_modules_pull_request_template_pull_request_template_constants_ts["src/modules/pull-request-template/pull-request-template.constants.ts"]
   file_src_modules_pull_request_template_pull_request_template_module_ts["src/modules/pull-request-template/pull-request-template.module.ts"]
   file_src_modules_pull_request_template_pull_request_template_types_ts["src/modules/pull-request-template/pull-request-template.types.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_links_constants_ts["src/modules/pull-request/modules/body/pull-request-body-links.constants.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts["src/modules/pull-request/modules/body/pull-request-body-links.service.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_links_service_unit_test_ts["src/modules/pull-request/modules/body/pull-request-body-links.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_constants_ts["src/modules/pull-request/modules/body/pull-request-body.constants.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_service_ts["src/modules/pull-request/modules/body/pull-request-body.service.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_service_unit_test_ts["src/modules/pull-request/modules/body/pull-request-body.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_body_pull_request_body_types_ts["src/modules/pull-request/modules/body/pull-request-body.types.ts"]
-  file_src_modules_pull_request_modules_context_pull_request_context_constants_ts["src/modules/pull-request/modules/context/pull-request-context.constants.ts"]
-  file_src_modules_pull_request_modules_context_pull_request_context_service_ts["src/modules/pull-request/modules/context/pull-request-context.service.ts"]
-  file_src_modules_pull_request_modules_context_pull_request_context_service_unit_test_ts["src/modules/pull-request/modules/context/pull-request-context.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_context_pull_request_context_types_ts["src/modules/pull-request/modules/context/pull-request-context.types.ts"]
-  file_src_modules_pull_request_modules_github_pull_request_github_constants_ts["src/modules/pull-request/modules/github/pull-request-github.constants.ts"]
-  file_src_modules_pull_request_modules_github_pull_request_github_service_ts["src/modules/pull-request/modules/github/pull-request-github.service.ts"]
-  file_src_modules_pull_request_modules_github_pull_request_github_service_unit_test_ts["src/modules/pull-request/modules/github/pull-request-github.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_github_pull_request_github_types_ts["src/modules/pull-request/modules/github/pull-request-github.types.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts["src/modules/pull-request/modules/labels/pull-request-label-vocabulary.service.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_unit_test_ts["src/modules/pull-request/modules/labels/pull-request-label-vocabulary.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_constants_ts["src/modules/pull-request/modules/labels/pull-request-labels-assignees.constants.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts["src/modules/pull-request/modules/labels/pull-request-labels-assignees.service.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_unit_test_ts["src/modules/pull-request/modules/labels/pull-request-labels-assignees.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_types_ts["src/modules/pull-request/modules/labels/pull-request-labels-assignees.types.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_constants_ts["src/modules/pull-request/modules/labels/pull-request-labels.constants.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts["src/modules/pull-request/modules/labels/pull-request-labels.service.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_service_unit_test_ts["src/modules/pull-request/modules/labels/pull-request-labels.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_labels_pull_request_labels_types_ts["src/modules/pull-request/modules/labels/pull-request-labels.types.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts["src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts["src/modules/pull-request/modules/linked-issues/pull-request-ancestor-issues.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts["src/modules/pull-request/modules/linked-issues/pull-request-descendant-issues.service.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_unit_test_ts["src/modules/pull-request/modules/linked-issues/pull-request-descendant-issues.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_constants_ts["src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.constants.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts["src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts["src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_types_ts["src/modules/pull-request/modules/linked-issues/pull-request-linked-issues.types.ts"]
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_constants_ts["src/modules/pull-request/modules/release-significance/pull-request-release-significance.constants.ts"]
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts["src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.ts"]
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_unit_test_ts["src/modules/pull-request/modules/release-significance/pull-request-release-significance.service.unit.test.ts"]
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_types_ts["src/modules/pull-request/modules/release-significance/pull-request-release-significance.types.ts"]
-  file_src_modules_pull_request_modules_title_pull_request_title_constants_ts["src/modules/pull-request/modules/title/pull-request-title.constants.ts"]
-  file_src_modules_pull_request_modules_title_pull_request_title_service_ts["src/modules/pull-request/modules/title/pull-request-title.service.ts"]
-  file_src_modules_pull_request_modules_title_pull_request_title_service_unit_test_ts["src/modules/pull-request/modules/title/pull-request-title.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_constants_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body-links.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body-links.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_unit_test_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body-links.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_constants_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_unit_test_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_types_ts["src/modules/pull-request/modules/pull-request-body/pull-request-body.types.ts"]
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_constants_ts["src/modules/pull-request/modules/pull-request-context/pull-request-context.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_module_ts["src/modules/pull-request/modules/pull-request-context/pull-request-context.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts["src/modules/pull-request/modules/pull-request-context/pull-request-context.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_unit_test_ts["src/modules/pull-request/modules/pull-request-context/pull-request-context.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts["src/modules/pull-request/modules/pull-request-context/pull-request-context.types.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-label-vocabulary.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_unit_test_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-label-vocabulary.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_constants_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-labels.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_module_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-labels.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-labels.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_unit_test_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-labels.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_types_ts["src/modules/pull-request/modules/pull-request-labels/pull-request-labels.types.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_module_ts["src/modules/pull-request/modules/pull-request-linked-issues/modules/pull-request-descendant-issues/pull-request-descendant-issues.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts["src/modules/pull-request/modules/pull-request-linked-issues/modules/pull-request-descendant-issues/pull-request-descendant-issues.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_unit_test_ts["src/modules/pull-request/modules/pull-request-linked-issues/modules/pull-request-descendant-issues/pull-request-descendant-issues.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-ancestor-issues.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-ancestor-issues.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_constants_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-linked-issues.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-linked-issues.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-linked-issues.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-linked-issues.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_types_ts["src/modules/pull-request/modules/pull-request-linked-issues/pull-request-linked-issues.types.ts"]
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_constants_ts["src/modules/pull-request/modules/pull-request-release-significance/pull-request-release-significance.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_module_ts["src/modules/pull-request/modules/pull-request-release-significance/pull-request-release-significance.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts["src/modules/pull-request/modules/pull-request-release-significance/pull-request-release-significance.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_unit_test_ts["src/modules/pull-request/modules/pull-request-release-significance/pull-request-release-significance.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_types_ts["src/modules/pull-request/modules/pull-request-release-significance/pull-request-release-significance.types.ts"]
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_constants_ts["src/modules/pull-request/modules/pull-request-title/pull-request-title.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_module_ts["src/modules/pull-request/modules/pull-request-title/pull-request-title.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_ts["src/modules/pull-request/modules/pull-request-title/pull-request-title.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_unit_test_ts["src/modules/pull-request/modules/pull-request-title/pull-request-title.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_constants_ts["src/modules/pull-request/modules/pull-request-validation/modules/pull-request-labels-assignees/pull-request-labels-assignees.constants.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_module_ts["src/modules/pull-request/modules/pull-request-validation/modules/pull-request-labels-assignees/pull-request-labels-assignees.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts["src/modules/pull-request/modules/pull-request-validation/modules/pull-request-labels-assignees/pull-request-labels-assignees.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_unit_test_ts["src/modules/pull-request/modules/pull-request-validation/modules/pull-request-labels-assignees/pull-request-labels-assignees.service.unit.test.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_types_ts["src/modules/pull-request/modules/pull-request-validation/modules/pull-request-labels-assignees/pull-request-labels-assignees.types.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts["src/modules/pull-request/modules/pull-request-validation/pull-request-validation.module.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts["src/modules/pull-request/modules/pull-request-validation/pull-request-validation.service.ts"]
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts["src/modules/pull-request/modules/pull-request-validation/pull-request-validation.service.unit.test.ts"]
   file_src_modules_pull_request_pull_request_report_service_ts["src/modules/pull-request/pull-request-report.service.ts"]
   file_src_modules_pull_request_pull_request_report_service_unit_test_ts["src/modules/pull-request/pull-request-report.service.unit.test.ts"]
-  file_src_modules_pull_request_pull_request_validation_service_ts["src/modules/pull-request/pull-request-validation.service.ts"]
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts["src/modules/pull-request/pull-request-validation.service.unit.test.ts"]
   file_src_modules_pull_request_pull_request_command_ts["src/modules/pull-request/pull-request.command.ts"]
   file_src_modules_pull_request_pull_request_command_unit_test_ts["src/modules/pull-request/pull-request.command.unit.test.ts"]
   file_src_modules_pull_request_pull_request_constants_ts["src/modules/pull-request/pull-request.constants.ts"]
   file_src_modules_pull_request_pull_request_module_ts["src/modules/pull-request/pull-request.module.ts"]
-  file_src_modules_pull_request_pull_request_module_unit_test_ts["src/modules/pull-request/pull-request.module.unit.test.ts"]
   file_src_modules_pull_request_pull_request_types_ts["src/modules/pull-request/pull-request.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_compliance_main_end_to_end_test_ts --> file_src_compliance_constants_ts
+  file_src_compliance_main_ts --> file_src_compliance_constants_ts
   file_src_compliance_main_ts --> file_src_compliance_module_ts
   file_src_compliance_module_ts --> file_src_compliance_constants_ts
   file_src_compliance_module_ts --> file_src_modules_audit_files_audit_files_module_ts
   file_src_compliance_module_ts --> file_src_modules_issue_issue_module_ts
   file_src_compliance_module_ts --> file_src_modules_organization_project_organization_project_module_ts
+  file_src_compliance_module_ts --> file_src_modules_pull_request_status_pull_request_status_module_ts
   file_src_compliance_module_ts --> file_src_modules_pull_request_template_pull_request_template_module_ts
   file_src_compliance_module_ts --> file_src_modules_pull_request_pull_request_module_ts
   file_src_compliance_repl_ts --> file_src_compliance_module_ts
@@ -178,270 +315,354 @@ graph LR
   file_src_modules_audit_files_audit_files_command_unit_test_ts --> file_src_modules_audit_files_audit_files_service_ts
   file_src_modules_audit_files_audit_files_module_ts --> file_src_modules_audit_files_audit_files_command_ts
   file_src_modules_audit_files_audit_files_module_ts --> file_src_modules_audit_files_audit_files_service_ts
-  file_src_modules_audit_files_audit_files_module_unit_test_ts --> file_src_modules_audit_files_audit_files_command_ts
-  file_src_modules_audit_files_audit_files_module_unit_test_ts --> file_src_modules_audit_files_audit_files_module_ts
-  file_src_modules_audit_files_audit_files_module_unit_test_ts --> file_src_modules_audit_files_audit_files_service_ts
   file_src_modules_audit_files_audit_files_service_ts --> file_src_modules_audit_files_audit_files_constants_ts
   file_src_modules_audit_files_audit_files_service_ts --> file_src_modules_audit_files_audit_files_types_ts
   file_src_modules_audit_files_audit_files_service_unit_test_ts --> file_src_modules_audit_files_audit_files_service_ts
+  file_src_modules_github_cli_github_cli_module_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_github_cli_github_cli_service_ts --> file_src_modules_github_cli_github_cli_constants_ts
+  file_src_modules_github_cli_github_cli_service_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_github_cli_github_cli_service_unit_test_ts --> file_src_modules_github_cli_github_cli_constants_ts
+  file_src_modules_github_cli_github_cli_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
   file_src_modules_issue_issue_report_service_ts --> file_src_modules_issue_issue_types_ts
-  file_src_modules_issue_issue_report_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
   file_src_modules_issue_issue_report_service_unit_test_ts --> file_src_modules_issue_issue_report_service_ts
   file_src_modules_issue_issue_command_ts --> file_src_modules_issue_issue_report_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_issue_constants_ts
   file_src_modules_issue_issue_command_ts --> file_src_modules_issue_issue_types_ts
-  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_assignees_issue_assigning_service_ts
-  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_audit_issue_audit_service_ts
-  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_audit_issue_plan_service_ts
-  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_labels_issue_labeling_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_issue_audit_issue_audit_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_issue_audit_issue_plan_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts
+  file_src_modules_issue_issue_command_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
   file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_issue_report_service_ts
   file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_issue_command_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_issue_constants_ts
   file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_issue_types_ts
-  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_assignees_issue_assigning_service_ts
-  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_audit_issue_audit_service_ts
-  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_audit_issue_plan_service_ts
-  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_labels_issue_labeling_service_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_issue_audit_issue_audit_service_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_issue_audit_issue_plan_service_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts
+  file_src_modules_issue_issue_command_unit_test_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
   file_src_modules_issue_issue_module_ts --> file_src_modules_issue_issue_report_service_ts
   file_src_modules_issue_issue_module_ts --> file_src_modules_issue_issue_command_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_assignees_issue_assigning_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_audit_issue_audit_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_audit_issue_plan_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_fields_issue_fields_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_labels_issue_labeling_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_labels_issue_labels_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts
-  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_issue_report_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_issue_command_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_issue_module_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_assignees_issue_assigning_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_audit_issue_audit_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_audit_issue_plan_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_labels_issue_labeling_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_labels_issue_labels_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts
-  file_src_modules_issue_issue_module_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_issue_modules_assignees_issue_assigning_service_ts --> file_src_modules_issue_issue_types_ts
-  file_src_modules_issue_modules_assignees_issue_assigning_service_ts --> file_src_modules_issue_modules_assignees_issue_assignees_constants_ts
-  file_src_modules_issue_modules_assignees_issue_assigning_service_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_assignees_issue_assigning_service_unit_test_ts --> file_src_modules_issue_modules_assignees_issue_assigning_service_ts
-  file_src_modules_issue_modules_assignees_issue_assigning_service_unit_test_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_assignees_issue_assigning_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_ts --> file_src_modules_issue_issue_types_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_unit_test_ts --> file_src_modules_issue_modules_audit_issue_audit_service_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_unit_test_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_audit_issue_audit_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_issue_modules_audit_issue_plan_service_ts --> file_src_modules_issue_issue_constants_ts
-  file_src_modules_issue_modules_audit_issue_plan_service_ts --> file_src_modules_issue_issue_types_ts
-  file_src_modules_issue_modules_audit_issue_plan_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_issue_modules_audit_issue_plan_service_unit_test_ts --> file_src_modules_issue_modules_audit_issue_plan_service_ts
-  file_src_modules_issue_modules_fields_issue_fields_service_ts --> file_src_modules_issue_modules_fields_issue_fields_constants_ts
-  file_src_modules_issue_modules_fields_issue_fields_service_ts --> file_src_modules_issue_modules_fields_issue_fields_types_ts
-  file_src_modules_issue_modules_fields_issue_fields_service_unit_test_ts --> file_src_modules_issue_modules_fields_issue_fields_constants_ts
-  file_src_modules_issue_modules_fields_issue_fields_service_unit_test_ts --> file_src_modules_issue_modules_fields_issue_fields_service_ts
-  file_src_modules_issue_modules_fields_issue_fields_types_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_github_issue_github_service_ts --> file_src_modules_issue_modules_assignees_issue_assignees_constants_ts
-  file_src_modules_issue_modules_github_issue_github_service_ts --> file_src_modules_issue_modules_assignees_issue_assignees_types_ts
-  file_src_modules_issue_modules_github_issue_github_service_ts --> file_src_modules_issue_modules_fields_issue_fields_constants_ts
-  file_src_modules_issue_modules_github_issue_github_service_ts --> file_src_modules_issue_modules_fields_issue_fields_types_ts
-  file_src_modules_issue_modules_github_issue_github_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_issue_modules_github_issue_github_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_github_issue_github_service_unit_test_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_github_issue_github_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_issue_modules_labels_issue_labeling_service_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_labels_issue_labeling_service_ts --> file_src_modules_issue_modules_labels_issue_labels_service_ts
-  file_src_modules_issue_modules_labels_issue_labeling_service_unit_test_ts --> file_src_modules_issue_modules_github_issue_github_service_ts
-  file_src_modules_issue_modules_labels_issue_labeling_service_unit_test_ts --> file_src_modules_issue_modules_labels_issue_labeling_service_ts
-  file_src_modules_issue_modules_labels_issue_labeling_service_unit_test_ts --> file_src_modules_issue_modules_labels_issue_labels_service_ts
-  file_src_modules_issue_modules_labels_issue_labels_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_issue_modules_labels_issue_labels_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_labels_issue_labels_service_unit_test_ts --> file_src_modules_issue_modules_labels_issue_labels_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_type_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_fields_issue_fields_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_fields_issue_fields_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_issue_modules_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_types_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_issue_assigning_issue_assigning_module_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_issue_audit_issue_audit_module_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_module_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_module_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_issue_labels_issue_labels_module_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_module_ts
+  file_src_modules_issue_issue_module_ts --> file_src_modules_issue_modules_step_summary_step_summary_module_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_module_ts --> file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_module_ts --> file_src_modules_issue_modules_issue_github_issue_github_module_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts --> file_src_modules_issue_issue_types_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts --> file_src_modules_issue_modules_issue_assigning_issue_assignees_constants_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_unit_test_ts --> file_src_modules_issue_modules_issue_assigning_issue_assigning_service_ts
+  file_src_modules_issue_modules_issue_assigning_issue_assigning_service_unit_test_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_module_ts --> file_src_modules_issue_modules_issue_audit_issue_audit_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_module_ts --> file_src_modules_issue_modules_issue_audit_issue_plan_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_module_ts --> file_src_modules_issue_modules_issue_github_issue_github_module_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_module_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_module_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_ts --> file_src_modules_issue_issue_types_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_unit_test_ts --> file_src_modules_issue_modules_issue_audit_issue_audit_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_unit_test_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_audit_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_issue_modules_issue_audit_issue_plan_service_ts --> file_src_modules_issue_issue_constants_ts
+  file_src_modules_issue_modules_issue_audit_issue_plan_service_ts --> file_src_modules_issue_issue_types_ts
+  file_src_modules_issue_modules_issue_audit_issue_plan_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_constants_ts
+  file_src_modules_issue_modules_issue_audit_issue_plan_service_unit_test_ts --> file_src_modules_issue_modules_issue_audit_issue_plan_service_ts
+  file_src_modules_issue_modules_issue_fields_issue_fields_module_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_service_ts
+  file_src_modules_issue_modules_issue_fields_issue_fields_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts
+  file_src_modules_issue_modules_issue_fields_issue_fields_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_types_ts
+  file_src_modules_issue_modules_issue_fields_issue_fields_service_unit_test_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts
+  file_src_modules_issue_modules_issue_fields_issue_fields_service_unit_test_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_service_ts
+  file_src_modules_issue_modules_issue_fields_issue_fields_types_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_issue_github_issue_github_module_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_issue_modules_issue_assigning_issue_assignees_constants_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_issue_modules_issue_assigning_issue_assignees_types_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_types_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_issue_modules_issue_github_issue_github_constants_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_unit_test_ts --> file_src_modules_github_cli_github_cli_constants_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_unit_test_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_unit_test_ts --> file_src_modules_issue_modules_issue_github_issue_github_constants_ts
+  file_src_modules_issue_modules_issue_github_issue_github_service_unit_test_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_module_ts --> file_src_modules_issue_modules_issue_github_issue_github_module_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_module_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts --> file_src_modules_issue_issue_types_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts --> file_src_modules_issue_modules_issue_github_issue_github_constants_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_constants_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_types_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_unit_test_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_unit_test_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_unit_test_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_types_ts
+  file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_types_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_constants_ts
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts --> file_src_modules_issue_modules_issue_labels_issue_labels_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_unit_test_ts --> file_src_modules_issue_modules_issue_github_issue_github_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_unit_test_ts --> file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labeling_service_unit_test_ts --> file_src_modules_issue_modules_issue_labels_issue_labels_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labels_module_ts --> file_src_modules_issue_modules_issue_github_issue_github_module_ts
+  file_src_modules_issue_modules_issue_labels_issue_labels_module_ts --> file_src_modules_issue_modules_issue_labels_issue_labeling_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labels_module_ts --> file_src_modules_issue_modules_issue_labels_issue_labels_service_ts
+  file_src_modules_issue_modules_issue_labels_issue_labels_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_constants_ts
+  file_src_modules_issue_modules_issue_labels_issue_labels_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_issue_labels_issue_labels_service_unit_test_ts --> file_src_modules_issue_modules_issue_labels_issue_labels_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_constants_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_module_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_module_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_module_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_module_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_constants_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_issue_modules_issue_metadata_issue_metadata_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_types_ts
+  file_src_modules_issue_modules_step_summary_step_summary_module_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
+  file_src_modules_issue_modules_step_summary_step_summary_service_ts --> file_src_modules_issue_modules_step_summary_step_summary_constants_ts
+  file_src_modules_issue_modules_step_summary_step_summary_service_unit_test_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
+  file_src_modules_organization_project_organization_project_command_ts --> file_src_modules_github_cli_github_cli_service_ts
   file_src_modules_organization_project_organization_project_command_ts --> file_src_modules_organization_project_organization_project_constants_ts
-  file_src_modules_organization_project_organization_project_command_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
+  file_src_modules_organization_project_organization_project_command_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_organization_project_organization_project_command_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
   file_src_modules_organization_project_organization_project_command_unit_test_ts --> file_src_modules_organization_project_organization_project_command_ts
   file_src_modules_organization_project_organization_project_command_unit_test_ts --> file_src_modules_organization_project_organization_project_constants_ts
-  file_src_modules_organization_project_organization_project_command_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_organization_project_organization_project_command_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
+  file_src_modules_organization_project_organization_project_module_ts --> file_src_modules_github_cli_github_cli_module_ts
   file_src_modules_organization_project_organization_project_module_ts --> file_src_modules_organization_project_organization_project_command_ts
-  file_src_modules_organization_project_organization_project_module_ts --> file_src_modules_pull_request_pull_request_module_ts
-  file_src_modules_organization_project_organization_project_module_unit_test_ts --> file_src_modules_organization_project_organization_project_command_ts
-  file_src_modules_organization_project_organization_project_module_unit_test_ts --> file_src_modules_organization_project_organization_project_module_ts
-  file_src_modules_organization_project_organization_project_module_unit_test_ts --> file_src_modules_pull_request_pull_request_module_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_module_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts --> file_src_modules_pull_request_status_pull_request_status_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_types_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_types_ts --> file_src_modules_pull_request_status_pull_request_status_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_module_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_module_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_pull_request_status_pull_request_status_constants_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_types_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_types_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_constants_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_status_pull_request_status_constants_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_status_pull_request_status_types_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_pull_request_report_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_pull_request_constants_ts
+  file_src_modules_pull_request_status_pull_request_status_command_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_issue_modules_issue_hierarchy_issue_hierarchy_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_types_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_status_pull_request_status_command_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_status_pull_request_status_module_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts
+  file_src_modules_pull_request_status_pull_request_status_command_unit_test_ts --> file_src_modules_pull_request_pull_request_report_service_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_issue_issue_module_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_issue_modules_step_summary_step_summary_module_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_pull_request_status_modules_pull_request_mergeability_pull_request_mergeability_module_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_pull_request_status_modules_pull_request_sweep_pull_request_sweep_module_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_pull_request_status_pull_request_status_command_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_module_ts
+  file_src_modules_pull_request_status_pull_request_status_module_ts --> file_src_modules_pull_request_pull_request_module_ts
+  file_src_modules_pull_request_status_pull_request_status_types_ts --> file_src_modules_pull_request_status_pull_request_status_constants_ts
   file_src_modules_pull_request_template_pull_request_template_command_ts --> file_src_modules_pull_request_template_pull_request_template_constants_ts
   file_src_modules_pull_request_template_pull_request_template_command_ts --> file_src_modules_pull_request_template_pull_request_template_types_ts
   file_src_modules_pull_request_template_pull_request_template_command_unit_test_ts --> file_src_modules_pull_request_template_pull_request_template_command_ts
   file_src_modules_pull_request_template_pull_request_template_command_unit_test_ts --> file_src_modules_pull_request_template_pull_request_template_constants_ts
   file_src_modules_pull_request_template_pull_request_template_module_ts --> file_src_modules_pull_request_template_pull_request_template_command_ts
-  file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_constants_ts
-  file_src_modules_pull_request_modules_body_pull_request_body_links_service_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_modules_body_pull_request_body_constants_ts --> file_src_modules_pull_request_modules_body_pull_request_body_types_ts
-  file_src_modules_pull_request_modules_body_pull_request_body_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_constants_ts
-  file_src_modules_pull_request_modules_body_pull_request_body_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_types_ts
-  file_src_modules_pull_request_modules_body_pull_request_body_service_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_service_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_ts --> file_src_modules_pull_request_modules_context_pull_request_context_constants_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_ts --> file_src_modules_pull_request_pull_request_constants_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_service_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_context_pull_request_context_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
-  file_src_modules_pull_request_modules_github_pull_request_github_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_constants_ts
-  file_src_modules_pull_request_modules_github_pull_request_github_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
-  file_src_modules_pull_request_modules_github_pull_request_github_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_constants_ts
-  file_src_modules_pull_request_modules_github_pull_request_github_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_constants_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_constants_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_constants_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_types_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts
-  file_src_modules_pull_request_modules_labels_pull_request_labels_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_pull_request_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_fields_issue_fields_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_fields_issue_fields_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_fields_issue_fields_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_fields_issue_fields_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_fields_issue_fields_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_type_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_metadata_issue_metadata_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_types_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_constants_ts
-  file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_constants_ts
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_types_ts
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_unit_test_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts
-  file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_unit_test_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_types_ts
-  file_src_modules_pull_request_modules_title_pull_request_title_service_ts --> file_src_modules_pull_request_modules_title_pull_request_title_constants_ts
-  file_src_modules_pull_request_modules_title_pull_request_title_service_unit_test_ts --> file_src_modules_pull_request_modules_title_pull_request_title_service_ts
-  file_src_modules_pull_request_pull_request_report_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_constants_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_constants_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_constants_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_types_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_constants_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_types_ts
+  file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_module_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_constants_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts --> file_src_modules_pull_request_pull_request_constants_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts
+  file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_types_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_constants_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_types_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_module_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_module_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_constants_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_types_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_ts
+  file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_module_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_pull_request_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts --> file_src_modules_issue_issue_module_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_modules_pull_request_descendant_issues_pull_request_descendant_issues_module_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_github_cli_github_cli_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_issue_fields_issue_fields_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_type_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_issue_modules_issue_metadata_issue_metadata_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_links_service_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_constants_ts
+  file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_module_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_constants_ts
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_types_ts
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts
+  file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_types_ts
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_module_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_ts
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_constants_ts
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_constants_ts
+  file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_module_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_constants_ts
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_types_ts
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_types_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_github_cli_github_cli_module_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_module_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_module_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_module_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_module_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts --> file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_constants_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_types_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_pull_request_constants_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts --> file_src_modules_pull_request_pull_request_types_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_github_cli_github_cli_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_body_pull_request_body_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_release_significance_pull_request_release_significance_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_title_pull_request_title_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_validation_modules_pull_request_labels_assignees_pull_request_labels_assignees_service_ts
+  file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts
   file_src_modules_pull_request_pull_request_report_service_ts --> file_src_modules_pull_request_pull_request_types_ts
   file_src_modules_pull_request_pull_request_report_service_unit_test_ts --> file_src_modules_pull_request_pull_request_report_service_ts
   file_src_modules_pull_request_pull_request_report_service_unit_test_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_constants_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_body_pull_request_body_types_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_modules_title_pull_request_title_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_pull_request_constants_ts
-  file_src_modules_pull_request_pull_request_validation_service_ts --> file_src_modules_pull_request_pull_request_types_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_modules_title_pull_request_title_service_ts
-  file_src_modules_pull_request_pull_request_validation_service_unit_test_ts --> file_src_modules_pull_request_pull_request_validation_service_ts
-  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_context_pull_request_context_service_ts
-  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts
-  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
+  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts
+  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts
+  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts
   file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_pull_request_report_service_ts
-  file_src_modules_pull_request_pull_request_command_ts --> file_src_modules_pull_request_pull_request_validation_service_ts
-  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_service_ts
-  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_types_ts
-  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts
-  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_issue_modules_step_summary_step_summary_service_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_service_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_types_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_label_vocabulary_service_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_ancestor_issues_service_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_service_ts
   file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_pull_request_report_service_ts
-  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_pull_request_validation_service_ts
   file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_pull_request_command_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_issue_issue_module_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_body_pull_request_body_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_context_pull_request_context_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_linked_issues_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_title_pull_request_title_service_ts
+  file_src_modules_pull_request_pull_request_command_unit_test_ts --> file_src_modules_pull_request_pull_request_module_ts
+  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_issue_modules_step_summary_step_summary_module_ts
+  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_pull_request_context_pull_request_context_module_ts
+  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_pull_request_labels_pull_request_labels_module_ts
+  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_pull_request_linked_issues_pull_request_linked_issues_module_ts
+  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_modules_pull_request_validation_pull_request_validation_module_ts
   file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_pull_request_report_service_ts
-  file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_pull_request_validation_service_ts
   file_src_modules_pull_request_pull_request_module_ts --> file_src_modules_pull_request_pull_request_command_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_issue_issue_module_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_links_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_body_pull_request_body_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_context_pull_request_context_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_github_pull_request_github_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_label_vocabulary_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_assignees_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_labels_pull_request_labels_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_ancestor_issues_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_linked_issues_pull_request_descendant_issues_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_release_significance_pull_request_release_significance_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_modules_title_pull_request_title_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_pull_request_report_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_pull_request_validation_service_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_pull_request_command_ts
-  file_src_modules_pull_request_pull_request_module_unit_test_ts --> file_src_modules_pull_request_pull_request_module_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

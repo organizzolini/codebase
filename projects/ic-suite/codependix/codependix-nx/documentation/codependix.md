@@ -7,13 +7,17 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  codependix_cli["codependix-cli"]
-  codependix_configuration["codependix-configuration"]
+  codependix_core["codependix-core"]
+  codependix_input["codependix-input"]
+  codependix_interface["codependix-interface"]
   codependix_nx["codependix-nx"]
+  codependix_output["codependix-output"]
   configuration["configuration"]
   testing["testing"]
-  codependix_nx --> codependix_cli
-  codependix_nx --> codependix_configuration
+  codependix_nx --> codependix_core
+  codependix_nx --> codependix_input
+  codependix_nx --> codependix_interface
+  codependix_nx --> codependix_output
   codependix_nx --> configuration
   codependix_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -26,23 +30,132 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  AnchorsModule
   BatchModule
+  BoundariesModule
+  BoundaryCheckModule
+  BoundaryCyclesModule
+  BoundaryFailureModule
+  BoundaryGraphModule
+  BoundaryReportModule
+  BoundarySelectorModule
+  CombinedOutputModule
+  ConfigurationLoaderModule
   ConfigurationModule
+  DeliveryModule
+  FileImportsWorkspaceGraphModule
+  FlagResolutionModule
   GateModule
+  GraphRunModule
   InputModule
+  LoggerModule([LoggerModule])
   MainModule
+  MermaidModule
+  ModuleGraphModule
+  NeighborhoodModule
+  NestjsModulesWorkspaceGraphModule
+  NestjsProjectModule
   OverrideResolutionModule
+  PathQueryModule
+  PathReportModule
   PluginModule
+  ProjectGraphsModule
+  PythonImportGraphModule
+  PythonImportParserModule
+  PythonImportsModule
+  PythonModule
+  PythonProjectModule
+  RunContextModule
+  RunModule
+  ToolInputsModule
+  TsconfigInputsModule
+  TypescriptImportGraphModule
+  TypescriptModule
+  TypescriptProjectModule
+  WorkspaceGraphModule
+  WorkspaceGraphsModule
   BatchModule --> GateModule
+  BoundariesModule --> BoundaryCyclesModule
+  BoundariesModule --> BoundarySelectorModule
+  BoundaryCheckModule --> BoundariesModule
+  BoundaryCheckModule --> BoundaryFailureModule
+  BoundaryCheckModule --> BoundaryGraphModule
+  BoundaryCheckModule --> ModuleGraphModule
+  BoundaryCheckModule --> NestjsProjectModule
+  BoundaryCheckModule --> PythonModule
+  BoundaryCheckModule --> TypescriptModule
+  BoundaryCheckModule --> WorkspaceGraphModule
+  BoundaryFailureModule --> NeighborhoodModule
+  CombinedOutputModule --> AnchorsModule
+  CombinedOutputModule --> BoundaryReportModule
+  ConfigurationModule --> ConfigurationLoaderModule
+  ConfigurationModule --> FlagResolutionModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> OverrideResolutionModule
+  DeliveryModule --> AnchorsModule
+  FlagResolutionModule --> InputModule
+  GateModule --> BoundaryReportModule
   GateModule --> ConfigurationModule
   GateModule --> PluginModule
+  GraphRunModule --> NeighborhoodModule
+  GraphRunModule --> ProjectGraphsModule
+  GraphRunModule --> PythonImportsModule
+  GraphRunModule --> WorkspaceGraphsModule
   MainModule --> BatchModule
   MainModule --> GateModule
   MainModule --> PluginModule
+  MainModule --> RunModule
+  PathQueryModule --> FileImportsWorkspaceGraphModule
+  PathQueryModule --> ModuleGraphModule
+  PathQueryModule --> NestjsModulesWorkspaceGraphModule
+  PathQueryModule --> NestjsProjectModule
+  PathQueryModule --> PythonModule
+  PathQueryModule --> TypescriptModule
+  PathQueryModule --> WorkspaceGraphModule
   PluginModule --> ConfigurationModule
+  PluginModule --> ToolInputsModule
+  PluginModule --> TsconfigInputsModule
+  ProjectGraphsModule --> ConfigurationModule
+  ProjectGraphsModule --> DeliveryModule
+  ProjectGraphsModule --> MermaidModule
+  ProjectGraphsModule --> ModuleGraphModule
+  ProjectGraphsModule --> NestjsProjectModule
+  ProjectGraphsModule --> TypescriptModule
+  PythonImportGraphModule --> PythonImportParserModule
+  PythonImportGraphModule --> PythonProjectModule
+  PythonImportsModule --> ConfigurationModule
+  PythonImportsModule --> DeliveryModule
+  PythonImportsModule --> MermaidModule
+  PythonImportsModule --> PythonModule
+  PythonModule --> PythonImportGraphModule
+  PythonModule --> PythonProjectModule
+  RunContextModule --> ConfigurationModule
+  RunContextModule --> NeighborhoodModule
+  RunModule --> BoundaryCheckModule
+  RunModule --> CombinedOutputModule
+  RunModule --> ConfigurationModule
+  RunModule --> GraphRunModule
+  RunModule --> PathQueryModule
+  RunModule --> PathReportModule
+  RunModule --> RunContextModule
+  TsconfigInputsModule --> ToolInputsModule
+  TypescriptImportGraphModule --> TypescriptProjectModule
+  TypescriptModule --> TypescriptImportGraphModule
+  TypescriptModule --> TypescriptProjectModule
+  WorkspaceGraphModule --> NeighborhoodModule
+  WorkspaceGraphsModule --> ConfigurationModule
+  WorkspaceGraphsModule --> DeliveryModule
+  WorkspaceGraphsModule --> FileImportsWorkspaceGraphModule
+  WorkspaceGraphsModule --> MermaidModule
+  WorkspaceGraphsModule --> ModuleGraphModule
+  WorkspaceGraphsModule --> NestjsModulesWorkspaceGraphModule
+  WorkspaceGraphsModule --> NestjsProjectModule
+  WorkspaceGraphsModule --> PythonModule
+  WorkspaceGraphsModule --> TypescriptModule
+  WorkspaceGraphsModule --> WorkspaceGraphModule
 ```
+
+_Rounded modules are global: every module can inject them, so their edges are left out._
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
 ### File Imports
@@ -62,30 +175,29 @@ graph LR
   file_src_executors_gate_batch_executor_unit_test_ts["src/executors/gate/batch-executor.unit.test.ts"]
   file_src_executors_gate_executor_integration_test_ts["src/executors/gate/executor.integration.test.ts"]
   file_src_executors_gate_executor_ts["src/executors/gate/executor.ts"]
-  file_src_executors_gate_executor_types_ts["src/executors/gate/executor.types.ts"]
   file_src_executors_gate_executor_unit_test_ts["src/executors/gate/executor.unit.test.ts"]
-  file_src_executors_gate_loader_unit_test_ts["src/executors/gate/loader.unit.test.ts"]
   file_src_executors_manifest_unit_test_ts["src/executors/manifest.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_batch_batch_constants_ts["src/modules/batch/batch.constants.ts"]
   file_src_modules_batch_batch_module_ts["src/modules/batch/batch.module.ts"]
   file_src_modules_batch_batch_service_ts["src/modules/batch/batch.service.ts"]
   file_src_modules_batch_batch_service_unit_test_ts["src/modules/batch/batch.service.unit.test.ts"]
   file_src_modules_batch_batch_types_ts["src/modules/batch/batch.types.ts"]
-  file_src_modules_batch_batch_utilities_ts["src/modules/batch/batch.utilities.ts"]
-  file_src_modules_batch_batch_utilities_unit_test_ts["src/modules/batch/batch.utilities.unit.test.ts"]
+  file_src_modules_gate_gate_transpiler_utilities_ts["src/modules/gate/gate-transpiler.utilities.ts"]
+  file_src_modules_gate_gate_transpiler_utilities_unit_test_ts["src/modules/gate/gate-transpiler.utilities.unit.test.ts"]
   file_src_modules_gate_gate_constants_ts["src/modules/gate/gate.constants.ts"]
   file_src_modules_gate_gate_module_ts["src/modules/gate/gate.module.ts"]
   file_src_modules_gate_gate_service_ts["src/modules/gate/gate.service.ts"]
   file_src_modules_gate_gate_service_unit_test_ts["src/modules/gate/gate.service.unit.test.ts"]
   file_src_modules_gate_gate_types_ts["src/modules/gate/gate.types.ts"]
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_module_ts["src/modules/plugin/modules/tool-inputs/tool-inputs.module.ts"]
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts["src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts"]
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_unit_test_ts["src/modules/plugin/modules/tool-inputs/tool-inputs.service.unit.test.ts"]
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_module_ts["src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.module.ts"]
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts["src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts"]
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts["src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.unit.test.ts"]
   file_src_modules_plugin_plugin_context_utilities_ts["src/modules/plugin/plugin-context.utilities.ts"]
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts["src/modules/plugin/plugin-context.utilities.unit.test.ts"]
-  file_src_modules_plugin_plugin_inputs_utilities_ts["src/modules/plugin/plugin-inputs.utilities.ts"]
-  file_src_modules_plugin_plugin_inputs_utilities_unit_test_ts["src/modules/plugin/plugin-inputs.utilities.unit.test.ts"]
-  file_src_modules_plugin_plugin_tsconfig_utilities_ts["src/modules/plugin/plugin-tsconfig.utilities.ts"]
-  file_src_modules_plugin_plugin_tsconfig_utilities_unit_test_ts["src/modules/plugin/plugin-tsconfig.utilities.unit.test.ts"]
   file_src_modules_plugin_plugin_constants_ts["src/modules/plugin/plugin.constants.ts"]
   file_src_modules_plugin_plugin_module_ts["src/modules/plugin/plugin.module.ts"]
   file_src_modules_plugin_plugin_service_ts["src/modules/plugin/plugin.service.ts"]
@@ -93,37 +205,33 @@ graph LR
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
   file_testing_codependix_nx_packed_test_ts["testing/codependix-nx.packed.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_run_spies_ts["testing/run-spies.ts"]
   file_src_codependix_nx_module_ts --> file_src_modules_batch_batch_module_ts
   file_src_codependix_nx_module_ts --> file_src_modules_gate_gate_module_ts
   file_src_codependix_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
-  file_src_executors_gate_batch_executor_ts --> file_src_executors_gate_executor_types_ts
+  file_src_executors_gate_batch_executor_ts --> file_src_modules_batch_batch_service_ts
   file_src_executors_gate_batch_executor_ts --> file_src_modules_batch_batch_types_ts
-  file_src_executors_gate_batch_executor_ts --> file_src_modules_batch_batch_utilities_ts
   file_src_executors_gate_batch_executor_ts --> file_src_modules_gate_gate_service_ts
+  file_src_executors_gate_batch_executor_ts --> file_src_modules_gate_gate_types_ts
   file_src_executors_gate_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_executors_gate_batch_executor_unit_test_ts --> file_src_executors_gate_batch_executor_ts
-  file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_batch_batch_service_ts
-  file_src_executors_gate_batch_executor_unit_test_ts --> file_src_modules_gate_gate_service_ts
+  file_src_executors_gate_batch_executor_unit_test_ts --> file_testing_run_spies_ts
   file_src_executors_gate_executor_integration_test_ts --> file_src_executors_gate_batch_executor_ts
   file_src_executors_gate_executor_integration_test_ts --> file_src_executors_gate_executor_ts
-  file_src_executors_gate_executor_integration_test_ts --> file_src_executors_gate_executor_types_ts
-  file_src_executors_gate_executor_ts --> file_src_executors_gate_executor_types_ts
+  file_src_executors_gate_executor_integration_test_ts --> file_src_modules_gate_gate_types_ts
+  file_src_executors_gate_executor_ts --> file_src_modules_gate_gate_service_ts
+  file_src_executors_gate_executor_ts --> file_src_modules_gate_gate_types_ts
   file_src_executors_gate_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_executors_gate_executor_types_ts --> file_src_modules_gate_gate_types_ts
   file_src_executors_gate_executor_unit_test_ts --> file_src_executors_gate_executor_ts
-  file_src_executors_gate_executor_unit_test_ts --> file_src_modules_gate_gate_service_ts
+  file_src_executors_gate_executor_unit_test_ts --> file_testing_run_spies_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_index_ts --> file_src_modules_plugin_plugin_inputs_utilities_ts
-  file_src_index_ts --> file_src_modules_plugin_plugin_tsconfig_utilities_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_index_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_batch_batch_module_ts --> file_src_modules_batch_batch_service_ts
   file_src_modules_batch_batch_module_ts --> file_src_modules_gate_gate_module_ts
-  file_src_modules_batch_batch_service_ts --> file_src_modules_batch_batch_constants_ts
   file_src_modules_batch_batch_service_ts --> file_src_modules_batch_batch_types_ts
-  file_src_modules_batch_batch_service_ts --> file_src_modules_batch_batch_utilities_ts
   file_src_modules_batch_batch_service_ts --> file_src_modules_gate_gate_constants_ts
   file_src_modules_batch_batch_service_ts --> file_src_modules_gate_gate_service_ts
   file_src_modules_batch_batch_service_ts --> file_src_modules_gate_gate_types_ts
@@ -131,38 +239,56 @@ graph LR
   file_src_modules_batch_batch_service_unit_test_ts --> file_src_modules_batch_batch_types_ts
   file_src_modules_batch_batch_service_unit_test_ts --> file_src_modules_gate_gate_service_ts
   file_src_modules_batch_batch_service_unit_test_ts --> file_src_modules_gate_gate_types_ts
-  file_src_modules_batch_batch_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_batch_batch_service_unit_test_ts --> file_src_modules_plugin_plugin_module_ts
+  file_src_modules_batch_batch_service_unit_test_ts --> file_testing_run_spies_ts
   file_src_modules_batch_batch_types_ts --> file_src_modules_gate_gate_types_ts
-  file_src_modules_batch_batch_utilities_unit_test_ts --> file_src_modules_batch_batch_utilities_ts
+  file_src_modules_gate_gate_transpiler_utilities_ts --> file_src_modules_gate_gate_constants_ts
+  file_src_modules_gate_gate_transpiler_utilities_ts --> file_src_modules_gate_gate_types_ts
+  file_src_modules_gate_gate_transpiler_utilities_unit_test_ts --> file_src_modules_gate_gate_transpiler_utilities_ts
+  file_src_modules_gate_gate_transpiler_utilities_unit_test_ts --> file_src_modules_gate_gate_constants_ts
   file_src_modules_gate_gate_module_ts --> file_src_modules_gate_gate_service_ts
   file_src_modules_gate_gate_module_ts --> file_src_modules_plugin_plugin_module_ts
   file_src_modules_gate_gate_service_ts --> file_src_modules_gate_gate_constants_ts
   file_src_modules_gate_gate_service_ts --> file_src_modules_gate_gate_types_ts
   file_src_modules_gate_gate_service_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_gate_gate_service_unit_test_ts --> file_src_modules_gate_gate_service_ts
-  file_src_modules_gate_gate_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_gate_gate_service_unit_test_ts --> file_src_modules_plugin_plugin_module_ts
+  file_src_modules_gate_gate_service_unit_test_ts --> file_testing_run_spies_ts
+  file_src_modules_gate_gate_types_ts --> file_src_modules_gate_gate_constants_ts
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_module_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts
+  file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_module_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_module_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_module_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_module_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts
+  file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_codependix_nx_module_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_batch_batch_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_gate_gate_service_ts
+  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_gate_gate_transpiler_utilities_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_gate_gate_service_ts
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_inputs_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_inputs_utilities_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_inputs_utilities_unit_test_ts --> file_src_modules_plugin_plugin_inputs_utilities_ts
-  file_src_modules_plugin_plugin_inputs_utilities_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_tsconfig_utilities_ts --> file_src_modules_plugin_plugin_inputs_utilities_ts
-  file_src_modules_plugin_plugin_tsconfig_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_tsconfig_utilities_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_tsconfig_utilities_unit_test_ts --> file_src_modules_plugin_plugin_tsconfig_utilities_ts
-  file_src_modules_plugin_plugin_tsconfig_utilities_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_module_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_tool_inputs_tool_inputs_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_module_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_plugin_plugin_constants_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

@@ -4,8 +4,10 @@ export type { CapturedOutput } from "./modules/capture/capture.types";
 export {
   captureExitCode,
   captureOutput,
+  captureStandardOutput,
   expectProcessExitOne,
   mockProcessExit,
+  mockStandardInputTerminal,
   overrideEnvironment,
 } from "./modules/capture/capture.utilities";
 export { loadTypescriptInChildren } from "./modules/capture/loader.utilities";

@@ -1,66 +1,44 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
+  AXES,
+  directionOf,
+  vectorOf,
+} from "../../../../../testing/controlled-directions";
+import {
+  clusterAffixSenses,
+  splitWordsByAffix,
+} from "../../../../../testing/database/affixes";
+import { ingestLines } from "../../../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../testing/line-files";
+import { WIDTH } from "../../../../../testing/vectors";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 
+import { clusterAffixSensesInputSchema } from "./cluster-affix-senses.constants";
 import { ClusterAffixSensesModule } from "./cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "./cluster-affix-senses.service";
 
+import type { Direction } from "../../../../../testing/controlled-directions";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine entries of nine words that bear `un-` or `-er`. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
-);
 
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** The senses the nine fixture words have, and the occurrences of `un-`. */
 const SENSE_COUNT = 28;
 
 const UN_WORDS = 7;
-
-// Each direction owns two dimensions, so directions are exactly orthogonal and
-// a sense's second dimension only varies it within its own direction.
-/** The first dimension each direction owns. */
-const AXES = {
-  agentive: 4,
-  comparative: 3,
-  negative: 0,
-  other: 2,
-  reversive: 1,
-} as const;
-
-/** A direction of meaning the test places a sense in. */
-type Direction = keyof typeof AXES;
 
 /** One stored sense of the morpheme and the words that hold it. */
 interface Stored {
@@ -71,45 +49,6 @@ interface Stored {
   position: number;
 }
 
-/** The direction a fixture sense is placed in, by word and sense position. */
-function directionOf(lemma: string, position: number): Direction {
-  switch (lemma) {
-    case "newer": {
-      return "comparative";
-    }
-    case "singer": {
-      return "agentive";
-    }
-    case "unclear":
-    case "undo": {
-      return "reversive";
-    }
-    case "unfold": {
-      return position < 2 ? "reversive" : "other";
-    }
-    case "unkind": {
-      return position < 2 ? "negative" : "reversive";
-    }
-    // Two senses each way: the tie goes to the earliest sense.
-    case "unwrap": {
-      return position < 2 ? "reversive" : "negative";
-    }
-    default: {
-      return "negative";
-    }
-  }
-}
-
-/** A vector pointing along a direction, varied a little by `variation`. */
-function vectorOf(direction: Direction, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[AXES[direction]] = 1;
-  vector[AXES[direction] + 10] = 0.05 * variation;
-
-  return vector;
-}
-
 describe(ClusterAffixSensesService, () => {
   let vectorsService: VectorsService;
 
@@ -117,11 +56,6 @@ describe(ClusterAffixSensesService, () => {
   let database: DatabaseTestingModule;
   let lines: string[];
   let senseIds: { id: string; lemma: string; position: number }[];
-
-  /** The stream of fixture lines. */
-  function stream(): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
 
   /** Gives every fixture sense its controlled vector, under the model unless overridden. */
   async function place(
@@ -224,31 +158,19 @@ describe(ClusterAffixSensesService, () => {
   beforeAll(async () => {
     ({ instance: vectorsService } = await buildTestingModule(VectorsService));
 
-    const text = await readFile(FIXTURE, "utf8");
-
-    lines = text.split("\n").filter(Boolean);
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        ClusterAffixSensesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    lines = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      IngestionModule,
+      ClusterAffixSensesModule,
+    );
     service = database.module.get(ClusterAffixSensesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table senses, pronunciations, words cascade",
     );
-    const ingestService = database.module.get(IngestionService);
-
-    await ingestService.ingestFile(await writeStreamFile(stream(), "jsonl"));
+    await ingestLines(database, lines);
     await splitWordsByAffix(database.dataSource, [
       ["un", "prefix"],
       ["er", "suffix"],
@@ -265,7 +187,7 @@ describe(ClusterAffixSensesService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("starts from the fixture's genuine senses", () => {
     expect(senseIds).toHaveLength(SENSE_COUNT);
@@ -280,7 +202,7 @@ describe(ClusterAffixSensesService, () => {
       ),
     ).resolves.toStrictEqual([{ attested: false }]);
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     await expect(storedOf("un", "prefix")).resolves.toHaveLength(2);
   });
@@ -288,7 +210,10 @@ describe(ClusterAffixSensesService, () => {
   it("resolves un- into its negative and reversive senses and assigns each word to one", async () => {
     expect.hasAssertions();
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
 
     expect(affixes).toStrictEqual([
       {
@@ -327,9 +252,12 @@ describe(ClusterAffixSensesService, () => {
   it("keeps clusters of different affixes apart and honours the smallest cluster", async () => {
     expect.hasAssertions();
 
-    const thin = await service.clusterAffixSenses({ form: "er" });
+    const thin = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "er",
+    });
 
-    expect(thin.affixes[0]).toMatchObject({
+    expect(thin[0]).toMatchObject({
       assignedWords: 0,
       clusters: 0,
       outlierSenses: 3,
@@ -337,7 +265,8 @@ describe(ClusterAffixSensesService, () => {
     });
     await expect(storedOf("er", "suffix")).resolves.toStrictEqual([]);
 
-    const { affixes } = await service.clusterAffixSenses({
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
       form: "er",
       minimumWords: 1,
     });
@@ -354,12 +283,20 @@ describe(ClusterAffixSensesService, () => {
   it("joins directions at exactly the threshold and parts them just above it", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un", threshold: 0 });
+    await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+      threshold: 0,
+    });
 
     // Orthogonal directions have cosine exactly zero, which joins at zero.
     await expect(storedOf("un", "prefix")).resolves.toHaveLength(1);
 
-    await service.clusterAffixSenses({ form: "un", threshold: 0.0001 });
+    await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+      threshold: 0.0001,
+    });
 
     await expect(storedOf("un", "prefix")).resolves.toHaveLength(2);
   });
@@ -367,14 +304,17 @@ describe(ClusterAffixSensesService, () => {
   it("is idempotent and keeps the induced definitions of identical clusters", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const first = await storedOf("un", "prefix");
 
     await storeDefinition(first[0]?.id ?? "", "reverses the action");
     await storeDefinition(first[1]?.id ?? "", "not");
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
     const second = await storedOf("un", "prefix");
 
     expect(affixes[0]).toMatchObject({ clusters: 2, unchangedClusters: 2 });
@@ -390,7 +330,7 @@ describe(ClusterAffixSensesService, () => {
   it("clusters again after the data changes: positions follow the sizes, only unchanged clusters keep their definition", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ embeddingModel: MODEL, form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const before = await storedOf("un", "prefix");
 
@@ -401,7 +341,7 @@ describe(ClusterAffixSensesService, () => {
       lemma === "unclear" || lemma === "unfold" ? "other/model" : MODEL,
     );
 
-    const { affixes } = await service.clusterAffixSenses({
+    const affixes = await clusterAffixSenses(service, {
       embeddingModel: MODEL,
       form: "un",
     });
@@ -429,7 +369,7 @@ describe(ClusterAffixSensesService, () => {
     expect(after[1]?.id).not.toBe(before[0]?.id);
 
     await place();
-    await service.clusterAffixSenses({ embeddingModel: MODEL, form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const restored = await storedOf("un", "prefix");
 
@@ -441,10 +381,11 @@ describe(ClusterAffixSensesService, () => {
   it("deletes the stale higher positions when fewer clusters remain", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const before = await storedOf("un", "prefix");
-    const { affixes } = await service.clusterAffixSenses({
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
       form: "un",
       minimumWords: 5,
     });
@@ -472,32 +413,12 @@ describe(ClusterAffixSensesService, () => {
     expect(after[0]?.id).not.toBe(before[0]?.id);
   });
 
-  it("skips an affix whose senses come from several models and touches nothing", async () => {
-    expect.hasAssertions();
-
-    await service.clusterAffixSenses({ form: "un" });
-
-    const before = await storedOf("un", "prefix");
-
-    await place((lemma) => (lemma === "unhappy" ? "other/model" : MODEL));
-
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
-
-    expect(affixes[0]).toMatchObject({
-      clusters: 0,
-      embeddingModel: null,
-      skipped: true,
-      skipReason: "mixed-embeddings",
-    });
-    await expect(storedOf("un", "prefix")).resolves.toStrictEqual(before);
-  });
-
   it("compares only the named model, whatever else embedded the senses", async () => {
     expect.hasAssertions();
 
     await place((lemma) => (lemma === "unhappy" ? "other/model" : MODEL));
 
-    const { affixes } = await service.clusterAffixSenses({
+    const affixes = await clusterAffixSenses(service, {
       embeddingModel: MODEL,
       form: "un",
     });
@@ -508,12 +429,12 @@ describe(ClusterAffixSensesService, () => {
       unassignedWords: 1,
     });
 
-    const named = await service.clusterAffixSenses({
+    const named = await clusterAffixSenses(service, {
       embeddingModel: "other/model",
       form: "un",
     });
 
-    expect(named.affixes[0]).toMatchObject({
+    expect(named[0]).toMatchObject({
       clusters: 0,
       embeddingModel: "other/model",
       outlierSenses: 4,
@@ -524,7 +445,7 @@ describe(ClusterAffixSensesService, () => {
   it("swaps the positions of two kept senses and keeps both definitions", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const before = await storedOf("un", "prefix");
 
@@ -541,7 +462,10 @@ describe(ClusterAffixSensesService, () => {
           : directionOf(lemma, position),
     );
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
     const after = await storedOf("un", "prefix");
 
     expect(affixes[0]).toMatchObject({ clusters: 2, unchangedClusters: 2 });
@@ -553,34 +477,41 @@ describe(ClusterAffixSensesService, () => {
     ]);
   });
 
-  it("clusters every discovered affix, the one with most words first, up to the limit", async () => {
+  it("clusters every discovered affix, the one with most words first", async () => {
     expect.hasAssertions();
 
-    const all = await service.clusterAffixSenses({ minimumWords: 1 });
+    const all = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      minimumWords: 1,
+    });
     const ordered = await database.dataSource.query<{ id: string }[]>(
       `select id from morphemes where kind in ('prefix', 'suffix') order by word_count desc, id`,
     );
 
-    expect(all.affixes.map(({ morphemeId }) => morphemeId)).toStrictEqual(
+    expect(all.map(({ morphemeId }) => morphemeId)).toStrictEqual(
       ordered.map(({ id }) => id),
     );
-    expect(all.affixes[0]).toMatchObject({ form: "un", kind: "prefix" });
+    expect(all[0]).toMatchObject({ form: "un", kind: "prefix" });
 
-    const one = await service.clusterAffixSenses({ limit: 1 });
+    const none = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "ness",
+    });
 
-    expect(one.affixes.map(({ form }) => form)).toStrictEqual(["un"]);
-
-    const none = await service.clusterAffixSenses({ form: "ness" });
-
-    expect(none.affixes).toStrictEqual([]);
+    expect(none).toStrictEqual([]);
   });
 
   it("clusters a stable sample of at most the maximum senses of a larger affix", async () => {
     expect.hasAssertions();
 
     const maximumSenses = 10;
-    const input = { form: "un", maximumSenses, minimumWords: 1 };
-    const { affixes } = await service.clusterAffixSenses(input);
+    const input = {
+      embeddingModel: MODEL,
+      form: "un",
+      maximumSenses,
+      minimumWords: 1,
+    };
+    const affixes = await clusterAffixSenses(service, input);
     const chosenFirst = await assignmentsOfUn();
     const expected = await database.dataSource.query<{ id: string }[]>(
       `select s.id from senses s
@@ -603,7 +534,7 @@ describe(ClusterAffixSensesService, () => {
       members.every(({ id }) => expected.some((sample) => sample.id === id)),
     ).toBe(true);
 
-    await service.clusterAffixSenses(input);
+    await clusterAffixSenses(service, input);
 
     await expect(assignmentsOfUn()).resolves.toStrictEqual(chosenFirst);
   });
@@ -611,16 +542,19 @@ describe(ClusterAffixSensesService, () => {
   it("leaves the stored senses alone when no sense of the affix is embedded", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const before = await storedOf("un", "prefix");
 
     await place(() => null);
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
 
     expect(affixes[0]).toMatchObject({
-      embeddingModel: null,
+      embeddingModel: MODEL,
       skipped: true,
       skipReason: "no-embedded-senses",
     });
@@ -630,7 +564,7 @@ describe(ClusterAffixSensesService, () => {
   it("records the sense of each word that placed it, one of the word's own in its cluster", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const rows = await assignmentsOfUn();
 
@@ -654,7 +588,7 @@ describe(ClusterAffixSensesService, () => {
   it("stores each induced sense's centroid: the normalized mean of its members' word senses, with their model", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const rows = await database.dataSource.query<
       { agreement: number; model: string; norm: number }[]
@@ -690,7 +624,10 @@ describe(ClusterAffixSensesService, () => {
       ),
     );
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
     const rows = await assignmentsOfUn();
     const unhappy = rows.find(({ lemma }) => lemma === "unhappy");
 
@@ -708,7 +645,10 @@ describe(ClusterAffixSensesService, () => {
 
     await place((lemma) => (lemma === "undo" ? null : MODEL));
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
     const rows = await assignmentsOfUn();
 
     expect(affixes[0]).toMatchObject({
@@ -722,7 +662,7 @@ describe(ClusterAffixSensesService, () => {
   it("restores a missing chosen sense on a rerun without changing the senses", async () => {
     expect.hasAssertions();
 
-    await service.clusterAffixSenses({ form: "un" });
+    await clusterAffixSenses(service, { embeddingModel: MODEL, form: "un" });
 
     const before = await assignmentsOfUn();
 
@@ -730,23 +670,18 @@ describe(ClusterAffixSensesService, () => {
       "update morpheme_sense_members set word_sense_id = null",
     );
 
-    const { affixes } = await service.clusterAffixSenses({ form: "un" });
+    const affixes = await clusterAffixSenses(service, {
+      embeddingModel: MODEL,
+      form: "un",
+    });
 
     expect(affixes[0]).toMatchObject({ unchangedClusters: 2 });
     await expect(assignmentsOfUn()).resolves.toStrictEqual(before);
   });
 
-  it("refuses input it does not understand", async () => {
-    expect.hasAssertions();
-
-    await expect(
-      service.clusterAffixSenses({ threshold: 2 }),
-    ).rejects.toBeInstanceOf(ZodError);
-    await expect(
-      service.clusterAffixSenses({ kind: "root" as never }),
-    ).rejects.toBeInstanceOf(ZodError);
-    await expect(
-      service.clusterAffixSenses({ maximumSenses: 0 }),
-    ).rejects.toBeInstanceOf(ZodError);
+  it.each([{ threshold: 2 }, { maximumSenses: 0 }])("refuses %o", (input) => {
+    expect(() =>
+      clusterAffixSensesInputSchema.parse({ embeddingModel: MODEL, ...input }),
+    ).toThrow(ZodError);
   });
 });

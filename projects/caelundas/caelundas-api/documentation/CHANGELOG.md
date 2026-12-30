@@ -1,3 +1,82 @@
+## 0.0.104 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.41
+
+## 0.0.103 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **interface:** ♻️ start every api from one shared bootstrap ([#4436](https://github.com/organizzolini/codebase/pull/4436), [#4432](https://github.com/organizzolini/codebase/issues/4432))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **persistence:** ♻️ give each part of a query its own service ([#4374](https://github.com/organizzolini/codebase/pull/4374), [#4373](https://github.com/organizzolini/codebase/issues/4373))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.40
+
+## 0.0.102 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.39
+
+## 0.0.101 (2026-12-30)
+
+### 🚀 Features
+
+- **interface:** ✨ take several queries in one request on every API ([#4330](https://github.com/organizzolini/codebase/pull/4330), [#4326](https://github.com/organizzolini/codebase/issues/4326))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.38
+
+## 0.0.100 (2026-12-30)
+
+### 🔥 Performance
+
+- **caelundas,persistence:** ⚡️ read the events and their links once in each query ([#4301](https://github.com/organizzolini/codebase/pull/4301), [#4295](https://github.com/organizzolini/codebase/issues/4295))
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.37
+
+## 0.0.99 (2026-12-29)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ say each thing about an event once ([#4300](https://github.com/organizzolini/codebase/pull/4300), [#4282](https://github.com/organizzolini/codebase/issues/4282))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.36
+
+## 0.0.98 (2026-12-29)
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ group events through the shared query builder ([#4290](https://github.com/organizzolini/codebase/pull/4290), [#4279](https://github.com/organizzolini/codebase/issues/4279))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.35
+
+## 0.0.97 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.34
+
 ## 0.0.96 (2026-12-27)
 
 ### 💅 Refactors

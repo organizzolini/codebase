@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useLayoutTimelineLanes } from "./use-layout-timeline-lanes";
 
 import type { TimelineBar } from "../../components/event-timeline/event-timeline.types";
@@ -55,13 +57,10 @@ describe(useLayoutTimelineLanes, () => {
 
   it("keeps its layout across a rerender of the same bars", () => {
     const bars = [marker("a", 0)];
-    const { rerender, result } = renderHook(() =>
-      useLayoutTimelineLanes(RESOURCES, bars, { scale: "day", span: HOUR }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.layout).toBe(first.layout);
+    expect(
+      readChangedMembers(() =>
+        useLayoutTimelineLanes(RESOURCES, bars, { scale: "day", span: HOUR }),
+      ),
+    ).toStrictEqual([]);
   });
 });

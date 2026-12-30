@@ -327,24 +327,6 @@ describe(EphemerisService, () => {
       ).toBe(1.01);
     });
 
-    it("returns illumination values", () => {
-      const ephemeris: IlluminationEphemeris = {
-        "2024-03-21T00:00:00.000Z": {
-          illumination: 75,
-          magnitude: 0,
-          phaseAngle: 0,
-        },
-      };
-
-      expect(
-        service.getIlluminationFromEphemeris(
-          ephemeris,
-          "2024-03-21T00:00:00.000Z",
-          "illumination",
-        ),
-      ).toBe(75);
-    });
-
     it("throws when accessor timestamp is missing", () => {
       expect(() =>
         service.getCoordinateFromEphemeris({}, "missing", "longitude"),
@@ -376,12 +358,6 @@ describe(EphemerisService, () => {
       expect(() =>
         service.getPhaseAngleFromEphemeris({}, "missing", "phase angle"),
       ).toThrow("Missing phase angle at missing");
-    });
-
-    it("throws when illumination accessor timestamp is missing", () => {
-      expect(() =>
-        service.getIlluminationFromEphemeris({}, "missing", "illumination"),
-      ).toThrow("Missing illumination at missing");
     });
   });
 

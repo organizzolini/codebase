@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useEventStamps } from "./use-event-stamps";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
@@ -17,14 +19,7 @@ describe(useEventStamps, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useEventStamps());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.formatEventStamp).toBe(first.formatEventStamp);
-    expect(result.current.formatEventTime).toBe(first.formatEventTime);
-    expect(result.current.readYear).toBe(first.readYear);
+    expect(readChangedMembers(() => useEventStamps())).toStrictEqual([]);
   });
 
   it("writes the year of an instant in a zone", () => {

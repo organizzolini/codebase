@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { AttributeIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
@@ -24,9 +24,9 @@ export interface UseClusterInputOptions {
   enabled: boolean;
   events: readonly CalendarEventRecord[];
   firstDay: string;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
-   * The group tree's first level, whose order picks an event's group; none before it is read.
+   * The group tree's first facet, whose order picks an event's group; none before it is read.
    */
   groups: CalendarGroupsValue["groups"];
   lastDay: string;
@@ -46,7 +46,7 @@ export interface UseClusterInputResult {
    */
   edges: ReturnType<UseWeekEdgesResult["addEdgeBlocks"]>;
   /**
-   * The first group of the first level an event falls in, from its own keys.
+   * The first group of the first facet an event falls in, from its own keys.
    */
   groupOf: (event: CalendarEventRecord) => CalendarGroupReference;
 }

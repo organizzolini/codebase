@@ -104,13 +104,6 @@ export class InstanceDiscoveryService {
 
   // 🌎 Public Methods
 
-  /** Builds the substitutions an instance's template is rendered with. */
-  public buildSubstitutions(
-    instance: Instance,
-  ): ReturnType<InstanceDiscoveryMatchingService["buildSubstitutions"]> {
-    return this.instanceDiscoveryMatchingService.buildSubstitutions(instance);
-  }
-
   /**
    * Finds the instances' files that any template describes, once each.
    *
@@ -129,7 +122,10 @@ export class InstanceDiscoveryService {
         args.instances.flatMap((instance) =>
           this.templateDiscoveryService.findDescribedFiles({
             instancePath: instance.path,
-            substitutions: this.buildSubstitutions(instance),
+            substitutions:
+              this.instanceDiscoveryMatchingService.buildSubstitutions(
+                instance,
+              ),
             tree,
           }),
         ),
@@ -153,13 +149,6 @@ export class InstanceDiscoveryService {
     templates: TemplateDefinition[];
   }): ResolvedInstances {
     return this.instanceDiscoveryMatchingService.matchInstances(args);
-  }
-
-  /** Ranks every template that shares a file with one instance, best first. */
-  public matchTemplates(
-    args: Parameters<InstanceDiscoveryMatchingService["matchTemplates"]>[0],
-  ): ReturnType<InstanceDiscoveryMatchingService["matchTemplates"]> {
-    return this.instanceDiscoveryMatchingService.matchTemplates(args);
   }
 
   /**

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { CONTAINED_GEOMETRY } from "../../../../../../layout-calendar.constants";
 import { CROWDING_LIMITS } from "../../../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
 
@@ -23,13 +25,8 @@ describe(useLayoutCalendarDay, () => {
   });
 
   it("keeps each member of its result across a rerender", () => {
-    const { rerender, result } = renderHook(() => useLayoutCalendarDay(false));
-    const first = result.current;
-
-    rerender();
-
-    for (const key of Object.keys(first) as (keyof typeof first)[]) {
-      expect(result.current[key]).toBe(first[key]);
-    }
+    expect(readChangedMembers(() => useLayoutCalendarDay(false))).toStrictEqual(
+      [],
+    );
   });
 });

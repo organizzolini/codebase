@@ -1,6 +1,6 @@
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
-  LevelsGrouping,
+  FacetsGrouping,
   MetricsData,
 } from "../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -18,7 +18,7 @@ export interface ChooseMetricsOptions {
    * The link's selection, naming metrics; the layout's defaults when none.
    */
   selecting: CalendarSearch["selecting"];
-  sort: readonly SortLevelInput[];
+  sort: readonly SortingFacetInput[];
 }
 
 /**
@@ -63,7 +63,7 @@ export interface ReadLayoutMetricsOptions {
   compare: boolean | undefined;
   days: readonly [string, string];
   filter: null | QueryFilterNode;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /** Aborts the read with its load. */
   signal?: AbortSignal | undefined;
 }

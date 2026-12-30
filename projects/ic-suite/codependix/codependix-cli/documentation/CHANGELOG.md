@@ -1,3 +1,43 @@
+## 0.0.165 (2026-12-30)
+
+### 🚀 Features
+
+- **callidescope,integration:** ✨ measure and compare call stacks ([#4156](https://github.com/organizzolini/codebase/pull/4156), [#4050](https://github.com/organizzolini/codebase/issues/4050))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.158
+- Updated codependix-output to 0.0.164
+- Updated codependix-input to 0.0.163
+- Updated codependix-core to 0.0.162
+
+## 0.0.164 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.157
+- Updated codependix-output to 0.0.163
+- Updated codependix-input to 0.0.162
+- Updated codependix-core to 0.0.161
+
+## 0.0.163 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.156
+- Updated codependix-output to 0.0.162
+- Updated codependix-input to 0.0.161
+- Updated codependix-core to 0.0.160
+
+## 0.0.162 (2026-12-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.155
+- Updated codependix-output to 0.0.161
+- Updated codependix-input to 0.0.160
+- Updated codependix-core to 0.0.159
+
 ## 0.0.161 (2026-12-27)
 
 ### 🧱 Updated Dependencies

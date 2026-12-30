@@ -5,7 +5,10 @@ import {
   dateRule,
   periodRule,
 } from "../../../../../../../testing/event-filters";
-import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  watchScroll,
+} from "../../../../../../../testing/render-with-search";
 
 import { useLayoutQuery } from "./use-layout-query";
 
@@ -18,8 +21,9 @@ import type { UseLayoutQueryResult } from "./use-layout-query.types";
  */
 async function setup(
   search: Parameters<typeof createSearchWrapper>[0] = {},
+  hasScroll = false,
 ): Promise<SearchWrapper & { result: { current: UseLayoutQueryResult } }> {
-  const harness = await createSearchWrapper(search);
+  const harness = await createSearchWrapper(search, { hasScroll });
   const hook = renderHook(() => useLayoutQuery(), {
     wrapper: harness.wrapper,
   });
@@ -113,8 +117,10 @@ describe(useLayoutQuery, () => {
     expect(getSearch()).toHaveProperty(["skyfield.lines"], false);
   });
 
-  it("writes in place when asked to replace", async () => {
-    const { getHistoryLength, getSearch, result } = await setup();
+  it("writes in place when asked to replace, the page staying where it is scrolled", async () => {
+    const scrollTo = watchScroll();
+    const { getHistoryLength, getSearch, result } = await setup({}, true);
+    scrollTo.mockClear();
     const before = getHistoryLength();
 
     await act(async () => {
@@ -124,11 +130,12 @@ describe(useLayoutQuery, () => {
 
     expect(getSearch().display).toStrictEqual(["compare"]);
     expect(getHistoryLength()).toBe(before);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it("drops the date groups a layout cannot draw as the layout changes", async () => {
     const { getSearch, result } = await setup({
-      grouping: { levels: ["end-day", "body", "end-month"] },
+      grouping: { facets: ["end-day", "body", "end-month"] },
       layout: "table",
     });
 
@@ -137,16 +144,16 @@ describe(useLayoutQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().grouping?.levels).toStrictEqual(["body"]);
+    expect(getSearch().grouping?.facets).toStrictEqual(["body"]);
   });
 
   it("drops a metric's sort where metrics are not drawn, and keeps an attribute's", async () => {
     const { getSearch, result } = await setup({
       layout: "charts",
       sorting: {
-        levels: [
+        facets: [
           { field: "unique-names", order: "ASCENDING" },
-          { field: "event-subtype", order: "ASCENDING" },
+          { field: "event-type", order: "ASCENDING" },
         ],
       },
     });
@@ -156,8 +163,8 @@ describe(useLayoutQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().sorting?.levels).toStrictEqual([
-      { field: "event-subtype", order: "ASCENDING" },
+    expect(getSearch().sorting?.facets).toStrictEqual([
+      { field: "event-type", order: "ASCENDING" },
     ]);
   });
 
@@ -308,11 +315,11 @@ describe(useLayoutQuery, () => {
 
   /** The grouping the link holds after it switches to a layout. */
   async function groupingOn(
-    levels: string[],
+    facets: string[],
     layout: LayoutName,
   ): Promise<unknown> {
     const { getSearch, result } = await setup({
-      grouping: { levels },
+      grouping: { facets },
       layout: "totals",
     });
 
@@ -325,20 +332,20 @@ describe(useLayoutQuery, () => {
   }
 
   it("drops the periods the layout does not offer", async () => {
-    const levels = ["end-day", "planet", "hour"];
+    const facets = ["end-day", "planet", "hour"];
 
-    await expect(groupingOn(levels, "calendar-month")).resolves.toStrictEqual({
-      levels: ["planet"],
+    await expect(groupingOn(facets, "calendar-month")).resolves.toStrictEqual({
+      facets: ["planet"],
     });
-    await expect(groupingOn(levels, "timeline")).resolves.toStrictEqual({
-      levels: ["planet", "hour"],
+    await expect(groupingOn(facets, "timeline")).resolves.toStrictEqual({
+      facets: ["planet", "hour"],
     });
-    await expect(groupingOn(levels, "charts")).resolves.toStrictEqual({
-      levels,
+    await expect(groupingOn(facets, "charts")).resolves.toStrictEqual({
+      facets,
     });
   });
 
-  it("is none when no level is left", async () => {
+  it("is none when no facet is left", async () => {
     await expect(
       groupingOn(["end-day"], "calendar-month"),
     ).resolves.toBeUndefined();

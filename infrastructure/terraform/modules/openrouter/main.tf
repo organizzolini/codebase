@@ -31,13 +31,13 @@ resource "openrouter_guardrail" "affirmancy" {
   reset_interval = "monthly"
 }
 
-# Sempientor gets its own guardrail, key, and preset, so its daily free-request
-# count is separate from affirmancy's. Its embedding model is
-# allowed beside its generation models; the preset itself only routes text.
+# Sempientor's own guardrail, key, and preset keep its daily free-request count
+# apart from affirmancy's. List only dated slugs, as OpenRouter stores them: any
+# other would update this on every apply, which leaves the key uncapped meanwhile.
 resource "openrouter_guardrail" "sempientor" {
   name           = "sempientor"
   workspace_id   = openrouter_workspace.codebase.id
-  allowed_models = distinct(concat(var.sempientor_models, var.sempientor_guardrail_allowed_models))
+  allowed_models = var.sempientor_guardrail_allowed_models
   limit_usd      = var.sempientor_limit_usd
   reset_interval = "monthly"
 }

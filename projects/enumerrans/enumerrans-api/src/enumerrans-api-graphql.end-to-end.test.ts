@@ -58,14 +58,14 @@ const headingsSchema = z.object({
 const HEADINGS = `headings { count filter name metrics { slug value } }
   pageInfo { page size total }`;
 
-const LEVEL = `query Level($query: QueryInput!, $metrics: [String!]) {
+const FACET = `query Facet($query: QueryInput!, $metrics: [String!]) {
   numbers(query: $query, metrics: $metrics) { groups { ${HEADINGS} } }
 }`;
 
 const PAGE = { page: 1, size: 100 };
 
 /** A query with headings, for an alias whose answer a test ignores. */
-const HEADED = { grouping: { levels: ["primality"] }, pagination: PAGE };
+const HEADED = { grouping: { facets: ["primality"] }, pagination: PAGE };
 
 /** A condition naming any of a group's filters. */
 const is = (field: string, ...values: string[]): Record<string, unknown> => ({
@@ -93,11 +93,11 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
   });
 
   /** The headings `numbers` opens at the query's path. */
-  const level = async (
+  const facet = async (
     query: Record<string, unknown>,
     metrics?: string[],
   ): Promise<z.infer<typeof headingsSchema>["numbers"]["groups"]> => {
-    const { numbers } = await application.query(headingsSchema, LEVEL, {
+    const { numbers } = await application.query(headingsSchema, FACET, {
       metrics,
       query: { pagination: PAGE, ...query },
     });
@@ -207,7 +207,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(bySlug.get("divisor-sum")?.count).toBeNull();
     });
 
-    it("lists each step's buckets as its level's headings", async () => {
+    it("lists each step's buckets as its facet's headings", async () => {
       const bySlug = await bySlugOf();
       const steps = [...bySlug.values()].flatMap(
         ({ groupingSteps }) => groupingSteps,
@@ -218,7 +218,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       );
 
       for (const { buckets, slug } of steps) {
-        const { headings } = await level({ grouping: { levels: [slug] } });
+        const { headings } = await facet({ grouping: { facets: [slug] } });
 
         expect(buckets).toStrictEqual(
           headings.map(({ filter, name }) => ({
@@ -232,9 +232,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
   });
 
   describe("headings", () => {
-    it("counts the top level of primality", async () => {
-      const { headings, pageInfo } = await level({
-        grouping: { levels: ["primality"] },
+    it("counts the top facet of primality", async () => {
+      const { headings, pageInfo } = await facet({
+        grouping: { facets: ["primality"] },
       });
 
       expect(
@@ -255,8 +255,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("orders a tag group's headings by their tags' catalog ranks", async () => {
-      const { headings } = await level({
-        grouping: { levels: ["primality"] },
+      const { headings } = await facet({
+        grouping: { facets: ["primality"] },
       });
 
       expect(headings.map(({ filter }) => filter)).toStrictEqual([
@@ -267,12 +267,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("keeps a value out of another attribute's headings, yet filters by it", async () => {
-      const { headings } = await level({
+      const { headings } = await facet({
         filtering: { root: is("prime-type", "mersenne-prime") },
-        grouping: { levels: ["magnitude"] },
+        grouping: { facets: ["magnitude"] },
       });
-      const { headings: primality } = await level({
-        grouping: { levels: ["primality"] },
+      const { headings: primality } = await facet({
+        grouping: { facets: ["primality"] },
       });
 
       // 3, 7, 31 and 127: the primes 2^p - 1.
@@ -282,34 +282,34 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       );
     });
 
-    it("groups a root as its attributes, level by level", async () => {
-      const levels = ATTRIBUTES.filter(
+    it("groups a root as its attributes, facet by facet", async () => {
+      const facets = ATTRIBUTES.filter(
         (attribute) => attribute.root === "perfection",
       ).map(({ slug }) => slug);
-      const top = await level({ grouping: { levels: ["perfection"] } });
+      const top = await facet({ grouping: { facets: ["perfection"] } });
 
-      expect(top).toStrictEqual(await level({ grouping: { levels } }));
+      expect(top).toStrictEqual(await facet({ grouping: { facets } }));
 
       const [heading] = top.headings;
       const path = [heading?.filter ?? ""];
 
       expect(heading?.filter).toMatch(/^perfection-type\//u);
       await expect(
-        level({ grouping: { levels: ["perfection"] }, path }),
-      ).resolves.toStrictEqual(await level({ grouping: { levels }, path }));
+        facet({ grouping: { facets: ["perfection"] }, path }),
+      ).resolves.toStrictEqual(await facet({ grouping: { facets }, path }));
     });
 
     it("groups a number attribute by its first step", async () => {
-      const asked = await level({ grouping: { levels: ["divisor-count"] } });
+      const asked = await facet({ grouping: { facets: ["divisor-count"] } });
 
       expect(asked).toStrictEqual(
-        await level({ grouping: { levels: ["divisor-count-by-10"] } }),
+        await facet({ grouping: { facets: ["divisor-count-by-10"] } }),
       );
     });
 
     it("orders a bucket set's headings by where they start, not as text", async () => {
-      const { headings } = await level({
-        grouping: { levels: ["aliquot-sum-by-magnitude"] },
+      const { headings } = await facet({
+        grouping: { facets: ["aliquot-sum-by-magnitude"] },
       });
 
       expect(headings.map(({ filter }) => filter)).toStrictEqual([
@@ -327,8 +327,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("names the numbers holding no value Other, after the values", async () => {
-      const { headings } = await level({
-        grouping: { levels: ["perfection-type"] },
+      const { headings } = await facet({
+        grouping: { facets: ["perfection-type"] },
       });
 
       expect(headings.at(-1)).toMatchObject({
@@ -338,8 +338,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("names a fractional range by its half-open bounds", async () => {
-      const { headings } = await level({
-        grouping: { levels: ["abundancy-by-1"] },
+      const { headings } = await facet({
+        grouping: { facets: ["abundancy-by-1"] },
       });
 
       expect(headings.map(({ name }) => name).slice(0, 2)).toStrictEqual([
@@ -352,18 +352,18 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       ["abundancy-by-0-1", "1-0"],
       ["abundancy-by-0-5", "2-0"],
     ])("opens the link the site already has to %s/%s", async (group, start) => {
-      const { headings } = await level({ grouping: { levels: [group] } });
+      const { headings } = await facet({ grouping: { facets: [group] } });
       const filter = `${group}/${start}`;
 
       expect(headings.map((heading) => heading.filter)).toContain(filter);
       await expect(
-        level({ grouping: { levels: [group, "primality"] }, path: [filter] }),
+        facet({ grouping: { facets: [group, "primality"] }, path: [filter] }),
       ).resolves.toHaveProperty("headings.length", expect.any(Number));
     });
 
     it("opens abundance/abundant grouped by divisor count", async () => {
-      const { headings } = await level({
-        grouping: { levels: ["abundance", "divisor-count-by-10"] },
+      const { headings } = await facet({
+        grouping: { facets: ["abundance", "divisor-count-by-10"] },
         path: ["abundance/abundant"],
       });
       const expected = new Map<string, number>();
@@ -387,8 +387,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("returns the mean-divisor-sum metric computed from the heading's rows", async () => {
-      const { headings } = await level(
-        { grouping: { levels: ["primality"] } },
+      const { headings } = await facet(
+        { grouping: { facets: ["primality"] } },
         ["mean-divisor-sum"],
       );
       const prime = headings.find(({ filter }) => filter === "primality/prime");
@@ -401,12 +401,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("computes a metric within the restriction, not over the whole heading", async () => {
-      const { headings } = await level(
+      const { headings } = await facet(
         {
           filtering: {
             root: between("divisor-sum", "0", "50"),
           },
-          grouping: { levels: ["primality"] },
+          grouping: { facets: ["primality"] },
         },
         ["mean-divisor-sum"],
       );
@@ -420,13 +420,13 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("answers no headings for an empty filter", async () => {
-      const { headings, pageInfo } = await level({
+      const { headings, pageInfo } = await facet({
         filtering: {
           root: {
             and: [is("primality", "prime"), is("primality", "composite")],
           },
         },
-        grouping: { levels: ["abundance"] },
+        grouping: { facets: ["abundance"] },
       });
 
       expect(headings).toStrictEqual([]);
@@ -434,7 +434,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("refuses a view with BAD_USER_INPUT, since only the site keeps views", async () => {
-      const error = await application.fail(LEVEL, {
+      const error = await application.fail(FACET, {
         query: { pagination: PAGE, viewing: { view: "perfect-family" } },
       });
 
@@ -442,11 +442,11 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(error.message).toContain("keeps no views");
     });
 
-    it("opens a heading of two levels by its path, splitting its count", async () => {
-      const grouping = { levels: ["aliquot-fate", "aliquot-length-by-10"] };
-      const first = await level({ grouping });
+    it("opens a heading of two facets by its path, splitting its count", async () => {
+      const grouping = { facets: ["aliquot-fate", "aliquot-length-by-10"] };
+      const first = await facet({ grouping });
       const [heading] = first.headings;
-      const second = await level({ grouping, path: [heading?.filter ?? ""] });
+      const second = await facet({ grouping, path: [heading?.filter ?? ""] });
 
       expect(second.headings.length).toBeGreaterThan(0);
       expect(
@@ -460,11 +460,11 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it.each([
-      ["a group", { grouping: { levels: ["no-such-group"] } }, "no-such-group"],
+      ["a group", { grouping: { facets: ["no-such-group"] } }, "no-such-group"],
       [
         "a filter in a path",
         {
-          grouping: { levels: ["primality"] },
+          grouping: { facets: ["primality"] },
           path: ["primality/no-such-filter"],
         },
         "no-such-filter",
@@ -548,7 +548,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "a sort slug",
         {
           sorting: {
-            levels: [{ field: "no-such-sort", order: "ASCENDING" }],
+            facets: [{ field: "no-such-sort", order: "ASCENDING" }],
           },
         },
         "no-such-sort",
@@ -556,7 +556,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     ])(
       "names an unknown slug of %s with NOT_FOUND",
       async (_what, query, slug) => {
-        const error = await application.fail(LEVEL, {
+        const error = await application.fail(FACET, {
           query: { pagination: PAGE, ...query },
         });
 
@@ -569,9 +569,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       "names the removed group %s of an old link with NOT_FOUND",
       async (group) => {
         const queries = [
-          { grouping: { levels: [group] } },
+          { grouping: { facets: [group] } },
           {
-            grouping: { levels: ["primality", group] },
+            grouping: { facets: ["primality", group] },
             path: [`${group}/1`],
           },
           { filtering: { root: is(group, "1") } },
@@ -579,7 +579,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         ];
 
         for (const query of queries) {
-          const error = await application.fail(LEVEL, {
+          const error = await application.fail(FACET, {
             query: { pagination: PAGE, ...query },
           });
 
@@ -590,9 +590,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     );
 
     it("names an unknown metric with NOT_FOUND", async () => {
-      const error = await application.fail(LEVEL, {
+      const error = await application.fail(FACET, {
         metrics: ["no-such-metric"],
-        query: { grouping: { levels: ["primality"] }, pagination: PAGE },
+        query: { grouping: { facets: ["primality"] }, pagination: PAGE },
       });
 
       expect(error.extensions?.code).toBe("NOT_FOUND");
@@ -600,29 +600,29 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it("rejects more than eight metrics with BAD_USER_INPUT", async () => {
-      const error = await application.fail(LEVEL, {
+      const error = await application.fail(FACET, {
         metrics: Array.from({ length: 9 }, () => "mean-divisor-sum"),
-        query: { grouping: { levels: ["primality"] }, pagination: PAGE },
+        query: { grouping: { facets: ["primality"] }, pagination: PAGE },
       });
 
       expect(error.extensions?.code).toBe("BAD_USER_INPUT");
     });
 
     it("rejects a malformed query with BAD_USER_INPUT", async () => {
-      const error = await application.fail(LEVEL, {
+      const error = await application.fail(FACET, {
         query: { pagination: { page: 0, size: 10 } },
       });
 
       expect(error.extensions?.code).toBe("BAD_USER_INPUT");
     });
 
-    it("rejects a sorting with two count levels with BAD_USER_INPUT", async () => {
-      const error = await application.fail(LEVEL, {
+    it("rejects a sorting with two count facets with BAD_USER_INPUT", async () => {
+      const error = await application.fail(FACET, {
         query: {
-          grouping: { levels: ["primality"] },
+          grouping: { facets: ["primality"] },
           pagination: PAGE,
           sorting: {
-            levels: [
+            facets: [
               { field: "count", order: "ASCENDING" },
               { field: "count", order: "DESCENDING" },
             ],
@@ -653,7 +653,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
     it("lists the numbers, and no headings, once the path is as deep", async () => {
       const query = {
-        grouping: { levels: ["primality"] },
+        grouping: { facets: ["primality"] },
         pagination: PAGE,
         path: ["primality/prime"],
       };
@@ -666,7 +666,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("counts the numbers the path holds beside the headings", async () => {
       const { numbers } = await application.query(bothSchema, BOTH, {
         query: {
-          grouping: { levels: ["primality", "abundance"] },
+          grouping: { facets: ["primality", "abundance"] },
           pagination: PAGE,
           path: ["primality/prime"],
         },
@@ -686,14 +686,14 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
   });
 
   describe("conditions", () => {
-    const BOTH = `query Both($numbers: QueryInput!, $level: QueryInput!) {
+    const BOTH = `query Both($numbers: QueryInput!, $facet: QueryInput!) {
       numbers(query: $numbers) { numbers { value } pageInfo { total } }
-      level: numbers(query: $level) {
+      facet: numbers(query: $facet) {
         groups { headings { count filter } pageInfo { total } }
       }
     }`;
     const bothSchema = z.object({
-      level: z.object({
+      facet: z.object({
         groups: z.object({
           headings: z.array(
             z.object({ count: z.number(), filter: z.string() }),
@@ -710,9 +710,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       root: Record<string, unknown>,
     ): Promise<z.infer<typeof bothSchema>> =>
       application.query(bothSchema, BOTH, {
-        level: {
+        facet: {
           filtering: { root },
-          grouping: { levels: ["primality"] },
+          grouping: { facets: ["primality"] },
           pagination: PAGE,
         },
         numbers: { filtering: { root }, pagination: PAGE },
@@ -723,9 +723,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       filter: string,
     ): Promise<z.infer<typeof bothSchema>["numbers"]> => {
       const { numbers } = await application.query(bothSchema, BOTH, {
-        level: HEADED,
+        facet: HEADED,
         numbers: {
-          grouping: { levels: [group] },
+          grouping: { facets: [group] },
           pagination: PAGE,
           path: [filter],
         },
@@ -740,7 +740,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       const listed = ATTRIBUTES.filter((attribute) => "values" in attribute);
 
       for (const { slug } of [...listed, ...BUCKETS]) {
-        const { headings } = await level({ grouping: { levels: [slug] } });
+        const { headings } = await facet({ grouping: { facets: [slug] } });
         found.push(...headings.map(({ filter }) => filter));
       }
 
@@ -763,7 +763,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
           expect(found.numbers).toStrictEqual(await opened(group, filter));
           expect(
-            found.level.groups.headings.reduce(
+            found.facet.groups.headings.reduce(
               (total, { count }) => total + count,
               0,
             ),
@@ -787,7 +787,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           found.numbers,
         );
 
-        const { headings } = await level({ grouping: { levels: [group] } });
+        const { headings } = await facet({ grouping: { facets: [group] } });
 
         // A heading with no number is left out.
         expect(
@@ -797,8 +797,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     );
 
     it("opens every heading with its own count", async () => {
-      const { headings } = await level({
-        grouping: { levels: ["abundance"] },
+      const { headings } = await facet({
+        grouping: { facets: ["abundance"] },
       });
 
       expect(headings.map(({ filter }) => filter)).toStrictEqual([
@@ -831,9 +831,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("refuses a tag that is not below the group as a bad query", async () => {
       for (const query of [
         { filtering: { root: is("abundance", "prime") } },
-        { grouping: { levels: ["abundance"] }, path: ["abundance/prime"] },
+        { grouping: { facets: ["abundance"] }, path: ["abundance/prime"] },
       ]) {
-        const error = await application.fail(LEVEL, {
+        const error = await application.fail(FACET, {
           query: { pagination: PAGE, ...query },
         });
 
@@ -868,7 +868,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
             (start === "" || measure(value) >= Number(start)) &&
             (end === "" || measure(value) <= Number(end)),
         );
-        const { level: headings, numbers: found } = await answer(
+        const { facet: headings, numbers: found } = await answer(
           between(field, start, end),
         );
 
@@ -911,7 +911,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       "refuses the old shape of %s with BAD_USER_INPUT",
       async (_what, strip, value, key) => {
         const error = await application.fail(BOTH, {
-          level: HEADED,
+          facet: HEADED,
           numbers: { pagination: PAGE, [strip]: value },
         });
 
@@ -923,7 +923,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
     it("rejects an operator the attribute does not take with BAD_USER_INPUT", async () => {
       const error = await application.fail(BOTH, {
-        level: HEADED,
+        facet: HEADED,
         numbers: {
           filtering: {
             root: {
@@ -995,7 +995,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
     it("lists the members of an opened heading with the selected fields and tags", async () => {
       const { numbers: opened, pageInfo } = await numbers({
-        grouping: { levels: ["primality"] },
+        grouping: { facets: ["primality"] },
         pagination: PAGE,
         path: ["primality/prime"],
         selecting: { attributes: ["divisor-sum", "prime", "composite"] },
@@ -1055,7 +1055,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("sorts by a sortable branch, ordered by the child carried", async () => {
       const { numbers: ordered } = await numbers({
         pagination: { page: 1, size: 3 },
-        sorting: { levels: [{ field: "abundance", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "abundance", order: "DESCENDING" }] },
       });
 
       expect(ordered.map(({ value }) => value)).toStrictEqual(
@@ -1066,7 +1066,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("orders by a field and its order", async () => {
       const { numbers: ordered } = await numbers({
         pagination: { page: 1, size: 3 },
-        sorting: { levels: [{ field: "divisor-sum", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "divisor-sum", order: "DESCENDING" }] },
       });
       const expected = VALUES.toSorted(
         (left, right) => sigma(right) - sigma(left) || left - right,
@@ -1078,7 +1078,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("orders by the number itself for the slug value", async () => {
       const { numbers: ordered } = await numbers({
         pagination: { page: 1, size: 3 },
-        sorting: { levels: [{ field: "value", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "value", order: "DESCENDING" }] },
       });
 
       expect(ordered.map(({ value }) => value)).toStrictEqual([
@@ -1104,12 +1104,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       it.each([
         [
           "a sort by an attribute",
-          { sorting: { levels: [{ field: "primality", order: "ASCENDING" }] } },
+          { sorting: { facets: [{ field: "primality", order: "ASCENDING" }] } },
         ],
         [
           "a sort by a root",
           {
-            sorting: { levels: [{ field: "perfection", order: "ASCENDING" }] },
+            sorting: { facets: [{ field: "perfection", order: "ASCENDING" }] },
           },
         ],
         ["a selected attribute", { selecting: { attributes: ["loop-type"] } }],

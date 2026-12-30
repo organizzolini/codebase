@@ -61,7 +61,7 @@ describe(AttributeDefinitionsService, () => {
 
   /** The attributes' definitions. */
   const fields = (): AttributeDefinition[] =>
-    definitions.filter(({ level }) => level === "attribute");
+    definitions.filter(({ kind }) => kind === "attribute");
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
@@ -116,13 +116,13 @@ describe(AttributeDefinitionsService, () => {
   it("nests an attribute under a root, and a value under an attribute", () => {
     const parents = { attribute: "root", root: undefined, value: "attribute" };
 
-    for (const { level, parentSlug } of definitions) {
-      expect(bySlug.get(parentSlug ?? "")?.level).toBe(parents[level]);
+    for (const { kind, parentSlug } of definitions) {
+      expect(bySlug.get(parentSlug ?? "")?.kind).toBe(parents[kind]);
     }
   });
 
   it("names the eight roots in order, none offered anywhere", () => {
-    const roots = definitions.filter(({ level }) => level === "root");
+    const roots = definitions.filter(({ kind }) => kind === "root");
 
     expect(
       roots.map(({ name, rank, slug }) => [rank, slug, name]),
@@ -219,9 +219,9 @@ describe(AttributeDefinitionsService, () => {
       definitions.filter(({ parentSlug }) => parentSlug === slug).length;
 
     expect(under("comparison")).toBe(20);
-    expect(under("pattern")).toBe(18);
+    expect(under("pattern")).toBe(58);
     expect(under("trait")).toBe(
-      catalog.filter(({ valueType }) => valueType === "boolean").length - 38,
+      catalog.filter(({ valueType }) => valueType === "boolean").length - 78,
     );
     expect(bySlug.get("arcade")?.name).toBe("Arcade");
     expect(bySlug.get("reducible")?.parentSlug).toBe("trait");
@@ -268,7 +268,7 @@ describe(AttributeDefinitionsService, () => {
       isSelectable: true,
       isSortable: false,
       key: null,
-      level: "attribute",
+      kind: "attribute",
       name: "A Latin",
       note: "A: a closed end, a crossbar, and two legs, legs pointing south.",
       parentSlug: "letters",
@@ -288,7 +288,7 @@ describe(AttributeDefinitionsService, () => {
     expect(bySlug.get("a-southeast-quarter-latin")).toMatchObject({
       isGroupable: false,
       key: "aSoutheastQuarterLatinCount",
-      level: "value",
+      kind: "value",
       name: "Southeast Quarter",
       note: "Turned a quarter clockwise.",
       parentSlug: "a-latin",
@@ -332,6 +332,6 @@ describe(AttributeDefinitionsService, () => {
     expect(bySlug.get("unit-columns")?.expression).toBeNull();
     expect(
       definitions.filter(({ expression }) => expression !== null),
-    ).toHaveLength(44);
+    ).toHaveLength(84);
   });
 });

@@ -30,7 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
-- **groupable**: Whether the Group menu offers the tag as a level.
+- **groupable**: Whether the Group menu offers the tag as a facet.
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).
 - **hemi**: Only in hemi-perfect: a number whose abundancy is an integer and a half (OEIS A159907).
 - **highly**: Only in highly composite: a number with more divisors than any smaller number (OEIS A002182).

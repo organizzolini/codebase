@@ -163,8 +163,7 @@ jobs:
           install: ${{ matrix.target.id != 'build-devcontainer' && 'true' || 'false' }}
           nx-cache: ${{ matrix.target.id != 'build-devcontainer' && 'true' || 'false' }}
           nx-graph-cache: ${{ matrix.target.id != 'build-devcontainer' && 'true' || 'false' }}
-          nx-shas: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
-          nx-base: push-before
+          nx-shas: "false"
           python-dependencies: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
           infrastructure: ${{ matrix.target.id == 'apply-terraform' && 'true' || 'false' }}
           uv: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
@@ -254,63 +253,6 @@ jobs:
           matrix.target.id == 'push-releases' &&
           env.RELEASE_SUPERSEDED != 'true'
         run: pnpm exec nx run-many --target=build
-
-      - name: 🔬 Callidescope Measure
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        # The whole workspace peaks above Node's smaller default heaps.
-        env:
-          NODE_OPTIONS: --max-old-space-size=7168
-        run: pnpm exec nx run configuration:callidescope-measure:write
-
-      - name: 🕸️ Codependix Measure
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        run: pnpm exec nx run configuration:codependix-measure:write
-
-      - name: 🗃️ Diagram Entity Relationships
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        run: pnpm exec nx affected --target=erd --configuration=write
-
-      - name: 🔗 Synchronize
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        run: |
-          pnpm exec nx run-many \
-            --target=agent-instructions \
-            --target=conventional-config \
-            --target=devcontainer-configuration \
-            --target=pull-request-template \
-            --target=skill-exclusions \
-            --configuration=write
-
-      - name: ⏲️ Codometer Measure
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        run: |
-          pnpm exec nx run-many --target=codometer-measure-build --configuration=write \
-            --exclude=configuration
-          pnpm exec nx run configuration:codometer-measure:write
-
-      - name: 🪙 Coinagerie Measure
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        run: |
-          pnpm exec nx run-many --target=coinagerie-measure \
-            --configuration=write
 
       # Pushes each image whose version has no release tag or is missing from the registry,
       # unless `main` has moved, then writes each project's version into its Helm values,

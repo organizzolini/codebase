@@ -8,19 +8,9 @@ import { LexemeDetailsService } from "./modules/lexeme-details/lexeme-details.se
 import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
 import { LexemeQueriesService } from "./modules/lexeme-queries/lexeme-queries.service";
 
-import type {
-  PrincipalPartType,
-  PronunciationType,
-  TranslationType,
-} from "./modules/lexeme-details/lexeme-details.entities";
 import type { LexemeRelationField } from "./modules/lexeme-queries/lexeme-queries.types";
 import type { MappedFields } from "@codebase/interface";
-import type {
-  Lexeme,
-  PrincipalPart,
-  Pronunciation,
-  Translation,
-} from "@codebase/lexico-db";
+import type { Lexeme } from "@codebase/lexico-db";
 
 /**
  * Service providing dictionary lexeme lookup queries.
@@ -101,20 +91,5 @@ export class LexemesService {
       partOfSpeech: lexeme.partOfSpeech,
       ...this.toLexemeRelations(lexeme),
     } satisfies MappedFields<LexemeType, LexemeRelationField>);
-  }
-
-  /** Maps a principal part entity to its GraphQL type. */
-  public toPrincipalPartType(principalPart: PrincipalPart): PrincipalPartType {
-    return this.lexemeDetailsService.toPrincipalPartType(principalPart);
-  }
-
-  /** Maps a pronunciation entity to its GraphQL type. */
-  public toPronunciationType(pronunciation: Pronunciation): PronunciationType {
-    return this.lexemeDetailsService.toPronunciationType(pronunciation);
-  }
-
-  /** Maps a translation entity to its GraphQL type. */
-  public toTranslationType(translation: Translation): TranslationType {
-    return this.lexemeDetailsService.toTranslationType(translation);
   }
 }

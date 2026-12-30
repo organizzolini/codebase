@@ -19,7 +19,7 @@ const { indexAttributes } = renderHook(() => useAttributeIndex()).result
 
 const QUERY: QueryState = {
   display: [],
-  grouping: { levels: ["color", "shape"] },
+  grouping: { facets: ["color", "shape"] },
   layout: "table",
 };
 
@@ -51,11 +51,11 @@ describe(QueryActions, () => {
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith({
       ...QUERY,
-      grouping: { levels: ["shape", "color"] },
+      grouping: { facets: ["shape", "color"] },
     });
   });
 
-  it("tells which level to collapse or expand", async () => {
+  it("tells which facet to collapse or expand", async () => {
     const onCollapseAll = vi.fn<(level: number) => void>();
     const onExpandAll = vi.fn<(level: number) => void>();
     render(

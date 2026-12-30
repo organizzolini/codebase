@@ -6,8 +6,9 @@ import {
   createTestQueryClient,
 } from "../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { calendarEventsOptions } from "../../../../../../../calendar-frame/events-api.utilities";
-import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { useSkyfieldAspectEvent } from "./use-skyfield-aspect-event";
@@ -225,25 +226,23 @@ describe(useSkyfieldAspectEvent, () => {
     const end = new Date("2026-08-12T19:00:00.000Z");
 
     publishSkyfieldEvents([
-      {
+      createEventRecord({
         attributes: [
           {
             depth: 2,
-            id: "eclipse-solar-eclipse",
+            id: "eclipse-type-total-solar",
             name: "Solar Eclipse",
             names: ["Eclipse", "Solar Eclipse"],
-            path: "eclipse_solar-eclipse",
+            path: "eclipse-type_total-solar",
           },
         ],
-        color: null,
         durationMinutes: 120,
         end,
         id: "eclipse-exact-1",
         name: "Total Solar Eclipse",
         note: "Total Solar Eclipse",
         start,
-        timezone: "UTC",
-      },
+      }),
     ]);
 
     const initialProps: Parameters<typeof useSkyfieldAspectEvent>[0] = {
@@ -303,7 +302,7 @@ describe(useSkyfieldAspectEvent, () => {
     client.setQueryData(toDayKey("2026-08-14"), {
       eventPage: {
         events: [
-          {
+          createEventRecord({
             attributes: [
               {
                 depth: 2,
@@ -327,15 +326,13 @@ describe(useSkyfieldAspectEvent, () => {
                 path: "body_jupiter",
               },
             ],
-            color: null,
             durationMinutes: 60,
             end: new Date("2026-08-14T15:00:00.000Z"),
             id: "ev-grand-trine",
             name: "Grand Trine",
             note: "Grand Trine",
             start: new Date("2026-08-14T14:00:00.000Z"),
-            timezone: "UTC",
-          },
+          }),
         ],
         page: { count: 1, page: 1, size: 500, total: 1 },
       },
@@ -368,16 +365,16 @@ describe(useSkyfieldAspectEvent, () => {
 
     serveCalendarApi({
       attributes: [
-        { id: "eclipse", name: "Eclipse", parentId: null },
+        { id: "eclipse-type", name: "Eclipse Type", parentId: null },
         {
-          id: "eclipse-solar-eclipse",
-          name: "Solar Eclipse",
-          parentId: "eclipse",
+          id: "eclipse-type-total-solar",
+          name: "Total Solar",
+          parentId: "eclipse-type",
         },
       ],
       events: [
         {
-          attributeIds: ["eclipse-solar-eclipse"],
+          attributeIds: ["eclipse-type-total-solar"],
           end: "2026-08-13T18:00:00.000Z",
           id: "ev-ecl-api",
           name: "Solar Eclipse",
@@ -407,25 +404,23 @@ describe(useSkyfieldAspectEvent, () => {
 
     // Lunar eclipse without body attributes also matches Eclipse / Lunar attribute path
     publishSkyfieldEvents([
-      {
+      createEventRecord({
         attributes: [
           {
             depth: 2,
-            id: "eclipse-lunar-eclipse",
+            id: "eclipse-type-total-lunar",
             name: "Lunar",
             names: ["Eclipse", "Lunar", "Partial"],
-            path: "eclipse_lunar-eclipse",
+            path: "eclipse-type_total-lunar",
           },
         ],
-        color: null,
         durationMinutes: 60,
         end: new Date("2026-08-28T05:00:00.000Z"),
         id: "ev-lunar-eclipse",
         name: "Partial Lunar Eclipse",
         note: "Partial Lunar Eclipse",
         start: new Date("2026-08-28T04:00:00.000Z"),
-        timezone: "UTC",
-      },
+      }),
     ]);
 
     rerender({

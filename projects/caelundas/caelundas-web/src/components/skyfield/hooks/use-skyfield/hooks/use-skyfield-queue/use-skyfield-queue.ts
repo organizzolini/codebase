@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";
-import { queryApi } from "../../../../../calendar-frame/events-api.utilities";
+import { queryApi } from "../../../../../calendar-frame/events-api.constants";
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { normalizeSlug } from "../../../use-skyfield-overrides/skyfield-geometry.utilities";
 import { useSkyfieldStore } from "../../../use-skyfield-store/use-skyfield-store";

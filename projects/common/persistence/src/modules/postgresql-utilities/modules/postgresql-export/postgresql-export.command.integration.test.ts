@@ -19,25 +19,19 @@ import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
 import {
+  connectDataSource,
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
+  uriConnection,
 } from "../../../../../testing/fixtures/fixture-persistence";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
 
 import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
-import type { PostgresConnection } from "../../../postgresql/postgresql.types";
-import type { PostgresUriConnection } from "../../postgresql-utilities.types";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 
 /** Every client tool the commands start, still run for real. */
 const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");
-
-/** The same connection in the shape the client tools are handed it. */
-function uriConnection(connection: PostgresConnection): PostgresUriConnection {
-  const { database, host, password, port, username } = connection;
-  return { database, host, password, port, username };
-}
 
 describe("postgresql-export", () => {
   let source: FixtureDatabase;
@@ -104,15 +98,7 @@ describe("postgresql-export", () => {
       startFixtureDatabase(),
       startPostgresContainer({ migrations: [], project: "fixture" }),
     ]);
-    targetDataSource = new DataSource({
-      database: target.connection.database,
-      host: target.connection.host,
-      password: target.connection.password,
-      port: target.connection.port,
-      type: "postgres",
-      username: target.connection.username,
-    });
-    await targetDataSource.initialize();
+    targetDataSource = await connectDataSource(target.connection);
 
     const [widget] = await source.query<{ id: string }>(
       "INSERT INTO widgets (display_name) VALUES ('sprocket'), ('lever') RETURNING id",

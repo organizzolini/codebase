@@ -48,7 +48,7 @@ const VIEW: QueryCatalogOption = {
   name: "Overview",
   query: {
     display: ["notes"],
-    sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
+    sorting: { facets: [{ field: "digits", order: "ASCENDING" }] },
   },
   slug: "overview",
 };
@@ -96,9 +96,9 @@ describe("view strip utilities", () => {
 
     it.each<Partial<QueryState>>([
       { display: [] },
-      { grouping: { levels: ["parity"] } },
+      { grouping: { facets: ["parity"] } },
       { sorting: undefined },
-      { sorting: { levels: [{ field: "digits", order: "DESCENDING" }] } },
+      { sorting: { facets: [{ field: "digits", order: "DESCENDING" }] } },
     ])("drops it once %j", (change) => {
       expect(
         toShownView([VIEW], { ...VIEWED, ...change }, NONE),
@@ -152,7 +152,9 @@ describe("view strip utilities", () => {
       });
 
       expect(linked?.children?.[0]).toMatchObject({
-        node: { render: { props: { href: "?view=overview" } } },
+        node: {
+          render: { props: { toHref: expect.any(Function) as unknown } },
+        },
       });
     });
   });

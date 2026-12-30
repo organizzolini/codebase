@@ -8,20 +8,18 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   configuration["configuration"]
-  conformetry_configuration["conformetry-configuration"]
+  conformetry_core["conformetry-core"]
   conformetry_examples["conformetry-examples"]
-  conformetry_generation["conformetry-generation"]
+  conformetry_input["conformetry-input"]
+  conformetry_interface["conformetry-interface"]
   conformetry_nx["conformetry-nx"]
-  conformetry_output["conformetry-output"]
-  conformetry_validation["conformetry-validation"]
   observability["observability"]
   testing["testing"]
   conformetry_examples --> conformetry_nx
   conformetry_nx --> configuration
-  conformetry_nx --> conformetry_configuration
-  conformetry_nx --> conformetry_generation
-  conformetry_nx --> conformetry_output
-  conformetry_nx --> conformetry_validation
+  conformetry_nx --> conformetry_core
+  conformetry_nx --> conformetry_input
+  conformetry_nx --> conformetry_interface
   conformetry_nx --> observability
   conformetry_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -35,52 +33,88 @@ graph LR
 ```mermaid
 flowchart LR
   AdapterModule
+  BootstrapModule
   ConfigurationModule
   DifferencesModule
   FilesModule
   GenerationModule
   GeneratorModule
   InputModule
+  InputOptionsModule
+  InputPromptingModule
+  InputSchemaModule
+  InstanceDiscoveryDirectoriesModule
+  InstanceDiscoveryLocatingModule
+  InstanceDiscoveryMatchingModule
   InstanceDiscoveryModule
   InstanceGroupModule
   InstancesModule
+  InventoryModule
+  JsonComparisonModule
   JsonModule
   JupyterModule
+  JupyterNotebookModule
   LanguagesModule
   LoggerModule([LoggerModule])
   MainModule
   MarkdownModule
+  MarkdownNodesModule
+  MarkdownTreeModule
   OptionsModule
+  ParentModule
   PathsModule
+  PatternsModule
   PluginModule
   ProjectsModule
+  PythonBridgeModule
   PythonModule
   RenderingModule
   ReportingModule
+  RunModule
   RunnerModule
   ScopeModule
   ScoringModule
   TemplateDiscoveryModule
   TextModule
+  TypescriptCommentsModule
   TypescriptModule
+  TypescriptNodesModule
+  TypescriptTreeModule
+  ValidationDeduplicationModule
+  ValidationFindingsModule
   ValidationModule
+  ValidationScoringModule
+  BootstrapModule --> GeneratorModule
+  BootstrapModule --> OptionsModule
+  BootstrapModule --> ProjectsModule
   ConfigurationModule --> InputModule
-  ConfigurationModule --> InstanceDiscoveryModule
-  ConfigurationModule --> InstanceGroupModule
-  ConfigurationModule --> RenderingModule
-  ConfigurationModule --> TemplateDiscoveryModule
-  FilesModule --> ConfigurationModule
+  ConfigurationModule --> InputPromptingModule
+  ConfigurationModule --> InputSchemaModule
   FilesModule --> DifferencesModule
-  GenerationModule --> ConfigurationModule
+  FilesModule --> InstanceDiscoveryModule
+  GenerationModule --> ParentModule
+  GenerationModule --> RenderingModule
   GeneratorModule --> ConfigurationModule
   GeneratorModule --> ScopeModule
+  InputModule --> InputOptionsModule
+  InputModule --> InputPromptingModule
+  InputModule --> InputSchemaModule
+  InputPromptingModule --> InputSchemaModule
+  InstanceDiscoveryMatchingModule --> RenderingModule
+  InstanceDiscoveryMatchingModule --> TemplateDiscoveryModule
+  InstanceDiscoveryModule --> InstanceDiscoveryDirectoriesModule
+  InstanceDiscoveryModule --> InstanceDiscoveryLocatingModule
+  InstanceDiscoveryModule --> InstanceDiscoveryMatchingModule
   InstanceDiscoveryModule --> InstanceGroupModule
-  InstanceDiscoveryModule --> RenderingModule
   InstanceDiscoveryModule --> TemplateDiscoveryModule
   InstancesModule --> ConfigurationModule
+  InstancesModule --> InstanceDiscoveryModule
   InstancesModule --> ScopeModule
-  JsonModule --> ScoringModule
+  JsonComparisonModule --> RenderingModule
+  JsonComparisonModule --> ScoringModule
+  JsonModule --> JsonComparisonModule
   JupyterModule --> JsonModule
+  JupyterModule --> JupyterNotebookModule
   JupyterModule --> MarkdownModule
   JupyterModule --> PythonModule
   LanguagesModule --> JsonModule
@@ -89,35 +123,61 @@ flowchart LR
   LanguagesModule --> PythonModule
   LanguagesModule --> TextModule
   LanguagesModule --> TypescriptModule
+  MainModule --> BootstrapModule
   MainModule --> GeneratorModule
   MainModule --> PluginModule
-  MarkdownModule --> ScoringModule
+  MarkdownModule --> MarkdownNodesModule
+  MarkdownModule --> MarkdownTreeModule
+  MarkdownNodesModule --> RenderingModule
+  MarkdownTreeModule --> MarkdownNodesModule
+  MarkdownTreeModule --> ScoringModule
   OptionsModule --> ConfigurationModule
   PathsModule --> ConfigurationModule
+  PathsModule --> InstanceDiscoveryModule
+  PathsModule --> InstanceGroupModule
   PathsModule --> InstancesModule
+  PathsModule --> ParentModule
+  PathsModule --> PatternsModule
   PathsModule --> ScopeModule
+  PatternsModule --> InstanceDiscoveryModule
   PluginModule --> AdapterModule
   PluginModule --> ConfigurationModule
-  PluginModule --> GenerationModule
   PluginModule --> GeneratorModule
   PluginModule --> InstancesModule
   PluginModule --> OptionsModule
   PluginModule --> PathsModule
   PluginModule --> ProjectsModule
-  PluginModule --> ReportingModule
+  PluginModule --> RunModule
   PluginModule --> ScopeModule
-  PluginModule --> ValidationModule
-  PythonModule --> DifferencesModule
-  PythonModule --> ScoringModule
-  ReportingModule --> ScoringModule
-  ScopeModule --> ConfigurationModule
+  PluginModule --> TemplateDiscoveryModule
+  PythonBridgeModule --> DifferencesModule
+  PythonBridgeModule --> ScoringModule
+  PythonModule --> PythonBridgeModule
+  RunModule --> ConfigurationModule
+  RunModule --> GenerationModule
+  RunModule --> InstanceDiscoveryModule
+  RunModule --> InventoryModule
+  RunModule --> ParentModule
+  RunModule --> ReportingModule
+  RunModule --> TemplateDiscoveryModule
+  RunModule --> ValidationModule
+  ScopeModule --> InstanceGroupModule
   TemplateDiscoveryModule --> RenderingModule
-  TypescriptModule --> ScoringModule
-  ValidationModule --> ConfigurationModule
+  TextModule --> RenderingModule
+  TypescriptModule --> TypescriptCommentsModule
+  TypescriptModule --> TypescriptTreeModule
+  TypescriptTreeModule --> RenderingModule
+  TypescriptTreeModule --> ScoringModule
+  TypescriptTreeModule --> TypescriptNodesModule
   ValidationModule --> FilesModule
+  ValidationModule --> InstanceDiscoveryModule
   ValidationModule --> LanguagesModule
   ValidationModule --> RunnerModule
   ValidationModule --> ScoringModule
+  ValidationModule --> ValidationDeduplicationModule
+  ValidationModule --> ValidationFindingsModule
+  ValidationModule --> ValidationScoringModule
+  ValidationScoringModule --> ScoringModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -136,7 +196,6 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_conformetry_nx_main_ts["src/conformetry-nx.main.ts"]
-  file_src_conformetry_nx_main_unit_test_ts["src/conformetry-nx.main.unit.test.ts"]
   file_src_conformetry_nx_module_ts["src/conformetry-nx.module.ts"]
   file_src_executors_validate_executor_ts["src/executors/validate/executor.ts"]
   file_src_executors_validate_executor_types_ts["src/executors/validate/executor.types.ts"]
@@ -145,20 +204,19 @@ graph LR
   file_src_generators_sync_generator_types_ts["src/generators/sync/generator.types.ts"]
   file_src_generators_sync_generator_unit_test_ts["src/generators/sync/generator.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_adapter_adapter_constants_ts["src/modules/adapter/adapter.constants.ts"]
   file_src_modules_adapter_adapter_module_ts["src/modules/adapter/adapter.module.ts"]
   file_src_modules_adapter_adapter_service_ts["src/modules/adapter/adapter.service.ts"]
   file_src_modules_adapter_adapter_service_unit_test_ts["src/modules/adapter/adapter.service.unit.test.ts"]
   file_src_modules_adapter_adapter_types_ts["src/modules/adapter/adapter.types.ts"]
-  file_src_modules_generator_bootstrap_utilities_ts["src/modules/generator/bootstrap.utilities.ts"]
-  file_src_modules_generator_bootstrap_utilities_unit_test_ts["src/modules/generator/bootstrap.utilities.unit.test.ts"]
   file_src_modules_generator_generator_constants_ts["src/modules/generator/generator.constants.ts"]
   file_src_modules_generator_generator_module_ts["src/modules/generator/generator.module.ts"]
   file_src_modules_generator_generator_service_ts["src/modules/generator/generator.service.ts"]
   file_src_modules_generator_generator_service_unit_test_ts["src/modules/generator/generator.service.unit.test.ts"]
   file_src_modules_generator_generator_types_ts["src/modules/generator/generator.types.ts"]
-  file_src_modules_instances_instances_constants_ts["src/modules/instances/instances.constants.ts"]
+  file_src_modules_generator_modules_bootstrap_bootstrap_module_ts["src/modules/generator/modules/bootstrap/bootstrap.module.ts"]
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts["src/modules/generator/modules/bootstrap/bootstrap.service.ts"]
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts["src/modules/generator/modules/bootstrap/bootstrap.service.unit.test.ts"]
   file_src_modules_instances_instances_module_ts["src/modules/instances/instances.module.ts"]
   file_src_modules_instances_instances_service_ts["src/modules/instances/instances.service.ts"]
   file_src_modules_instances_instances_service_unit_test_ts["src/modules/instances/instances.service.unit.test.ts"]
@@ -168,65 +226,62 @@ graph LR
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
+  file_src_modules_paths_modules_patterns_patterns_module_ts["src/modules/paths/modules/patterns/patterns.module.ts"]
+  file_src_modules_paths_modules_patterns_patterns_service_ts["src/modules/paths/modules/patterns/patterns.service.ts"]
+  file_src_modules_paths_modules_patterns_patterns_service_unit_test_ts["src/modules/paths/modules/patterns/patterns.service.unit.test.ts"]
   file_src_modules_paths_paths_constants_ts["src/modules/paths/paths.constants.ts"]
   file_src_modules_paths_paths_module_ts["src/modules/paths/paths.module.ts"]
   file_src_modules_paths_paths_service_ts["src/modules/paths/paths.service.ts"]
   file_src_modules_paths_paths_service_unit_test_ts["src/modules/paths/paths.service.unit.test.ts"]
   file_src_modules_paths_paths_types_ts["src/modules/paths/paths.types.ts"]
-  file_src_modules_paths_paths_utilities_ts["src/modules/paths/paths.utilities.ts"]
-  file_src_modules_paths_paths_utilities_unit_test_ts["src/modules/paths/paths.utilities.unit.test.ts"]
-  file_src_modules_plugin_plugin_context_utilities_ts["src/modules/plugin/plugin-context.utilities.ts"]
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts["src/modules/plugin/plugin-context.utilities.unit.test.ts"]
+  file_src_modules_plugin_modules_projects_projects_constants_ts["src/modules/plugin/modules/projects/projects.constants.ts"]
+  file_src_modules_plugin_modules_projects_projects_module_ts["src/modules/plugin/modules/projects/projects.module.ts"]
+  file_src_modules_plugin_modules_projects_projects_service_ts["src/modules/plugin/modules/projects/projects.service.ts"]
+  file_src_modules_plugin_modules_projects_projects_service_unit_test_ts["src/modules/plugin/modules/projects/projects.service.unit.test.ts"]
+  file_src_modules_plugin_modules_projects_projects_types_ts["src/modules/plugin/modules/projects/projects.types.ts"]
   file_src_modules_plugin_plugin_constants_ts["src/modules/plugin/plugin.constants.ts"]
   file_src_modules_plugin_plugin_module_ts["src/modules/plugin/plugin.module.ts"]
+  file_src_modules_plugin_plugin_service_integration_test_ts["src/modules/plugin/plugin.service.integration.test.ts"]
   file_src_modules_plugin_plugin_service_ts["src/modules/plugin/plugin.service.ts"]
   file_src_modules_plugin_plugin_service_unit_test_ts["src/modules/plugin/plugin.service.unit.test.ts"]
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
-  file_src_modules_plugin_plugin_utilities_ts["src/modules/plugin/plugin.utilities.ts"]
-  file_src_modules_plugin_plugin_utilities_unit_test_ts["src/modules/plugin/plugin.utilities.unit.test.ts"]
-  file_src_modules_projects_projects_constants_ts["src/modules/projects/projects.constants.ts"]
-  file_src_modules_projects_projects_module_ts["src/modules/projects/projects.module.ts"]
-  file_src_modules_projects_projects_service_ts["src/modules/projects/projects.service.ts"]
-  file_src_modules_projects_projects_service_unit_test_ts["src/modules/projects/projects.service.unit.test.ts"]
-  file_src_modules_projects_projects_types_ts["src/modules/projects/projects.types.ts"]
   file_src_modules_scope_scope_constants_ts["src/modules/scope/scope.constants.ts"]
   file_src_modules_scope_scope_module_ts["src/modules/scope/scope.module.ts"]
   file_src_modules_scope_scope_service_ts["src/modules/scope/scope.service.ts"]
   file_src_modules_scope_scope_service_unit_test_ts["src/modules/scope/scope.service.unit.test.ts"]
   file_src_modules_scope_scope_types_ts["src/modules/scope/scope.types.ts"]
+  file_src_plugin_context_utilities_ts["src/plugin-context.utilities.ts"]
+  file_testing_conformetry_nx_main_unit_test_ts["testing/conformetry-nx.main.unit.test.ts"]
   file_testing_conformetry_nx_packed_test_ts["testing/conformetry-nx.packed.test.ts"]
+  file_testing_index_unit_test_ts["testing/index.unit.test.ts"]
   file_testing_manifest_unit_test_ts["testing/manifest.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_conformetry_nx_main_ts --> file_src_modules_generator_bootstrap_utilities_ts
-  file_src_conformetry_nx_main_unit_test_ts --> file_src_modules_generator_bootstrap_utilities_ts
+  file_testing_plugin_context_utilities_unit_test_ts["testing/plugin-context.utilities.unit.test.ts"]
+  file_src_conformetry_nx_main_ts --> file_src_plugin_context_utilities_ts
   file_src_conformetry_nx_module_ts --> file_src_modules_generator_generator_module_ts
+  file_src_conformetry_nx_module_ts --> file_src_modules_generator_modules_bootstrap_bootstrap_module_ts
   file_src_conformetry_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
   file_src_executors_validate_executor_ts --> file_src_executors_validate_executor_types_ts
-  file_src_executors_validate_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_validate_executor_ts --> file_src_plugin_context_utilities_ts
   file_src_executors_validate_executor_unit_test_ts --> file_src_executors_validate_executor_ts
-  file_src_executors_validate_executor_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_validate_executor_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_executors_validate_executor_unit_test_ts --> file_src_plugin_context_utilities_ts
   file_src_generators_sync_generator_ts --> file_src_generators_sync_generator_types_ts
   file_src_generators_sync_generator_ts --> file_src_modules_generator_generator_constants_ts
   file_src_generators_sync_generator_ts --> file_src_modules_options_options_constants_ts
-  file_src_generators_sync_generator_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_generators_sync_generator_ts --> file_src_plugin_context_utilities_ts
   file_src_generators_sync_generator_unit_test_ts --> file_src_generators_sync_generator_ts
+  file_src_generators_sync_generator_unit_test_ts --> file_src_modules_generator_generator_service_ts
   file_src_generators_sync_generator_unit_test_ts --> file_src_modules_options_options_constants_ts
-  file_src_generators_sync_generator_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_index_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_generators_sync_generator_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_generators_sync_generator_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
+  file_src_generators_sync_generator_unit_test_ts --> file_src_plugin_context_utilities_ts
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_index_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_index_ts --> file_src_plugin_context_utilities_ts
   file_src_modules_adapter_adapter_module_ts --> file_src_modules_adapter_adapter_service_ts
   file_src_modules_adapter_adapter_service_ts --> file_src_modules_adapter_adapter_constants_ts
   file_src_modules_adapter_adapter_service_ts --> file_src_modules_adapter_adapter_types_ts
   file_src_modules_adapter_adapter_service_unit_test_ts --> file_src_modules_adapter_adapter_service_ts
-  file_src_modules_generator_bootstrap_utilities_ts --> file_src_modules_generator_generator_constants_ts
-  file_src_modules_generator_bootstrap_utilities_ts --> file_src_modules_generator_generator_types_ts
-  file_src_modules_generator_bootstrap_utilities_ts --> file_src_modules_options_options_constants_ts
-  file_src_modules_generator_bootstrap_utilities_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_modules_generator_bootstrap_utilities_unit_test_ts --> file_src_modules_generator_bootstrap_utilities_ts
-  file_src_modules_generator_bootstrap_utilities_unit_test_ts --> file_src_modules_generator_generator_constants_ts
-  file_src_modules_generator_bootstrap_utilities_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_modules_generator_generator_module_ts --> file_src_modules_generator_generator_service_ts
   file_src_modules_generator_generator_module_ts --> file_src_modules_scope_scope_module_ts
   file_src_modules_generator_generator_service_ts --> file_src_modules_generator_generator_constants_ts
@@ -238,6 +293,21 @@ graph LR
   file_src_modules_generator_generator_service_unit_test_ts --> file_src_modules_generator_generator_service_ts
   file_src_modules_generator_generator_service_unit_test_ts --> file_src_modules_generator_generator_types_ts
   file_src_modules_generator_generator_types_ts --> file_src_modules_instances_instances_types_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_module_ts --> file_src_modules_generator_generator_module_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_module_ts --> file_src_modules_generator_modules_bootstrap_bootstrap_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_module_ts --> file_src_modules_plugin_modules_projects_projects_module_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts --> file_src_modules_generator_generator_constants_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts --> file_src_modules_generator_generator_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts --> file_src_modules_generator_generator_types_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_src_modules_generator_generator_constants_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_src_modules_generator_generator_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_src_modules_generator_modules_bootstrap_bootstrap_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_instances_instances_module_ts --> file_src_modules_instances_instances_service_ts
   file_src_modules_instances_instances_module_ts --> file_src_modules_scope_scope_module_ts
   file_src_modules_instances_instances_service_ts --> file_src_modules_instances_instances_types_ts
@@ -250,40 +320,37 @@ graph LR
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_paths_modules_patterns_patterns_module_ts --> file_src_modules_paths_modules_patterns_patterns_service_ts
+  file_src_modules_paths_modules_patterns_patterns_service_ts --> file_src_modules_paths_paths_types_ts
+  file_src_modules_paths_modules_patterns_patterns_service_unit_test_ts --> file_src_modules_paths_modules_patterns_patterns_service_ts
   file_src_modules_paths_paths_module_ts --> file_src_modules_instances_instances_module_ts
+  file_src_modules_paths_paths_module_ts --> file_src_modules_paths_modules_patterns_patterns_module_ts
   file_src_modules_paths_paths_module_ts --> file_src_modules_paths_paths_service_ts
   file_src_modules_paths_paths_module_ts --> file_src_modules_scope_scope_module_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_instances_instances_service_ts
+  file_src_modules_paths_paths_service_ts --> file_src_modules_paths_modules_patterns_patterns_service_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_paths_paths_constants_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_paths_paths_types_ts
-  file_src_modules_paths_paths_service_ts --> file_src_modules_paths_paths_utilities_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_instances_instances_service_ts
+  file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_paths_modules_patterns_patterns_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_paths_paths_module_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_paths_paths_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_scope_scope_service_ts
-  file_src_modules_paths_paths_utilities_unit_test_ts --> file_src_modules_paths_paths_utilities_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_conformetry_nx_module_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_generator_generator_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_generator_generator_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_projects_projects_service_ts
+  file_src_modules_plugin_modules_projects_projects_module_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
+  file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_instances_instances_types_ts
+  file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_plugin_modules_projects_projects_constants_ts
+  file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_plugin_modules_projects_projects_types_ts
+  file_src_modules_plugin_modules_projects_projects_service_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_adapter_adapter_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_generator_generator_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_instances_instances_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_paths_paths_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_projects_projects_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_module_ts --> file_src_modules_projects_projects_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_scope_scope_module_ts
+  file_src_modules_plugin_plugin_service_integration_test_ts --> file_src_plugin_context_utilities_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_adapter_adapter_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_generator_generator_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_generator_generator_service_ts
@@ -292,10 +359,9 @@ graph LR
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_paths_paths_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_utilities_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_projects_projects_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_generator_generator_constants_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_generator_generator_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_instances_instances_types_ts
@@ -303,17 +369,31 @@ graph LR
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
-  file_src_modules_plugin_plugin_utilities_unit_test_ts --> file_src_modules_plugin_plugin_utilities_ts
-  file_src_modules_projects_projects_module_ts --> file_src_modules_projects_projects_service_ts
-  file_src_modules_projects_projects_service_ts --> file_src_modules_instances_instances_types_ts
-  file_src_modules_projects_projects_service_ts --> file_src_modules_projects_projects_constants_ts
-  file_src_modules_projects_projects_service_ts --> file_src_modules_projects_projects_types_ts
-  file_src_modules_projects_projects_service_unit_test_ts --> file_src_modules_projects_projects_service_ts
   file_src_modules_scope_scope_module_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_scope_scope_service_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_scope_scope_service_ts --> file_src_modules_scope_scope_constants_ts
   file_src_modules_scope_scope_service_unit_test_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_scope_scope_service_unit_test_ts --> file_src_modules_scope_scope_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_conformetry_nx_module_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_generator_generator_constants_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_generator_generator_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_generator_generator_types_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_generator_modules_bootstrap_bootstrap_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_options_options_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
+  file_src_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_types_ts
+  file_testing_conformetry_nx_main_unit_test_ts --> file_src_plugin_context_utilities_ts
+  file_testing_index_unit_test_ts --> file_src_index_ts
+  file_testing_index_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_testing_index_unit_test_ts --> file_src_plugin_context_utilities_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_modules_generator_generator_service_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_modules_generator_modules_bootstrap_bootstrap_service_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
+  file_testing_plugin_context_utilities_unit_test_ts --> file_src_plugin_context_utilities_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

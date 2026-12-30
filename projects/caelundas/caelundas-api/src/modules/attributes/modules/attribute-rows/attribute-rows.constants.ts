@@ -11,7 +11,7 @@ import type { Attribute } from "@codebase/interface/attributes";
 
 // 🔐 Private Constants
 
-/** The sizes a date groups by, in menu order, each by the id of its level. */
+/** The sizes a date groups by, in menu order, each by the id of its facet. */
 const PERIODS = [
   ["century", "Century"],
   ["decade", "Decade"],
@@ -52,7 +52,6 @@ export const DURATION_KEY = "duration";
 /** The attributes each event holds at most one value of. */
 export const SINGLE_VALUED_KEYS: ReadonlySet<string> = new Set([
   DURATION_KEY,
-  "event-subtype",
   "event-type",
   "temporality",
 ]);
@@ -128,7 +127,7 @@ export const DERIVED_ROWS: readonly DerivedRow[] = [
 /** The root the derived filters are listed under, after its attributes. */
 export const DERIVED_ROOT_KEY = "root-event";
 
-/** What every row holds unless its level says otherwise. */
+/** What every row holds unless its facet says otherwise. */
 export const ROW_DEFAULTS = {
   count: null,
   groupingSteps: [],

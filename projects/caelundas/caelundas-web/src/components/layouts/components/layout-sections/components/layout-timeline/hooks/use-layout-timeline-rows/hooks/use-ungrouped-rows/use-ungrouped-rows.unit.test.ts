@@ -1,6 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { useGanttEvents } from "../use-gantt-events/use-gantt-events";
 
 import { useUngroupedRows } from "./use-ungrouped-rows";
@@ -45,17 +48,7 @@ const { toGanttEvent } = renderHook(() => useGanttEvents()).result.current;
 function record(): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, 0));
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
-    id: "event-0",
-    name: "Event 0",
-    note: "",
-    start: at,
-    timezone: "UTC",
-  };
+  return createEventRecord({ id: "event-0", name: "Event 0", start: at });
 }
 
 describe(useUngroupedRows, () => {
@@ -72,14 +65,9 @@ describe(useUngroupedRows, () => {
   });
 
   it("keeps its function across a rerender of the same inputs", () => {
-    const { rerender, result } = renderHook(() =>
-      useUngroupedRows({ toGanttEvent }),
-    );
-    const first = result.current.toUngroupedRows;
-
-    rerender();
-
-    expect(result.current.toUngroupedRows).toBe(first);
+    expect(
+      readChangedMembers(() => useUngroupedRows({ toGanttEvent })),
+    ).toStrictEqual([]);
   });
 
   it("puts every event on the one row, titled by a changed getEventLabel after a rerender", () => {

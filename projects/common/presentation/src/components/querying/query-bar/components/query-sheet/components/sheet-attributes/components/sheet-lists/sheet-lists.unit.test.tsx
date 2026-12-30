@@ -16,6 +16,7 @@ import { useAttributeIndex } from "../../../../../attribute-menu/components/attr
 import { SheetLists } from "./sheet-lists";
 
 import type { QueryState } from "../../../../../../query-bar.types";
+import type { ComponentProps } from "react";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
@@ -28,6 +29,46 @@ const QUERY: QueryState = {
   layout: "table",
 };
 
+/** Draws the filter lists of the sample attributes on `query`, `props` over the defaults. */
+function renderLists({
+  query = QUERY,
+  ...properties
+}: Partial<ComponentProps<typeof SheetLists>>): void {
+  const index = indexAttributes(SAMPLE_ATTRIBUTES);
+  render(
+    <SheetLists
+      actions={{
+        onBack: vi.fn<() => void>(),
+        onLost: vi.fn<() => void>(),
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+      }}
+      either={undefined}
+      index={index}
+      onChange={vi.fn<() => void>()}
+      onGo={vi.fn<() => void>()}
+      onScope={vi.fn<() => void>()}
+      onToggle={vi.fn<() => void>()}
+      opened={new Set()}
+      query={query}
+      renderValuePanel={renderSampleValuePanel}
+      strip="filter"
+      view={{
+        either: undefined,
+        failed: new Set(),
+        index,
+        limits: undefined,
+        loading: new Set(),
+        picked: new Set(),
+        places: new Map(),
+        query,
+        strip: "filter",
+      }}
+      {...properties}
+    />,
+  );
+}
+
 describe(SheetLists, () => {
   beforeEach(() => {
     cleanup();
@@ -36,39 +77,7 @@ describe(SheetLists, () => {
   it("goes to a value's attribute, editing the or it is part of", () => {
     const onGo = vi.fn<(path: readonly string[]) => void>();
     const onScope = vi.fn<(either?: string) => void>();
-    const index = indexAttributes(SAMPLE_ATTRIBUTES);
-    render(
-      <SheetLists
-        actions={{
-          onBack: vi.fn<() => void>(),
-          onLost: vi.fn<() => void>(),
-          onOpen: vi.fn<() => void>(),
-          onTick: vi.fn<() => void>(),
-        }}
-        className="sheet-lists"
-        either={undefined}
-        index={index}
-        onChange={vi.fn<() => void>()}
-        onGo={onGo}
-        onScope={onScope}
-        onToggle={vi.fn<() => void>()}
-        opened={new Set()}
-        query={QUERY}
-        renderValuePanel={renderSampleValuePanel}
-        strip="filter"
-        view={{
-          either: undefined,
-          failed: new Set(),
-          index,
-          limits: undefined,
-          loading: new Set(),
-          picked: new Set(),
-          places: new Map(),
-          query: QUERY,
-          strip: "filter",
-        }}
-      />,
-    );
+    renderLists({ className: "sheet-lists", onGo, onScope });
 
     fireEvent.click(screen.getByRole("button", { name: "color: red" }));
 
@@ -79,7 +88,6 @@ describe(SheetLists, () => {
 
   it("goes to the number whose ranges are picked", () => {
     const onGo = vi.fn<(path: readonly string[]) => void>();
-    const index = indexAttributes(SAMPLE_ATTRIBUTES);
     const query: QueryState = {
       display: [],
       filtering: {
@@ -87,37 +95,7 @@ describe(SheetLists, () => {
       },
       layout: "table",
     };
-    render(
-      <SheetLists
-        actions={{
-          onBack: vi.fn<() => void>(),
-          onLost: vi.fn<() => void>(),
-          onOpen: vi.fn<() => void>(),
-          onTick: vi.fn<() => void>(),
-        }}
-        either={undefined}
-        index={index}
-        onChange={vi.fn<() => void>()}
-        onGo={onGo}
-        onScope={vi.fn<() => void>()}
-        onToggle={vi.fn<() => void>()}
-        opened={new Set()}
-        query={query}
-        renderValuePanel={renderSampleValuePanel}
-        strip="filter"
-        view={{
-          either: undefined,
-          failed: new Set(),
-          index,
-          limits: undefined,
-          loading: new Set(),
-          picked: new Set(),
-          places: new Map(),
-          query,
-          strip: "filter",
-        }}
-      />,
-    );
+    renderLists({ onGo, query });
 
     fireEvent.click(screen.getByRole("button", { name: "By ten: 10–19" }));
 
@@ -127,7 +105,6 @@ describe(SheetLists, () => {
   it("goes to a root's own filter, with nothing above it", () => {
     const onGo = vi.fn<(path: readonly string[]) => void>();
     const onScope = vi.fn<(either?: string) => void>();
-    const index = indexAttributes(SAMPLE_ATTRIBUTES);
     const query: QueryState = {
       display: [],
       filtering: {
@@ -135,37 +112,7 @@ describe(SheetLists, () => {
       },
       layout: "table",
     };
-    render(
-      <SheetLists
-        actions={{
-          onBack: vi.fn<() => void>(),
-          onLost: vi.fn<() => void>(),
-          onOpen: vi.fn<() => void>(),
-          onTick: vi.fn<() => void>(),
-        }}
-        either={undefined}
-        index={index}
-        onChange={vi.fn<() => void>()}
-        onGo={onGo}
-        onScope={onScope}
-        onToggle={vi.fn<() => void>()}
-        opened={new Set()}
-        query={query}
-        renderValuePanel={renderSampleValuePanel}
-        strip="filter"
-        view={{
-          either: undefined,
-          failed: new Set(),
-          index,
-          limits: undefined,
-          loading: new Set(),
-          picked: new Set(),
-          places: new Map(),
-          query,
-          strip: "filter",
-        }}
-      />,
-    );
+    renderLists({ onGo, onScope, query });
 
     fireEvent.click(screen.getByRole("button", { name: /^look.*: red$/u }));
 

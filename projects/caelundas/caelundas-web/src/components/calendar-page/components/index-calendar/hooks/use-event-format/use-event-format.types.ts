@@ -11,10 +11,6 @@ export interface UseEventFormatResult {
    */
   describeEvent: (event: CalendarEventRecord) => string;
   /**
-   * Writes a day's heading in a zone, such as "Wed 25".
-   */
-  formatDayHeading: (day: Date, timeZone: string) => string;
-  /**
    * Names a duration in centuries down to minutes, skipping zero units.
    */
   formatDuration: (minutes: number) => string;

@@ -1,8 +1,7 @@
-import { LayoutDashboard } from "lucide-react";
-
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
+import { STRIP_ICONS, STRIP_MENUS } from "../../../../query-bar.constants";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
@@ -24,7 +23,7 @@ export function LayoutStrip(
   const {
     catalog,
     className,
-    icon = LayoutDashboard,
+    icon = STRIP_ICONS.layout,
     items = [],
     onChange,
     value,
@@ -58,7 +57,7 @@ export function LayoutStrip(
     <QueryStrip
       added={properties.facets}
       className={className}
-      menus={properties.menus}
+      menus={{ ...STRIP_MENUS.layout, ...properties.menus }}
       model={{
         closeOnPick: true,
         facets: [

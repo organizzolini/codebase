@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   readCalendarEventsOpenKeys,
   readServedApi,
@@ -15,7 +14,7 @@ import {
 import {
   BUILDER_WAIT,
   findDayCell,
-  findLevelName,
+  findFacetName,
 } from "../../../../../testing/calendar/calendar-page";
 import { dateParameter } from "../../../../../testing/event-filters";
 import {
@@ -24,7 +23,7 @@ import {
 } from "../../../../../testing/render-route";
 
 // Grouped by body alone: Mercury, Venus and Mars, in rank order, hold events on the fourth of March.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 
 // The first of a list the test has already waited for.
 function first(elements: readonly HTMLElement[]): HTMLElement {
@@ -48,7 +47,7 @@ function openGroups(...ids: string[]): string {
  * Picks an action of the Body facet's menu in the Group strip.
  */
 async function pickBodyAction(name: string): Promise<void> {
-  fireEvent.click(await findLevelName("Body"));
+  fireEvent.click(await findFacetName("Body"));
   fireEvent.click(await screen.findByRole("menuitem", { name }, BUILDER_WAIT));
 }
 
@@ -57,9 +56,11 @@ async function pickBodyAction(name: string): Promise<void> {
  */
 function readOpenStates(): Set<null | string> {
   return new Set(
-    screen
-      .getAllByTestId("calendar-group-pill")
-      .map((pill) => pill.getAttribute("aria-expanded")),
+    [
+      ...document.querySelectorAll(
+        "[data-testid=calendar-group-pill], [data-testid=calendar-period-button] [aria-expanded]",
+      ),
+    ].map((opener) => opener.getAttribute("aria-expanded")),
   );
 }
 
@@ -75,7 +76,7 @@ function readPills(cell: HTMLElement): (null | string)[] {
 // Tested through the `/` route, as the page uses it; each test needs up to 30 seconds on a loaded CI runner.
 vi.setConfig({ testTimeout: 30_000 });
 
-describe("calendar layouts read their groups one level at a time", () => {
+describe("calendar layouts read their groups one facet at a time", () => {
   it("draws a month's day as pills with that day's counts and no events, reading no flat page and no whole tree", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
@@ -99,9 +100,9 @@ describe("calendar layouts read their groups one level at a time", () => {
     expect(
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toHaveLength(0);
-    expect(
-      calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
-    ).toMatchObject({ grouping: [["body"]] });
+    expect(calendarEvents.map(({ grouping }) => grouping)).toContainEqual([
+      ["body"],
+    ]);
   });
 
   it("counts a day's events alone in a group that runs over several", async () => {
@@ -198,9 +199,9 @@ describe("calendar layouts read their groups one level at a time", () => {
     }, BUILDER_WAIT);
   });
 
-  it("opens a pill to the next level's groups, reading them for the days shown", async () => {
+  it("opens a pill to the next facet's groups, reading them for the days shown", async () => {
     const nested = encodeURIComponent(
-      JSON.stringify({ levels: ["simple-aspect", "body"] }),
+      JSON.stringify({ facets: ["simple-aspect", "body"] }),
     );
 
     await renderCalendarRoute(
@@ -335,8 +336,9 @@ describe("calendar layouts read their groups one level at a time", () => {
 
       const [band] = screen.getAllByTestId("calendar-all-week-bar");
 
-      expect(band?.textContent).toContain("Mercury Retrograde");
-      expect(band?.dataset["mode"]).toBe("grouped");
+      await waitFor(() => {
+        expect(band?.textContent).toContain("Mercury Retrograde");
+      }, BUILDER_WAIT);
 
       const cell = await findDayCell("2026-03-04");
 
@@ -346,23 +348,25 @@ describe("calendar layouts read their groups one level at a time", () => {
       ]);
     });
 
-    it.each([
-      ["all-day-contracted", "contracted"],
-      ["all-day-expanded", "expanded"],
-    ])(
-      "starts its bands in the state the link names: %s",
-      async (state, mode) => {
-        await renderCalendarRoute(
-          `/?layout=calendar-month&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(["colors", state]))}&grouping=${BODY_GROUPING}${openGroups("/0:body-mercury")}`,
-        );
+    it("draws a band's closed groups as icons when the link's display asks", async () => {
+      await renderCalendarRoute(
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(["colors", "icons"]))}&grouping=${BODY_GROUPING}`,
+      );
 
-        await waitFor(() => {
-          expect(
-            screen.getAllByTestId("calendar-all-week-bar")[0]?.dataset["mode"],
-          ).toBe(mode);
-        }, BUILDER_WAIT);
-      },
-    );
+      const [band] = await screen.findAllByTestId(
+        "calendar-all-week-bar",
+        {},
+        BUILDER_WAIT,
+      );
+
+      await waitFor(() => {
+        expect(
+          readPills(first(band === undefined ? [] : [band])),
+        ).toStrictEqual(["Mercury, 1 events"]);
+      }, BUILDER_WAIT);
+
+      expect(band?.textContent).not.toContain("Mercury");
+    });
   });
 
   describe("the week's all-day row", () => {
@@ -380,7 +384,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       }, BUILDER_WAIT);
     });
 
-    it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
+    it("opens and closes each row's groups from its button, in the link", async () => {
       const venusRetrograde: FixtureEvent = {
         attributeIds: ["direction-retrograde", "body-venus"],
         end: "2026-03-06T19:00:00.000Z",
@@ -407,58 +411,37 @@ describe("calendar layouts read their groups one level at a time", () => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("false");
       }, BUILDER_WAIT);
 
-      // The week's button and the days', each for its own row.
-      const listControls = (): HTMLElement[] =>
-        within(row)
-          .getAllByTestId("calendar-all-day-control")
-          .map((control) => within(control).getByRole("button"));
-      const press = (): void => {
-        for (const control of listControls()) {
-          fireEvent.click(control);
-        }
+      const press = (name: RegExp): void => {
+        fireEvent.click(within(row).getByRole("button", { name }));
       };
 
-      // Grouped steps to Expanded.
-      press();
+      // The week's row holds Mercury alone, and the days' Venus.
+      press(/^W10\. Click to open/u);
 
       await waitFor(() => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("true");
       }, BUILDER_WAIT);
-      // Expanded is written to the link, so a shared link reproduces it.
-      await waitFor(() => {
-        expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:body-venus", "a2026-03-04/*"]),
-        );
-      });
 
-      // Expanded steps on to Icons, which leaves Expanded, and Icons to Grouped, whose pills are named.
-      press();
+      press(/^Mar 1-7\. Click to close/u);
 
       await waitFor(() => {
-        expect(
-          listControls().every((control) =>
-            control.ariaLabel?.includes(": Icon."),
-          ),
-        ).toBe(true);
-      }, BUILDER_WAIT);
-
-      press();
-
-      await waitFor(() => {
-        expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("false");
         expect(pillOf("Venus")?.getAttribute("aria-expanded")).toBe("false");
       }, BUILDER_WAIT);
-      // Venus stays open everywhere but this week's days.
+      // Written to the link, so a shared link reproduces it; Venus stays open everywhere but this week's days.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:body-venus", "!a2026-03-04/*"]),
+          expect.arrayContaining([
+            "/0:body-venus",
+            "w2026-03-01/*",
+            "!a2026-03-04/*",
+          ]),
         );
       });
     });
   });
 
   describe("the hour grid's groups", () => {
-    it("names the events with no key at the first level as Other", async () => {
+    it("names the events with no key at the first facet as Other", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
         {
@@ -482,7 +465,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("nests an opened block's events under its subgroups, from each event's own keys", async () => {
       const nested = encodeURIComponent(
-        JSON.stringify({ levels: ["body", "simple-aspect"] }),
+        JSON.stringify({ facets: ["body", "simple-aspect"] }),
       );
       const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
         attributeIds: ["simple-aspect-square", "body-mars"],
@@ -507,7 +490,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
       fireEvent.click(first(block === undefined ? [] : [block]));
 
-      // The block's own pill names Mars; the aspect level beneath it, built from each event's keys, names Square.
+      // The block's own pill names Mars; the aspect facet beneath it, built from each event's keys, names Square.
       await waitFor(() => {
         const [opened] = screen.getAllByTestId("event-group-calendar-block");
 
@@ -518,7 +501,7 @@ describe("calendar layouts read their groups one level at a time", () => {
         ).toStrictEqual(["Mars5", "Square5"]);
       }, BUILDER_WAIT);
 
-      // Each level opens by its own caret, and the block's own stays open.
+      // Each facet opens by its own caret, and the block's own stays open.
       expect(screen.queryAllByTestId("calendar-block-event")).toHaveLength(0);
 
       fireEvent.click(screen.getByRole("button", { name: "Square, 5 events" }));

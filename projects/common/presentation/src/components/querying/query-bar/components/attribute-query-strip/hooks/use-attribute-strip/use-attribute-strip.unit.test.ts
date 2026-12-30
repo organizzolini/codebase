@@ -64,6 +64,7 @@ const toFacetOrder = (strip: "filter" | "group", query: QueryState): number[] =>
   toFacets({
     catalog: CATALOG,
     editedAt: -1,
+    isFollowing: false,
     names: [],
     onValues: () => undefined,
     query,
@@ -152,7 +153,7 @@ describe("attribute-query-strip utilities", () => {
     const sorted = (
       catalog: QueryCatalog,
       from: QueryState["sorting"],
-      to: NonNullable<QueryState["sorting"]>["levels"],
+      to: NonNullable<QueryState["sorting"]>["facets"],
     ): QueryState["sorting"] => {
       const value = { ...EMPTY, ...(from && { sorting: from }) };
       const drawing = toDrawing(catalog, value);
@@ -162,20 +163,20 @@ describe("attribute-query-strip utilities", () => {
         { ...drawing, setSlice },
         {
           ...drawing.query,
-          sorting: { levels: to },
+          sorting: { facets: to },
         },
       ).sorting;
     };
 
     it("drops a default reversed back to how it stands", () => {
-      const from = { levels: [{ ...place, order: "DESCENDING" as const }] };
+      const from = { facets: [{ ...place, order: "DESCENDING" as const }] };
 
       expect(sorted(placed, from, [place])).toBeUndefined();
     });
 
     it("drops a default left alone by clearing what replaced it", () => {
       expect(
-        sorted(placed, { levels: [color, place] }, [place]),
+        sorted(placed, { facets: [color, place] }, [place]),
       ).toBeUndefined();
     });
 
@@ -184,14 +185,14 @@ describe("attribute-query-strip utilities", () => {
       const shape = { field: "shape", order: "ASCENDING" as const };
 
       expect(sorted(catalog, undefined, [shape, place])).toStrictEqual({
-        levels: [shape],
+        facets: [shape],
       });
     });
 
     it("keeps a default that another sort replaces, once chosen", () => {
-      expect(sorted(placed, { levels: [color] }, [color, place])).toStrictEqual(
+      expect(sorted(placed, { facets: [color] }, [color, place])).toStrictEqual(
         {
-          levels: [color, place],
+          facets: [color, place],
         },
       );
     });
@@ -202,13 +203,13 @@ describe("attribute-query-strip utilities", () => {
         filtering: {
           rules: [{ field: "label", operator: "MATCHES", values: ["a"] }],
         },
-        sorting: { levels: [{ field: "color", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "color", order: "ASCENDING" }] },
       };
       const drawing = toDrawing(CATALOG, value);
       const next = {
         ...drawing.query,
         sorting: {
-          levels: [
+          facets: [
             { field: "color", order: "ASCENDING" as const },
             { field: "relevance", order: "ASCENDING" as const },
           ],
@@ -216,7 +217,7 @@ describe("attribute-query-strip utilities", () => {
       };
 
       expect(
-        toWritten(value, { ...drawing, setSlice }, next).sorting?.levels[1],
+        toWritten(value, { ...drawing, setSlice }, next).sorting?.facets[1],
       ).toStrictEqual({
         field: "relevance",
         order: "DESCENDING",

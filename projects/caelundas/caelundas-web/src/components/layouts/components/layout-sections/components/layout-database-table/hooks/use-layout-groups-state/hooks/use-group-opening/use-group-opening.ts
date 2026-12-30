@@ -15,7 +15,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the changes the user makes to which groups are open: opening some, pruning to those a level still holds, and toggling one.
+ * Gives the changes the user makes to which groups are open: opening some, pruning to those a facet still holds, and toggling one.
  */
 export function useGroupOpening(
   options: Readonly<UseGroupOpeningOptions>,
@@ -46,7 +46,7 @@ export function useGroupOpening(
     },
     [keepPickedGroups],
   );
-  // The state with only the open ids a loaded level still holds; the same state when none goes.
+  // The state with only the open ids a loaded facet still holds; the same state when none goes.
   const pruneGroups = useCallback(
     (
       state: LayoutGroupsState,
@@ -74,18 +74,16 @@ export function useGroupOpening(
     },
     [keepPickedGroups],
   );
-  // The state after whole places open or close; the same state when filling finds none to fill.
+  // The state after whole places open or close, which the user has touched.
   const placeGroups = useCallback(
     (
       state: LayoutGroupsState,
       action: Extract<LayoutGroupsAction, { type: "place" }>,
-    ): LayoutGroupsState => {
-      const expanded = setPlaces(state.expanded, action.places, action);
-
-      return action.isFilling === true && expanded.size === state.expanded.size
-        ? state
-        : { ...state, expanded, touched: true };
-    },
+    ): LayoutGroupsState => ({
+      ...state,
+      expanded: setPlaces(state.expanded, action.places, action.isOpen),
+      touched: true,
+    }),
     [setPlaces],
   );
   // The state after a group opens, or closes again if it was open, which the user has touched.

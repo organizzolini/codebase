@@ -13,7 +13,7 @@ import { useKeyedGroups } from "./hooks/use-keyed-groups/use-keyed-groups";
 
 import type {
   CalendarEventRecord,
-  LevelsGrouping,
+  FacetsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
@@ -39,7 +39,7 @@ export interface EventGroupCalendarBlockProperties {
   fields: readonly EventGroupField[];
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: LevelsGrouping | undefined;
+  grouping?: FacetsGrouping | undefined;
   members: readonly CalendarEventRecord[];
   timeZone: string;
 }

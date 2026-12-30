@@ -1,27 +1,20 @@
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { DateRange } from "../../../filtering/filtering.types";
+import type { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import type {
+  CatalogMeasure,
   CatalogMetric,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
-import type { EventGroupLevel } from "../grouping/grouping.types";
+import type { EventGroupFacet } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel } from "../sorting/sorting.types";
+import type { SortFacet } from "../sorting/sorting.types";
 import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
 
 // 🏷️ Types
 
 /** A statement's SQL and order, before its parameters are gathered. */
 export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
-
-/** The events a read matches, as a SQL relation. */
-export interface EventsMatch {
-  /** Whether a date or a filter narrows it from every event. */
-  narrowed: boolean;
-  /** The values the SQL's placeholders name. */
-  parameters: unknown[];
-  sql: string;
-}
 
 /** A read of the calendar's events, checked: what one statement compiles from. */
 export interface EventsQuery {
@@ -32,15 +25,15 @@ export interface EventsQuery {
   columns: readonly string[];
   dates: DateRange | null;
   filter: null | QuerySqlNode;
-  /** The levels grouped by; with none, the events or their whole set. */
-  grouping: readonly EventGroupLevel[];
+  /** The facets grouped by; with none, the events or their whole set. */
+  grouping: readonly EventGroupFacet[];
   index: AttributeIndex;
   /** The metrics each group is measured by, beside the sort's. */
   metrics: readonly CatalogMetric[];
   /** The page of groups or events. */
   page: Page;
   /** The order of the groups, or of the events. */
-  sort: readonly SortLevel[];
+  sort: readonly SortFacet[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
   /** The zone days and instants are read in. */
@@ -58,19 +51,15 @@ export interface EventsStatement {
   sql: string;
 }
 
-/** What the clauses of one statement compile with. */
-export interface EventsStatementContext {
-  /** The attribute links of the filtered events, as a relation. */
-  links: string;
-  parameters: unknown[];
-  /** The join giving the sort attributes' columns, over `alias`, or nothing. */
-  placed: (alias: string) => string;
+/** What the clauses of a statement of groups compile with. */
+export interface GroupsContext {
+  binder: EventsBinder;
+  /** What the metrics are computed from. */
+  measures: readonly CatalogMeasure[];
+  /** The metrics each group reads: the query's, and any only sorted by. */
+  metrics: readonly CatalogMetric[];
   /** Each sort attribute's column of an event's least place under it. */
   places: ReadonlyMap<string, string>;
-}
-
-/** What a statement of groups compiles with. */
-export interface GroupsContext extends EventsStatementContext {
   /** The read's zone as SQL. */
   zone: string;
 }
