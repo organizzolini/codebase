@@ -1,7 +1,8 @@
 // 🏷️ Types
 
-/** Junction rows reached from words, and the `firstLetter` and `frequency` columns. */
+/** Junction rows reached from words, and the columns only queries read. */
 export type LexemeDatabaseOnlyField =
+  | "alphabetical"
   | "firstLetter"
   | "frequency"
   | "wordLexemes";

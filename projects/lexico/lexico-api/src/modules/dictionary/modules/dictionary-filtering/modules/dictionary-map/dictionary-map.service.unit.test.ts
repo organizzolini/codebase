@@ -1,5 +1,3 @@
-/* cspell:words ltrim */
-
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
@@ -136,7 +134,7 @@ describe(DictionaryMapService, () => {
     const { items, ties } = await mapOf();
 
     expect(ties).toStrictEqual([
-      expect.stringMatching(/^ltrim\(.*lower\(lexemes\.lemma\)/u),
+      "lexemes.alphabetical",
       "lexemes.lemma",
       items.id,
     ]);

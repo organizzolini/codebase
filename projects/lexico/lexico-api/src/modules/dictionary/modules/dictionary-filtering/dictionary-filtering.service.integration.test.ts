@@ -36,6 +36,7 @@ import {
 import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
+import { DictionaryTiersService } from "./modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type * as Testing from "@codebase/testing";
@@ -768,6 +769,34 @@ describe("dictionary filtering integration suite", () => {
         lemmas(where("translation", operator, value)),
       ).resolves.toStrictEqual(["amatus"]);
     }
+  });
+
+  it("finds a translation through its index", async () => {
+    const bound: (string | string[])[] = [];
+    const { instance: tiers } = await buildTestingModule(
+      DictionaryTiersService,
+    );
+    const search = tiers.translationTier(
+      {
+        bind: (value) => `$${String(bound.push(value))}`,
+        tables: {
+          lexemes: "lexemes",
+          translations: "translations",
+          wordLexemes: "word_lexemes",
+          words: "words",
+        },
+      },
+      { query: "maiden", term: "maiden" },
+    );
+
+    const plan = await database.dataSource.transaction(async (manager) => {
+      // A table this small is otherwise read whole.
+      await manager.query("set local enable_seqscan = off");
+
+      return manager.query<unknown[]>(`explain ${search}`, bound);
+    });
+
+    expect(JSON.stringify(plan)).toContain("translations_data_trigram_index");
   });
 
   it("matches nothing through a soft-deleted row", async () => {
