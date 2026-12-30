@@ -18,12 +18,15 @@ graph LR
   codependix_cli["codependix-cli"]
   codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
+  codependix_nx["codependix-nx"]
   codependix_output["codependix-output"]
   codometer_cli["codometer-cli"]
   codometer_core["codometer-core"]
+  codometer_nx["codometer-nx"]
   codometer_output["codometer-output"]
   coinagerie_cli["coinagerie-cli"]
   coinagerie_core["coinagerie-core"]
+  coinagerie_nx["coinagerie-nx"]
   compliance["compliance"]
   configuration["configuration"]
   conformetry_cli["conformetry-cli"]
@@ -54,12 +57,15 @@ graph LR
   codependix_cli --> observability
   codependix_core --> observability
   codependix_examples --> observability
+  codependix_nx --> observability
   codependix_output --> observability
   codometer_cli --> observability
   codometer_core --> observability
+  codometer_nx --> observability
   codometer_output --> observability
   coinagerie_cli --> observability
   coinagerie_core --> observability
+  coinagerie_nx --> observability
   compliance --> observability
   conformetry_cli --> observability
   conformetry_nx --> observability
@@ -123,7 +129,9 @@ graph LR
   file_src_modules_logger_logger_module_ts --> file_src_modules_logger_logger_service_ts
   file_src_modules_logger_logger_service_ts --> file_src_modules_logger_logger_constants_ts
   file_src_modules_logger_logger_service_ts --> file_src_modules_logger_logger_types_ts
+  file_src_modules_logger_logger_service_unit_test_ts --> file_src_modules_logger_logger_constants_ts
   file_src_modules_logger_logger_service_unit_test_ts --> file_src_modules_logger_logger_service_ts
+  file_src_modules_logger_logger_types_ts --> file_src_modules_logger_logger_constants_ts
   file_testing_testing_module_testing_module_utilities_unit_test_ts --> file_src_modules_logger_logger_service_ts
   file_testing_testing_module_testing_module_utilities_unit_test_ts --> file_testing_testing_module_testing_module_utilities_ts
 ```

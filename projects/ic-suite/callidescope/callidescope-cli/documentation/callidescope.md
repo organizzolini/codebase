@@ -6,9 +6,9 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-cli`, de
 
 | Measure | Value |
 | --- | --- |
-| Callables | 96 |
+| Callables | 94 |
 | Files | 29 |
-| Calls traced | 108 |
+| Calls traced | 107 |
 | Call stacks | 51 |
 | Deepest stack | 15 |
 | Stacks through recursion | 0 |
@@ -34,7 +34,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Resolves the addresses and prints their direct callers and callees.
     └─> AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
-      └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395]
+      └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:385]
          ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
         └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
            ↳ Builds the callable graph and everything derived from it.
@@ -69,7 +69,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Traces every path above and below each resolved address, and prints them.
     └─> AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
-      └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395]
+      └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:385]
          ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
         └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
            ↳ Builds the callable graph and everything derived from it.
@@ -102,7 +102,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Traces, reports, and sets the exit code; a refusal is logged under its headline.
   └─> MeasureCommand.deliver(args: TracedRunArguments): void [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:59]
      ↳ Prints the report, then syncs every destination and weighs what the run found.
-    └─> RunService.sync(args: TracedRunArguments): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:275]
+    └─> RunService.sync(args: TracedRunArguments): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:278]
        ↳ Brings every destination up to date, or compares it, and returns the stale ones.
       └─> WriteDestinationsService.syncDestinations(args: SyncDestinationsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:110]
          ↳ Writes every configured destination, returning the stale ones.
@@ -167,21 +167,22 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 LimitsCommand.run(_passedParameters: string[], options: LimitsCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:79]
    ↳ Prints every project's resolved limits to standard output, since nothing downstream reads it as a file.
-  └─> LimitsService.list(args: ListLimitsArguments): Promise<ListResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:121]
+  └─> LimitsService.list(args: ListLimitsArguments): Promise<ListResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:87]
      ↳ Resolves every project's limits, workspace default first.
-    └─> ConfigurationService.loadProjectConfigurations(…): Promise<LoadedProjectConfiguration[]> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:70]
-       ↳ Loads and validates every traced project's own configuration file.
-      └─> ProjectConfigurationService.loadProjectConfigurations(…): Promise<LoadedProjectConfiguration[]> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:335]
-         ↳ Loads each traced project's own file, which must exist and be complete. The run's own file is skipped.
-        └─> ProjectConfigurationService.loadProjectConfiguration(…): Promise<LoadedProjectConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:282]
-           ↳ Reads one project's configuration file.
-          └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:63]
-             ↳ Loads a configuration, and says what the file itself declared and which file answered.
-            └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:213]
-               ↳ Loads a configuration, returning the authored object and the file it came from.
-              └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:102]
-                 ↳ Resolves a configuration path against the working directory, and nothing else.
-                └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
+    └─> TracedProjectsService.select(…): TracedProjects [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:77]
+       ↳ Finds the projects a run starts from, and every one of the workspace.
+      └─> TracedProjectsService.isContainingRoot(projects: readonly WorkspaceProject[], args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:40]
+         ↳ Whether the root only holds other projects. Having its own configuration is what makes it one of them.
+        └─> ConfigurationService.hasProjectConfiguration(args: HasProjectConfigurationArguments): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:61]
+           ↳ Whether a project has a configuration file of its own.
+          └─> ProjectConfigurationService.hasProjectConfiguration(…): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:353]
+             ↳ Whether a project has a configuration file of its own, which the file a run was pointed at is not.
+            └─> ProjectConfigurationService.locateProjectConfiguration(…): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:312]
+               ↳ The file a project's configuration is read from, whether or not it exists.
+              └─> ConfigurationService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:56]
+                 ↳ Whether a file exists at exactly this path.
+                └─> ConfigurationFileService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:206]
+                   ↳ Whether a file exists at exactly this path. Nothing is searched for.
 ```
 
 **6. `BreadthCommand.parseAddresses`** — depth 4 · decorated-method
@@ -189,7 +190,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:116]
    ↳ Parses `--addresses`, a comma-separated list of callable addresses.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -201,7 +202,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:126]
    ↳ Parses `--config`, which every command that loads a configuration requires.
-  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:128]
+  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
     └─> InputService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:178]
        ↳ Trims the configuration path, refusing an absent or blank one, and names the surface it came from.
@@ -214,7 +215,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:140]
    ↳ Parses `--directories`, a comma-separated list of project directories.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -226,7 +227,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:149]
    ↳ Parses `--entry-point-addresses`, overriding `entryPoints.addresses`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -238,7 +239,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:158]
    ↳ Parses `--entry-point-decorators`, overriding `entryPoints.decorators`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -250,7 +251,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:167]
    ↳ Parses `--exclude`, overriding `exclude`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -262,7 +263,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:176]
    ↳ Parses `--exclude-callees`, overriding `excludeCallees`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -274,7 +275,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:75]
    ↳ Parses `--config`, which every command that loads a configuration requires.
-  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:128]
+  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
     └─> InputService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:178]
        ↳ Trims the configuration path, refusing an absent or blank one, and names the surface it came from.
@@ -287,7 +288,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:89]
    ↳ Parses `--directories`, a comma-separated list of project directories.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -299,7 +300,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:116]
    ↳ Parses `--addresses`, a comma-separated list of callable addresses.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -311,7 +312,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:126]
    ↳ Parses `--config`, which every command that loads a configuration requires.
-  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:128]
+  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
     └─> InputService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:178]
        ↳ Trims the configuration path, refusing an absent or blank one, and names the surface it came from.
@@ -324,7 +325,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:140]
    ↳ Parses `--directories`, a comma-separated list of project directories.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -336,7 +337,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:149]
    ↳ Parses `--entry-point-addresses`, overriding `entryPoints.addresses`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -348,7 +349,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:158]
    ↳ Parses `--entry-point-decorators`, overriding `entryPoints.decorators`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -360,7 +361,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:167]
    ↳ Parses `--exclude`, overriding `exclude`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -372,7 +373,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:176]
    ↳ Parses `--exclude-callees`, overriding `excludeCallees`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -384,7 +385,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 LimitsCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:63]
    ↳ Parses `--config`, which every command that loads a configuration requires.
-  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:128]
+  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
     └─> InputService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:178]
        ↳ Trims the configuration path, refusing an absent or blank one, and names the surface it came from.
@@ -397,7 +398,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:194]
    ↳ Parses `--config`, which every command that loads a configuration requires.
-  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:128]
+  └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
     └─> InputService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:178]
        ↳ Trims the configuration path, refusing an absent or blank one, and names the surface it came from.
@@ -410,7 +411,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:208]
    ↳ Parses `--directories`, a comma-separated list of project directories.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -422,7 +423,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:217]
    ↳ Parses `--entry-point-addresses`, overriding `entryPoints.addresses`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -434,7 +435,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:226]
    ↳ Parses `--entry-point-decorators`, overriding `entryPoints.decorators`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -446,7 +447,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:235]
    ↳ Parses `--exclude`, overriding `exclude`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -458,7 +459,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:244]
    ↳ Parses `--exclude-callees`, overriding `excludeCallees`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:80]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:76]
        ↳ Splits a comma-separated flag into trimmed, non-empty entries.
@@ -470,7 +471,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:187]
    ↳ Parses `--format`, carried through as written: the resolver that knows the formats refuses an unknown one.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -481,7 +482,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:198]
    ↳ Parses `--include-exports`, carried through as written like `--format`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -492,7 +493,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:208]
    ↳ Parses `--include-orphans`, overriding the entry-point rule.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -503,7 +504,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 BreadthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:217]
    ↳ Parses `--include-tests`, overriding the entry-point rule.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -514,7 +515,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.parseOutput(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:116]
    ↳ Parses the file the report is written to.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -525,7 +526,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:187]
    ↳ Parses `--format`, carried through as written: the resolver that knows the formats refuses an unknown one.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -536,7 +537,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:198]
    ↳ Parses `--include-exports`, carried through as written like `--format`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -547,7 +548,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:208]
    ↳ Parses `--include-orphans`, overriding the entry-point rule.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -558,7 +559,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 DepthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:217]
    ↳ Parses `--include-tests`, overriding the entry-point rule.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -569,7 +570,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:255]
    ↳ Parses `--format`, which decides what the run prints.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -580,7 +581,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:266]
    ↳ Parses `--include-exports`, carried through as written like `--format`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -591,7 +592,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:276]
    ↳ Parses `--include-orphans`, overriding the entry-point rule.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -602,7 +603,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:285]
    ↳ Parses `--include-tests`, overriding the entry-point rule.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -613,7 +614,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseJson(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:294]
    ↳ Parses `--json`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -624,7 +625,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMarkdown(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:304]
    ↳ Parses `--markdown`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -635,7 +636,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMaximumCallableBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:317]
    ↳ Parses `--maximum-callable-breadth`, overriding `limits.maximumCallableBreadth`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -646,7 +647,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMaximumCallableDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:328]
    ↳ Parses `--maximum-callable-depth`, overriding `limits.maximumCallableDepth`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -657,7 +658,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMaximumComponentBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:339]
    ↳ Parses `--maximum-component-breadth`, overriding its configured React limit.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -668,7 +669,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMaximumComponentDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:350]
    ↳ Parses `--maximum-component-depth`, overriding its configured React limit.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -679,7 +680,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMaximumDomBreadth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:361]
    ↳ Parses `--maximum-dom-breadth`, overriding its configured React limit.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -690,7 +691,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMaximumDomDepth(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:370]
    ↳ Parses `--maximum-dom-depth`, overriding its configured React limit.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -701,7 +702,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMermaid(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:379]
    ↳ Parses `--mermaid`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:85]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:86]
        ↳ Trims an optional string option, treating blank as absent.
@@ -712,7 +713,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 main(): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:14]
    ↳ Bootstraps the CLI. nest-commander's default handler leaves the exit code at zero, so errors are routed to…
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.constants.ts:12]
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.constants.ts:10]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 
@@ -736,10 +737,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeasureCommand.deliver` | 5 | `RunService.render`, `MeasureCommand.reportRejection`, `RunService.sync`, `MeasureCommand.logFinish`, `ReportFindingsService.reportFindings` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:59` |
 | `BreadthCommand.run` | 3 | `BreadthCommand.printBreadth`, `readRefusalHeadline`, `BreadthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:229` |
 | `DepthCommand.run` | 3 | `DepthCommand.printDepth`, `readRefusalHeadline`, `DepthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:229` |
-| `RenderLimitsService.renderTable` | 3 | `RenderLimitsService.renderRow`, `RenderLimitsService.map(…)`, `RenderLimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:49` |
+| `RenderLimitsService.renderTable` | 3 | `RenderLimitsService.renderRow`, `RenderLimitsService.map(…)`, `RenderLimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:37` |
 | `BreadthCommand.resolveAddresses` | 2 | `ConfigurationService.promptForAutocompleteMultiselect`, `AddressLookupService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:95` |
 | `DepthCommand.resolveAddresses` | 2 | `ConfigurationService.promptForAutocompleteMultiselect`, `AddressLookupService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:95` |
-| `RenderLimitsService.map(…)` | 2 | `RenderLimitsService.renderRow`, `RenderLimitsService.renderProject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:53` |
 | `MeasureCommand.rejectCommandLine` | 2 | `buildArgumentMessage`, `MeasureCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:134` |
 | `MeasureCommand.reportRefusal` | 2 | `readRefusalHeadline`, `MeasureCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:160` |
 | `MeasureCommand.reportRejection` | 2 | `MeasureCommand.reject`, `readRejectionHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:171` |
@@ -769,7 +769,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DepthCommand.parseIncludeExports` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:198` |
 | `DepthCommand.parseIncludeOrphans` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:208` |
 | `DepthCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:217` |
-| `RenderLimitsService.render` | 1 | `RenderLimitsService.renderTable` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:67` |
+| `RenderLimitsService.map(…)` | 1 | `RenderLimitsService.renderRow` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:41` |
+| `RenderLimitsService.render` | 1 | `RenderLimitsService.renderTable` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:55` |
 | `LimitsCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:63` |
 | `MeasureCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:194` |
 | `MeasureCommand.parseDirectories` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:208` |

@@ -6,7 +6,7 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-cli`, deepest 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 40 |
+| Callables | 39 |
 | Files | 20 |
 | Calls traced | 24 |
 | Call stacks | 12 |
@@ -30,7 +30,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.run(passedParameters: string[], options: CompareRunOptions): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:136]
    ↳ Lists what changed since the base. `report` is called here to limit call depth.
-  └─> ChangesService.report(args: ReportChangesArguments): Promise<BranchReport> [projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:192]
+  └─> ChangesService.report(args: ReportChangesArguments): Promise<BranchReport> [projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:247]
      ↳ Lists what the branch changed since it left `base`, and measures every touched project on both sides.
     └─> ClassificationService.classify(args: ClassifyArguments): Classification [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:245]
        ↳ Compares the items of the two sides. Both searches must have been given the same changed paths.

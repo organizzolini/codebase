@@ -39,7 +39,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Reads the lexico API within a time limit, failing in words a reader may see.
           └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
              ↳ A refusal as it is; any other failure in words that name no host.
-            └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+            └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
                ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -55,7 +55,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Reads the lexico API within a time limit, failing in words a reader may see.
         └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
            ↳ A refusal as it is; any other failure in words that name no host.
-          └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+          └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
              ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -90,7 +90,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Reads the lexico API within a time limit, failing in words a reader may see.
         └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
            ↳ A refusal as it is; any other failure in words that name no host.
-          └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+          └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
              ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -188,7 +188,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the lexico API within a time limit, failing in words a reader may see.
       └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
          ↳ A refusal as it is; any other failure in words that name no host.
-        └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+        └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
            ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -202,7 +202,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the lexico API within a time limit, failing in words a reader may see.
       └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
          ↳ A refusal as it is; any other failure in words that name no host.
-        └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+        └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
            ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -214,7 +214,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
        ↳ A refusal as it is; any other failure in words that name no host.
-      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -247,7 +247,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
        ↳ A refusal as it is; any other failure in words that name no host.
-      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -272,7 +272,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
        ↳ A refusal as it is; any other failure in words that name no host.
-      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -285,7 +285,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
        ↳ A refusal as it is; any other failure in words that name no host.
-      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -393,7 +393,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
        ↳ A refusal as it is; any other failure in words that name no host.
-      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:66]
+      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
@@ -1221,7 +1221,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 getRouter(): Router<typeof routeTree> [projects/lexico/lexico-web/src/router.tsx:13]
    ↳ Creates the application router, which TanStack Start calls once per request on the server and once on the client.
-  └─> createQueryClient(): QueryClient [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:46]
+  └─> createQueryClient(): QueryClient [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:51]
      ↳ Makes the client that keeps each read, shares those in flight and retries what may pass.
 ```
 
@@ -1297,7 +1297,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `recordSearch` | 2 | `capped`, `filter(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:67` |
 | `recordLookup` | 2 | `capped`, `filter(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:94` |
 | `readFacet` | 2 | `readApi`, `toApiQuery` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-reads/use-dictionary-reads.ts:88` |
-| `toApiQuery` | 2 | `toQueryInput`, `filter(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-reads/use-dictionary-reads.ts:106` |
+| `toApiQuery` | 2 | `toQueryInput`, `filter(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-reads/use-dictionary-reads.ts:108` |
 | `useFormLoader` | 2 | `useLexemeResults`, `useCallback(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-form-loader/use-form-loader.ts:20` |
 | `loader` | 2 | `catch(…)`, `toCatalogOptions` | `projects/lexico/lexico-web/src/routes/dictionary/route.tsx:53` |
 | `RoutePage` | 2 | `useCatalogQuery`, `toCatalogOptions` | `projects/lexico/lexico-web/src/routes/dictionary/route.tsx:75` |

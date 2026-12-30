@@ -126,17 +126,17 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> AttributesService.keep(…)(): Promise<ReadonlyMap<string, EnumerransBucketEntity[]>> [projects/enumerrans/enumerrans-api/src/modules/attributes/attributes.service.ts:61]
     └─> AttributesService.bucketValues(): Promise<ReadonlyMap<string, EnumerransBucketEntity[]>> [projects/enumerrans/enumerrans-api/src/modules/attributes/attributes.service.ts:95]
        ↳ Each bucket set's values, from one statement over every set.
-      └─> AnalyticalIngestService.query(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:322]
-         ↳ Runs one statement on `<schema>_analytical`, capped, spilled and sorted, in one transaction, singly per process.
-        └─> AnalyticalIngestService.queryInTransaction(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:103]
-           ↳ Runs the statement in a transaction, repairing the session on failure.
-          └─> AnalyticalIngestService.repairSession(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:157]
-             ↳ Rolls back, then recycles DuckDB; a session either fails on is destroyed.
-            └─> AnalyticalIngestService.attempt(…)(): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:170]
-              └─> AnalyticalIngestService.recycleWithinDeadline(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:138]
-                 ↳ Recycles the session's DuckDB, failing when that hangs: ending the connection is then what frees the query's place.
-                └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:140]
-                  └─> AnalyticalIngestService.setTimeout(…)(): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:141]
+      └─> AnalyticalIngestService.query(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:326]
+         ↳ Runs one statement on `<schema>_analytical`, capped and sorted, once a place all APIs share is free.
+        └─> AnalyticalIngestService.transaction(…)(place: EntityManager): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:333]
+          └─> AnalyticalIngestService.queryInTransaction(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:114]
+             ↳ Runs the statement in a transaction, repairing the session on failure.
+            └─> AnalyticalIngestService.repairSession(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:165]
+               ↳ Rolls back, then recycles DuckDB; a session either fails on is destroyed.
+              └─> AnalyticalIngestService.attempt(…)(): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:178]
+                └─> AnalyticalIngestService.recycleWithinDeadline(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:149]
+                   ↳ Recycles the session's DuckDB, failing when that hangs: ending the connection is then what frees the query's place.
+                  └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:154]
 ```
 
 **5. `NumberResolver.number`** — depth ≥ 8 · decorated-method

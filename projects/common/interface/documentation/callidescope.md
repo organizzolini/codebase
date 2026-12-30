@@ -6,7 +6,7 @@ Call stacks traced through `projects/common/interface`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 211 |
+| Callables | 210 |
 | Files | 43 |
 | Calls traced | 104 |
 | Call stacks | 23 |
@@ -244,7 +244,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 main(): Promise<void> [projects/common/interface/src/interface.main.ts:11]
    ↳ Bootstraps the interface command line, which an API's `schema` target runs by path.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/interface/src/interface.constants.ts:12]
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/interface/src/interface.constants.ts:10]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 

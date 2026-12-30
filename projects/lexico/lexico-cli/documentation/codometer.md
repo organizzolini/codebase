@@ -11,7 +11,7 @@
 
 ### Measured Targets
 
-![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-249.18_kB_gzip-6b7280?style=flat-square)
+![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-249.56_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
@@ -205,20 +205,20 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-13-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-6557-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-6573-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-9-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-37-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-34-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-39-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-37-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-2117-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-34-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-187-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-2120-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-37-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-190-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-10-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-392-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-40-059669?style=flat-square)
+![Links](https://img.shields.io/badge/Links-42-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-52-dc2626?style=flat-square)
 ![Inline Code](https://img.shields.io/badge/Inline_Code-1662-ef4444?style=flat-square)

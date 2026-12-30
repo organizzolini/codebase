@@ -13,6 +13,7 @@ graph LR
   coinagerie_nx["coinagerie-nx"]
   coinagerie_output["coinagerie-output"]
   configuration["configuration"]
+  observability["observability"]
   processes["processes"]
   testing["testing"]
   coinagerie_nx --> coinagerie_core
@@ -20,6 +21,7 @@ graph LR
   coinagerie_nx --> coinagerie_interface
   coinagerie_nx --> coinagerie_output
   coinagerie_nx --> configuration
+  coinagerie_nx --> observability
   coinagerie_nx --> processes
   coinagerie_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -40,12 +42,13 @@ flowchart LR
   ComparisonModule
   ComparisonReportModule
   ConfigurationModule
+  ConfigurationSourcesModule
   CreatedRowsModule
   DeliveryModule
   DiscoveryModule
   ExecutionModule
+  FileChangesModule
   FoldingModule
-  IgnoredFilesModule
   JsonModule
   LanguagesModule
   LexicalLanguagesModule
@@ -66,13 +69,14 @@ flowchart LR
   SidesModule
   SnapshotsModule
   TargetsModule
+  TaskOutputsModule
   TypescriptModule
   VocabularyModule
   WordsModule
   WorkspaceProjectModule
   YamlModule
+  AffectedProjectsModule --> FileChangesModule
   AffectedProjectsModule --> NxModule
-  AffectedProjectsModule --> SnapshotsModule
   BranchComparisonModule --> ComparisonModule
   BranchComparisonModule --> ProjectMovesModule
   BranchComparisonModule --> SidesModule
@@ -87,7 +91,7 @@ flowchart LR
   DeliveryModule --> JsonModule
   DeliveryModule --> MarkdownModule
   DeliveryModule --> ReconciliationModule
-  IgnoredFilesModule --> ExecutionModule
+  FileChangesModule --> SnapshotsModule
   LanguagesModule --> LexicalLanguagesModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
@@ -116,7 +120,9 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   TargetsModule --> ConfigurationModule
-  TargetsModule --> IgnoredFilesModule
+  TargetsModule --> ConfigurationSourcesModule
+  TargetsModule --> TaskOutputsModule
+  TaskOutputsModule --> ExecutionModule
   VocabularyModule --> DiscoveryModule
   VocabularyModule --> FoldingModule
   VocabularyModule --> LanguagesModule
@@ -149,7 +155,6 @@ graph LR
   file_src_modules_compare_task_compare_task_service_ts["src/modules/compare-task/compare-task.service.ts"]
   file_src_modules_compare_task_compare_task_service_unit_test_ts["src/modules/compare-task/compare-task.service.unit.test.ts"]
   file_src_modules_compare_task_compare_task_types_ts["src/modules/compare-task/compare-task.types.ts"]
-  file_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts["src/modules/compare-task/modules/affected-projects/affected-projects.constants.ts"]
   file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts["src/modules/compare-task/modules/affected-projects/affected-projects.module.ts"]
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts["src/modules/compare-task/modules/affected-projects/affected-projects.service.ts"]
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts["src/modules/compare-task/modules/affected-projects/affected-projects.service.unit.test.ts"]
@@ -163,10 +168,6 @@ graph LR
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
-  file_src_modules_plugin_modules_ignored_files_ignored_files_constants_ts["src/modules/plugin/modules/ignored-files/ignored-files.constants.ts"]
-  file_src_modules_plugin_modules_ignored_files_ignored_files_module_ts["src/modules/plugin/modules/ignored-files/ignored-files.module.ts"]
-  file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts["src/modules/plugin/modules/ignored-files/ignored-files.service.ts"]
-  file_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts["src/modules/plugin/modules/ignored-files/ignored-files.service.unit.test.ts"]
   file_src_modules_plugin_modules_targets_targets_module_ts["src/modules/plugin/modules/targets/targets.module.ts"]
   file_src_modules_plugin_modules_targets_targets_service_ts["src/modules/plugin/modules/targets/targets.service.ts"]
   file_src_modules_plugin_modules_targets_targets_service_unit_test_ts["src/modules/plugin/modules/targets/targets.service.unit.test.ts"]
@@ -209,13 +210,13 @@ graph LR
   file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_compare_task_service_ts
   file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_compare_task_types_ts
-  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_compare_task_service_ts
   file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_testing_fake_workspace_ts
   file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_measure_task_measure_task_types_ts
   file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_options_options_constants_ts
@@ -224,18 +225,11 @@ graph LR
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_modules_ignored_files_ignored_files_module_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
-  file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_constants_ts
-  file_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
-  file_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts --> file_testing_fake_workspace_ts
-  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_module_ts
   file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_options_options_types_ts
-  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
   file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_types_ts
-  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
   file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_testing_fake_workspace_ts
@@ -252,7 +246,6 @@ graph LR
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_testing_fake_workspace_ts

@@ -57,8 +57,8 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:39]
    ↳ One page of the headings at a path, with the metrics selected.
-  └─> toApiQuery(…): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:97]
-     ↳ The API's query for one heading's page: the state without layout or display, what its view sets resolved, and the path.
+  └─> toApiQuery(views: readonly NumbersCatalogView[], state: QueryState): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:104]
+     ↳ The API's query for a page: the state without layout or display, and what its view sets resolved.
     └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
        ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
       └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
@@ -71,10 +71,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **4. `readRows`** — depth 4 · orphan-root
 
 ```text
-🚀 readRows(…): Promise<QueryRowsAnswer<{ tags: Array<string>; value: number; fields: Array<{ slug: string; value: number | null; }>; }>> [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:61]
+🚀 readRows(…): Promise<QueryRowsAnswer<{ tags: Array<string>; value: number; fields: Array<{ slug: string; value: number | null; }>; }>> [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:66]
    ↳ One page of the numbers at a path.
-  └─> toApiQuery(…): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:97]
-     ↳ The API's query for one heading's page: the state without layout or display, what its view sets resolved, and the path.
+  └─> toApiQuery(views: readonly NumbersCatalogView[], state: QueryState): QueryInput [projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:104]
+     ↳ The API's query for a page: the state without layout or display, and what its view sets resolved.
     └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
        ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
       └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
@@ -213,7 +213,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 getRouter(): Router<typeof routeTree> [projects/enumerrans/enumerrans-web/src/router.tsx:12]
    ↳ Creates the application router, which TanStack Start calls once per request on the server and once on the client.
-  └─> createQueryClient(): QueryClient [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:46]
+  └─> createQueryClient(): QueryClient [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:51]
      ↳ Makes the client that keeps each read, shares those in flight and retries what may pass.
 ```
 
@@ -240,7 +240,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `latestSortFacets` | 3 | `findLastIndex(…)`, `findLastIndex(…)`, `filter(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/numbers-page.utilities.ts:54` |
 | `NumberSequence` | 3 | `useStoredNumber`, `map(…)`, `map(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/components/number-sequence/number-sequence.tsx:24` |
 | `toUnknownError` | 2 | `some(…)`, `ApiError.constructor` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:125` |
-| `toApiQuery` | 2 | `toQueryInput`, `resolveView` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:97` |
+| `toApiQuery` | 2 | `toQueryInput`, `resolveView` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:104` |
 | `RouteFailure` | 2 | `useNumbersFailure`, `toError` | `projects/enumerrans/enumerrans-web/src/components/route-failure/route-failure.tsx:22` |
 | `loader` | 2 | `catch(…)`, `toCatalogOptions` | `projects/enumerrans/enumerrans-web/src/routes/index.tsx:36` |
 | `IndexPage` | 2 | `useCatalogQuery`, `toCatalogOptions` | `projects/enumerrans/enumerrans-web/src/routes/index.tsx:59` |
@@ -253,8 +253,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toGroupingFacets` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:54` |
 | `toTableColumns` | 1 | `map(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape.ts:109` |
 | `readFacet` | 1 | `toApiQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:39` |
-| `readRows` | 1 | `toApiQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:61` |
-| `resolveView` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:77` |
+| `readRows` | 1 | `toApiQuery` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:66` |
+| `resolveView` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.ts:84` |
 | `NumberList` | 1 | `map(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/components/number-list/number-list.tsx:20` |
 | `map(…)` | 1 | `filter(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/components/number-sequence/number-sequence.tsx:34` |
 | `map(…)` | 1 | `find(…)` | `projects/enumerrans/enumerrans-web/src/components/number-page/number-page.tsx:71` |

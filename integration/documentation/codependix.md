@@ -36,6 +36,8 @@ flowchart LR
   CollectCodometerBaselineModule
   CommentComparisonModule
   ComparisonDeliveryModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   ConventionalConfigIoModule
   ConventionalConfigModule
   ConventionalConfigValidatorsModule
@@ -44,6 +46,7 @@ flowchart LR
   DiscoveryModule
   EntriesModule
   ExecutionModule
+  FileChangesModule
   FileMovesModule
   GithubModule
   GitModule
@@ -76,6 +79,7 @@ flowchart LR
   SynchronizationModule
   TargetGroupsModule
   TaskDatabaseModule
+  TaskOutputsModule
   VerifyCodeqlModule
   VerifyTaskDatabaseModule
   VscodeExtensionsModule
@@ -88,10 +92,13 @@ flowchart LR
   CollectCodometerBaselineModule --> ProcessesModule
   CommentComparisonModule --> DescriptionSectionModule
   CommentComparisonModule --> ProcessesModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
   ConventionalConfigModule --> ConventionalConfigIoModule
   ConventionalConfigModule --> ConventionalConfigValidatorsModule
   ConventionalConfigValidatorsModule --> ConventionalConfigIoModule
   DescriptionSectionModule --> ProcessesModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -119,8 +126,11 @@ flowchart LR
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
   ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
   ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
   ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
@@ -134,6 +144,7 @@ flowchart LR
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
   ProcessesModule --> WorkspaceProjectModule
   PullRequestScreenshotsModule --> ProcessesModule
   RunAffectedModule --> ProcessesModule
@@ -162,6 +173,7 @@ flowchart LR
   SynchronizationModule --> SkillExclusionsModule
   SynchronizationModule --> VscodeExtensionsModule
   TargetGroupsModule --> ProcessesModule
+  TaskOutputsModule --> ExecutionModule
   VerifyCodeqlModule --> ProcessesModule
   VerifyTaskDatabaseModule --> TaskDatabaseModule
 ```

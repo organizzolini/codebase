@@ -4,8 +4,8 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-23376-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-1.00_MB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-23377-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-1.01_MB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-52-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-234-3178c6?style=flat-square)
 
@@ -32,8 +32,8 @@
 ![Constants](https://img.shields.io/badge/Constants-1477-dc2626?style=flat-square)
 ![Imports](https://img.shields.io/badge/Imports-1102-0284c7?style=flat-square)
 ![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-391-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-1089-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-1570-475569?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-1090-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-1571-475569?style=flat-square)
 ![TODO Comments](https://img.shields.io/badge/TODO_Comments-1-ca8a04?style=flat-square)
 
 ### Python
@@ -201,7 +201,7 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-5-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2195-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2207-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-1-7c3aed?style=flat-square)
 ![H2](https://img.shields.io/badge/H2-8-8b5cf6?style=flat-square)
 ![H3](https://img.shields.io/badge/H3-8-a78bfa?style=flat-square)

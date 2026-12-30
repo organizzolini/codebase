@@ -14,6 +14,7 @@ graph LR
   conformetry_interface["conformetry-interface"]
   conformetry_nx["conformetry-nx"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   conformetry_examples --> conformetry_nx
   conformetry_nx --> configuration
@@ -21,6 +22,7 @@ graph LR
   conformetry_nx --> conformetry_input
   conformetry_nx --> conformetry_interface
   conformetry_nx --> observability
+  conformetry_nx --> processes
   conformetry_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class conformetry_nx subject
@@ -34,7 +36,9 @@ graph LR
 flowchart LR
   AdapterModule
   BootstrapModule
+  CacheInputsModule
   ConfigurationModule
+  ConfigurationSourcesModule
   DifferencesModule
   FilesModule
   GenerationModule
@@ -84,9 +88,13 @@ flowchart LR
   ValidationFindingsModule
   ValidationModule
   ValidationScoringModule
+  WorkspaceProjectModule
   BootstrapModule --> GeneratorModule
   BootstrapModule --> OptionsModule
   BootstrapModule --> ProjectsModule
+  CacheInputsModule --> ConfigurationSourcesModule
+  CacheInputsModule --> InstanceDiscoveryModule
+  CacheInputsModule --> TemplateDiscoveryModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> InputPromptingModule
   ConfigurationModule --> InputSchemaModule
@@ -107,9 +115,9 @@ flowchart LR
   InstanceDiscoveryModule --> InstanceDiscoveryMatchingModule
   InstanceDiscoveryModule --> InstanceGroupModule
   InstanceDiscoveryModule --> TemplateDiscoveryModule
-  InstancesModule --> ConfigurationModule
   InstancesModule --> InstanceDiscoveryModule
   InstancesModule --> ScopeModule
+  InstancesModule --> WorkspaceProjectModule
   JsonComparisonModule --> RenderingModule
   JsonComparisonModule --> ScoringModule
   JsonModule --> JsonComparisonModule
@@ -138,9 +146,11 @@ flowchart LR
   PathsModule --> InstancesModule
   PathsModule --> ParentModule
   PathsModule --> PatternsModule
+  PathsModule --> ProjectsModule
   PathsModule --> ScopeModule
   PatternsModule --> InstanceDiscoveryModule
   PluginModule --> AdapterModule
+  PluginModule --> CacheInputsModule
   PluginModule --> ConfigurationModule
   PluginModule --> GeneratorModule
   PluginModule --> InstancesModule
@@ -150,6 +160,7 @@ flowchart LR
   PluginModule --> RunModule
   PluginModule --> ScopeModule
   PluginModule --> TemplateDiscoveryModule
+  ProjectsModule --> WorkspaceProjectModule
   PythonBridgeModule --> DifferencesModule
   PythonBridgeModule --> ScoringModule
   PythonModule --> PythonBridgeModule
@@ -218,6 +229,7 @@ graph LR
   file_src_modules_generator_modules_bootstrap_bootstrap_service_ts["src/modules/generator/modules/bootstrap/bootstrap.service.ts"]
   file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts["src/modules/generator/modules/bootstrap/bootstrap.service.unit.test.ts"]
   file_src_modules_instances_instances_module_ts["src/modules/instances/instances.module.ts"]
+  file_src_modules_instances_instances_service_integration_test_ts["src/modules/instances/instances.service.integration.test.ts"]
   file_src_modules_instances_instances_service_ts["src/modules/instances/instances.service.ts"]
   file_src_modules_instances_instances_service_unit_test_ts["src/modules/instances/instances.service.unit.test.ts"]
   file_src_modules_instances_instances_types_ts["src/modules/instances/instances.types.ts"]
@@ -234,6 +246,11 @@ graph LR
   file_src_modules_paths_paths_service_ts["src/modules/paths/paths.service.ts"]
   file_src_modules_paths_paths_service_unit_test_ts["src/modules/paths/paths.service.unit.test.ts"]
   file_src_modules_paths_paths_types_ts["src/modules/paths/paths.types.ts"]
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_constants_ts["src/modules/plugin/modules/cache-inputs/cache-inputs.constants.ts"]
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_module_ts["src/modules/plugin/modules/cache-inputs/cache-inputs.module.ts"]
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts["src/modules/plugin/modules/cache-inputs/cache-inputs.service.ts"]
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_unit_test_ts["src/modules/plugin/modules/cache-inputs/cache-inputs.service.unit.test.ts"]
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts["src/modules/plugin/modules/cache-inputs/cache-inputs.types.ts"]
   file_src_modules_plugin_modules_projects_projects_constants_ts["src/modules/plugin/modules/projects/projects.constants.ts"]
   file_src_modules_plugin_modules_projects_projects_module_ts["src/modules/plugin/modules/projects/projects.module.ts"]
   file_src_modules_plugin_modules_projects_projects_service_ts["src/modules/plugin/modules/projects/projects.service.ts"]
@@ -309,6 +326,8 @@ graph LR
   file_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_instances_instances_module_ts --> file_src_modules_instances_instances_service_ts
   file_src_modules_instances_instances_module_ts --> file_src_modules_scope_scope_module_ts
+  file_src_modules_instances_instances_service_integration_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_instances_instances_service_integration_test_ts --> file_src_plugin_context_utilities_ts
   file_src_modules_instances_instances_service_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_instances_instances_service_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_instances_instances_service_unit_test_ts --> file_src_modules_instances_instances_service_ts
@@ -325,28 +344,41 @@ graph LR
   file_src_modules_paths_paths_module_ts --> file_src_modules_instances_instances_module_ts
   file_src_modules_paths_paths_module_ts --> file_src_modules_paths_modules_patterns_patterns_module_ts
   file_src_modules_paths_paths_module_ts --> file_src_modules_paths_paths_service_ts
+  file_src_modules_paths_paths_module_ts --> file_src_modules_plugin_modules_projects_projects_module_ts
   file_src_modules_paths_paths_module_ts --> file_src_modules_scope_scope_module_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_instances_instances_service_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_paths_modules_patterns_patterns_service_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_paths_paths_constants_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_paths_paths_types_ts
+  file_src_modules_paths_paths_service_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_paths_paths_service_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_instances_instances_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_paths_modules_patterns_patterns_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_paths_paths_module_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_paths_paths_service_ts
+  file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_paths_paths_service_unit_test_ts --> file_src_modules_scope_scope_service_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_module_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts --> file_src_modules_generator_generator_constants_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_constants_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts
+  file_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts --> file_src_modules_generator_generator_types_ts
   file_src_modules_plugin_modules_projects_projects_module_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_plugin_modules_projects_projects_constants_ts
   file_src_modules_plugin_modules_projects_projects_service_ts --> file_src_modules_plugin_modules_projects_projects_types_ts
+  file_src_modules_plugin_modules_projects_projects_service_unit_test_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_plugin_modules_projects_projects_service_unit_test_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
+  file_src_modules_plugin_modules_projects_projects_types_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_adapter_adapter_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_generator_generator_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_instances_instances_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_paths_paths_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_projects_projects_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_scope_scope_module_ts
@@ -354,11 +386,14 @@ graph LR
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_adapter_adapter_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_generator_generator_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_generator_generator_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_generator_generator_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_instances_instances_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_paths_paths_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_projects_projects_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
@@ -367,7 +402,8 @@ graph LR
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_instances_instances_types_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_module_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
-  file_src_modules_plugin_plugin_types_ts --> file_src_modules_instances_instances_types_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_plugin_types_ts --> file_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_scope_scope_module_ts --> file_src_modules_scope_scope_service_ts
   file_src_modules_scope_scope_service_ts --> file_src_modules_instances_instances_types_ts

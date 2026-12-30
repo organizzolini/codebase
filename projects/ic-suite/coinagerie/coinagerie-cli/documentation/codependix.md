@@ -43,7 +43,6 @@ flowchart LR
   ComparisonLayoutModule
   ComparisonModule
   ComparisonReportModule
-  ConfigModule([ConfigModule])
   ConfigurationModule
   CreatedRowsModule
   DeliveryModule
@@ -150,13 +149,11 @@ graph LR
   file_testing_examples_ts["testing/examples.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
-  file_src_coinagerie_cli_main_end_to_end_test_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_examples_ts
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_run_command_ts
   file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_module_ts
   file_src_coinagerie_cli_module_ts --> file_src_coinagerie_cli_command_ts
-  file_src_coinagerie_cli_module_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_module_ts --> file_src_modules_compare_compare_module_ts
   file_src_coinagerie_cli_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_coinagerie_cli_repl_ts --> file_src_coinagerie_cli_module_ts

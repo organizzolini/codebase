@@ -8,7 +8,7 @@ Call stacks traced through `projects/ic-suite/codependix/codependix-cli`, deepes
 | --- | --- |
 | Callables | 56 |
 | Files | 20 |
-| Calls traced | 37 |
+| Calls traced | 38 |
 | Call stacks | 23 |
 | Deepest stack | 15 |
 | Stacks through recursion | 0 |
@@ -30,17 +30,17 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.run(passedParameters: string[], options?: MeasureCommandOptions): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:304]
    ↳ Runs what the command line asked for in the working directory, then logs what it found.
-  └─> RunService.measureWorkspace(options: MeasureCommandOptions, workingDirectory: string): Promise<MeasureRun> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:227]
+  └─> RunService.measureWorkspace(options: MeasureCommandOptions, workingDirectory: string): Promise<MeasureRun> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:228]
      ↳ Runs what the command line asked for. A refusal is the `rejection`; a fault is the `failure`.
     └─> RunService.runPasses(…): Promise<void> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:145]
        ↳ Runs a resolved mode's passes into `run`, then writes the combined output: every active graph's data, plus the boundary…
       └─> GraphRunService.exportGraphs(context: GraphRunContext): Promise<MeasureRunResult> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/graph-run.service.ts:103]
          ↳ Runs every configured graph export. Every pass is attempted, since the graph types are independent.
-        └─> GraphRunService.exportNxGraphs(context: GraphRunContext): Promise<GraphTypePassOutcome> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/graph-run.service.ts:162]
+        └─> GraphRunService.exportNxGraphs(context: GraphRunContext): Promise<GraphTypePassOutcome> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/graph-run.service.ts:157]
            ↳ Exports the Nx graphs: each project's Neighborhood, then the Workspace Graph.
-          └─> ProjectGraphsService.exportNxProjectsGraphs(context: GraphRunContext): Promise<GraphRunOutcome> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.service.ts:161]
+          └─> ProjectGraphsService.exportNxProjectsGraphs(context: GraphRunContext): Promise<GraphRunOutcome> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.service.ts:179]
              ↳ Exports the Nx Neighborhood of every included project.
-            └─> ProjectGraphsService.exportProjects(…): Promise<GraphRunOutcome> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.service.ts:53]
+            └─> ProjectGraphsService.exportProjects(…): Promise<GraphRunOutcome> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.service.ts:52]
                ↳ Exports the graph of every project whose configuration names a destination.
               └─> DeliveryService.deliverGraphOutput(args: DeliverGraphOutputArguments): ProjectRunResult [projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:403]
                  ↳ Delivers whichever destinations a resolved graph output names.
@@ -60,7 +60,37 @@ What this project is judged against, as declared in its own `callidescope.config
                                ↳ Opening marker of a named anchor, unlike conformetry's markers.
 ```
 
-**2. `CompareCommand.run`** — depth ≥ 13 · decorated-method
+**2. `PathCommand.run`** — depth ≥ 14 · decorated-method
+
+```text
+🚀 PathCommand.run(passedParameters: string[], options?: PathCommandOptions): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:175]
+   ↳ Runs the path query in the working directory, then prints its report or logs why it could not.
+  └─> RunService.findPath(…): Promise<PathRun> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:185]
+     ↳ Finds the shortest connecting path between two nodes across the active graph levels.
+    └─> PathQueryService.query(args: PathQueryArguments): Promise<CombinedPathResults> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/path-query/path-query.service.ts:120]
+       ↳ Queries every enabled graph type for a connecting path between two nodes.
+      └─> PathQueryService.queryNestjsModules(args: PathQueryArguments): Promise<null | string[]> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/path-query/path-query.service.ts:38]
+         ↳ Queries the NestJS modules workspace graph for a path between two modules.
+        └─> MeasurementService.measureNestjsModules(…): Promise<NestjsModulesWorkspaceGraph> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/measurement/measurement.service.ts:291]
+           ↳ The module imports of every NestJS project, as one graph.
+          └─> MeasurementService.listNestjsProjects(…): Measured<NestjsProject, Promise<BuiltModuleGraph>>[] [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/measurement/measurement.service.ts:182]
+             ↳ The NestJS projects, each with its own module graph to read.
+            └─> NestjsProjectService.discoverProjects(…): NestjsProject[] [projects/ic-suite/codependix/codependix-core/src/modules/nestjs-project/nestjs-project.service.ts:190]
+               ↳ Keeps the NestJS projects, in input order, and describes each one.
+              └─> NestjsProjectService.filter(…)(project: TaggedProject): boolean [projects/ic-suite/codependix/codependix-core/src/modules/nestjs-project/nestjs-project.service.ts:198]
+                └─> NestjsSourceService.isNestjsProject(…): boolean [projects/ic-suite/codependix/codependix-input/src/modules/nestjs-source/nestjs-source.service.ts:158]
+                   ↳ Whether a project is a NestJS one, by its tag or by what it contains.
+                  └─> NestjsSourceService.holdsNestjs(project: ProjectFolder, workingDirectory: string): boolean [projects/ic-suite/codependix/codependix-input/src/modules/nestjs-source/nestjs-source.service.ts:61]
+                     ↳ Whether a project is one by its own manifest, or by an import of NestJS that a manifest above or its development…
+                    └─> NestjsSourceService.readListing(folder: string): NestjsListing [projects/ic-suite/codependix/codependix-input/src/modules/nestjs-source/nestjs-source.service.ts:117]
+                       ↳ How a folder's manifest lists NestJS.
+                      └─> NestjsSourceService.some(…)(names: Record<string, unknown>): boolean [projects/ic-suite/codependix/codependix-input/src/modules/nestjs-source/nestjs-source.service.ts:125]
+                        └─> isListed(names: object): boolean [projects/ic-suite/codependix/codependix-input/src/modules/nestjs-source/nestjs-source.constants.ts:52]
+                           ↳ Whether a manifest's dependencies list NestJS.
+                          └─> some(…)(name: string): boolean [projects/ic-suite/codependix/codependix-input/src/modules/nestjs-source/nestjs-source.constants.ts:53]
+```
+
+**3. `CompareCommand.run`** — depth ≥ 13 · decorated-method
 
 ```text
 🚀 CompareCommand.run(passedParameters: string[], options: CompareCommandOptions): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:122]
@@ -84,34 +114,6 @@ What this project is judged against, as declared in its own `callidescope.config
                         └─> ComparisonReportService.replaceAll(…)(character: string): string [projects/ic-suite/codependix/codependix-output/src/modules/reporting/modules/comparison-report/comparison-report.service.ts:163]
 ```
 
-**3. `PathCommand.run`** — depth ≥ 13 · decorated-method
-
-```text
-🚀 PathCommand.run(passedParameters: string[], options?: PathCommandOptions): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:175]
-   ↳ Runs the path query in the working directory, then prints its report or logs why it could not.
-  └─> RunService.findPath(…): Promise<PathRun> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:184]
-     ↳ Finds the shortest connecting path between two nodes across the active graph levels.
-    └─> RunService.guardRefusal(…)(): Promise<GraphRunContext> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:212]
-      └─> RunService.resolveContext(…): Promise<GraphRunContext> [projects/ic-suite/codependix/codependix-core/src/modules/run/run.service.ts:121]
-         ↳ Resolves the context every pass reads, from the configuration this run was given.
-        └─> RunContextService.build(…): Promise<GraphRunContext> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/run-context/run-context.service.ts:193]
-           ↳ Reads the configuration and project graph a run acts on. Called once per run, so every pass shares the one read.
-          └─> RunContextService.resolveProjectSets(…): Pick<GraphRunContext, "buildProjects" | "selectedProjects"> [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/run-context/run-context.service.ts:147]
-             ↳ Resolves the selection a run judges and the build set.
-            └─> RunContextService.selectProjects(…): NxProject[] [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/run-context/run-context.service.ts:173]
-               ↳ Narrows every project to the `--projects` and `--tags` selection.
-              └─> RunContextService.filter(…)(project: NxProject): boolean [projects/ic-suite/codependix/codependix-core/src/modules/run/modules/run-context/run-context.service.ts:178]
-                └─> ConfigurationService.isProjectSelected(args: ProjectSelectionArguments): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:190]
-                   ↳ Whether a project is in the command line's selection.
-                  └─> ConfigurationService.isProjectNamedOnCommandLine(args: ProjectSelectionArguments): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:71]
-                     ↳ Whether `--projects` or `--tags` names a project.
-                    └─> ConfigurationService.matchesAnyName(projectName: string, projectRoot: string | undefined, globs: string[]): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:91]
-                       ↳ Whether a project's name or its root matches at least one glob.
-                      └─> ConfigurationService.matchesAnyGlob(projectName: string, globs: string[]): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:86]
-                         ↳ Whether a project's name matches at least one of a list of globs.
-                        └─> ConfigurationService.some(…)(glob: string): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:87]
-```
-
 <details>
 <summary>20 more call stacks</summary>
 
@@ -120,7 +122,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseDirectory(value: string | undefined): string [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:131]
    ↳ Parses the directory whose Nx workspace this run reads.
-  └─> ConfigurationService.parsePathOption(value: string | undefined): string [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:309]
+  └─> ConfigurationService.parsePathOption(value: string | undefined): string [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:315]
      ↳ Parses a path option that falls back to the working directory.
     └─> InputService.parsePathOption(value: string | undefined): string [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:53]
        ↳ Parses a path option, defaulting to the working directory.
@@ -133,7 +135,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:142]
    ↳ Parses `--exclude`, overriding the configured `exclude`. Refused later when the configuration never declared `exclude`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:294]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:300]
      ↳ Parses a comma-separated list, dropping blanks. Forwarded here, since `ConfigurationService` is the one public service.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:27]
        ↳ Parses a comma-separated list, dropping blank entries.
@@ -145,7 +147,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseInclude(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:176]
    ↳ Parses `--include`, a comma-separated list of globs overriding the configured `include`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:294]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:300]
      ↳ Parses a comma-separated list, dropping blanks. Forwarded here, since `ConfigurationService` is the one public service.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:27]
        ↳ Parses a comma-separated list, dropping blank entries.
@@ -157,7 +159,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseDirectory(value: string | undefined): string [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:59]
    ↳ Parses the directory whose Nx workspace this run reads.
-  └─> ConfigurationService.parsePathOption(value: string | undefined): string [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:309]
+  └─> ConfigurationService.parsePathOption(value: string | undefined): string [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:315]
      ↳ Parses a path option that falls back to the working directory.
     └─> InputService.parsePathOption(value: string | undefined): string [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:53]
        ↳ Parses a path option, defaulting to the working directory.
@@ -170,7 +172,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:68]
    ↳ Parses `--exclude`, a comma-separated list of globs overriding the configured `exclude`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:294]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:300]
      ↳ Parses a comma-separated list, dropping blanks. Forwarded here, since `ConfigurationService` is the one public service.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:27]
        ↳ Parses a comma-separated list, dropping blank entries.
@@ -182,7 +184,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseInclude(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:100]
    ↳ Parses `--include`, a comma-separated list of globs overriding the configured `include`.
-  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:294]
+  └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:300]
      ↳ Parses a comma-separated list, dropping blanks. Forwarded here, since `ConfigurationService` is the one public service.
     └─> InputService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:27]
        ↳ Parses a comma-separated list, dropping blank entries.
@@ -194,7 +196,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.parseConfig(value: string | undefined): string [projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:63]
    ↳ Parses `--config`, which every command that loads a configuration requires.
-  └─> ConfigurationService.requireConfigurationPath(configurationPath: string | undefined, surface: string): string [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:316]
+  └─> ConfigurationService.requireConfigurationPath(configurationPath: string | undefined, surface: string): string [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:322]
      ↳ Returns the main configuration path, refusing a missing or blank one. `surface` names its source in the refusal.
     └─> ConfigurationPathRequiredError.constructor(surface: string): ConfigurationPathRequiredError [projects/ic-suite/codependix/codependix-interface/src/modules/codependix-interface/codependix-interface.constants.ts:52]
 ```
@@ -204,7 +206,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.parseOutput(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:94]
    ↳ Parses the file the report is written to.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -215,7 +217,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseConfig(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:107]
    ↳ Parses the required configuration path from command-line input.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -226,7 +228,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:163]
    ↳ Parses what `--format` prints to standard output. Validated later by `CombinedOutputService.resolveFormat`.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -237,7 +239,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseJsonOutput(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:189]
    ↳ Parses `--json-output`, the path to write every active graph type's combined JSON data to, keyed by graph type name.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -248,7 +250,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseMarkdownOutput(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:202]
    ↳ Parses `--markdown-output`, the path to write every active graph type's combined, anchor-spliced Markdown diagram to.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -259,7 +261,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseProjects(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:272]
    ↳ Parses the projects a run selects, replacing `include`. Narrows the printed Workspace Graph and boundary gate.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -270,7 +272,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseTags(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:285]
    ↳ Parses the Nx tags a run exports for, matched exactly against a project's own tags.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -281,7 +283,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 MeasureCommand.parseWrite(value: boolean | undefined): boolean [projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:295]
    ↳ Parses the `--write` flag from command-line input.
-  └─> ConfigurationService.parseFlagOption(value: boolean | undefined): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:299]
+  └─> ConfigurationService.parseFlagOption(value: boolean | undefined): boolean [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:305]
      ↳ Parses a valueless boolean flag, which is present or it is not.
     └─> InputService.parseFlagOption(value: boolean | undefined): boolean [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:39]
        ↳ Parses a valueless boolean flag: present means true.
@@ -292,7 +294,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseConfig(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:49]
    ↳ Parses the required configuration path from command-line input.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -303,7 +305,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:91]
    ↳ Parses what `--format` prints to standard output. Defaults to Markdown when the flag was left off entirely.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -314,7 +316,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseProjects(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:155]
    ↳ Parses the projects a query searches across.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -325,7 +327,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PathCommand.parseTags(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:165]
    ↳ Parses the Nx tags a query searches across, matched exactly against project tags.
-  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:304]
+  └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/configuration/configuration.service.ts:310]
      ↳ Trims an optional string option, treating blank as absent.
     └─> InputService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/codependix/codependix-input/src/modules/input/input.service.ts:44]
        ↳ Trims an optional string option, treating blank as absent.
@@ -334,9 +336,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **23. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:14]
-   ↳ Bootstraps the CLI. Stdout belongs to the result, so every diagnostic goes to stderr, set before anything logs.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.constants.ts:12]
+🚀 main(): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:18]
+   ↳ Bootstraps the CLI, logging to stderr since stdout is the result.
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.constants.ts:10]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 
@@ -356,6 +358,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `PathCommand.run` | 3 | `RunService.findPath`, `ReportingService.reportRejection`, `ReportingService.reportFailure` | `projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:175` |
+| `main` | 2 | `createCommandFactoryOptions`, `write(…)` | `projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:18` |
 | `CompareCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:63` |
 | `CompareCommand.parseOutput` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:94` |
 | `MeasureCommand.parseConfig` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:107` |
@@ -375,7 +378,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PathCommand.parseInclude` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:100` |
 | `PathCommand.parseProjects` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:155` |
 | `PathCommand.parseTags` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:165` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:14` |
 
 </details>
 <!-- callidescope:end -->

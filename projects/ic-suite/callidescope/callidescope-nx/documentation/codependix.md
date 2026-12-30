@@ -60,7 +60,9 @@ flowchart LR
   ComponentTemplatesModule
   ComponentTreeModule
   ConfigurationFileModule
+  ConfigurationInputsModule
   ConfigurationModule
+  ConfigurationSourcesModule
   DocumentationModule
   DomGraphModule
   DomMeasurementModule
@@ -69,10 +71,12 @@ flowchart LR
   EntriesModule
   ExecutionModule
   ExternalModule
+  FileChangesModule
   FileMovesModule
   FlagResolutionModule
   GraphDepthModule
   GraphModule
+  InferredProjectsModule
   InputModule
   LinksModule
   LoggerModule([LoggerModule])
@@ -106,6 +110,8 @@ flowchart LR
   SymbolResolutionModule
   TagsModule
   TargetsModule
+  TaskOutputsModule
+  TracedProjectsModule
   VerdictModule
   WorkspaceModule
   WorkspaceProjectModule
@@ -121,8 +127,10 @@ flowchart LR
   AddressModule --> ScopeModule
   AddressReportModule --> ReportModule
   AffectedProjectsModule --> ConfigurationModule
+  AffectedProjectsModule --> FileChangesModule
   AffectedProjectsModule --> NxModule
-  AffectedProjectsModule --> SnapshotsModule
+  AffectedProjectsModule --> TracedProjectsModule
+  AffectedProjectsModule --> WorkspaceModule
   BranchComparisonModule --> ComparisonModule
   BranchComparisonModule --> FileMovesModule
   BranchComparisonModule --> ProjectMovesModule
@@ -146,6 +154,7 @@ flowchart LR
   CallidescopeModule --> ProgramModule
   CallidescopeModule --> ProjectReportsModule
   CallidescopeModule --> ReportBuilderModule
+  CallidescopeModule --> TracedProjectsModule
   CallidescopeModule --> WorkspaceModule
   CallStacksModule --> CallablesModule
   CallStacksModule --> GraphModule
@@ -164,6 +173,8 @@ flowchart LR
   ComponentTemplatesModule --> CallablesModule
   ComponentTemplatesModule --> TagsModule
   ComponentTreeModule --> ComponentChildrenModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
   ConfigurationModule --> ConfigurationFileModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> ProjectConfigurationModule
@@ -179,6 +190,7 @@ flowchart LR
   EdgesModule --> WorkspaceModule
   EntriesModule --> CallablesModule
   EntriesModule --> PackageExportsModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GraphModule --> CallableBreadthModule
   GraphModule --> CallableDepthModule
@@ -188,6 +200,9 @@ flowchart LR
   GraphModule --> GraphDepthModule
   GraphModule --> ReactGraphModule
   GraphModule --> StronglyConnectedComponentsModule
+  InferredProjectsModule --> TracedProjectsModule
+  InferredProjectsModule --> WorkspaceModule
+  InferredProjectsModule --> WorkspaceProjectModule
   MainModule --> AddressModule
   MainModule --> CompareTaskModule
   MainModule --> MeasureTaskModule
@@ -203,7 +218,9 @@ flowchart LR
   PackageExportsModule --> ProgramModule
   PackageExportsModule --> WorkspaceModule
   PluginModule --> CallidescopeModule
+  PluginModule --> ConfigurationInputsModule
   PluginModule --> ConfigurationModule
+  PluginModule --> InferredProjectsModule
   PluginModule --> OptionsModule
   PluginModule --> ProjectsModule
   PluginModule --> PublishModule
@@ -212,8 +229,6 @@ flowchart LR
   PluginModule --> RunModule
   PluginModule --> TargetsModule
   PluginModule --> VerdictModule
-  PluginModule --> WorkspaceModule
-  PluginModule --> WorkspaceProjectModule
   ProgramModule --> WorkspaceModule
   ProjectConfigurationModule --> ConfigurationFileModule
   PublishModule --> CallidescopeModule
@@ -243,6 +258,9 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SymbolResolutionModule --> ClassesModule
+  TaskOutputsModule --> ExecutionModule
+  TracedProjectsModule --> ConfigurationModule
+  TracedProjectsModule --> WorkspaceModule
   VerdictModule --> ProjectReportsModule
   WorkspaceModule --> ExecutionModule
   WriteDestinationsModule --> OutputJsonModule
@@ -300,6 +318,10 @@ graph LR
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_module_ts["src/modules/plugin/modules/inferred-projects/inferred-projects.module.ts"]
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts["src/modules/plugin/modules/inferred-projects/inferred-projects.service.ts"]
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts["src/modules/plugin/modules/inferred-projects/inferred-projects.service.unit.test.ts"]
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_types_ts["src/modules/plugin/modules/inferred-projects/inferred-projects.types.ts"]
   file_src_modules_plugin_modules_publish_publish_module_ts["src/modules/plugin/modules/publish/publish.module.ts"]
   file_src_modules_plugin_modules_publish_publish_service_ts["src/modules/plugin/modules/publish/publish.service.ts"]
   file_src_modules_plugin_modules_publish_publish_service_unit_test_ts["src/modules/plugin/modules/publish/publish.service.unit.test.ts"]
@@ -394,12 +416,12 @@ graph LR
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_compare_task_types_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_compare_task_service_ts
   file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_options_options_service_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
+  file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_options_options_module_ts
@@ -423,6 +445,16 @@ graph LR
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_module_ts --> file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_src_modules_plugin_modules_inferred_projects_inferred_projects_types_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts --> file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_inferred_projects_inferred_projects_types_ts --> file_src_modules_options_options_types_ts
   file_src_modules_plugin_modules_publish_publish_module_ts --> file_src_modules_plugin_modules_publish_publish_service_ts
   file_src_modules_plugin_modules_publish_publish_module_ts --> file_src_modules_plugin_modules_verdict_verdict_module_ts
   file_src_modules_plugin_modules_publish_publish_service_ts --> file_src_modules_plugin_modules_publish_publish_types_ts
@@ -446,6 +478,7 @@ graph LR
   file_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_inferred_projects_inferred_projects_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_publish_publish_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_report_outputs_report_outputs_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_targets_targets_module_ts
@@ -455,13 +488,14 @@ graph LR
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_report_outputs_report_outputs_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_verdict_verdict_service_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_projects_projects_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_report_outputs_report_outputs_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_verdict_verdict_service_ts

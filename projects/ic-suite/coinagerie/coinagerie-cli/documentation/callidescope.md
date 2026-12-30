@@ -6,7 +6,7 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-cli`, deepes
 
 | Measure | Value |
 | --- | --- |
-| Callables | 33 |
+| Callables | 32 |
 | Files | 20 |
 | Calls traced | 15 |
 | Call stacks | 3 |
@@ -28,7 +28,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `MeasureCommand.run`** — depth ≥ 13 · decorated-method
 
 ```text
-🚀 MeasureCommand.run(directories: string[], options?: MeasureCommandOptions): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:186]
+🚀 MeasureCommand.run(directories: string[], options?: MeasureCommandOptions): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:187]
    ↳ Runs what the command line asked for, then says what it found.
   └─> RunService.measureDirectory(options: MeasureOptions, workingDirectory: string): Promise<MeasureResult> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:334]
      ↳ Collects the vocabulary of the project at `workingDirectory` and prints, checks, or writes it, as the options ask.
@@ -58,24 +58,24 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 CompareCommand.run(directories: string[], options: CompareCommandOptions): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/modules/compare/compare.command.ts:92]
    ↳ Compares the two refs, then prints the report or writes it.
-  └─> BranchComparisonService.compareReferences(args: CompareReferencesArguments): Promise<CoinagerieComparison> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:187]
-     ↳ The words the head has that the base lacks, moved, or redefined.
-    └─> BranchComparisonService.measureSides(…): Promise<Record<Side, CoinagerieMeasurement>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124]
-       ↳ The words of each side, over the folders named or every project.
-      └─> BranchComparisonService.askSides(…): Promise<ExchangeResults<SideOutcome>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:61]
-         ↳ Runs the side script for both sides at once, each on its own workspace.
-        └─> SidesService.exchange(…): Promise<ExchangeResults<Output>> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:275]
-           ↳ Runs a script for each side at once, exchanging JSON files with it.
-          └─> SidesService.settle(results: SideResults, scrub: (text: string) => string): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:207]
-             ↳ Passes both sides' logs on, then throws if either failed.
-            └─> SidesService.requireSuccess(results: SideResults): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:192]
-               ↳ Throws once both have ended, if either did not exit 0.
-              └─> SidesFailedError.constructor(failures: SideFailure[]): SidesFailedError [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:89]
-                └─> SidesFailedError.map(…)(failure: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:91]
-                  └─> SidesFailedError.describe([side, result]: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:97]
-                     ↳ One side's line of the failure message.
-                    └─> SidesFailedError.describeSignal(side: Side, signal: NodeJS.Signals, stderr: string): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:112]
-                       ↳ A killed side's line, with the end of what it logged.
+  └─> ComparisonReportService.render(…): string | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.service.ts:157]
+     ↳ A comparison as markdown, never longer than asked: empty when nothing changed, and `undefined` when a limit leaves no…
+    └─> ComparisonReportService.listRows({ created, deleted, moved, redefined, }: CoinagerieComparison): ComparisonRow[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.service.ts:127]
+       ↳ Every row a report can show, the ones that matter most first.
+      └─> MovedRowsService.list(moved: readonly MovedWord[]): ComparisonRow[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:117]
+         ↳ The rows of the moved words, first those nothing defines where they went.
+        └─> MovedRowsService.listChanged(moved: readonly MovedWord[], isOpen: boolean): ComparisonRow[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:65]
+           ↳ The words whose definition moved with them.
+          └─> MovedRowsService.toMovedRow(entry: MovedWord, isOpen: boolean): ComparisonRow [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:101]
+             ↳ A word whose definition changed with it.
+            └─> MovedRowsService.describeSide(label: string, listings: readonly WordListing[]): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:39]
+               ↳ One side's definitions, naming projects where they differ.
+              └─> MovedRowsService.map(…)({ definition, projects }: WordListing): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:44]
+                └─> formatProjects(projects: readonly string[]): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.constants.ts:48]
+                   ↳ The projects by name, a long list cut short.
+                  └─> escapeText(text: string): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.constants.ts:22]
+                     ↳ Text with every character of markup written as itself.
+                    └─> replaceAll(…)(character: string): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.constants.ts:25]
 ```
 
 **3. `main`** — depth 2 · module-bootstrap
@@ -83,7 +83,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 main(): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts:13]
    ↳ Boots the command-line host. Diagnostics go to standard error, which must be chosen before the logger is first built.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.constants.ts:12]
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.constants.ts:10]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 
@@ -91,7 +91,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `MeasureCommand.run` | 5 | `MeasureCommand.reportResult`, `RunService.measureDirectory`, `MeasureCommand.refuseDirectories`, `MeasureCommand.reportVerdicts`, `RunService.measureDirectories` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:186` |
+| `MeasureCommand.run` | 5 | `MeasureCommand.reportResult`, `RunService.measureDirectory`, `MeasureCommand.refuseDirectories`, `MeasureCommand.reportVerdicts`, `RunService.measureDirectories` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:187` |
 | `CompareCommand.run` | 4 | `ComparisonDeliveryService.readDestination`, `BranchComparisonService.compareReferences`, `ComparisonDeliveryService.deliver`, `ComparisonReportService.render` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/compare/compare.command.ts:92` |
 | `findDirectoriesRefusal` | 3 | `ConfigurationPathRequiredError.constructor`, `find(…)`, `findModeConflict` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.constants.ts:22` |
 
@@ -101,7 +101,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `MeasureCommand.refuseDirectories` | 1 | `findDirectoriesRefusal` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:43` |
-| `MeasureCommand.reportVerdicts` | 1 | `MeasureCommand.every(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:79` |
+| `MeasureCommand.reportVerdicts` | 1 | `MeasureCommand.every(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:80` |
 | `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts:13` |
 
 </details>

@@ -6,7 +6,7 @@ Call stacks traced through `compliance`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 406 |
+| Callables | 405 |
 | Files | 112 |
 | Calls traced | 499 |
 | Call stacks | 7 |
@@ -144,7 +144,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 main(): Promise<void> [compliance/src/compliance.main.ts:8]
    ↳ Starts the compliance command-line interface.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [compliance/src/compliance.constants.ts:12]
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [compliance/src/compliance.constants.ts:10]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 

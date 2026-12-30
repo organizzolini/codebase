@@ -117,14 +117,12 @@ graph LR
   file_testing_pagination_pagination_utilities_unit_test_ts["testing/pagination/pagination.utilities.unit.test.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
-  file_src_interface_main_end_to_end_test_ts --> file_src_interface_constants_ts
   file_src_interface_main_end_to_end_test_ts --> file_src_interface_module_ts
   file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_client_graphql_client_service_ts
   file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
   file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_server_graphql_server_service_ts
   file_src_interface_main_ts --> file_src_interface_constants_ts
   file_src_interface_main_ts --> file_src_interface_module_ts
-  file_src_interface_module_ts --> file_src_interface_constants_ts
   file_src_interface_module_ts --> file_src_modules_graphql_client_graphql_client_module_ts
   file_src_interface_module_ts --> file_src_modules_graphql_schema_graphql_schema_module_ts
   file_src_interface_module_ts --> file_src_modules_graphql_server_graphql_server_module_ts

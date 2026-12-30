@@ -45,8 +45,8 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:39]
    ↳ One page of the headings at a path.
-  └─> toApiQuery(state: QueryState, path: readonly string[]): QueryInput [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:75]
-     ↳ The API's query for one heading's page: the state less what only the site keeps, and the heading's path.
+  └─> toApiQuery(state: QueryState): QueryInput [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:76]
+     ↳ The API's query for a page: the state less what only the site keeps.
     └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
        ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
       └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
@@ -56,10 +56,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **3. `readRows`** — depth 4 · orphan-root
 
 ```text
-🚀 readRows(…): Promise<QueryRowsAnswer<{ code: string; columns: number; id: string; repeats: number; rows: number; svg: string; attributes: Array<{ slug: string; values: Array<string>; }>; }>> [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:57]
+🚀 readRows(…): Promise<QueryRowsAnswer<{ code: string; columns: number; id: string; repeats: number; rows: number; svg: string; attributes: Array<{ slug: string; values: Array<string>; }>; }>> [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:59]
    ↳ One page of the meanders at a path.
-  └─> toApiQuery(state: QueryState, path: readonly string[]): QueryInput [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:75]
-     ↳ The API's query for one heading's page: the state less what only the site keeps, and the heading's path.
+  └─> toApiQuery(state: QueryState): QueryInput [projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:76]
+     ↳ The API's query for a page: the state less what only the site keeps.
     └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
        ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
       └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
@@ -174,7 +174,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 getRouter(): Router<typeof routeTree> [projects/meanderaw/meanderaw-web/src/router.tsx:12]
    ↳ Creates the application router, which TanStack Start calls once per request on the server and once on the client.
-  └─> createQueryClient(): QueryClient [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:46]
+  └─> createQueryClient(): QueryClient [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:51]
      ↳ Makes the client that keeps each read, shares those in flight and retries what may pass.
 ```
 
@@ -205,8 +205,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `slugsOf` | 2 | `map(…)`, `filter(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.utilities.ts:73` |
 | `loader` | 2 | `catch(…)`, `toCatalogOptions` | `projects/meanderaw/meanderaw-web/src/routes/index.tsx:41` |
 | `readFacet` | 1 | `toApiQuery` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:39` |
-| `readRows` | 1 | `toApiQuery` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:57` |
-| `toApiQuery` | 1 | `toQueryInput` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:75` |
+| `readRows` | 1 | `toApiQuery` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:59` |
+| `toApiQuery` | 1 | `toQueryInput` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-reads/use-meanders-reads.ts:76` |
 | `useMeanderDrawing` | 1 | `from(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/hooks/use-meander-drawing/use-meander-drawing.ts:7` |
 | `toViewAttribute` | 1 | `find(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-meanders-views/use-meanders-views.ts:35` |
 | `readRepeats` | 1 | `find(…)` | `projects/meanderaw/meanderaw-web/src/components/meanders-page/hooks/use-repeats/use-repeats.ts:28` |

@@ -27,9 +27,12 @@ graph LR
 ```mermaid
 flowchart LR
   ComparisonDeliveryModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   DiscoveryModule
   EntriesModule
   ExecutionModule
+  FileChangesModule
   FileMovesModule
   GithubModule
   GitModule
@@ -60,8 +63,12 @@ flowchart LR
   SupervisorModule
   TagCodebaseModule
   TagPackagesModule
+  TaskOutputsModule
   VersionPackagesModule
   WorkspaceProjectModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -91,8 +98,11 @@ flowchart LR
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
   ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
   ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
   ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
@@ -106,6 +116,7 @@ flowchart LR
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
   ProcessesModule --> WorkspaceProjectModule
   PublishPackagesModule --> ProcessesModule
   PublishPackagesModule --> ReleaseGroupModule
@@ -126,6 +137,7 @@ flowchart LR
   TagPackagesModule --> MainTipModule
   TagPackagesModule --> ProcessesModule
   TagPackagesModule --> ReleaseGroupModule
+  TaskOutputsModule --> ExecutionModule
   VersionPackagesModule --> ImageBuildFilesModule
   VersionPackagesModule --> MainTipModule
   VersionPackagesModule --> ProcessesModule

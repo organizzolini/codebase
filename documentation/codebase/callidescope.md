@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 18667 |
-| Files | 5409 |
-| Calls traced | 20282 |
-| Call stacks | 5629 |
+| Callables | 19055 |
+| Files | 5476 |
+| Calls traced | 20791 |
+| Call stacks | 5701 |
 | Deepest stack | 23 |
-| Stacks through recursion | 60 |
-| Unfollowable calls | 2478 |
+| Stacks through recursion | 63 |
+| Unfollowable calls | 2514 |
 
 ### Projects
 
@@ -39,6 +39,7 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/callidescope/callidescope-output` | 13 | 13 | 0 | 7 | 0 |
 | `projects/ic-suite/codependix/codependix-cli` | 15 | 15 | 0 | 6 | 0 |
 | `projects/ic-suite/codependix/codependix-core` | 14 | 14 | 0 | 8 | 0 |
+| `projects/ic-suite/codependix/codependix-input` | 7 | 7 | 0 | 4 | 0 |
 | `projects/ic-suite/codependix/codependix-nx` | 15 | 15 | 0 | 5 | 0 |
 | `projects/ic-suite/codependix/codependix-output` | 12 | 12 | 0 | 7 | 0 |
 | `projects/ic-suite/codometer/codometer-cli` | 15 | 15 | 0 | 7 | 0 |
@@ -57,7 +58,6 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/meanderaw/meanderaw-cli` | 16 | 16 | 0 | 7 | 0 |
 | `projects/enumerrans/enumerrans-web` | 5 | 6 | 1 | 5 | 0 |
 | `projects/ic-suite/callidescope/callidescope-input` | 7 | 8 | 1 | 8 | 0 |
-| `projects/ic-suite/codependix/codependix-input` | 6 | 7 | 1 | 4 | 0 |
 | `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 | 0 |
 | `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 | 0 |
@@ -75,9 +75,9 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/common/inference` | 11 | 17 | 6 | 5 | 0 |
 | `projects/ic-suite/conformetry/conformetry-input` | 8 | 14 | 6 | 5 | 0 |
 | `projects/affirmancy/affirmancy-db` | 8 | 17 | 9 | 8 | 0 |
+| `projects/common/processes` | 8 | 17 | 9 | 7 | 0 |
 | `projects/enumerrans/enumerrans-core` | 8 | 17 | 9 | 6 | 0 |
 | `projects/meanderaw/meanderaw-core` | 8 | 17 | 9 | 5 | 0 |
-| `projects/common/processes` | 7 | 17 | 10 | 7 | 0 |
 | `configuration` | 5 | 17 | 12 | 5 | 0 |
 | `projects/meanderaw/meanderaw-db` | 4 | 17 | 13 | 2 | 0 |
 | `projects/lexico/lexico-db` | 3 | 17 | 14 | 1 | 0 |
@@ -90,8 +90,8 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | Headroom | Projects |
 | --- | --- |
 | over limit | 0 |
-| 0 — at limit | 37 |
-| 1 | 9 |
+| 0 — at limit | 38 |
+| 1 | 8 |
 | 2–3 | 4 |
 | 4+ | 10 |
 | no stacks | 6 |

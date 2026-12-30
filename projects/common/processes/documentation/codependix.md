@@ -20,6 +20,7 @@ graph LR
   coinagerie_nx["coinagerie-nx"]
   compliance["compliance"]
   configuration["configuration"]
+  conformetry_nx["conformetry-nx"]
   deployment["deployment"]
   installation["installation"]
   integration["integration"]
@@ -38,6 +39,7 @@ graph LR
   coinagerie_core --> processes
   coinagerie_nx --> processes
   compliance --> processes
+  conformetry_nx --> processes
   deployment --> processes
   installation --> processes
   integration --> processes
@@ -55,8 +57,11 @@ graph LR
 ```mermaid
 flowchart LR
   ComparisonDeliveryModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   EntriesModule
   ExecutionModule
+  FileChangesModule
   FileMovesModule
   GithubModule
   GitModule
@@ -71,7 +76,11 @@ flowchart LR
   SidesModule
   SnapshotsModule
   SupervisorModule
+  TaskOutputsModule
   WorkspaceProjectModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -79,8 +88,11 @@ flowchart LR
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
   ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
   ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
   ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
@@ -94,6 +106,7 @@ flowchart LR
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
   ProcessesModule --> WorkspaceProjectModule
   SidesModule --> ExecutionModule
   SidesModule --> ScratchModule
@@ -101,6 +114,7 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
+  TaskOutputsModule --> ExecutionModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -137,10 +151,23 @@ graph LR
   file_src_modules_locator_locator_module_ts["src/modules/locator/locator.module.ts"]
   file_src_modules_locator_locator_service_ts["src/modules/locator/locator.service.ts"]
   file_src_modules_locator_locator_service_unit_test_ts["src/modules/locator/locator.service.unit.test.ts"]
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts["src/modules/nx/modules/configuration-inputs/configuration-inputs.module.ts"]
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts["src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts"]
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts["src/modules/nx/modules/configuration-inputs/configuration-inputs.service.unit.test.ts"]
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_types_ts["src/modules/nx/modules/configuration-inputs/configuration-inputs.types.ts"]
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_constants_ts["src/modules/nx/modules/configuration-sources/configuration-sources.constants.ts"]
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts["src/modules/nx/modules/configuration-sources/configuration-sources.module.ts"]
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts["src/modules/nx/modules/configuration-sources/configuration-sources.service.ts"]
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_service_unit_test_ts["src/modules/nx/modules/configuration-sources/configuration-sources.service.unit.test.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_module_ts["src/modules/nx/modules/nx-executor/nx-executor.module.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_service_ts["src/modules/nx/modules/nx-executor/nx-executor.service.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts["src/modules/nx/modules/nx-executor/nx-executor.service.unit.test.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_types_ts["src/modules/nx/modules/nx-executor/nx-executor.types.ts"]
+  file_src_modules_nx_modules_task_outputs_task_outputs_constants_ts["src/modules/nx/modules/task-outputs/task-outputs.constants.ts"]
+  file_src_modules_nx_modules_task_outputs_task_outputs_module_ts["src/modules/nx/modules/task-outputs/task-outputs.module.ts"]
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_ts["src/modules/nx/modules/task-outputs/task-outputs.service.ts"]
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts["src/modules/nx/modules/task-outputs/task-outputs.service.unit.test.ts"]
+  file_src_modules_nx_modules_task_outputs_task_outputs_types_ts["src/modules/nx/modules/task-outputs/task-outputs.types.ts"]
   file_src_modules_nx_modules_workspace_project_workspace_project_constants_ts["src/modules/nx/modules/workspace-project/workspace-project.constants.ts"]
   file_src_modules_nx_modules_workspace_project_workspace_project_module_ts["src/modules/nx/modules/workspace-project/workspace-project.module.ts"]
   file_src_modules_nx_modules_workspace_project_workspace_project_service_ts["src/modules/nx/modules/workspace-project/workspace-project.service.ts"]
@@ -160,6 +187,12 @@ graph LR
   file_src_modules_snapshots_modules_entries_entries_service_integration_test_ts["src/modules/snapshots/modules/entries/entries.service.integration.test.ts"]
   file_src_modules_snapshots_modules_entries_entries_service_ts["src/modules/snapshots/modules/entries/entries.service.ts"]
   file_src_modules_snapshots_modules_entries_entries_service_unit_test_ts["src/modules/snapshots/modules/entries/entries.service.unit.test.ts"]
+  file_src_modules_snapshots_modules_file_changes_file_changes_constants_ts["src/modules/snapshots/modules/file-changes/file-changes.constants.ts"]
+  file_src_modules_snapshots_modules_file_changes_file_changes_module_ts["src/modules/snapshots/modules/file-changes/file-changes.module.ts"]
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts["src/modules/snapshots/modules/file-changes/file-changes.service.integration.test.ts"]
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_ts["src/modules/snapshots/modules/file-changes/file-changes.service.ts"]
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_unit_test_ts["src/modules/snapshots/modules/file-changes/file-changes.service.unit.test.ts"]
+  file_src_modules_snapshots_modules_file_changes_file_changes_types_ts["src/modules/snapshots/modules/file-changes/file-changes.types.ts"]
   file_src_modules_snapshots_modules_file_moves_file_moves_module_ts["src/modules/snapshots/modules/file-moves/file-moves.module.ts"]
   file_src_modules_snapshots_modules_file_moves_file_moves_service_ts["src/modules/snapshots/modules/file-moves/file-moves.service.ts"]
   file_src_modules_snapshots_modules_file_moves_file_moves_service_unit_test_ts["src/modules/snapshots/modules/file-moves/file-moves.service.unit.test.ts"]
@@ -205,6 +238,7 @@ graph LR
   file_testing_fake_processes_fake_supervisor_service_ts["testing/fake-processes/fake-supervisor.service.ts"]
   file_testing_index_ts["testing/index.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_repository_ts["testing/repository.ts"]
   file_src_modules_execution_execution_module_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_execution_execution_service_integration_test_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_execution_execution_service_integration_test_ts --> file_src_modules_execution_execution_types_ts
@@ -240,6 +274,19 @@ graph LR
   file_src_modules_locator_locator_module_ts --> file_src_modules_locator_locator_service_ts
   file_src_modules_locator_locator_service_unit_test_ts --> file_src_modules_locator_locator_service_ts
   file_src_modules_locator_locator_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts --> file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_module_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts --> file_src_modules_nx_modules_configuration_inputs_configuration_inputs_types_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_service_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
+  file_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_service_ts
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_constants_ts
+  file_src_modules_nx_modules_configuration_sources_configuration_sources_service_unit_test_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_module_ts --> file_src_modules_execution_execution_module_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_module_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_service_ts --> file_src_modules_execution_execution_service_ts
@@ -250,6 +297,15 @@ graph LR
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_types_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_types_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_src_modules_execution_execution_module_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_service_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_src_modules_execution_execution_constants_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_constants_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_types_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts --> file_src_modules_execution_execution_constants_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_service_ts
   file_src_modules_nx_modules_workspace_project_workspace_project_module_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_service_ts
   file_src_modules_nx_modules_workspace_project_workspace_project_service_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_constants_ts
   file_src_modules_nx_modules_workspace_project_workspace_project_service_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_types_ts
@@ -272,6 +328,19 @@ graph LR
   file_src_modules_snapshots_modules_entries_entries_module_ts --> file_src_modules_snapshots_modules_entries_entries_service_ts
   file_src_modules_snapshots_modules_entries_entries_service_integration_test_ts --> file_src_modules_snapshots_modules_entries_entries_service_ts
   file_src_modules_snapshots_modules_entries_entries_service_unit_test_ts --> file_src_modules_snapshots_modules_entries_entries_service_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_module_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_service_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_module_ts --> file_src_modules_snapshots_snapshots_module_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_src_index_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_service_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_types_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_src_modules_snapshots_snapshots_module_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_testing_repository_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_constants_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_types_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_ts --> file_src_modules_snapshots_snapshots_service_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_unit_test_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_service_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_service_unit_test_ts --> file_src_modules_snapshots_snapshots_service_ts
+  file_src_modules_snapshots_modules_file_changes_file_changes_types_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_modules_file_moves_file_moves_module_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_service_ts
   file_src_modules_snapshots_modules_file_moves_file_moves_module_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_module_ts
   file_src_modules_snapshots_modules_file_moves_file_moves_service_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_types_ts
@@ -283,6 +352,7 @@ graph LR
   file_src_modules_snapshots_modules_file_moves_file_moves_types_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_modules_links_links_module_ts --> file_src_modules_snapshots_modules_links_links_service_ts
   file_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_src_index_ts
+  file_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_src_modules_snapshots_modules_links_links_constants_ts
   file_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_src_modules_snapshots_modules_links_links_service_ts
   file_src_modules_snapshots_modules_links_links_service_ts --> file_src_modules_snapshots_modules_links_links_constants_ts
   file_src_modules_snapshots_modules_links_links_service_ts --> file_src_modules_snapshots_modules_links_links_types_ts
@@ -312,12 +382,12 @@ graph LR
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_modules_sides_sides_types_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_src_modules_snapshots_snapshots_types_ts
   file_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_testing_mocks_ts
+  file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_execution_execution_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_execution_execution_types_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_modules_sides_sides_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_modules_sides_sides_types_ts
-  file_src_modules_snapshots_modules_sides_sides_service_ts --> file_src_modules_snapshots_snapshots_constants_ts
   file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_src_modules_snapshots_modules_sides_sides_constants_ts
@@ -335,10 +405,11 @@ graph LR
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_snapshots_service_ts
   file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_src_modules_snapshots_snapshots_types_ts
+  file_src_modules_snapshots_snapshots_service_integration_test_ts --> file_testing_repository_ts
+  file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_execution_execution_constants_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_execution_execution_service_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_execution_execution_types_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_modules_links_links_service_ts
-  file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_modules_links_links_types_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_snapshots_constants_ts
   file_src_modules_snapshots_snapshots_service_ts --> file_src_modules_snapshots_snapshots_types_ts
@@ -361,11 +432,15 @@ graph LR
   file_src_processes_module_ts --> file_src_modules_github_github_module_ts
   file_src_processes_module_ts --> file_src_modules_helm_helm_module_ts
   file_src_processes_module_ts --> file_src_modules_locator_locator_module_ts
+  file_src_processes_module_ts --> file_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts
+  file_src_processes_module_ts --> file_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts
   file_src_processes_module_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_module_ts
+  file_src_processes_module_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_module_ts
   file_src_processes_module_ts --> file_src_modules_nx_modules_workspace_project_workspace_project_module_ts
   file_src_processes_module_ts --> file_src_modules_nx_nx_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_entries_entries_module_ts
+  file_src_processes_module_ts --> file_src_modules_snapshots_modules_file_changes_file_changes_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_file_moves_file_moves_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_links_links_module_ts
   file_src_processes_module_ts --> file_src_modules_snapshots_modules_project_moves_project_moves_module_ts
@@ -388,5 +463,6 @@ graph LR
   file_testing_fake_processes_fake_processes_utilities_unit_test_ts --> file_src_index_ts
   file_testing_fake_processes_fake_processes_utilities_unit_test_ts --> file_testing_fake_processes_fake_processes_utilities_ts
   file_testing_fake_processes_fake_supervisor_service_ts --> file_src_index_ts
+  file_testing_repository_ts --> file_src_index_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

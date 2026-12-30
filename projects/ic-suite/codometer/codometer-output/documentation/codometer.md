@@ -4,14 +4,14 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-7922-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-365.01_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-7944-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-366.38_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-24-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-74-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-13.45_kB_gzip-6b7280?style=flat-square)
+![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-13.53_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
@@ -29,9 +29,9 @@
 ![Test Files](https://img.shields.io/badge/Test_Files-16-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-14-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-31-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-330-16a34a?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-331-16a34a?style=flat-square)
 ![Methods](https://img.shields.io/badge/Methods-197-15803d?style=flat-square)
-![Sync Functions](https://img.shields.io/badge/Sync_Functions-481-4ade80?style=flat-square)
+![Sync Functions](https://img.shields.io/badge/Sync_Functions-482-4ade80?style=flat-square)
 ![Async Functions](https://img.shields.io/badge/Async_Functions-46-059669?style=flat-square)
 ![Constants](https://img.shields.io/badge/Constants-421-dc2626?style=flat-square)
 ![Imports](https://img.shields.io/badge/Imports-265-0284c7?style=flat-square)
@@ -205,23 +205,23 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-6-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2080-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2100-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-2-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-167-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-195-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-169-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-199-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-484-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-191-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-455-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-488-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-195-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-459-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-4-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-128-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-63-059669?style=flat-square)
+![Links](https://img.shields.io/badge/Links-66-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-1-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-23-dc2626?style=flat-square)
-![Inline Code](https://img.shields.io/badge/Inline_Code-556-ef4444?style=flat-square)
+![Inline Code](https://img.shields.io/badge/Inline_Code-558-ef4444?style=flat-square)
 ![Block Quotes](https://img.shields.io/badge/Block_Quotes-0-ca8a04?style=flat-square)
 ![Thematic Breaks](https://img.shields.io/badge/Thematic_Breaks-0-a16207?style=flat-square)
 

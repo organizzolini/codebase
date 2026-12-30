@@ -27,11 +27,14 @@ graph LR
 ```mermaid
 flowchart LR
   ComparisonDeliveryModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   DependenciesModule
   DiscoveryModule
   EntriesModule
   EnvironmentFilesModule
   ExecutionModule
+  FileChangesModule
   FileMovesModule
   GithubModule
   GitModule
@@ -80,6 +83,7 @@ flowchart LR
   SoftwarePythonModule
   SshSigningModule
   SupervisorModule
+  TaskOutputsModule
   UpdateReuiSkillModule
   UpgradeDependenciesModule
   UpgradeDependenciesReportModule
@@ -88,8 +92,11 @@ flowchart LR
   UpgradePythonModule
   VscodeSettingsModule
   WorkspaceProjectModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
   DependenciesModule --> ProcessesModule
   EnvironmentFilesModule --> ProcessesModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -123,8 +130,11 @@ flowchart LR
   PostgresImageModule --> ProcessesModule
   PostgresRolesModule --> ProcessesModule
   ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
   ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
   ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
@@ -138,6 +148,7 @@ flowchart LR
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
   ProcessesModule --> WorkspaceProjectModule
   ReleaseArchivesModule --> ProcessesModule
   RemoteCacheModule --> ProcessesModule
@@ -197,6 +208,7 @@ flowchart LR
   SoftwarePythonModule --> SoftwareBrewModule
   SshSigningModule --> ProcessesModule
   SupervisorModule --> ExecutionModule
+  TaskOutputsModule --> ExecutionModule
   UpgradeDependenciesModule --> ProcessesModule
   UpgradeDependenciesModule --> UpdateReuiSkillModule
   UpgradeDependenciesModule --> UpgradeDependenciesReportModule

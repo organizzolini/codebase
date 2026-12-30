@@ -6,9 +6,9 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-nx`, deepest
 
 | Measure | Value |
 | --- | --- |
-| Callables | 66 |
-| Files | 36 |
-| Calls traced | 80 |
+| Callables | 59 |
+| Files | 32 |
+| Calls traced | 78 |
 | Call stacks | 4 |
 | Deepest stack | 13 |
 | Stacks through recursion | 0 |
@@ -30,28 +30,28 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 compareExecutor(…): Promise<{ success: boolean; }> [projects/ic-suite/coinagerie/coinagerie-nx/src/executors/compare/executor.ts:12]
    ↳ Reports how the vocabulary changed since a base ref, of one project or of every affected one.
-  └─> CompareTaskService.runExecutor(args: CompareTaskArguments): Promise<void> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:103]
+  └─> CompareTaskService.runExecutor(args: CompareTaskArguments): Promise<void> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:95]
      ↳ Publishes what one run compares, or that there is nothing to.
-    └─> CompareTaskService.compareAndDeliver(…): Promise<void> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:33]
+    └─> CompareTaskService.compareAndDeliver(…): Promise<void> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:32]
        ↳ Compares the selection and delivers its report.
-      └─> BranchComparisonService.compareReferences(args: CompareReferencesArguments): Promise<CoinagerieComparison> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:187]
-         ↳ The words the head has that the base lacks, moved, or redefined.
-        └─> BranchComparisonService.measureSides(…): Promise<Record<Side, CoinagerieMeasurement>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124]
-           ↳ The words of each side, over the folders named or every project.
-          └─> BranchComparisonService.askSides(…): Promise<ExchangeResults<SideOutcome>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:61]
-             ↳ Runs the side script for both sides at once, each on its own workspace.
-            └─> SidesService.exchange(…): Promise<ExchangeResults<Output>> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:275]
-               ↳ Runs a script for each side at once, exchanging JSON files with it.
-              └─> SidesService.settle(results: SideResults, scrub: (text: string) => string): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:207]
-                 ↳ Passes both sides' logs on, then throws if either failed.
-                └─> SidesService.requireSuccess(results: SideResults): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:192]
-                   ↳ Throws once both have ended, if either did not exit 0.
-                  └─> SidesFailedError.constructor(failures: SideFailure[]): SidesFailedError [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:89]
-                    └─> SidesFailedError.map(…)(failure: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:91]
-                      └─> SidesFailedError.describe([side, result]: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:97]
-                         ↳ One side's line of the failure message.
-                        └─> SidesFailedError.describeSignal(side: Side, signal: NodeJS.Signals, stderr: string): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:112]
-                           ↳ A killed side's line, with the end of what it logged.
+      └─> ComparisonReportService.render(…): string | undefined [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.service.ts:157]
+         ↳ A comparison as markdown, never longer than asked: empty when nothing changed, and `undefined` when a limit leaves no…
+        └─> ComparisonReportService.listRows({ created, deleted, moved, redefined, }: CoinagerieComparison): ComparisonRow[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.service.ts:127]
+           ↳ Every row a report can show, the ones that matter most first.
+          └─> MovedRowsService.list(moved: readonly MovedWord[]): ComparisonRow[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:117]
+             ↳ The rows of the moved words, first those nothing defines where they went.
+            └─> MovedRowsService.listChanged(moved: readonly MovedWord[], isOpen: boolean): ComparisonRow[] [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:65]
+               ↳ The words whose definition moved with them.
+              └─> MovedRowsService.toMovedRow(entry: MovedWord, isOpen: boolean): ComparisonRow [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:101]
+                 ↳ A word whose definition changed with it.
+                └─> MovedRowsService.describeSide(label: string, listings: readonly WordListing[]): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:39]
+                   ↳ One side's definitions, naming projects where they differ.
+                  └─> MovedRowsService.map(…)({ definition, projects }: WordListing): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/modules/moved-rows/moved-rows.service.ts:44]
+                    └─> formatProjects(projects: readonly string[]): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.constants.ts:48]
+                       ↳ The projects by name, a long list cut short.
+                      └─> escapeText(text: string): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.constants.ts:22]
+                         ↳ Text with every character of markup written as itself.
+                        └─> replaceAll(…)(character: string): string [projects/ic-suite/coinagerie/coinagerie-output/src/modules/comparison-report/comparison-report.constants.ts:25]
 ```
 
 **2. `measureBatchExecutor`** — depth ≥ 13 · exported
@@ -113,22 +113,22 @@ What this project is judged against, as declared in its own `callidescope.config
 <details>
 <summary>1 more call stacks</summary>
 
-**4. `anonymous`** — depth ≥ 8 · orphan-root
+**4. `anonymous`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 anonymous(…): Promise<CreateNodesResultArray> [projects/ic-suite/coinagerie/coinagerie-nx/src/index.ts:22]
   └─> PluginService.inferTargets(…): Promise<Map<string, InferredTargets>> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin.service.ts:43]
      ↳ Infers both targets onto each project holding a configuration at the configured path, and the workspace's compare onto…
-    └─> TargetsService.buildTargets(args: BuildTargetsArguments): Promise<Map<string, InferredTargets>> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:150]
+    └─> TargetsService.buildTargets(args: BuildTargetsArguments): Promise<Map<string, InferredTargets>> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:165]
        ↳ Each project's targets, and the workspace's compare.
-      └─> TargetsService.map(…)(…): Promise<{ glossaries: string[]; outputs: string[]; projectRoot: string; }> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:156]
-        └─> TargetsService.readOutputs(…): Promise<string[]> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:99]
-           ↳ The glossaries a project's configuration names, as Nx outputs; none if unreadable.
-          └─> ConfigurationService.listOutputPaths(args: LoadConfigurationArguments): Promise<string[]> [projects/ic-suite/coinagerie/coinagerie-input/src/modules/configuration/configuration.service.ts:301]
-             ↳ The absolute path of each destination the named file configures, the excluded words left unread.
-            └─> ConfigurationService.locate(args: LoadConfigurationArguments): string [projects/ic-suite/coinagerie/coinagerie-input/src/modules/configuration/configuration.service.ts:90]
-               ↳ The absolute path of the named file, which must exist; nothing is searched for.
-              └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:359]
+      └─> TargetsService.map(…)(…): Promise<{ projectRoot: string; glossaries: (TaskOutput | undefined)[]; sources: (TaskOutput | undefined)[]; }> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:171]
+        └─> TargetsService.readFiles(…): Promise<Record<"glossaries" | "sources", (TaskOutput | undefined)[]>> [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:126]
+           ↳ The glossaries a configuration names, and it with its imports: undefined where outside the workspace or unreadable.
+          └─> TargetsService.toOutputs(files: readonly string[]): (TaskOutput | undefined)[] [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:130]
+            └─> TargetsService.map(…)(file: string): TaskOutput | undefined [projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:131]
+              └─> TaskOutputsService.toOutput(…): TaskOutput | undefined [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:118]
+                 ↳ A file as an output of its project, else of the workspace; undefined outside both, where Nx restores nothing.
+                └─> TaskOutputsService.from(root: string): string [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:123]
 ```
 
 </details>
@@ -139,43 +139,40 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `measureBatchExecutor` | 7 | `openRunContext`, `MeasureTaskService.groupTasks`, `catch(…)`, `RunService.measureDirectories`, `map(…)`, `MeasureTaskService.settle`, `printFailures` | `projects/ic-suite/coinagerie/coinagerie-nx/src/executors/measure/batch-executor.ts:14` |
 | `measureExecutor` | 7 | `openRunContext`, `MeasureTaskService.resolveTask`, `catch(…)`, `RunService.measureDirectories`, `MeasureTaskService.settle`, `map(…)`, `every(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/executors/measure/executor.ts:14` |
-| `TargetsService.buildTargets` | 5 | `TargetsService.map(…)`, `IgnoredFilesService.list`, `TargetsService.flatMap(…)`, `TargetsService.map(…)`, `TargetsService.buildCompareTargets` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:150` |
+| `AffectedProjectsService.list` | 5 | `FileChangesService.list`, `NxService.listAffected`, `AffectedProjectsService.filter(…)`, `AffectedProjectsService.map(…)`, `AffectedProjectsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts:41` |
 
 <details>
-<summary>30 more callables</summary>
+<summary>27 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `PluginService.inferTargets` | 5 | `OptionsService.resolvePluginOptions`, `PluginService.map(…)`, `TargetsService.buildTargets`, `PluginService.filter(…)`, `WorkspaceProjectService.find` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin.service.ts:43` |
-| `AffectedProjectsService.list` | 4 | `SnapshotsService.listDeletions`, `NxService.listAffected`, `AffectedProjectsService.map(…)`, `AffectedProjectsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts:40` |
-| `CompareTaskService.runExecutor` | 4 | `ComparisonDeliveryService.readDestination`, `CompareTaskService.selectComparison`, `CompareTaskService.deliverNothing`, `CompareTaskService.compareAndDeliver` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:103` |
+| `TargetsService.buildTargets` | 5 | `TargetsService.map(…)`, `TargetsService.listIgnored`, `TargetsService.flatMap(…)`, `TargetsService.map(…)`, `TargetsService.buildCompareTargets` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:165` |
+| `TargetsService.map(…)` | 5 | `TargetsService.buildProjectTargets`, `TargetsService.keepOutside`, `TargetsService.flatMap(…)`, `TaskOutputsService.canRestore`, `TargetsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:184` |
+| `PluginService.inferTargets` | 5 | `OptionsService.resolvePluginOptions`, `TargetsService.buildTargets`, `PluginService.filter(…)`, `WorkspaceProjectService.findProjects`, `WorkspaceProjectService.find` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin.service.ts:43` |
+| `CompareTaskService.runExecutor` | 4 | `ComparisonDeliveryService.readDestination`, `CompareTaskService.selectComparison`, `ComparisonDeliveryService.deliverNothing`, `CompareTaskService.compareAndDeliver` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:95` |
 | `OptionsService.resolvePluginOptions` | 4 | `OptionsService.refuseRemoved`, `OptionsService.readString`, `ConfigurationPathRequiredError.constructor`, `OptionsService.readInputs` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/options/options.service.ts:93` |
-| `CompareTaskService.compareAndDeliver` | 3 | `BranchComparisonService.compareReferences`, `ComparisonDeliveryService.deliver`, `ComparisonReportService.render` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:33` |
-| `IgnoredFilesService.listIgnoredByGit` | 3 | `ExecutionService.execute`, `ExecutionService.readEnvironmentWithout`, `IgnoredFilesService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.service.ts:56` |
+| `CompareTaskService.compareAndDeliver` | 3 | `BranchComparisonService.compareReferences`, `ComparisonDeliveryService.deliver`, `ComparisonReportService.render` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:32` |
+| `TargetsService.readFiles` | 3 | `ConfigurationService.listOutputPaths`, `TargetsService.toOutputs`, `ConfigurationSourcesService.list` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:126` |
 | `anonymous` | 3 | `resolvePluginService`, `PluginService.inferTargets`, `flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/index.ts:22` |
 | `OptionsService.readInputs` | 2 | `OptionsService.isUnknownArray`, `OptionsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/options/options.service.ts:45` |
 | `OptionsService.refuseRemoved` | 2 | `CommandOptionRemovedError.constructor`, `OptionRenamedError.constructor` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/options/options.service.ts:76` |
-| `IgnoredFilesService.list` | 2 | `IgnoredFilesService.listIgnoredByGit`, `IgnoredFilesService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.service.ts:91` |
-| `TargetsService.buildProjectTargets` | 2 | `TargetsService.buildCompareTargets`, `TargetsService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:57` |
-| `TargetsService.readOutputs` | 2 | `ConfigurationService.listOutputPaths`, `TargetsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:99` |
-| `TargetsService.map(…)` | 2 | `TargetsService.readOutputs`, `TargetsService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:156` |
-| `TargetsService.map(…)` | 2 | `TargetsService.buildProjectTargets`, `TargetsService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:171` |
+| `TargetsService.buildProjectTargets` | 2 | `TargetsService.buildCompareTargets`, `TargetsService.keepOutside` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:66` |
 | `compareExecutor` | 2 | `openRunContext`, `CompareTaskService.runExecutor` | `projects/ic-suite/coinagerie/coinagerie-nx/src/executors/compare/executor.ts:12` |
-| `AffectedProjectsService.flatMap(…)` | 1 | `AffectedProjectsService.toFormerDirectory` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts:57` |
-| `CompareTaskService.deliverNothing` | 1 | `ComparisonDeliveryService.deliverNothing` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:52` |
-| `CompareTaskService.selectComparison` | 1 | `AffectedProjectsService.list` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:62` |
+| `AffectedProjectsService.flatMap(…)` | 1 | `AffectedProjectsService.toFormerDirectory` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts:64` |
+| `CompareTaskService.selectComparison` | 1 | `AffectedProjectsService.list` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/compare-task/compare-task.service.ts:53` |
 | `MeasureTaskService.refuseRemovedCommand` | 1 | `CommandOptionRemovedError.constructor` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/measure-task/measure-task.service.ts:32` |
 | `MeasureTaskService.groupTasks` | 1 | `MeasureTaskService.refuseRemovedCommand` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/measure-task/measure-task.service.ts:44` |
 | `MeasureTaskService.resolveTask` | 1 | `MeasureTaskService.refuseRemovedCommand` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/measure-task/measure-task.service.ts:84` |
 | `MeasureTaskService.settle` | 1 | `MeasureTaskService.find(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/measure-task/measure-task.service.ts:108` |
 | `OptionsService.flatMap(…)` | 1 | `OptionsService.isInputObject` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/options/options.service.ts:52` |
-| `IgnoredFilesService.isIgnoredByNx` | 1 | `IgnoredFilesService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.service.ts:34` |
-| `IgnoredFilesService.filter(…)` | 1 | `IgnoredFilesService.isIgnoredByNx` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.service.ts:98` |
-| `TargetsService.flatMap(…)` | 1 | `TargetsService.toOutput` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:112` |
-| `TargetsService.toOutput` | 1 | `TargetsService.within` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:125` |
-| `TargetsService.map(…)` | 1 | `TargetsService.locateOutput` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:158` |
-| `PluginService.filter(…)` | 1 | `WorkspaceProjectService.isProject` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin.service.ts:57` |
-| `resolvePluginService` | 1 | `resolvePluginContext` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin-context.utilities.ts:26` |
+| `TargetsService.keepOutside` | 1 | `TargetsService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:102` |
+| `TargetsService.listIgnored` | 1 | `TaskOutputsService.listIgnored` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:107` |
+| `TargetsService.toOutputs` | 1 | `TargetsService.map(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:130` |
+| `TargetsService.map(…)` | 1 | `TaskOutputsService.toOutput` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:131` |
+| `TargetsService.map(…)` | 1 | `TargetsService.readFiles` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:171` |
+| `TargetsService.flatMap(…)` | 1 | `TargetsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts:177` |
+| `resolvePluginService` | 1 | `resolvePluginContext` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin-context.utilities.ts:31` |
+| `resolvePluginContext` | 1 | `openRunContext` | `projects/ic-suite/coinagerie/coinagerie-nx/src/modules/plugin/plugin-context.utilities.ts:43` |
 
 </details>
 <!-- callidescope:end -->

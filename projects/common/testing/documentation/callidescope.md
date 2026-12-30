@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/testing`, deepest first. Each frame 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 578 |
+| Callables | 581 |
 | Files | 101 |
-| Calls traced | 686 |
+| Calls traced | 689 |
 | Call stacks | 91 |
 | Deepest stack | 7 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 117 |
+| Unfollowable calls | 118 |
 
 ### Limits
 
@@ -267,12 +267,12 @@ What this project is judged against, as declared in its own `callidescope.config
 **18. `describe(…)`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:17]
-  └─> describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:48]
-    └─> it(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:49]
-      └─> sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:73]
+🚀 describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:18]
+  └─> describe(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:49]
+    └─> it(…)(): void [projects/common/testing/src/modules/command/command.utilities.unit.test.ts:50]
+      └─> sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:85]
          ↳ Builds a child-process environment from the inherited keys alone, so `NX_*`, `npm_config_*` and tokens never leak in;…
-        └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:77]
+        └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:89]
 ```
 
 **19. `describe(…)`** — depth ≥ 5 · orphan-root
@@ -398,7 +398,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> it(…)(): Promise<void> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.integration.test.ts:15]
     └─> runSourceCommand(options: SourceCommandOptions): Promise<SourceCommandResult> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.ts:11]
        ↳ Runs a TypeScript entry through swc in a child process, with color off and a sanitized environment; it never throws.
-      └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+      └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
          ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -409,7 +409,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> it(…)(): Promise<void> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.unit.test.ts:46]
     └─> runSourceCommand(options: SourceCommandOptions): Promise<SourceCommandResult> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.ts:11]
        ↳ Runs a TypeScript entry through swc in a child process, with color off and a sanitized environment; it never throws.
-      └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+      └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
          ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -537,7 +537,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **43. `run`** — depth 3 · orphan-root
 
 ```text
-🚀 run(…): Promise<{ exitCode: number | undefined; stderr: string; stdout: string; timedOut: boolean; }> [projects/common/testing/src/modules/command/command.utilities.ts:38]
+🚀 run(…): Promise<{ exitCode: number | undefined; stderr: string; stdout: string; timedOut: boolean; }> [projects/common/testing/src/modules/command/command.utilities.ts:40]
   └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
      ↳ Runs a command to completion without blocking. Never rejects.
     └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
@@ -549,7 +549,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 generate(…): Promise<CommandResult> [projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:63]
   └─> command(name: string, args?: readonly string[]): Command [projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:57]
-    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
        ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -558,7 +558,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 runTarget(target: string, args?: readonly string[] | undefined): Promise<CommandResult> [projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:81]
   └─> command(name: string, args?: readonly string[]): Command [projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.functions.ts:57]
-    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+    └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
        ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -634,9 +634,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **54. `sanitizeEnvironment`** — depth 2 · exported
 
 ```text
-🚀 sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:73]
+🚀 sanitizeEnvironment(…): Record<string, string> [projects/common/testing/src/modules/command/command.utilities.ts:85]
    ↳ Builds a child-process environment from the inherited keys alone, so `NX_*`, `npm_config_*` and tokens never leak in;…
-  └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:77]
+  └─> flatMap(…)(this: undefined, key: string): (readonly [string, string])[] [projects/common/testing/src/modules/command/command.utilities.ts:89]
 ```
 
 **55. `useWorkingDirectory`** — depth 2 · exported
@@ -676,7 +676,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 runSourceCommand(options: SourceCommandOptions): Promise<SourceCommandResult> [projects/common/testing/src/modules/command/modules/source-command/source-command.utilities.ts:11]
    ↳ Runs a TypeScript entry through swc in a child process, with color off and a sanitized environment; it never throws.
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -756,24 +756,24 @@ What this project is judged against, as declared in its own `callidescope.config
 **69. `inDirectory`** — depth 2 · orphan-root
 
 ```text
-🚀 inDirectory(next: string): Command [projects/common/testing/src/modules/command/command.utilities.ts:36]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+🚀 inDirectory(next: string): Command [projects/common/testing/src/modules/command/command.utilities.ts:38]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
 **70. `withEnvironment`** — depth 2 · orphan-root
 
 ```text
-🚀 withEnvironment(variables: Readonly<Record<string, string>>): Command [projects/common/testing/src/modules/command/command.utilities.ts:59]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+🚀 withEnvironment(variables: Readonly<Record<string, string>>): Command [projects/common/testing/src/modules/command/command.utilities.ts:61]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
 **71. `withTimeout`** — depth 2 · orphan-root
 
 ```text
-🚀 withTimeout(milliseconds: number): Command [projects/common/testing/src/modules/command/command.utilities.ts:64]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+🚀 withTimeout(milliseconds: number): Command [projects/common/testing/src/modules/command/command.utilities.ts:66]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -789,7 +789,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 command(command: string, args?: readonly string[] | undefined): Command [projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/modules/tarball-sandbox/tarball-sandbox.utilities.ts:72]
-  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:20]
+  └─> createCommand(…): Command [projects/common/testing/src/modules/command/command.utilities.ts:22]
      ↳ Describes one child process: chain `inDirectory`, `withEnvironment` and `withTimeout`, then `run` it.
 ```
 
@@ -934,10 +934,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `describe(…)` | 8 | `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:27` |
 | `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)`, `describe(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:177` |
-| `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it.each([ ["a final line break", "out\n", "err\n", "out", "err"], ["a final CRLF", "out\r\n", "err\r\n", "out", "err"], ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"], ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"], ])(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:71` |
+| `describe(…)` | 8 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it.each([ ["a final line break", "out\n", "err\n", "out", "err"], ["a final CRLF", "out\r\n", "err\r\n", "out", "err"], ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"], ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"], ])(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:72` |
 
 <details>
-<summary>330 more callables</summary>
+<summary>332 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -956,16 +956,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `describe(…)` | 5 | `useTemporaryDirectory`, `beforeAll(…)`, `describeContents`, `describeOmissions`, `describeInvalidRun` | `projects/common/testing/src/modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.utilities.ts:32` |
 | `describe.each(shippedSkills)(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/temporary-directory/modules/file-tree/modules/shipped-skills/shipped-skills.utilities.ts:31` |
 | `describe(…)` | 5 | `beforeEach(…)`, `afterEach(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/testing-module/modules/command-main/command-main.utilities.ts:20` |
-| `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:18` |
+| `describe(…)` | 5 | `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:18` |
+| `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:19` |
 | `describe(…)` | 5 | `it(…)`, `it(…)`, `it(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:52` |
-| `run` | 4 | `ExecutionService.executeAsync`, `ExecutionService.constructor`, `withLocalBinaries`, `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.ts:38` |
+| `run` | 4 | `ExecutionService.executeAsync`, `ExecutionService.constructor`, `withLocalBinaries`, `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.ts:40` |
 | `startVerdaccioPluginRunner` | 4 | `makeDirectory`, `createServer`, `connect`, `stop` | `projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.ts:34` |
 | `findUndeclaredImports` | 4 | `map(…)`, `flatMap(…)`, `map(…)`, `filter(…)` | `projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts:27` |
 | `FakeProcessRunner.capture` | 4 | `FakeProcessRunner.record`, `lookUp`, `answerFor`, `FakeProcessRunner.take` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:56` |
 | `FakeProcessRunner.stream` | 4 | `FakeProcessRunner.record`, `lookUp`, `answerFor`, `FakeProcessRunner.take` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.ts:90` |
 | `describeOmissions` | 4 | `it(…)`, `it(…)`, `it.each(SHARED_PACKAGES)(…)`, `it(…)` | `projects/common/testing/src/modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.utilities.ts:112` |
 | `describe(…)` | 4 | `beforeAll(…)`, `afterAll(…)`, `it(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:136` |
-| `describe(…)` | 4 | `describe(…)`, `describe(…)`, `describe(…)`, `describe(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:17` |
 | `createFixtureTarball` | 4 | `ExecutionService.constructor`, `ExecutionService.requireSuccess`, `ExecutionService.executeAsync`, `ExecutionService.commandLine` | `projects/common/testing/testing/tarball-fixture.ts:18` |
 | `it(…)` | 4 | `FakeProcessRunner.constructor`, `succeeded`, `failed`, `FakeProcessRunner.capture` | `projects/common/testing/src/modules/fake-process-runner/fake-process-runner.service.unit.test.ts:37` |
 | `describe(…)` | 4 | `it(…)`, `it(…)`, `it(…)`, `describe(…)` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.unit.test.ts:19` |
@@ -1052,8 +1052,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `it(…)` | 2 | `expectProcessExitOne(…)`, `expectProcessExitOne` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:164` |
 | `it(…)` | 2 | `expectProcessExitOne(…)`, `expectProcessExitOne` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:170` |
 | `describe(…)` | 2 | `beforeEach(…)`, `it(…)` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:214` |
-| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:48` |
-| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:188` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:49` |
+| `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:212` |
 | `it(…)` | 2 | `createFileTree`, `listExampleNames` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:19` |
 | `describe(…)` | 2 | `it(…)`, `it(…)` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:32` |
 | `it(…)` | 2 | `createFileTree`, `findGuideGaps` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:33` |
@@ -1095,10 +1095,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `it(…)` | 2 | `renderRoute`, `getRouter` | `projects/common/testing/src/modules/browser-stand-ins/modules/route-render/route-render.utilities.unit.test.tsx:61` |
 | `describe(…)` | 2 | `describe(…)`, `it(…)` | `projects/common/testing/testing/react-setup-without-server.unit.test.ts:10` |
 | `describe(…)` | 2 | `describe(…)`, `it(…)` | `projects/common/testing/testing/react-setup.unit.test.tsx:42` |
-| `inDirectory` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:36` |
-| `withEnvironment` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:59` |
-| `withTimeout` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:64` |
-| `sanitizeEnvironment` | 1 | `flatMap(…)` | `projects/common/testing/src/modules/command/command.utilities.ts:73` |
+| `inDirectory` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:38` |
+| `withEnvironment` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:61` |
+| `withTimeout` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.ts:66` |
+| `sanitizeEnvironment` | 1 | `flatMap(…)` | `projects/common/testing/src/modules/command/command.utilities.ts:85` |
 | `onTestFinished(…)` | 1 | `removeDirectory` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:21` |
 | `useTemporaryDirectory` | 1 | `beforeAll(…)` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:49` |
 | `beforeAll(…)` | 1 | `makeDirectory` | `projects/common/testing/src/modules/temporary-directory/temporary-directory.utilities.ts:52` |
@@ -1188,23 +1188,25 @@ What this project is judged against, as declared in its own `callidescope.config
 | `beforeEach(…)` | 1 | `overrideEnvironment` | `projects/common/testing/src/modules/capture/capture.utilities.unit.test.ts:215` |
 | `describe(…)` | 1 | `it(…)` | `projects/common/testing/src/modules/capture/loader.utilities.unit.test.ts:10` |
 | `it(…)` | 1 | `loadTypescriptInChildren` | `projects/common/testing/src/modules/capture/loader.utilities.unit.test.ts:11` |
-| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:23` |
-| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:27` |
-| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:33` |
-| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:37` |
-| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:43` |
-| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:49` |
-| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:61` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:74` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:90` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:102` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:115` |
-| `it.each([ ["a final line break", "out\n", "err\n", "out", "err"], ["a final CRLF", "out\r\n", "err\r\n", "out", "err"], ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"], ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"], ])(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:130` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:145` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:153` |
-| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:164` |
-| `it(…)` | 1 | `withLocalBinaries` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:189` |
-| `it(…)` | 1 | `withLocalBinaries` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:203` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:24` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:28` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:34` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:38` |
+| `it(…)` | 1 | `withoutNodeWarnings` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:44` |
+| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:50` |
+| `it(…)` | 1 | `sanitizeEnvironment` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:62` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:75` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:91` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:103` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:116` |
+| `it.each([ ["a final line break", "out\n", "err\n", "out", "err"], ["a final CRLF", "out\r\n", "err\r\n", "out", "err"], ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"], ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"], ])(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:131` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:146` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:154` |
+| `it(…)` | 1 | `createCommand` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:165` |
+| `describe(…)` | 1 | `it.each([ [ "a task that passed", "\n> nx run a:check\n\nReport\n\n> quoted\n\n\n\n NX Successfully ran target check for project a\n\n\n Run duration: 1s\n", "Report\n\n> quoted", ], [ "a task that failed", "\n> nx run a:check\n\n\n> a:check\nReport\n\n\n Run duration: 1s\n", "Report", ], [ "a log line", "\n> nx run a:check\n\nINFO: b\nReport\n", "INFO: b\nReport", ], ["a silent task", "\n> nx run a:check\n\n\n\n", ""], ])(…)` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:189` |
+| `it.each([ [ "a task that passed", "\n> nx run a:check\n\nReport\n\n> quoted\n\n\n\n NX Successfully ran target check for project a\n\n\n Run duration: 1s\n", "Report\n\n> quoted", ], [ "a task that failed", "\n> nx run a:check\n\n\n> a:check\nReport\n\n\n Run duration: 1s\n", "Report", ], [ "a log line", "\n> nx run a:check\n\nINFO: b\nReport\n", "INFO: b\nReport", ], ["a silent task", "\n> nx run a:check\n\n\n\n", ""], ])(…)` | 1 | `readTaskOutput` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:207` |
+| `it(…)` | 1 | `withLocalBinaries` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:213` |
+| `it(…)` | 1 | `withLocalBinaries` | `projects/common/testing/src/modules/command/command.utilities.unit.test.ts:227` |
 | `describe(…)` | 1 | `it(…)` | `projects/common/testing/src/modules/command/modules/example-run/example-run.utilities.unit.test.ts:18` |
 | `it(…)` | 1 | `startVerdaccioPluginRunner` | `projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:163` |
 | `it(…)` | 1 | `startVerdaccioPluginRunner` | `projects/common/testing/src/modules/command/modules/nx-plugin-sandbox/nx-plugin-sandbox.utilities.unit.test.ts:173` |

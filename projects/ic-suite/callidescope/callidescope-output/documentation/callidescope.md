@@ -262,14 +262,14 @@ What this project is judged against, as declared in its own `callidescope.config
 **12. `WorkspaceReportService.renderProjectIndex`** — depth 5 · exported
 
 ```text
-🚀 WorkspaceReportService.renderProjectIndex(args: RenderProjectIndexArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:147]
+🚀 WorkspaceReportService.renderProjectIndex(args: RenderProjectIndexArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:146]
    ↳ Renders one row per project: what it measured, and its limit as a bare number, since only one origin is reachable.
-  └─> WorkspaceReportService.buildRows(args: RenderProjectIndexArguments): ProjectIndexRow[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:86]
+  └─> WorkspaceReportService.buildRows(args: RenderProjectIndexArguments): ProjectIndexRow[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:85]
      ↳ Reads each project's report and resolved limits into one row, so both sections render from the same rows.
-    └─> WorkspaceReportService.map(…)(…): { deepest: number; headroom: number; limit: number; projectName: string; reactResultCount: number; widest: number; } [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:87]
-      └─> WorkspaceReportService.widestBreadth(report: ProjectReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:73]
+    └─> WorkspaceReportService.map(…)(…): { deepest: number; headroom: number; limit: number; projectName: string; reactResultCount: number; widest: number; } [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:86]
+      └─> WorkspaceReportService.widestBreadth(report: ProjectReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:72]
          ↳ The widest single callable a project declares, or zero when it has none.
-        └─> WorkspaceReportService.reduce(…)(widest: number, candidate: CallableBreadthReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:75]
+        └─> WorkspaceReportService.reduce(…)(widest: number, candidate: CallableBreadthReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:74]
 ```
 
 **13. `ReportService.renderStackTree`** — depth 5 · exported
@@ -315,12 +315,12 @@ What this project is judged against, as declared in its own `callidescope.config
 **16. `WorkspaceReportService.buildRows`** — depth 4 · exported
 
 ```text
-🚀 WorkspaceReportService.buildRows(args: RenderProjectIndexArguments): ProjectIndexRow[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:86]
+🚀 WorkspaceReportService.buildRows(args: RenderProjectIndexArguments): ProjectIndexRow[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:85]
    ↳ Reads each project's report and resolved limits into one row, so both sections render from the same rows.
-  └─> WorkspaceReportService.map(…)(…): { deepest: number; headroom: number; limit: number; projectName: string; reactResultCount: number; widest: number; } [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:87]
-    └─> WorkspaceReportService.widestBreadth(report: ProjectReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:73]
+  └─> WorkspaceReportService.map(…)(…): { deepest: number; headroom: number; limit: number; projectName: string; reactResultCount: number; widest: number; } [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:86]
+    └─> WorkspaceReportService.widestBreadth(report: ProjectReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:72]
        ↳ The widest single callable a project declares, or zero when it has none.
-      └─> WorkspaceReportService.reduce(…)(widest: number, candidate: CallableBreadthReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:75]
+      └─> WorkspaceReportService.reduce(…)(widest: number, candidate: CallableBreadthReport): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:74]
 ```
 
 **17. `OutputMarkdownService.sync`** — depth ≥ 4 · exported
@@ -373,10 +373,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **21. `WorkspaceReportService.renderHeadroom`** — depth 3 · exported
 
 ```text
-🚀 WorkspaceReportService.renderHeadroom(rows: readonly ProjectIndexRow[]): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:126]
+🚀 WorkspaceReportService.renderHeadroom(rows: readonly ProjectIndexRow[]): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:125]
    ↳ Counts how many projects sit in each headroom bucket.
-  └─> WorkspaceReportService.map(…)(row: ProjectIndexRow): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:127]
-    └─> WorkspaceReportService.bucketFor(row: ProjectIndexRow): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:50]
+  └─> WorkspaceReportService.map(…)(row: ProjectIndexRow): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:126]
+    └─> WorkspaceReportService.bucketFor(row: ProjectIndexRow): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:49]
        ↳ Sorts a project's headroom into its scoreboard bucket.
 ```
 
@@ -480,7 +480,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ComparisonReportService.renderStacks` | 4 | `ComparisonItemsService.groupStacks`, `ComparisonReportService.some(…)`, `ComparisonReportService.renderDetails`, `ComparisonReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:351` |
 | `WriteDestinationsService.syncDestinations` | 4 | `OutputJsonService.sync`, `OutputMarkdownService.sync`, `MarkdownReportService.renderRun`, `WriteDestinationsService.syncProjectDestinations` | `projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:110` |
 | `MermaidReportService.renderStacks` | 3 | `MermaidReportService.countNewCallables`, `MermaidReportService.addStack`, `MermaidReportService.renderDiagram` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/mermaid-report/mermaid-report.service.ts:178` |
-| `WorkspaceReportService.renderProjectIndex` | 3 | `WorkspaceReportService.buildRows`, `WorkspaceReportService.some(…)`, `WorkspaceReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:147` |
+| `WorkspaceReportService.renderProjectIndex` | 3 | `WorkspaceReportService.buildRows`, `WorkspaceReportService.some(…)`, `WorkspaceReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:146` |
 | `ReportService.renderFrame` | 3 | `ReportService.renderSignature`, `ReportService.renderMarkers`, `ReportService.shortenSummary` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44` |
 | `MarkdownReportService.renderCallableBreadths` | 3 | `MarkdownReportService.renderTable`, `MarkdownReportService.map(…)`, `MarkdownReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:61` |
 | `MarkdownReportService.renderReactResults` | 3 | `MarkdownReportService.map(…)`, `MermaidReportService.renderReactResults`, `MarkdownReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:136` |
@@ -495,9 +495,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ComparisonReportService.map(…)` | 3 | `ComparisonReportService.markName`, `ComparisonReportService.formatName`, `ComparisonItemsService.shortenAddress` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/comparison-report/comparison-report.service.ts:340` |
 | `MermaidReportService.countNewCallables` | 2 | `MermaidReportService.filter(…)`, `MermaidReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/mermaid-report/mermaid-report.service.ts:90` |
 | `MermaidReportService.renderReactResults` | 2 | `MermaidReportService.renderStacks`, `MermaidReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/mermaid-report/mermaid-report.service.ts:169` |
-| `WorkspaceReportService.buildRows` | 2 | `WorkspaceReportService.map(…)`, `WorkspaceReportService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:86` |
-| `WorkspaceReportService.map(…)` | 2 | `WorkspaceReportService.limitsFor`, `WorkspaceReportService.widestBreadth` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:87` |
-| `WorkspaceReportService.renderHeadroom` | 2 | `WorkspaceReportService.map(…)`, `WorkspaceReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:126` |
+| `WorkspaceReportService.buildRows` | 2 | `WorkspaceReportService.map(…)`, `WorkspaceReportService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:85` |
+| `WorkspaceReportService.map(…)` | 2 | `WorkspaceReportService.limitsFor`, `WorkspaceReportService.widestBreadth` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:86` |
+| `WorkspaceReportService.renderHeadroom` | 2 | `WorkspaceReportService.map(…)`, `WorkspaceReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:125` |
 | `MarkdownReportService.toRow` | 2 | `MarkdownReportService.tableCell`, `MarkdownReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:67` |
 | `MarkdownReportService.map(…)` | 2 | `MarkdownReportService.renderReactResultLabel`, `ReportService.renderRenderStackTree` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:155` |
 | `MarkdownReportService.renderRunBreadthAndFindings` | 2 | `MarkdownReportService.renderCallableBreadths`, `MarkdownReportService.renderReactResults` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:168` |
@@ -535,9 +535,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MermaidReportService.renderReactResultAsStack` | 1 | `MermaidReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/mermaid-report/mermaid-report.service.ts:115` |
 | `MermaidReportService.map(…)` | 1 | `MermaidReportService.renderReactResultFrame` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/mermaid-report/mermaid-report.service.ts:117` |
 | `MermaidReportService.map(…)` | 1 | `MermaidReportService.renderReactResultAsStack` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/mermaid-report/mermaid-report.service.ts:171` |
-| `WorkspaceReportService.widestBreadth` | 1 | `WorkspaceReportService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:73` |
-| `WorkspaceReportService.map(…)` | 1 | `WorkspaceReportService.bucketFor` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:127` |
-| `WorkspaceReportService.map(…)` | 1 | `WorkspaceReportService.filter(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:133` |
+| `WorkspaceReportService.widestBreadth` | 1 | `WorkspaceReportService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:72` |
+| `WorkspaceReportService.map(…)` | 1 | `WorkspaceReportService.bucketFor` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:126` |
+| `WorkspaceReportService.map(…)` | 1 | `WorkspaceReportService.filter(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/modules/workspace-report/workspace-report.service.ts:132` |
 | `ReportService.shortenSummary` | 1 | `ReportService.readFirstSentence` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84` |
 | `ReportService.renderRenderStackTree` | 1 | `ReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:105` |
 | `ReportService.renderStackTree` | 1 | `ReportService.map(…)` | `projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121` |

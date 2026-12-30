@@ -71,9 +71,12 @@ flowchart LR
   AnalyticalAnswersModule
   AnalyticalIngestModule
   ComparisonDeliveryModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   DiscoveryModule
   EntriesModule
   ExecutionModule
+  FileChangesModule
   FileMovesModule
   GithubModule
   GitModule
@@ -144,9 +147,13 @@ flowchart LR
   SidesModule
   SnapshotsModule
   SupervisorModule
+  TaskOutputsModule
   TypeormMigrationSqlModule
   WorkspaceProjectModule
   AnalyticalAnswersModule --> AnalyticalIngestModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -196,8 +203,11 @@ flowchart LR
   PostgresqlUtilitiesModule --> ProcessesModule
   PostgresqlViewsModule --> PostgresqlCredentialsModule
   ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
   ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
   ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
@@ -211,6 +221,7 @@ flowchart LR
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
   ProcessesModule --> WorkspaceProjectModule
   QuerySqlGroupingModule --> QuerySqlFilteringModule
   QuerySqlGroupingModule --> QuerySqlSelectingModule
@@ -272,6 +283,7 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
+  TaskOutputsModule --> ExecutionModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -587,7 +599,6 @@ graph LR
   file_testing_database_testing_database_testing_types_ts["testing/database-testing/database-testing.types.ts"]
   file_testing_database_testing_database_testing_utilities_integration_test_ts["testing/database-testing/database-testing.utilities.integration.test.ts"]
   file_testing_database_testing_database_testing_utilities_ts["testing/database-testing/database-testing.utilities.ts"]
-  file_testing_database_testing_database_testing_utilities_unit_test_ts["testing/database-testing/database-testing.utilities.unit.test.ts"]
   file_testing_database_testing_fixtures_fixture_persistence_module_ts["testing/database-testing/fixtures/fixture-persistence.module.ts"]
   file_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts["testing/database-testing/fixtures/query-sql/query-sql.fixtures.ts"]
   file_testing_database_testing_fixtures_sample_greeting_constants_ts["testing/database-testing/fixtures/sample-greeting.constants.ts"]
@@ -1691,12 +1702,9 @@ graph LR
   file_testing_database_testing_database_testing_utilities_integration_test_ts --> file_testing_database_testing_fixtures_sample_widgets_service_ts
   file_testing_database_testing_database_testing_utilities_integration_test_ts --> file_testing_fixtures_migrations_1767225600000_create_widgets_ts
   file_testing_database_testing_database_testing_utilities_integration_test_ts --> file_testing_fixtures_widget_entities_ts
-  file_testing_database_testing_database_testing_utilities_ts --> file_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_constants_ts
   file_testing_database_testing_database_testing_utilities_ts --> file_src_modules_postgresql_postgresql_module_ts
   file_testing_database_testing_database_testing_utilities_ts --> file_testing_database_testing_database_testing_types_ts
   file_testing_database_testing_database_testing_utilities_ts --> file_testing_postgres_container_postgres_container_utilities_ts
-  file_testing_database_testing_database_testing_utilities_unit_test_ts --> file_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_constants_ts
-  file_testing_database_testing_database_testing_utilities_unit_test_ts --> file_testing_database_testing_database_testing_utilities_ts
   file_testing_database_testing_fixtures_fixture_persistence_module_ts --> file_src_modules_postgresql_postgresql_module_ts
   file_testing_database_testing_fixtures_fixture_persistence_module_ts --> file_testing_fixtures_widget_entities_ts
   file_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_service_ts

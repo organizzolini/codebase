@@ -6,13 +6,13 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-core`, deepest
 
 | Measure | Value |
 | --- | --- |
-| Callables | 724 |
-| Files | 188 |
-| Calls traced | 850 |
+| Callables | 769 |
+| Files | 195 |
+| Calls traced | 918 |
 | Call stacks | 82 |
 | Deepest stack | 14 |
 | Stacks through recursion | 5 |
-| Unfollowable calls | 34 |
+| Unfollowable calls | 37 |
 
 ### Limits
 
@@ -28,7 +28,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `ChangesService.report`** — depth ≥ 14 · exported
 
 ```text
-🚀 ChangesService.report(args: ReportChangesArguments): Promise<BranchReport> [projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:192]
+🚀 ChangesService.report(args: ReportChangesArguments): Promise<BranchReport> [projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:247]
    ↳ Lists what the branch changed since it left `base`, and measures every touched project on both sides.
   └─> ClassificationService.classify(args: ClassifyArguments): Classification [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:245]
      ↳ Compares the items of the two sides. Both searches must have been given the same changed paths.
@@ -152,9 +152,9 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders what a branch changed, by the change types it was compared with, and emits it within `--maximum-characters`.
   └─> RenderService.renderChanges(…): RenderedChanges [projects/ic-suite/codometer/codometer-output/src/modules/render/render.service.ts:35]
      ↳ Renders what a branch changed: problems, changes, other files, unchanged types, bundle sizes, and metrics.
-    └─> MetricTablesService.renderSizes({ baselineUrl, sizes }: RenderSizesArguments): string[] [projects/ic-suite/codometer/codometer-output/src/modules/render/modules/metric-tables/metric-tables.service.ts:165]
+    └─> MetricTablesService.renderSizes({ baselineUrl, sizes }: RenderSizesArguments): string[] [projects/ic-suite/codometer/codometer-output/src/modules/render/modules/metric-tables/metric-tables.service.ts:164]
        ↳ The bundle sizes that changed, compared with the latest `main`.
-      └─> MetricTablesService.flatMap(…)(this: undefined, project: ProjectMetrics): string[] [projects/ic-suite/codometer/codometer-output/src/modules/render/modules/metric-tables/metric-tables.service.ts:171]
+      └─> MetricTablesService.flatMap(…)(this: undefined, project: ProjectMetrics): string[] [projects/ic-suite/codometer/codometer-output/src/modules/render/modules/metric-tables/metric-tables.service.ts:170]
         └─> MetricTablesService.renderProjectSizes(project: ProjectMetrics): string[] [projects/ic-suite/codometer/codometer-output/src/modules/render/modules/metric-tables/metric-tables.service.ts:88]
            ↳ Renders each changed size of one project, saying so where it is new or gone.
           └─> ComparisonService.compare(args: CompareArguments): MetricRow[] [projects/ic-suite/codometer/codometer-output/src/modules/render/modules/metric-tables/modules/comparison/comparison.service.ts:145]
@@ -380,7 +380,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Builds a rule set from patterns in hand.
 ```
 
-**16. `JupyterService.analyze`** — depth 7 · exported
+**16. `JupyterService.analyze`** — depth ≥ 7 · exported
 
 ```text
 🚀 JupyterService.analyze(args: AnalyzeJupyterArguments): JupyterResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/jupyter/jupyter.service.ts:160]
@@ -478,7 +478,23 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Increment stats for a scalar JSON value.
 ```
 
-**22. `LimitsService.evaluate`** — depth ≥ 6 · exported
+**22. `PythonService.analyzeContents`** — depth ≥ 6 · exported
+
+```text
+🚀 PythonService.analyzeContents(args: AnalyzePythonContentsArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:164]
+   ↳ Analyzes Python source with no file of its own. Sources are staged in a temp directory, and run as measured files are.
+  └─> PythonService.analyze(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:153]
+     ↳ Analyzes Python files relative to the directory.
+    └─> PythonService.runScript(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:120]
+       ↳ Runs the script over the files. Away from the measured folder it takes absolute paths, and its answers are turned back.
+      └─> PythonService.execute(command: string, cwd: string, input: string): string [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:90]
+         ↳ Starts the script, and gives what it wrote or throws why it could not.
+        └─> PythonService.buildRunError(…): PythonAnalysisError [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:54]
+           ↳ Says how a run ended without a result.
+          └─> PythonAnalysisError.constructor(command: string, reason: string, isStarted: boolean): PythonAnalysisError [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.constants.ts:45]
+```
+
+**23. `LimitsService.evaluate`** — depth ≥ 6 · exported
 
 ```text
 🚀 LimitsService.evaluate(args: EvaluateLimitsArguments): LimitsEvaluation [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/limits/limits.service.ts:177]
@@ -494,22 +510,22 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> LimitsService.map(…)(target: string): string [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/limits/limits.service.ts:74]
 ```
 
-**23. `ItemsService.anonymous`** — depth 6 · orphan-root
+**24. `ItemsService.anonymous`** — depth 6 · orphan-root
 
 ```text
-🚀 ItemsService.anonymous(filePath: string): string | undefined [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:139]
-  └─> ItemsService.find(…)(folder: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:140]
-    └─> ItemsService.isClosed(folder: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:126]
-      └─> ItemsService.some(…)(type: ResolvedCodometerChangeType): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:130]
-        └─> ItemsService.matchesAny(globs: string[], filePath: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:306]
+🚀 ItemsService.anonymous(filePath: string): string | undefined [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:138]
+  └─> ItemsService.find(…)(folder: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:139]
+    └─> ItemsService.isClosed(folder: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:125]
+      └─> ItemsService.some(…)(type: ResolvedCodometerChangeType): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:129]
+        └─> ItemsService.matchesAny(globs: string[], filePath: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:308]
            ↳ Whether any glob matches a path. `**` never enters a dot folder.
-          └─> ItemsService.some(…)(glob: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:307]
+          └─> ItemsService.some(…)(glob: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:309]
 ```
 
-**24. `ComparisonService.readArguments`** — depth 5 · exported
+**25. `ComparisonService.readArguments`** — depth 5 · exported
 
 ```text
-🚀 ComparisonService.readArguments(options: CompareRunOptions): ReportChangesArguments [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/comparison/comparison.service.ts:44]
+🚀 ComparisonService.readArguments(options: CompareRunOptions): ReportChangesArguments [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/comparison/comparison.service.ts:67]
    ↳ What to compare, refusing flags that cannot say it.
   └─> ConfigurationService.parseDirectoryOption(value: unknown): string [projects/ic-suite/codometer/codometer-input/src/modules/configuration/configuration.service.ts:109]
      ↳ Reads a directory option, falling back to the working directory.
@@ -521,7 +537,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Reads an option that carries text.
 ```
 
-**25. `BlockCommentsService.read`** — depth 5 · exported
+**26. `BlockCommentsService.read`** — depth 5 · exported
 
 ```text
 🚀 BlockCommentsService.read(content: string, linePatterns: readonly RegExp[]): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/block-comments/block-comments.service.ts:99]
@@ -534,7 +550,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The 1-indexed line an offset sits on.
 ```
 
-**26. `MarkdownService.analyze`** — depth 5 · exported
+**27. `MarkdownService.analyze`** — depth 5 · exported
 
 ```text
 🚀 MarkdownService.analyze({ markdownFiles, workingDirectory }: MarkdownInput): MarkdownResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/markdown/markdown.service.ts:92]
@@ -549,7 +565,21 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Records a heading against the field for its depth.
 ```
 
-**27. `YamlService.analyze`** — depth 5 · exported
+**28. `PythonService.analyze`** — depth ≥ 5 · exported
+
+```text
+🚀 PythonService.analyze(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:153]
+   ↳ Analyzes Python files relative to the directory.
+  └─> PythonService.runScript(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:120]
+     ↳ Runs the script over the files. Away from the measured folder it takes absolute paths, and its answers are turned back.
+    └─> PythonService.execute(command: string, cwd: string, input: string): string [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:90]
+       ↳ Starts the script, and gives what it wrote or throws why it could not.
+      └─> PythonService.buildRunError(…): PythonAnalysisError [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:54]
+         ↳ Says how a run ended without a result.
+        └─> PythonAnalysisError.constructor(command: string, reason: string, isStarted: boolean): PythonAnalysisError [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.constants.ts:45]
+```
+
+**29. `YamlService.analyze`** — depth 5 · exported
 
 ```text
 🚀 YamlService.analyze({ workingDirectory, yamlFiles }: YamlInput): YamlResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/yaml/yaml.service.ts:121]
@@ -564,7 +594,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Records the comments attached to one node or document.
 ```
 
-**28. `TreeService.measureBreadth`** — depth 5 · exported
+**30. `TreeService.measureBreadth`** — depth 5 · exported
 
 ```text
 🚀 TreeService.measureBreadth(args: MeasureTreeArguments): TreeBreach[] [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/modules/tree/tree.service.ts:71]
@@ -576,7 +606,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> TreeService.some(…)(pattern: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/modules/tree/tree.service.ts:52]
 ```
 
-**29. `InputsService.matchFiles`** — depth ≥ 5 · exported
+**31. `InputsService.matchFiles`** — depth ≥ 5 · exported
 
 ```text
 🚀 InputsService.matchFiles(args: MatchInputFilesArguments): string[] [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/inputs/inputs.service.ts:242]
@@ -590,7 +620,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether the directory is on the way down to a glob's literal prefix.
 ```
 
-**30. `MetricIndexService.index`** — depth 5 · exported
+**32. `MetricIndexService.index`** — depth 5 · exported
 
 ```text
 🚀 MetricIndexService.index(targets: readonly MeasuredTarget[]): MetricIndexResult [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/limits/metric-index.service.ts:145]
@@ -605,7 +635,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Records one metric.
 ```
 
-**31. `PairingService.accepts`** — depth ≥ 5 · orphan-root
+**33. `PairingService.accepts`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 PairingService.accepts(before: TreeItem, after: TreeItem): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:246]
@@ -618,7 +648,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ A line's length; one of punctuation alone says nothing of its file.
 ```
 
-**32. `PairingService.accepts`** — depth ≥ 5 · orphan-root
+**34. `PairingService.accepts`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 PairingService.accepts(before: TreeItem, after: TreeItem): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:284]
@@ -631,7 +661,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ A line's length; one of punctuation alone says nothing of its file.
 ```
 
-**33. `PairingService.accepts`** — depth ≥ 5 · orphan-root
+**35. `PairingService.accepts`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 PairingService.accepts(before: TreeItem, after: TreeItem): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:296]
@@ -644,19 +674,19 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ A line's length; one of punctuation alone says nothing of its file.
 ```
 
-**34. `PairingService.weighs`** — depth 5 · orphan-root
+**36. `PairingService.weighs`** — depth 5 · orphan-root
 
 ```text
 🚀 PairingService.weighs({ type }: TreeItem, filePath: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:394]
   └─> PairingService.some(…)(each: ResolvedCodometerChangeType): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:396]
-    └─> ItemsService.isCounted(…): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:297]
+    └─> ItemsService.isCounted(…): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:299]
        ↳ Whether a file counts for a type's items: one on `ignore` only when the type counts those.
-      └─> ItemsService.matchesAny(globs: string[], filePath: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:306]
+      └─> ItemsService.matchesAny(globs: string[], filePath: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:308]
          ↳ Whether any glob matches a path. `**` never enters a dot folder.
-        └─> ItemsService.some(…)(glob: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:307]
+        └─> ItemsService.some(…)(glob: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:309]
 ```
 
-**35. `LanguageCommentsService.read`** — depth 5 · orphan-root
+**37. `LanguageCommentsService.read`** — depth 5 · orphan-root
 
 ```text
 🚀 LanguageCommentsService.read(content: string, filePath: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/language-comments.service.ts:125]
@@ -669,7 +699,31 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether this range is a JSDoc block, measured elsewhere.
 ```
 
-**36. `CommentsService.measure`** — depth 4 · exported
+**38. `DestinationsService.resolveConsoleMarkdown`** — depth 4 · exported
+
+```text
+🚀 DestinationsService.resolveConsoleMarkdown(args: ResolveDestinationsArguments): ResolvedMarkdownDestination | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:186]
+   ↳ Which markdown destination the console renders.
+  └─> DestinationsService.resolveMarkdown(…): ResolvedMarkdownDestination | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:100]
+     ↳ Which markdown file the badge block goes into, if any.
+    └─> DestinationsService.findConfiguredOutput(…): Extract<ResolvedCodometerJsonOutput, { type: Type; }> | Extract<ResolvedCodometerMarkdownOutput, { type: Type; }> | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:41]
+       ↳ Finds the first output of the given type, if the configuration named one.
+      └─> DestinationsService.find(…)(…): boolean [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:46]
+```
+
+**39. `DestinationsService.resolveDestinations`** — depth 4 · exported
+
+```text
+🚀 DestinationsService.resolveDestinations(args: ResolveDestinationsArguments): ResolveDestinationsResult [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:195]
+   ↳ Resolves the files this run writes, refusing a bare `--output-*` flag when the configuration names no matching output.
+  └─> DestinationsService.resolveJson(…): ResolvedJsonDestination | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:52]
+     ↳ Where the report goes, if this run resolves that destination at all.
+    └─> DestinationsService.findConfiguredOutput(…): Extract<ResolvedCodometerJsonOutput, { type: Type; }> | Extract<ResolvedCodometerMarkdownOutput, { type: Type; }> | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:41]
+       ↳ Finds the first output of the given type, if the configuration named one.
+      └─> DestinationsService.find(…)(…): boolean [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:46]
+```
+
+**40. `CommentsService.measure`** — depth 4 · exported
 
 ```text
 🚀 CommentsService.measure(args: MeasureCommentsArguments): CommentMeasurement[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:128]
@@ -680,7 +734,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> CommentsService.map(…)(token: CommentToken): string [projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:79]
 ```
 
-**37. `TypescriptCommentsService.read`** — depth 4 · exported
+**41. `TypescriptCommentsService.read`** — depth 4 · exported
 
 ```text
 🚀 TypescriptCommentsService.read(content: string, filePath: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/typescript-comments/typescript-comments.service.ts:122]
@@ -692,7 +746,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether this range is a JSDoc block, measured elsewhere.
 ```
 
-**38. `MarkdownService.analyzeContents`** — depth 4 · exported
+**42. `MarkdownService.analyzeContents`** — depth 4 · exported
 
 ```text
 🚀 MarkdownService.analyzeContents(contents: string[]): MarkdownResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/markdown/markdown.service.ts:116]
@@ -705,19 +759,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Records a heading against the field for its depth.
 ```
 
-**39. `PythonService.analyzeContents`** — depth 4 · exported
-
-```text
-🚀 PythonService.analyzeContents(args: AnalyzePythonContentsArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:98]
-   ↳ Analyzes Python source with no file of its own. Sources are staged in a temp directory, and run as measured files are.
-  └─> PythonService.analyze(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:79]
-     ↳ Analyzes Python files relative to the directory.
-    └─> PythonService.runScript(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:46]
-       ↳ Runs the script over the files. Away from the measured folder it takes absolute paths, and its answers are turned back.
-      └─> PythonService.map(…)(file: string): [string, string] [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:49]
-```
-
-**40. `TreeService.measureDepth`** — depth 4 · exported
+**43. `TreeService.measureDepth`** — depth 4 · exported
 
 ```text
 🚀 TreeService.measureDepth(args: MeasureTreeArguments): TreeBreach[] [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/modules/tree/tree.service.ts:89]
@@ -728,31 +770,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TreeService.some(…)(pattern: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/modules/tree/tree.service.ts:52]
 ```
 
-**41. `DestinationsService.resolveConsoleMarkdown`** — depth 4 · exported
-
-```text
-🚀 DestinationsService.resolveConsoleMarkdown(args: ResolveDestinationsArguments): ResolvedMarkdownDestination | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:186]
-   ↳ Which markdown destination the console renders.
-  └─> DestinationsService.resolveMarkdown(…): ResolvedMarkdownDestination | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:100]
-     ↳ Which markdown file the badge block goes into, if any.
-    └─> DestinationsService.findConfiguredOutput(…): Extract<ResolvedCodometerJsonOutput, { type: Type; }> | Extract<ResolvedCodometerMarkdownOutput, { type: Type; }> | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:41]
-       ↳ Finds the first output of the given type, if the configuration named one.
-      └─> DestinationsService.find(…)(…): boolean [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:46]
-```
-
-**42. `DestinationsService.resolveDestinations`** — depth 4 · exported
-
-```text
-🚀 DestinationsService.resolveDestinations(args: ResolveDestinationsArguments): ResolveDestinationsResult [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:195]
-   ↳ Resolves the files this run writes, refusing a bare `--output-*` flag when the configuration names no matching output.
-  └─> DestinationsService.resolveJson(…): ResolvedJsonDestination | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:52]
-     ↳ Where the report goes, if this run resolves that destination at all.
-    └─> DestinationsService.findConfiguredOutput(…): Extract<ResolvedCodometerJsonOutput, { type: Type; }> | Extract<ResolvedCodometerMarkdownOutput, { type: Type; }> | undefined [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:41]
-       ↳ Finds the first output of the given type, if the configuration named one.
-      └─> DestinationsService.find(…)(…): boolean [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:46]
-```
-
-**43. `ReportService.build`** — depth 4 · exported
+**44. `ReportService.build`** — depth 4 · exported
 
 ```text
 🚀 ReportService.build(args: BuildReportArguments): CodometerReport [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/report/report.service.ts:108]
@@ -764,17 +782,17 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Writes out one limit as the report carries it.
 ```
 
-**44. `ProjectsService.anonymous`** — depth 4 · orphan-root
+**45. `ProjectsService.anonymous`** — depth 4 · orphan-root
 
 ```text
-🚀 ProjectsService.anonymous(file: FilePaths): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:75]
-  └─> ProjectsService.locate(projects: Project[], filePath: string): Project | undefined [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:107]
+🚀 ProjectsService.anonymous(file: FilePaths): boolean [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:81]
+  └─> ProjectsService.locate(projects: Project[], filePath: string): Project | undefined [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:141]
      ↳ The nearest project above a path.
-    └─> ProjectsService.toSorted(…)(left: Project, right: Project): number [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:114]
-      └─> ProjectsService.depth({ root }: Project): number [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:111]
+    └─> ProjectsService.toSorted(…)(left: Project, right: Project): number [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:148]
+      └─> ProjectsService.depth({ root }: Project): number [projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:145]
 ```
 
-**45. `LanguageCommentsService.read`** — depth 4 · orphan-root
+**46. `LanguageCommentsService.read`** — depth 4 · orphan-root
 
 ```text
 🚀 LanguageCommentsService.read(content: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/language-comments.service.ts:108]
@@ -785,7 +803,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Restores the whitespace postcss split off a comment's text. Both `raws` fields are always set after a real parse.
 ```
 
-**46. `LanguageCommentsService.read`** — depth 4 · orphan-root
+**47. `LanguageCommentsService.read`** — depth 4 · orphan-root
 
 ```text
 🚀 LanguageCommentsService.read(content: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/language-comments.service.ts:130]
@@ -797,7 +815,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether a parsed token is a comment carrying an offset.
 ```
 
-**47. `TypescriptService.[tsCompiler.SyntaxKind.ArrowFunction]`** — depth 4 · orphan-root
+**48. `TypescriptService.[tsCompiler.SyntaxKind.ArrowFunction]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.ArrowFunction](node: tsCompiler.Node, stats: TypescriptResult, insideClass: boolean): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:53]
@@ -808,7 +826,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**48. `TypescriptService.[tsCompiler.SyntaxKind.EnumDeclaration]`** — depth 4 · orphan-root
+**49. `TypescriptService.[tsCompiler.SyntaxKind.EnumDeclaration]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.EnumDeclaration](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:58]
@@ -819,7 +837,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**49. `TypescriptService.[tsCompiler.SyntaxKind.FunctionDeclaration]`** — depth 4 · orphan-root
+**50. `TypescriptService.[tsCompiler.SyntaxKind.FunctionDeclaration]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.FunctionDeclaration](node: tsCompiler.Node, stats: TypescriptResult, insideClass: boolean): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:60]
@@ -830,7 +848,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**50. `TypescriptService.[tsCompiler.SyntaxKind.FunctionExpression]`** — depth 4 · orphan-root
+**51. `TypescriptService.[tsCompiler.SyntaxKind.FunctionExpression]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.FunctionExpression](node: tsCompiler.Node, stats: TypescriptResult, insideClass: boolean): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:62]
@@ -841,7 +859,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**51. `TypescriptService.[tsCompiler.SyntaxKind.GetAccessor]`** — depth 4 · orphan-root
+**52. `TypescriptService.[tsCompiler.SyntaxKind.GetAccessor]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.GetAccessor](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:64]
@@ -852,7 +870,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.AsyncKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:362]
 ```
 
-**52. `TypescriptService.[tsCompiler.SyntaxKind.InterfaceDeclaration]`** — depth 4 · orphan-root
+**53. `TypescriptService.[tsCompiler.SyntaxKind.InterfaceDeclaration]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.InterfaceDeclaration](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:68]
@@ -863,7 +881,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**53. `TypescriptService.[tsCompiler.SyntaxKind.MethodDeclaration]`** — depth 4 · orphan-root
+**54. `TypescriptService.[tsCompiler.SyntaxKind.MethodDeclaration]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.MethodDeclaration](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:70]
@@ -874,7 +892,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.AsyncKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:362]
 ```
 
-**54. `TypescriptService.[tsCompiler.SyntaxKind.SetAccessor]`** — depth 4 · orphan-root
+**55. `TypescriptService.[tsCompiler.SyntaxKind.SetAccessor]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.SetAccessor](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:72]
@@ -885,7 +903,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.AsyncKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:362]
 ```
 
-**55. `TypescriptService.[tsCompiler.SyntaxKind.TypeAliasDeclaration]`** — depth 4 · orphan-root
+**56. `TypescriptService.[tsCompiler.SyntaxKind.TypeAliasDeclaration]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.TypeAliasDeclaration](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:74]
@@ -896,7 +914,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**56. `TypescriptService.[tsCompiler.SyntaxKind.VariableStatement]`** — depth 4 · orphan-root
+**57. `TypescriptService.[tsCompiler.SyntaxKind.VariableStatement]`** — depth 4 · orphan-root
 
 ```text
 🚀 TypescriptService.[tsCompiler.SyntaxKind.VariableStatement](node: tsCompiler.Node, stats: TypescriptResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:76]
@@ -907,7 +925,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TypescriptService.some(…)(modifier: tsCompiler.Modifier): modifier is tsCompiler.ExportKeyword [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:374]
 ```
 
-**57. `CssCommentsService.read`** — depth 3 · exported
+**58. `CssCommentsService.read`** — depth 3 · exported
 
 ```text
 🚀 CssCommentsService.read(content: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/css-comments/css-comments.service.ts:55]
@@ -917,7 +935,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Restores the whitespace postcss split off a comment's text. Both `raws` fields are always set after a real parse.
 ```
 
-**58. `YamlCommentsService.read`** — depth 3 · exported
+**59. `YamlCommentsService.read`** — depth 3 · exported
 
 ```text
 🚀 YamlCommentsService.read(content: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/yaml-comments/yaml-comments.service.ts:92]
@@ -928,7 +946,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a parsed token is a comment carrying an offset.
 ```
 
-**59. `DiscoveryService.categorize`** — depth 3 · exported
+**60. `DiscoveryService.categorize`** — depth 3 · exported
 
 ```text
 🚀 DiscoveryService.categorize(files: string[]): DiscoveryResult [projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:275]
@@ -938,7 +956,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> DiscoveryService.filter(…)(filePath: string): boolean [projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:76]
 ```
 
-**60. `CssService.analyze`** — depth 3 · exported
+**61. `CssService.analyze`** — depth 3 · exported
 
 ```text
 🚀 CssService.analyze({ cssFiles, workingDirectory }: CssInput): CssResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/css/css.service.ts:74]
@@ -946,16 +964,6 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> CssService.walk(…)(node: postcss.ChildNode): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/css/css.service.ts:88]
     └─> CssService.countNode(node: ChildNode, result: CssResult): void [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/css/css.service.ts:39]
        ↳ Records one node against the running totals.
-```
-
-**61. `PythonService.analyze`** — depth 3 · exported
-
-```text
-🚀 PythonService.analyze(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:79]
-   ↳ Analyzes Python files relative to the directory.
-  └─> PythonService.runScript(args: AnalyzePythonArguments): PythonResult [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:46]
-     ↳ Runs the script over the files. Away from the measured folder it takes absolute paths, and its answers are turned back.
-    └─> PythonService.map(…)(file: string): [string, string] [projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:49]
 ```
 
 **62. `ShellService.analyze`** — depth 3 · exported
@@ -1029,7 +1037,23 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether this is the interpreter line. `#!` on the first line is a kernel instruction, not prose, so it is never a…
 ```
 
-**69. `CommentsService.measureText`** — depth 2 · exported
+**69. `DestinationsService.listOutputPaths`** — depth 2 · exported
+
+```text
+🚀 DestinationsService.listOutputPaths(args: ListOutputPathsArguments): string[] [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:167]
+   ↳ Lists the files this run writes, relative to the measured directory. These are also excluded from measurement.
+  └─> DestinationsService.map(…)(destinationPath: string): string [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:175]
+```
+
+**70. `DestinationsService.selectScope`** — depth 2 · exported
+
+```text
+🚀 DestinationsService.selectScope(workingDirectory: string): MeasurementScope [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:213]
+   ↳ Whether a run covers a whole repository or one project.
+  └─> DestinationsService.some(…)(marker: ".git" | "pnpm-workspace.yaml"): boolean [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:214]
+```
+
+**71. `CommentsService.measureText`** — depth 2 · exported
 
 ```text
 🚀 CommentsService.measureText(args: MeasureCommentTextArguments): CommentMeasurement[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:147]
@@ -1037,7 +1061,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> CommentsService.map(…)(…): { breached: boolean; declaration: string; file: string; kind: string; limit: number; line: number; measured: number; severity: CodometerSeverity; unit: CodometerDocumentationUnit; } [projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:149]
 ```
 
-**70. `HashCommentsService.read`** — depth 2 · exported
+**72. `HashCommentsService.read`** — depth 2 · exported
 
 ```text
 🚀 HashCommentsService.read(content: string): CommentToken[] [projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/hash-comments/hash-comments.service.ts:34]
@@ -1046,28 +1070,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether this is the interpreter line. `#!` on the first line is a kernel instruction, not prose, so it is never a…
 ```
 
-**71. `CustomizationService.buildSymbolCounters`** — depth 2 · exported
+**73. `CustomizationService.buildSymbolCounters`** — depth 2 · exported
 
 ```text
 🚀 CustomizationService.buildSymbolCounters(statistics: CustomizationInput["statistics"]): TypescriptSymbolCounter[] [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/customization.service.ts:172]
    ↳ Picks the counters the TypeScript analyzer tallies during its existing walk, rather than walking files again.
   └─> CustomizationService.flatMap(…)(…): { kinds: CodometerSymbolKind[]; label: string; modifiers: CodometerSymbolModifier[]; patterns: string[]; }[] [projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/customization.service.ts:175]
-```
-
-**72. `DestinationsService.listOutputPaths`** — depth 2 · exported
-
-```text
-🚀 DestinationsService.listOutputPaths(args: ListOutputPathsArguments): string[] [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:167]
-   ↳ Lists the files this run writes, relative to the measured directory. These are also excluded from measurement.
-  └─> DestinationsService.map(…)(destinationPath: string): string [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:175]
-```
-
-**73. `DestinationsService.selectScope`** — depth 2 · exported
-
-```text
-🚀 DestinationsService.selectScope(workingDirectory: string): MeasurementScope [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:213]
-   ↳ Whether a run covers a whole repository or one project.
-  └─> DestinationsService.some(…)(marker: ".git" | "pnpm-workspace.yaml"): boolean [projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:214]
 ```
 
 **74. `BranchMeasurementService.outputSchema`** — depth 2 · orphan-root
@@ -1148,37 +1156,41 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `PairingService.claimsOf` | 8 | `OwnershipService.pathPrefixOf`, `PairingService.filter(…)`, `PairingService.flatMap(…)`, `PairingService.flatMap(…)`, `PairingService.map(…)`, `PairingService.filter(…)`, `PairingService.groupBy(…)`, `PairingService.groupBy` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:56` |
 | `ClassificationService.classify` | 8 | `ClassificationService.setAsideUnreadable`, `PairingService.pair`, `DecisionsService.decide`, `ClassificationService.toRows`, `UnlistedService.find`, `ClassificationService.filter(…)`, `ClassificationService.failuresOf`, `ClassificationService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:245` |
-| `ProjectMetricsService.selectTargets` | 8 | `ProjectsService.list`, `ProjectsService.pair`, `ProjectsService.locate`, `ProjectMetricsService.cover`, `ProjectMetricsService.find(…)`, `ProjectMetricsService.find(…)`, `ProjectMetricsService.toSorted(…)`, `ProjectMetricsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:182` |
+| `ProjectMetricsService.selectTargets` | 8 | `ProjectsService.list`, `ProjectsService.pair`, `ProjectsService.locate`, `ProjectMetricsService.cover`, `ProjectMetricsService.find(…)`, `ProjectMetricsService.find(…)`, `ProjectMetricsService.toSorted(…)`, `ProjectMetricsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:181` |
 
 <details>
-<summary>367 more callables</summary>
+<summary>393 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `ChangesService.report` | 8 | `ChangesService.openBranch`, `ChangesService.scope`, `ClassificationService.classify`, `ItemsService.find`, `BranchMeasurementService.measure`, `ProjectMetricsService.prepare`, `ChangesService.assemble`, `SnapshotsService.remove` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:192` |
+| `ChangesService.assemble` | 8 | `ProjectMetricsService.collectMetrics`, `ProjectReportsService.list`, `ChangesService.map(…)`, `ProjectsService.findTouched`, `BundleSizesService.weigh`, `ChangesService.unique`, `ChangesService.attribute`, `ChangesService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:67` |
+| `ChangesService.report` | 8 | `ChangesService.openBranch`, `ChangesService.scope`, `ClassificationService.classify`, `ItemsService.find`, `BranchMeasurementService.measure`, `ProjectMetricsService.prepare`, `ChangesService.assemble`, `SnapshotsService.remove` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:247` |
 | `MeasureService.measure` | 8 | `CustomizationService.buildCommentCounters`, `CustomizationService.buildSymbolCounters`, `MeasureService.measureInput`, `MeasureService.describeFailure`, `MetricIndexService.index`, `LimitsService.evaluate`, `MeasureService.find(…)`, `MeasureService.combineFailures` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/measure.service.ts:292` |
 | `RunService.planMeasurement` | 8 | `ConfigurationService.selectMode`, `RunService.readConfiguration`, `RunService.applyInputsOverride`, `SourceScopeService.narrow`, `ConfigurationService.resolveFormat`, `DestinationsService.resolveDestinations`, `DestinationsService.resolveConsoleMarkdown`, `DestinationsService.listOutputPaths` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:166` |
 | `RunService.measureDirectory` | 8 | `RunService.planMeasurement`, `MeasureService.measure`, `DeliveryService.deliver`, `ReportService.build`, `DestinationsService.selectScope`, `RunService.failsRun`, `RunService.findFindings`, `RunService.describeFindings` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:368` |
 | `ContentsService.readCode` | 7 | `EntriesService.readEntry`, `ContentsService.flatMap(…)`, `SyntaxService.importsOf`, `ContentsService.importedNames`, `ContentsService.filter(…)`, `ContentsService.map(…)`, `ContentsService.withoutSpans` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/contents/contents.service.ts:98` |
 | `PairingService.pairOfType` | 7 | `PairingService.matchFolders`, `PairingService.matchPlace`, `PairingService.matchIdentical`, `PairingService.matchPath`, `PairingService.matchName`, `PairingService.map(…)`, `PairingService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:321` |
 | `InputsService.matchFiles` | 7 | `InputsService.findBoundary`, `InputsService.sitsInsideBoundary`, `InputOutsideRepositoryError.constructor`, `InputsService.readInputPrefix`, `InputsService.walk`, `InputsService.map(…)`, `InputsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/inputs/inputs.service.ts:242` |
-| `BundleSizesService.weigh` | 6 | `BundleSizesService.map(…)`, `BundleSizesService.map(…)`, `BundleSizesService.toSorted(…)`, `BundleSizesService.filter(…)`, `BundleSizesService.flatMap(…)`, `BundleSizesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:126` |
+| `BundleSizesService.weighProject` | 6 | `BundleSizesService.readSaved`, `ReportsService.read`, `BundleSizesService.explainMissing`, `BundleSizesService.explainBaseline`, `BundleSizesService.bytesOf`, `BundleSizesService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:150` |
+| `ReportLocationsService.locate` | 6 | `ReportLocationsService.findConfiguration`, `ConfigurationService.loadConfiguration`, `DestinationsService.resolveDestinations`, `ReportLocationsService.weighsOutput`, `ReportLocationsService.fail`, `ReportLocationsService.relative` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.service.ts:58` |
+| `ProjectReportsService.openBefore` | 6 | `ProjectReportsService.find(…)`, `SnapshotsService.prepare`, `ProjectReportsService.readConfigurationName`, `ProjectsService.list`, `ProjectsService.locate`, `explainUnknownNames` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:92` |
 | `UnlistedService.find` | 6 | `UnlistedService.filter(…)`, `UnlistedService.filter(…)`, `UnlistedService.isSkipped`, `UnlistedService.isAccounted`, `UnlistedService.isSameCode`, `UnlistedService.findRewritten` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/unlisted/unlisted.service.ts:131` |
 | `DiscoveryService.categorize` | 6 | `DiscoveryService.filter(…)`, `DiscoveryService.filterByExtension`, `DiscoveryService.filter(…)`, `DiscoveryService.filter(…)`, `DiscoveryService.filter(…)`, `DiscoveryService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:275` |
 | `TypescriptService.walkNode` | 6 | `TypescriptService.countSymbols`, `TypescriptService.collectDeclarationComments`, `TypescriptService.handleClass`, `TypescriptService.forEachChild(…)`, `TypescriptService.dispatchNode`, `TypescriptService.forEachChild(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/typescript.service.ts:432` |
 | `MeasureService.analyzeFiles` | 6 | `LanguagesService.analyze`, `SizeService.analyze`, `CustomizationService.analyze`, `MeasureService.getFolderCount`, `MeasureService.buildJavascriptStatistics`, `MeasureService.buildTypescriptStatistics` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/measure.service.ts:60` |
 | `RunService.listConfigurations` | 6 | `UnsupportedConfigurationFormatError.constructor`, `ConfigurationService.requireConfigurationPath`, `ConfigurationListingService.describeConfigurations`, `RenderConfigurationService.render`, `RenderConfigurationService.toLimitRows`, `RunService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:328` |
 | `BranchMeasurementService.measure` | 5 | `BranchMeasurementService.flatMap(…)`, `BranchMeasurementService.map(…)`, `BranchMeasurementService.flatMap(…)`, `SidesService.exchange`, `BranchMeasurementService.matchOutcomes` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/branch-measurement/branch-measurement.service.ts:82` |
+| `ProjectsService.buildHoldsFile` | 5 | `ProjectsService.nameRoot`, `ProjectsService.list`, `ProjectsService.some(…)`, `ProjectsService.find(…)`, `ProjectsService.pair` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:60` |
+| `ProjectReportsService.list` | 5 | `ProjectReportsService.map(…)`, `ProjectReportsService.listPairs`, `ProjectReportsService.some(…)`, `ProjectReportsService.openBefore`, `ProjectReportsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:164` |
 | `HclSyntaxService.readStatement` | 5 | `HclSyntaxService.refuseUnfinishedStatement`, `HclSyntaxService.startAttribute`, `HclSyntaxService.openBlock`, `HclSyntaxService.closeBlock`, `HclSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:104` |
-| `ProjectsService.buildHoldsFile` | 5 | `ProjectsService.list`, `ProjectsService.map(…)`, `ProjectsService.map(…)`, `ProjectsService.find(…)`, `ProjectsService.pair` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:48` |
 | `NamesService.prefixOf` | 5 | `NamesService.declarationOf`, `NamesService.filter(…)`, `SyntaxService.query`, `NamesService.findLast(…)`, `SyntaxService.readValue` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:100` |
-| `ItemsService.itemsOfFile` | 5 | `ItemsService.filter(…)`, `ItemsService.readTree`, `ItemsService.projectOf`, `SyntaxService.query`, `NamesService.name` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:144` |
+| `ItemsService.itemsOfFile` | 5 | `ItemsService.filter(…)`, `ItemsService.readTree`, `ItemsService.projectOf`, `SyntaxService.query`, `NamesService.name` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:143` |
 | `OwnershipService.folderOwners` | 5 | `OwnershipService.filter(…)`, `OwnershipService.filter(…)`, `OwnershipService.map(…)`, `OwnershipService.some(…)`, `OwnershipService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/ownership/ownership.service.ts:28` |
 | `DecisionsService.giveFilesAnOwner` | 5 | `DecisionsService.map(…)`, `DecisionsService.filter(…)`, `ItemsService.matchesAny`, `DecisionsService.filter(…)`, `OwnershipService.ownersOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/decisions/decisions.service.ts:125` |
 | `DecisionsService.isOwnedCodeEdited` | 5 | `ContentsService.isSame`, `DecisionsService.bothSidesOf`, `DecisionsService.filter(…)`, `DecisionsService.filter(…)`, `DecisionsService.sortedCode` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/decisions/decisions.service.ts:174` |
 | `DecisionsService.decide` | 5 | `ContentsService.isSame`, `DecisionsService.bothSidesOf`, `DecisionsService.giveFilesAnOwner`, `DecisionsService.decidePair`, `DecisionsService.listedChange` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/decisions/decisions.service.ts:296` |
 | `PairingService.matchFolders` | 5 | `PairingService.sharingFolders`, `PairingService.matchBy`, `PairingService.matchContents(…)`, `PairingService.matchContents`, `PairingService.matchContents(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:215` |
-| `ChangesService.assemble` | 5 | `ProjectMetricsService.collectMetrics`, `BundleSizesService.weigh`, `ProjectsService.list`, `ChangesService.unique`, `ChangesService.attribute` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:59` |
+| `ChangesService.scope` | 5 | `ProjectsService.nameRoot`, `ChangesService.refuseNothing`, `ChangesService.changedPathsOf`, `ProjectsService.findFolderNow`, `ProjectsService.buildHoldsFile` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:202` |
 | `BlockCommentsService.read` | 5 | `BlockCommentsService.readBlocks`, `BlockCommentsService.filter(…)`, `BlockCommentsService.flatMap(…)`, `BlockCommentsService.map(…)`, `BlockCommentsService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/block-comments/block-comments.service.ts:99` |
 | `JsonService.countNode` | 5 | `JsonService.isArrayNode`, `JsonService.countArrayNode`, `JsonService.isRecordNode`, `JsonService.countRecordNode`, `JsonService.countPrimitiveNode` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/json/json.service.ts:111` |
 | `JupyterService.analyze` | 5 | `JupyterService.collectParts`, `JsonService.analyze`, `PythonService.analyzeContents`, `MarkdownService.analyzeContents`, `JupyterService.countHeadings` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/jupyter/jupyter.service.ts:160` |
@@ -1188,19 +1200,25 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LimitsService.resolve` | 5 | `LimitsService.findCandidates`, `UnboundMetricError.constructor`, `LimitsService.describeTargets`, `LimitsService.map(…)`, `EmptyTargetError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/limits/limits.service.ts:141` |
 | `MeasureService.measureInput` | 5 | `MeasureService.discoverInputFiles`, `MeasureService.runsAnalysis`, `MeasureService.analyzeFiles`, `DiscoveryService.categorize`, `SizeService.analyze` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/measure.service.ts:239` |
 | `RunService.emitChanges` | 5 | `ConfigurationService.parseOptionalOption`, `RenderService.renderChanges`, `DocumentsService.wrap`, `DocumentsService.emit`, `RunService.readDestination` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:289` |
+| `ProjectsService.findFolderNow` | 4 | `ProjectsService.nameRoot`, `ProjectsService.some(…)`, `ProjectsService.list`, `ProjectsService.listMoves` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:90` |
+| `ProjectsService.findTouched` | 4 | `ProjectsService.listSides`, `ProjectsService.pair`, `ProjectsService.locate`, `ProjectsService.find(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:102` |
+| `ProjectReportsService.listPairs` | 4 | `ProjectsService.pairAll`, `ProjectReportsService.toSorted(…)`, `ProjectReportsService.filter(…)`, `ProjectReportsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:72` |
 | `SyntaxService.parse` | 4 | `SyntaxService.isScript`, `ScriptSyntaxService.parse`, `SyntaxService.parseHcl`, `SyntaxParseError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:127` |
 | `NamesService.identifierOf` | 4 | `NamesService.hclIdentifierOf`, `NamesService.namingPartOf`, `NamesService.isNode`, `SyntaxService.readValue` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:55` |
 | `NamesService.name` | 4 | `NamesService.selectedName`, `NamesService.nameFromSource`, `NamesService.withoutSuffix`, `NamesService.prefixOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:151` |
-| `ItemsService.find` | 4 | `ItemsService.startSearch`, `ItemsService.folderCloser`, `ItemsService.findFolderItems`, `ItemsService.findFileItems` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:281` |
+| `ItemsService.find` | 4 | `ItemsService.startSearch`, `ItemsService.folderCloser`, `ItemsService.findFolderItems`, `ItemsService.findFileItems` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:283` |
 | `PairingService.giveFolders` | 4 | `PairingService.toSorted(…)`, `PairingService.groupBy(…)`, `PairingService.groupBy`, `PairingService.settle` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/pairing/pairing.service.ts:124` |
 | `ClassificationService.setAsideUnreadable` | 4 | `ClassificationService.unreadablePaths`, `ClassificationService.map(…)`, `ClassificationService.filter(…)`, `ClassificationService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:136` |
 | `SourceScopeService.narrow` | 4 | `SourceScopeService.filter(…)`, `SourceScopeService.map(…)`, `SourceScopeService.filter(…)`, `SourceScopeService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/source-scope/source-scope.service.ts:41` |
+| `ChangesService.refuseNothing` | 4 | `ChangesService.map(…)`, `ChangesService.filter(…)`, `NothingComparedError.constructor`, `MissingComparedProjectError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:183` |
+| `ComparisonService.readArguments` | 4 | `ConfigurationService.parseOptionalOption`, `ComparisonService.refuseCharacterLimit`, `ConfigurationService.parseDirectoryOption`, `ComparisonService.readBaseline` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/comparison/comparison.service.ts:67` |
 | `CommentsService.flatMap(…)` | 4 | `CommentsService.readProse`, `CommentsService.measureText`, `CommentsService.toExcerpt`, `CommentsService.readSource` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:129` |
 | `TypescriptCommentsService.toToken` | 4 | `TypescriptCommentsService.isJsDoc`, `TypescriptCommentsService.lineOf`, `TypescriptCommentsService.isOwnLine`, `TypescriptCommentsService.toProse` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/typescript-comments/typescript-comments.service.ts:101` |
 | `TypescriptCommentsService.read` | 4 | `TypescriptCommentsService.getScriptKind`, `TypescriptCommentsService.collectComments`, `TypescriptCommentsService.flatMap(…)`, `TypescriptCommentsService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/typescript-comments/typescript-comments.service.ts:122` |
 | `DiscoveryService.listDiscoveredFiles` | 4 | `DiscoveryService.walkDirectory`, `DiscoveryService.readExcludeFromScopes`, `DiscoveryService.readAncestorScopes`, `DiscoveryService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:121` |
 | `DiscoveryService.walkDirectory` | 4 | `DiscoveryService.readDirectoryEntries`, `DiscoveryService.applyDirectoryIgnoreFile`, `DiscoveryService.walkSubdirectory`, `DiscoveryService.isIgnoredPath` | `projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:214` |
 | `JsonService.consumeJsoncCharacter` | 4 | `JsonService.handleLineCommentState`, `JsonService.handleBlockCommentState`, `JsonService.handleStringState`, `JsonService.consumeCharacterOutsideComments` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/json/json.service.ts:66` |
+| `PythonService.runScript` | 4 | `PythonService.map(…)`, `PythonService.execute`, `PythonService.readResult`, `PythonService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:120` |
 | `PatternLanguagesService.analyze` | 4 | `HclService.analyze`, `ShellService.analyze`, `SqlService.analyze`, `TomlService.analyze` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/pattern-languages/pattern-languages.service.ts:36` |
 | `DeclarationCommentsService.prepare` | 4 | `DeclarationCommentsService.filter(…)`, `DeclarationCommentsService.getJsDocRange`, `DeclarationCommentsService.getDeclarationName`, `DeclarationCommentsService.readProse` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/typescript/declaration-comments.service.ts:78` |
 | `TreeService.measureBreadth` | 4 | `TreeService.toSorted(…)`, `TreeService.map(…)`, `TreeService.filter(…)`, `TreeService.collectEntries` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/customization/modules/tree/tree.service.ts:71` |
@@ -1210,16 +1228,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ConfigurationListingService.findConfigurationFiles` | 4 | `ConfigurationListingService.resolveWalkExclusions`, `DiscoveryService.discoverFiles`, `ConfigurationListingService.toSorted(…)`, `ConfigurationListingService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/configuration-listing/configuration-listing.service.ts:122` |
 | `RunService.describeFindings` | 4 | `RunService.map(…)`, `RunService.enforcedFailures`, `RunService.map(…)`, `RunService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:101` |
 | `SideMeasurementService.readArguments` | 4 | `ConfigurationService.loadConfiguration`, `SourceScopeService.narrow`, `DestinationsService.resolveDestinations`, `DestinationsService.listOutputPaths` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/side-measurement/side-measurement.service.ts:43` |
-| `BundleSizesService.weighProject` | 3 | `ReportsService.read`, `BundleSizesService.bytesOf`, `BundleSizesService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:56` |
+| `BundleSizesService.explainMissing` | 3 | `BundleSizesService.bytesOf`, `BundleSizesService.explainUnknown`, `explainMissingReport` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:73` |
+| `BundleSizesService.weigh` | 3 | `BundleSizesService.map(…)`, `BundleSizesService.flatMap(…)`, `BundleSizesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:202` |
+| `ProjectsService.list` | 3 | `ProjectsService.map(…)`, `ProjectsService.filter(…)`, `ProjectsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:126` |
+| `ProjectsService.pair` | 3 | `ProjectsService.listMoves`, `ProjectsService.map(…)`, `ProjectsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:157` |
+| `ProjectReportsService.isRenamed` | 3 | `ProjectReportsService.flatMap(…)`, `ProjectReportsService.some(…)`, `ProjectReportsService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:54` |
 | `HclSyntaxService.readToken` | 3 | `HclSyntaxError.constructor`, `HclSyntaxService.readString`, `HclSyntaxService.find(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:183` |
 | `HclSyntaxService.parse` | 3 | `HclSyntaxService.tokenize`, `HclSyntaxService.consumeToken`, `HclSyntaxService.finish` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:271` |
 | `SyntaxService.spanOf` | 3 | `SyntaxService.statementOf`, `SyntaxService.map(…)`, `SyntaxService.decoratorsOf` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:73` |
 | `SyntaxService.importsOf` | 3 | `SyntaxService.isScript`, `ScriptSyntaxService.parse`, `SyntaxService.query` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:108` |
 | `SyntaxService.query` | 3 | `SyntaxService.isEsqueryNode`, `SyntaxService.traverse(…)`, `SyntaxService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:153` |
-| `ProjectsService.findFolderNow` | 3 | `ProjectsService.some(…)`, `ProjectsService.list`, `ProjectsService.listMoves` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:84` |
-| `ProjectsService.list` | 3 | `ProjectsService.map(…)`, `ProjectsService.filter(…)`, `ProjectsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:95` |
-| `ProjectsService.pair` | 3 | `ProjectsService.listMoves`, `ProjectsService.map(…)`, `ProjectsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:118` |
-| `ItemsService.filter(…)` | 3 | `ItemsService.reaches`, `ItemsService.matchesAny`, `ItemsService.isCounted` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:61` |
+| `ItemsService.filter(…)` | 3 | `ItemsService.reaches`, `ItemsService.matchesAny`, `ItemsService.isCounted` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:60` |
 | `ContentsService.readDeclaration` | 3 | `ContentsService.filter(…)`, `ContentsService.map(…)`, `EntriesService.readEntry` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/contents/contents.service.ts:138` |
 | `LinesService.areAlike` | 3 | `LinesService.compare(…)`, `LinesService.compare`, `LinesService.trimLines` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/lines/lines.service.ts:63` |
 | `OwnershipService.stemOwners` | 3 | `OwnershipService.filter(…)`, `OwnershipService.map(…)`, `OwnershipService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/ownership/ownership.service.ts:62` |
@@ -1232,11 +1251,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ClassificationService.failuresOf` | 3 | `ClassificationService.map(…)`, `ClassificationService.map(…)`, `ClassificationService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:44` |
 | `ClassificationService.linkTo` | 3 | `ClassificationService.some(…)`, `ClassificationService.toSorted(…)`, `ClassificationService.pathOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:110` |
 | `ClassificationService.toRows` | 3 | `ClassificationService.linkTo`, `ClassificationService.isRowHeld`, `ClassificationService.sort` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:195` |
-| `ProjectMetricsService.collectMetrics` | 3 | `ProjectMetricsService.reportOf`, `ProjectMetricsService.failuresOf`, `ProjectMetricsService.failureOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:305` |
-| `ProjectMetricsService.prepare` | 3 | `ProjectMetricsService.map(…)`, `ProjectMetricsService.selectTargets`, `ProjectMetricsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:344` |
-| `ChangesService.openBranch` | 3 | `ConfigurationService.loadConfiguration`, `MissingChangesError.constructor`, `SnapshotsService.open` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:126` |
-| `ChangesService.scope` | 3 | `ChangesService.changedPathsOf`, `ProjectsService.findFolderNow`, `ProjectsService.buildHoldsFile` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:155` |
-| `ComparisonService.readArguments` | 3 | `ConfigurationService.parseOptionalOption`, `ComparisonService.refuseCharacterLimit`, `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/comparison/comparison.service.ts:44` |
+| `ProjectMetricsService.collectMetrics` | 3 | `ProjectMetricsService.reportOf`, `ProjectMetricsService.failuresOf`, `ProjectMetricsService.failureOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:304` |
+| `ProjectMetricsService.prepare` | 3 | `ProjectMetricsService.map(…)`, `ProjectMetricsService.selectTargets`, `ProjectMetricsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:343` |
+| `ChangesService.openBranch` | 3 | `ConfigurationService.loadConfiguration`, `MissingChangesError.constructor`, `SnapshotsService.open` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:154` |
 | `YamlCommentsService.read` | 3 | `YamlCommentsService.collectComments`, `YamlCommentsService.map(…)`, `YamlCommentsService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/yaml-comments/yaml-comments.service.ts:92` |
 | `DiscoveryService.walkSubdirectory` | 3 | `DiscoveryService.isExhaustivelyExcluded`, `DiscoveryService.isIgnoredPath`, `DiscoveryService.walkDirectory` | `projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:255` |
 | `JsonService.parseDocuments` | 3 | `JsonService.map(…)`, `JsonService.filter(…)`, `JsonService.stripJsoncComments` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/json/json.service.ts:258` |
@@ -1252,6 +1269,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ReportService.buildMetrics` | 3 | `ReportService.buildMetricName`, `ReportService.map(…)`, `ReportService.readUnit` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/report/report.service.ts:51` |
 | `RunService.findFindings` | 3 | `RunService.filter(…)`, `RunService.filter(…)`, `RunService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:149` |
 | `SideMeasurementService.measure` | 3 | `SideMeasurementService.readArguments`, `ReportService.build`, `MeasureService.measure` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/side-measurement/side-measurement.service.ts:73` |
+| `BundleSizesService.readSaved` | 2 | `BundleSizesService.find(…)`, `ReportsService.read` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:127` |
+| `ProjectsService.locate` | 2 | `ProjectsService.filter(…)`, `ProjectsService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:141` |
+| `ProjectsService.pairAll` | 2 | `ProjectsService.pair`, `ProjectsService.listSides` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:172` |
+| `DestinationsService.resolveMarkdown` | 2 | `DestinationsService.findConfiguredOutput`, `DestinationsService.resolvePath` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:100` |
+| `DestinationsService.listOutputPaths` | 2 | `DestinationsService.map(…)`, `DestinationsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:167` |
+| `DestinationsService.resolveDestinations` | 2 | `DestinationsService.resolveJson`, `DestinationsService.resolveMarkdown` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:195` |
+| `ProjectReportsService.map(…)` | 2 | `ReportLocationsService.locate`, `ProjectReportsService.isRenamed` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:178` |
 | `HclSyntaxService.closeBlock` | 2 | `HclSyntaxService.refuseUnfinishedStatement`, `HclSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:33` |
 | `HclSyntaxService.consumeToken` | 2 | `HclSyntaxService.readStatement`, `HclSyntaxService.trackBracket` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:45` |
 | `HclSyntaxService.finish` | 2 | `HclSyntaxError.constructor`, `HclSyntaxService.refuseUnfinishedStatement` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:66` |
@@ -1259,16 +1283,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `HclSyntaxService.readString` | 2 | `HclSyntaxService.readStringPart`, `HclSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:137` |
 | `ScriptSyntaxService.parse` | 2 | `ScriptSyntaxService.read`, `ScriptSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/script-syntax/script-syntax.service.ts:53` |
 | `SyntaxService.traverse(…)` | 2 | `SyntaxService.isSyntaxNode`, `SyntaxService.spanOf` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:167` |
-| `ProjectsService.locate` | 2 | `ProjectsService.filter(…)`, `ProjectsService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:107` |
 | `NamesService.declarationOf` | 2 | `NamesService.findLast(…)`, `SyntaxService.query` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:34` |
 | `NamesService.selectedName` | 2 | `SyntaxService.query`, `SyntaxService.readValue` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:119` |
-| `ItemsService.findFileItems` | 2 | `ItemsService.filter(…)`, `ItemsService.itemsOfFile` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:53` |
-| `ItemsService.flatMap(…)` | 2 | `ItemsService.map(…)`, `ItemsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:94` |
-| `ItemsService.filter(…)` | 2 | `ItemsService.matchesAny`, `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:97` |
-| `ItemsService.map(…)` | 2 | `NamesService.name`, `ItemsService.projectOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:104` |
-| `ItemsService.anonymous` | 2 | `ItemsService.find(…)`, `ItemsService.ancestorsOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:139` |
-| `ItemsService.readTree` | 2 | `EntriesService.readEntry`, `SyntaxService.parse` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:219` |
-| `ItemsService.startSearch` | 2 | `ProjectsService.list`, `ItemsService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:251` |
+| `ItemsService.findFileItems` | 2 | `ItemsService.filter(…)`, `ItemsService.itemsOfFile` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:52` |
+| `ItemsService.flatMap(…)` | 2 | `ItemsService.map(…)`, `ItemsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:93` |
+| `ItemsService.filter(…)` | 2 | `ItemsService.matchesAny`, `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:96` |
+| `ItemsService.map(…)` | 2 | `NamesService.name`, `ItemsService.projectOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:103` |
+| `ItemsService.anonymous` | 2 | `ItemsService.find(…)`, `ItemsService.ancestorsOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:138` |
+| `ItemsService.readTree` | 2 | `EntriesService.readEntry`, `SyntaxService.parse` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:218` |
+| `ItemsService.startSearch` | 2 | `ProjectsService.list`, `ItemsService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:250` |
 | `LinesService.countDiffering` | 2 | `LinesService.compare(…)`, `LinesService.compare` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/lines/lines.service.ts:77` |
 | `OwnershipService.some(…)` | 2 | `OwnershipService.holdsPath`, `OwnershipService.depthOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/ownership/ownership.service.ts:47` |
 | `OwnershipService.sitsInside` | 2 | `OwnershipService.holdsPath`, `OwnershipService.stemOwners` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/ownership/ownership.service.ts:110` |
@@ -1289,9 +1312,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ClassificationService.isHeld` | 2 | `ClassificationService.find(…)`, `ClassificationService.find(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:63` |
 | `ClassificationService.flatMap(…)` | 2 | `ClassificationService.map(…)`, `ClassificationService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:147` |
 | `ClassificationService.sort` | 2 | `ClassificationService.map(…)`, `ClassificationService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/classification.service.ts:175` |
-| `ProjectMetricsService.load` | 2 | `ConfigurationService.loadConfiguration`, `SourceScopeService.narrow` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:124` |
-| `ProjectMetricsService.sidesOf` | 2 | `ProjectMetricsService.ignoreFilesOf`, `ProjectMetricsService.sideOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:245` |
-| `ChangesService.attribute` | 2 | `ProjectsService.list`, `ChangesService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:93` |
+| `ProjectMetricsService.load` | 2 | `ConfigurationService.loadConfiguration`, `SourceScopeService.narrow` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:123` |
+| `ProjectMetricsService.sidesOf` | 2 | `ProjectMetricsService.ignoreFilesOf`, `ProjectMetricsService.sideOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:244` |
+| `ChangesService.attribute` | 2 | `ProjectsService.list`, `ChangesService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:121` |
 | `CommentsService.measure` | 2 | `CommentsService.flatMap(…)`, `CommentsService.groupIntoBlocks` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:128` |
 | `CommentsService.measureText` | 2 | `CommentsService.map(…)`, `CommentsService.declaredLimits` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:147` |
 | `CssCommentsService.walkComments(…)` | 2 | `CssCommentsService.toBody`, `CssCommentsService.toOwnLine` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/css-comments/css-comments.service.ts:59` |
@@ -1304,8 +1327,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DiscoveryService.readAncestorScopes` | 2 | `DiscoveryService.flatMap(…)`, `IgnoreRulesService.isIgnored` | `projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:138` |
 | `DiscoveryService.discoverFiles` | 2 | `DiscoveryService.categorize`, `DiscoveryService.listDiscoveredFiles` | `projects/ic-suite/codometer/codometer-core/src/modules/discovery/discovery.service.ts:307` |
 | `MarkdownService.countNode` | 2 | `MarkdownService.countHeading`, `MarkdownService.countListItem` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/markdown/markdown.service.ts:56` |
-| `PythonService.runScript` | 2 | `PythonService.map(…)`, `PythonService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:46` |
-| `PythonService.analyzeContents` | 2 | `PythonService.map(…)`, `PythonService.analyze` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:98` |
+| `PythonService.analyzeContents` | 2 | `PythonService.map(…)`, `PythonService.analyze` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:164` |
 | `JupyterService.collectParts` | 2 | `JupyterService.readNotebook`, `JupyterService.collectCell` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/jupyter/jupyter.service.ts:82` |
 | `SqlService.stripComments` | 2 | `SqlService.replaceAll(…)`, `SqlService.replaceAll(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/pattern-languages/modules/sql/sql.service.ts:48` |
 | `TomlService.analyze` | 2 | `TomlService.countLine`, `TomlService.isInsideMultilineString` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/pattern-languages/modules/toml/toml.service.ts:94` |
@@ -1330,41 +1352,52 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SizeService.measureFile` | 2 | `SizeService.compress`, `UnreadableTargetFileError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/size/size.service.ts:52` |
 | `MeasureService.combineFailures` | 2 | `MeasureService.map(…)`, `MeasureService.readLimitFailures` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/measure.service.ts:164` |
 | `ConfigurationListingService.describeConfigurations` | 2 | `ConfigurationListingService.findConfigurationFiles`, `ConfigurationListingService.describeConfiguration` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/configuration-listing/configuration-listing.service.ts:100` |
-| `DestinationsService.resolveMarkdown` | 2 | `DestinationsService.findConfiguredOutput`, `DestinationsService.resolvePath` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:100` |
-| `DestinationsService.listOutputPaths` | 2 | `DestinationsService.map(…)`, `DestinationsService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:167` |
-| `DestinationsService.resolveDestinations` | 2 | `DestinationsService.resolveJson`, `DestinationsService.resolveMarkdown` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:195` |
 | `ReportService.build` | 2 | `ReportService.indexLimits`, `ReportService.buildMetrics` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/report/report.service.ts:108` |
 | `RunService.readConfiguration` | 2 | `ConfigurationService.requireConfigurationPath`, `ConfigurationService.loadConfiguration` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:248` |
+| `MissingComparedProjectError.constructor` | 1 | `describeMarker` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.constants.ts:29` |
+| `NothingComparedError.constructor` | 1 | `describeMarker` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.constants.ts:39` |
 | `BranchMeasurementService.matchOutcomes` | 1 | `BranchMeasurementService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/branch-measurement/branch-measurement.service.ts:39` |
 | `BranchMeasurementService.outputSchema` | 1 | `sideOutputSchema` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/branch-measurement/branch-measurement.service.ts:95` |
-| `BundleSizesService.bytesOf` | 1 | `BundleSizesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:40` |
-| `BundleSizesService.flatMap(…)` | 1 | `BundleSizesService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:44` |
-| `BundleSizesService.filter(…)` | 1 | `BundleSizesService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:46` |
-| `BundleSizesService.map(…)` | 1 | `BundleSizesService.weighProject` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:135` |
+| `BundleSizesService.bytesOf` | 1 | `BundleSizesService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:44` |
+| `BundleSizesService.flatMap(…)` | 1 | `BundleSizesService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:48` |
+| `BundleSizesService.filter(…)` | 1 | `BundleSizesService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:50` |
+| `BundleSizesService.explainBaseline` | 1 | `BundleSizesService.explainUnknown` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:60` |
+| `BundleSizesService.map(…)` | 1 | `BundleSizesService.weighProject` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts:203` |
+| `ProjectsService.listMoves` | 1 | `ProjectMovesService.pairProjects` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:34` |
+| `ProjectsService.listSides` | 1 | `ProjectsService.list` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:44` |
+| `ProjectsService.anonymous` | 1 | `ProjectsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:81` |
+| `ProjectsService.toSorted(…)` | 1 | `ProjectsService.depth` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:148` |
+| `ProjectsService.nameRoot` | 1 | `ProjectMovesService.readName` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:152` |
+| `ProjectsService.map(…)` | 1 | `ProjectMovesService.findFolderBefore` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:161` |
+| `DestinationsService.findConfiguredOutput` | 1 | `DestinationsService.find(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:41` |
+| `DestinationsService.resolveJson` | 1 | `DestinationsService.findConfiguredOutput` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:52` |
+| `DestinationsService.resolveConsoleMarkdown` | 1 | `DestinationsService.resolveMarkdown` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:186` |
+| `DestinationsService.selectScope` | 1 | `DestinationsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:213` |
+| `ReportLocationsService.weighsOutput` | 1 | `ReportLocationsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.service.ts:39` |
+| `ReportLocationsService.fail` | 1 | `ReportLocationsService.relative` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.service.ts:72` |
+| `ProjectReportsService.flatMap(…)` | 1 | `ConfigurationSourcesService.list` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:65` |
+| `ProjectReportsService.readConfigurationName` | 1 | `ConfigurationService.loadConfiguration` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:141` |
+| `ProjectReportsService.map(…)` | 1 | `ReportLocationsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts:199` |
 | `HclSyntaxService.refuseUnfinishedStatement` | 1 | `HclSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:207` |
 | `HclSyntaxService.startAttribute` | 1 | `HclSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:216` |
 | `HclSyntaxService.tokenize` | 1 | `HclSyntaxService.readToken` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:235` |
 | `HclSyntaxService.trackBracket` | 1 | `HclSyntaxError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/modules/hcl-syntax/hcl-syntax.service.ts:254` |
 | `SyntaxService.isSyntaxNode` | 1 | `SyntaxService.isEsqueryNode` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:68` |
 | `SyntaxService.parseHcl` | 1 | `HclSyntaxService.parse` | `projects/ic-suite/codometer/codometer-core/src/modules/syntax/syntax.service.ts:148` |
-| `ProjectsService.listMoves` | 1 | `ProjectMovesService.pairProjects` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:34` |
-| `ProjectsService.anonymous` | 1 | `ProjectsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:75` |
-| `ProjectsService.toSorted(…)` | 1 | `ProjectsService.depth` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:114` |
-| `ProjectsService.map(…)` | 1 | `ProjectMovesService.findFolderBefore` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/projects/projects.service.ts:122` |
 | `NamesService.nameFromSource` | 1 | `NamesService.identifierOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:71` |
 | `NamesService.filter(…)` | 1 | `SyntaxService.readValue` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/modules/names/names.service.ts:108` |
-| `ItemsService.ancestorsOf` | 1 | `ItemsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:46` |
-| `ItemsService.findFolderItems` | 1 | `ItemsService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:78` |
-| `ItemsService.some(…)` | 1 | `ItemsService.isCounted` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:100` |
-| `ItemsService.isClosed` | 1 | `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:126` |
-| `ItemsService.some(…)` | 1 | `ItemsService.matchesAny` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:130` |
-| `ItemsService.find(…)` | 1 | `ItemsService.isClosed` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:140` |
-| `ItemsService.filter(…)` | 1 | `ItemsService.needsTree` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:149` |
-| `ItemsService.projectOf` | 1 | `ProjectsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:188` |
-| `ItemsService.reaches` | 1 | `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:195` |
-| `ItemsService.flatMap(…)` | 1 | `ItemsService.ancestorsOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:270` |
-| `ItemsService.isCounted` | 1 | `ItemsService.matchesAny` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:297` |
-| `ItemsService.matchesAny` | 1 | `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:306` |
+| `ItemsService.ancestorsOf` | 1 | `ItemsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:45` |
+| `ItemsService.findFolderItems` | 1 | `ItemsService.flatMap(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:77` |
+| `ItemsService.some(…)` | 1 | `ItemsService.isCounted` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:99` |
+| `ItemsService.isClosed` | 1 | `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:125` |
+| `ItemsService.some(…)` | 1 | `ItemsService.matchesAny` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:129` |
+| `ItemsService.find(…)` | 1 | `ItemsService.isClosed` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:139` |
+| `ItemsService.filter(…)` | 1 | `ItemsService.needsTree` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:148` |
+| `ItemsService.projectOf` | 1 | `ProjectsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:187` |
+| `ItemsService.reaches` | 1 | `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:194` |
+| `ItemsService.flatMap(…)` | 1 | `ItemsService.ancestorsOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:272` |
+| `ItemsService.isCounted` | 1 | `ItemsService.matchesAny` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:299` |
+| `ItemsService.matchesAny` | 1 | `ItemsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/items/items.service.ts:308` |
 | `ContentsService.importedNames` | 1 | `ContentsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/contents/contents.service.ts:36` |
 | `ContentsService.withoutSpans` | 1 | `ContentsService.toSorted(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/contents/contents.service.ts:61` |
 | `ContentsService.isSame` | 1 | `ContentsService.readCode` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/classification/modules/contents/contents.service.ts:78` |
@@ -1416,15 +1449,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SourceScopeService.limitTargetsInput` | 1 | `SourceScopeService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/source-scope/source-scope.service.ts:22` |
 | `SourceScopeService.filter(…)` | 1 | `SourceScopeService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/source-scope/source-scope.service.ts:54` |
 | `SourceScopeService.some(…)` | 1 | `SourceScopeService.limitTargetsInput` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/modules/source-scope/source-scope.service.ts:55` |
-| `ProjectMetricsService.failureOf` | 1 | `ProjectMetricsService.scrub` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:52` |
-| `ProjectMetricsService.reportOf` | 1 | `ProjectMetricsService.scrub` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:148` |
-| `ProjectMetricsService.scrub` | 1 | `ProjectMetricsService.reduce(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:167` |
-| `ProjectMetricsService.reduce(…)` | 1 | `ProjectMetricsService.takeOut` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:178` |
-| `ProjectMetricsService.takeOut` | 1 | `ProjectMetricsService.replaceAll(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:282` |
-| `ProjectMetricsService.map(…)` | 1 | `ProjectMetricsService.load` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:346` |
-| `ProjectMetricsService.map(…)` | 1 | `ProjectMetricsService.sidesOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:352` |
-| `ChangesService.map(…)` | 1 | `ProjectsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:101` |
-| `ChangesService.unique` | 1 | `ChangesService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:181` |
+| `ProjectMetricsService.failureOf` | 1 | `ProjectMetricsService.scrub` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:51` |
+| `ProjectMetricsService.reportOf` | 1 | `ProjectMetricsService.scrub` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:147` |
+| `ProjectMetricsService.scrub` | 1 | `ProjectMetricsService.reduce(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:166` |
+| `ProjectMetricsService.reduce(…)` | 1 | `ProjectMetricsService.takeOut` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:177` |
+| `ProjectMetricsService.takeOut` | 1 | `ProjectMetricsService.replaceAll(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:281` |
+| `ProjectMetricsService.map(…)` | 1 | `ProjectMetricsService.load` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:345` |
+| `ProjectMetricsService.map(…)` | 1 | `ProjectMetricsService.sidesOf` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts:351` |
+| `ChangesService.filter(…)` | 1 | `ChangesService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:107` |
+| `ChangesService.map(…)` | 1 | `ProjectsService.locate` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:129` |
+| `ChangesService.unique` | 1 | `ChangesService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/changes.service.ts:236` |
+| `ComparisonService.readBaseline` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-core/src/modules/changes/modules/comparison/comparison.service.ts:28` |
 | `CommentsService.readProse` | 1 | `CommentsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:77` |
 | `CommentsService.readSource` | 1 | `CommentsService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/comments.service.ts:85` |
 | `CssCommentsService.read` | 1 | `CssCommentsService.walkComments(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/comments/modules/css-comments/css-comments.service.ts:55` |
@@ -1464,7 +1499,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MarkdownService.walk` | 1 | `MarkdownService.countNode` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/markdown/markdown.service.ts:75` |
 | `MarkdownService.analyze` | 1 | `MarkdownService.analyzeContents` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/markdown/markdown.service.ts:92` |
 | `MarkdownService.analyzeContents` | 1 | `MarkdownService.walk` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/markdown/markdown.service.ts:116` |
-| `PythonService.analyze` | 1 | `PythonService.runScript` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:79` |
+| `PythonService.buildRunError` | 1 | `PythonAnalysisError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:54` |
+| `PythonService.execute` | 1 | `PythonService.buildRunError` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:90` |
+| `PythonService.readResult` | 1 | `PythonAnalysisError.constructor` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:107` |
+| `PythonService.analyze` | 1 | `PythonService.runScript` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/python/python.service.ts:153` |
 | `JupyterService.collectCell` | 1 | `JupyterService.readSource` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/jupyter/jupyter.service.ts:51` |
 | `ShellService.countLine` | 1 | `ShellService.countStatements` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/pattern-languages/modules/shell/shell.service.ts:43` |
 | `ShellService.analyze` | 1 | `ShellService.countLine` | `projects/ic-suite/codometer/codometer-core/src/modules/languages/modules/pattern-languages/modules/shell/shell.service.ts:91` |
@@ -1513,10 +1551,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeasureService.readLimitFailures` | 1 | `MeasureService.map(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/measure/measure.service.ts:269` |
 | `ConfigurationListingService.describeConfiguration` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/configuration-listing/configuration-listing.service.ts:42` |
 | `ConfigurationListingService.resolveWalkExclusions` | 1 | `ConfigurationService.loadConfigurationFile` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/configuration-listing/configuration-listing.service.ts:72` |
-| `DestinationsService.findConfiguredOutput` | 1 | `DestinationsService.find(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:41` |
-| `DestinationsService.resolveJson` | 1 | `DestinationsService.findConfiguredOutput` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:52` |
-| `DestinationsService.resolveConsoleMarkdown` | 1 | `DestinationsService.resolveMarkdown` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:186` |
-| `DestinationsService.selectScope` | 1 | `DestinationsService.some(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/destinations/destinations.service.ts:213` |
 | `ReportService.map(…)` | 1 | `ReportService.buildLimit` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/report/report.service.ts:63` |
 | `ReportService.indexLimits` | 1 | `ReportService.buildMetricName` | `projects/ic-suite/codometer/codometer-core/src/modules/run/modules/report/report.service.ts:79` |
 | `RunService.enforcedFailures` | 1 | `RunService.filter(…)` | `projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts:117` |

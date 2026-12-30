@@ -54,7 +54,6 @@ flowchart LR
   ComparisonLayoutModule
   ComparisonModule
   ComparisonReportModule
-  ConfigModule([ConfigModule])
   ConfigurationLoaderModule
   ConfigurationModule
   DeliveryModule
@@ -64,16 +63,20 @@ flowchart LR
   FileMovesModule
   FlagResolutionModule
   GraphRunModule
+  InertFactoriesModule
   InputModule
   LinksModule
   LoggerModule([LoggerModule])
   MeasurementModule
   MeasureModule
   MermaidModule
+  ModuleClassesModule
+  ModuleDeclarationsModule
   ModuleGraphModule
   NeighborhoodModule
   NestjsModulesWorkspaceGraphModule
   NestjsProjectModule
+  NestjsSourceModule
   OverrideResolutionModule
   PathModule
   PathQueryModule
@@ -91,7 +94,9 @@ flowchart LR
   ScratchModule
   SidesModule
   SnapshotsModule
+  TypescriptCompilerModule
   TypescriptImportGraphModule
+  TypescriptLoaderModule
   TypescriptModule
   TypescriptProjectModule
   WorkspaceGraphModule
@@ -127,6 +132,7 @@ flowchart LR
   FileMovesModule --> ProjectMovesModule
   GraphRunModule --> ProjectGraphsModule
   GraphRunModule --> WorkspaceGraphsModule
+  MeasurementModule --> ConfigurationModule
   MeasurementModule --> FileImportsWorkspaceGraphModule
   MeasurementModule --> ModuleGraphModule
   MeasurementModule --> NeighborhoodModule
@@ -138,7 +144,14 @@ flowchart LR
   MeasureModule --> ConfigurationModule
   MeasureModule --> ReportingModule
   MeasureModule --> RunModule
-  NestjsProjectModule --> ProjectFilesModule
+  ModuleClassesModule --> NestjsSourceModule
+  ModuleDeclarationsModule --> TypescriptModule
+  NestjsProjectModule --> ModuleClassesModule
+  NestjsProjectModule --> NestjsSourceModule
+  NestjsProjectModule --> TypescriptModule
+  NestjsSourceModule --> ModuleDeclarationsModule
+  NestjsSourceModule --> ProjectFilesModule
+  NestjsSourceModule --> TypescriptModule
   PathModule --> ConfigurationModule
   PathModule --> ReportingModule
   PathModule --> RunModule
@@ -168,9 +181,13 @@ flowchart LR
   SnapshotsModule --> ExecutionModule
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
+  TypescriptCompilerModule --> TypescriptProjectModule
   TypescriptImportGraphModule --> ProjectFilesModule
   TypescriptImportGraphModule --> TypescriptProjectModule
+  TypescriptLoaderModule --> InertFactoriesModule
+  TypescriptLoaderModule --> TypescriptCompilerModule
   TypescriptModule --> TypescriptImportGraphModule
+  TypescriptModule --> TypescriptLoaderModule
   TypescriptModule --> TypescriptProjectModule
   WorkspaceGraphModule --> NeighborhoodModule
   WorkspaceGraphsModule --> ConfigurationModule
@@ -213,16 +230,16 @@ graph LR
   file_src_modules_path_path_command_ts["src/modules/path/path.command.ts"]
   file_src_modules_path_path_command_unit_test_ts["src/modules/path/path.command.unit.test.ts"]
   file_src_modules_path_path_module_ts["src/modules/path/path.module.ts"]
+  file_testing_codependix_cli_loading_packed_test_ts["testing/codependix-cli-loading.packed.test.ts"]
   file_testing_codependix_cli_command_unit_test_ts["testing/codependix-cli.command.unit.test.ts"]
   file_testing_codependix_cli_main_unit_test_ts["testing/codependix-cli.main.unit.test.ts"]
   file_testing_codependix_cli_packed_test_ts["testing/codependix-cli.packed.test.ts"]
   file_testing_codependix_cli_repl_unit_test_ts["testing/codependix-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_codependix_cli_main_end_to_end_test_ts --> file_src_codependix_cli_constants_ts
+  file_testing_packed_workspace_ts["testing/packed-workspace.ts"]
   file_src_codependix_cli_main_ts --> file_src_codependix_cli_constants_ts
   file_src_codependix_cli_main_ts --> file_src_codependix_cli_module_ts
   file_src_codependix_cli_module_ts --> file_src_codependix_cli_command_ts
-  file_src_codependix_cli_module_ts --> file_src_codependix_cli_constants_ts
   file_src_codependix_cli_module_ts --> file_src_modules_compare_compare_module_ts
   file_src_codependix_cli_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_codependix_cli_module_ts --> file_src_modules_path_path_module_ts
@@ -238,6 +255,8 @@ graph LR
   file_src_modules_path_path_command_integration_test_ts --> file_src_modules_path_path_command_ts
   file_src_modules_path_path_command_unit_test_ts --> file_src_modules_path_path_command_ts
   file_src_modules_path_path_module_ts --> file_src_modules_path_path_command_ts
+  file_testing_codependix_cli_loading_packed_test_ts --> file_testing_packed_workspace_ts
   file_testing_codependix_cli_command_unit_test_ts --> file_src_codependix_cli_command_ts
+  file_testing_codependix_cli_packed_test_ts --> file_testing_packed_workspace_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

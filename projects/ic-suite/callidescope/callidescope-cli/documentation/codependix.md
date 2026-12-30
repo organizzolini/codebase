@@ -63,7 +63,6 @@ flowchart LR
   ComponentMeasurementModule
   ComponentTemplatesModule
   ComponentTreeModule
-  ConfigModule([ConfigModule])
   ConfigurationFileModule
   ConfigurationModule
   DepthModule
@@ -107,6 +106,7 @@ flowchart LR
   StronglyConnectedComponentsModule
   SymbolResolutionModule
   TagsModule
+  TracedProjectsModule
   WorkspaceModule
   WorkspaceReportModule
   WriteDestinationsModule
@@ -148,6 +148,7 @@ flowchart LR
   CallidescopeModule --> ProgramModule
   CallidescopeModule --> ProjectReportsModule
   CallidescopeModule --> ReportBuilderModule
+  CallidescopeModule --> TracedProjectsModule
   CallidescopeModule --> WorkspaceModule
   CallStacksModule --> CallablesModule
   CallStacksModule --> GraphModule
@@ -195,7 +196,7 @@ flowchart LR
   LimitsModule --> ConfigurationModule
   LimitsModule --> LimitsModule
   LimitsModule --> RenderLimitsModule
-  LimitsModule --> WorkspaceModule
+  LimitsModule --> TracedProjectsModule
   MeasureModule --> CallidescopeModule
   MeasureModule --> ConfigurationModule
   MeasureModule --> ReportFindingsModule
@@ -226,6 +227,8 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SymbolResolutionModule --> ClassesModule
+  TracedProjectsModule --> ConfigurationModule
+  TracedProjectsModule --> WorkspaceModule
   WorkspaceModule --> ExecutionModule
   WriteDestinationsModule --> OutputJsonModule
   WriteDestinationsModule --> OutputMarkdownModule
@@ -281,11 +284,9 @@ graph LR
   file_testing_callidescope_cli_packed_test_ts["testing/callidescope-cli.packed.test.ts"]
   file_testing_callidescope_cli_repl_unit_test_ts["testing/callidescope-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_callidescope_cli_main_end_to_end_test_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_module_ts
   file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_command_ts
-  file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_breadth_breadth_module_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_compare_compare_module_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_depth_depth_module_ts

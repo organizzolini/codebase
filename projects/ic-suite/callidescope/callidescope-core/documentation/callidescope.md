@@ -6,13 +6,13 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-core`, d
 
 | Measure | Value |
 | --- | --- |
-| Callables | 527 |
-| Files | 138 |
-| Calls traced | 646 |
-| Call stacks | 31 |
+| Callables | 544 |
+| Files | 141 |
+| Calls traced | 664 |
+| Call stacks | 34 |
 | Deepest stack | 13 |
 | Stacks through recursion | 3 |
-| Unfollowable calls | 20 |
+| Unfollowable calls | 21 |
 
 ### Limits
 
@@ -30,7 +30,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
    ↳ Loads the configuration and traces the workspace, matching nothing yet.
-  └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395]
+  └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:385]
      ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
     └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
        ↳ Builds the callable graph and everything derived from it.
@@ -86,7 +86,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **3. `RunService.sync`** — depth ≥ 13 · exported
 
 ```text
-🚀 RunService.sync(args: TracedRunArguments): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:275]
+🚀 RunService.sync(args: TracedRunArguments): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:278]
    ↳ Brings every destination up to date, or compares it, and returns the stale ones.
   └─> WriteDestinationsService.syncDestinations(args: SyncDestinationsArguments): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/write-destinations/write-destinations.service.ts:110]
      ↳ Writes every configured destination, returning the stale ones.
@@ -113,43 +113,42 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>28 more call stacks</summary>
+<summary>31 more call stacks</summary>
 
 **4. `SideMeasurementService.measure`** — depth ≥ 13 · orphan-root
 
 ```text
-🚀 SideMeasurementService.measure(args: string[]): Promise<void> [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:143]
+🚀 SideMeasurementService.measure(args: string[]): Promise<void> [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:170]
    ↳ Measures what the first file asks for, and writes the outcome into the second.
-  └─> CallidescopeService.measure(args: MeasureArguments): Promise<CallidescopeMeasurement> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:409]
-     ↳ Measures a workspace and returns everything the run found.
-    └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
-       ↳ Builds the callable graph and everything derived from it.
-      └─> EdgesService.build(args: BuildEdgesArguments): EdgeCollection [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:264]
-         ↳ Builds every edge in the graph, and records the calls it could not.
-        └─> EdgesService.buildSiteEdges(…): { edges: CallEdge[]; unresolved: UnresolvedCall[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:55]
-           ↳ Turns one call site into the edges and non-resolutions it produced.
-          └─> EdgesService.resolveSite(…): ResolvedCallSite | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:241]
-             ↳ Resolves one call site, choosing the right strategy for its shape.
-            └─> SymbolResolutionService.resolve(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:256]
-               ↳ Resolves a call expression to every declaration it can reach.
-              └─> SymbolResolutionService.resolveSymbol(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:154]
-                 ↳ Resolves an already-identified callee symbol to its declarations.
-                └─> SymbolResolutionService.resolveThroughHierarchy(…): ResolvedCallSite [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:205]
-                   ↳ Expands an interface or abstract member to its implementations.
-                  └─> ClassesService.resolveImplementations(args: ResolveImplementationsArguments): ImplementationLookup [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:228]
-                     ↳ Finds the concrete declarations an interface member resolves to, among the classes of the calling program.
-                    └─> ClassesService.indexProgram(projectProgram: ProjectProgram, checker: ts.TypeChecker): ProgramClassIndex [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:134]
-                       ↳ Indexes the classes one program holds, each file once.
-                      └─> ExternalService.isExternal(sourceFile: ts.SourceFile): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:59]
-                         ↳ True when a declaration's file is not part of the traced code.
-                        └─> ExternalService.computeVerdict(sourceFile: ts.SourceFile): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:31]
-                           ↳ Works out whether a file is outside the traced set.
+  └─> SideMeasurementService.prepare(…): Promise<{ absent: string[]; isEmpty: boolean; measureArguments: MeasureArguments; }> [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:114]
+     ↳ The arguments of one measurement, and the directories that hold no project.
+    └─> SideMeasurementService.locateProjects(…): { absent: string[]; present: string[]; } [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:82]
+       ↳ Where this side holds the projects asked for, by the folder each has after the branch, and those it lacks.
+      └─> SideMeasurementService.isProject(workspaceRoot: string, folder: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:88]
+        └─> SideMeasurementService.holdsProject(…): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:56]
+           ↳ Whether a side holds a project at a folder. A root that only holds other projects is none, tsconfig or not.
+          └─> TracedProjectsService.tracesRoot(args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:123]
+             ↳ Whether a run of the whole workspace traces the project at its root.
+            └─> TracedProjectsService.select(…): TracedProjects [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:77]
+               ↳ Finds the projects a run starts from, and every one of the workspace.
+              └─> TracedProjectsService.isContainingRoot(projects: readonly WorkspaceProject[], args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:40]
+                 ↳ Whether the root only holds other projects. Having its own configuration is what makes it one of them.
+                └─> ConfigurationService.hasProjectConfiguration(args: HasProjectConfigurationArguments): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:61]
+                   ↳ Whether a project has a configuration file of its own.
+                  └─> ProjectConfigurationService.hasProjectConfiguration(…): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:353]
+                     ↳ Whether a project has a configuration file of its own, which the file a run was pointed at is not.
+                    └─> ProjectConfigurationService.locateProjectConfiguration(…): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:312]
+                       ↳ The file a project's configuration is read from, whether or not it exists.
+                      └─> ConfigurationService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:56]
+                         ↳ Whether a file exists at exactly this path.
+                        └─> ConfigurationFileService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:206]
+                           ↳ Whether a file exists at exactly this path. Nothing is searched for.
 ```
 
 **5. `CallidescopeService.locate`** — depth ≥ 12 · exported
 
 ```text
-🚀 CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395]
+🚀 CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:385]
    ↳ Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
   └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
      ↳ Builds the callable graph and everything derived from it.
@@ -178,7 +177,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **6. `CallidescopeService.measure`** — depth ≥ 12 · exported
 
 ```text
-🚀 CallidescopeService.measure(args: MeasureArguments): Promise<CallidescopeMeasurement> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:409]
+🚀 CallidescopeService.measure(args: MeasureArguments): Promise<CallidescopeMeasurement> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:399]
    ↳ Measures a workspace and returns everything the run found.
   └─> GraphService.assembleCallables(args: AssembleCallableGraphArguments): AssembledCallableGraph [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:40]
      ↳ Builds the callable graph and everything derived from it.
@@ -232,9 +231,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **8. `RunService.render`** — depth 11 · exported
 
 ```text
-🚀 RunService.render(args: TracedRunArguments): RenderResult [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:208]
+🚀 RunService.render(args: TracedRunArguments): RenderResult [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:211]
    ↳ Checks the outcome and renders the report the host prints, in the requested format.
-  └─> RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:254]
+  └─> RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:257]
      ↳ Renders a result as a markdown tree, or as a diagram when asked for mermaid.
     └─> MarkdownReportService.renderRun(args: RenderRunArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:341]
        ↳ Renders a whole run, for a terminal or a report file. Opens with the summary, the project index, and the headroom.
@@ -284,7 +283,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **10. `RunService.renderMarkdown`** — depth 10 · exported
 
 ```text
-🚀 RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:254]
+🚀 RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:257]
    ↳ Renders a result as a markdown tree, or as a diagram when asked for mermaid.
   └─> MarkdownReportService.renderRun(args: RenderRunArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:341]
      ↳ Renders a whole run, for a terminal or a report file. Opens with the summary, the project index, and the headroom.
@@ -356,11 +355,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **13. `RunService.prepare`** — depth ≥ 9 · exported
 
 ```text
-🚀 RunService.prepare(args: PrepareArguments): Promise<PrepareResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:195]
+🚀 RunService.prepare(args: PrepareArguments): Promise<PrepareResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:198]
    ↳ Reads the command line and its configuration into one run, offering a format at a terminal.
   └─> RunService.prepareRun(args: PrepareArguments): Promise<PrepareResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:103]
      ↳ Reads the command line and its configuration into one run, throwing what it refuses.
-    └─> ConfigurationService.prepareRun(…): Promise<RunPreparation> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:102]
+    └─> ConfigurationService.prepareRun(…): Promise<RunPreparation> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:110]
        ↳ Reads a command line and its configuration into what the run will do, rooted where the run was started.
       └─> RunPlanService.prepareRun(…): Promise<RunPreparation> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts:159]
          ↳ Reads the command line and configuration into what the run will do. Refusals are returned rather than reported.
@@ -378,49 +377,91 @@ What this project is judged against, as declared in its own `callidescope.config
 **14. `BranchComparisonService.compareReferences`** — depth ≥ 9 · exported
 
 ```text
-🚀 BranchComparisonService.compareReferences(args: CompareReferencesArguments): Promise<CallidescopeComparison> [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:114]
+🚀 BranchComparisonService.compareReferences(args: CompareReferencesArguments): Promise<CallidescopeComparison> [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:129]
    ↳ What the call stacks of two refs differ in.
-  └─> BranchComparisonService.measureSides(…): Promise<Record<Side, ComparedSide>> [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:53]
-     ↳ Both sides measured at once, each asked for its own workspace root.
-    └─> SidesService.exchange(…): Promise<ExchangeResults<Output>> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:275]
-       ↳ Runs a script for each side at once, exchanging JSON files with it.
-      └─> SidesService.settle(results: SideResults, scrub: (text: string) => string): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:207]
-         ↳ Passes both sides' logs on, then throws if either failed.
-        └─> SidesService.requireSuccess(results: SideResults): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:192]
-           ↳ Throws once both have ended, if either did not exit 0.
-          └─> SidesFailedError.constructor(failures: SideFailure[]): SidesFailedError [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:89]
-            └─> SidesFailedError.map(…)(failure: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:91]
-              └─> SidesFailedError.describe([side, result]: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:97]
-                 ↳ One side's line of the failure message.
-                └─> SidesFailedError.describeSignal(side: Side, signal: NodeJS.Signals, stderr: string): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:112]
-                   ↳ A killed side's line, with the end of what it logged.
+  └─> SnapshotsService.open(args: CompareArguments): Branch [projects/common/processes/src/modules/snapshots/snapshots.service.ts:267]
+     ↳ Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller…
+    └─> SnapshotsService.resolve({ base, head, workingDirectory, }: Omit<CompareArguments, "prefix">): Revisions [projects/common/processes/src/modules/snapshots/snapshots.service.ts:325]
+       ↳ The commits to compare: the head's, and where it left the base.
+      └─> SnapshotsService.resolveBase(…): { baseCommit: string; baseName: string; } [projects/common/processes/src/modules/snapshots/snapshots.service.ts:142]
+         ↳ The base's name and commit: the one named, or origin's of that name.
+        └─> SnapshotsService.resolveCommit(root: string, reference: string): string | undefined [projects/common/processes/src/modules/snapshots/snapshots.service.ts:162]
+           ↳ The commit a ref names, if any. A leading `-` would read as an option.
+          └─> SnapshotsService.findCommit(root: string, args: string[]): string | undefined [projects/common/processes/src/modules/snapshots/snapshots.service.ts:112]
+             ↳ The commit git answers with, if any.
+            └─> SnapshotsService.run({ args, directory, index }: GitArguments): ExecutionResult [projects/common/processes/src/modules/snapshots/snapshots.service.ts:174]
+               ↳ Runs git with an argument list, never a shell. Never throws.
+              └─> ExecutionService.readEnvironmentWithout(names: ReadonlySet<string>): NodeJS.ProcessEnv [projects/common/processes/src/modules/execution/execution.service.ts:383]
+                 ↳ This process's environment, less the variables named.
+                └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**15. `LimitsService.list`** — depth ≥ 8 · exported
+**15. `TracedProjectsService.tracesRoot`** — depth ≥ 8 · exported
 
 ```text
-🚀 LimitsService.list(args: ListLimitsArguments): Promise<ListResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:121]
-   ↳ Resolves every project's limits, workspace default first.
-  └─> ConfigurationService.loadProjectConfigurations(…): Promise<LoadedProjectConfiguration[]> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:70]
-     ↳ Loads and validates every traced project's own configuration file.
-    └─> ProjectConfigurationService.loadProjectConfigurations(…): Promise<LoadedProjectConfiguration[]> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:335]
-       ↳ Loads each traced project's own file, which must exist and be complete. The run's own file is skipped.
-      └─> ProjectConfigurationService.loadProjectConfiguration(…): Promise<LoadedProjectConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:282]
-         ↳ Reads one project's configuration file.
-        └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:63]
-           ↳ Loads a configuration, and says what the file itself declared and which file answered.
-          └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:213]
-             ↳ Loads a configuration, returning the authored object and the file it came from.
-            └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:102]
-               ↳ Resolves a configuration path against the working directory, and nothing else.
-              └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
+🚀 TracedProjectsService.tracesRoot(args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:123]
+   ↳ Whether a run of the whole workspace traces the project at its root.
+  └─> TracedProjectsService.select(…): TracedProjects [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:77]
+     ↳ Finds the projects a run starts from, and every one of the workspace.
+    └─> TracedProjectsService.isContainingRoot(projects: readonly WorkspaceProject[], args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:40]
+       ↳ Whether the root only holds other projects. Having its own configuration is what makes it one of them.
+      └─> ConfigurationService.hasProjectConfiguration(args: HasProjectConfigurationArguments): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:61]
+         ↳ Whether a project has a configuration file of its own.
+        └─> ProjectConfigurationService.hasProjectConfiguration(…): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:353]
+           ↳ Whether a project has a configuration file of its own, which the file a run was pointed at is not.
+          └─> ProjectConfigurationService.locateProjectConfiguration(…): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:312]
+             ↳ The file a project's configuration is read from, whether or not it exists.
+            └─> ConfigurationService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:56]
+               ↳ Whether a file exists at exactly this path.
+              └─> ConfigurationFileService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:206]
+                 ↳ Whether a file exists at exactly this path. Nothing is searched for.
 ```
 
-**16. `CallablesService.visit`** — depth 6 · orphan-root
+**16. `LimitsService.list`** — depth ≥ 8 · exported
+
+```text
+🚀 LimitsService.list(args: ListLimitsArguments): Promise<ListResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:87]
+   ↳ Resolves every project's limits, workspace default first.
+  └─> TracedProjectsService.select(…): TracedProjects [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:77]
+     ↳ Finds the projects a run starts from, and every one of the workspace.
+    └─> TracedProjectsService.isContainingRoot(projects: readonly WorkspaceProject[], args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:40]
+       ↳ Whether the root only holds other projects. Having its own configuration is what makes it one of them.
+      └─> ConfigurationService.hasProjectConfiguration(args: HasProjectConfigurationArguments): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:61]
+         ↳ Whether a project has a configuration file of its own.
+        └─> ProjectConfigurationService.hasProjectConfiguration(…): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:353]
+           ↳ Whether a project has a configuration file of its own, which the file a run was pointed at is not.
+          └─> ProjectConfigurationService.locateProjectConfiguration(…): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:312]
+             ↳ The file a project's configuration is read from, whether or not it exists.
+            └─> ConfigurationService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:56]
+               ↳ Whether a file exists at exactly this path.
+              └─> ConfigurationFileService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:206]
+                 ↳ Whether a file exists at exactly this path. Nothing is searched for.
+```
+
+**17. `TracedProjectsService.select`** — depth ≥ 7 · exported
+
+```text
+🚀 TracedProjectsService.select(…): TracedProjects [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:77]
+   ↳ Finds the projects a run starts from, and every one of the workspace.
+  └─> TracedProjectsService.isContainingRoot(projects: readonly WorkspaceProject[], args: TracedProjectsArguments): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:40]
+     ↳ Whether the root only holds other projects. Having its own configuration is what makes it one of them.
+    └─> ConfigurationService.hasProjectConfiguration(args: HasProjectConfigurationArguments): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:61]
+       ↳ Whether a project has a configuration file of its own.
+      └─> ProjectConfigurationService.hasProjectConfiguration(…): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:353]
+         ↳ Whether a project has a configuration file of its own, which the file a run was pointed at is not.
+        └─> ProjectConfigurationService.locateProjectConfiguration(…): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:312]
+           ↳ The file a project's configuration is read from, whether or not it exists.
+          └─> ConfigurationService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:56]
+             ↳ Whether a file exists at exactly this path.
+            └─> ConfigurationFileService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:206]
+               ↳ Whether a file exists at exactly this path. Nothing is searched for.
+```
+
+**18. `CallablesService.visit`** — depth 6 · orphan-root
 
 ```text
 🚀 CallablesService.visit(node: ts.Node): void [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:49]
-  └─> CallablesService.describe(args: DescribeCallableArguments): DiscoveredCallable [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:117]
+  └─> CallablesService.describe(args: DescribeCallableArguments): DiscoveredCallable [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:120]
      ↳ Turns one declaration into a fully described node.
     └─> CallableIdentityService.readDisplayName(declaration: CallableDeclaration): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:125]
        ↳ Builds the qualified name a report prints for a callable.
@@ -432,25 +473,25 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ A member's name as written, a computed one brackets and all.
 ```
 
-**17. `RunService.plan`** — depth ≥ 5 · exported
+**19. `RunService.plan`** — depth ≥ 5 · exported
 
 ```text
 🚀 RunService.plan(args: PlanTraceArguments): Promise<PlanResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:168]
    ↳ Reads a configuration file into one trace's arguments, resolving a relative path against the workspace root.
-  └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:63]
+  └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:71]
      ↳ Loads a configuration, and says what the file itself declared and which file answered.
-    └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:213]
+    └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:225]
        ↳ Loads a configuration, returning the authored object and the file it came from.
-      └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:102]
+      └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:105]
          ↳ Resolves a configuration path against the working directory, and nothing else.
         └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
 ```
 
-**18. `ProgramService.resolveProjectFiles`** — depth ≥ 5 · orphan-root
+**20. `ProgramService.resolveProjectFiles`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 ProgramService.resolveProjectFiles(project: WorkspaceProject): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:260]
-  └─> ProgramService.buildProgram(args: { project: WorkspaceProject; workspaceRoot: string; }): ProjectProgram [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:113]
+🚀 ProgramService.resolveProjectFiles(project: WorkspaceProject): readonly string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:262]
+  └─> ProgramService.buildProgram(args: { project: WorkspaceProject; workspaceRoot: string; }): ProjectProgram [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:115]
      ↳ Builds one project's program, checker, and owned-file set.
     └─> CompilerHostService.createHost(args: { options: ts.CompilerOptions; workspaceRoot: string; }): ts.CompilerHost [projects/ic-suite/callidescope/callidescope-core/src/modules/program/compiler-host.service.ts:99]
        ↳ Creates a compiler host that reuses parsed source files. `setParentNodes` is on because the package reads…
@@ -459,19 +500,19 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> CompilerHostService.createModuleResolutionCache(…)(fileName: string): string [projects/ic-suite/callidescope/callidescope-core/src/modules/program/compiler-host.service.ts:75]
 ```
 
-**19. `FileFilterService.buildFileFilter`** — depth 4 · exported
+**21. `FileFilterService.buildFileFilter`** — depth 4 · exported
 
 ```text
-🚀 FileFilterService.buildFileFilter(args: BuildExclusionsArguments): FileFilter [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:119]
+🚀 FileFilterService.buildFileFilter(args: BuildExclusionsArguments): FileFilter [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:134]
    ↳ Builds the predicate deciding which files stay out of the graph, from the run's own workspace-relative exclusions.
-  └─> FileFilterService.listIgnoredFiles(args: { ignorePath: string; workspaceRoot: string; }): string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:80]
+  └─> FileFilterService.listIgnoredFiles(args: { ignorePath: string; workspaceRoot: string; }): string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:81]
      ↳ Asks git which tracked files an ignore file excludes, rather than reimplementing gitignore matching.
     └─> ExecutionService.readEnvironmentWithout(names: ReadonlySet<string>): NodeJS.ProcessEnv [projects/common/processes/src/modules/execution/execution.service.ts:383]
        ↳ This process's environment, less the variables named.
       └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**20. `AddressLookupService.listAddresses`** — depth 4 · exported
+**22. `AddressLookupService.listAddresses`** — depth 4 · exported
 
 ```text
 🚀 AddressLookupService.listAddresses(workspace: LocatedWorkspace): string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:205]
@@ -483,7 +524,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Writes one callable as the address that names it, with no disambiguator.
 ```
 
-**21. `AddressLookupService.resolve`** — depth 4 · exported
+**23. `AddressLookupService.resolve`** — depth 4 · exported
 
 ```text
 🚀 AddressLookupService.resolve(args: ResolveLocatedAddressArguments): CallableAddressResolution [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:283]
@@ -496,19 +537,19 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Splits a `:<line>` disambiguator off the end of a symbol path, if present.
 ```
 
-**22. `FileFilterService.isExcluded`** — depth ≥ 4 · orphan-root
+**24. `FileFilterService.isExcluded`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 FileFilterService.isExcluded(workspaceRelativePath: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:161]
-  └─> FileFilterService.isExcludedByOwningProject(…): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:48]
+🚀 FileFilterService.isExcluded(workspaceRelativePath: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:176]
+  └─> FileFilterService.isExcludedByOwningProject(…): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:49]
      ↳ True when the project owning a file excludes it with its own glob, matched relative to that project's root.
-    └─> WorkspaceService.resolveOwningProject(…): WorkspaceProject | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:225]
+    └─> WorkspaceService.resolveOwningProject(…): WorkspaceProject | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:195]
        ↳ Names the traced project whose root most narrowly contains a file, or `undefined` when none does.
-      └─> WorkspaceService.isContainedByRoot(args: { root: string; workspaceRelativePath: string; }): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:97]
+      └─> WorkspaceService.isContainedByRoot(args: { root: string; workspaceRelativePath: string; }): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:73]
          ↳ True when a project's root is a path-segment prefix of a file's path; the empty root contains every file.
 ```
 
-**23. `CallableAddressService.listAddresses`** — depth 3 · exported
+**25. `CallableAddressService.listAddresses`** — depth 3 · exported
 
 ```text
 🚀 CallableAddressService.listAddresses(callablesById: ReadonlyMap<string, DiscoveredCallable>): string[] [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:188]
@@ -518,7 +559,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes one callable as the address that names it, with no disambiguator.
 ```
 
-**24. `CallableAddressService.resolve`** — depth 3 · exported
+**26. `CallableAddressService.resolve`** — depth 3 · exported
 
 ```text
 🚀 CallableAddressService.resolve(args: ResolveAddressArguments): CallableAddressResolution [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:211]
@@ -529,7 +570,17 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Splits a `:<line>` disambiguator off the end of a symbol path, if present.
 ```
 
-**25. `AddressLookupService.describeProblem`** — depth 3 · exported
+**27. `TracedProjectsService.searchesFolder`** — depth 3 · exported
+
+```text
+🚀 TracedProjectsService.searchesFolder(…): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:62]
+   ↳ Whether the search for projects enters a folder, `.` being the workspace root.
+  └─> TracedProjectsService.some(…)(name: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:70]
+    └─> WorkspaceService.isSkippedFolder(…): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:169]
+       ↳ True for a folder a whole-workspace scan never enters.
+```
+
+**28. `AddressLookupService.describeProblem`** — depth 3 · exported
 
 ```text
 🚀 AddressLookupService.describeProblem(…): string | undefined [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:178]
@@ -540,31 +591,40 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Counts how many candidates were declared on each line.
 ```
 
-**26. `ProgramService.get checker`** — depth 3 · orphan-root
+**29. `FileFilterService.isExcluded`** — depth 3 · orphan-root
 
 ```text
-🚀 ProgramService.get checker(): ts.TypeChecker [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:159]
-  └─> ProgramService.open(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:145]
-    └─> ProgramService.create(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:139]
+🚀 FileFilterService.isExcluded(workspaceRelativePath: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:158]
+  └─> FileFilterService.some(…)(glob: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:160]
+    └─> FileFilterService.matchesGlob(filePath: string, glob: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:118]
+       ↳ Whether a glob matches a path, leading dots included.
 ```
 
-**27. `ProgramService.get program`** — depth 3 · orphan-root
+**30. `ProgramService.get checker`** — depth 3 · orphan-root
 
 ```text
-🚀 ProgramService.get program(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:165]
-  └─> ProgramService.open(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:145]
-    └─> ProgramService.create(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:139]
+🚀 ProgramService.get checker(): ts.TypeChecker [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:161]
+  └─> ProgramService.open(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:147]
+    └─> ProgramService.create(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:141]
 ```
 
-**28. `ProgramService.withChecker`** — depth ≥ 3 · orphan-root
+**31. `ProgramService.get program`** — depth 3 · orphan-root
 
 ```text
-🚀 ProgramService.withChecker<Result>(use: (checker: ts.TypeChecker) => Result): Result [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:170]
-  └─> ProgramService.open(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:145]
-    └─> ProgramService.create(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:139]
+🚀 ProgramService.get program(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:167]
+  └─> ProgramService.open(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:147]
+    └─> ProgramService.create(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:141]
 ```
 
-**29. `CallableAddressService.describeCandidates`** — depth 2 · exported
+**32. `ProgramService.withChecker`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 ProgramService.withChecker<Result>(use: (checker: ts.TypeChecker) => Result): Result [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:172]
+  └─> ProgramService.open(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:147]
+    └─> ProgramService.create(): ts.Program [projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:141]
+```
+
+**33. `CallableAddressService.describeCandidates`** — depth 2 · exported
 
 ```text
 🚀 CallableAddressService.describeCandidates(…): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:162]
@@ -573,18 +633,11 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Counts how many candidates were declared on each line.
 ```
 
-**30. `FileFilterService.isExcluded`** — depth 2 · orphan-root
+**34. `BranchComparisonService.requestFor`** — depth 2 · orphan-root
 
 ```text
-🚀 FileFilterService.isExcluded(workspaceRelativePath: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:143]
-  └─> FileFilterService.some(…)(glob: string): boolean [projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:145]
-```
-
-**31. `BranchComparisonService.requestFor`** — depth 2 · orphan-root
-
-```text
-🚀 BranchComparisonService.requestFor({ directory }: Snapshot, side: Side): SideRequest [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:71]
-  └─> BranchComparisonService.flatMap(…)(…): [] | [readonly [string, string]] [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:74]
+🚀 BranchComparisonService.requestFor({ directory }: Snapshot, side: Side): SideRequest [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:75]
+  └─> BranchComparisonService.flatMap(…)(…): [] | [readonly [string, string]] [projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:78]
 ```
 
 </details>
@@ -594,38 +647,39 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `EdgesService.buildSiteEdges` | 8 | `EdgesService.collectCallbackEdges`, `EdgesService.resolveSite`, `EdgesService.filter(…)`, `EdgesService.filter(…)`, `EdgesService.filter(…)`, `EdgesService.map(…)`, `EdgesService.filter(…)`, `EdgesService.readLocation` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/edges.service.ts:55` |
-| `CallidescopeService.discoverCallables` | 8 | `CallidescopeService.discoverPrograms`, `CallidescopeService.map(…)`, `CallidescopeService.loadProjectDeclarations`, `CallidescopeService.configureExternal`, `CallablesService.collect`, `FileFilterService.buildProjectFileFilter`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:197` |
-| `CallablesService.describe` | 7 | `CallableIdentityService.readDisplayName`, `CallableIdentityService.readEnclosingTypeName`, `CallableIdentityService.buildId`, `CallableIdentityService.readKind`, `CallableIdentityService.readLocation`, `CallableIdentityService.readMemberName`, `CallableIdentityService.countStatements` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:117` |
+| `CallidescopeService.discoverCallables` | 8 | `CallidescopeService.discoverPrograms`, `CallidescopeService.map(…)`, `CallidescopeService.loadProjectDeclarations`, `CallidescopeService.configureExternal`, `CallablesService.collect`, `FileFilterService.buildProjectFileFilter`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:205` |
+| `LimitsService.list` | 8 | `ConfigurationService.loadConfigurationFile`, `readRejection`, `LimitsService.map(…)`, `TracedProjectsService.select`, `ConfigurationService.loadProjectConfigurations`, `ConfigurationService.resolveLimits`, `LimitsService.toWorkspaceRows`, `LimitsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:87` |
 
 <details>
-<summary>276 more callables</summary>
+<summary>286 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `CallablesService.describe` | 7 | `CallableIdentityService.readDisplayName`, `CallableIdentityService.readEnclosingTypeName`, `CallableIdentityService.buildId`, `CallableIdentityService.readKind`, `CallableIdentityService.readLocation`, `CallableIdentityService.readMemberName`, `CallableIdentityService.countStatements` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:120` |
 | `CallStacksService.read` | 7 | `CallStacksService.filter(…)`, `CallStacksService.map(…)`, `CallStacksService.listCallees`, `CallStacksService.map(…)`, `CallStacksService.map(…)`, `CallStacksService.map(…)`, `CallStacksService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/call-stacks/call-stacks.service.ts:115` |
 | `PackageExportsService.listExportedFiles` | 7 | `PackageExportsService.readManifest`, `ProgramService.toRealPath`, `PackageExportsService.map(…)`, `PackageExportsService.listSubpaths`, `PackageExportsService.flatMap(…)`, `PackageExportsService.flatMap(…)`, `PackageExportsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:171` |
-| `CallidescopeService.measure` | 7 | `CallidescopeService.discoverCallables`, `GraphService.assembleCallables`, `EntriesService.resolve`, `GraphService.measureReactCollection`, `CallidescopeService.buildReactRootGroups`, `CallidescopeService.analyze`, `CallStacksService.read` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:409` |
-| `LimitsService.list` | 7 | `ConfigurationService.loadConfigurationFile`, `readRejection`, `LimitsService.discoverProjects`, `ConfigurationService.loadProjectConfigurations`, `ConfigurationService.resolveLimits`, `LimitsService.toWorkspaceRows`, `LimitsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:121` |
-| `BranchComparisonService.compareReferences` | 7 | `SnapshotsService.open`, `SnapshotsService.prepare`, `ProjectMovesService.pairProjects`, `FileMovesService.list`, `BranchComparisonService.measureSides`, `ComparisonService.compare`, `SnapshotsService.remove` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:114` |
+| `CallidescopeService.measure` | 7 | `CallidescopeService.discoverCallables`, `GraphService.assembleCallables`, `EntriesService.resolve`, `GraphService.measureReactCollection`, `CallidescopeService.buildReactRootGroups`, `CallidescopeService.analyze`, `CallStacksService.read` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:399` |
+| `BranchComparisonService.compareReferences` | 7 | `SnapshotsService.open`, `SnapshotsService.prepare`, `ProjectMovesService.pairProjects`, `FileMovesService.list`, `BranchComparisonService.measureSides`, `ComparisonService.compare`, `SnapshotsService.remove` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:129` |
 | `ProgramService.assignOwnership` | 6 | `ProgramService.toRealPath`, `ProgramService.map(…)`, `ProgramService.map(…)`, `ProgramService.flatMap(…)`, `WorkspaceService.toWorkspaceRelative`, `WorkspaceService.resolveOwningProject` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:53` |
-| `ProgramService.buildProgram` | 6 | `ProgramService.parseConfiguration`, `ProgramConfigurationError.constructor`, `ProgramService.map(…)`, `CompilerHostService.createHost`, `ProgramService.create`, `ProgramService.readOwnedFilePaths` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:113` |
+| `ProgramService.buildProgram` | 6 | `ProgramService.parseConfiguration`, `ProgramConfigurationError.constructor`, `ProgramService.map(…)`, `CompilerHostService.createHost`, `ProgramService.create`, `ProgramService.readOwnedFilePaths` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:115` |
 | `ClassesService.indexProgram` | 6 | `ProgramService.toRealPath`, `ExternalService.isExternal`, `ClassesService.indexMembers`, `ClassesService.readBaseDeclarations`, `ClassesService.append`, `ClassesService.formatDeclarationKey` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:134` |
 | `ClassesService.resolveImplementations` | 6 | `ClassesService.indexProgram`, `ClassesService.map(…)`, `ClassesService.collectDerived`, `ClassesService.filter(…)`, `ClassesService.filterAssignable`, `ClassesService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:228` |
+| `TracedProjectsService.select` | 6 | `FileFilterService.buildFileFilter`, `ConfigurationService.requireProjectTsconfigPath`, `WorkspaceService.discoverProjects`, `TracedProjectsService.isContainingRoot`, `TracedProjectsService.map(…)`, `TracedProjectsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:77` |
 | `SymbolResolutionService.resolveSymbol` | 6 | `SymbolResolutionService.unwrapAlias`, `SymbolResolutionService.every(…)`, `SymbolResolutionService.readBodied`, `SymbolResolutionService.readResolution`, `SymbolResolutionService.find(…)`, `SymbolResolutionService.resolveThroughHierarchy` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service.ts:154` |
-| `CallidescopeService.loadProjectDeclarations` | 6 | `ConfigurationService.loadProjectConfigurations`, `CallidescopeService.map(…)`, `CallidescopeService.map(…)`, `CallidescopeService.filter(…)`, `ConfigurationService.resolveLimits`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:324` |
-| `WorkspaceService.discoverProjects` | 5 | `WorkspaceService.map(…)`, `WorkspaceService.findAllProjectDirectories`, `WorkspaceService.isExcludedProject`, `ProgramConfigurationError.constructor`, `WorkspaceService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:144` |
-| `PackageExportsService.listHeld` | 5 | `PackageExportsService.listModuleExports`, `PackageExportsService.listClassMembers`, `PackageExportsService.listPropertyValues`, `PackageExportsService.listDeclarations`, `PackageExportsService.listWrapped` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:215` |
+| `CallidescopeService.loadProjectDeclarations` | 6 | `ConfigurationService.loadProjectConfigurations`, `CallidescopeService.map(…)`, `CallidescopeService.filter(…)`, `CallidescopeService.map(…)`, `ConfigurationService.resolveLimits`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:316` |
+| `WorkspaceService.discoverProjects` | 5 | `WorkspaceService.map(…)`, `WorkspaceService.findProjectDirectories`, `WorkspaceService.isExcludedProject`, `ProgramConfigurationError.constructor`, `WorkspaceService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:107` |
+| `PackageExportsService.listHeld` | 5 | `PackageExportsService.listModuleExports`, `PackageExportsService.listClassMembers`, `PackageExportsService.listPropertyValues`, `PackageExportsService.listDeclarations`, `PackageExportsService.listWrapped` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:218` |
 | `EntriesService.resolve` | 5 | `EntriesService.toRules`, `EntriesService.map(…)`, `EntriesService.classifyEveryCallable`, `EntriesService.rootDeclaredAddresses`, `EntriesService.promoteOrphans` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:360` |
-| `CallidescopeService.discoverPrograms` | 5 | `FileFilterService.buildFileFilter`, `ConfigurationService.requireProjectTsconfigPath`, `WorkspaceService.discoverProjects`, `ProgramService.buildPrograms`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:257` |
 | `ComparisonService.listUpdates` | 5 | `ComparisonService.listCauses`, `ComparisonService.listCountedCauses`, `ComparisonService.flatMap(…)`, `ComparisonService.sort(…)`, `ComparisonService.sort` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:191` |
 | `ComparisonService.compare` | 5 | `ComparisonService.readSide`, `ComparisonService.listChanges`, `ComparisonService.map(…)`, `ComparisonService.map(…)`, `ComparisonService.listUpdates` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:330` |
-| `SideMeasurementService.measure` | 5 | `SideMeasurementService.readRequest`, `SideMeasurementService.prepare`, `CallidescopeService.measure`, `SideMeasurementService.map(…)`, `SideMeasurementService.describeFailure` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:143` |
+| `SideMeasurementService.measure` | 5 | `SideMeasurementService.readRequest`, `SideMeasurementService.prepare`, `CallidescopeService.measure`, `SideMeasurementService.map(…)`, `SideMeasurementService.describeFailure` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:170` |
 | `CallableAddressService.resolve` | 4 | `CallableAddressService.parseAddress`, `CallableAddressService.describeInvalidAddress`, `CallableAddressService.findMatches`, `CallableAddressService.toCandidates` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:211` |
 | `CallableIdentityService.readMemberName` | 4 | `CallableIdentityService.readNameText`, `CallableIdentityService.readBindingName`, `CallableIdentityService.findBinding`, `CallableIdentityService.describeCallbackArgument` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:187` |
+| `TracedProjectsService.isContainingRoot` | 4 | `TracedProjectsService.filter(…)`, `TracedProjectsService.some(…)`, `TracedProjectsService.some(…)`, `ConfigurationService.hasProjectConfiguration` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:40` |
 | `DocumentationService.read` | 4 | `DocumentationService.readSymbol`, `DocumentationService.readSummary`, `DocumentationService.filter(…)`, `DocumentationService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service.ts:65` |
 | `PackageExportsService.collectProject` | 4 | `PackageExportsService.map(…)`, `PackageExportsService.listExportedFiles`, `PackageExportsService.addCallable`, `PackageExportsService.listHeld` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:69` |
 | `PackageExportsService.listClassMembers` | 4 | `PackageExportsService.map(…)`, `PackageExportsService.map(…)`, `PackageExportsService.filter(…)`, `PackageExportsService.readBaseClass` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:120` |
-| `PackageExportsService.matchTarget` | 4 | `PackageExportsService.map(…)`, `PackageExportsService.map(…)`, `PackageExportsService.resolveSubpath`, `PackageExportsService.replaceAll(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:323` |
+| `PackageExportsService.matchTarget` | 4 | `PackageExportsService.map(…)`, `PackageExportsService.map(…)`, `PackageExportsService.resolveSubpath`, `PackageExportsService.replaceAll(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:326` |
 | `CallableGraphService.assemble` | 4 | `CallableGraphService.indexEdges`, `StronglyConnectedComponentsService.condense`, `CallableBreadthService.measure`, `GraphDepthService.measure` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-graph/callable-graph.service.ts:52` |
 | `TagsService.isIntrinsicElement` | 4 | `TagsService.getTagSymbol`, `TagsService.resolveSymbol`, `TagsService.some(…)`, `TagsService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.service.ts:48` |
 | `TagsService.classifyTag` | 4 | `TagsService.isReactFragment`, `TagsService.isIntrinsicElement`, `TagsService.resolveComponentSymbol`, `TagsService.getTagSymbol` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/component-templates/modules/tags/tags.service.ts:309` |
@@ -637,20 +691,21 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ReportBuilderService.buildStacks` | 4 | `CallablePathsService.prepareText`, `ReportBuilderService.flatMap(…)`, `ReportBuilderService.readDepth`, `CallablePathsService.buildDeepestPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:90` |
 | `ReportBuilderService.buildSummary` | 4 | `ReportBuilderService.filter(…)`, `ReportBuilderService.filter(…)`, `ReportBuilderService.reduce(…)`, `ReportBuilderService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:151` |
 | `ReportBuilderService.build` | 4 | `ReportBuilderService.buildStacks`, `ReportBuilderService.buildCallableBreadths`, `ReportBuilderService.countReactResultsByProject`, `ReportBuilderService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:234` |
-| `CallidescopeService.analyze` | 4 | `ReportBuilderService.build`, `CallidescopeService.filter(…)`, `CallidescopeService.readMaximumDepth`, `CallidescopeService.findFindings` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:79` |
+| `CallidescopeService.analyze` | 4 | `ReportBuilderService.build`, `CallidescopeService.filter(…)`, `CallidescopeService.readMaximumDepth`, `CallidescopeService.findFindings` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:87` |
 | `AddressLookupService.buildBreadth` | 4 | `AddressLookupService.identifyAddresses`, `CallableBreadthService.describeDirectCalls`, `AddressProblemsError.constructor`, `AddressReportService.renderBreadthReports` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:56` |
-| `LimitsService.discoverProjects` | 4 | `FileFilterService.buildFileFilter`, `LimitsService.map(…)`, `WorkspaceService.discoverProjects`, `ConfigurationService.requireProjectTsconfigPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:49` |
-| `RunService.render` | 4 | `RunService.joinUnresolvedDescriptions`, `RunService.map(…)`, `OutputJsonService.buildReport`, `RunService.renderMarkdown` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:208` |
+| `RunService.render` | 4 | `RunService.joinUnresolvedDescriptions`, `RunService.map(…)`, `OutputJsonService.buildReport`, `RunService.renderMarkdown` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:211` |
 | `ComparisonService.flatMap(…)` | 4 | `ComparisonService.toDepth`, `ComparisonService.listFrames`, `ComparisonService.toSorted(…)`, `ComparisonService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:199` |
-| `BranchComparisonService.measureSides` | 4 | `SidesService.exchange`, `BranchComparisonService.readSides(…)`, `SidesService.readSides`, `BranchComparisonService.requireProjects` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:53` |
-| `SideMeasurementService.prepare` | 4 | `ConfigurationService.loadConfigurationFile`, `ConfigurationService.resolveDirectories`, `SideMeasurementService.locateProjects`, `SideMeasurementService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:85` |
+| `BranchComparisonService.measureSides` | 4 | `SidesService.exchange`, `BranchComparisonService.readSides(…)`, `SidesService.readSides`, `BranchComparisonService.requireProjects` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:56` |
+| `BranchComparisonService.requireProjects` | 4 | `BranchComparisonService.filter(…)`, `MissingComparedProjectError.constructor`, `BranchComparisonService.every(…)`, `NothingComparedError.constructor` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:107` |
+| `SideMeasurementService.prepare` | 4 | `ConfigurationService.loadConfigurationFile`, `SideMeasurementService.map(…)`, `ConfigurationService.resolveDirectories`, `SideMeasurementService.locateProjects` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:114` |
 | `CallableAddressService.describeCandidates` | 3 | `CallableAddressService.countCandidatesByLine`, `CallableAddressService.some(…)`, `CallableAddressService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:162` |
 | `CallableAddressService.listAddresses` | 3 | `CallableAddressService.toAddress`, `CallableAddressService.map(…)`, `CallableAddressService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:188` |
-| `ProgramService.buildPrograms` | 3 | `WorkspaceService.walkImportedProjectClosure`, `ProgramService.toSorted(…)`, `ProgramService.assignOwnership` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:252` |
+| `WorkspaceService.findProjectDirectories` | 3 | `WorkspaceService.flatMap(…)`, `WorkspaceService.filter(…)`, `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:45` |
+| `ProgramService.buildPrograms` | 3 | `WorkspaceService.walkImportedProjectClosure`, `ProgramService.toSorted(…)`, `ProgramService.assignOwnership` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:254` |
 | `CallablesService.collectFromProgram` | 3 | `CallablesService.readOwnedPath`, `WorkspaceService.isTestFile`, `CallablesService.collectFromFile` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:72` |
 | `CallStacksService.listCallees` | 3 | `CallStacksService.map(…)`, `CallStacksService.findHolder`, `CallStacksService.isInside` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/call-stacks/call-stacks.service.ts:60` |
-| `PackageExportsService.listSubpaths` | 3 | `PackageExportsService.some(…)`, `PackageExportsService.map(…)`, `PackageExportsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:272` |
-| `PackageExportsService.readBaseClass` | 3 | `PackageExportsService.find(…)`, `PackageExportsService.find(…)`, `PackageExportsService.listDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:369` |
+| `PackageExportsService.listSubpaths` | 3 | `PackageExportsService.some(…)`, `PackageExportsService.map(…)`, `PackageExportsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:275` |
+| `PackageExportsService.readBaseClass` | 3 | `PackageExportsService.find(…)`, `PackageExportsService.find(…)`, `PackageExportsService.listDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:372` |
 | `EntriesService.classify` | 3 | `EntriesService.hasConfiguredDecorator`, `EntriesService.isCommandRunnerMethod`, `EntriesService.isBootstrapFunction` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:59` |
 | `EntriesService.classifyEveryCallable` | 3 | `PackageExportsService.collect`, `EntriesService.classify`, `EntriesService.readRules` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:93` |
 | `StronglyConnectedComponentsService.condense` | 3 | `StronglyConnectedComponentsService.openNode`, `StronglyConnectedComponentsService.step`, `StronglyConnectedComponentsService.buildSuccessors` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.service.ts:177` |
@@ -668,37 +723,39 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DomTreeService.combineNodes` | 3 | `DomTreeService.emptySummary`, `DomTreeService.measureNode`, `DomTreeService.maximumMetric` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.ts:66` |
 | `DomTreeService.measureComponentNode` | 3 | `DomTreeService.opaqueLeaf`, `DomTreeService.measureComponent`, `DomTreeService.prependFrame` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.ts:142` |
 | `ReportBuilderService.map(…)` | 3 | `ReportBuilderService.toSorted(…)`, `ReportBuilderService.toSorted(…)`, `ReportBuilderService.buildSummary` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:242` |
+| `CallidescopeService.discoverPrograms` | 3 | `TracedProjectsService.select`, `ProgramService.buildPrograms`, `CallidescopeService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:272` |
 | `AddressLookupService.buildDepth` | 3 | `AddressReportService.renderDepthReports`, `AddressLookupService.map(…)`, `AddressLookupService.identifyAddresses` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:98` |
 | `AddressLookupService.identifyAddresses` | 3 | `AddressLookupService.resolve`, `AddressLookupService.describeProblem`, `AddressProblemsError.constructor` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:127` |
 | `AddressLookupService.locate` | 3 | `ConfigurationService.prepareLookup`, `readRejection`, `CallidescopeService.locate` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215` |
+| `RunService.plan` | 3 | `ConfigurationService.loadConfigurationFile`, `ConfigurationService.resolveDirectories`, `RunService.rejectRefusal` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:168` |
 | `ComparisonService.findCause` | 3 | `ComparisonService.findLast(…)`, `ComparisonService.toSorted(…)`, `ComparisonService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:37` |
 | `ComparisonService.listChanges` | 3 | `ComparisonService.flatMap(…)`, `ComparisonService.sort(…)`, `ComparisonService.sort` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:104` |
 | `ComparisonService.flatMap(…)` | 3 | `ComparisonService.roots`, `ComparisonService.toDepth`, `ComparisonService.listFrames` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:109` |
 | `ComparisonService.listCountedCauses` | 3 | `ComparisonService.flatMap(…)`, `ComparisonService.toSorted(…)`, `ComparisonService.moves` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:142` |
 | `CallableAddressService.parseAddress` | 2 | `CallableAddressService.parseSymbolPath`, `CallableAddressService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:82` |
-| `WorkspaceService.findProjectDirectories` | 2 | `WorkspaceService.toWorkspaceRelative`, `WorkspaceService.isExcludedFromScan` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:64` |
-| `WorkspaceService.walkImportedProjectClosure` | 2 | `WorkspaceService.resolveOwningProject`, `WorkspaceService.isClosureDestination` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:264` |
-| `FileFilterService.isExcludedByOwningProject` | 2 | `WorkspaceService.resolveOwningProject`, `FileFilterService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:48` |
+| `WorkspaceService.walkImportedProjectClosure` | 2 | `WorkspaceService.resolveOwningProject`, `WorkspaceService.isClosureDestination` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:234` |
+| `FileFilterService.isExcludedByOwningProject` | 2 | `WorkspaceService.resolveOwningProject`, `FileFilterService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:49` |
 | `CompilerHostService.createHost` | 2 | `CompilerHostService.resolveModuleCache`, `CompilerHostService.memoize` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/compiler-host.service.ts:99` |
 | `ProgramService.flatMap(…)` | 2 | `ProgramService.readOwnedFilePaths`, `ProgramService.parseConfiguration` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:75` |
-| `ProgramService.withChecker` | 2 | `ProgramService.open`, `ProgramService.release` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:170` |
-| `ProgramService.readPulledInPaths` | 2 | `ProgramService.toRealPath`, `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:221` |
-| `ProgramService.resolveProjectFiles` | 2 | `ProgramService.buildProgram`, `ProgramService.readPulledInPaths` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:260` |
+| `ProgramService.withChecker` | 2 | `ProgramService.open`, `ProgramService.release` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:172` |
+| `ProgramService.readPulledInPaths` | 2 | `ProgramService.toRealPath`, `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:223` |
+| `ProgramService.resolveProjectFiles` | 2 | `ProgramService.buildProgram`, `ProgramService.readPulledInPaths` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:262` |
 | `CallableIdentityService.isNamed` | 2 | `CallableIdentityService.readBindingName`, `CallableIdentityService.findBinding` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:115` |
 | `CallableIdentityService.readDisplayName` | 2 | `CallableIdentityService.readMemberName`, `CallableIdentityService.readEnclosingTypeName` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:125` |
 | `CallableIdentityService.readKind` | 2 | `CallableIdentityService.readBoundKind`, `CallableIdentityService.findBinding` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:146` |
 | `CallablesService.visit` | 2 | `CallablesService.isCallableDeclaration`, `CallablesService.describe` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:49` |
-| `CallablesService.readOwnedPath` | 2 | `ProgramService.toRealPath`, `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:158` |
+| `CallablesService.readOwnedPath` | 2 | `ProgramService.toRealPath`, `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:161` |
 | `ClassesService.collectDerived` | 2 | `ClassesService.formatDeclarationKey`, `ProgramService.toRealPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:61` |
 | `ClassesService.readBaseDeclarations` | 2 | `ClassesService.flatMap(…)`, `ClassesService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:179` |
 | `ClassesService.readMemberDeclarations` | 2 | `ClassesService.filter(…)`, `ClassesService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:203` |
 | `ClassesService.map(…)` | 2 | `ClassesService.formatDeclarationKey`, `ProgramService.toRealPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:239` |
+| `TracedProjectsService.tracesRoot` | 2 | `TracedProjectsService.some(…)`, `TracedProjectsService.select` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:123` |
 | `CallablePathsService.withChecker(…)` | 2 | `DocumentationService.read`, `SignaturesService.read` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.ts:67` |
 | `CallablePathsService.buildDeepestPath` | 2 | `CallablePathsService.map(…)`, `CallablePathsService.listDeepestPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.ts:84` |
 | `CallStacksService.map(…)` | 2 | `CallStacksService.flatMap(…)`, `CallablePathsService.listDeepestPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/call-stacks/call-stacks.service.ts:131` |
 | `PackageExportsService.addCallable` | 2 | `WorkspaceService.toWorkspaceRelative`, `ProgramService.toRealPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:52` |
-| `PackageExportsService.resolveSubpath` | 2 | `PackageExportsService.toSorted(…)`, `PackageExportsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:405` |
-| `PackageExportsService.collect` | 2 | `PackageExportsService.map(…)`, `PackageExportsService.withChecker(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:432` |
+| `PackageExportsService.resolveSubpath` | 2 | `PackageExportsService.toSorted(…)`, `PackageExportsService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:408` |
+| `PackageExportsService.collect` | 2 | `PackageExportsService.map(…)`, `PackageExportsService.withChecker(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:435` |
 | `EntriesService.hasConfiguredDecorator` | 2 | `EntriesService.some(…)`, `EntriesService.readDecoratorNames` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:113` |
 | `EntriesService.promoteOrphans` | 2 | `EntriesService.some(…)`, `EntriesService.readRules` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:162` |
 | `EntriesService.resolveAddress` | 2 | `EntriesService.resolveIn`, `EntriesService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:232` |
@@ -740,8 +797,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphService.measureReactCollection` | 2 | `ComponentTemplatesService.collectTemplate`, `ReactGraphService.measureGroups` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:69` |
 | `ReportBuilderService.buildCallableBreadths` | 2 | `ReportBuilderService.flatMap(…)`, `ReportBuilderService.withChecker(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:40` |
 | `ReportBuilderService.flatMap(…)` | 2 | `ReportBuilderService.map(…)`, `CallablePathsService.listDeepestPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:98` |
-| `CallidescopeService.findFindings` | 2 | `ProjectReportsService.findDeepStacks`, `ProjectReportsService.findWideCallables` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:310` |
-| `CallidescopeService.locate` | 2 | `CallidescopeService.discoverCallables`, `GraphService.assembleCallables` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:395` |
+| `CallidescopeService.findFindings` | 2 | `ProjectReportsService.findDeepStacks`, `ProjectReportsService.findWideCallables` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:302` |
+| `CallidescopeService.locate` | 2 | `CallidescopeService.discoverCallables`, `GraphService.assembleCallables` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:385` |
 | `CallableDepthService.toStack` | 2 | `CallablePathsService.buildFrame`, `CallableDepthService.isLowerBound` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts:102` |
 | `CallableDepthService.buildDownwardStacks` | 2 | `CallableDepthService.traverse`, `CallableDepthService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts:167` |
 | `CallableDepthService.buildUpwardStacks` | 2 | `CallableDepthService.traverse`, `CallableDepthService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts:190` |
@@ -749,38 +806,42 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AddressLookupService.renderBreadth` | 2 | `AddressLookupService.rejectProblems(…)`, `AddressLookupService.rejectProblems` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:264` |
 | `AddressLookupService.renderDepth` | 2 | `AddressLookupService.rejectProblems(…)`, `AddressLookupService.rejectProblems` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:275` |
 | `RunService.prepareRun` | 2 | `ConfigurationService.resolveFormatOption`, `ConfigurationService.prepareRun` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:103` |
-| `RunService.plan` | 2 | `ConfigurationService.loadConfigurationFile`, `RunService.rejectRefusal` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:168` |
-| `RunService.prepare` | 2 | `RunService.prepareRun`, `RunService.rejectRefusal` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:195` |
-| `RunService.sync` | 2 | `ConfigurationService.touchesFiles`, `WriteDestinationsService.syncDestinations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:275` |
+| `RunService.prepare` | 2 | `RunService.prepareRun`, `RunService.rejectRefusal` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:198` |
+| `RunService.sync` | 2 | `ConfigurationService.touchesFiles`, `WriteDestinationsService.syncDestinations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:278` |
 | `ComparisonService.listCauses` | 2 | `ComparisonService.roots`, `ComparisonService.findCause` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:71` |
 | `ComparisonService.listFrames` | 2 | `ComparisonService.find(…)`, `ComparisonService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:173` |
 | `ComparisonService.readSide` | 2 | `ComparisonService.map(…)`, `ComparisonService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:257` |
-| `BranchComparisonService.requireProjects` | 2 | `BranchComparisonService.filter(…)`, `MissingComparedProjectError.constructor` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:100` |
-| `SideMeasurementService.locateProjects` | 2 | `SideMeasurementService.isProject`, `ProjectMovesService.findFolderBefore` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:52` |
+| `SideMeasurementService.locateProjects` | 2 | `SideMeasurementService.isProject`, `ProjectMovesService.findFolderBefore` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:82` |
 | `CallableAddressService.toCandidates` | 1 | `CallableAddressService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:134` |
 | `CallableAddressService.map(…)` | 1 | `CallableAddressService.toAddress` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/modules/callable-address/callable-address.service.ts:199` |
-| `WorkspaceService.findAllProjectDirectories` | 1 | `WorkspaceService.findProjectDirectories` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:43` |
-| `WorkspaceService.isExcludedProject` | 1 | `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:123` |
-| `WorkspaceService.map(…)` | 1 | `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:147` |
-| `WorkspaceService.resolveOwningProject` | 1 | `WorkspaceService.isContainedByRoot` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:225` |
-| `FileFilterService.listIgnoredFiles` | 1 | `ExecutionService.readEnvironmentWithout` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:80` |
-| `FileFilterService.buildFileFilter` | 1 | `FileFilterService.listIgnoredFiles` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:119` |
-| `FileFilterService.isExcluded` | 1 | `FileFilterService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:143` |
-| `FileFilterService.isExcluded` | 1 | `FileFilterService.isExcludedByOwningProject` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:161` |
+| `WorkspaceService.filter(…)` | 1 | `WorkspaceService.isSkippedFolder` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:51` |
+| `WorkspaceService.flatMap(…)` | 1 | `WorkspaceService.findProjectDirectories` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:54` |
+| `WorkspaceService.isExcludedProject` | 1 | `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:85` |
+| `WorkspaceService.map(…)` | 1 | `WorkspaceService.toWorkspaceRelative` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:110` |
+| `WorkspaceService.isTestFile` | 1 | `WorkspaceService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:182` |
+| `WorkspaceService.resolveOwningProject` | 1 | `WorkspaceService.isContainedByRoot` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/workspace.service.ts:195` |
+| `FileFilterService.some(…)` | 1 | `FileFilterService.matchesGlob` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:74` |
+| `FileFilterService.listIgnoredFiles` | 1 | `ExecutionService.readEnvironmentWithout` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:81` |
+| `FileFilterService.buildFileFilter` | 1 | `FileFilterService.listIgnoredFiles` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:134` |
+| `FileFilterService.isExcluded` | 1 | `FileFilterService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:158` |
+| `FileFilterService.some(…)` | 1 | `FileFilterService.matchesGlob` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:160` |
+| `FileFilterService.isExcluded` | 1 | `FileFilterService.isExcludedByOwningProject` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/file-filter.service.ts:176` |
 | `CompilerHostService.resolveModuleCache` | 1 | `CompilerHostService.createModuleResolutionCache(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/compiler-host.service.ts:63` |
-| `ProgramService.open` | 1 | `ProgramService.create` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:145` |
-| `ProgramService.get checker` | 1 | `ProgramService.open` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:159` |
-| `ProgramService.get program` | 1 | `ProgramService.open` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:165` |
-| `ProgramService.parseConfiguration` | 1 | `ProgramService.readJsonConfigFile(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:192` |
-| `ProgramService.readOwnedFilePaths` | 1 | `ProgramService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:211` |
-| `ProgramService.map(…)` | 1 | `ProgramService.toRealPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:213` |
+| `ProgramService.open` | 1 | `ProgramService.create` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:147` |
+| `ProgramService.get checker` | 1 | `ProgramService.open` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:161` |
+| `ProgramService.get program` | 1 | `ProgramService.open` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:167` |
+| `ProgramService.parseConfiguration` | 1 | `ProgramService.readJsonConfigFile(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:194` |
+| `ProgramService.readOwnedFilePaths` | 1 | `ProgramService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:213` |
+| `ProgramService.map(…)` | 1 | `ProgramService.toRealPath` | `projects/ic-suite/callidescope/callidescope-core/src/modules/program/program.service.ts:215` |
 | `CallableIdentityService.readBindingName` | 1 | `CallableIdentityService.readNameText` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:62` |
 | `CallableIdentityService.readEnclosingTypeName` | 1 | `CallableIdentityService.findAncestor(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callable-identity.service.ts:133` |
-| `CallablesService.collect` | 1 | `CallablesService.collectFromProgram` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:182` |
+| `CallablesService.collect` | 1 | `CallablesService.collectFromProgram` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callables/callables.service.ts:185` |
 | `ExternalService.isExternal` | 1 | `ExternalService.computeVerdict` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/modules/external/external.service.ts:59` |
 | `ClassesService.filterAssignable` | 1 | `ClassesService.filter(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:87` |
 | `ClassesService.indexMembers` | 1 | `ClassesService.append` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:122` |
 | `ClassesService.flatMap(…)` | 1 | `ClassesService.readMemberDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/classes/classes.service.ts:268` |
+| `TracedProjectsService.searchesFolder` | 1 | `TracedProjectsService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:62` |
+| `TracedProjectsService.some(…)` | 1 | `WorkspaceService.isSkippedFolder` | `projects/ic-suite/callidescope/callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts:70` |
 | `SignaturesService.read` | 1 | `SignaturesService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/signatures/signatures.service.ts:63` |
 | `SignaturesService.map(…)` | 1 | `SignaturesService.readParameter` | `projects/ic-suite/callidescope/callidescope-core/src/modules/signatures/signatures.service.ts:73` |
 | `CallablePathsService.orderMembers` | 1 | `CallablePathsService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service.ts:42` |
@@ -795,15 +856,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PackageExportsService.map(…)` | 1 | `PackageExportsService.readMemberKey` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:133` |
 | `PackageExportsService.filter(…)` | 1 | `PackageExportsService.isOffered` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:137` |
 | `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.matchTarget` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:192` |
-| `PackageExportsService.listModuleExports` | 1 | `PackageExportsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:237` |
-| `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.listDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:249` |
-| `PackageExportsService.listPropertyValues` | 1 | `PackageExportsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:253` |
-| `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.listDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:257` |
-| `PackageExportsService.map(…)` | 1 | `PackageExportsService.listTargets` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:284` |
-| `PackageExportsService.listTargets` | 1 | `PackageExportsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:292` |
-| `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.listTargets` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:298` |
-| `PackageExportsService.readManifest` | 1 | `PackageManifestError.constructor` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:386` |
-| `PackageExportsService.withChecker(…)` | 1 | `PackageExportsService.collectProject` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:441` |
+| `PackageExportsService.listModuleExports` | 1 | `PackageExportsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:240` |
+| `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.listDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:252` |
+| `PackageExportsService.listPropertyValues` | 1 | `PackageExportsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:256` |
+| `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.listDeclarations` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:260` |
+| `PackageExportsService.map(…)` | 1 | `PackageExportsService.listTargets` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:287` |
+| `PackageExportsService.listTargets` | 1 | `PackageExportsService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:295` |
+| `PackageExportsService.flatMap(…)` | 1 | `PackageExportsService.listTargets` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:301` |
+| `PackageExportsService.readManifest` | 1 | `PackageManifestError.constructor` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:389` |
+| `PackageExportsService.withChecker(…)` | 1 | `PackageExportsService.collectProject` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/modules/package-exports/package-exports.service.ts:444` |
 | `EntriesService.isCommandRunnerMethod` | 1 | `EntriesService.hasConfiguredDecorator` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:131` |
 | `EntriesService.readDecoratorNames` | 1 | `EntriesService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:185` |
 | `EntriesService.resolveIn` | 1 | `CallableAddressService.resolve` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/entries/entries.service.ts:240` |
@@ -845,10 +906,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphService.measureReact` | 1 | `ReactGraphService.measureGroups` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/graph.service.ts:55` |
 | `ReportBuilderService.withChecker(…)` | 1 | `SignaturesService.read` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:76` |
 | `ReportBuilderService.filter(…)` | 1 | `ReportBuilderService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/report-builder/report-builder.service.ts:168` |
-| `CallidescopeService.buildReactRootGroups` | 1 | `CallidescopeService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:140` |
-| `CallidescopeService.flatMap(…)` | 1 | `CallidescopeService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:160` |
-| `CallidescopeService.configureExternal` | 1 | `ExternalService.configure` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:183` |
-| `CallidescopeService.readMaximumDepth` | 1 | `CallidescopeService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:383` |
+| `CallidescopeService.buildReactRootGroups` | 1 | `CallidescopeService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:148` |
+| `CallidescopeService.flatMap(…)` | 1 | `CallidescopeService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:168` |
+| `CallidescopeService.configureExternal` | 1 | `ExternalService.configure` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:191` |
+| `CallidescopeService.readMaximumDepth` | 1 | `CallidescopeService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:373` |
 | `CallableDepthService.isLowerBound` | 1 | `CallableDepthService.some(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts:68` |
 | `CallableDepthService.step` | 1 | `CallableDepthService.follow` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts:76` |
 | `CallableDepthService.traverse` | 1 | `CallableDepthService.step` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/graph/modules/callable-depth/callable-depth.service.ts:138` |
@@ -859,16 +920,16 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AddressLookupService.rejectProblems(…)` | 1 | `AddressLookupService.buildBreadth` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:268` |
 | `AddressLookupService.rejectProblems(…)` | 1 | `AddressLookupService.buildDepth` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:279` |
 | `AddressLookupService.resolve` | 1 | `CallableAddressService.resolve` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:283` |
-| `LimitsService.toProjectRows` | 1 | `LimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:75` |
-| `LimitsService.map(…)` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:80` |
-| `LimitsService.toWorkspaceRows` | 1 | `LimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:106` |
-| `LimitsService.map(…)` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:110` |
-| `LimitsService.flatMap(…)` | 1 | `LimitsService.toProjectRows` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:172` |
+| `LimitsService.toProjectRows` | 1 | `LimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:41` |
+| `LimitsService.map(…)` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:46` |
+| `LimitsService.toWorkspaceRows` | 1 | `LimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:72` |
+| `LimitsService.map(…)` | 1 | `LimitsService.toRow` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:76` |
+| `LimitsService.flatMap(…)` | 1 | `LimitsService.toProjectRows` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/limits/limits.service.ts:142` |
 | `RunService.describeUnresolvedAddress` | 1 | `CallableAddressService.describeCandidates` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:64` |
 | `RunService.joinUnresolvedDescriptions` | 1 | `RunService.map(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:88` |
 | `RunService.rejectRefusal` | 1 | `readRejection` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:149` |
-| `RunService.map(…)` | 1 | `RunService.describeUnresolvedAddress` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:220` |
-| `RunService.renderMarkdown` | 1 | `MarkdownReportService.renderRun` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:254` |
+| `RunService.map(…)` | 1 | `RunService.describeUnresolvedAddress` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:223` |
+| `RunService.renderMarkdown` | 1 | `MarkdownReportService.renderRun` | `projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:257` |
 | `ComparisonService.findLast(…)` | 1 | `ComparisonService.moved` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:47` |
 | `ComparisonService.filter(…)` | 1 | `ComparisonService.moved` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:61` |
 | `ComparisonService.toSorted(…)` | 1 | `ComparisonService.rankWider` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:63` |
@@ -876,8 +937,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ComparisonService.sort(…)` | 1 | `ComparisonService.measureUpdate` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:245` |
 | `ComparisonService.map(…)` | 1 | `ComparisonService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:282` |
 | `ComparisonService.sort` | 1 | `ComparisonService.toSorted(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/comparison.service.ts:310` |
-| `BranchComparisonService.requestFor` | 1 | `BranchComparisonService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:71` |
-| `SideMeasurementService.describeFailure` | 1 | `SideMeasurementService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:40` |
+| `BranchComparisonService.requestFor` | 1 | `BranchComparisonService.flatMap(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:75` |
+| `SideMeasurementService.describeFailure` | 1 | `SideMeasurementService.reduce(…)` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:43` |
+| `SideMeasurementService.holdsProject` | 1 | `TracedProjectsService.tracesRoot` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:56` |
+| `SideMeasurementService.isProject` | 1 | `SideMeasurementService.holdsProject` | `projects/ic-suite/callidescope/callidescope-core/src/modules/comparison/modules/side-measurement/side-measurement.service.ts:88` |
 
 </details>
 <!-- callidescope:end -->

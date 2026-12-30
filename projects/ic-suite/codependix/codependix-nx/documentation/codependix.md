@@ -13,6 +13,7 @@ graph LR
   codependix_nx["codependix-nx"]
   codependix_output["codependix-output"]
   configuration["configuration"]
+  observability["observability"]
   processes["processes"]
   testing["testing"]
   codependix_nx --> codependix_core
@@ -20,6 +21,7 @@ graph LR
   codependix_nx --> codependix_interface
   codependix_nx --> codependix_output
   codependix_nx --> configuration
+  codependix_nx --> observability
   codependix_nx --> processes
   codependix_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -49,25 +51,32 @@ flowchart LR
   ComparisonLayoutModule
   ComparisonModule
   ComparisonReportModule
+  ConfigurationInputsModule
   ConfigurationLoaderModule
   ConfigurationModule
+  ConfigurationSourcesModule
   DeliveryModule
   ExecutionModule
+  FileChangesModule
   FileImportsWorkspaceGraphModule
   FileMovesModule
   FlagResolutionModule
   GateModule
   GraphRunModule
+  InertFactoriesModule
   InputModule
   LinksModule
   LoggerModule([LoggerModule])
   MainModule
   MeasurementModule
   MermaidModule
+  ModuleClassesModule
+  ModuleDeclarationsModule
   ModuleGraphModule
   NeighborhoodModule
   NestjsModulesWorkspaceGraphModule
   NestjsProjectModule
+  NestjsSourceModule
   NxModule
   OverrideResolutionModule
   PathQueryModule
@@ -86,16 +95,19 @@ flowchart LR
   SidesModule
   SnapshotsModule
   TargetsModule
+  TaskOutputsModule
   ToolInputsModule
   TsconfigInputsModule
+  TypescriptCompilerModule
   TypescriptImportGraphModule
+  TypescriptLoaderModule
   TypescriptModule
   TypescriptProjectModule
   WorkspaceGraphModule
   WorkspaceGraphsModule
   WorkspaceProjectModule
+  AffectedProjectsModule --> FileChangesModule
   AffectedProjectsModule --> NxModule
-  AffectedProjectsModule --> SnapshotsModule
   BatchModule --> GateModule
   BoundariesModule --> BoundaryCyclesModule
   BoundariesModule --> BoundarySelectorModule
@@ -117,11 +129,14 @@ flowchart LR
   CompareTaskModule --> ComparisonReportModule
   CompareTaskModule --> PluginModule
   ComparisonReportModule --> ComparisonLayoutModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
   ConfigurationModule --> ConfigurationLoaderModule
   ConfigurationModule --> FlagResolutionModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> OverrideResolutionModule
   DeliveryModule --> AnchorsModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GateModule --> BoundaryReportModule
   GateModule --> PluginModule
@@ -132,6 +147,7 @@ flowchart LR
   MainModule --> GateModule
   MainModule --> PluginModule
   MainModule --> RunModule
+  MeasurementModule --> ConfigurationModule
   MeasurementModule --> FileImportsWorkspaceGraphModule
   MeasurementModule --> ModuleGraphModule
   MeasurementModule --> NeighborhoodModule
@@ -140,9 +156,17 @@ flowchart LR
   MeasurementModule --> PythonModule
   MeasurementModule --> TypescriptModule
   MeasurementModule --> WorkspaceGraphModule
-  NestjsProjectModule --> ProjectFilesModule
+  ModuleClassesModule --> NestjsSourceModule
+  ModuleDeclarationsModule --> TypescriptModule
+  NestjsProjectModule --> ModuleClassesModule
+  NestjsProjectModule --> NestjsSourceModule
+  NestjsProjectModule --> TypescriptModule
+  NestjsSourceModule --> ModuleDeclarationsModule
+  NestjsSourceModule --> ProjectFilesModule
+  NestjsSourceModule --> TypescriptModule
   NxModule --> ExecutionModule
   PathQueryModule --> MeasurementModule
+  PluginModule --> ConfigurationInputsModule
   PluginModule --> ConfigurationModule
   PluginModule --> TargetsModule
   PluginModule --> ToolInputsModule
@@ -173,10 +197,15 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   TargetsModule --> ConfigurationModule
+  TaskOutputsModule --> ExecutionModule
   TsconfigInputsModule --> ToolInputsModule
+  TypescriptCompilerModule --> TypescriptProjectModule
   TypescriptImportGraphModule --> ProjectFilesModule
   TypescriptImportGraphModule --> TypescriptProjectModule
+  TypescriptLoaderModule --> InertFactoriesModule
+  TypescriptLoaderModule --> TypescriptCompilerModule
   TypescriptModule --> TypescriptImportGraphModule
+  TypescriptModule --> TypescriptLoaderModule
   TypescriptModule --> TypescriptProjectModule
   WorkspaceGraphModule --> NeighborhoodModule
   WorkspaceGraphsModule --> ConfigurationModule
@@ -224,8 +253,6 @@ graph LR
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts["src/modules/compare-task/modules/affected-projects/affected-projects.service.ts"]
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts["src/modules/compare-task/modules/affected-projects/affected-projects.service.unit.test.ts"]
   file_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts["src/modules/compare-task/modules/affected-projects/affected-projects.types.ts"]
-  file_src_modules_gate_gate_transpiler_utilities_ts["src/modules/gate/gate-transpiler.utilities.ts"]
-  file_src_modules_gate_gate_transpiler_utilities_unit_test_ts["src/modules/gate/gate-transpiler.utilities.unit.test.ts"]
   file_src_modules_gate_gate_constants_ts["src/modules/gate/gate.constants.ts"]
   file_src_modules_gate_gate_module_ts["src/modules/gate/gate.module.ts"]
   file_src_modules_gate_gate_service_ts["src/modules/gate/gate.service.ts"]
@@ -297,7 +324,6 @@ graph LR
   file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts
   file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_plugin_plugin_module_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_compare_task_types_ts
-  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_compare_task_service_ts
@@ -307,10 +333,6 @@ graph LR
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
   file_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
-  file_src_modules_gate_gate_transpiler_utilities_ts --> file_src_modules_gate_gate_constants_ts
-  file_src_modules_gate_gate_transpiler_utilities_ts --> file_src_modules_gate_gate_types_ts
-  file_src_modules_gate_gate_transpiler_utilities_unit_test_ts --> file_src_modules_gate_gate_transpiler_utilities_ts
-  file_src_modules_gate_gate_transpiler_utilities_unit_test_ts --> file_src_modules_gate_gate_constants_ts
   file_src_modules_gate_gate_module_ts --> file_src_modules_gate_gate_service_ts
   file_src_modules_gate_gate_module_ts --> file_src_modules_plugin_plugin_module_ts
   file_src_modules_gate_gate_service_ts --> file_src_modules_gate_gate_constants_ts
@@ -319,7 +341,6 @@ graph LR
   file_src_modules_gate_gate_service_unit_test_ts --> file_src_modules_gate_gate_service_ts
   file_src_modules_gate_gate_service_unit_test_ts --> file_src_modules_plugin_plugin_module_ts
   file_src_modules_gate_gate_service_unit_test_ts --> file_testing_run_spies_ts
-  file_src_modules_gate_gate_types_ts --> file_src_modules_gate_gate_constants_ts
   file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_types_ts
@@ -339,7 +360,6 @@ graph LR
   file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts
   file_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_codependix_nx_module_ts
-  file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_gate_gate_transpiler_utilities_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_types_ts

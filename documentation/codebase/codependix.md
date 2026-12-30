@@ -190,6 +190,7 @@ graph LR
   codependix_nx --> codependix_interface
   codependix_nx --> codependix_output
   codependix_nx --> configuration
+  codependix_nx --> observability
   codependix_nx --> processes
   codependix_nx --> testing
   codependix_output --> codependix_interface
@@ -222,8 +223,10 @@ graph LR
   codometer_interface --> configuration
   codometer_interface --> testing
   codometer_nx --> codometer_core
+  codometer_nx --> codometer_input
   codometer_nx --> codometer_interface
   codometer_nx --> configuration
+  codometer_nx --> observability
   codometer_nx --> processes
   codometer_nx --> testing
   codometer_output --> codometer_interface
@@ -259,6 +262,7 @@ graph LR
   coinagerie_nx --> coinagerie_interface
   coinagerie_nx --> coinagerie_output
   coinagerie_nx --> configuration
+  coinagerie_nx --> observability
   coinagerie_nx --> processes
   coinagerie_nx --> testing
   coinagerie_output --> coinagerie_interface
@@ -298,6 +302,7 @@ graph LR
   conformetry_nx --> conformetry_input
   conformetry_nx --> conformetry_interface
   conformetry_nx --> observability
+  conformetry_nx --> processes
   conformetry_nx --> testing
   conformetry_output --> configuration
   conformetry_output --> conformetry_interface
@@ -710,7 +715,6 @@ graph LR
   module_callidescope_cli_ComponentMeasurementModule["callidescope-cli/ComponentMeasurementModule"]
   module_callidescope_cli_ComponentTemplatesModule["callidescope-cli/ComponentTemplatesModule"]
   module_callidescope_cli_ComponentTreeModule["callidescope-cli/ComponentTreeModule"]
-  module_callidescope_cli_ConfigModule["callidescope-cli/ConfigModule"]
   module_callidescope_cli_ConfigurationFileModule["callidescope-cli/ConfigurationFileModule"]
   module_callidescope_cli_ConfigurationModule["callidescope-cli/ConfigurationModule"]
   module_callidescope_cli_DepthModule["callidescope-cli/DepthModule"]
@@ -754,6 +758,7 @@ graph LR
   module_callidescope_cli_StronglyConnectedComponentsModule["callidescope-cli/StronglyConnectedComponentsModule"]
   module_callidescope_cli_SymbolResolutionModule["callidescope-cli/SymbolResolutionModule"]
   module_callidescope_cli_TagsModule["callidescope-cli/TagsModule"]
+  module_callidescope_cli_TracedProjectsModule["callidescope-cli/TracedProjectsModule"]
   module_callidescope_cli_WorkspaceModule["callidescope-cli/WorkspaceModule"]
   module_callidescope_cli_WorkspaceReportModule["callidescope-cli/WorkspaceReportModule"]
   module_callidescope_cli_WriteDestinationsModule["callidescope-cli/WriteDestinationsModule"]
@@ -815,6 +820,7 @@ graph LR
   module_callidescope_core_StronglyConnectedComponentsModule["callidescope-core/StronglyConnectedComponentsModule"]
   module_callidescope_core_SymbolResolutionModule["callidescope-core/SymbolResolutionModule"]
   module_callidescope_core_TagsModule["callidescope-core/TagsModule"]
+  module_callidescope_core_TracedProjectsModule["callidescope-core/TracedProjectsModule"]
   module_callidescope_core_WorkspaceModule["callidescope-core/WorkspaceModule"]
   module_callidescope_core_WorkspaceReportModule["callidescope-core/WorkspaceReportModule"]
   module_callidescope_core_WriteDestinationsModule["callidescope-core/WriteDestinationsModule"]
@@ -851,7 +857,9 @@ graph LR
   module_callidescope_nx_ComponentTemplatesModule["callidescope-nx/ComponentTemplatesModule"]
   module_callidescope_nx_ComponentTreeModule["callidescope-nx/ComponentTreeModule"]
   module_callidescope_nx_ConfigurationFileModule["callidescope-nx/ConfigurationFileModule"]
+  module_callidescope_nx_ConfigurationInputsModule["callidescope-nx/ConfigurationInputsModule"]
   module_callidescope_nx_ConfigurationModule["callidescope-nx/ConfigurationModule"]
+  module_callidescope_nx_ConfigurationSourcesModule["callidescope-nx/ConfigurationSourcesModule"]
   module_callidescope_nx_DocumentationModule["callidescope-nx/DocumentationModule"]
   module_callidescope_nx_DomGraphModule["callidescope-nx/DomGraphModule"]
   module_callidescope_nx_DomMeasurementModule["callidescope-nx/DomMeasurementModule"]
@@ -860,10 +868,12 @@ graph LR
   module_callidescope_nx_EntriesModule["callidescope-nx/EntriesModule"]
   module_callidescope_nx_ExecutionModule["callidescope-nx/ExecutionModule"]
   module_callidescope_nx_ExternalModule["callidescope-nx/ExternalModule"]
+  module_callidescope_nx_FileChangesModule["callidescope-nx/FileChangesModule"]
   module_callidescope_nx_FileMovesModule["callidescope-nx/FileMovesModule"]
   module_callidescope_nx_FlagResolutionModule["callidescope-nx/FlagResolutionModule"]
   module_callidescope_nx_GraphDepthModule["callidescope-nx/GraphDepthModule"]
   module_callidescope_nx_GraphModule["callidescope-nx/GraphModule"]
+  module_callidescope_nx_InferredProjectsModule["callidescope-nx/InferredProjectsModule"]
   module_callidescope_nx_InputModule["callidescope-nx/InputModule"]
   module_callidescope_nx_LinksModule["callidescope-nx/LinksModule"]
   module_callidescope_nx_LoggerModule["callidescope-nx/LoggerModule"]
@@ -897,6 +907,8 @@ graph LR
   module_callidescope_nx_SymbolResolutionModule["callidescope-nx/SymbolResolutionModule"]
   module_callidescope_nx_TagsModule["callidescope-nx/TagsModule"]
   module_callidescope_nx_TargetsModule["callidescope-nx/TargetsModule"]
+  module_callidescope_nx_TaskOutputsModule["callidescope-nx/TaskOutputsModule"]
+  module_callidescope_nx_TracedProjectsModule["callidescope-nx/TracedProjectsModule"]
   module_callidescope_nx_VerdictModule["callidescope-nx/VerdictModule"]
   module_callidescope_nx_WorkspaceModule["callidescope-nx/WorkspaceModule"]
   module_callidescope_nx_WorkspaceProjectModule["callidescope-nx/WorkspaceProjectModule"]
@@ -930,7 +942,6 @@ graph LR
   module_codependix_cli_ComparisonLayoutModule["codependix-cli/ComparisonLayoutModule"]
   module_codependix_cli_ComparisonModule["codependix-cli/ComparisonModule"]
   module_codependix_cli_ComparisonReportModule["codependix-cli/ComparisonReportModule"]
-  module_codependix_cli_ConfigModule["codependix-cli/ConfigModule"]
   module_codependix_cli_ConfigurationLoaderModule["codependix-cli/ConfigurationLoaderModule"]
   module_codependix_cli_ConfigurationModule["codependix-cli/ConfigurationModule"]
   module_codependix_cli_DeliveryModule["codependix-cli/DeliveryModule"]
@@ -940,16 +951,20 @@ graph LR
   module_codependix_cli_FileMovesModule["codependix-cli/FileMovesModule"]
   module_codependix_cli_FlagResolutionModule["codependix-cli/FlagResolutionModule"]
   module_codependix_cli_GraphRunModule["codependix-cli/GraphRunModule"]
+  module_codependix_cli_InertFactoriesModule["codependix-cli/InertFactoriesModule"]
   module_codependix_cli_InputModule["codependix-cli/InputModule"]
   module_codependix_cli_LinksModule["codependix-cli/LinksModule"]
   module_codependix_cli_LoggerModule["codependix-cli/LoggerModule"]
   module_codependix_cli_MeasurementModule["codependix-cli/MeasurementModule"]
   module_codependix_cli_MeasureModule["codependix-cli/MeasureModule"]
   module_codependix_cli_MermaidModule["codependix-cli/MermaidModule"]
+  module_codependix_cli_ModuleClassesModule["codependix-cli/ModuleClassesModule"]
+  module_codependix_cli_ModuleDeclarationsModule["codependix-cli/ModuleDeclarationsModule"]
   module_codependix_cli_ModuleGraphModule["codependix-cli/ModuleGraphModule"]
   module_codependix_cli_NeighborhoodModule["codependix-cli/NeighborhoodModule"]
   module_codependix_cli_NestjsModulesWorkspaceGraphModule["codependix-cli/NestjsModulesWorkspaceGraphModule"]
   module_codependix_cli_NestjsProjectModule["codependix-cli/NestjsProjectModule"]
+  module_codependix_cli_NestjsSourceModule["codependix-cli/NestjsSourceModule"]
   module_codependix_cli_OverrideResolutionModule["codependix-cli/OverrideResolutionModule"]
   module_codependix_cli_PathModule["codependix-cli/PathModule"]
   module_codependix_cli_PathQueryModule["codependix-cli/PathQueryModule"]
@@ -967,7 +982,9 @@ graph LR
   module_codependix_cli_ScratchModule["codependix-cli/ScratchModule"]
   module_codependix_cli_SidesModule["codependix-cli/SidesModule"]
   module_codependix_cli_SnapshotsModule["codependix-cli/SnapshotsModule"]
+  module_codependix_cli_TypescriptCompilerModule["codependix-cli/TypescriptCompilerModule"]
   module_codependix_cli_TypescriptImportGraphModule["codependix-cli/TypescriptImportGraphModule"]
+  module_codependix_cli_TypescriptLoaderModule["codependix-cli/TypescriptLoaderModule"]
   module_codependix_cli_TypescriptModule["codependix-cli/TypescriptModule"]
   module_codependix_cli_TypescriptProjectModule["codependix-cli/TypescriptProjectModule"]
   module_codependix_cli_WorkspaceGraphModule["codependix-cli/WorkspaceGraphModule"]
@@ -991,16 +1008,20 @@ graph LR
   module_codependix_core_FileMovesModule["codependix-core/FileMovesModule"]
   module_codependix_core_FlagResolutionModule["codependix-core/FlagResolutionModule"]
   module_codependix_core_GraphRunModule["codependix-core/GraphRunModule"]
+  module_codependix_core_InertFactoriesModule["codependix-core/InertFactoriesModule"]
   module_codependix_core_InputModule["codependix-core/InputModule"]
   module_codependix_core_LinksModule["codependix-core/LinksModule"]
   module_codependix_core_LoggerModule["codependix-core/LoggerModule"]
   module_codependix_core_MeasurementModule["codependix-core/MeasurementModule"]
   module_codependix_core_MermaidModule["codependix-core/MermaidModule"]
+  module_codependix_core_ModuleClassesModule["codependix-core/ModuleClassesModule"]
+  module_codependix_core_ModuleDeclarationsModule["codependix-core/ModuleDeclarationsModule"]
   module_codependix_core_ModuleGraphModule["codependix-core/ModuleGraphModule"]
   module_codependix_core_ModuleImportsModule["codependix-core/ModuleImportsModule"]
   module_codependix_core_NeighborhoodModule["codependix-core/NeighborhoodModule"]
   module_codependix_core_NestjsModulesWorkspaceGraphModule["codependix-core/NestjsModulesWorkspaceGraphModule"]
   module_codependix_core_NestjsProjectModule["codependix-core/NestjsProjectModule"]
+  module_codependix_core_NestjsSourceModule["codependix-core/NestjsSourceModule"]
   module_codependix_core_OverrideResolutionModule["codependix-core/OverrideResolutionModule"]
   module_codependix_core_PathQueryModule["codependix-core/PathQueryModule"]
   module_codependix_core_PathReportModule["codependix-core/PathReportModule"]
@@ -1018,7 +1039,9 @@ graph LR
   module_codependix_core_SideMeasurementModule["codependix-core/SideMeasurementModule"]
   module_codependix_core_SidesModule["codependix-core/SidesModule"]
   module_codependix_core_SnapshotsModule["codependix-core/SnapshotsModule"]
+  module_codependix_core_TypescriptCompilerModule["codependix-core/TypescriptCompilerModule"]
   module_codependix_core_TypescriptImportGraphModule["codependix-core/TypescriptImportGraphModule"]
+  module_codependix_core_TypescriptLoaderModule["codependix-core/TypescriptLoaderModule"]
   module_codependix_core_TypescriptModule["codependix-core/TypescriptModule"]
   module_codependix_core_TypescriptProjectModule["codependix-core/TypescriptProjectModule"]
   module_codependix_core_WorkspaceGraphModule["codependix-core/WorkspaceGraphModule"]
@@ -1026,8 +1049,22 @@ graph LR
   module_codependix_input_ConfigurationLoaderModule["codependix-input/ConfigurationLoaderModule"]
   module_codependix_input_ConfigurationModule["codependix-input/ConfigurationModule"]
   module_codependix_input_FlagResolutionModule["codependix-input/FlagResolutionModule"]
+  module_codependix_input_InertFactoriesModule["codependix-input/InertFactoriesModule"]
   module_codependix_input_InputModule["codependix-input/InputModule"]
+  module_codependix_input_ModuleClassesModule["codependix-input/ModuleClassesModule"]
+  module_codependix_input_ModuleDeclarationsModule["codependix-input/ModuleDeclarationsModule"]
+  module_codependix_input_NestjsSourceModule["codependix-input/NestjsSourceModule"]
   module_codependix_input_OverrideResolutionModule["codependix-input/OverrideResolutionModule"]
+  module_codependix_input_ProjectFilesModule["codependix-input/ProjectFilesModule"]
+  module_codependix_input_PythonImportGraphModule["codependix-input/PythonImportGraphModule"]
+  module_codependix_input_PythonImportParserModule["codependix-input/PythonImportParserModule"]
+  module_codependix_input_PythonModule["codependix-input/PythonModule"]
+  module_codependix_input_PythonProjectModule["codependix-input/PythonProjectModule"]
+  module_codependix_input_TypescriptCompilerModule["codependix-input/TypescriptCompilerModule"]
+  module_codependix_input_TypescriptImportGraphModule["codependix-input/TypescriptImportGraphModule"]
+  module_codependix_input_TypescriptLoaderModule["codependix-input/TypescriptLoaderModule"]
+  module_codependix_input_TypescriptModule["codependix-input/TypescriptModule"]
+  module_codependix_input_TypescriptProjectModule["codependix-input/TypescriptProjectModule"]
   module_codependix_interface_CodependixInterfaceModule["codependix-interface/CodependixInterfaceModule"]
   module_codependix_nx_AffectedProjectsModule["codependix-nx/AffectedProjectsModule"]
   module_codependix_nx_AnchorsModule["codependix-nx/AnchorsModule"]
@@ -1046,25 +1083,32 @@ graph LR
   module_codependix_nx_ComparisonLayoutModule["codependix-nx/ComparisonLayoutModule"]
   module_codependix_nx_ComparisonModule["codependix-nx/ComparisonModule"]
   module_codependix_nx_ComparisonReportModule["codependix-nx/ComparisonReportModule"]
+  module_codependix_nx_ConfigurationInputsModule["codependix-nx/ConfigurationInputsModule"]
   module_codependix_nx_ConfigurationLoaderModule["codependix-nx/ConfigurationLoaderModule"]
   module_codependix_nx_ConfigurationModule["codependix-nx/ConfigurationModule"]
+  module_codependix_nx_ConfigurationSourcesModule["codependix-nx/ConfigurationSourcesModule"]
   module_codependix_nx_DeliveryModule["codependix-nx/DeliveryModule"]
   module_codependix_nx_ExecutionModule["codependix-nx/ExecutionModule"]
+  module_codependix_nx_FileChangesModule["codependix-nx/FileChangesModule"]
   module_codependix_nx_FileImportsWorkspaceGraphModule["codependix-nx/FileImportsWorkspaceGraphModule"]
   module_codependix_nx_FileMovesModule["codependix-nx/FileMovesModule"]
   module_codependix_nx_FlagResolutionModule["codependix-nx/FlagResolutionModule"]
   module_codependix_nx_GateModule["codependix-nx/GateModule"]
   module_codependix_nx_GraphRunModule["codependix-nx/GraphRunModule"]
+  module_codependix_nx_InertFactoriesModule["codependix-nx/InertFactoriesModule"]
   module_codependix_nx_InputModule["codependix-nx/InputModule"]
   module_codependix_nx_LinksModule["codependix-nx/LinksModule"]
   module_codependix_nx_LoggerModule["codependix-nx/LoggerModule"]
   module_codependix_nx_MainModule["codependix-nx/MainModule"]
   module_codependix_nx_MeasurementModule["codependix-nx/MeasurementModule"]
   module_codependix_nx_MermaidModule["codependix-nx/MermaidModule"]
+  module_codependix_nx_ModuleClassesModule["codependix-nx/ModuleClassesModule"]
+  module_codependix_nx_ModuleDeclarationsModule["codependix-nx/ModuleDeclarationsModule"]
   module_codependix_nx_ModuleGraphModule["codependix-nx/ModuleGraphModule"]
   module_codependix_nx_NeighborhoodModule["codependix-nx/NeighborhoodModule"]
   module_codependix_nx_NestjsModulesWorkspaceGraphModule["codependix-nx/NestjsModulesWorkspaceGraphModule"]
   module_codependix_nx_NestjsProjectModule["codependix-nx/NestjsProjectModule"]
+  module_codependix_nx_NestjsSourceModule["codependix-nx/NestjsSourceModule"]
   module_codependix_nx_NxModule["codependix-nx/NxModule"]
   module_codependix_nx_OverrideResolutionModule["codependix-nx/OverrideResolutionModule"]
   module_codependix_nx_PathQueryModule["codependix-nx/PathQueryModule"]
@@ -1083,9 +1127,12 @@ graph LR
   module_codependix_nx_SidesModule["codependix-nx/SidesModule"]
   module_codependix_nx_SnapshotsModule["codependix-nx/SnapshotsModule"]
   module_codependix_nx_TargetsModule["codependix-nx/TargetsModule"]
+  module_codependix_nx_TaskOutputsModule["codependix-nx/TaskOutputsModule"]
   module_codependix_nx_ToolInputsModule["codependix-nx/ToolInputsModule"]
   module_codependix_nx_TsconfigInputsModule["codependix-nx/TsconfigInputsModule"]
+  module_codependix_nx_TypescriptCompilerModule["codependix-nx/TypescriptCompilerModule"]
   module_codependix_nx_TypescriptImportGraphModule["codependix-nx/TypescriptImportGraphModule"]
+  module_codependix_nx_TypescriptLoaderModule["codependix-nx/TypescriptLoaderModule"]
   module_codependix_nx_TypescriptModule["codependix-nx/TypescriptModule"]
   module_codependix_nx_TypescriptProjectModule["codependix-nx/TypescriptProjectModule"]
   module_codependix_nx_WorkspaceGraphModule["codependix-nx/WorkspaceGraphModule"]
@@ -1112,12 +1159,12 @@ graph LR
   module_codometer_cli_CommentsModule["codometer-cli/CommentsModule"]
   module_codometer_cli_CompareModule["codometer-cli/CompareModule"]
   module_codometer_cli_ComparisonModule["codometer-cli/ComparisonModule"]
-  module_codometer_cli_ConfigModule["codometer-cli/ConfigModule"]
   module_codometer_cli_ConfigurationFlagsModule["codometer-cli/ConfigurationFlagsModule"]
   module_codometer_cli_ConfigurationListingModule["codometer-cli/ConfigurationListingModule"]
   module_codometer_cli_ConfigurationLoaderModule["codometer-cli/ConfigurationLoaderModule"]
   module_codometer_cli_ConfigurationModule["codometer-cli/ConfigurationModule"]
   module_codometer_cli_ConfigurationResolverModule["codometer-cli/ConfigurationResolverModule"]
+  module_codometer_cli_ConfigurationSourcesModule["codometer-cli/ConfigurationSourcesModule"]
   module_codometer_cli_ContentsModule["codometer-cli/ContentsModule"]
   module_codometer_cli_CssCommentsModule["codometer-cli/CssCommentsModule"]
   module_codometer_cli_CssModule["codometer-cli/CssModule"]
@@ -1154,11 +1201,13 @@ graph LR
   module_codometer_cli_PatternLanguagesModule["codometer-cli/PatternLanguagesModule"]
   module_codometer_cli_ProjectMetricsModule["codometer-cli/ProjectMetricsModule"]
   module_codometer_cli_ProjectMovesModule["codometer-cli/ProjectMovesModule"]
+  module_codometer_cli_ProjectReportsModule["codometer-cli/ProjectReportsModule"]
   module_codometer_cli_ProjectsModule["codometer-cli/ProjectsModule"]
   module_codometer_cli_PythonModule["codometer-cli/PythonModule"]
   module_codometer_cli_RenderConfigurationModule["codometer-cli/RenderConfigurationModule"]
   module_codometer_cli_RenderFormatModule["codometer-cli/RenderFormatModule"]
   module_codometer_cli_RenderModule["codometer-cli/RenderModule"]
+  module_codometer_cli_ReportLocationsModule["codometer-cli/ReportLocationsModule"]
   module_codometer_cli_ReportModule["codometer-cli/ReportModule"]
   module_codometer_cli_ReportsModule["codometer-cli/ReportsModule"]
   module_codometer_cli_RunModule["codometer-cli/RunModule"]
@@ -1194,6 +1243,7 @@ graph LR
   module_codometer_core_ConfigurationLoaderModule["codometer-core/ConfigurationLoaderModule"]
   module_codometer_core_ConfigurationModule["codometer-core/ConfigurationModule"]
   module_codometer_core_ConfigurationResolverModule["codometer-core/ConfigurationResolverModule"]
+  module_codometer_core_ConfigurationSourcesModule["codometer-core/ConfigurationSourcesModule"]
   module_codometer_core_ContentsModule["codometer-core/ContentsModule"]
   module_codometer_core_CssCommentsModule["codometer-core/CssCommentsModule"]
   module_codometer_core_CssModule["codometer-core/CssModule"]
@@ -1230,11 +1280,13 @@ graph LR
   module_codometer_core_PatternLanguagesModule["codometer-core/PatternLanguagesModule"]
   module_codometer_core_ProjectMetricsModule["codometer-core/ProjectMetricsModule"]
   module_codometer_core_ProjectMovesModule["codometer-core/ProjectMovesModule"]
+  module_codometer_core_ProjectReportsModule["codometer-core/ProjectReportsModule"]
   module_codometer_core_ProjectsModule["codometer-core/ProjectsModule"]
   module_codometer_core_PythonModule["codometer-core/PythonModule"]
   module_codometer_core_RenderConfigurationModule["codometer-core/RenderConfigurationModule"]
   module_codometer_core_RenderFormatModule["codometer-core/RenderFormatModule"]
   module_codometer_core_RenderModule["codometer-core/RenderModule"]
+  module_codometer_core_ReportLocationsModule["codometer-core/ReportLocationsModule"]
   module_codometer_core_ReportModule["codometer-core/ReportModule"]
   module_codometer_core_ReportsModule["codometer-core/ReportsModule"]
   module_codometer_core_RunModule["codometer-core/RunModule"]
@@ -1270,6 +1322,7 @@ graph LR
   module_codometer_nx_ChangeTableModule["codometer-nx/ChangeTableModule"]
   module_codometer_nx_ClassificationModule["codometer-nx/ClassificationModule"]
   module_codometer_nx_CommentsModule["codometer-nx/CommentsModule"]
+  module_codometer_nx_ComparedProjectsModule["codometer-nx/ComparedProjectsModule"]
   module_codometer_nx_CompareTaskModule["codometer-nx/CompareTaskModule"]
   module_codometer_nx_ComparisonModule["codometer-nx/ComparisonModule"]
   module_codometer_nx_ConfigurationFlagsModule["codometer-nx/ConfigurationFlagsModule"]
@@ -1277,6 +1330,7 @@ graph LR
   module_codometer_nx_ConfigurationLoaderModule["codometer-nx/ConfigurationLoaderModule"]
   module_codometer_nx_ConfigurationModule["codometer-nx/ConfigurationModule"]
   module_codometer_nx_ConfigurationResolverModule["codometer-nx/ConfigurationResolverModule"]
+  module_codometer_nx_ConfigurationSourcesModule["codometer-nx/ConfigurationSourcesModule"]
   module_codometer_nx_ContentsModule["codometer-nx/ContentsModule"]
   module_codometer_nx_CssCommentsModule["codometer-nx/CssCommentsModule"]
   module_codometer_nx_CssModule["codometer-nx/CssModule"]
@@ -1289,6 +1343,7 @@ graph LR
   module_codometer_nx_EntriesModule["codometer-nx/EntriesModule"]
   module_codometer_nx_ExecutionModule["codometer-nx/ExecutionModule"]
   module_codometer_nx_HashCommentsModule["codometer-nx/HashCommentsModule"]
+  module_codometer_nx_HashedFilesModule["codometer-nx/HashedFilesModule"]
   module_codometer_nx_HclCommentsModule["codometer-nx/HclCommentsModule"]
   module_codometer_nx_HclModule["codometer-nx/HclModule"]
   module_codometer_nx_HclSyntaxModule["codometer-nx/HclSyntaxModule"]
@@ -1306,6 +1361,7 @@ graph LR
   module_codometer_nx_MarkdownBadgeModule["codometer-nx/MarkdownBadgeModule"]
   module_codometer_nx_MarkdownGroupsModule["codometer-nx/MarkdownGroupsModule"]
   module_codometer_nx_MarkdownModule["codometer-nx/MarkdownModule"]
+  module_codometer_nx_MeasurementFilesModule["codometer-nx/MeasurementFilesModule"]
   module_codometer_nx_MeasureModule["codometer-nx/MeasureModule"]
   module_codometer_nx_MeasureTaskModule["codometer-nx/MeasureTaskModule"]
   module_codometer_nx_MetricTablesModule["codometer-nx/MetricTablesModule"]
@@ -1317,11 +1373,13 @@ graph LR
   module_codometer_nx_PluginModule["codometer-nx/PluginModule"]
   module_codometer_nx_ProjectMetricsModule["codometer-nx/ProjectMetricsModule"]
   module_codometer_nx_ProjectMovesModule["codometer-nx/ProjectMovesModule"]
+  module_codometer_nx_ProjectReportsModule["codometer-nx/ProjectReportsModule"]
   module_codometer_nx_ProjectsModule["codometer-nx/ProjectsModule"]
   module_codometer_nx_PythonModule["codometer-nx/PythonModule"]
   module_codometer_nx_RenderConfigurationModule["codometer-nx/RenderConfigurationModule"]
   module_codometer_nx_RenderFormatModule["codometer-nx/RenderFormatModule"]
   module_codometer_nx_RenderModule["codometer-nx/RenderModule"]
+  module_codometer_nx_ReportLocationsModule["codometer-nx/ReportLocationsModule"]
   module_codometer_nx_ReportModule["codometer-nx/ReportModule"]
   module_codometer_nx_ReportsModule["codometer-nx/ReportsModule"]
   module_codometer_nx_RunModule["codometer-nx/RunModule"]
@@ -1336,11 +1394,15 @@ graph LR
   module_codometer_nx_SqlCommentsModule["codometer-nx/SqlCommentsModule"]
   module_codometer_nx_SqlModule["codometer-nx/SqlModule"]
   module_codometer_nx_SyntaxModule["codometer-nx/SyntaxModule"]
+  module_codometer_nx_TargetsModule["codometer-nx/TargetsModule"]
+  module_codometer_nx_TaskOutputsModule["codometer-nx/TaskOutputsModule"]
   module_codometer_nx_TomlModule["codometer-nx/TomlModule"]
   module_codometer_nx_TreeModule["codometer-nx/TreeModule"]
   module_codometer_nx_TypescriptCommentsModule["codometer-nx/TypescriptCommentsModule"]
   module_codometer_nx_TypescriptModule["codometer-nx/TypescriptModule"]
   module_codometer_nx_UnlistedModule["codometer-nx/UnlistedModule"]
+  module_codometer_nx_WeighedFilesModule["codometer-nx/WeighedFilesModule"]
+  module_codometer_nx_WeighedInputsModule["codometer-nx/WeighedInputsModule"]
   module_codometer_nx_WorkspaceProjectModule["codometer-nx/WorkspaceProjectModule"]
   module_codometer_nx_YamlCommentsModule["codometer-nx/YamlCommentsModule"]
   module_codometer_nx_YamlModule["codometer-nx/YamlModule"]
@@ -1367,7 +1429,6 @@ graph LR
   module_coinagerie_cli_ComparisonLayoutModule["coinagerie-cli/ComparisonLayoutModule"]
   module_coinagerie_cli_ComparisonModule["coinagerie-cli/ComparisonModule"]
   module_coinagerie_cli_ComparisonReportModule["coinagerie-cli/ComparisonReportModule"]
-  module_coinagerie_cli_ConfigModule["coinagerie-cli/ConfigModule"]
   module_coinagerie_cli_ConfigurationModule["coinagerie-cli/ConfigurationModule"]
   module_coinagerie_cli_CreatedRowsModule["coinagerie-cli/CreatedRowsModule"]
   module_coinagerie_cli_DeliveryModule["coinagerie-cli/DeliveryModule"]
@@ -1429,12 +1490,13 @@ graph LR
   module_coinagerie_nx_ComparisonModule["coinagerie-nx/ComparisonModule"]
   module_coinagerie_nx_ComparisonReportModule["coinagerie-nx/ComparisonReportModule"]
   module_coinagerie_nx_ConfigurationModule["coinagerie-nx/ConfigurationModule"]
+  module_coinagerie_nx_ConfigurationSourcesModule["coinagerie-nx/ConfigurationSourcesModule"]
   module_coinagerie_nx_CreatedRowsModule["coinagerie-nx/CreatedRowsModule"]
   module_coinagerie_nx_DeliveryModule["coinagerie-nx/DeliveryModule"]
   module_coinagerie_nx_DiscoveryModule["coinagerie-nx/DiscoveryModule"]
   module_coinagerie_nx_ExecutionModule["coinagerie-nx/ExecutionModule"]
+  module_coinagerie_nx_FileChangesModule["coinagerie-nx/FileChangesModule"]
   module_coinagerie_nx_FoldingModule["coinagerie-nx/FoldingModule"]
-  module_coinagerie_nx_IgnoredFilesModule["coinagerie-nx/IgnoredFilesModule"]
   module_coinagerie_nx_JsonModule["coinagerie-nx/JsonModule"]
   module_coinagerie_nx_LanguagesModule["coinagerie-nx/LanguagesModule"]
   module_coinagerie_nx_LexicalLanguagesModule["coinagerie-nx/LexicalLanguagesModule"]
@@ -1455,6 +1517,7 @@ graph LR
   module_coinagerie_nx_SidesModule["coinagerie-nx/SidesModule"]
   module_coinagerie_nx_SnapshotsModule["coinagerie-nx/SnapshotsModule"]
   module_coinagerie_nx_TargetsModule["coinagerie-nx/TargetsModule"]
+  module_coinagerie_nx_TaskOutputsModule["coinagerie-nx/TaskOutputsModule"]
   module_coinagerie_nx_TypescriptModule["coinagerie-nx/TypescriptModule"]
   module_coinagerie_nx_VocabularyModule["coinagerie-nx/VocabularyModule"]
   module_coinagerie_nx_WordsModule["coinagerie-nx/WordsModule"]
@@ -1471,9 +1534,12 @@ graph LR
   module_compliance_AuditFilesModule["compliance/AuditFilesModule"]
   module_compliance_ComparisonDeliveryModule["compliance/ComparisonDeliveryModule"]
   module_compliance_ComplianceModule["compliance/ComplianceModule"]
+  module_compliance_ConfigurationInputsModule["compliance/ConfigurationInputsModule"]
+  module_compliance_ConfigurationSourcesModule["compliance/ConfigurationSourcesModule"]
   module_compliance_DiscoveryModule["compliance/DiscoveryModule"]
   module_compliance_EntriesModule["compliance/EntriesModule"]
   module_compliance_ExecutionModule["compliance/ExecutionModule"]
+  module_compliance_FileChangesModule["compliance/FileChangesModule"]
   module_compliance_FileMovesModule["compliance/FileMovesModule"]
   module_compliance_GithubCliModule["compliance/GithubCliModule"]
   module_compliance_GithubModule["compliance/GithubModule"]
@@ -1514,8 +1580,8 @@ graph LR
   module_compliance_SnapshotsModule["compliance/SnapshotsModule"]
   module_compliance_StepSummaryModule["compliance/StepSummaryModule"]
   module_compliance_SupervisorModule["compliance/SupervisorModule"]
+  module_compliance_TaskOutputsModule["compliance/TaskOutputsModule"]
   module_compliance_WorkspaceProjectModule["compliance/WorkspaceProjectModule"]
-  module_conformetry_cli_ConfigModule["conformetry-cli/ConfigModule"]
   module_conformetry_cli_ConfigurationModule["conformetry-cli/ConfigurationModule"]
   module_conformetry_cli_ConformetryCliModule["conformetry-cli/ConformetryCliModule"]
   module_conformetry_cli_DifferencesModule["conformetry-cli/DifferencesModule"]
@@ -1611,7 +1677,9 @@ graph LR
   module_conformetry_interface_ConformetryInterfaceModule["conformetry-interface/ConformetryInterfaceModule"]
   module_conformetry_nx_AdapterModule["conformetry-nx/AdapterModule"]
   module_conformetry_nx_BootstrapModule["conformetry-nx/BootstrapModule"]
+  module_conformetry_nx_CacheInputsModule["conformetry-nx/CacheInputsModule"]
   module_conformetry_nx_ConfigurationModule["conformetry-nx/ConfigurationModule"]
+  module_conformetry_nx_ConfigurationSourcesModule["conformetry-nx/ConfigurationSourcesModule"]
   module_conformetry_nx_DifferencesModule["conformetry-nx/DifferencesModule"]
   module_conformetry_nx_FilesModule["conformetry-nx/FilesModule"]
   module_conformetry_nx_GenerationModule["conformetry-nx/GenerationModule"]
@@ -1661,12 +1729,16 @@ graph LR
   module_conformetry_nx_ValidationFindingsModule["conformetry-nx/ValidationFindingsModule"]
   module_conformetry_nx_ValidationModule["conformetry-nx/ValidationModule"]
   module_conformetry_nx_ValidationScoringModule["conformetry-nx/ValidationScoringModule"]
+  module_conformetry_nx_WorkspaceProjectModule["conformetry-nx/WorkspaceProjectModule"]
   module_conformetry_output_InventoryModule["conformetry-output/InventoryModule"]
   module_conformetry_output_ReportingModule["conformetry-output/ReportingModule"]
   module_deployment_ComparisonDeliveryModule["deployment/ComparisonDeliveryModule"]
+  module_deployment_ConfigurationInputsModule["deployment/ConfigurationInputsModule"]
+  module_deployment_ConfigurationSourcesModule["deployment/ConfigurationSourcesModule"]
   module_deployment_DiscoveryModule["deployment/DiscoveryModule"]
   module_deployment_EntriesModule["deployment/EntriesModule"]
   module_deployment_ExecutionModule["deployment/ExecutionModule"]
+  module_deployment_FileChangesModule["deployment/FileChangesModule"]
   module_deployment_FileMovesModule["deployment/FileMovesModule"]
   module_deployment_GithubModule["deployment/GithubModule"]
   module_deployment_GitModule["deployment/GitModule"]
@@ -1697,6 +1769,7 @@ graph LR
   module_deployment_SupervisorModule["deployment/SupervisorModule"]
   module_deployment_TagCodebaseModule["deployment/TagCodebaseModule"]
   module_deployment_TagPackagesModule["deployment/TagPackagesModule"]
+  module_deployment_TaskOutputsModule["deployment/TaskOutputsModule"]
   module_deployment_VersionPackagesModule["deployment/VersionPackagesModule"]
   module_deployment_WorkspaceProjectModule["deployment/WorkspaceProjectModule"]
   module_enumerrans_api_AnalyticalAnswersModule["enumerrans-api/AnalyticalAnswersModule"]
@@ -1769,11 +1842,14 @@ graph LR
   module_inference_RateLimiterModule["inference/RateLimiterModule"]
   module_inference_ThreadModule["inference/ThreadModule"]
   module_installation_ComparisonDeliveryModule["installation/ComparisonDeliveryModule"]
+  module_installation_ConfigurationInputsModule["installation/ConfigurationInputsModule"]
+  module_installation_ConfigurationSourcesModule["installation/ConfigurationSourcesModule"]
   module_installation_DependenciesModule["installation/DependenciesModule"]
   module_installation_DiscoveryModule["installation/DiscoveryModule"]
   module_installation_EntriesModule["installation/EntriesModule"]
   module_installation_EnvironmentFilesModule["installation/EnvironmentFilesModule"]
   module_installation_ExecutionModule["installation/ExecutionModule"]
+  module_installation_FileChangesModule["installation/FileChangesModule"]
   module_installation_FileMovesModule["installation/FileMovesModule"]
   module_installation_GithubModule["installation/GithubModule"]
   module_installation_GitModule["installation/GitModule"]
@@ -1822,6 +1898,7 @@ graph LR
   module_installation_SoftwarePythonModule["installation/SoftwarePythonModule"]
   module_installation_SshSigningModule["installation/SshSigningModule"]
   module_installation_SupervisorModule["installation/SupervisorModule"]
+  module_installation_TaskOutputsModule["installation/TaskOutputsModule"]
   module_installation_UpdateReuiSkillModule["installation/UpdateReuiSkillModule"]
   module_installation_UpgradeDependenciesModule["installation/UpgradeDependenciesModule"]
   module_installation_UpgradeDependenciesReportModule["installation/UpgradeDependenciesReportModule"]
@@ -1838,6 +1915,8 @@ graph LR
   module_integration_CollectCodometerBaselineModule["integration/CollectCodometerBaselineModule"]
   module_integration_CommentComparisonModule["integration/CommentComparisonModule"]
   module_integration_ComparisonDeliveryModule["integration/ComparisonDeliveryModule"]
+  module_integration_ConfigurationInputsModule["integration/ConfigurationInputsModule"]
+  module_integration_ConfigurationSourcesModule["integration/ConfigurationSourcesModule"]
   module_integration_ConventionalConfigIoModule["integration/ConventionalConfigIoModule"]
   module_integration_ConventionalConfigModule["integration/ConventionalConfigModule"]
   module_integration_ConventionalConfigValidatorsModule["integration/ConventionalConfigValidatorsModule"]
@@ -1846,6 +1925,7 @@ graph LR
   module_integration_DiscoveryModule["integration/DiscoveryModule"]
   module_integration_EntriesModule["integration/EntriesModule"]
   module_integration_ExecutionModule["integration/ExecutionModule"]
+  module_integration_FileChangesModule["integration/FileChangesModule"]
   module_integration_FileMovesModule["integration/FileMovesModule"]
   module_integration_GithubModule["integration/GithubModule"]
   module_integration_GitModule["integration/GitModule"]
@@ -1878,6 +1958,7 @@ graph LR
   module_integration_SynchronizationModule["integration/SynchronizationModule"]
   module_integration_TargetGroupsModule["integration/TargetGroupsModule"]
   module_integration_TaskDatabaseModule["integration/TaskDatabaseModule"]
+  module_integration_TaskOutputsModule["integration/TaskOutputsModule"]
   module_integration_VerifyCodeqlModule["integration/VerifyCodeqlModule"]
   module_integration_VerifyTaskDatabaseModule["integration/VerifyTaskDatabaseModule"]
   module_integration_VscodeExtensionsModule["integration/VscodeExtensionsModule"]
@@ -2110,9 +2191,12 @@ graph LR
   module_persistence_AnalyticalAnswersModule["persistence/AnalyticalAnswersModule"]
   module_persistence_AnalyticalIngestModule["persistence/AnalyticalIngestModule"]
   module_persistence_ComparisonDeliveryModule["persistence/ComparisonDeliveryModule"]
+  module_persistence_ConfigurationInputsModule["persistence/ConfigurationInputsModule"]
+  module_persistence_ConfigurationSourcesModule["persistence/ConfigurationSourcesModule"]
   module_persistence_DiscoveryModule["persistence/DiscoveryModule"]
   module_persistence_EntriesModule["persistence/EntriesModule"]
   module_persistence_ExecutionModule["persistence/ExecutionModule"]
+  module_persistence_FileChangesModule["persistence/FileChangesModule"]
   module_persistence_FileMovesModule["persistence/FileMovesModule"]
   module_persistence_GithubModule["persistence/GithubModule"]
   module_persistence_GitModule["persistence/GitModule"]
@@ -2183,11 +2267,15 @@ graph LR
   module_persistence_SidesModule["persistence/SidesModule"]
   module_persistence_SnapshotsModule["persistence/SnapshotsModule"]
   module_persistence_SupervisorModule["persistence/SupervisorModule"]
+  module_persistence_TaskOutputsModule["persistence/TaskOutputsModule"]
   module_persistence_TypeormMigrationSqlModule["persistence/TypeormMigrationSqlModule"]
   module_persistence_WorkspaceProjectModule["persistence/WorkspaceProjectModule"]
   module_processes_ComparisonDeliveryModule["processes/ComparisonDeliveryModule"]
+  module_processes_ConfigurationInputsModule["processes/ConfigurationInputsModule"]
+  module_processes_ConfigurationSourcesModule["processes/ConfigurationSourcesModule"]
   module_processes_EntriesModule["processes/EntriesModule"]
   module_processes_ExecutionModule["processes/ExecutionModule"]
+  module_processes_FileChangesModule["processes/FileChangesModule"]
   module_processes_FileMovesModule["processes/FileMovesModule"]
   module_processes_GithubModule["processes/GithubModule"]
   module_processes_GitModule["processes/GitModule"]
@@ -2202,6 +2290,7 @@ graph LR
   module_processes_SidesModule["processes/SidesModule"]
   module_processes_SnapshotsModule["processes/SnapshotsModule"]
   module_processes_SupervisorModule["processes/SupervisorModule"]
+  module_processes_TaskOutputsModule["processes/TaskOutputsModule"]
   module_processes_WorkspaceProjectModule["processes/WorkspaceProjectModule"]
   module_sempientor_cli_AssayModule["sempientor-cli/AssayModule"]
   module_sempientor_cli_AssayPhasesModule["sempientor-cli/AssayPhasesModule"]
@@ -2902,6 +2991,7 @@ graph LR
   module_callidescope_cli_CallidescopeModule --> module_callidescope_cli_ProgramModule
   module_callidescope_cli_CallidescopeModule --> module_callidescope_cli_ProjectReportsModule
   module_callidescope_cli_CallidescopeModule --> module_callidescope_cli_ReportBuilderModule
+  module_callidescope_cli_CallidescopeModule --> module_callidescope_cli_TracedProjectsModule
   module_callidescope_cli_CallidescopeModule --> module_callidescope_cli_WorkspaceModule
   module_callidescope_cli_CallStacksModule --> module_callidescope_cli_CallablesModule
   module_callidescope_cli_CallStacksModule --> module_callidescope_cli_GraphModule
@@ -2949,7 +3039,7 @@ graph LR
   module_callidescope_cli_LimitsModule --> module_callidescope_cli_ConfigurationModule
   module_callidescope_cli_LimitsModule --> module_callidescope_cli_LimitsModule
   module_callidescope_cli_LimitsModule --> module_callidescope_cli_RenderLimitsModule
-  module_callidescope_cli_LimitsModule --> module_callidescope_cli_WorkspaceModule
+  module_callidescope_cli_LimitsModule --> module_callidescope_cli_TracedProjectsModule
   module_callidescope_cli_MeasureModule --> module_callidescope_cli_CallidescopeModule
   module_callidescope_cli_MeasureModule --> module_callidescope_cli_ConfigurationModule
   module_callidescope_cli_MeasureModule --> module_callidescope_cli_ReportFindingsModule
@@ -2980,6 +3070,8 @@ graph LR
   module_callidescope_cli_SnapshotsModule --> module_callidescope_cli_LinksModule
   module_callidescope_cli_SnapshotsModule --> module_callidescope_cli_ScratchModule
   module_callidescope_cli_SymbolResolutionModule --> module_callidescope_cli_ClassesModule
+  module_callidescope_cli_TracedProjectsModule --> module_callidescope_cli_ConfigurationModule
+  module_callidescope_cli_TracedProjectsModule --> module_callidescope_cli_WorkspaceModule
   module_callidescope_cli_WorkspaceModule --> module_callidescope_cli_ExecutionModule
   module_callidescope_cli_WriteDestinationsModule --> module_callidescope_cli_OutputJsonModule
   module_callidescope_cli_WriteDestinationsModule --> module_callidescope_cli_OutputMarkdownModule
@@ -3013,6 +3105,7 @@ graph LR
   module_callidescope_core_CallidescopeModule --> module_callidescope_core_ProgramModule
   module_callidescope_core_CallidescopeModule --> module_callidescope_core_ProjectReportsModule
   module_callidescope_core_CallidescopeModule --> module_callidescope_core_ReportBuilderModule
+  module_callidescope_core_CallidescopeModule --> module_callidescope_core_TracedProjectsModule
   module_callidescope_core_CallidescopeModule --> module_callidescope_core_WorkspaceModule
   module_callidescope_core_CallStacksModule --> module_callidescope_core_CallablesModule
   module_callidescope_core_CallStacksModule --> module_callidescope_core_GraphModule
@@ -3050,7 +3143,7 @@ graph LR
   module_callidescope_core_GraphModule --> module_callidescope_core_ReactGraphModule
   module_callidescope_core_GraphModule --> module_callidescope_core_StronglyConnectedComponentsModule
   module_callidescope_core_LimitsModule --> module_callidescope_core_ConfigurationModule
-  module_callidescope_core_LimitsModule --> module_callidescope_core_WorkspaceModule
+  module_callidescope_core_LimitsModule --> module_callidescope_core_TracedProjectsModule
   module_callidescope_core_PackageExportsModule --> module_callidescope_core_CallablesModule
   module_callidescope_core_PackageExportsModule --> module_callidescope_core_ProgramModule
   module_callidescope_core_PackageExportsModule --> module_callidescope_core_WorkspaceModule
@@ -3074,12 +3167,15 @@ graph LR
   module_callidescope_core_SideMeasurementModule --> module_callidescope_core_CallidescopeModule
   module_callidescope_core_SideMeasurementModule --> module_callidescope_core_ConfigurationModule
   module_callidescope_core_SideMeasurementModule --> module_callidescope_core_ProjectMovesModule
+  module_callidescope_core_SideMeasurementModule --> module_callidescope_core_TracedProjectsModule
   module_callidescope_core_SidesModule --> module_callidescope_core_ExecutionModule
   module_callidescope_core_SidesModule --> module_callidescope_core_ScratchModule
   module_callidescope_core_SnapshotsModule --> module_callidescope_core_ExecutionModule
   module_callidescope_core_SnapshotsModule --> module_callidescope_core_LinksModule
   module_callidescope_core_SnapshotsModule --> module_callidescope_core_ScratchModule
   module_callidescope_core_SymbolResolutionModule --> module_callidescope_core_ClassesModule
+  module_callidescope_core_TracedProjectsModule --> module_callidescope_core_ConfigurationModule
+  module_callidescope_core_TracedProjectsModule --> module_callidescope_core_WorkspaceModule
   module_callidescope_core_WorkspaceModule --> module_callidescope_core_ExecutionModule
   module_callidescope_core_WriteDestinationsModule --> module_callidescope_core_OutputJsonModule
   module_callidescope_core_WriteDestinationsModule --> module_callidescope_core_OutputMarkdownModule
@@ -3100,8 +3196,10 @@ graph LR
   module_callidescope_nx_AddressModule --> module_callidescope_nx_ScopeModule
   module_callidescope_nx_AddressReportModule --> module_callidescope_nx_ReportModule
   module_callidescope_nx_AffectedProjectsModule --> module_callidescope_nx_ConfigurationModule
+  module_callidescope_nx_AffectedProjectsModule --> module_callidescope_nx_FileChangesModule
   module_callidescope_nx_AffectedProjectsModule --> module_callidescope_nx_NxModule
-  module_callidescope_nx_AffectedProjectsModule --> module_callidescope_nx_SnapshotsModule
+  module_callidescope_nx_AffectedProjectsModule --> module_callidescope_nx_TracedProjectsModule
+  module_callidescope_nx_AffectedProjectsModule --> module_callidescope_nx_WorkspaceModule
   module_callidescope_nx_BranchComparisonModule --> module_callidescope_nx_ComparisonModule
   module_callidescope_nx_BranchComparisonModule --> module_callidescope_nx_FileMovesModule
   module_callidescope_nx_BranchComparisonModule --> module_callidescope_nx_ProjectMovesModule
@@ -3125,6 +3223,7 @@ graph LR
   module_callidescope_nx_CallidescopeModule --> module_callidescope_nx_ProgramModule
   module_callidescope_nx_CallidescopeModule --> module_callidescope_nx_ProjectReportsModule
   module_callidescope_nx_CallidescopeModule --> module_callidescope_nx_ReportBuilderModule
+  module_callidescope_nx_CallidescopeModule --> module_callidescope_nx_TracedProjectsModule
   module_callidescope_nx_CallidescopeModule --> module_callidescope_nx_WorkspaceModule
   module_callidescope_nx_CallStacksModule --> module_callidescope_nx_CallablesModule
   module_callidescope_nx_CallStacksModule --> module_callidescope_nx_GraphModule
@@ -3143,6 +3242,8 @@ graph LR
   module_callidescope_nx_ComponentTemplatesModule --> module_callidescope_nx_CallablesModule
   module_callidescope_nx_ComponentTemplatesModule --> module_callidescope_nx_TagsModule
   module_callidescope_nx_ComponentTreeModule --> module_callidescope_nx_ComponentChildrenModule
+  module_callidescope_nx_ConfigurationInputsModule --> module_callidescope_nx_ConfigurationSourcesModule
+  module_callidescope_nx_ConfigurationInputsModule --> module_callidescope_nx_TaskOutputsModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_ConfigurationFileModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_InputModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_ProjectConfigurationModule
@@ -3158,6 +3259,7 @@ graph LR
   module_callidescope_nx_EdgesModule --> module_callidescope_nx_WorkspaceModule
   module_callidescope_nx_EntriesModule --> module_callidescope_nx_CallablesModule
   module_callidescope_nx_EntriesModule --> module_callidescope_nx_PackageExportsModule
+  module_callidescope_nx_FileChangesModule --> module_callidescope_nx_SnapshotsModule
   module_callidescope_nx_FileMovesModule --> module_callidescope_nx_ProjectMovesModule
   module_callidescope_nx_GraphModule --> module_callidescope_nx_CallableBreadthModule
   module_callidescope_nx_GraphModule --> module_callidescope_nx_CallableDepthModule
@@ -3167,6 +3269,9 @@ graph LR
   module_callidescope_nx_GraphModule --> module_callidescope_nx_GraphDepthModule
   module_callidescope_nx_GraphModule --> module_callidescope_nx_ReactGraphModule
   module_callidescope_nx_GraphModule --> module_callidescope_nx_StronglyConnectedComponentsModule
+  module_callidescope_nx_InferredProjectsModule --> module_callidescope_nx_TracedProjectsModule
+  module_callidescope_nx_InferredProjectsModule --> module_callidescope_nx_WorkspaceModule
+  module_callidescope_nx_InferredProjectsModule --> module_callidescope_nx_WorkspaceProjectModule
   module_callidescope_nx_MainModule --> module_callidescope_nx_AddressModule
   module_callidescope_nx_MainModule --> module_callidescope_nx_CompareTaskModule
   module_callidescope_nx_MainModule --> module_callidescope_nx_MeasureTaskModule
@@ -3182,7 +3287,9 @@ graph LR
   module_callidescope_nx_PackageExportsModule --> module_callidescope_nx_ProgramModule
   module_callidescope_nx_PackageExportsModule --> module_callidescope_nx_WorkspaceModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_CallidescopeModule
+  module_callidescope_nx_PluginModule --> module_callidescope_nx_ConfigurationInputsModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_ConfigurationModule
+  module_callidescope_nx_PluginModule --> module_callidescope_nx_InferredProjectsModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_OptionsModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_ProjectsModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_PublishModule
@@ -3191,8 +3298,6 @@ graph LR
   module_callidescope_nx_PluginModule --> module_callidescope_nx_RunModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_TargetsModule
   module_callidescope_nx_PluginModule --> module_callidescope_nx_VerdictModule
-  module_callidescope_nx_PluginModule --> module_callidescope_nx_WorkspaceModule
-  module_callidescope_nx_PluginModule --> module_callidescope_nx_WorkspaceProjectModule
   module_callidescope_nx_ProgramModule --> module_callidescope_nx_WorkspaceModule
   module_callidescope_nx_ProjectConfigurationModule --> module_callidescope_nx_ConfigurationFileModule
   module_callidescope_nx_PublishModule --> module_callidescope_nx_CallidescopeModule
@@ -3222,6 +3327,9 @@ graph LR
   module_callidescope_nx_SnapshotsModule --> module_callidescope_nx_LinksModule
   module_callidescope_nx_SnapshotsModule --> module_callidescope_nx_ScratchModule
   module_callidescope_nx_SymbolResolutionModule --> module_callidescope_nx_ClassesModule
+  module_callidescope_nx_TaskOutputsModule --> module_callidescope_nx_ExecutionModule
+  module_callidescope_nx_TracedProjectsModule --> module_callidescope_nx_ConfigurationModule
+  module_callidescope_nx_TracedProjectsModule --> module_callidescope_nx_WorkspaceModule
   module_callidescope_nx_VerdictModule --> module_callidescope_nx_ProjectReportsModule
   module_callidescope_nx_WorkspaceModule --> module_callidescope_nx_ExecutionModule
   module_callidescope_nx_WriteDestinationsModule --> module_callidescope_nx_OutputJsonModule
@@ -3265,6 +3373,7 @@ graph LR
   module_codependix_cli_FileMovesModule --> module_codependix_cli_ProjectMovesModule
   module_codependix_cli_GraphRunModule --> module_codependix_cli_ProjectGraphsModule
   module_codependix_cli_GraphRunModule --> module_codependix_cli_WorkspaceGraphsModule
+  module_codependix_cli_MeasurementModule --> module_codependix_cli_ConfigurationModule
   module_codependix_cli_MeasurementModule --> module_codependix_cli_FileImportsWorkspaceGraphModule
   module_codependix_cli_MeasurementModule --> module_codependix_cli_ModuleGraphModule
   module_codependix_cli_MeasurementModule --> module_codependix_cli_NeighborhoodModule
@@ -3276,7 +3385,14 @@ graph LR
   module_codependix_cli_MeasureModule --> module_codependix_cli_ConfigurationModule
   module_codependix_cli_MeasureModule --> module_codependix_cli_ReportingModule
   module_codependix_cli_MeasureModule --> module_codependix_cli_RunModule
-  module_codependix_cli_NestjsProjectModule --> module_codependix_cli_ProjectFilesModule
+  module_codependix_cli_ModuleClassesModule --> module_codependix_cli_NestjsSourceModule
+  module_codependix_cli_ModuleDeclarationsModule --> module_codependix_cli_TypescriptModule
+  module_codependix_cli_NestjsProjectModule --> module_codependix_cli_ModuleClassesModule
+  module_codependix_cli_NestjsProjectModule --> module_codependix_cli_NestjsSourceModule
+  module_codependix_cli_NestjsProjectModule --> module_codependix_cli_TypescriptModule
+  module_codependix_cli_NestjsSourceModule --> module_codependix_cli_ModuleDeclarationsModule
+  module_codependix_cli_NestjsSourceModule --> module_codependix_cli_ProjectFilesModule
+  module_codependix_cli_NestjsSourceModule --> module_codependix_cli_TypescriptModule
   module_codependix_cli_PathModule --> module_codependix_cli_ConfigurationModule
   module_codependix_cli_PathModule --> module_codependix_cli_ReportingModule
   module_codependix_cli_PathModule --> module_codependix_cli_RunModule
@@ -3306,9 +3422,13 @@ graph LR
   module_codependix_cli_SnapshotsModule --> module_codependix_cli_ExecutionModule
   module_codependix_cli_SnapshotsModule --> module_codependix_cli_LinksModule
   module_codependix_cli_SnapshotsModule --> module_codependix_cli_ScratchModule
+  module_codependix_cli_TypescriptCompilerModule --> module_codependix_cli_TypescriptProjectModule
   module_codependix_cli_TypescriptImportGraphModule --> module_codependix_cli_ProjectFilesModule
   module_codependix_cli_TypescriptImportGraphModule --> module_codependix_cli_TypescriptProjectModule
+  module_codependix_cli_TypescriptLoaderModule --> module_codependix_cli_InertFactoriesModule
+  module_codependix_cli_TypescriptLoaderModule --> module_codependix_cli_TypescriptCompilerModule
   module_codependix_cli_TypescriptModule --> module_codependix_cli_TypescriptImportGraphModule
+  module_codependix_cli_TypescriptModule --> module_codependix_cli_TypescriptLoaderModule
   module_codependix_cli_TypescriptModule --> module_codependix_cli_TypescriptProjectModule
   module_codependix_cli_WorkspaceGraphModule --> module_codependix_cli_NeighborhoodModule
   module_codependix_cli_WorkspaceGraphsModule --> module_codependix_cli_ConfigurationModule
@@ -3330,38 +3450,75 @@ graph LR
   module_codependix_core_CombinedOutputModule --> module_codependix_core_AnchorsModule
   module_codependix_core_CombinedOutputModule --> module_codependix_core_BoundaryReportModule
   module_codependix_core_ConfigurationModule --> module_codependix_core_ConfigurationLoaderModule
+  module_codependix_core_ConfigurationModule --> module_codependix_core_ConfigurationLoaderModule
+  module_codependix_core_ConfigurationModule --> module_codependix_core_FlagResolutionModule
   module_codependix_core_ConfigurationModule --> module_codependix_core_FlagResolutionModule
   module_codependix_core_ConfigurationModule --> module_codependix_core_InputModule
+  module_codependix_core_ConfigurationModule --> module_codependix_core_InputModule
+  module_codependix_core_ConfigurationModule --> module_codependix_core_OverrideResolutionModule
   module_codependix_core_ConfigurationModule --> module_codependix_core_OverrideResolutionModule
   module_codependix_core_DeliveryModule --> module_codependix_core_AnchorsModule
   module_codependix_core_FileMovesModule --> module_codependix_core_ProjectMovesModule
   module_codependix_core_GraphRunModule --> module_codependix_core_ProjectGraphsModule
   module_codependix_core_GraphRunModule --> module_codependix_core_WorkspaceGraphsModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_ConfigurationModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_ConfigurationModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_FileImportsWorkspaceGraphModule
   module_codependix_core_MeasurementModule --> module_codependix_core_FileImportsWorkspaceGraphModule
   module_codependix_core_MeasurementModule --> module_codependix_core_ModuleGraphModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_ModuleGraphModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_MeasurementModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_MeasurementModule --> module_codependix_core_NestjsModulesWorkspaceGraphModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_NestjsModulesWorkspaceGraphModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_NestjsProjectModule
   module_codependix_core_MeasurementModule --> module_codependix_core_NestjsProjectModule
   module_codependix_core_MeasurementModule --> module_codependix_core_PythonModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_PythonModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_TypescriptModule
   module_codependix_core_MeasurementModule --> module_codependix_core_TypescriptModule
   module_codependix_core_MeasurementModule --> module_codependix_core_WorkspaceGraphModule
+  module_codependix_core_MeasurementModule --> module_codependix_core_WorkspaceGraphModule
+  module_codependix_core_ModuleClassesModule --> module_codependix_core_NestjsSourceModule
+  module_codependix_core_ModuleClassesModule --> module_codependix_core_NestjsSourceModule
+  module_codependix_core_ModuleDeclarationsModule --> module_codependix_core_TypescriptModule
+  module_codependix_core_ModuleDeclarationsModule --> module_codependix_core_TypescriptModule
   module_codependix_core_ModuleImportsModule --> module_codependix_core_MeasurementModule
   module_codependix_core_ModuleImportsModule --> module_codependix_core_ModuleGraphModule
   module_codependix_core_ModuleImportsModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_ModuleImportsModule --> module_codependix_core_NestjsProjectModule
-  module_codependix_core_NestjsProjectModule --> module_codependix_core_ProjectFilesModule
+  module_codependix_core_NestjsProjectModule --> module_codependix_core_ModuleClassesModule
+  module_codependix_core_NestjsProjectModule --> module_codependix_core_ModuleClassesModule
+  module_codependix_core_NestjsProjectModule --> module_codependix_core_NestjsSourceModule
+  module_codependix_core_NestjsProjectModule --> module_codependix_core_NestjsSourceModule
+  module_codependix_core_NestjsProjectModule --> module_codependix_core_TypescriptModule
+  module_codependix_core_NestjsProjectModule --> module_codependix_core_TypescriptModule
+  module_codependix_core_NestjsSourceModule --> module_codependix_core_ModuleDeclarationsModule
+  module_codependix_core_NestjsSourceModule --> module_codependix_core_ModuleDeclarationsModule
+  module_codependix_core_NestjsSourceModule --> module_codependix_core_ProjectFilesModule
+  module_codependix_core_NestjsSourceModule --> module_codependix_core_ProjectFilesModule
+  module_codependix_core_NestjsSourceModule --> module_codependix_core_TypescriptModule
+  module_codependix_core_NestjsSourceModule --> module_codependix_core_TypescriptModule
   module_codependix_core_PathQueryModule --> module_codependix_core_MeasurementModule
   module_codependix_core_ProjectGraphsModule --> module_codependix_core_ConfigurationModule
   module_codependix_core_ProjectGraphsModule --> module_codependix_core_DeliveryModule
   module_codependix_core_ProjectGraphsModule --> module_codependix_core_MeasurementModule
   module_codependix_core_ProjectGraphsModule --> module_codependix_core_MermaidModule
   module_codependix_core_PythonImportGraphModule --> module_codependix_core_ProjectFilesModule
+  module_codependix_core_PythonImportGraphModule --> module_codependix_core_ProjectFilesModule
+  module_codependix_core_PythonImportGraphModule --> module_codependix_core_PythonImportParserModule
   module_codependix_core_PythonImportGraphModule --> module_codependix_core_PythonImportParserModule
   module_codependix_core_PythonImportGraphModule --> module_codependix_core_PythonProjectModule
+  module_codependix_core_PythonImportGraphModule --> module_codependix_core_PythonProjectModule
+  module_codependix_core_PythonModule --> module_codependix_core_PythonImportGraphModule
   module_codependix_core_PythonModule --> module_codependix_core_PythonImportGraphModule
   module_codependix_core_PythonModule --> module_codependix_core_PythonProjectModule
+  module_codependix_core_PythonModule --> module_codependix_core_PythonProjectModule
+  module_codependix_core_PythonProjectModule --> module_codependix_core_ProjectFilesModule
   module_codependix_core_PythonProjectModule --> module_codependix_core_ProjectFilesModule
   module_codependix_core_RunContextModule --> module_codependix_core_ConfigurationModule
+  module_codependix_core_RunContextModule --> module_codependix_core_ConfigurationModule
+  module_codependix_core_RunContextModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_RunContextModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_RunModule --> module_codependix_core_BoundaryCheckModule
   module_codependix_core_RunModule --> module_codependix_core_CombinedOutputModule
@@ -3374,7 +3531,7 @@ graph LR
   module_codependix_core_SideGraphsModule --> module_codependix_core_ConfigurationModule
   module_codependix_core_SideGraphsModule --> module_codependix_core_MeasurementModule
   module_codependix_core_SideGraphsModule --> module_codependix_core_ModuleImportsModule
-  module_codependix_core_SideGraphsModule --> module_codependix_core_NestjsProjectModule
+  module_codependix_core_SideGraphsModule --> module_codependix_core_NestjsSourceModule
   module_codependix_core_SideGraphsModule --> module_codependix_core_RunContextModule
   module_codependix_core_SideMeasurementModule --> module_codependix_core_SideGraphsModule
   module_codependix_core_SidesModule --> module_codependix_core_ExecutionModule
@@ -3382,10 +3539,23 @@ graph LR
   module_codependix_core_SnapshotsModule --> module_codependix_core_ExecutionModule
   module_codependix_core_SnapshotsModule --> module_codependix_core_LinksModule
   module_codependix_core_SnapshotsModule --> module_codependix_core_ScratchModule
+  module_codependix_core_TypescriptCompilerModule --> module_codependix_core_TypescriptProjectModule
+  module_codependix_core_TypescriptCompilerModule --> module_codependix_core_TypescriptProjectModule
+  module_codependix_core_TypescriptImportGraphModule --> module_codependix_core_ProjectFilesModule
   module_codependix_core_TypescriptImportGraphModule --> module_codependix_core_ProjectFilesModule
   module_codependix_core_TypescriptImportGraphModule --> module_codependix_core_TypescriptProjectModule
+  module_codependix_core_TypescriptImportGraphModule --> module_codependix_core_TypescriptProjectModule
+  module_codependix_core_TypescriptLoaderModule --> module_codependix_core_InertFactoriesModule
+  module_codependix_core_TypescriptLoaderModule --> module_codependix_core_InertFactoriesModule
+  module_codependix_core_TypescriptLoaderModule --> module_codependix_core_TypescriptCompilerModule
+  module_codependix_core_TypescriptLoaderModule --> module_codependix_core_TypescriptCompilerModule
   module_codependix_core_TypescriptModule --> module_codependix_core_TypescriptImportGraphModule
+  module_codependix_core_TypescriptModule --> module_codependix_core_TypescriptImportGraphModule
+  module_codependix_core_TypescriptModule --> module_codependix_core_TypescriptLoaderModule
+  module_codependix_core_TypescriptModule --> module_codependix_core_TypescriptLoaderModule
   module_codependix_core_TypescriptModule --> module_codependix_core_TypescriptProjectModule
+  module_codependix_core_TypescriptModule --> module_codependix_core_TypescriptProjectModule
+  module_codependix_core_WorkspaceGraphModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_WorkspaceGraphModule --> module_codependix_core_NeighborhoodModule
   module_codependix_core_WorkspaceGraphsModule --> module_codependix_core_ConfigurationModule
   module_codependix_core_WorkspaceGraphsModule --> module_codependix_core_DeliveryModule
@@ -3395,8 +3565,27 @@ graph LR
   module_codependix_input_ConfigurationModule --> module_codependix_input_FlagResolutionModule
   module_codependix_input_ConfigurationModule --> module_codependix_input_InputModule
   module_codependix_input_ConfigurationModule --> module_codependix_input_OverrideResolutionModule
+  module_codependix_input_ModuleClassesModule --> module_codependix_input_NestjsSourceModule
+  module_codependix_input_ModuleDeclarationsModule --> module_codependix_input_TypescriptModule
+  module_codependix_input_NestjsSourceModule --> module_codependix_input_ModuleDeclarationsModule
+  module_codependix_input_NestjsSourceModule --> module_codependix_input_ProjectFilesModule
+  module_codependix_input_NestjsSourceModule --> module_codependix_input_TypescriptModule
+  module_codependix_input_PythonImportGraphModule --> module_codependix_input_ProjectFilesModule
+  module_codependix_input_PythonImportGraphModule --> module_codependix_input_PythonImportParserModule
+  module_codependix_input_PythonImportGraphModule --> module_codependix_input_PythonProjectModule
+  module_codependix_input_PythonModule --> module_codependix_input_PythonImportGraphModule
+  module_codependix_input_PythonModule --> module_codependix_input_PythonProjectModule
+  module_codependix_input_PythonProjectModule --> module_codependix_input_ProjectFilesModule
+  module_codependix_input_TypescriptCompilerModule --> module_codependix_input_TypescriptProjectModule
+  module_codependix_input_TypescriptImportGraphModule --> module_codependix_input_ProjectFilesModule
+  module_codependix_input_TypescriptImportGraphModule --> module_codependix_input_TypescriptProjectModule
+  module_codependix_input_TypescriptLoaderModule --> module_codependix_input_InertFactoriesModule
+  module_codependix_input_TypescriptLoaderModule --> module_codependix_input_TypescriptCompilerModule
+  module_codependix_input_TypescriptModule --> module_codependix_input_TypescriptImportGraphModule
+  module_codependix_input_TypescriptModule --> module_codependix_input_TypescriptLoaderModule
+  module_codependix_input_TypescriptModule --> module_codependix_input_TypescriptProjectModule
+  module_codependix_nx_AffectedProjectsModule --> module_codependix_nx_FileChangesModule
   module_codependix_nx_AffectedProjectsModule --> module_codependix_nx_NxModule
-  module_codependix_nx_AffectedProjectsModule --> module_codependix_nx_SnapshotsModule
   module_codependix_nx_BatchModule --> module_codependix_nx_GateModule
   module_codependix_nx_BoundariesModule --> module_codependix_nx_BoundaryCyclesModule
   module_codependix_nx_BoundariesModule --> module_codependix_nx_BoundarySelectorModule
@@ -3418,11 +3607,14 @@ graph LR
   module_codependix_nx_CompareTaskModule --> module_codependix_nx_ComparisonReportModule
   module_codependix_nx_CompareTaskModule --> module_codependix_nx_PluginModule
   module_codependix_nx_ComparisonReportModule --> module_codependix_nx_ComparisonLayoutModule
+  module_codependix_nx_ConfigurationInputsModule --> module_codependix_nx_ConfigurationSourcesModule
+  module_codependix_nx_ConfigurationInputsModule --> module_codependix_nx_TaskOutputsModule
   module_codependix_nx_ConfigurationModule --> module_codependix_nx_ConfigurationLoaderModule
   module_codependix_nx_ConfigurationModule --> module_codependix_nx_FlagResolutionModule
   module_codependix_nx_ConfigurationModule --> module_codependix_nx_InputModule
   module_codependix_nx_ConfigurationModule --> module_codependix_nx_OverrideResolutionModule
   module_codependix_nx_DeliveryModule --> module_codependix_nx_AnchorsModule
+  module_codependix_nx_FileChangesModule --> module_codependix_nx_SnapshotsModule
   module_codependix_nx_FileMovesModule --> module_codependix_nx_ProjectMovesModule
   module_codependix_nx_GateModule --> module_codependix_nx_BoundaryReportModule
   module_codependix_nx_GateModule --> module_codependix_nx_PluginModule
@@ -3433,6 +3625,7 @@ graph LR
   module_codependix_nx_MainModule --> module_codependix_nx_GateModule
   module_codependix_nx_MainModule --> module_codependix_nx_PluginModule
   module_codependix_nx_MainModule --> module_codependix_nx_RunModule
+  module_codependix_nx_MeasurementModule --> module_codependix_nx_ConfigurationModule
   module_codependix_nx_MeasurementModule --> module_codependix_nx_FileImportsWorkspaceGraphModule
   module_codependix_nx_MeasurementModule --> module_codependix_nx_ModuleGraphModule
   module_codependix_nx_MeasurementModule --> module_codependix_nx_NeighborhoodModule
@@ -3441,9 +3634,17 @@ graph LR
   module_codependix_nx_MeasurementModule --> module_codependix_nx_PythonModule
   module_codependix_nx_MeasurementModule --> module_codependix_nx_TypescriptModule
   module_codependix_nx_MeasurementModule --> module_codependix_nx_WorkspaceGraphModule
-  module_codependix_nx_NestjsProjectModule --> module_codependix_nx_ProjectFilesModule
+  module_codependix_nx_ModuleClassesModule --> module_codependix_nx_NestjsSourceModule
+  module_codependix_nx_ModuleDeclarationsModule --> module_codependix_nx_TypescriptModule
+  module_codependix_nx_NestjsProjectModule --> module_codependix_nx_ModuleClassesModule
+  module_codependix_nx_NestjsProjectModule --> module_codependix_nx_NestjsSourceModule
+  module_codependix_nx_NestjsProjectModule --> module_codependix_nx_TypescriptModule
+  module_codependix_nx_NestjsSourceModule --> module_codependix_nx_ModuleDeclarationsModule
+  module_codependix_nx_NestjsSourceModule --> module_codependix_nx_ProjectFilesModule
+  module_codependix_nx_NestjsSourceModule --> module_codependix_nx_TypescriptModule
   module_codependix_nx_NxModule --> module_codependix_nx_ExecutionModule
   module_codependix_nx_PathQueryModule --> module_codependix_nx_MeasurementModule
+  module_codependix_nx_PluginModule --> module_codependix_nx_ConfigurationInputsModule
   module_codependix_nx_PluginModule --> module_codependix_nx_ConfigurationModule
   module_codependix_nx_PluginModule --> module_codependix_nx_TargetsModule
   module_codependix_nx_PluginModule --> module_codependix_nx_ToolInputsModule
@@ -3474,10 +3675,15 @@ graph LR
   module_codependix_nx_SnapshotsModule --> module_codependix_nx_LinksModule
   module_codependix_nx_SnapshotsModule --> module_codependix_nx_ScratchModule
   module_codependix_nx_TargetsModule --> module_codependix_nx_ConfigurationModule
+  module_codependix_nx_TaskOutputsModule --> module_codependix_nx_ExecutionModule
   module_codependix_nx_TsconfigInputsModule --> module_codependix_nx_ToolInputsModule
+  module_codependix_nx_TypescriptCompilerModule --> module_codependix_nx_TypescriptProjectModule
   module_codependix_nx_TypescriptImportGraphModule --> module_codependix_nx_ProjectFilesModule
   module_codependix_nx_TypescriptImportGraphModule --> module_codependix_nx_TypescriptProjectModule
+  module_codependix_nx_TypescriptLoaderModule --> module_codependix_nx_InertFactoriesModule
+  module_codependix_nx_TypescriptLoaderModule --> module_codependix_nx_TypescriptCompilerModule
   module_codependix_nx_TypescriptModule --> module_codependix_nx_TypescriptImportGraphModule
+  module_codependix_nx_TypescriptModule --> module_codependix_nx_TypescriptLoaderModule
   module_codependix_nx_TypescriptModule --> module_codependix_nx_TypescriptProjectModule
   module_codependix_nx_WorkspaceGraphModule --> module_codependix_nx_NeighborhoodModule
   module_codependix_nx_WorkspaceGraphsModule --> module_codependix_nx_ConfigurationModule
@@ -3498,6 +3704,7 @@ graph LR
   module_codometer_cli_ChangesModule --> module_codometer_cli_ConfigurationModule
   module_codometer_cli_ChangesModule --> module_codometer_cli_ItemsModule
   module_codometer_cli_ChangesModule --> module_codometer_cli_ProjectMetricsModule
+  module_codometer_cli_ChangesModule --> module_codometer_cli_ProjectReportsModule
   module_codometer_cli_ChangesModule --> module_codometer_cli_ProjectsModule
   module_codometer_cli_ChangesModule --> module_codometer_cli_SnapshotsModule
   module_codometer_cli_ChangeTableModule --> module_codometer_cli_RenderFormatModule
@@ -3585,12 +3792,19 @@ graph LR
   module_codometer_cli_ProjectMetricsModule --> module_codometer_cli_ConfigurationModule
   module_codometer_cli_ProjectMetricsModule --> module_codometer_cli_ProjectsModule
   module_codometer_cli_ProjectMetricsModule --> module_codometer_cli_SourceScopeModule
+  module_codometer_cli_ProjectReportsModule --> module_codometer_cli_ConfigurationModule
+  module_codometer_cli_ProjectReportsModule --> module_codometer_cli_ConfigurationSourcesModule
+  module_codometer_cli_ProjectReportsModule --> module_codometer_cli_ProjectsModule
+  module_codometer_cli_ProjectReportsModule --> module_codometer_cli_ReportLocationsModule
+  module_codometer_cli_ProjectReportsModule --> module_codometer_cli_SnapshotsModule
   module_codometer_cli_ProjectsModule --> module_codometer_cli_ProjectMovesModule
   module_codometer_cli_RenderConfigurationModule --> module_codometer_cli_RenderFormatModule
   module_codometer_cli_RenderModule --> module_codometer_cli_ChangeProblemsModule
   module_codometer_cli_RenderModule --> module_codometer_cli_ChangeTableModule
   module_codometer_cli_RenderModule --> module_codometer_cli_MetricTablesModule
   module_codometer_cli_RenderModule --> module_codometer_cli_SectionFitModule
+  module_codometer_cli_ReportLocationsModule --> module_codometer_cli_ConfigurationModule
+  module_codometer_cli_ReportLocationsModule --> module_codometer_cli_DestinationsModule
   module_codometer_cli_RunModule --> module_codometer_cli_ConfigurationListingModule
   module_codometer_cli_RunModule --> module_codometer_cli_ConfigurationModule
   module_codometer_cli_RunModule --> module_codometer_cli_DeliveryModule
@@ -3622,6 +3836,7 @@ graph LR
   module_codometer_core_ChangesModule --> module_codometer_core_ConfigurationModule
   module_codometer_core_ChangesModule --> module_codometer_core_ItemsModule
   module_codometer_core_ChangesModule --> module_codometer_core_ProjectMetricsModule
+  module_codometer_core_ChangesModule --> module_codometer_core_ProjectReportsModule
   module_codometer_core_ChangesModule --> module_codometer_core_ProjectsModule
   module_codometer_core_ChangesModule --> module_codometer_core_SnapshotsModule
   module_codometer_core_ChangeTableModule --> module_codometer_core_RenderFormatModule
@@ -3694,12 +3909,19 @@ graph LR
   module_codometer_core_ProjectMetricsModule --> module_codometer_core_ConfigurationModule
   module_codometer_core_ProjectMetricsModule --> module_codometer_core_ProjectsModule
   module_codometer_core_ProjectMetricsModule --> module_codometer_core_SourceScopeModule
+  module_codometer_core_ProjectReportsModule --> module_codometer_core_ConfigurationModule
+  module_codometer_core_ProjectReportsModule --> module_codometer_core_ConfigurationSourcesModule
+  module_codometer_core_ProjectReportsModule --> module_codometer_core_ProjectsModule
+  module_codometer_core_ProjectReportsModule --> module_codometer_core_ReportLocationsModule
+  module_codometer_core_ProjectReportsModule --> module_codometer_core_SnapshotsModule
   module_codometer_core_ProjectsModule --> module_codometer_core_ProjectMovesModule
   module_codometer_core_RenderConfigurationModule --> module_codometer_core_RenderFormatModule
   module_codometer_core_RenderModule --> module_codometer_core_ChangeProblemsModule
   module_codometer_core_RenderModule --> module_codometer_core_ChangeTableModule
   module_codometer_core_RenderModule --> module_codometer_core_MetricTablesModule
   module_codometer_core_RenderModule --> module_codometer_core_SectionFitModule
+  module_codometer_core_ReportLocationsModule --> module_codometer_core_ConfigurationModule
+  module_codometer_core_ReportLocationsModule --> module_codometer_core_DestinationsModule
   module_codometer_core_RunModule --> module_codometer_core_ConfigurationListingModule
   module_codometer_core_RunModule --> module_codometer_core_ConfigurationModule
   module_codometer_core_RunModule --> module_codometer_core_DeliveryModule
@@ -3739,6 +3961,7 @@ graph LR
   module_codometer_nx_ChangesModule --> module_codometer_nx_ConfigurationModule
   module_codometer_nx_ChangesModule --> module_codometer_nx_ItemsModule
   module_codometer_nx_ChangesModule --> module_codometer_nx_ProjectMetricsModule
+  module_codometer_nx_ChangesModule --> module_codometer_nx_ProjectReportsModule
   module_codometer_nx_ChangesModule --> module_codometer_nx_ProjectsModule
   module_codometer_nx_ChangesModule --> module_codometer_nx_SnapshotsModule
   module_codometer_nx_ChangeTableModule --> module_codometer_nx_RenderFormatModule
@@ -3752,6 +3975,7 @@ graph LR
   module_codometer_nx_CommentsModule --> module_codometer_nx_SqlCommentsModule
   module_codometer_nx_CommentsModule --> module_codometer_nx_TypescriptCommentsModule
   module_codometer_nx_CommentsModule --> module_codometer_nx_YamlCommentsModule
+  module_codometer_nx_ComparedProjectsModule --> module_codometer_nx_ConfigurationModule
   module_codometer_nx_CompareTaskModule --> module_codometer_nx_ChangesModule
   module_codometer_nx_CompareTaskModule --> module_codometer_nx_ComparisonModule
   module_codometer_nx_CompareTaskModule --> module_codometer_nx_RunModule
@@ -3797,6 +4021,10 @@ graph LR
   module_codometer_nx_MarkdownGroupsModule --> module_codometer_nx_MarkdownBadgeModule
   module_codometer_nx_MarkdownModule --> module_codometer_nx_MarkdownBadgeModule
   module_codometer_nx_MarkdownModule --> module_codometer_nx_MarkdownGroupsModule
+  module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_ConfigurationModule
+  module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_ConfigurationSourcesModule
+  module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_TaskOutputsModule
+  module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_WeighedFilesModule
   module_codometer_nx_MeasureModule --> module_codometer_nx_ConfigurationModule
   module_codometer_nx_MeasureModule --> module_codometer_nx_CustomizationModule
   module_codometer_nx_MeasureModule --> module_codometer_nx_DiscoveryModule
@@ -3805,6 +4033,7 @@ graph LR
   module_codometer_nx_MeasureModule --> module_codometer_nx_LimitsModule
   module_codometer_nx_MeasureModule --> module_codometer_nx_SizeModule
   module_codometer_nx_MeasureTaskModule --> module_codometer_nx_RunModule
+  module_codometer_nx_MeasureTaskModule --> module_codometer_nx_WeighedFilesModule
   module_codometer_nx_MetricTablesModule --> module_codometer_nx_ComparisonModule
   module_codometer_nx_MetricTablesModule --> module_codometer_nx_RenderFormatModule
   module_codometer_nx_NamesModule --> module_codometer_nx_SyntaxModule
@@ -3816,17 +4045,26 @@ graph LR
   module_codometer_nx_PatternLanguagesModule --> module_codometer_nx_ShellModule
   module_codometer_nx_PatternLanguagesModule --> module_codometer_nx_SqlModule
   module_codometer_nx_PatternLanguagesModule --> module_codometer_nx_TomlModule
+  module_codometer_nx_PluginModule --> module_codometer_nx_ComparedProjectsModule
   module_codometer_nx_PluginModule --> module_codometer_nx_OptionsModule
+  module_codometer_nx_PluginModule --> module_codometer_nx_TargetsModule
   module_codometer_nx_PluginModule --> module_codometer_nx_WorkspaceProjectModule
   module_codometer_nx_ProjectMetricsModule --> module_codometer_nx_ConfigurationModule
   module_codometer_nx_ProjectMetricsModule --> module_codometer_nx_ProjectsModule
   module_codometer_nx_ProjectMetricsModule --> module_codometer_nx_SourceScopeModule
+  module_codometer_nx_ProjectReportsModule --> module_codometer_nx_ConfigurationModule
+  module_codometer_nx_ProjectReportsModule --> module_codometer_nx_ConfigurationSourcesModule
+  module_codometer_nx_ProjectReportsModule --> module_codometer_nx_ProjectsModule
+  module_codometer_nx_ProjectReportsModule --> module_codometer_nx_ReportLocationsModule
+  module_codometer_nx_ProjectReportsModule --> module_codometer_nx_SnapshotsModule
   module_codometer_nx_ProjectsModule --> module_codometer_nx_ProjectMovesModule
   module_codometer_nx_RenderConfigurationModule --> module_codometer_nx_RenderFormatModule
   module_codometer_nx_RenderModule --> module_codometer_nx_ChangeProblemsModule
   module_codometer_nx_RenderModule --> module_codometer_nx_ChangeTableModule
   module_codometer_nx_RenderModule --> module_codometer_nx_MetricTablesModule
   module_codometer_nx_RenderModule --> module_codometer_nx_SectionFitModule
+  module_codometer_nx_ReportLocationsModule --> module_codometer_nx_ConfigurationModule
+  module_codometer_nx_ReportLocationsModule --> module_codometer_nx_DestinationsModule
   module_codometer_nx_RunModule --> module_codometer_nx_ConfigurationListingModule
   module_codometer_nx_RunModule --> module_codometer_nx_ConfigurationModule
   module_codometer_nx_RunModule --> module_codometer_nx_DeliveryModule
@@ -3845,10 +4083,18 @@ graph LR
   module_codometer_nx_SqlCommentsModule --> module_codometer_nx_BlockCommentsModule
   module_codometer_nx_SyntaxModule --> module_codometer_nx_HclSyntaxModule
   module_codometer_nx_SyntaxModule --> module_codometer_nx_ScriptSyntaxModule
+  module_codometer_nx_TargetsModule --> module_codometer_nx_HashedFilesModule
+  module_codometer_nx_TargetsModule --> module_codometer_nx_MeasurementFilesModule
+  module_codometer_nx_TargetsModule --> module_codometer_nx_WeighedInputsModule
+  module_codometer_nx_TaskOutputsModule --> module_codometer_nx_ExecutionModule
   module_codometer_nx_TypescriptModule --> module_codometer_nx_CommentsModule
   module_codometer_nx_UnlistedModule --> module_codometer_nx_ContentsModule
   module_codometer_nx_UnlistedModule --> module_codometer_nx_ItemsModule
   module_codometer_nx_UnlistedModule --> module_codometer_nx_OwnershipModule
+  module_codometer_nx_WeighedFilesModule --> module_codometer_nx_ConfigurationModule
+  module_codometer_nx_WeighedFilesModule --> module_codometer_nx_InputsModule
+  module_codometer_nx_WeighedFilesModule --> module_codometer_nx_TaskOutputsModule
+  module_codometer_nx_WeighedInputsModule --> module_codometer_nx_WeighedFilesModule
   module_codometer_output_ChangeProblemsModule --> module_codometer_output_RenderFormatModule
   module_codometer_output_ChangeTableModule --> module_codometer_output_RenderFormatModule
   module_codometer_output_DeliveryModule --> module_codometer_output_JsonModule
@@ -3935,8 +4181,8 @@ graph LR
   module_coinagerie_core_VocabularyModule --> module_coinagerie_core_FoldingModule
   module_coinagerie_core_VocabularyModule --> module_coinagerie_core_LanguagesModule
   module_coinagerie_core_VocabularyModule --> module_coinagerie_core_WordsModule
+  module_coinagerie_nx_AffectedProjectsModule --> module_coinagerie_nx_FileChangesModule
   module_coinagerie_nx_AffectedProjectsModule --> module_coinagerie_nx_NxModule
-  module_coinagerie_nx_AffectedProjectsModule --> module_coinagerie_nx_SnapshotsModule
   module_coinagerie_nx_BranchComparisonModule --> module_coinagerie_nx_ComparisonModule
   module_coinagerie_nx_BranchComparisonModule --> module_coinagerie_nx_ProjectMovesModule
   module_coinagerie_nx_BranchComparisonModule --> module_coinagerie_nx_SidesModule
@@ -3951,7 +4197,7 @@ graph LR
   module_coinagerie_nx_DeliveryModule --> module_coinagerie_nx_JsonModule
   module_coinagerie_nx_DeliveryModule --> module_coinagerie_nx_MarkdownModule
   module_coinagerie_nx_DeliveryModule --> module_coinagerie_nx_ReconciliationModule
-  module_coinagerie_nx_IgnoredFilesModule --> module_coinagerie_nx_ExecutionModule
+  module_coinagerie_nx_FileChangesModule --> module_coinagerie_nx_SnapshotsModule
   module_coinagerie_nx_LanguagesModule --> module_coinagerie_nx_LexicalLanguagesModule
   module_coinagerie_nx_LanguagesModule --> module_coinagerie_nx_TypescriptModule
   module_coinagerie_nx_LanguagesModule --> module_coinagerie_nx_YamlModule
@@ -3980,7 +4226,9 @@ graph LR
   module_coinagerie_nx_SnapshotsModule --> module_coinagerie_nx_LinksModule
   module_coinagerie_nx_SnapshotsModule --> module_coinagerie_nx_ScratchModule
   module_coinagerie_nx_TargetsModule --> module_coinagerie_nx_ConfigurationModule
-  module_coinagerie_nx_TargetsModule --> module_coinagerie_nx_IgnoredFilesModule
+  module_coinagerie_nx_TargetsModule --> module_coinagerie_nx_ConfigurationSourcesModule
+  module_coinagerie_nx_TargetsModule --> module_coinagerie_nx_TaskOutputsModule
+  module_coinagerie_nx_TaskOutputsModule --> module_coinagerie_nx_ExecutionModule
   module_coinagerie_nx_VocabularyModule --> module_coinagerie_nx_DiscoveryModule
   module_coinagerie_nx_VocabularyModule --> module_coinagerie_nx_FoldingModule
   module_coinagerie_nx_VocabularyModule --> module_coinagerie_nx_LanguagesModule
@@ -3998,6 +4246,9 @@ graph LR
   module_compliance_ComplianceModule --> module_compliance_PullRequestModule
   module_compliance_ComplianceModule --> module_compliance_PullRequestStatusModule
   module_compliance_ComplianceModule --> module_compliance_PullRequestTemplateModule
+  module_compliance_ConfigurationInputsModule --> module_compliance_ConfigurationSourcesModule
+  module_compliance_ConfigurationInputsModule --> module_compliance_TaskOutputsModule
+  module_compliance_FileChangesModule --> module_compliance_SnapshotsModule
   module_compliance_FileMovesModule --> module_compliance_ProjectMovesModule
   module_compliance_GithubCliModule --> module_compliance_ProcessesModule
   module_compliance_GithubModule --> module_compliance_ExecutionModule
@@ -4021,8 +4272,11 @@ graph LR
   module_compliance_NxModule --> module_compliance_ExecutionModule
   module_compliance_OrganizationProjectModule --> module_compliance_GithubCliModule
   module_compliance_ProcessesModule --> module_compliance_ComparisonDeliveryModule
+  module_compliance_ProcessesModule --> module_compliance_ConfigurationInputsModule
+  module_compliance_ProcessesModule --> module_compliance_ConfigurationSourcesModule
   module_compliance_ProcessesModule --> module_compliance_EntriesModule
   module_compliance_ProcessesModule --> module_compliance_ExecutionModule
+  module_compliance_ProcessesModule --> module_compliance_FileChangesModule
   module_compliance_ProcessesModule --> module_compliance_FileMovesModule
   module_compliance_ProcessesModule --> module_compliance_GithubModule
   module_compliance_ProcessesModule --> module_compliance_GitModule
@@ -4036,6 +4290,7 @@ graph LR
   module_compliance_ProcessesModule --> module_compliance_SidesModule
   module_compliance_ProcessesModule --> module_compliance_SnapshotsModule
   module_compliance_ProcessesModule --> module_compliance_SupervisorModule
+  module_compliance_ProcessesModule --> module_compliance_TaskOutputsModule
   module_compliance_ProcessesModule --> module_compliance_WorkspaceProjectModule
   module_compliance_PullRequestContextModule --> module_compliance_GithubCliModule
   module_compliance_PullRequestDescendantIssuesModule --> module_compliance_GithubCliModule
@@ -4073,6 +4328,7 @@ graph LR
   module_compliance_SnapshotsModule --> module_compliance_LinksModule
   module_compliance_SnapshotsModule --> module_compliance_ScratchModule
   module_compliance_SupervisorModule --> module_compliance_ExecutionModule
+  module_compliance_TaskOutputsModule --> module_compliance_ExecutionModule
   module_conformetry_cli_ConfigurationModule --> module_conformetry_cli_InputModule
   module_conformetry_cli_ConfigurationModule --> module_conformetry_cli_InputPromptingModule
   module_conformetry_cli_ConfigurationModule --> module_conformetry_cli_InputSchemaModule
@@ -4222,6 +4478,9 @@ graph LR
   module_conformetry_nx_BootstrapModule --> module_conformetry_nx_GeneratorModule
   module_conformetry_nx_BootstrapModule --> module_conformetry_nx_OptionsModule
   module_conformetry_nx_BootstrapModule --> module_conformetry_nx_ProjectsModule
+  module_conformetry_nx_CacheInputsModule --> module_conformetry_nx_ConfigurationSourcesModule
+  module_conformetry_nx_CacheInputsModule --> module_conformetry_nx_InstanceDiscoveryModule
+  module_conformetry_nx_CacheInputsModule --> module_conformetry_nx_TemplateDiscoveryModule
   module_conformetry_nx_ConfigurationModule --> module_conformetry_nx_InputModule
   module_conformetry_nx_ConfigurationModule --> module_conformetry_nx_InputPromptingModule
   module_conformetry_nx_ConfigurationModule --> module_conformetry_nx_InputSchemaModule
@@ -4242,9 +4501,9 @@ graph LR
   module_conformetry_nx_InstanceDiscoveryModule --> module_conformetry_nx_InstanceDiscoveryMatchingModule
   module_conformetry_nx_InstanceDiscoveryModule --> module_conformetry_nx_InstanceGroupModule
   module_conformetry_nx_InstanceDiscoveryModule --> module_conformetry_nx_TemplateDiscoveryModule
-  module_conformetry_nx_InstancesModule --> module_conformetry_nx_ConfigurationModule
   module_conformetry_nx_InstancesModule --> module_conformetry_nx_InstanceDiscoveryModule
   module_conformetry_nx_InstancesModule --> module_conformetry_nx_ScopeModule
+  module_conformetry_nx_InstancesModule --> module_conformetry_nx_WorkspaceProjectModule
   module_conformetry_nx_JsonComparisonModule --> module_conformetry_nx_RenderingModule
   module_conformetry_nx_JsonComparisonModule --> module_conformetry_nx_ScoringModule
   module_conformetry_nx_JsonModule --> module_conformetry_nx_JsonComparisonModule
@@ -4273,9 +4532,11 @@ graph LR
   module_conformetry_nx_PathsModule --> module_conformetry_nx_InstancesModule
   module_conformetry_nx_PathsModule --> module_conformetry_nx_ParentModule
   module_conformetry_nx_PathsModule --> module_conformetry_nx_PatternsModule
+  module_conformetry_nx_PathsModule --> module_conformetry_nx_ProjectsModule
   module_conformetry_nx_PathsModule --> module_conformetry_nx_ScopeModule
   module_conformetry_nx_PatternsModule --> module_conformetry_nx_InstanceDiscoveryModule
   module_conformetry_nx_PluginModule --> module_conformetry_nx_AdapterModule
+  module_conformetry_nx_PluginModule --> module_conformetry_nx_CacheInputsModule
   module_conformetry_nx_PluginModule --> module_conformetry_nx_ConfigurationModule
   module_conformetry_nx_PluginModule --> module_conformetry_nx_GeneratorModule
   module_conformetry_nx_PluginModule --> module_conformetry_nx_InstancesModule
@@ -4285,6 +4546,7 @@ graph LR
   module_conformetry_nx_PluginModule --> module_conformetry_nx_RunModule
   module_conformetry_nx_PluginModule --> module_conformetry_nx_ScopeModule
   module_conformetry_nx_PluginModule --> module_conformetry_nx_TemplateDiscoveryModule
+  module_conformetry_nx_ProjectsModule --> module_conformetry_nx_WorkspaceProjectModule
   module_conformetry_nx_PythonBridgeModule --> module_conformetry_nx_DifferencesModule
   module_conformetry_nx_PythonBridgeModule --> module_conformetry_nx_ScoringModule
   module_conformetry_nx_PythonModule --> module_conformetry_nx_PythonBridgeModule
@@ -4313,6 +4575,9 @@ graph LR
   module_conformetry_nx_ValidationModule --> module_conformetry_nx_ValidationFindingsModule
   module_conformetry_nx_ValidationModule --> module_conformetry_nx_ValidationScoringModule
   module_conformetry_nx_ValidationScoringModule --> module_conformetry_nx_ScoringModule
+  module_deployment_ConfigurationInputsModule --> module_deployment_ConfigurationSourcesModule
+  module_deployment_ConfigurationInputsModule --> module_deployment_TaskOutputsModule
+  module_deployment_FileChangesModule --> module_deployment_SnapshotsModule
   module_deployment_FileMovesModule --> module_deployment_ProjectMovesModule
   module_deployment_GithubModule --> module_deployment_ExecutionModule
   module_deployment_GitModule --> module_deployment_ExecutionModule
@@ -4342,8 +4607,11 @@ graph LR
   module_deployment_NxExecutorModule --> module_deployment_ExecutionModule
   module_deployment_NxModule --> module_deployment_ExecutionModule
   module_deployment_ProcessesModule --> module_deployment_ComparisonDeliveryModule
+  module_deployment_ProcessesModule --> module_deployment_ConfigurationInputsModule
+  module_deployment_ProcessesModule --> module_deployment_ConfigurationSourcesModule
   module_deployment_ProcessesModule --> module_deployment_EntriesModule
   module_deployment_ProcessesModule --> module_deployment_ExecutionModule
+  module_deployment_ProcessesModule --> module_deployment_FileChangesModule
   module_deployment_ProcessesModule --> module_deployment_FileMovesModule
   module_deployment_ProcessesModule --> module_deployment_GithubModule
   module_deployment_ProcessesModule --> module_deployment_GitModule
@@ -4357,6 +4625,7 @@ graph LR
   module_deployment_ProcessesModule --> module_deployment_SidesModule
   module_deployment_ProcessesModule --> module_deployment_SnapshotsModule
   module_deployment_ProcessesModule --> module_deployment_SupervisorModule
+  module_deployment_ProcessesModule --> module_deployment_TaskOutputsModule
   module_deployment_ProcessesModule --> module_deployment_WorkspaceProjectModule
   module_deployment_PublishPackagesModule --> module_deployment_ProcessesModule
   module_deployment_PublishPackagesModule --> module_deployment_ReleaseGroupModule
@@ -4377,6 +4646,7 @@ graph LR
   module_deployment_TagPackagesModule --> module_deployment_MainTipModule
   module_deployment_TagPackagesModule --> module_deployment_ProcessesModule
   module_deployment_TagPackagesModule --> module_deployment_ReleaseGroupModule
+  module_deployment_TaskOutputsModule --> module_deployment_ExecutionModule
   module_deployment_VersionPackagesModule --> module_deployment_ImageBuildFilesModule
   module_deployment_VersionPackagesModule --> module_deployment_MainTipModule
   module_deployment_VersionPackagesModule --> module_deployment_ProcessesModule
@@ -4465,8 +4735,11 @@ graph LR
   module_inference_InferenceModule --> module_inference_EmbeddingsModule
   module_inference_InferenceModule --> module_inference_InferenceFailuresModule
   module_inference_InferenceModule --> module_inference_RateLimiterModule
+  module_installation_ConfigurationInputsModule --> module_installation_ConfigurationSourcesModule
+  module_installation_ConfigurationInputsModule --> module_installation_TaskOutputsModule
   module_installation_DependenciesModule --> module_installation_ProcessesModule
   module_installation_EnvironmentFilesModule --> module_installation_ProcessesModule
+  module_installation_FileChangesModule --> module_installation_SnapshotsModule
   module_installation_FileMovesModule --> module_installation_ProjectMovesModule
   module_installation_GithubModule --> module_installation_ExecutionModule
   module_installation_GitModule --> module_installation_ExecutionModule
@@ -4500,8 +4773,11 @@ graph LR
   module_installation_PostgresImageModule --> module_installation_ProcessesModule
   module_installation_PostgresRolesModule --> module_installation_ProcessesModule
   module_installation_ProcessesModule --> module_installation_ComparisonDeliveryModule
+  module_installation_ProcessesModule --> module_installation_ConfigurationInputsModule
+  module_installation_ProcessesModule --> module_installation_ConfigurationSourcesModule
   module_installation_ProcessesModule --> module_installation_EntriesModule
   module_installation_ProcessesModule --> module_installation_ExecutionModule
+  module_installation_ProcessesModule --> module_installation_FileChangesModule
   module_installation_ProcessesModule --> module_installation_FileMovesModule
   module_installation_ProcessesModule --> module_installation_GithubModule
   module_installation_ProcessesModule --> module_installation_GitModule
@@ -4515,6 +4791,7 @@ graph LR
   module_installation_ProcessesModule --> module_installation_SidesModule
   module_installation_ProcessesModule --> module_installation_SnapshotsModule
   module_installation_ProcessesModule --> module_installation_SupervisorModule
+  module_installation_ProcessesModule --> module_installation_TaskOutputsModule
   module_installation_ProcessesModule --> module_installation_WorkspaceProjectModule
   module_installation_ReleaseArchivesModule --> module_installation_ProcessesModule
   module_installation_RemoteCacheModule --> module_installation_ProcessesModule
@@ -4574,6 +4851,7 @@ graph LR
   module_installation_SoftwarePythonModule --> module_installation_SoftwareBrewModule
   module_installation_SshSigningModule --> module_installation_ProcessesModule
   module_installation_SupervisorModule --> module_installation_ExecutionModule
+  module_installation_TaskOutputsModule --> module_installation_ExecutionModule
   module_installation_UpgradeDependenciesModule --> module_installation_ProcessesModule
   module_installation_UpgradeDependenciesModule --> module_installation_UpdateReuiSkillModule
   module_installation_UpgradeDependenciesModule --> module_installation_UpgradeDependenciesReportModule
@@ -4592,10 +4870,13 @@ graph LR
   module_integration_CollectCodometerBaselineModule --> module_integration_ProcessesModule
   module_integration_CommentComparisonModule --> module_integration_DescriptionSectionModule
   module_integration_CommentComparisonModule --> module_integration_ProcessesModule
+  module_integration_ConfigurationInputsModule --> module_integration_ConfigurationSourcesModule
+  module_integration_ConfigurationInputsModule --> module_integration_TaskOutputsModule
   module_integration_ConventionalConfigModule --> module_integration_ConventionalConfigIoModule
   module_integration_ConventionalConfigModule --> module_integration_ConventionalConfigValidatorsModule
   module_integration_ConventionalConfigValidatorsModule --> module_integration_ConventionalConfigIoModule
   module_integration_DescriptionSectionModule --> module_integration_ProcessesModule
+  module_integration_FileChangesModule --> module_integration_SnapshotsModule
   module_integration_FileMovesModule --> module_integration_ProjectMovesModule
   module_integration_GithubModule --> module_integration_ExecutionModule
   module_integration_GitModule --> module_integration_ExecutionModule
@@ -4623,8 +4904,11 @@ graph LR
   module_integration_NxExecutorModule --> module_integration_ExecutionModule
   module_integration_NxModule --> module_integration_ExecutionModule
   module_integration_ProcessesModule --> module_integration_ComparisonDeliveryModule
+  module_integration_ProcessesModule --> module_integration_ConfigurationInputsModule
+  module_integration_ProcessesModule --> module_integration_ConfigurationSourcesModule
   module_integration_ProcessesModule --> module_integration_EntriesModule
   module_integration_ProcessesModule --> module_integration_ExecutionModule
+  module_integration_ProcessesModule --> module_integration_FileChangesModule
   module_integration_ProcessesModule --> module_integration_FileMovesModule
   module_integration_ProcessesModule --> module_integration_GithubModule
   module_integration_ProcessesModule --> module_integration_GitModule
@@ -4638,6 +4922,7 @@ graph LR
   module_integration_ProcessesModule --> module_integration_SidesModule
   module_integration_ProcessesModule --> module_integration_SnapshotsModule
   module_integration_ProcessesModule --> module_integration_SupervisorModule
+  module_integration_ProcessesModule --> module_integration_TaskOutputsModule
   module_integration_ProcessesModule --> module_integration_WorkspaceProjectModule
   module_integration_PullRequestScreenshotsModule --> module_integration_ProcessesModule
   module_integration_RunAffectedModule --> module_integration_ProcessesModule
@@ -4666,6 +4951,7 @@ graph LR
   module_integration_SynchronizationModule --> module_integration_SkillExclusionsModule
   module_integration_SynchronizationModule --> module_integration_VscodeExtensionsModule
   module_integration_TargetGroupsModule --> module_integration_ProcessesModule
+  module_integration_TaskOutputsModule --> module_integration_ExecutionModule
   module_integration_VerifyCodeqlModule --> module_integration_ProcessesModule
   module_integration_VerifyTaskDatabaseModule --> module_integration_TaskDatabaseModule
   module_interface_InterfaceModule --> module_interface_DiscoveryModule
@@ -5047,6 +5333,9 @@ graph LR
   module_meanderaw_db_PostgresqlModule --> module_meanderaw_db_PostgresqlConnectionModule
   module_meanderaw_db_PostgresqlModule --> module_meanderaw_db_TypeOrmModule
   module_persistence_AnalyticalAnswersModule --> module_persistence_AnalyticalIngestModule
+  module_persistence_ConfigurationInputsModule --> module_persistence_ConfigurationSourcesModule
+  module_persistence_ConfigurationInputsModule --> module_persistence_TaskOutputsModule
+  module_persistence_FileChangesModule --> module_persistence_SnapshotsModule
   module_persistence_FileMovesModule --> module_persistence_ProjectMovesModule
   module_persistence_GithubModule --> module_persistence_ExecutionModule
   module_persistence_GitModule --> module_persistence_ExecutionModule
@@ -5096,8 +5385,11 @@ graph LR
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_ProcessesModule
   module_persistence_PostgresqlViewsModule --> module_persistence_PostgresqlCredentialsModule
   module_persistence_ProcessesModule --> module_persistence_ComparisonDeliveryModule
+  module_persistence_ProcessesModule --> module_persistence_ConfigurationInputsModule
+  module_persistence_ProcessesModule --> module_persistence_ConfigurationSourcesModule
   module_persistence_ProcessesModule --> module_persistence_EntriesModule
   module_persistence_ProcessesModule --> module_persistence_ExecutionModule
+  module_persistence_ProcessesModule --> module_persistence_FileChangesModule
   module_persistence_ProcessesModule --> module_persistence_FileMovesModule
   module_persistence_ProcessesModule --> module_persistence_GithubModule
   module_persistence_ProcessesModule --> module_persistence_GitModule
@@ -5111,6 +5403,7 @@ graph LR
   module_persistence_ProcessesModule --> module_persistence_SidesModule
   module_persistence_ProcessesModule --> module_persistence_SnapshotsModule
   module_persistence_ProcessesModule --> module_persistence_SupervisorModule
+  module_persistence_ProcessesModule --> module_persistence_TaskOutputsModule
   module_persistence_ProcessesModule --> module_persistence_WorkspaceProjectModule
   module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlFilteringModule
   module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlSelectingModule
@@ -5172,6 +5465,10 @@ graph LR
   module_persistence_SnapshotsModule --> module_persistence_LinksModule
   module_persistence_SnapshotsModule --> module_persistence_ScratchModule
   module_persistence_SupervisorModule --> module_persistence_ExecutionModule
+  module_persistence_TaskOutputsModule --> module_persistence_ExecutionModule
+  module_processes_ConfigurationInputsModule --> module_processes_ConfigurationSourcesModule
+  module_processes_ConfigurationInputsModule --> module_processes_TaskOutputsModule
+  module_processes_FileChangesModule --> module_processes_SnapshotsModule
   module_processes_FileMovesModule --> module_processes_ProjectMovesModule
   module_processes_GithubModule --> module_processes_ExecutionModule
   module_processes_GitModule --> module_processes_ExecutionModule
@@ -5179,8 +5476,11 @@ graph LR
   module_processes_NxExecutorModule --> module_processes_ExecutionModule
   module_processes_NxModule --> module_processes_ExecutionModule
   module_processes_ProcessesModule --> module_processes_ComparisonDeliveryModule
+  module_processes_ProcessesModule --> module_processes_ConfigurationInputsModule
+  module_processes_ProcessesModule --> module_processes_ConfigurationSourcesModule
   module_processes_ProcessesModule --> module_processes_EntriesModule
   module_processes_ProcessesModule --> module_processes_ExecutionModule
+  module_processes_ProcessesModule --> module_processes_FileChangesModule
   module_processes_ProcessesModule --> module_processes_FileMovesModule
   module_processes_ProcessesModule --> module_processes_GithubModule
   module_processes_ProcessesModule --> module_processes_GitModule
@@ -5194,6 +5494,7 @@ graph LR
   module_processes_ProcessesModule --> module_processes_SidesModule
   module_processes_ProcessesModule --> module_processes_SnapshotsModule
   module_processes_ProcessesModule --> module_processes_SupervisorModule
+  module_processes_ProcessesModule --> module_processes_TaskOutputsModule
   module_processes_ProcessesModule --> module_processes_WorkspaceProjectModule
   module_processes_SidesModule --> module_processes_ExecutionModule
   module_processes_SidesModule --> module_processes_ScratchModule
@@ -5201,6 +5502,7 @@ graph LR
   module_processes_SnapshotsModule --> module_processes_LinksModule
   module_processes_SnapshotsModule --> module_processes_ScratchModule
   module_processes_SupervisorModule --> module_processes_ExecutionModule
+  module_processes_TaskOutputsModule --> module_processes_ExecutionModule
   module_sempientor_cli_AssayModule --> module_sempientor_cli_AssaySurveyModule
   module_sempientor_cli_AssayPhasesModule --> module_sempientor_cli_ModelModule
   module_sempientor_cli_AssayPhasesModule --> module_sempientor_cli_ScoreCoinagesModule
@@ -8035,6 +8337,10 @@ graph LR
   file_callidescope_core_src_modules_signatures_signatures_types_ts["callidescope-core/src/modules/signatures/signatures.types.ts"]
   file_callidescope_core_src_modules_workspace_file_filter_service_ts["callidescope-core/src/modules/workspace/file-filter.service.ts"]
   file_callidescope_core_src_modules_workspace_file_filter_service_unit_test_ts["callidescope-core/src/modules/workspace/file-filter.service.unit.test.ts"]
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts["callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.module.ts"]
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts["callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.ts"]
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_unit_test_ts["callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.service.unit.test.ts"]
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_types_ts["callidescope-core/src/modules/workspace/modules/traced-projects/traced-projects.types.ts"]
   file_callidescope_core_src_modules_workspace_workspace_constants_ts["callidescope-core/src/modules/workspace/workspace.constants.ts"]
   file_callidescope_core_src_modules_workspace_workspace_module_ts["callidescope-core/src/modules/workspace/workspace.module.ts"]
   file_callidescope_core_src_modules_workspace_workspace_service_ts["callidescope-core/src/modules/workspace/workspace.service.ts"]
@@ -8191,6 +8497,10 @@ graph LR
   file_callidescope_nx_src_modules_options_options_service_ts["callidescope-nx/src/modules/options/options.service.ts"]
   file_callidescope_nx_src_modules_options_options_service_unit_test_ts["callidescope-nx/src/modules/options/options.service.unit.test.ts"]
   file_callidescope_nx_src_modules_options_options_types_ts["callidescope-nx/src/modules/options/options.types.ts"]
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_module_ts["callidescope-nx/src/modules/plugin/modules/inferred-projects/inferred-projects.module.ts"]
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts["callidescope-nx/src/modules/plugin/modules/inferred-projects/inferred-projects.service.ts"]
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts["callidescope-nx/src/modules/plugin/modules/inferred-projects/inferred-projects.service.unit.test.ts"]
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_types_ts["callidescope-nx/src/modules/plugin/modules/inferred-projects/inferred-projects.types.ts"]
   file_callidescope_nx_src_modules_plugin_modules_publish_publish_module_ts["callidescope-nx/src/modules/plugin/modules/publish/publish.module.ts"]
   file_callidescope_nx_src_modules_plugin_modules_publish_publish_service_ts["callidescope-nx/src/modules/plugin/modules/publish/publish.service.ts"]
   file_callidescope_nx_src_modules_plugin_modules_publish_publish_service_unit_test_ts["callidescope-nx/src/modules/plugin/modules/publish/publish.service.unit.test.ts"]
@@ -8316,11 +8626,13 @@ graph LR
   file_codependix_cli_src_modules_path_path_command_ts["codependix-cli/src/modules/path/path.command.ts"]
   file_codependix_cli_src_modules_path_path_command_unit_test_ts["codependix-cli/src/modules/path/path.command.unit.test.ts"]
   file_codependix_cli_src_modules_path_path_module_ts["codependix-cli/src/modules/path/path.module.ts"]
+  file_codependix_cli_testing_codependix_cli_loading_packed_test_ts["codependix-cli/testing/codependix-cli-loading.packed.test.ts"]
   file_codependix_cli_testing_codependix_cli_command_unit_test_ts["codependix-cli/testing/codependix-cli.command.unit.test.ts"]
   file_codependix_cli_testing_codependix_cli_main_unit_test_ts["codependix-cli/testing/codependix-cli.main.unit.test.ts"]
   file_codependix_cli_testing_codependix_cli_packed_test_ts["codependix-cli/testing/codependix-cli.packed.test.ts"]
   file_codependix_cli_testing_codependix_cli_repl_unit_test_ts["codependix-cli/testing/codependix-cli.repl.unit.test.ts"]
   file_codependix_cli_testing_mocks_ts["codependix-cli/testing/mocks.ts"]
+  file_codependix_cli_testing_packed_workspace_ts["codependix-cli/testing/packed-workspace.ts"]
   file_codependix_core_configuration_callidescope_config_ts["codependix-core/configuration/callidescope.config.ts"]
   file_codependix_core_configuration_codependix_config_ts["codependix-core/configuration/codependix.config.ts"]
   file_codependix_core_configuration_codometer_config_ts["codependix-core/configuration/codometer.config.ts"]
@@ -8346,26 +8658,6 @@ graph LR
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts["codependix-core/src/modules/nestjs-project/nestjs-project.service.ts"]
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_unit_test_ts["codependix-core/src/modules/nestjs-project/nestjs-project.service.unit.test.ts"]
   file_codependix_core_src_modules_nestjs_project_nestjs_project_types_ts["codependix-core/src/modules/nestjs-project/nestjs-project.types.ts"]
-  file_codependix_core_src_modules_project_files_project_files_module_ts["codependix-core/src/modules/project-files/project-files.module.ts"]
-  file_codependix_core_src_modules_project_files_project_files_service_ts["codependix-core/src/modules/project-files/project-files.service.ts"]
-  file_codependix_core_src_modules_project_files_project_files_service_unit_test_ts["codependix-core/src/modules/project-files/project-files.service.unit.test.ts"]
-  file_codependix_core_src_modules_project_files_project_files_types_ts["codependix-core/src/modules/project-files/project-files.types.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_constants_ts["codependix-core/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.constants.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts["codependix-core/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.module.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts["codependix-core/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_unit_test_ts["codependix-core/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service.unit.test.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts["codependix-core/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.types.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_module_ts["codependix-core/src/modules/python/modules/python-import-graph/python-import-graph.module.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts["codependix-core/src/modules/python/modules/python-import-graph/python-import-graph.service.ts"]
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts["codependix-core/src/modules/python/modules/python-import-graph/python-import-graph.service.unit.test.ts"]
-  file_codependix_core_src_modules_python_modules_python_project_python_project_module_ts["codependix-core/src/modules/python/modules/python-project/python-project.module.ts"]
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts["codependix-core/src/modules/python/modules/python-project/python-project.service.ts"]
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_unit_test_ts["codependix-core/src/modules/python/modules/python-project/python-project.service.unit.test.ts"]
-  file_codependix_core_src_modules_python_python_constants_ts["codependix-core/src/modules/python/python.constants.ts"]
-  file_codependix_core_src_modules_python_python_module_ts["codependix-core/src/modules/python/python.module.ts"]
-  file_codependix_core_src_modules_python_python_service_ts["codependix-core/src/modules/python/python.service.ts"]
-  file_codependix_core_src_modules_python_python_service_unit_test_ts["codependix-core/src/modules/python/python.service.unit.test.ts"]
-  file_codependix_core_src_modules_python_python_types_ts["codependix-core/src/modules/python/python.types.ts"]
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_constants_ts["codependix-core/src/modules/run/modules/boundaries/boundaries.constants.ts"]
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_module_ts["codependix-core/src/modules/run/modules/boundaries/boundaries.module.ts"]
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_ts["codependix-core/src/modules/run/modules/boundaries/boundaries.service.ts"]
@@ -8453,24 +8745,12 @@ graph LR
   file_codependix_core_src_modules_run_run_service_ts["codependix-core/src/modules/run/run.service.ts"]
   file_codependix_core_src_modules_run_run_service_unit_test_ts["codependix-core/src/modules/run/run.service.unit.test.ts"]
   file_codependix_core_src_modules_run_run_types_ts["codependix-core/src/modules/run/run.types.ts"]
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts["codependix-core/src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.module.ts"]
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts["codependix-core/src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.service.ts"]
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts["codependix-core/src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.service.unit.test.ts"]
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_module_ts["codependix-core/src/modules/typescript/modules/typescript-project/typescript-project.module.ts"]
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts["codependix-core/src/modules/typescript/modules/typescript-project/typescript-project.service.ts"]
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts["codependix-core/src/modules/typescript/modules/typescript-project/typescript-project.service.unit.test.ts"]
-  file_codependix_core_src_modules_typescript_typescript_constants_ts["codependix-core/src/modules/typescript/typescript.constants.ts"]
-  file_codependix_core_src_modules_typescript_typescript_module_ts["codependix-core/src/modules/typescript/typescript.module.ts"]
-  file_codependix_core_src_modules_typescript_typescript_service_ts["codependix-core/src/modules/typescript/typescript.service.ts"]
-  file_codependix_core_src_modules_typescript_typescript_service_unit_test_ts["codependix-core/src/modules/typescript/typescript.service.unit.test.ts"]
-  file_codependix_core_src_modules_typescript_typescript_types_ts["codependix-core/src/modules/typescript/typescript.types.ts"]
   file_codependix_core_src_side_ts["codependix-core/src/side.ts"]
   file_codependix_core_testing_branch_repository_ts["codependix-core/testing/branch-repository.ts"]
   file_codependix_core_testing_codependix_nestjs_modules_module_ts["codependix-core/testing/codependix-nestjs-modules.module.ts"]
   file_codependix_core_testing_measured_workspace_ts["codependix-core/testing/measured-workspace.ts"]
   file_codependix_core_testing_measurements_ts["codependix-core/testing/measurements.ts"]
   file_codependix_core_testing_mocks_ts["codependix-core/testing/mocks.ts"]
-  file_codependix_core_testing_programs_ts["codependix-core/testing/programs.ts"]
   file_codependix_core_testing_project_graph_ts["codependix-core/testing/project-graph.ts"]
   file_codependix_examples_configuration_callidescope_config_ts["codependix-examples/configuration/callidescope.config.ts"]
   file_codependix_examples_configuration_codependix_config_ts["codependix-examples/configuration/codependix.config.ts"]
@@ -8525,12 +8805,70 @@ graph LR
   file_codependix_input_src_modules_input_input_module_ts["codependix-input/src/modules/input/input.module.ts"]
   file_codependix_input_src_modules_input_input_service_ts["codependix-input/src/modules/input/input.service.ts"]
   file_codependix_input_src_modules_input_input_service_unit_test_ts["codependix-input/src/modules/input/input.service.unit.test.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_module_ts["codependix-input/src/modules/nestjs-source/modules/module-classes/module-classes.module.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_ts["codependix-input/src/modules/nestjs-source/modules/module-classes/module-classes.service.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_unit_test_ts["codependix-input/src/modules/nestjs-source/modules/module-classes/module-classes.service.unit.test.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_module_ts["codependix-input/src/modules/nestjs-source/modules/module-declarations/module-declarations.module.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts["codependix-input/src/modules/nestjs-source/modules/module-declarations/module-declarations.service.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_unit_test_ts["codependix-input/src/modules/nestjs-source/modules/module-declarations/module-declarations.service.unit.test.ts"]
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_types_ts["codependix-input/src/modules/nestjs-source/modules/module-declarations/module-declarations.types.ts"]
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_constants_ts["codependix-input/src/modules/nestjs-source/nestjs-source.constants.ts"]
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_module_ts["codependix-input/src/modules/nestjs-source/nestjs-source.module.ts"]
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts["codependix-input/src/modules/nestjs-source/nestjs-source.service.ts"]
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts["codependix-input/src/modules/nestjs-source/nestjs-source.service.unit.test.ts"]
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_types_ts["codependix-input/src/modules/nestjs-source/nestjs-source.types.ts"]
   file_codependix_input_src_modules_override_resolution_override_resolution_constants_ts["codependix-input/src/modules/override-resolution/override-resolution.constants.ts"]
   file_codependix_input_src_modules_override_resolution_override_resolution_module_ts["codependix-input/src/modules/override-resolution/override-resolution.module.ts"]
   file_codependix_input_src_modules_override_resolution_override_resolution_service_ts["codependix-input/src/modules/override-resolution/override-resolution.service.ts"]
   file_codependix_input_src_modules_override_resolution_override_resolution_service_unit_test_ts["codependix-input/src/modules/override-resolution/override-resolution.service.unit.test.ts"]
   file_codependix_input_src_modules_override_resolution_override_resolution_types_ts["codependix-input/src/modules/override-resolution/override-resolution.types.ts"]
+  file_codependix_input_src_modules_project_files_project_files_module_ts["codependix-input/src/modules/project-files/project-files.module.ts"]
+  file_codependix_input_src_modules_project_files_project_files_service_ts["codependix-input/src/modules/project-files/project-files.service.ts"]
+  file_codependix_input_src_modules_project_files_project_files_service_unit_test_ts["codependix-input/src/modules/project-files/project-files.service.unit.test.ts"]
+  file_codependix_input_src_modules_project_files_project_files_types_ts["codependix-input/src/modules/project-files/project-files.types.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_constants_ts["codependix-input/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.constants.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts["codependix-input/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.module.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts["codependix-input/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_unit_test_ts["codependix-input/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service.unit.test.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts["codependix-input/src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.types.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_module_ts["codependix-input/src/modules/python/modules/python-import-graph/python-import-graph.module.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts["codependix-input/src/modules/python/modules/python-import-graph/python-import-graph.service.ts"]
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts["codependix-input/src/modules/python/modules/python-import-graph/python-import-graph.service.unit.test.ts"]
+  file_codependix_input_src_modules_python_modules_python_project_python_project_module_ts["codependix-input/src/modules/python/modules/python-project/python-project.module.ts"]
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts["codependix-input/src/modules/python/modules/python-project/python-project.service.ts"]
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_unit_test_ts["codependix-input/src/modules/python/modules/python-project/python-project.service.unit.test.ts"]
+  file_codependix_input_src_modules_python_python_constants_ts["codependix-input/src/modules/python/python.constants.ts"]
+  file_codependix_input_src_modules_python_python_module_ts["codependix-input/src/modules/python/python.module.ts"]
+  file_codependix_input_src_modules_python_python_service_ts["codependix-input/src/modules/python/python.service.ts"]
+  file_codependix_input_src_modules_python_python_service_unit_test_ts["codependix-input/src/modules/python/python.service.unit.test.ts"]
+  file_codependix_input_src_modules_python_python_types_ts["codependix-input/src/modules/python/python.types.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts["codependix-input/src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.module.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts["codependix-input/src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.service.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts["codependix-input/src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.service.unit.test.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_constants_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/inert-factories/inert-factories.constants.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_module_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/inert-factories/inert-factories.module.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/inert-factories/inert-factories.service.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_unit_test_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/inert-factories/inert-factories.service.unit.test.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_types_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/inert-factories/inert-factories.types.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_constants_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/typescript-compiler/typescript-compiler.constants.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_module_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/typescript-compiler/typescript-compiler.module.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/typescript-compiler/typescript-compiler.service.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_unit_test_ts["codependix-input/src/modules/typescript/modules/typescript-loader/modules/typescript-compiler/typescript-compiler.service.unit.test.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_constants_ts["codependix-input/src/modules/typescript/modules/typescript-loader/typescript-loader.constants.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_module_ts["codependix-input/src/modules/typescript/modules/typescript-loader/typescript-loader.module.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts["codependix-input/src/modules/typescript/modules/typescript-loader/typescript-loader.service.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_unit_test_ts["codependix-input/src/modules/typescript/modules/typescript-loader/typescript-loader.service.unit.test.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_types_ts["codependix-input/src/modules/typescript/modules/typescript-loader/typescript-loader.types.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_module_ts["codependix-input/src/modules/typescript/modules/typescript-project/typescript-project.module.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts["codependix-input/src/modules/typescript/modules/typescript-project/typescript-project.service.ts"]
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts["codependix-input/src/modules/typescript/modules/typescript-project/typescript-project.service.unit.test.ts"]
+  file_codependix_input_src_modules_typescript_typescript_constants_ts["codependix-input/src/modules/typescript/typescript.constants.ts"]
+  file_codependix_input_src_modules_typescript_typescript_module_ts["codependix-input/src/modules/typescript/typescript.module.ts"]
+  file_codependix_input_src_modules_typescript_typescript_service_ts["codependix-input/src/modules/typescript/typescript.service.ts"]
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts["codependix-input/src/modules/typescript/typescript.service.unit.test.ts"]
+  file_codependix_input_src_modules_typescript_typescript_types_ts["codependix-input/src/modules/typescript/typescript.types.ts"]
   file_codependix_input_testing_mocks_ts["codependix-input/testing/mocks.ts"]
+  file_codependix_input_testing_programs_ts["codependix-input/testing/programs.ts"]
   file_codependix_interface_configuration_callidescope_config_ts["codependix-interface/configuration/callidescope.config.ts"]
   file_codependix_interface_configuration_codependix_config_ts["codependix-interface/configuration/codependix.config.ts"]
   file_codependix_interface_configuration_codometer_config_ts["codependix-interface/configuration/codometer.config.ts"]
@@ -8580,8 +8918,6 @@ graph LR
   file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts["codependix-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts"]
   file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts["codependix-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.unit.test.ts"]
   file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts["codependix-nx/src/modules/compare-task/modules/affected-projects/affected-projects.types.ts"]
-  file_codependix_nx_src_modules_gate_gate_transpiler_utilities_ts["codependix-nx/src/modules/gate/gate-transpiler.utilities.ts"]
-  file_codependix_nx_src_modules_gate_gate_transpiler_utilities_unit_test_ts["codependix-nx/src/modules/gate/gate-transpiler.utilities.unit.test.ts"]
   file_codependix_nx_src_modules_gate_gate_constants_ts["codependix-nx/src/modules/gate/gate.constants.ts"]
   file_codependix_nx_src_modules_gate_gate_module_ts["codependix-nx/src/modules/gate/gate.module.ts"]
   file_codependix_nx_src_modules_gate_gate_service_ts["codependix-nx/src/modules/gate/gate.service.ts"]
@@ -8722,12 +9058,23 @@ graph LR
   file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts["codometer-core/src/modules/changes/modules/branch-measurement/branch-measurement.service.ts"]
   file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts["codometer-core/src/modules/changes/modules/branch-measurement/branch-measurement.service.unit.test.ts"]
   file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts["codometer-core/src/modules/changes/modules/branch-measurement/branch-measurement.types.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_baseline_service_integration_test_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes-baseline.service.integration.test.ts"]
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_constants_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.constants.ts"]
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_module_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.module.ts"]
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_integration_test_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.integration.test.ts"]
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.ts"]
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_unit_test_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.service.unit.test.ts"]
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_types_ts["codometer-core/src/modules/changes/modules/bundle-sizes/bundle-sizes.types.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_constants_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.constants.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_module_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.module.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_unit_test_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.service.unit.test.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_types_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/project-reports/project-reports.types.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_constants_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.constants.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_module_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.module.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.service.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_unit_test_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.service.unit.test.ts"]
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_types_ts["codometer-core/src/modules/changes/modules/bundle-sizes/modules/report-locations/report-locations.types.ts"]
   file_codometer_core_src_modules_changes_modules_classification_classification_folders_service_integration_test_ts["codometer-core/src/modules/changes/modules/classification/classification-folders.service.integration.test.ts"]
   file_codometer_core_src_modules_changes_modules_classification_classification_identity_service_integration_test_ts["codometer-core/src/modules/changes/modules/classification/classification-identity.service.integration.test.ts"]
   file_codometer_core_src_modules_changes_modules_classification_classification_module_ts["codometer-core/src/modules/changes/modules/classification/classification.module.ts"]
@@ -8773,8 +9120,8 @@ graph LR
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts["codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.ts"]
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts["codometer-core/src/modules/changes/modules/project-metrics/project-metrics.service.unit.test.ts"]
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_types_ts["codometer-core/src/modules/changes/modules/project-metrics/project-metrics.types.ts"]
-  file_codometer_core_src_modules_changes_modules_projects_projects_constants_ts["codometer-core/src/modules/changes/modules/projects/projects.constants.ts"]
   file_codometer_core_src_modules_changes_modules_projects_projects_module_ts["codometer-core/src/modules/changes/modules/projects/projects.module.ts"]
+  file_codometer_core_src_modules_changes_modules_projects_projects_service_integration_test_ts["codometer-core/src/modules/changes/modules/projects/projects.service.integration.test.ts"]
   file_codometer_core_src_modules_changes_modules_projects_projects_service_ts["codometer-core/src/modules/changes/modules/projects/projects.service.ts"]
   file_codometer_core_src_modules_changes_modules_projects_projects_service_unit_test_ts["codometer-core/src/modules/changes/modules/projects/projects.service.unit.test.ts"]
   file_codometer_core_src_modules_changes_modules_projects_projects_types_ts["codometer-core/src/modules/changes/modules/projects/projects.types.ts"]
@@ -8873,6 +9220,7 @@ graph LR
   file_codometer_core_src_modules_languages_modules_pattern_languages_pattern_languages_types_ts["codometer-core/src/modules/languages/modules/pattern-languages/pattern-languages.types.ts"]
   file_codometer_core_src_modules_languages_modules_python_python_constants_ts["codometer-core/src/modules/languages/modules/python/python.constants.ts"]
   file_codometer_core_src_modules_languages_modules_python_python_module_ts["codometer-core/src/modules/languages/modules/python/python.module.ts"]
+  file_codometer_core_src_modules_languages_modules_python_python_service_integration_test_ts["codometer-core/src/modules/languages/modules/python/python.service.integration.test.ts"]
   file_codometer_core_src_modules_languages_modules_python_python_service_ts["codometer-core/src/modules/languages/modules/python/python.service.ts"]
   file_codometer_core_src_modules_languages_modules_python_python_service_unit_test_ts["codometer-core/src/modules/languages/modules/python/python.service.unit.test.ts"]
   file_codometer_core_src_modules_languages_modules_python_python_types_ts["codometer-core/src/modules/languages/modules/python/python.types.ts"]
@@ -9090,6 +9438,28 @@ graph LR
   file_codometer_nx_src_modules_options_options_service_ts["codometer-nx/src/modules/options/options.service.ts"]
   file_codometer_nx_src_modules_options_options_service_unit_test_ts["codometer-nx/src/modules/options/options.service.unit.test.ts"]
   file_codometer_nx_src_modules_options_options_types_ts["codometer-nx/src/modules/options/options.types.ts"]
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_module_ts["codometer-nx/src/modules/plugin/modules/compared-projects/compared-projects.module.ts"]
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_ts["codometer-nx/src/modules/plugin/modules/compared-projects/compared-projects.service.ts"]
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_unit_test_ts["codometer-nx/src/modules/plugin/modules/compared-projects/compared-projects.service.unit.test.ts"]
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_types_ts["codometer-nx/src/modules/plugin/modules/compared-projects/compared-projects.types.ts"]
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_constants_ts["codometer-nx/src/modules/plugin/modules/hashed-files/hashed-files.constants.ts"]
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_module_ts["codometer-nx/src/modules/plugin/modules/hashed-files/hashed-files.module.ts"]
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts["codometer-nx/src/modules/plugin/modules/hashed-files/hashed-files.service.ts"]
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_unit_test_ts["codometer-nx/src/modules/plugin/modules/hashed-files/hashed-files.service.unit.test.ts"]
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_types_ts["codometer-nx/src/modules/plugin/modules/hashed-files/hashed-files.types.ts"]
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_constants_ts["codometer-nx/src/modules/plugin/modules/measurement-files/measurement-files.constants.ts"]
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_module_ts["codometer-nx/src/modules/plugin/modules/measurement-files/measurement-files.module.ts"]
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts["codometer-nx/src/modules/plugin/modules/measurement-files/measurement-files.service.ts"]
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts["codometer-nx/src/modules/plugin/modules/measurement-files/measurement-files.service.unit.test.ts"]
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_types_ts["codometer-nx/src/modules/plugin/modules/measurement-files/measurement-files.types.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts["codometer-nx/src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.module.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts["codometer-nx/src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.service.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts["codometer-nx/src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.service.unit.test.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_types_ts["codometer-nx/src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.types.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_module_ts["codometer-nx/src/modules/plugin/modules/targets/targets.module.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts["codometer-nx/src/modules/plugin/modules/targets/targets.service.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts["codometer-nx/src/modules/plugin/modules/targets/targets.service.unit.test.ts"]
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_types_ts["codometer-nx/src/modules/plugin/modules/targets/targets.types.ts"]
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_ts["codometer-nx/src/modules/plugin/plugin-context.utilities.ts"]
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_unit_test_ts["codometer-nx/src/modules/plugin/plugin-context.utilities.unit.test.ts"]
   file_codometer_nx_src_modules_plugin_plugin_constants_ts["codometer-nx/src/modules/plugin/plugin.constants.ts"]
@@ -9097,6 +9467,12 @@ graph LR
   file_codometer_nx_src_modules_plugin_plugin_service_ts["codometer-nx/src/modules/plugin/plugin.service.ts"]
   file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts["codometer-nx/src/modules/plugin/plugin.service.unit.test.ts"]
   file_codometer_nx_src_modules_plugin_plugin_types_ts["codometer-nx/src/modules/plugin/plugin.types.ts"]
+  file_codometer_nx_src_modules_weighed_files_weighed_files_constants_ts["codometer-nx/src/modules/weighed-files/weighed-files.constants.ts"]
+  file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts["codometer-nx/src/modules/weighed-files/weighed-files.module.ts"]
+  file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts["codometer-nx/src/modules/weighed-files/weighed-files.service.ts"]
+  file_codometer_nx_src_modules_weighed_files_weighed_files_service_unit_test_ts["codometer-nx/src/modules/weighed-files/weighed-files.service.unit.test.ts"]
+  file_codometer_nx_src_modules_weighed_files_weighed_files_types_ts["codometer-nx/src/modules/weighed-files/weighed-files.types.ts"]
+  file_codometer_nx_testing_codometer_nx_layout_packed_test_ts["codometer-nx/testing/codometer-nx-layout.packed.test.ts"]
   file_codometer_nx_testing_codometer_nx_packed_test_ts["codometer-nx/testing/codometer-nx.packed.test.ts"]
   file_codometer_nx_testing_fake_workspace_ts["codometer-nx/testing/fake-workspace.ts"]
   file_codometer_nx_testing_mocks_ts["codometer-nx/testing/mocks.ts"]
@@ -9352,7 +9728,6 @@ graph LR
   file_coinagerie_nx_src_modules_compare_task_compare_task_service_ts["coinagerie-nx/src/modules/compare-task/compare-task.service.ts"]
   file_coinagerie_nx_src_modules_compare_task_compare_task_service_unit_test_ts["coinagerie-nx/src/modules/compare-task/compare-task.service.unit.test.ts"]
   file_coinagerie_nx_src_modules_compare_task_compare_task_types_ts["coinagerie-nx/src/modules/compare-task/compare-task.types.ts"]
-  file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts["coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.constants.ts"]
   file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts["coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.module.ts"]
   file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts["coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.ts"]
   file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts["coinagerie-nx/src/modules/compare-task/modules/affected-projects/affected-projects.service.unit.test.ts"]
@@ -9366,10 +9741,6 @@ graph LR
   file_coinagerie_nx_src_modules_options_options_service_ts["coinagerie-nx/src/modules/options/options.service.ts"]
   file_coinagerie_nx_src_modules_options_options_service_unit_test_ts["coinagerie-nx/src/modules/options/options.service.unit.test.ts"]
   file_coinagerie_nx_src_modules_options_options_types_ts["coinagerie-nx/src/modules/options/options.types.ts"]
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_constants_ts["coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.constants.ts"]
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_module_ts["coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.module.ts"]
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts["coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.service.ts"]
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts["coinagerie-nx/src/modules/plugin/modules/ignored-files/ignored-files.service.unit.test.ts"]
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_module_ts["coinagerie-nx/src/modules/plugin/modules/targets/targets.module.ts"]
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts["coinagerie-nx/src/modules/plugin/modules/targets/targets.service.ts"]
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts["coinagerie-nx/src/modules/plugin/modules/targets/targets.service.unit.test.ts"]
@@ -9596,7 +9967,6 @@ graph LR
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_eslint_config_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/eslint.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_vitest_config_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/vitest.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.constants.ts"]
-  file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_end_to_end_test_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.main.end-to-end.test.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.main.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___module_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.module.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___repl_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.repl.ts"]
@@ -9978,6 +10348,7 @@ graph LR
   file_conformetry_nx_src_modules_generator_modules_bootstrap_bootstrap_service_ts["conformetry-nx/src/modules/generator/modules/bootstrap/bootstrap.service.ts"]
   file_conformetry_nx_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts["conformetry-nx/src/modules/generator/modules/bootstrap/bootstrap.service.unit.test.ts"]
   file_conformetry_nx_src_modules_instances_instances_module_ts["conformetry-nx/src/modules/instances/instances.module.ts"]
+  file_conformetry_nx_src_modules_instances_instances_service_integration_test_ts["conformetry-nx/src/modules/instances/instances.service.integration.test.ts"]
   file_conformetry_nx_src_modules_instances_instances_service_ts["conformetry-nx/src/modules/instances/instances.service.ts"]
   file_conformetry_nx_src_modules_instances_instances_service_unit_test_ts["conformetry-nx/src/modules/instances/instances.service.unit.test.ts"]
   file_conformetry_nx_src_modules_instances_instances_types_ts["conformetry-nx/src/modules/instances/instances.types.ts"]
@@ -9994,6 +10365,11 @@ graph LR
   file_conformetry_nx_src_modules_paths_paths_service_ts["conformetry-nx/src/modules/paths/paths.service.ts"]
   file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts["conformetry-nx/src/modules/paths/paths.service.unit.test.ts"]
   file_conformetry_nx_src_modules_paths_paths_types_ts["conformetry-nx/src/modules/paths/paths.types.ts"]
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_constants_ts["conformetry-nx/src/modules/plugin/modules/cache-inputs/cache-inputs.constants.ts"]
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_module_ts["conformetry-nx/src/modules/plugin/modules/cache-inputs/cache-inputs.module.ts"]
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts["conformetry-nx/src/modules/plugin/modules/cache-inputs/cache-inputs.service.ts"]
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_unit_test_ts["conformetry-nx/src/modules/plugin/modules/cache-inputs/cache-inputs.service.unit.test.ts"]
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts["conformetry-nx/src/modules/plugin/modules/cache-inputs/cache-inputs.types.ts"]
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_constants_ts["conformetry-nx/src/modules/plugin/modules/projects/projects.constants.ts"]
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_module_ts["conformetry-nx/src/modules/plugin/modules/projects/projects.module.ts"]
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts["conformetry-nx/src/modules/plugin/modules/projects/projects.service.ts"]
@@ -12602,7 +12978,6 @@ graph LR
   file_persistence_testing_database_testing_database_testing_types_ts["persistence/testing/database-testing/database-testing.types.ts"]
   file_persistence_testing_database_testing_database_testing_utilities_integration_test_ts["persistence/testing/database-testing/database-testing.utilities.integration.test.ts"]
   file_persistence_testing_database_testing_database_testing_utilities_ts["persistence/testing/database-testing/database-testing.utilities.ts"]
-  file_persistence_testing_database_testing_database_testing_utilities_unit_test_ts["persistence/testing/database-testing/database-testing.utilities.unit.test.ts"]
   file_persistence_testing_database_testing_fixtures_fixture_persistence_module_ts["persistence/testing/database-testing/fixtures/fixture-persistence.module.ts"]
   file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts["persistence/testing/database-testing/fixtures/query-sql/query-sql.fixtures.ts"]
   file_persistence_testing_database_testing_fixtures_sample_greeting_constants_ts["persistence/testing/database-testing/fixtures/sample-greeting.constants.ts"]
@@ -13322,10 +13697,23 @@ graph LR
   file_processes_src_modules_locator_locator_module_ts["processes/src/modules/locator/locator.module.ts"]
   file_processes_src_modules_locator_locator_service_ts["processes/src/modules/locator/locator.service.ts"]
   file_processes_src_modules_locator_locator_service_unit_test_ts["processes/src/modules/locator/locator.service.unit.test.ts"]
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts["processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.module.ts"]
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts["processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts"]
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts["processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.unit.test.ts"]
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_types_ts["processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.types.ts"]
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_constants_ts["processes/src/modules/nx/modules/configuration-sources/configuration-sources.constants.ts"]
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts["processes/src/modules/nx/modules/configuration-sources/configuration-sources.module.ts"]
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts["processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts"]
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_unit_test_ts["processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.unit.test.ts"]
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_module_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.module.ts"]
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts"]
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.service.unit.test.ts"]
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.types.ts"]
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_constants_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.constants.ts"]
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.module.ts"]
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts"]
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.service.unit.test.ts"]
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_types_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.types.ts"]
   file_processes_src_modules_nx_modules_workspace_project_workspace_project_constants_ts["processes/src/modules/nx/modules/workspace-project/workspace-project.constants.ts"]
   file_processes_src_modules_nx_modules_workspace_project_workspace_project_module_ts["processes/src/modules/nx/modules/workspace-project/workspace-project.module.ts"]
   file_processes_src_modules_nx_modules_workspace_project_workspace_project_service_ts["processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts"]
@@ -13345,6 +13733,12 @@ graph LR
   file_processes_src_modules_snapshots_modules_entries_entries_service_integration_test_ts["processes/src/modules/snapshots/modules/entries/entries.service.integration.test.ts"]
   file_processes_src_modules_snapshots_modules_entries_entries_service_ts["processes/src/modules/snapshots/modules/entries/entries.service.ts"]
   file_processes_src_modules_snapshots_modules_entries_entries_service_unit_test_ts["processes/src/modules/snapshots/modules/entries/entries.service.unit.test.ts"]
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_constants_ts["processes/src/modules/snapshots/modules/file-changes/file-changes.constants.ts"]
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_module_ts["processes/src/modules/snapshots/modules/file-changes/file-changes.module.ts"]
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts["processes/src/modules/snapshots/modules/file-changes/file-changes.service.integration.test.ts"]
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts["processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts"]
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_unit_test_ts["processes/src/modules/snapshots/modules/file-changes/file-changes.service.unit.test.ts"]
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_types_ts["processes/src/modules/snapshots/modules/file-changes/file-changes.types.ts"]
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_module_ts["processes/src/modules/snapshots/modules/file-moves/file-moves.module.ts"]
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_service_ts["processes/src/modules/snapshots/modules/file-moves/file-moves.service.ts"]
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_service_unit_test_ts["processes/src/modules/snapshots/modules/file-moves/file-moves.service.unit.test.ts"]
@@ -13390,6 +13784,7 @@ graph LR
   file_processes_testing_fake_processes_fake_supervisor_service_ts["processes/testing/fake-processes/fake-supervisor.service.ts"]
   file_processes_testing_index_ts["processes/testing/index.ts"]
   file_processes_testing_mocks_ts["processes/testing/mocks.ts"]
+  file_processes_testing_repository_ts["processes/testing/repository.ts"]
   file_sempientor_cli_configuration_callidescope_config_ts["sempientor-cli/configuration/callidescope.config.ts"]
   file_sempientor_cli_configuration_codependix_config_ts["sempientor-cli/configuration/codependix.config.ts"]
   file_sempientor_cli_configuration_codometer_config_ts["sempientor-cli/configuration/codometer.config.ts"]
@@ -17677,6 +18072,7 @@ graph LR
   file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_hooks_use_group_facets_hooks_use_open_group_reads_calendar_group_extras_utilities_ts
   file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_hooks_use_group_facets_use_group_facets_utilities_ts
   file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_ts --> file_caelundas_web_src_components_layouts_components_layout_sections_calendar_reads_constants_ts
+  file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
   file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_ts
   file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_unit_test_ts --> file_caelundas_web_testing_api_query_client_tsx
   file_caelundas_web_src_components_calendar_page_components_index_calendar_components_layout_groups_provider_group_pages_api_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_calendar_api_ts
@@ -21220,6 +21616,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_unit_test_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_event_glyphs_hooks_use_event_icons_use_event_icons_constants_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_wheel_use_skyfield_wheel_ts
@@ -21823,11 +22220,9 @@ graph LR
   file_caelundas_web_testing_render_with_search_tsx --> file_caelundas_web_testing_api_query_client_tsx
   file_caelundas_web_testing_render_with_search_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
   file_caelundas_web_testing_setup_ts --> file_caelundas_web_testing_browser_viewport_ts
-  file_callidescope_cli_src_callidescope_cli_main_end_to_end_test_ts --> file_callidescope_cli_src_callidescope_cli_constants_ts
   file_callidescope_cli_src_callidescope_cli_main_ts --> file_callidescope_cli_src_callidescope_cli_constants_ts
   file_callidescope_cli_src_callidescope_cli_main_ts --> file_callidescope_cli_src_callidescope_cli_module_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_callidescope_cli_command_ts
-  file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_callidescope_cli_constants_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_modules_breadth_breadth_module_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_modules_compare_compare_module_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_modules_depth_depth_module_ts
@@ -21901,6 +22296,7 @@ graph LR
   file_callidescope_core_src_modules_callidescope_callidescope_module_ts --> file_callidescope_core_src_modules_callidescope_modules_report_builder_report_builder_module_ts
   file_callidescope_core_src_modules_callidescope_callidescope_module_ts --> file_callidescope_core_src_modules_classes_classes_module_ts
   file_callidescope_core_src_modules_callidescope_callidescope_module_ts --> file_callidescope_core_src_modules_program_program_module_ts
+  file_callidescope_core_src_modules_callidescope_callidescope_module_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts
   file_callidescope_core_src_modules_callidescope_callidescope_module_ts --> file_callidescope_core_src_modules_workspace_workspace_module_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_integration_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_integration_test_ts --> file_callidescope_core_src_modules_program_program_constants_ts
@@ -21920,9 +22316,10 @@ graph LR
   file_callidescope_core_src_modules_callidescope_callidescope_service_ts --> file_callidescope_core_src_modules_program_program_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_ts --> file_callidescope_core_src_modules_program_program_types_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_ts --> file_callidescope_core_src_modules_workspace_file_filter_service_ts
-  file_callidescope_core_src_modules_callidescope_callidescope_service_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
+  file_callidescope_core_src_modules_callidescope_callidescope_service_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_ts --> file_callidescope_core_src_modules_workspace_workspace_types_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callables_modules_callable_address_callable_address_service_ts
+  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_constants_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_types_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_call_stacks_call_stacks_service_ts
@@ -21946,6 +22343,7 @@ graph LR
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_report_builder_report_builder_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_signatures_signatures_service_ts
+  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_testing_programs_ts
   file_callidescope_core_src_modules_callidescope_callidescope_types_ts --> file_callidescope_core_src_modules_callables_callables_types_ts
@@ -22331,15 +22729,15 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_module_ts --> file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_limits_limits_module_ts --> file_callidescope_core_src_modules_workspace_workspace_module_ts
+  file_callidescope_core_src_modules_callidescope_modules_limits_limits_module_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts --> file_callidescope_core_src_modules_callidescope_callidescope_constants_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts --> file_callidescope_core_src_modules_callidescope_modules_limits_limits_constants_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts --> file_callidescope_core_src_modules_callidescope_modules_limits_limits_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts --> file_callidescope_core_src_modules_workspace_file_filter_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_limits_limits_types_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_file_filter_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_types_ts --> file_callidescope_core_src_modules_callidescope_callidescope_types_ts
   file_callidescope_core_src_modules_callidescope_modules_report_builder_report_builder_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_module_ts
@@ -22400,6 +22798,7 @@ graph LR
   file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_callidescope_core_src_modules_comparison_comparison_module_ts
   file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
   file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_service_ts
+  file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
   file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_callidescope_core_testing_branch_repository_ts
   file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_callidescope_core_src_modules_comparison_comparison_service_ts
@@ -22414,16 +22813,20 @@ graph LR
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_callidescope_module_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_callidescope_service_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_callidescope_types_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_module_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_service_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_callidescope_types_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_constants_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts
+  file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_types_ts --> file_callidescope_core_src_modules_callidescope_modules_call_stacks_call_stacks_types_ts
   file_callidescope_core_src_modules_comparison_modules_side_measurement_side_measurement_types_ts --> file_callidescope_core_src_modules_comparison_comparison_types_ts
   file_callidescope_core_src_modules_program_compiler_host_service_unit_test_ts --> file_callidescope_core_src_modules_program_compiler_host_service_ts
@@ -22452,12 +22855,23 @@ graph LR
   file_callidescope_core_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_signatures_signatures_service_unit_test_ts --> file_callidescope_core_testing_programs_ts
   file_callidescope_core_src_modules_signatures_signatures_types_ts --> file_callidescope_core_src_modules_callables_callables_types_ts
+  file_callidescope_core_src_modules_workspace_file_filter_service_ts --> file_callidescope_core_src_modules_workspace_workspace_constants_ts
   file_callidescope_core_src_modules_workspace_file_filter_service_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
   file_callidescope_core_src_modules_workspace_file_filter_service_ts --> file_callidescope_core_src_modules_workspace_workspace_types_ts
   file_callidescope_core_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_file_filter_service_ts
   file_callidescope_core_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
   file_callidescope_core_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_workspace_types_ts
   file_callidescope_core_src_modules_workspace_file_filter_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts --> file_callidescope_core_src_modules_workspace_workspace_module_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts --> file_callidescope_core_src_modules_workspace_file_filter_service_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_types_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts --> file_callidescope_core_src_modules_workspace_workspace_types_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_types_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_service_unit_test_ts --> file_callidescope_core_src_modules_workspace_workspace_module_ts
+  file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_types_ts --> file_callidescope_core_src_modules_workspace_workspace_types_ts
   file_callidescope_core_src_modules_workspace_workspace_module_ts --> file_callidescope_core_src_modules_workspace_file_filter_service_ts
   file_callidescope_core_src_modules_workspace_workspace_module_ts --> file_callidescope_core_src_modules_workspace_workspace_service_ts
   file_callidescope_core_src_modules_workspace_workspace_service_ts --> file_callidescope_core_src_modules_program_program_constants_ts
@@ -22494,6 +22908,7 @@ graph LR
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_classes_classes_module_ts
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_program_program_module_ts
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_signatures_signatures_module_ts
+  file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_workspace_workspace_module_ts
   file_callidescope_core_testing_programs_ts --> file_callidescope_core_src_modules_callables_callable_identity_service_ts
   file_callidescope_core_testing_programs_ts --> file_callidescope_core_src_modules_callables_callables_service_ts
@@ -22566,7 +22981,6 @@ graph LR
   file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_constants_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_types_ts
-  file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_configuration_constants_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_service_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_ts
@@ -22656,12 +23070,12 @@ graph LR
   file_callidescope_nx_src_modules_compare_task_compare_task_service_ts --> file_callidescope_nx_src_modules_compare_task_compare_task_types_ts
   file_callidescope_nx_src_modules_compare_task_compare_task_service_ts --> file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_callidescope_nx_src_modules_compare_task_compare_task_service_ts --> file_callidescope_nx_src_modules_options_options_service_ts
-  file_callidescope_nx_src_modules_compare_task_compare_task_service_ts --> file_callidescope_nx_src_modules_plugin_plugin_constants_ts
   file_callidescope_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_callidescope_nx_src_modules_compare_task_compare_task_service_ts
   file_callidescope_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_callidescope_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_callidescope_nx_src_modules_options_options_service_ts
   file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts --> file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
+  file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_callidescope_nx_src_modules_options_options_constants_ts
   file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_callidescope_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_callidescope_nx_src_modules_measure_task_measure_task_module_ts --> file_callidescope_nx_src_modules_measure_task_measure_task_service_ts
   file_callidescope_nx_src_modules_measure_task_measure_task_module_ts --> file_callidescope_nx_src_modules_options_options_module_ts
@@ -22685,6 +23099,16 @@ graph LR
   file_callidescope_nx_src_modules_options_options_service_ts --> file_callidescope_nx_src_modules_options_options_types_ts
   file_callidescope_nx_src_modules_options_options_service_unit_test_ts --> file_callidescope_nx_src_modules_options_options_constants_ts
   file_callidescope_nx_src_modules_options_options_service_unit_test_ts --> file_callidescope_nx_src_modules_options_options_service_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_module_ts --> file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_callidescope_nx_src_modules_options_options_constants_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_callidescope_nx_src_modules_options_options_types_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_types_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_callidescope_nx_src_modules_plugin_plugin_constants_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts --> file_callidescope_nx_src_modules_plugin_plugin_types_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts --> file_callidescope_nx_src_modules_options_options_types_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_plugin_types_ts
+  file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_types_ts --> file_callidescope_nx_src_modules_options_options_types_ts
   file_callidescope_nx_src_modules_plugin_modules_publish_publish_module_ts --> file_callidescope_nx_src_modules_plugin_modules_publish_publish_service_ts
   file_callidescope_nx_src_modules_plugin_modules_publish_publish_module_ts --> file_callidescope_nx_src_modules_plugin_modules_verdict_verdict_module_ts
   file_callidescope_nx_src_modules_plugin_modules_publish_publish_service_ts --> file_callidescope_nx_src_modules_plugin_modules_publish_publish_types_ts
@@ -22708,6 +23132,7 @@ graph LR
   file_callidescope_nx_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_plugin_constants_ts
   file_callidescope_nx_src_modules_plugin_modules_verdict_verdict_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_plugin_types_ts
   file_callidescope_nx_src_modules_plugin_plugin_module_ts --> file_callidescope_nx_src_modules_options_options_module_ts
+  file_callidescope_nx_src_modules_plugin_plugin_module_ts --> file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_module_ts
   file_callidescope_nx_src_modules_plugin_plugin_module_ts --> file_callidescope_nx_src_modules_plugin_modules_publish_publish_module_ts
   file_callidescope_nx_src_modules_plugin_plugin_module_ts --> file_callidescope_nx_src_modules_plugin_modules_report_outputs_report_outputs_module_ts
   file_callidescope_nx_src_modules_plugin_plugin_module_ts --> file_callidescope_nx_src_modules_plugin_modules_targets_targets_module_ts
@@ -22717,13 +23142,14 @@ graph LR
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_options_options_constants_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_options_options_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_options_options_types_ts
+  file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_plugin_modules_report_outputs_report_outputs_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_plugin_modules_verdict_verdict_service_ts
-  file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_plugin_plugin_constants_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_plugin_plugin_types_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_ts --> file_callidescope_nx_src_modules_projects_projects_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_callidescope_nx_src_modules_options_options_service_ts
+  file_callidescope_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_modules_inferred_projects_inferred_projects_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_modules_report_outputs_report_outputs_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_callidescope_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_callidescope_nx_src_modules_plugin_modules_verdict_verdict_service_ts
@@ -22872,11 +23298,9 @@ graph LR
   file_callidescope_output_testing_modules_ts --> file_callidescope_output_src_modules_output_markdown_output_markdown_module_ts
   file_callidescope_output_testing_modules_ts --> file_callidescope_output_src_modules_project_reports_project_reports_module_ts
   file_callidescope_output_testing_modules_ts --> file_callidescope_output_src_modules_report_report_module_ts
-  file_codependix_cli_src_codependix_cli_main_end_to_end_test_ts --> file_codependix_cli_src_codependix_cli_constants_ts
   file_codependix_cli_src_codependix_cli_main_ts --> file_codependix_cli_src_codependix_cli_constants_ts
   file_codependix_cli_src_codependix_cli_main_ts --> file_codependix_cli_src_codependix_cli_module_ts
   file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_codependix_cli_command_ts
-  file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_codependix_cli_constants_ts
   file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_modules_compare_compare_module_ts
   file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_modules_measure_measure_module_ts
   file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_modules_path_path_module_ts
@@ -22892,7 +23316,9 @@ graph LR
   file_codependix_cli_src_modules_path_path_command_integration_test_ts --> file_codependix_cli_src_modules_path_path_command_ts
   file_codependix_cli_src_modules_path_path_command_unit_test_ts --> file_codependix_cli_src_modules_path_path_command_ts
   file_codependix_cli_src_modules_path_path_module_ts --> file_codependix_cli_src_modules_path_path_command_ts
+  file_codependix_cli_testing_codependix_cli_loading_packed_test_ts --> file_codependix_cli_testing_packed_workspace_ts
   file_codependix_cli_testing_codependix_cli_command_unit_test_ts --> file_codependix_cli_src_codependix_cli_command_ts
+  file_codependix_cli_testing_codependix_cli_packed_test_ts --> file_codependix_cli_testing_packed_workspace_ts
   file_codependix_core_src_index_unit_test_ts --> file_codependix_core_src_index_ts
   file_codependix_core_src_modules_module_graph_module_graph_module_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_module_graph_module_graph_service_ts --> file_codependix_core_src_modules_module_graph_module_graph_constants_ts
@@ -22907,58 +23333,12 @@ graph LR
   file_codependix_core_src_modules_neighborhood_neighborhood_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_neighborhood_neighborhood_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_module_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_nestjs_project_nestjs_project_module_ts --> file_codependix_core_src_modules_project_files_project_files_module_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_synthetic_module_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_constants_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_types_ts
-  file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_types_ts
-  file_codependix_core_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
   file_codependix_core_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_codependix_core_testing_codependix_nestjs_modules_module_ts
-  file_codependix_core_src_modules_nestjs_project_nestjs_project_types_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
-  file_codependix_core_src_modules_project_files_project_files_module_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_project_files_project_files_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
-  file_codependix_core_src_modules_project_files_project_files_service_unit_test_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_constants_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_core_src_modules_project_files_project_files_module_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_module_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_core_src_modules_python_python_constants_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_core_src_modules_python_python_types_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts
-  file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_python_python_types_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_module_ts --> file_codependix_core_src_modules_project_files_project_files_module_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_module_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_core_src_modules_python_python_constants_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_core_src_modules_python_python_types_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_unit_test_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_python_modules_python_project_python_project_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts
-  file_codependix_core_src_modules_python_python_module_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_module_ts
-  file_codependix_core_src_modules_python_python_module_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_module_ts
-  file_codependix_core_src_modules_python_python_module_ts --> file_codependix_core_src_modules_python_python_service_ts
-  file_codependix_core_src_modules_python_python_service_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_codependix_core_src_modules_python_python_service_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts
-  file_codependix_core_src_modules_python_python_service_ts --> file_codependix_core_src_modules_python_python_types_ts
-  file_codependix_core_src_modules_python_python_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_codependix_core_src_modules_python_python_service_unit_test_ts --> file_codependix_core_src_modules_python_modules_python_project_python_project_service_ts
-  file_codependix_core_src_modules_python_python_service_unit_test_ts --> file_codependix_core_src_modules_python_python_service_ts
-  file_codependix_core_src_modules_python_python_service_unit_test_ts --> file_codependix_core_src_modules_python_python_types_ts
-  file_codependix_core_src_modules_python_python_types_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_module_ts
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_module_ts
@@ -22970,14 +23350,14 @@ graph LR
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_ts
+  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_constants_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_module_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_module_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_module_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts
-  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
+  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_ts
-  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_constants_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
@@ -22987,7 +23367,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_python_python_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts
@@ -22999,8 +23378,8 @@ graph LR
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
-  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
+  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_module_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_module_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
@@ -23013,7 +23392,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
-  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_constants_ts
@@ -23068,14 +23446,12 @@ graph LR
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
-  file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_module_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_module_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_module_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
-  file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_run_modules_comparison_comparison_constants_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
@@ -23087,7 +23463,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_constants_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
-  file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_comparison_comparison_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
@@ -23097,7 +23472,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_service_ts
-  file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_testing_measured_workspace_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_codependix_core_testing_project_graph_ts
   file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
@@ -23137,7 +23511,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_python_python_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
@@ -23145,8 +23518,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_codependix_core_src_modules_run_modules_graph_run_graph_run_constants_ts
@@ -23156,7 +23527,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_python_python_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_graph_run_constants_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
@@ -23165,43 +23535,35 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_module_graph_module_graph_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_module_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_python_python_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_module_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_typescript_typescript_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_types_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_python_python_service_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_python_python_types_ts
+  file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
+  file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_constants_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_python_python_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
-  file_codependix_core_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_types_ts
   file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
@@ -23224,7 +23586,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_python_python_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
@@ -23232,8 +23593,6 @@ graph LR
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_path_query_path_query_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
-  file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
-  file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_types_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
   file_codependix_core_src_modules_run_modules_run_context_run_context_module_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_module_ts
   file_codependix_core_src_modules_run_modules_run_context_run_context_module_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_service_ts
@@ -23268,36 +23627,6 @@ graph LR
   file_codependix_core_src_modules_run_run_service_unit_test_ts --> file_codependix_core_src_modules_run_run_constants_ts
   file_codependix_core_src_modules_run_run_service_unit_test_ts --> file_codependix_core_src_modules_run_run_service_ts
   file_codependix_core_src_modules_run_run_types_ts --> file_codependix_core_src_modules_run_modules_graph_run_graph_run_types_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_codependix_core_src_modules_project_files_project_files_module_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_core_src_modules_typescript_typescript_constants_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_project_files_project_files_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_core_testing_programs_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_module_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_codependix_core_src_modules_typescript_typescript_constants_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_constants_ts
-  file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
-  file_codependix_core_src_modules_typescript_typescript_module_ts --> file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts
-  file_codependix_core_src_modules_typescript_typescript_module_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
-  file_codependix_core_src_modules_typescript_typescript_module_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
-  file_codependix_core_src_modules_typescript_typescript_service_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
-  file_codependix_core_src_modules_typescript_typescript_service_ts --> file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_codependix_core_src_modules_typescript_typescript_service_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_codependix_core_src_modules_typescript_typescript_service_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
-  file_codependix_core_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_core_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_codependix_core_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_core_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_codependix_core_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_service_ts
-  file_codependix_core_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
-  file_codependix_core_src_modules_typescript_typescript_types_ts --> file_codependix_core_src_modules_project_files_project_files_types_ts
   file_codependix_core_src_side_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
   file_codependix_core_src_side_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts
   file_codependix_core_src_side_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
@@ -23310,7 +23639,6 @@ graph LR
   file_codependix_core_testing_branch_repository_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
   file_codependix_core_testing_branch_repository_ts --> file_codependix_core_testing_measured_workspace_ts
   file_codependix_core_testing_branch_repository_ts --> file_codependix_core_testing_project_graph_ts
-  file_codependix_core_testing_programs_ts --> file_codependix_core_src_modules_typescript_typescript_types_ts
   file_codependix_core_testing_project_graph_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_testing_project_graph_ts --> file_codependix_core_testing_measured_workspace_ts
   file_codependix_examples_testing_boundary_charges_integration_test_ts --> file_codependix_examples_testing_render_boundaries_boundary_boot_failures_ts
@@ -23436,6 +23764,44 @@ graph LR
   file_codependix_input_src_modules_configuration_modules_flag_resolution_flag_resolution_service_unit_test_ts --> file_codependix_input_src_modules_configuration_modules_flag_resolution_flag_resolution_service_ts
   file_codependix_input_src_modules_input_input_module_ts --> file_codependix_input_src_modules_input_input_service_ts
   file_codependix_input_src_modules_input_input_service_unit_test_ts --> file_codependix_input_src_modules_input_input_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_module_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_module_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_module_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_types_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_classes_module_classes_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_types_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_module_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_module_ts --> file_codependix_input_src_modules_typescript_typescript_module_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_types_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_constants_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts --> file_codependix_input_src_modules_typescript_typescript_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_module_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_service_ts
+  file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_types_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_module_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_module_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_module_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_module_ts --> file_codependix_input_src_modules_project_files_project_files_module_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_module_ts --> file_codependix_input_src_modules_typescript_typescript_module_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_constants_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_types_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts --> file_codependix_input_src_modules_typescript_typescript_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_module_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_modules_module_declarations_module_declarations_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_nestjs_source_nestjs_source_types_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_project_files_project_files_module_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_module_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_service_ts
+  file_codependix_input_src_modules_nestjs_source_nestjs_source_types_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
   file_codependix_input_src_modules_override_resolution_override_resolution_module_ts --> file_codependix_input_src_modules_override_resolution_override_resolution_service_ts
   file_codependix_input_src_modules_override_resolution_override_resolution_service_ts --> file_codependix_input_src_modules_configuration_configuration_types_ts
   file_codependix_input_src_modules_override_resolution_override_resolution_service_ts --> file_codependix_input_src_modules_override_resolution_override_resolution_constants_ts
@@ -23443,6 +23809,118 @@ graph LR
   file_codependix_input_src_modules_override_resolution_override_resolution_service_unit_test_ts --> file_codependix_input_src_modules_configuration_configuration_types_ts
   file_codependix_input_src_modules_override_resolution_override_resolution_service_unit_test_ts --> file_codependix_input_src_modules_override_resolution_override_resolution_service_ts
   file_codependix_input_src_modules_override_resolution_override_resolution_types_ts --> file_codependix_input_src_modules_configuration_configuration_types_ts
+  file_codependix_input_src_modules_project_files_project_files_module_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_project_files_project_files_service_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_project_files_project_files_service_unit_test_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_constants_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_input_src_modules_project_files_project_files_module_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_module_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_input_src_modules_python_python_constants_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_codependix_input_src_modules_python_python_types_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts
+  file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_python_python_types_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_module_ts --> file_codependix_input_src_modules_project_files_project_files_module_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_module_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_input_src_modules_python_python_constants_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_input_src_modules_python_python_types_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_unit_test_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_python_modules_python_project_python_project_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts
+  file_codependix_input_src_modules_python_python_module_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_module_ts
+  file_codependix_input_src_modules_python_python_module_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_module_ts
+  file_codependix_input_src_modules_python_python_module_ts --> file_codependix_input_src_modules_python_python_service_ts
+  file_codependix_input_src_modules_python_python_service_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_python_python_service_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
+  file_codependix_input_src_modules_python_python_service_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts
+  file_codependix_input_src_modules_python_python_service_ts --> file_codependix_input_src_modules_python_python_types_ts
+  file_codependix_input_src_modules_python_python_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
+  file_codependix_input_src_modules_python_python_service_unit_test_ts --> file_codependix_input_src_modules_python_modules_python_project_python_project_service_ts
+  file_codependix_input_src_modules_python_python_service_unit_test_ts --> file_codependix_input_src_modules_python_python_service_ts
+  file_codependix_input_src_modules_python_python_service_unit_test_ts --> file_codependix_input_src_modules_python_python_types_ts
+  file_codependix_input_src_modules_python_python_types_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_codependix_input_src_modules_project_files_project_files_module_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_project_files_project_files_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_codependix_input_testing_programs_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_constants_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_module_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_module_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_types_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_inert_factories_inert_factories_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_types_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_constants_ts
+  file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_typescript_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts
+  file_codependix_input_src_modules_typescript_typescript_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_module_ts
+  file_codependix_input_src_modules_typescript_typescript_module_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
+  file_codependix_input_src_modules_typescript_typescript_module_ts --> file_codependix_input_src_modules_typescript_typescript_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_src_modules_typescript_typescript_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_modules_typescript_compiler_typescript_compiler_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_loader_typescript_loader_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_input_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_service_ts
+  file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
+  file_codependix_input_src_modules_typescript_typescript_types_ts --> file_codependix_input_src_modules_project_files_project_files_types_ts
+  file_codependix_input_testing_programs_ts --> file_codependix_input_src_modules_typescript_typescript_types_ts
   file_codependix_interface_src_index_unit_test_ts --> file_codependix_interface_src_index_ts
   file_codependix_interface_src_modules_codependix_interface_codependix_comparison_types_ts --> file_codependix_interface_src_modules_codependix_interface_codependix_interface_types_ts
   file_codependix_interface_src_modules_codependix_interface_codependix_graphs_types_ts --> file_codependix_interface_src_modules_codependix_interface_codependix_interface_types_ts
@@ -23496,7 +23974,6 @@ graph LR
   file_codependix_nx_src_modules_compare_task_compare_task_module_ts --> file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts
   file_codependix_nx_src_modules_compare_task_compare_task_module_ts --> file_codependix_nx_src_modules_plugin_plugin_module_ts
   file_codependix_nx_src_modules_compare_task_compare_task_service_ts --> file_codependix_nx_src_modules_compare_task_compare_task_types_ts
-  file_codependix_nx_src_modules_compare_task_compare_task_service_ts --> file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
   file_codependix_nx_src_modules_compare_task_compare_task_service_ts --> file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_codependix_nx_src_modules_compare_task_compare_task_service_ts --> file_codependix_nx_src_modules_plugin_plugin_service_ts
   file_codependix_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_codependix_nx_src_modules_compare_task_compare_task_service_ts
@@ -23506,10 +23983,6 @@ graph LR
   file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
   file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
   file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_codependix_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
-  file_codependix_nx_src_modules_gate_gate_transpiler_utilities_ts --> file_codependix_nx_src_modules_gate_gate_constants_ts
-  file_codependix_nx_src_modules_gate_gate_transpiler_utilities_ts --> file_codependix_nx_src_modules_gate_gate_types_ts
-  file_codependix_nx_src_modules_gate_gate_transpiler_utilities_unit_test_ts --> file_codependix_nx_src_modules_gate_gate_transpiler_utilities_ts
-  file_codependix_nx_src_modules_gate_gate_transpiler_utilities_unit_test_ts --> file_codependix_nx_src_modules_gate_gate_constants_ts
   file_codependix_nx_src_modules_gate_gate_module_ts --> file_codependix_nx_src_modules_gate_gate_service_ts
   file_codependix_nx_src_modules_gate_gate_module_ts --> file_codependix_nx_src_modules_plugin_plugin_module_ts
   file_codependix_nx_src_modules_gate_gate_service_ts --> file_codependix_nx_src_modules_gate_gate_constants_ts
@@ -23518,7 +23991,6 @@ graph LR
   file_codependix_nx_src_modules_gate_gate_service_unit_test_ts --> file_codependix_nx_src_modules_gate_gate_service_ts
   file_codependix_nx_src_modules_gate_gate_service_unit_test_ts --> file_codependix_nx_src_modules_plugin_plugin_module_ts
   file_codependix_nx_src_modules_gate_gate_service_unit_test_ts --> file_codependix_nx_testing_run_spies_ts
-  file_codependix_nx_src_modules_gate_gate_types_ts --> file_codependix_nx_src_modules_gate_gate_constants_ts
   file_codependix_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_codependix_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_codependix_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codependix_nx_src_modules_plugin_plugin_constants_ts
   file_codependix_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codependix_nx_src_modules_plugin_plugin_types_ts
@@ -23538,7 +24010,6 @@ graph LR
   file_codependix_nx_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_codependix_nx_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_ts
   file_codependix_nx_src_modules_plugin_modules_tsconfig_inputs_tsconfig_inputs_service_unit_test_ts --> file_codependix_nx_src_modules_plugin_plugin_types_ts
   file_codependix_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codependix_nx_src_codependix_nx_module_ts
-  file_codependix_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codependix_nx_src_modules_gate_gate_transpiler_utilities_ts
   file_codependix_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codependix_nx_src_modules_plugin_plugin_constants_ts
   file_codependix_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codependix_nx_src_modules_plugin_plugin_service_ts
   file_codependix_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codependix_nx_src_modules_plugin_plugin_types_ts
@@ -23643,12 +24114,10 @@ graph LR
   file_codependix_output_src_modules_reporting_reporting_service_unit_test_ts --> file_codependix_output_src_modules_boundary_report_boundary_report_service_ts
   file_codependix_output_src_modules_reporting_reporting_service_unit_test_ts --> file_codependix_output_src_modules_boundary_report_boundary_report_types_ts
   file_codependix_output_src_modules_reporting_reporting_service_unit_test_ts --> file_codependix_output_src_modules_reporting_reporting_service_ts
-  file_codometer_cli_src_codometer_cli_main_end_to_end_test_ts --> file_codometer_cli_src_codometer_cli_constants_ts
   file_codometer_cli_src_codometer_cli_main_end_to_end_test_ts --> file_codometer_cli_testing_fixture_tree_ts
   file_codometer_cli_src_codometer_cli_main_ts --> file_codometer_cli_src_codometer_cli_constants_ts
   file_codometer_cli_src_codometer_cli_main_ts --> file_codometer_cli_src_codometer_cli_module_ts
   file_codometer_cli_src_codometer_cli_main_ts --> file_codometer_cli_src_modules_measure_measure_utilities_ts
-  file_codometer_cli_src_codometer_cli_module_ts --> file_codometer_cli_src_codometer_cli_constants_ts
   file_codometer_cli_src_codometer_cli_module_ts --> file_codometer_cli_src_modules_compare_compare_module_ts
   file_codometer_cli_src_codometer_cli_module_ts --> file_codometer_cli_src_modules_configuration_configuration_module_ts
   file_codometer_cli_src_codometer_cli_module_ts --> file_codometer_cli_src_modules_measure_measure_module_ts
@@ -23672,6 +24141,7 @@ graph LR
   file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_changes_service_ts
   file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_module_ts
   file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_module_ts
+  file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_module_ts
   file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_modules_classification_classification_module_ts
   file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_modules_items_items_module_ts
   file_codometer_core_src_modules_changes_changes_module_ts --> file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_module_ts
@@ -23682,15 +24152,17 @@ graph LR
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_changes_types_ts
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
+  file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_classification_classification_service_ts
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_items_items_service_ts
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts
-  file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_constants_ts
   file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
+  file_codometer_core_src_modules_changes_changes_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_types_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_changes_constants_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_changes_service_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_service_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
+  file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_classification_classification_service_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_items_items_service_ts
   file_codometer_core_src_modules_changes_changes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts
@@ -23710,14 +24182,37 @@ graph LR
   file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_side_measurement_side_measurement_types_ts
   file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts --> file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_types_ts
   file_codometer_core_src_modules_changes_modules_branch_measurement_branch_measurement_types_ts --> file_codometer_core_src_modules_changes_modules_side_measurement_side_measurement_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_baseline_service_integration_test_ts --> file_codometer_core_testing_change_report_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_constants_ts --> file_codometer_core_src_modules_changes_changes_constants_ts
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_module_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_integration_test_ts --> file_codometer_core_testing_change_report_ts
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_constants_ts
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_types_ts
-  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_constants_ts
-  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_constants_ts
   file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_service_ts
-  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_types_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_bundle_sizes_types_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_constants_ts --> file_codometer_core_src_modules_changes_changes_constants_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_module_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_module_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_module_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_module_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_module_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_constants_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_project_reports_project_reports_types_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_module_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_module_ts --> file_codometer_core_src_modules_run_modules_destinations_destinations_module_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_constants_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_types_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts --> file_codometer_core_src_modules_run_modules_destinations_destinations_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_ts
+  file_codometer_core_src_modules_changes_modules_bundle_sizes_modules_report_locations_report_locations_service_unit_test_ts --> file_codometer_core_src_modules_run_modules_destinations_destinations_service_ts
   file_codometer_core_src_modules_changes_modules_classification_classification_folders_service_integration_test_ts --> file_codometer_core_testing_branch_scenario_ts
   file_codometer_core_src_modules_changes_modules_classification_classification_identity_service_integration_test_ts --> file_codometer_core_testing_branch_scenario_ts
   file_codometer_core_src_modules_changes_modules_classification_classification_module_ts --> file_codometer_core_src_modules_changes_modules_classification_classification_service_ts
@@ -23843,7 +24338,6 @@ graph LR
   file_codometer_core_src_modules_changes_modules_items_items_module_ts --> file_codometer_core_src_modules_syntax_syntax_module_ts
   file_codometer_core_src_modules_changes_modules_items_items_service_ts --> file_codometer_core_src_modules_changes_modules_items_items_types_ts
   file_codometer_core_src_modules_changes_modules_items_items_service_ts --> file_codometer_core_src_modules_changes_modules_items_modules_names_names_service_ts
-  file_codometer_core_src_modules_changes_modules_items_items_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_constants_ts
   file_codometer_core_src_modules_changes_modules_items_items_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
   file_codometer_core_src_modules_changes_modules_items_items_service_ts --> file_codometer_core_src_modules_syntax_syntax_constants_ts
   file_codometer_core_src_modules_changes_modules_items_items_service_ts --> file_codometer_core_src_modules_syntax_syntax_service_ts
@@ -23872,7 +24366,6 @@ graph LR
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_module_ts --> file_codometer_core_src_modules_measure_modules_source_scope_source_scope_module_ts
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_codometer_core_src_modules_changes_changes_constants_ts
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_types_ts
-  file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_constants_ts
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_types_ts
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_ts --> file_codometer_core_src_modules_changes_modules_side_measurement_side_measurement_types_ts
@@ -23882,7 +24375,7 @@ graph LR
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_service_unit_test_ts --> file_codometer_core_src_modules_measure_modules_source_scope_source_scope_service_ts
   file_codometer_core_src_modules_changes_modules_project_metrics_project_metrics_types_ts --> file_codometer_core_src_modules_changes_modules_side_measurement_side_measurement_types_ts
   file_codometer_core_src_modules_changes_modules_projects_projects_module_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
-  file_codometer_core_src_modules_changes_modules_projects_projects_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_constants_ts
+  file_codometer_core_src_modules_changes_modules_projects_projects_service_integration_test_ts --> file_codometer_core_testing_change_report_ts
   file_codometer_core_src_modules_changes_modules_projects_projects_service_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_types_ts
   file_codometer_core_src_modules_changes_modules_projects_projects_service_unit_test_ts --> file_codometer_core_src_modules_changes_modules_projects_projects_service_ts
   file_codometer_core_src_modules_changes_modules_side_measurement_side_measurement_module_ts --> file_codometer_core_src_modules_changes_modules_side_measurement_side_measurement_service_ts
@@ -24127,6 +24620,7 @@ graph LR
   file_codometer_core_src_modules_languages_modules_pattern_languages_pattern_languages_types_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_types_ts
   file_codometer_core_src_modules_languages_modules_python_python_constants_ts --> file_codometer_core_src_modules_languages_modules_python_python_types_ts
   file_codometer_core_src_modules_languages_modules_python_python_module_ts --> file_codometer_core_src_modules_languages_modules_python_python_service_ts
+  file_codometer_core_src_modules_languages_modules_python_python_service_integration_test_ts --> file_codometer_core_src_modules_languages_modules_python_python_service_ts
   file_codometer_core_src_modules_languages_modules_python_python_service_ts --> file_codometer_core_src_modules_languages_modules_python_python_constants_ts
   file_codometer_core_src_modules_languages_modules_python_python_service_ts --> file_codometer_core_src_modules_languages_modules_python_python_types_ts
   file_codometer_core_src_modules_languages_modules_python_python_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_python_python_constants_ts
@@ -24418,15 +24912,75 @@ graph LR
   file_codometer_nx_src_modules_compare_task_compare_task_service_ts --> file_codometer_nx_src_modules_compare_task_compare_task_types_ts
   file_codometer_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_codometer_nx_src_modules_compare_task_compare_task_service_ts
   file_codometer_nx_src_modules_measure_task_measure_task_module_ts --> file_codometer_nx_src_modules_measure_task_measure_task_service_ts
+  file_codometer_nx_src_modules_measure_task_measure_task_module_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts
   file_codometer_nx_src_modules_measure_task_measure_task_service_ts --> file_codometer_nx_src_modules_measure_task_measure_task_types_ts
   file_codometer_nx_src_modules_measure_task_measure_task_service_ts --> file_codometer_nx_src_modules_options_options_constants_ts
+  file_codometer_nx_src_modules_measure_task_measure_task_service_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
   file_codometer_nx_src_modules_measure_task_measure_task_service_unit_test_ts --> file_codometer_nx_src_modules_measure_task_measure_task_service_ts
   file_codometer_nx_src_modules_measure_task_measure_task_service_unit_test_ts --> file_codometer_nx_src_modules_measure_task_measure_task_types_ts
+  file_codometer_nx_src_modules_measure_task_measure_task_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
   file_codometer_nx_src_modules_measure_task_measure_task_service_unit_test_ts --> file_codometer_nx_testing_run_spies_ts
   file_codometer_nx_src_modules_options_options_module_ts --> file_codometer_nx_src_modules_options_options_service_ts
   file_codometer_nx_src_modules_options_options_service_ts --> file_codometer_nx_src_modules_options_options_constants_ts
   file_codometer_nx_src_modules_options_options_service_ts --> file_codometer_nx_src_modules_options_options_types_ts
   file_codometer_nx_src_modules_options_options_service_unit_test_ts --> file_codometer_nx_src_modules_options_options_service_ts
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_module_ts --> file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_ts --> file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_types_ts
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_unit_test_ts --> file_codometer_nx_testing_fake_workspace_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_module_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_constants_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_types_ts --> file_codometer_nx_src_modules_options_options_types_ts
+  file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_types_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_constants_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_module_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_module_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_constants_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_codometer_nx_testing_fake_workspace_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_codometer_nx_src_modules_options_options_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_constants_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_module_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_module_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_options_options_constants_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_options_options_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_plugin_constants_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_options_options_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_options_options_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_types_ts --> file_codometer_nx_src_modules_options_options_types_ts
+  file_codometer_nx_src_modules_plugin_modules_targets_targets_types_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codometer_nx_src_codometer_nx_module_ts
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codometer_nx_src_modules_plugin_plugin_constants_ts
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_ts --> file_codometer_nx_src_modules_plugin_plugin_service_ts
@@ -24434,17 +24988,33 @@ graph LR
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_codometer_nx_src_modules_plugin_plugin_context_utilities_ts
   file_codometer_nx_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_codometer_nx_src_modules_plugin_plugin_service_ts
   file_codometer_nx_src_modules_plugin_plugin_module_ts --> file_codometer_nx_src_modules_options_options_module_ts
+  file_codometer_nx_src_modules_plugin_plugin_module_ts --> file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_module_ts
+  file_codometer_nx_src_modules_plugin_plugin_module_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_module_ts
   file_codometer_nx_src_modules_plugin_plugin_module_ts --> file_codometer_nx_src_modules_plugin_plugin_service_ts
   file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_options_options_service_ts
-  file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_options_options_types_ts
-  file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_plugin_plugin_constants_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_types_ts
   file_codometer_nx_src_modules_plugin_plugin_service_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
   file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_options_options_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_plugin_service_ts
   file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_plugin_plugin_types_ts
+  file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
   file_codometer_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_codometer_nx_testing_fake_workspace_ts
   file_codometer_nx_src_modules_plugin_plugin_types_ts --> file_codometer_nx_src_modules_options_options_types_ts
   file_codometer_nx_src_modules_plugin_plugin_types_ts --> file_codometer_nx_src_modules_plugin_plugin_constants_ts
+  file_codometer_nx_src_modules_weighed_files_weighed_files_constants_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_types_ts
+  file_codometer_nx_src_modules_weighed_files_weighed_files_module_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
+  file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_constants_ts
+  file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_types_ts
+  file_codometer_nx_src_modules_weighed_files_weighed_files_service_unit_test_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
+  file_codometer_nx_src_modules_weighed_files_weighed_files_service_unit_test_ts --> file_codometer_nx_testing_fake_workspace_ts
+  file_codometer_nx_testing_run_spies_ts --> file_codometer_nx_src_modules_weighed_files_weighed_files_service_ts
   file_codometer_output_src_index_unit_test_ts --> file_codometer_output_src_index_ts
   file_codometer_output_src_modules_delivery_delivery_constants_ts --> file_codometer_output_src_modules_delivery_modules_markdown_markdown_types_ts
   file_codometer_output_src_modules_delivery_delivery_module_ts --> file_codometer_output_src_modules_delivery_delivery_service_ts
@@ -24565,13 +25135,11 @@ graph LR
   file_codometer_output_src_modules_reports_reports_module_ts --> file_codometer_output_src_modules_reports_reports_service_ts
   file_codometer_output_src_modules_reports_reports_service_ts --> file_codometer_output_src_modules_reports_reports_constants_ts
   file_codometer_output_src_modules_reports_reports_service_unit_test_ts --> file_codometer_output_src_modules_reports_reports_service_ts
-  file_coinagerie_cli_src_coinagerie_cli_main_end_to_end_test_ts --> file_coinagerie_cli_src_coinagerie_cli_constants_ts
   file_coinagerie_cli_src_coinagerie_cli_main_end_to_end_test_ts --> file_coinagerie_cli_testing_examples_ts
   file_coinagerie_cli_src_coinagerie_cli_main_end_to_end_test_ts --> file_coinagerie_cli_testing_run_command_ts
   file_coinagerie_cli_src_coinagerie_cli_main_ts --> file_coinagerie_cli_src_coinagerie_cli_constants_ts
   file_coinagerie_cli_src_coinagerie_cli_main_ts --> file_coinagerie_cli_src_coinagerie_cli_module_ts
   file_coinagerie_cli_src_coinagerie_cli_module_ts --> file_coinagerie_cli_src_coinagerie_cli_command_ts
-  file_coinagerie_cli_src_coinagerie_cli_module_ts --> file_coinagerie_cli_src_coinagerie_cli_constants_ts
   file_coinagerie_cli_src_coinagerie_cli_module_ts --> file_coinagerie_cli_src_modules_compare_compare_module_ts
   file_coinagerie_cli_src_coinagerie_cli_module_ts --> file_coinagerie_cli_src_modules_measure_measure_module_ts
   file_coinagerie_cli_src_coinagerie_cli_repl_ts --> file_coinagerie_cli_src_coinagerie_cli_module_ts
@@ -24759,13 +25327,13 @@ graph LR
   file_coinagerie_nx_src_modules_compare_task_compare_task_module_ts --> file_coinagerie_nx_src_modules_compare_task_compare_task_service_ts
   file_coinagerie_nx_src_modules_compare_task_compare_task_module_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts
   file_coinagerie_nx_src_modules_compare_task_compare_task_service_ts --> file_coinagerie_nx_src_modules_compare_task_compare_task_types_ts
-  file_coinagerie_nx_src_modules_compare_task_compare_task_service_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_constants_ts
   file_coinagerie_nx_src_modules_compare_task_compare_task_service_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_coinagerie_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_coinagerie_nx_src_modules_compare_task_compare_task_service_ts
   file_coinagerie_nx_src_modules_compare_task_compare_task_service_unit_test_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_module_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
   file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_types_ts
   file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_ts
+  file_coinagerie_nx_src_modules_compare_task_modules_affected_projects_affected_projects_service_unit_test_ts --> file_coinagerie_nx_testing_fake_workspace_ts
   file_coinagerie_nx_src_modules_measure_task_measure_task_module_ts --> file_coinagerie_nx_src_modules_measure_task_measure_task_service_ts
   file_coinagerie_nx_src_modules_measure_task_measure_task_service_ts --> file_coinagerie_nx_src_modules_measure_task_measure_task_types_ts
   file_coinagerie_nx_src_modules_measure_task_measure_task_service_ts --> file_coinagerie_nx_src_modules_options_options_constants_ts
@@ -24774,18 +25342,11 @@ graph LR
   file_coinagerie_nx_src_modules_options_options_service_ts --> file_coinagerie_nx_src_modules_options_options_constants_ts
   file_coinagerie_nx_src_modules_options_options_service_ts --> file_coinagerie_nx_src_modules_options_options_types_ts
   file_coinagerie_nx_src_modules_options_options_service_unit_test_ts --> file_coinagerie_nx_src_modules_options_options_service_ts
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_module_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_constants_ts
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
-  file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_unit_test_ts --> file_coinagerie_nx_testing_fake_workspace_ts
-  file_coinagerie_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_module_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_module_ts --> file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_coinagerie_nx_src_modules_options_options_constants_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_coinagerie_nx_src_modules_options_options_types_ts
-  file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_coinagerie_nx_src_modules_plugin_plugin_constants_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts --> file_coinagerie_nx_src_modules_plugin_plugin_types_ts
-  file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_plugin_types_ts
   file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_coinagerie_nx_testing_fake_workspace_ts
@@ -24802,7 +25363,6 @@ graph LR
   file_coinagerie_nx_src_modules_plugin_plugin_service_ts --> file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_coinagerie_nx_src_modules_plugin_plugin_service_ts --> file_coinagerie_nx_src_modules_plugin_plugin_types_ts
   file_coinagerie_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_coinagerie_nx_src_modules_options_options_service_ts
-  file_coinagerie_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_modules_ignored_files_ignored_files_service_ts
   file_coinagerie_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_modules_targets_targets_service_ts
   file_coinagerie_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_coinagerie_nx_src_modules_plugin_plugin_service_ts
   file_coinagerie_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_coinagerie_nx_testing_fake_workspace_ts
@@ -24864,10 +25424,8 @@ graph LR
   file_coinagerie_output_src_modules_reconciliation_reconciliation_module_ts --> file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts
   file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts --> file_coinagerie_output_src_modules_reconciliation_reconciliation_types_ts
   file_coinagerie_output_src_modules_reconciliation_reconciliation_service_unit_test_ts --> file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts
-  file_compliance_src_compliance_main_end_to_end_test_ts --> file_compliance_src_compliance_constants_ts
   file_compliance_src_compliance_main_ts --> file_compliance_src_compliance_constants_ts
   file_compliance_src_compliance_main_ts --> file_compliance_src_compliance_module_ts
-  file_compliance_src_compliance_module_ts --> file_compliance_src_compliance_constants_ts
   file_compliance_src_compliance_module_ts --> file_compliance_src_modules_audit_files_audit_files_module_ts
   file_compliance_src_compliance_module_ts --> file_compliance_src_modules_issue_issue_module_ts
   file_compliance_src_compliance_module_ts --> file_compliance_src_modules_organization_project_organization_project_module_ts
@@ -25234,9 +25792,7 @@ graph LR
   file_configuration_configuration_codependix_config_ts --> file_configuration_ic_suite_codependix_config_ts
   file_configuration_eslint_config_ts --> file_configuration_typescript_types_eslint_plugin_better_max_params_index_d_ts
   file_configuration_ic_suite_codometer_config_ts --> file_configuration_ic_suite_codometer_changes_config_ts
-  file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_end_to_end_test_ts --> file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_ts --> file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts
-  file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___module_ts --> file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_callidescope_config_ts --> file_configuration_ic_suite_callidescope_config_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codometer_config_ts --> file_configuration_ic_suite_codometer_config_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_eslint_config_ts --> file_configuration_eslint_config_ts
@@ -25262,7 +25818,6 @@ graph LR
   file_configuration_ic_suite_conformetry_templates_tanstack_route___name___integration_test_tsx --> file_configuration_ic_suite_conformetry_templates_tanstack_route___name___tsx
   file_configuration_repository_commitlint_config_ts --> file_configuration_repository_conventional_config_d_cts
   file_configuration_typescript_vitest_react_config_ts --> file_configuration_typescript_vitest_config_ts
-  file_conformetry_cli_src_conformetry_cli_main_end_to_end_test_ts --> file_conformetry_cli_src_conformetry_cli_constants_ts
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_conformetry_cli_module_ts
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_modules_generate_generate_command_ts
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_modules_instances_instances_command_ts
@@ -25270,7 +25825,6 @@ graph LR
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_modules_validate_validate_command_ts
   file_conformetry_cli_src_conformetry_cli_main_ts --> file_conformetry_cli_src_conformetry_cli_constants_ts
   file_conformetry_cli_src_conformetry_cli_main_ts --> file_conformetry_cli_src_conformetry_cli_module_ts
-  file_conformetry_cli_src_conformetry_cli_module_ts --> file_conformetry_cli_src_conformetry_cli_constants_ts
   file_conformetry_cli_src_conformetry_cli_module_ts --> file_conformetry_cli_src_modules_generate_generate_module_ts
   file_conformetry_cli_src_conformetry_cli_module_ts --> file_conformetry_cli_src_modules_instances_instances_module_ts
   file_conformetry_cli_src_conformetry_cli_module_ts --> file_conformetry_cli_src_modules_templates_templates_module_ts
@@ -25321,8 +25875,10 @@ graph LR
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_unit_test_ts --> file_conformetry_core_src_modules_instance_discovery_instance_discovery_module_ts
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_unit_test_ts --> file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_ts
+  file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_unit_test_ts --> file_conformetry_core_src_modules_instance_discovery_instance_discovery_types_ts
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_unit_test_ts --> file_conformetry_core_src_modules_instance_discovery_modules_instance_group_instance_group_service_ts
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_unit_test_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_module_ts
+  file_conformetry_core_src_modules_instance_discovery_instance_discovery_service_unit_test_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_types_ts --> file_conformetry_core_src_modules_rendering_rendering_types_ts
   file_conformetry_core_src_modules_instance_discovery_instance_discovery_types_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
   file_conformetry_core_src_modules_instance_discovery_modules_instance_discovery_directories_instance_discovery_directories_module_ts --> file_conformetry_core_src_modules_instance_discovery_modules_instance_discovery_directories_instance_discovery_directories_service_ts
@@ -25364,6 +25920,7 @@ graph LR
   file_conformetry_core_src_modules_languages_languages_service_ts --> file_conformetry_core_src_modules_languages_modules_typescript_typescript_service_ts
   file_conformetry_core_src_modules_languages_languages_service_unit_test_ts --> file_conformetry_core_src_modules_languages_languages_module_ts
   file_conformetry_core_src_modules_languages_languages_service_unit_test_ts --> file_conformetry_core_src_modules_languages_languages_service_ts
+  file_conformetry_core_src_modules_languages_languages_service_unit_test_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
   file_conformetry_core_src_modules_languages_languages_service_unit_test_ts --> file_conformetry_core_testing_documents_ts
   file_conformetry_core_src_modules_languages_languages_types_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
   file_conformetry_core_src_modules_languages_modules_differences_differences_module_ts --> file_conformetry_core_src_modules_languages_modules_differences_differences_service_ts
@@ -25408,6 +25965,7 @@ graph LR
   file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_conformetry_core_src_modules_languages_modules_markdown_markdown_service_ts
   file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts
   file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
+  file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
   file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_json_json_module_ts
   file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_ts
   file_conformetry_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_jupyter_modules_jupyter_notebook_jupyter_notebook_module_ts
@@ -25460,9 +26018,11 @@ graph LR
   file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_constants_ts
   file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_types_ts
   file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts --> file_conformetry_core_src_modules_languages_modules_scoring_scoring_service_ts
+  file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_unit_test_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
   file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_differences_differences_module_ts
   file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts
   file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_scoring_scoring_module_ts
+  file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_types_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
   file_conformetry_core_src_modules_languages_modules_python_python_constants_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
   file_conformetry_core_src_modules_languages_modules_python_python_module_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_module_ts
   file_conformetry_core_src_modules_languages_modules_python_python_module_ts --> file_conformetry_core_src_modules_languages_modules_python_python_service_ts
@@ -25470,6 +26030,7 @@ graph LR
   file_conformetry_core_src_modules_languages_modules_python_python_service_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts
   file_conformetry_core_src_modules_languages_modules_python_python_service_ts --> file_conformetry_core_src_modules_languages_modules_python_python_constants_ts
   file_conformetry_core_src_modules_languages_modules_python_python_service_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
+  file_conformetry_core_src_modules_languages_modules_python_python_service_unit_test_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
   file_conformetry_core_src_modules_languages_modules_python_python_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_differences_differences_service_ts
   file_conformetry_core_src_modules_languages_modules_python_python_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_python_modules_python_bridge_python_bridge_service_ts
   file_conformetry_core_src_modules_languages_modules_python_python_service_unit_test_ts --> file_conformetry_core_src_modules_languages_modules_python_python_service_ts
@@ -25640,6 +26201,7 @@ graph LR
   file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_instance_discovery_instance_discovery_types_ts
   file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_languages_languages_service_ts
   file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_languages_languages_types_ts
+  file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_languages_modules_python_python_constants_ts
   file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_template_discovery_template_discovery_types_ts
   file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_validation_modules_files_files_service_ts
   file_conformetry_core_src_modules_validation_validation_service_ts --> file_conformetry_core_src_modules_validation_modules_runner_runner_service_ts
@@ -25753,6 +26315,8 @@ graph LR
   file_conformetry_nx_src_modules_generator_modules_bootstrap_bootstrap_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts
   file_conformetry_nx_src_modules_instances_instances_module_ts --> file_conformetry_nx_src_modules_instances_instances_service_ts
   file_conformetry_nx_src_modules_instances_instances_module_ts --> file_conformetry_nx_src_modules_scope_scope_module_ts
+  file_conformetry_nx_src_modules_instances_instances_service_integration_test_ts --> file_conformetry_nx_src_modules_plugin_plugin_types_ts
+  file_conformetry_nx_src_modules_instances_instances_service_integration_test_ts --> file_conformetry_nx_src_plugin_context_utilities_ts
   file_conformetry_nx_src_modules_instances_instances_service_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
   file_conformetry_nx_src_modules_instances_instances_service_ts --> file_conformetry_nx_src_modules_scope_scope_service_ts
   file_conformetry_nx_src_modules_instances_instances_service_unit_test_ts --> file_conformetry_nx_src_modules_instances_instances_service_ts
@@ -25769,28 +26333,41 @@ graph LR
   file_conformetry_nx_src_modules_paths_paths_module_ts --> file_conformetry_nx_src_modules_instances_instances_module_ts
   file_conformetry_nx_src_modules_paths_paths_module_ts --> file_conformetry_nx_src_modules_paths_modules_patterns_patterns_module_ts
   file_conformetry_nx_src_modules_paths_paths_module_ts --> file_conformetry_nx_src_modules_paths_paths_service_ts
+  file_conformetry_nx_src_modules_paths_paths_module_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_module_ts
   file_conformetry_nx_src_modules_paths_paths_module_ts --> file_conformetry_nx_src_modules_scope_scope_module_ts
   file_conformetry_nx_src_modules_paths_paths_service_ts --> file_conformetry_nx_src_modules_instances_instances_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_ts --> file_conformetry_nx_src_modules_paths_modules_patterns_patterns_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_ts --> file_conformetry_nx_src_modules_paths_paths_constants_ts
   file_conformetry_nx_src_modules_paths_paths_service_ts --> file_conformetry_nx_src_modules_paths_paths_types_ts
+  file_conformetry_nx_src_modules_paths_paths_service_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_ts --> file_conformetry_nx_src_modules_scope_scope_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts --> file_conformetry_nx_src_modules_instances_instances_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts --> file_conformetry_nx_src_modules_paths_modules_patterns_patterns_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts --> file_conformetry_nx_src_modules_paths_paths_module_ts
   file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts --> file_conformetry_nx_src_modules_paths_paths_service_ts
+  file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts
   file_conformetry_nx_src_modules_paths_paths_service_unit_test_ts --> file_conformetry_nx_src_modules_scope_scope_service_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_module_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts --> file_conformetry_nx_src_modules_generator_generator_constants_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_constants_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts
+  file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts --> file_conformetry_nx_src_modules_generator_generator_types_ts
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_module_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts --> file_conformetry_nx_src_modules_options_options_constants_ts
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_constants_ts
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_types_ts
+  file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_unit_test_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
   file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts
+  file_conformetry_nx_src_modules_plugin_modules_projects_projects_types_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_adapter_adapter_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_generator_generator_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_instances_instances_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_options_options_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_paths_paths_module_ts
+  file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_plugin_plugin_service_ts
   file_conformetry_nx_src_modules_plugin_plugin_module_ts --> file_conformetry_nx_src_modules_scope_scope_module_ts
@@ -25798,11 +26375,14 @@ graph LR
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_adapter_adapter_service_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_generator_generator_constants_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_generator_generator_service_ts
+  file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_generator_generator_types_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_instances_instances_service_ts
+  file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_options_options_constants_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_options_options_service_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_options_options_types_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_paths_paths_service_ts
+  file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_service_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_plugin_modules_projects_projects_service_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_plugin_plugin_constants_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_ts --> file_conformetry_nx_src_modules_plugin_plugin_types_ts
@@ -25811,7 +26391,8 @@ graph LR
   file_conformetry_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_plugin_module_ts
   file_conformetry_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_plugin_service_ts
-  file_conformetry_nx_src_modules_plugin_plugin_types_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
+  file_conformetry_nx_src_modules_plugin_plugin_service_unit_test_ts --> file_conformetry_nx_src_modules_plugin_plugin_types_ts
+  file_conformetry_nx_src_modules_plugin_plugin_types_ts --> file_conformetry_nx_src_modules_plugin_modules_cache_inputs_cache_inputs_types_ts
   file_conformetry_nx_src_modules_plugin_plugin_types_ts --> file_conformetry_nx_src_modules_plugin_plugin_constants_ts
   file_conformetry_nx_src_modules_scope_scope_module_ts --> file_conformetry_nx_src_modules_scope_scope_service_ts
   file_conformetry_nx_src_modules_scope_scope_service_ts --> file_conformetry_nx_src_modules_instances_instances_types_ts
@@ -27594,14 +28175,12 @@ graph LR
   file_integration_testing_publishing_aggregators_integration_test_ts --> file_integration_testing_mocks_ts
   file_interface_src_index_unit_test_ts --> file_interface_src_index_ts
   file_interface_src_index_unit_test_ts --> file_interface_src_modules_graphql_schema_graphql_schema_service_ts
-  file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_interface_constants_ts
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_interface_module_ts
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_modules_graphql_client_graphql_client_service_ts
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_modules_graphql_schema_graphql_schema_service_ts
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_modules_graphql_server_graphql_server_service_ts
   file_interface_src_interface_main_ts --> file_interface_src_interface_constants_ts
   file_interface_src_interface_main_ts --> file_interface_src_interface_module_ts
-  file_interface_src_interface_module_ts --> file_interface_src_interface_constants_ts
   file_interface_src_interface_module_ts --> file_interface_src_modules_graphql_client_graphql_client_module_ts
   file_interface_src_interface_module_ts --> file_interface_src_modules_graphql_schema_graphql_schema_module_ts
   file_interface_src_interface_module_ts --> file_interface_src_modules_graphql_server_graphql_server_module_ts
@@ -30876,7 +31455,9 @@ graph LR
   file_observability_src_modules_logger_logger_module_ts --> file_observability_src_modules_logger_logger_service_ts
   file_observability_src_modules_logger_logger_service_ts --> file_observability_src_modules_logger_logger_constants_ts
   file_observability_src_modules_logger_logger_service_ts --> file_observability_src_modules_logger_logger_types_ts
+  file_observability_src_modules_logger_logger_service_unit_test_ts --> file_observability_src_modules_logger_logger_constants_ts
   file_observability_src_modules_logger_logger_service_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
+  file_observability_src_modules_logger_logger_types_ts --> file_observability_src_modules_logger_logger_constants_ts
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts --> file_observability_testing_testing_module_testing_module_utilities_ts
   file_persistence_src_modules_graph_repository_graph_repository_entities_integration_test_ts --> file_persistence_src_modules_graph_repository_graph_repository_constants_ts
@@ -31881,12 +32462,9 @@ graph LR
   file_persistence_testing_database_testing_database_testing_utilities_integration_test_ts --> file_persistence_testing_database_testing_fixtures_sample_widgets_service_ts
   file_persistence_testing_database_testing_database_testing_utilities_integration_test_ts --> file_persistence_testing_fixtures_migrations_1767225600000_create_widgets_ts
   file_persistence_testing_database_testing_database_testing_utilities_integration_test_ts --> file_persistence_testing_fixtures_widget_entities_ts
-  file_persistence_testing_database_testing_database_testing_utilities_ts --> file_persistence_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_constants_ts
   file_persistence_testing_database_testing_database_testing_utilities_ts --> file_persistence_src_modules_postgresql_postgresql_module_ts
   file_persistence_testing_database_testing_database_testing_utilities_ts --> file_persistence_testing_database_testing_database_testing_types_ts
   file_persistence_testing_database_testing_database_testing_utilities_ts --> file_persistence_testing_postgres_container_postgres_container_utilities_ts
-  file_persistence_testing_database_testing_database_testing_utilities_unit_test_ts --> file_persistence_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_constants_ts
-  file_persistence_testing_database_testing_database_testing_utilities_unit_test_ts --> file_persistence_testing_database_testing_database_testing_utilities_ts
   file_persistence_testing_database_testing_fixtures_fixture_persistence_module_ts --> file_persistence_src_modules_postgresql_postgresql_module_ts
   file_persistence_testing_database_testing_fixtures_fixture_persistence_module_ts --> file_persistence_testing_fixtures_widget_entities_ts
   file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_persistence_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_service_ts
@@ -33806,6 +34384,19 @@ graph LR
   file_processes_src_modules_locator_locator_module_ts --> file_processes_src_modules_locator_locator_service_ts
   file_processes_src_modules_locator_locator_service_unit_test_ts --> file_processes_src_modules_locator_locator_service_ts
   file_processes_src_modules_locator_locator_service_unit_test_ts --> file_processes_testing_mocks_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts --> file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts --> file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_types_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_processes_src_modules_execution_execution_service_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
+  file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_service_unit_test_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_constants_ts
+  file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_unit_test_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_service_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_module_ts --> file_processes_src_modules_execution_execution_module_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_module_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts --> file_processes_src_modules_execution_execution_service_ts
@@ -33816,6 +34407,15 @@ graph LR
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts --> file_processes_src_modules_execution_execution_types_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_processes_src_modules_execution_execution_module_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_processes_src_modules_execution_execution_constants_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_processes_src_modules_execution_execution_service_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_constants_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_types_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts --> file_processes_src_modules_execution_execution_constants_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts --> file_processes_src_modules_execution_execution_service_ts
+  file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_unit_test_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts
   file_processes_src_modules_nx_modules_workspace_project_workspace_project_module_ts --> file_processes_src_modules_nx_modules_workspace_project_workspace_project_service_ts
   file_processes_src_modules_nx_modules_workspace_project_workspace_project_service_ts --> file_processes_src_modules_nx_modules_workspace_project_workspace_project_constants_ts
   file_processes_src_modules_nx_modules_workspace_project_workspace_project_service_ts --> file_processes_src_modules_nx_modules_workspace_project_workspace_project_types_ts
@@ -33838,6 +34438,19 @@ graph LR
   file_processes_src_modules_snapshots_modules_entries_entries_module_ts --> file_processes_src_modules_snapshots_modules_entries_entries_service_ts
   file_processes_src_modules_snapshots_modules_entries_entries_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_entries_entries_service_ts
   file_processes_src_modules_snapshots_modules_entries_entries_service_unit_test_ts --> file_processes_src_modules_snapshots_modules_entries_entries_service_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_module_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_module_ts --> file_processes_src_modules_snapshots_snapshots_module_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_processes_src_index_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_types_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_processes_src_modules_snapshots_snapshots_module_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_integration_test_ts --> file_processes_testing_repository_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_constants_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_types_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts --> file_processes_src_modules_snapshots_snapshots_service_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_unit_test_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_service_unit_test_ts --> file_processes_src_modules_snapshots_snapshots_service_ts
+  file_processes_src_modules_snapshots_modules_file_changes_file_changes_types_ts --> file_processes_src_modules_snapshots_snapshots_types_ts
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_module_ts --> file_processes_src_modules_snapshots_modules_file_moves_file_moves_service_ts
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_module_ts --> file_processes_src_modules_snapshots_modules_project_moves_project_moves_module_ts
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_service_ts --> file_processes_src_modules_snapshots_modules_file_moves_file_moves_types_ts
@@ -33849,6 +34462,7 @@ graph LR
   file_processes_src_modules_snapshots_modules_file_moves_file_moves_types_ts --> file_processes_src_modules_snapshots_snapshots_types_ts
   file_processes_src_modules_snapshots_modules_links_links_module_ts --> file_processes_src_modules_snapshots_modules_links_links_service_ts
   file_processes_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_processes_src_index_ts
+  file_processes_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_links_links_constants_ts
   file_processes_src_modules_snapshots_modules_links_links_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_links_links_service_ts
   file_processes_src_modules_snapshots_modules_links_links_service_ts --> file_processes_src_modules_snapshots_modules_links_links_constants_ts
   file_processes_src_modules_snapshots_modules_links_links_service_ts --> file_processes_src_modules_snapshots_modules_links_links_types_ts
@@ -33878,12 +34492,12 @@ graph LR
   file_processes_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_sides_sides_types_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_processes_src_modules_snapshots_snapshots_types_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_integration_test_ts --> file_processes_testing_mocks_ts
+  file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_execution_execution_constants_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_execution_execution_service_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_execution_execution_types_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_snapshots_modules_sides_sides_constants_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_snapshots_modules_sides_sides_types_ts
-  file_processes_src_modules_snapshots_modules_sides_sides_service_ts --> file_processes_src_modules_snapshots_snapshots_constants_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_processes_src_modules_execution_execution_service_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_processes_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_processes_src_modules_snapshots_modules_sides_sides_service_unit_test_ts --> file_processes_src_modules_snapshots_modules_sides_sides_constants_ts
@@ -33901,10 +34515,11 @@ graph LR
   file_processes_src_modules_snapshots_snapshots_service_integration_test_ts --> file_processes_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_processes_src_modules_snapshots_snapshots_service_integration_test_ts --> file_processes_src_modules_snapshots_snapshots_service_ts
   file_processes_src_modules_snapshots_snapshots_service_integration_test_ts --> file_processes_src_modules_snapshots_snapshots_types_ts
+  file_processes_src_modules_snapshots_snapshots_service_integration_test_ts --> file_processes_testing_repository_ts
+  file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_execution_execution_constants_ts
   file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_execution_execution_service_ts
   file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_execution_execution_types_ts
   file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_snapshots_modules_links_links_service_ts
-  file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_snapshots_modules_links_links_types_ts
   file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_snapshots_modules_scratch_scratch_service_ts
   file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_snapshots_snapshots_constants_ts
   file_processes_src_modules_snapshots_snapshots_service_ts --> file_processes_src_modules_snapshots_snapshots_types_ts
@@ -33927,11 +34542,15 @@ graph LR
   file_processes_src_processes_module_ts --> file_processes_src_modules_github_github_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_helm_helm_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_locator_locator_module_ts
+  file_processes_src_processes_module_ts --> file_processes_src_modules_nx_modules_configuration_inputs_configuration_inputs_module_ts
+  file_processes_src_processes_module_ts --> file_processes_src_modules_nx_modules_configuration_sources_configuration_sources_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_module_ts
+  file_processes_src_processes_module_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_nx_modules_workspace_project_workspace_project_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_nx_nx_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_snapshots_modules_comparison_delivery_comparison_delivery_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_snapshots_modules_entries_entries_module_ts
+  file_processes_src_processes_module_ts --> file_processes_src_modules_snapshots_modules_file_changes_file_changes_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_snapshots_modules_file_moves_file_moves_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_snapshots_modules_links_links_module_ts
   file_processes_src_processes_module_ts --> file_processes_src_modules_snapshots_modules_project_moves_project_moves_module_ts
@@ -33954,6 +34573,7 @@ graph LR
   file_processes_testing_fake_processes_fake_processes_utilities_unit_test_ts --> file_processes_src_index_ts
   file_processes_testing_fake_processes_fake_processes_utilities_unit_test_ts --> file_processes_testing_fake_processes_fake_processes_utilities_ts
   file_processes_testing_fake_processes_fake_supervisor_service_ts --> file_processes_src_index_ts
+  file_processes_testing_repository_ts --> file_processes_src_index_ts
   file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_command_ts --> file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_types_ts
   file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_command_unit_test_ts --> file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_command_ts
   file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_module_ts --> file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_command_ts

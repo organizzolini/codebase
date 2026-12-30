@@ -29,9 +29,12 @@ flowchart LR
   AuditFilesModule
   ComparisonDeliveryModule
   ComplianceModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   DiscoveryModule
   EntriesModule
   ExecutionModule
+  FileChangesModule
   FileMovesModule
   GithubCliModule
   GithubModule
@@ -72,6 +75,7 @@ flowchart LR
   SnapshotsModule
   StepSummaryModule
   SupervisorModule
+  TaskOutputsModule
   WorkspaceProjectModule
   ComplianceModule --> AuditFilesModule
   ComplianceModule --> DiscoveryModule
@@ -80,6 +84,9 @@ flowchart LR
   ComplianceModule --> PullRequestModule
   ComplianceModule --> PullRequestStatusModule
   ComplianceModule --> PullRequestTemplateModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
+  FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubCliModule --> ProcessesModule
   GithubModule --> ExecutionModule
@@ -103,8 +110,11 @@ flowchart LR
   NxModule --> ExecutionModule
   OrganizationProjectModule --> GithubCliModule
   ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
   ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
   ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
@@ -118,6 +128,7 @@ flowchart LR
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
   ProcessesModule --> WorkspaceProjectModule
   PullRequestContextModule --> GithubCliModule
   PullRequestDescendantIssuesModule --> GithubCliModule
@@ -155,6 +166,7 @@ flowchart LR
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
+  TaskOutputsModule --> ExecutionModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -314,10 +326,8 @@ graph LR
   file_src_modules_pull_request_pull_request_module_ts["src/modules/pull-request/pull-request.module.ts"]
   file_src_modules_pull_request_pull_request_types_ts["src/modules/pull-request/pull-request.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_compliance_main_end_to_end_test_ts --> file_src_compliance_constants_ts
   file_src_compliance_main_ts --> file_src_compliance_constants_ts
   file_src_compliance_main_ts --> file_src_compliance_module_ts
-  file_src_compliance_module_ts --> file_src_compliance_constants_ts
   file_src_compliance_module_ts --> file_src_modules_audit_files_audit_files_module_ts
   file_src_compliance_module_ts --> file_src_modules_issue_issue_module_ts
   file_src_compliance_module_ts --> file_src_modules_organization_project_organization_project_module_ts

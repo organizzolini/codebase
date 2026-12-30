@@ -47,12 +47,12 @@ flowchart LR
   CommentsModule
   CompareModule
   ComparisonModule
-  ConfigModule([ConfigModule])
   ConfigurationFlagsModule
   ConfigurationListingModule
   ConfigurationLoaderModule
   ConfigurationModule
   ConfigurationResolverModule
+  ConfigurationSourcesModule
   ContentsModule
   CssCommentsModule
   CssModule
@@ -89,11 +89,13 @@ flowchart LR
   PatternLanguagesModule
   ProjectMetricsModule
   ProjectMovesModule
+  ProjectReportsModule
   ProjectsModule
   PythonModule
   RenderConfigurationModule
   RenderFormatModule
   RenderModule
+  ReportLocationsModule
   ReportModule
   ReportsModule
   RunModule
@@ -124,6 +126,7 @@ flowchart LR
   ChangesModule --> ConfigurationModule
   ChangesModule --> ItemsModule
   ChangesModule --> ProjectMetricsModule
+  ChangesModule --> ProjectReportsModule
   ChangesModule --> ProjectsModule
   ChangesModule --> SnapshotsModule
   ChangeTableModule --> RenderFormatModule
@@ -211,12 +214,19 @@ flowchart LR
   ProjectMetricsModule --> ConfigurationModule
   ProjectMetricsModule --> ProjectsModule
   ProjectMetricsModule --> SourceScopeModule
+  ProjectReportsModule --> ConfigurationModule
+  ProjectReportsModule --> ConfigurationSourcesModule
+  ProjectReportsModule --> ProjectsModule
+  ProjectReportsModule --> ReportLocationsModule
+  ProjectReportsModule --> SnapshotsModule
   ProjectsModule --> ProjectMovesModule
   RenderConfigurationModule --> RenderFormatModule
   RenderModule --> ChangeProblemsModule
   RenderModule --> ChangeTableModule
   RenderModule --> MetricTablesModule
   RenderModule --> SectionFitModule
+  ReportLocationsModule --> ConfigurationModule
+  ReportLocationsModule --> DestinationsModule
   RunModule --> ConfigurationListingModule
   RunModule --> ConfigurationModule
   RunModule --> DeliveryModule
@@ -282,12 +292,10 @@ graph LR
   file_testing_fixture_tree_ts["testing/fixture-tree.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_vite_library_config_integration_test_ts["testing/vite-library-config.integration.test.ts"]
-  file_src_codometer_cli_main_end_to_end_test_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_main_end_to_end_test_ts --> file_testing_fixture_tree_ts
   file_src_codometer_cli_main_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_main_ts --> file_src_codometer_cli_module_ts
   file_src_codometer_cli_main_ts --> file_src_modules_measure_measure_utilities_ts
-  file_src_codometer_cli_module_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_module_ts --> file_src_modules_compare_compare_module_ts
   file_src_codometer_cli_module_ts --> file_src_modules_configuration_configuration_module_ts
   file_src_codometer_cli_module_ts --> file_src_modules_measure_measure_module_ts

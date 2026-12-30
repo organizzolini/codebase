@@ -6,9 +6,9 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-core`, deepe
 
 | Measure | Value |
 | --- | --- |
-| Callables | 148 |
+| Callables | 149 |
 | Files | 58 |
-| Calls traced | 176 |
+| Calls traced | 178 |
 | Call stacks | 10 |
 | Deepest stack | 13 |
 | Stacks through recursion | 1 |
@@ -134,45 +134,46 @@ What this project is judged against, as declared in its own `callidescope.config
                       └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:400]
 ```
 
-**5. `BranchComparisonService.compareReferences`** — depth ≥ 10 · exported
+**5. `BranchComparisonService.compareReferences`** — depth ≥ 9 · exported
 
 ```text
 🚀 BranchComparisonService.compareReferences(args: CompareReferencesArguments): Promise<CoinagerieComparison> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:187]
    ↳ The words the head has that the base lacks, moved, or redefined.
-  └─> BranchComparisonService.measureSides(…): Promise<Record<Side, CoinagerieMeasurement>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124]
-     ↳ The words of each side, over the folders named or every project.
-    └─> BranchComparisonService.askSides(…): Promise<ExchangeResults<SideOutcome>> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:61]
-       ↳ Runs the side script for both sides at once, each on its own workspace.
-      └─> SidesService.exchange(…): Promise<ExchangeResults<Output>> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:275]
-         ↳ Runs a script for each side at once, exchanging JSON files with it.
-        └─> SidesService.settle(results: SideResults, scrub: (text: string) => string): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:207]
-           ↳ Passes both sides' logs on, then throws if either failed.
-          └─> SidesService.requireSuccess(results: SideResults): SideResults [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:192]
-             ↳ Throws once both have ended, if either did not exit 0.
-            └─> SidesFailedError.constructor(failures: SideFailure[]): SidesFailedError [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:89]
-              └─> SidesFailedError.map(…)(failure: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:91]
-                └─> SidesFailedError.describe([side, result]: SideFailure): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:97]
-                   ↳ One side's line of the failure message.
-                  └─> SidesFailedError.describeSignal(side: Side, signal: NodeJS.Signals, stderr: string): string [projects/common/processes/src/modules/snapshots/modules/sides/sides.constants.ts:112]
-                     ↳ A killed side's line, with the end of what it logged.
+  └─> SnapshotsService.open(args: CompareArguments): Branch [projects/common/processes/src/modules/snapshots/snapshots.service.ts:267]
+     ↳ Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller…
+    └─> SnapshotsService.resolve({ base, head, workingDirectory, }: Omit<CompareArguments, "prefix">): Revisions [projects/common/processes/src/modules/snapshots/snapshots.service.ts:325]
+       ↳ The commits to compare: the head's, and where it left the base.
+      └─> SnapshotsService.resolveBase(…): { baseCommit: string; baseName: string; } [projects/common/processes/src/modules/snapshots/snapshots.service.ts:142]
+         ↳ The base's name and commit: the one named, or origin's of that name.
+        └─> SnapshotsService.resolveCommit(root: string, reference: string): string | undefined [projects/common/processes/src/modules/snapshots/snapshots.service.ts:162]
+           ↳ The commit a ref names, if any. A leading `-` would read as an option.
+          └─> SnapshotsService.findCommit(root: string, args: string[]): string | undefined [projects/common/processes/src/modules/snapshots/snapshots.service.ts:112]
+             ↳ The commit git answers with, if any.
+            └─> SnapshotsService.run({ args, directory, index }: GitArguments): ExecutionResult [projects/common/processes/src/modules/snapshots/snapshots.service.ts:174]
+               ↳ Runs git with an argument list, never a shell. Never throws.
+              └─> ExecutionService.readEnvironmentWithout(names: ReadonlySet<string>): NodeJS.ProcessEnv [projects/common/processes/src/modules/execution/execution.service.ts:383]
+                 ↳ This process's environment, less the variables named.
+                └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**6. `MeasurementService.readProject`** — depth ≥ 7 · exported
+**6. `MeasurementService.readProject`** — depth ≥ 8 · exported
 
 ```text
 🚀 MeasurementService.readProject(args: LoadConfigurationArguments): Promise<ReadProject> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:138]
    ↳ One project's configuration, loaded, and the words collected under it.
-  └─> VocabularyService.collect(configuration: ResolvedCoinagerieConfiguration): Promise<string[]> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:95]
+  └─> VocabularyService.collect(configuration: ResolvedCoinagerieConfiguration): Promise<string[]> [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:115]
      ↳ Every word the configured files use, sorted and de-duplicated.
-    └─> DiscoveryService.discover(args: DiscoverArguments): string[] [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:145]
-       ↳ Every file the run scans, relative to the root, sorted so the same tree yields the same list on every machine.
-      └─> DiscoveryService.walk(args: WalkArguments): string[] (cycle) [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:100]
-         ↳ Every unignored file under one folder, as absolute paths. Symbolic links are skipped, so nothing is read twice or loops.
-        └─> DiscoveryService.flatMap(…)(this: undefined, entry: Dirent<string>): string[] (cycle) [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:115]
-          └─> IgnoreRulesService.isIgnored(scopes: IgnoreScope[], relativePath: string): boolean [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:47]
-             ↳ Whether the scopes ignore a repository-relative path.
-            └─> IgnoreRulesService.toScopedPath(scope: IgnoreScope, relativePath: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:27]
-               ↳ A path as a scope sees it, or `undefined` when it lies outside the scope.
+    └─> VocabularyService.listFiles(configuration: ResolvedCoinagerieConfiguration): string[] [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:81]
+       ↳ The files to read; none is refused, since every definition would be stale.
+      └─> DiscoveryService.discover(args: DiscoverArguments): string[] [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:145]
+         ↳ Every file the run scans, relative to the root, sorted so the same tree yields the same list on every machine.
+        └─> DiscoveryService.walk(args: WalkArguments): string[] (cycle) [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:100]
+           ↳ Every unignored file under one folder, as absolute paths. Symbolic links are skipped, so nothing is read twice or loops.
+          └─> DiscoveryService.flatMap(…)(this: undefined, entry: Dirent<string>): string[] (cycle) [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:115]
+            └─> IgnoreRulesService.isIgnored(scopes: IgnoreScope[], relativePath: string): boolean [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:47]
+               ↳ Whether the scopes ignore a repository-relative path.
+              └─> IgnoreRulesService.toScopedPath(scope: IgnoreScope, relativePath: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:27]
+                 ↳ A path as a scope sees it, or `undefined` when it lies outside the scope.
 ```
 
 **7. `LanguagesService.constructor`** — depth 6 · orphan-root
@@ -218,7 +219,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **10. `BranchComparisonService.projectOf`** — depth 2 · orphan-root
 
 ```text
-🚀 BranchComparisonService.projectOf(file: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:206]
+🚀 BranchComparisonService.projectOf(file: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:204]
   └─> projectOf(file: string, configurationPath: string): string | undefined [projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.constants.ts:24]
      ↳ The folder a configuration file belongs to, templates aside.
 ```
@@ -231,15 +232,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `RunService.measureDirectory` | 8 | `RunService.prepare`, `RunService.selectMode`, `RunService.print`, `RunService.checkOrWrite`, `RunService.failed`, `RunService.checkEntries`, `RunService.reportWritten`, `RunService.isFilesystemRefusal` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:334` |
 | `DiscoveryService.discover` | 7 | `DiscoveryService.findRepositoryRoot`, `DiscoveryService.map(…)`, `DiscoveryService.filter(…)`, `DiscoveryService.map(…)`, `DiscoveryService.filter(…)`, `DiscoveryService.walk`, `DiscoveryService.readAncestorScopes` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:145` |
-| `VocabularyService.collect` | 7 | `DiscoveryService.discover`, `VocabularyService.map(…)`, `VocabularyService.excludedHeadwords`, `VocabularyService.collectFile`, `FoldingService.headword`, `VocabularyService.matchesPattern`, `VocabularyService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:95` |
+| `BranchComparisonService.measureSides` | 6 | `BranchComparisonService.directoriesBySide`, `BranchComparisonService.askSides`, `BranchComparisonService.filter(…)`, `BranchComparisonService.readSides(…)`, `SidesService.readSides`, `BranchComparisonService.requireProjects` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124` |
 
 <details>
-<summary>68 more callables</summary>
+<summary>69 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `BranchComparisonService.measureSides` | 6 | `BranchComparisonService.directoriesBySide`, `BranchComparisonService.askSides`, `BranchComparisonService.filter(…)`, `BranchComparisonService.readSides(…)`, `SidesService.readSides`, `BranchComparisonService.requireProjects` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:124` |
 | `BranchComparisonService.compareReferences` | 6 | `SnapshotsService.open`, `SnapshotsService.prepare`, `ProjectMovesService.pairProjects`, `BranchComparisonService.measureSides`, `ComparisonService.compare`, `SnapshotsService.remove` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:187` |
+| `VocabularyService.collect` | 6 | `VocabularyService.excludedHeadwords`, `VocabularyService.listFiles`, `VocabularyService.collectFile`, `FoldingService.headword`, `VocabularyService.matchesPattern`, `VocabularyService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:115` |
 | `ComparisonService.classify` | 5 | `ComparisonService.toSorted(…)`, `listByDefinition`, `ComparisonService.filter(…)`, `ComparisonService.map(…)`, `listRedefinitions` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.service.ts:42` |
 | `BranchComparisonService.requireProjects` | 5 | `BranchComparisonService.map(…)`, `BranchComparisonService.map(…)`, `BranchComparisonService.filter(…)`, `MissingComparedProjectError.constructor`, `NoComparedProjectError.constructor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:155` |
 | `MeasurementService.measureProject` | 5 | `MeasurementService.readProject`, `DeliveryService.readDefinitions`, `ProjectMovesService.readName`, `MeasurementService.map(…)`, `UnmeasuredProjectError.constructor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:85` |
@@ -256,7 +257,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `DiscoveryService.flatMap(…)` | 3 | `IgnoreRulesService.isIgnored`, `DiscoveryService.isExcludedFolder`, `DiscoveryService.walk` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:115` |
 | `YamlService.tokenize` | 3 | `YamlService.isInsideBlock`, `YamlService.readLine`, `YamlService.filter(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/languages/modules/yaml/yaml.service.ts:85` |
 | `WordsService.splitIdentifier` | 3 | `WordsService.filter(…)`, `WordsService.map(…)`, `WordsService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/words/words.service.ts:40` |
-| `VocabularyService.collectFile` | 3 | `WordsService.splitPath`, `LanguagesService.tokenizerFor`, `VocabularyService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:38` |
+| `VocabularyService.collectFile` | 3 | `WordsService.splitPath`, `LanguagesService.tokenizerFor`, `VocabularyService.flatMap(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:39` |
+| `VocabularyService.listFiles` | 3 | `DiscoveryService.discover`, `VocabularyService.map(…)`, `InvalidConfigurationError.constructor` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:81` |
 | `RunService.print` | 3 | `ReconciliationService.reconcile`, `JsonService.render`, `MarkdownService.render` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:196` |
 | `RunService.measureDirectories` | 3 | `MeasurementService.readProject`, `RunService.checkOrWrite`, `RunService.verdictOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:290` |
 | `listByDefinition` | 2 | `map(…)`, `map(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/comparison.constants.ts:23` |
@@ -281,7 +283,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `BranchComparisonService.map(…)` | 1 | `nameFolder` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:102` |
 | `BranchComparisonService.map(…)` | 1 | `ProjectMovesService.findFolderBefore` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:114` |
 | `BranchComparisonService.map(…)` | 1 | `nameFolder` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:117` |
-| `BranchComparisonService.projectOf` | 1 | `projectOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:206` |
+| `BranchComparisonService.projectOf` | 1 | `projectOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:204` |
 | `IgnoreRulesService.isIgnored` | 1 | `IgnoreRulesService.toScopedPath` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/ignore-rules.service.ts:47` |
 | `DiscoveryService.flatMap(…)` | 1 | `IgnoreRulesService.readScope` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:81` |
 | `DiscoveryService.map(…)` | 1 | `DiscoveryService.toPosix` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/discovery/discovery.service.ts:156` |
@@ -298,9 +300,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FoldingService.headword` | 1 | `FoldingService.fold` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/folding/folding.service.ts:41` |
 | `WordsService.filter(…)` | 1 | `WordsService.isTerm` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/words/words.service.ts:45` |
 | `WordsService.splitPath` | 1 | `WordsService.splitIdentifier` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/modules/words/words.service.ts:51` |
-| `VocabularyService.flatMap(…)` | 1 | `WordsService.splitIdentifier` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:53` |
-| `VocabularyService.excludedHeadwords` | 1 | `FoldingService.headword` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:62` |
-| `VocabularyService.matchesPattern` | 1 | `VocabularyService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:80` |
+| `VocabularyService.flatMap(…)` | 1 | `WordsService.splitIdentifier` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:54` |
+| `VocabularyService.excludedHeadwords` | 1 | `FoldingService.headword` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:63` |
+| `VocabularyService.matchesPattern` | 1 | `VocabularyService.some(…)` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/vocabulary/vocabulary.service.ts:100` |
 | `MeasurementService.flatMap(…)` | 1 | `projectOf` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/modules/measurement/measurement.service.ts:77` |
 | `RunService.map(…)` | 1 | `RunService.failure` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:77` |
 | `RunService.failed` | 1 | `RunService.failure` | `projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts:117` |

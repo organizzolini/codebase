@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1196 |
+| Callables | 1197 |
 | Files | 200 |
-| Calls traced | 1343 |
+| Calls traced | 1344 |
 | Call stacks | 87 |
 | Deepest stack | 12 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 114 |
+| Unfollowable calls | 113 |
 
 ### Limits
 
@@ -204,17 +204,17 @@ What this project is judged against, as declared in its own `callidescope.config
 **9. `AnalyticalIngestService.query`** — depth ≥ 7 · exported
 
 ```text
-🚀 AnalyticalIngestService.query(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:322]
-   ↳ Runs one statement on `<schema>_analytical`, capped, spilled and sorted, in one transaction, singly per process.
-  └─> AnalyticalIngestService.queryInTransaction(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:103]
-     ↳ Runs the statement in a transaction, repairing the session on failure.
-    └─> AnalyticalIngestService.repairSession(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:157]
-       ↳ Rolls back, then recycles DuckDB; a session either fails on is destroyed.
-      └─> AnalyticalIngestService.attempt(…)(): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:170]
-        └─> AnalyticalIngestService.recycleWithinDeadline(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:138]
-           ↳ Recycles the session's DuckDB, failing when that hangs: ending the connection is then what frees the query's place.
-          └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:140]
-            └─> AnalyticalIngestService.setTimeout(…)(): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:141]
+🚀 AnalyticalIngestService.query(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:326]
+   ↳ Runs one statement on `<schema>_analytical`, capped and sorted, once a place all APIs share is free.
+  └─> AnalyticalIngestService.transaction(…)(place: EntityManager): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:333]
+    └─> AnalyticalIngestService.queryInTransaction(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:114]
+       ↳ Runs the statement in a transaction, repairing the session on failure.
+      └─> AnalyticalIngestService.repairSession(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:165]
+         ↳ Rolls back, then recycles DuckDB; a session either fails on is destroyed.
+        └─> AnalyticalIngestService.attempt(…)(): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:178]
+          └─> AnalyticalIngestService.recycleWithinDeadline(runner: QueryRunner): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:149]
+             ↳ Recycles the session's DuckDB, failing when that hangs: ending the connection is then what frees the query's place.
+            └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:154]
 ```
 
 **10. `PostgresqlSyncCommand.run`** — depth ≥ 7 · decorated-method
@@ -855,21 +855,21 @@ What this project is judged against, as declared in its own `callidescope.config
 **52. `AnalyticalIngestService.install`** — depth ≥ 3 · exported
 
 ```text
-🚀 AnalyticalIngestService.install(…): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:263]
+🚀 AnalyticalIngestService.install(…): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:260]
    ↳ Installs the ingest of `tables` and its job, before any `USING ducklake` table.
-  └─> AnalyticalIngestService.requireIdentifiers(names: readonly string[]): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:184]
+  └─> AnalyticalIngestService.requireIdentifiers(names: readonly string[]): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:192]
      ↳ Throws unless every name can go into SQL unquoted.
-    └─> AnalyticalIngestService.find(…)(name: string): boolean [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:185]
+    └─> AnalyticalIngestService.find(…)(name: string): boolean [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:193]
 ```
 
 **53. `AnalyticalIngestService.uninstall`** — depth ≥ 3 · exported
 
 ```text
-🚀 AnalyticalIngestService.uninstall(queryRunner: QueryRunner, schema: string): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:351]
+🚀 AnalyticalIngestService.uninstall(queryRunner: QueryRunner, schema: string): Promise<void> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:354]
    ↳ Removes the triggers, procedure, change marks, and job, keeping the schema and its tables. For non-migrations.
-  └─> AnalyticalIngestService.requireIdentifiers(names: readonly string[]): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:184]
+  └─> AnalyticalIngestService.requireIdentifiers(names: readonly string[]): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:192]
      ↳ Throws unless every name can go into SQL unquoted.
-    └─> AnalyticalIngestService.find(…)(name: string): boolean [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:185]
+    └─> AnalyticalIngestService.find(…)(name: string): boolean [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:193]
 ```
 
 **54. `PostgresqlService.connection`** — depth ≥ 3 · exported
@@ -1179,7 +1179,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdModelService.readModel` | 7 | `PostgresqlErdModelService.findEntityFiles`, `PostgresqlErdModelService.importEntityFiles`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.readDerivedTables`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.flatMap(…)`, `PostgresqlErdModelService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330` |
 
 <details>
-<summary>483 more callables</summary>
+<summary>484 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -1216,7 +1216,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderMermaidSectionsService.neighborhoodTitle` | 5 | `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.filter(…)`, `RenderMermaidSectionsService.filter(…)`, `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:82` |
 | `PostgresqlErdRenderService.renderPostgresqlErdModel` | 5 | `PostgresqlErdRenderService.filter(…)`, `PostgresqlErdRenderService.renderRelationship`, `PostgresqlErdRenderService.isEntityDetails`, `PostgresqlErdRenderService.renderEntityDefinition`, `PostgresqlErdRenderService.renderMermaidEntityName` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:188` |
 | `PostgresqlErdRenderService.splicePostgresqlErdMarkdown` | 5 | `PostgresqlErdRenderService.renderPostgresqlErdSections(…)`, `PostgresqlErdSectionsService.renderPostgresqlErdSections`, `PostgresqlErdRenderService.findAnchorRange`, `PostgresqlErdRenderService.appendAnchoredBlock`, `PostgresqlErdRenderService.replaceAnchoredBlock` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:231` |
-| `AnalyticalIngestService.install` | 5 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.setDatabaseDuckLakePath`, `AnalyticalIngestService.map(…)`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:263` |
+| `AnalyticalIngestService.install` | 5 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.setDatabaseDuckLakePath`, `AnalyticalIngestService.map(…)`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:260` |
 | `QuerySqlLinks.join` | 5 | `QuerySqlLinks.map(…)`, `QuerySqlLinks.map(…)`, `QuerySqlLinks.flatMap(…)`, `QuerySqlLinks.map(…)`, `QuerySqlLinks.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:71` |
 | `QuerySqlFilteringService.compileKept` | 5 | `QuerySqlFilteringService.compileFilter`, `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.map(…)`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:392` |
 | `QuerySqlGroupingService.pagedFacet` | 5 | `QuerySqlSelectingService.compileMetrics`, `QuerySqlGroupingService.map(…)`, `QuerySqlBinder.bind`, `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:162` |
@@ -1262,8 +1262,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdModelService.readDerivedTables` | 4 | `PostgresqlErdModelService.withRelationTargets`, `PostgresqlErdModelService.toSorted(…)`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:277` |
 | `PostgresqlErdSectionsService.groupPostgresqlErdTables` | 4 | `PostgresqlErdSectionsService.connectTables`, `PostgresqlErdSectionsService.indexTables`, `PostgresqlErdSectionsService.tableOf`, `PostgresqlErdSectionsService.groupTitle` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:65` |
 | `PostgresqlErdSectionsService.renderPostgresqlErdSections` | 4 | `PostgresqlErdSectionsService.groupPostgresqlErdTables`, `RenderMermaidSectionsService.fencedBlock`, `RenderMermaidSectionsService.slugger`, `RenderMermaidSectionsService.markdownText` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:136` |
-| `AnalyticalIngestService.repairSession` | 4 | `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt`, `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:157` |
-| `AnalyticalIngestService.query` | 4 | `AnalyticalIngestService.sortedStatement`, `AnalyticalIngestService.takeQueryPlace`, `AnalyticalIngestService.queryInTransaction`, `AnalyticalIngestService.giveBackQueryPlace` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:322` |
+| `AnalyticalIngestService.repairSession` | 4 | `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt`, `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:165` |
 | `QuerySqlFilteringService.compileCondition` | 4 | `QuerySqlFilteringService.columnSql`, `QuerySqlFilteringService.rangeSql`, `QuerySqlFilteringService.heldSql`, `QuerySqlFilteringService.numberSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72` |
 | `QuerySqlFilteringService.namedValues` | 4 | `QuerySqlFilteringService.every(…)`, `QuerySqlFilteringService.numberTest`, `QuerySqlFilteringService.filter(…)`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:152` |
 | `QuerySqlFilteringService.numberSql` | 4 | `QuerySqlFilteringService.numberTest`, `QuerySqlFilteringService.filter(…)`, `QuerySqlBinder.holds`, `QuerySqlFilteringService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:169` |
@@ -1321,8 +1320,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderMermaidService.renderGraphPagesMarkdown` | 3 | `RenderMermaidSectionsService.sectionCount`, `RenderMermaidSectionsService.renderSectionsMarkdown`, `RenderMermaidSectionsService.renderPagesMarkdown` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:321` |
 | `createDataSource` | 3 | `postgresDataSourceOptions`, `postgresConnection`, `withGeneratedEntities` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:62` |
 | `postgresEnvironmentSchema` | 3 | `postgresSettingsSchema`, `postgresEnvironmentKey`, `assertPostgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:194` |
-| `AnalyticalIngestService.queryInTransaction` | 3 | `postgresSetLocalSearchPath`, `AnalyticalIngestService.queryCapped`, `AnalyticalIngestService.repairSession` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:103` |
-| `AnalyticalIngestService.uninstall` | 3 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:351` |
+| `AnalyticalIngestService.queryInTransaction` | 3 | `postgresSetLocalSearchPath`, `AnalyticalIngestService.queryCapped`, `AnalyticalIngestService.repairSession` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:114` |
+| `AnalyticalIngestService.query` | 3 | `AnalyticalIngestService.sortedStatement`, `AnalyticalIngestService.connectPlaces`, `AnalyticalIngestService.transaction(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:326` |
+| `AnalyticalIngestService.uninstall` | 3 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:354` |
 | `AnalyticalAnswersService.read` | 3 | `AnalyticalAnswersService.finally(…)`, `AnalyticalIngestService.readSnapshot`, `AnalyticalAnswersService.catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:48` |
 | `PostgresqlService.connection` | 3 | `PostgresqlService.databaseOptions`, `PostgresqlService.readConnection(…)`, `PostgresqlConnectionService.readConnection` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:59` |
 | `PostgresqlService.createTypeOrmOptions` | 3 | `PostgresqlService.databaseOptions`, `PostgresqlConnectionService.typeOrmOptions`, `PostgresqlService.connection` | `projects/common/persistence/src/modules/postgresql/postgresql.service.ts:68` |
@@ -1396,6 +1396,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `openDataSource` | 2 | `runMigrationsLocked`, `catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:78` |
 | `postgresConnection` | 2 | `postgresEnvironmentKey`, `postgresSettingsSchema` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103` |
 | `runMigrationsLocked` | 2 | `postgresSetLocalSearchPath`, `grantReader` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:253` |
+| `AnalyticalIngestService.connectPlaces` | 2 | `AnalyticalIngestService.catch(…)`, `AnalyticalIngestService.openCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:50` |
 | `PostgresqlConnectionService.readConnection` | 2 | `postgresEnvironmentKey`, `postgresSettingsSchema` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:41` |
 | `PostgresqlConnectionService.typeOrmOptions` | 2 | `postgresDataSourceOptions`, `generatedEntitiesOf` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.service.ts:74` |
 | `QuerySqlBinder.holds` | 2 | `QuerySqlLinks.holds`, `QuerySqlBinder.linksOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149` |
@@ -1538,12 +1539,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `postgresSetLocalSearchPath` | 1 | `assertUnquotedSchema` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:223` |
 | `withGeneratedEntities` | 1 | `generatedEntitiesOf` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:291` |
 | `grantReader` | 1 | `postgresReaderRole` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:315` |
-| `AnalyticalIngestService.queryCapped` | 1 | `setDuckLakeThreadsSql` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:54` |
-| `AnalyticalIngestService.recycleWithinDeadline` | 1 | `AnalyticalIngestService.anonymous` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:138` |
-| `AnalyticalIngestService.anonymous` | 1 | `AnalyticalIngestService.setTimeout(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:140` |
-| `AnalyticalIngestService.attempt(…)` | 1 | `AnalyticalIngestService.recycleWithinDeadline` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:170` |
-| `AnalyticalIngestService.requireIdentifiers` | 1 | `AnalyticalIngestService.find(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:184` |
-| `AnalyticalIngestService.takeQueryPlace` | 1 | `AnalyticalIngestService.anonymous` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:247` |
+| `AnalyticalIngestService.queryCapped` | 1 | `setDuckLakeThreadsSql` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:77` |
+| `AnalyticalIngestService.queryCronDatabase` | 1 | `AnalyticalIngestService.openCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:97` |
+| `AnalyticalIngestService.recycleWithinDeadline` | 1 | `AnalyticalIngestService.anonymous` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:149` |
+| `AnalyticalIngestService.attempt(…)` | 1 | `AnalyticalIngestService.recycleWithinDeadline` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:178` |
+| `AnalyticalIngestService.requireIdentifiers` | 1 | `AnalyticalIngestService.find(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:192` |
+| `AnalyticalIngestService.transaction(…)` | 1 | `AnalyticalIngestService.queryInTransaction` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:333` |
 | `AnalyticalAnswersService.onApplicationBootstrap` | 1 | `AnalyticalAnswersService.catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service.ts:77` |
 | `PostgresqlModule.dataSourceFactory` | 1 | `openDataSource` | `projects/common/persistence/src/modules/postgresql/postgresql.module.ts:38` |
 | `QuerySqlLinks.holds` | 1 | `QuerySqlLinks.placeOf` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61` |
